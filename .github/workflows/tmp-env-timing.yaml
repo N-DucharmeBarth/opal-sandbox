@@ -1,0 +1,28 @@
+# SANDBOX ONLY: cold then warm setup-opal-env on the dev snapshot (R 4.5.2).
+name: tmp-env-timing
+on:
+  push:
+    branches: [claude/beautiful-carson-tbeo5r]
+    paths: [.github/workflows/tmp-env-timing.yaml]
+permissions:
+  contents: read
+jobs:
+  cold:
+    runs-on: ubuntu-22.04
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3a8f33d329bf8ec09fc6853bfacd41259fdaba8b
+      - uses: ./.github/actions/setup-opal-env
+  warm:
+    needs: cold
+    runs-on: ubuntu-22.04
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3a8f33d329bf8ec09fc6853bfacd41259fdaba8b
+      - uses: ./.github/actions/setup-opal-env

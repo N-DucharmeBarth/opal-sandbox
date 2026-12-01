@@ -1,0 +1,48 @@
+Package: opal
+Title: The open population assessment library
+Version: 0.1.4
+Authors@R: c(
+    person("Darcy", "Webber", role = "aut", email = "darcy@quantifish.co.nz"),
+    person("Philipp", "Neubauer", role = "aut", email = "philipp@dragonfly.co.nz"),
+    person("Nicholas", "Ducharme-Barth", role = c("aut", "cre"), email = "nicholas.ducharme-barth@noaa.gov")
+  )
+Description: An open, modular R package for fisheries stock assessment 
+    built on RTMB for automatic differentiation and gradient-based 
+    optimization. opal provides a transparent, reproducible framework 
+    for conducting quantitative population dynamics modeling and stock 
+    assessment analyses.
+License: GPL (>= 3)
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Imports:
+    dplyr,
+    forecast,
+    ggplot2,
+    ggridges,
+    reshape2,
+    rlang,
+    RTMB,
+    RTMBdist,
+    scales,
+    SparseNUTS
+Suggests:
+    knitr,
+    quarto,
+    rmarkdown,
+    tidyverse,
+    bench,
+    callr,
+    here,
+    htmlwidgets,
+    posterior,
+    profmem,
+    profvis,
+    testthat,
+    tidyr
+Config/testthat/edition: 3
+VignetteBuilder: quarto
+URL: https://n-ducharmebarth-noaa.github.io/opal/
+Depends: 
+    R (>= 3.5)
+LazyData: true
+Config/roxygen2/version: 8.1.1

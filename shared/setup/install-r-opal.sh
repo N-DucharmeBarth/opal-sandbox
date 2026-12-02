@@ -1,64 +1,64 @@
 #!/usr/bin/env bash
-# R 4.5 + opal (dev) + r4ss + Quarto for the SS3 -> opal IO yellowfin work.
-# For containers where CRAN and GitHub HTTP are blocked but conda-forge and
-# `git clone` from GitHub work. Installs into /opt/renv45; ~20-30 min.
+# R 4.6.2 + opal (dev) + r4ss + Quarto for the opal-sandbox case studies.
+# For containers where CRAN and package-manager hosts are blocked but
+# conda-forge and `git clone` from GitHub work. Installs into /opt/renv46;
+# about 30 min on 4 cores (31 min in a clean run), almost all of it compiling
+# R packages.
+#
+# conda-forge provides R itself, the compilers, the system libraries and
+# Quarto (its R packages are not built for R 4.6). The R packages are built
+# from source by install-from-mirrors.R: every package in opal's renv.lock at
+# its locked version (the same set as opal's CI), from github.com/cran (one
+# tag per CRAN release) or the locked GitHub commit, then the packages the
+# sandbox scripts need on top.
 set -euo pipefail
 
-PREFIX=/opt/renv45
+PREFIX=${PREFIX:-/opt/renv46}
 WORK=${WORK:-$HOME/r-setup}
+OPAL_REF=${OPAL_REF:-dev}
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 mkdir -p "$WORK/src" && cd "$WORK"
 
 # 1. micromamba (static binary from conda-forge)
-curl -fsSL -o mm.tar.bz2 https://conda.anaconda.org/conda-forge/linux-64/micromamba-2.3.3-0.tar.bz2
-mkdir -p mm && tar -xjf mm.tar.bz2 -C mm
+if [ ! -x mm/bin/micromamba ]; then
+  curl -fsSL -o mm.tar.bz2 https://conda.anaconda.org/conda-forge/linux-64/micromamba-2.3.3-0.tar.bz2
+  mkdir -p mm && tar -xjf mm.tar.bz2 -C mm
+fi
 export MAMBA_ROOT_PREFIX="$WORK/mamba"
 
-# 2. R and every dependency available on conda-forge, plus compilers and Quarto
-mm/bin/micromamba create -y -p "$PREFIX" -c conda-forge \
-  "r-base=4.5" r-data.table r-yaml r-tmb r-dplyr r-forecast r-ggplot2 r-ggridges \
-  r-reshape2 r-rlang r-scales r-cli r-coda r-corpcor r-forcats r-furrr r-future r-gh \
-  r-glue r-kableextra r-lifecycle r-purrr r-stringr r-tidyr r-viridis r-ellipse \
-  r-microbenchmark r-mvtnorm r-matrix r-posterior r-sparseinv r-rcpp r-rcppparallel \
-  r-rcppeigen r-bh r-loo r-this.path r-testthat r-remotes \
-  r-circular r-sn r-statmod r-rapidjsonr r-stanheaders r-rstan r-slam r-clue r-skmeans \
-  r-rmarkdown r-knitr r-patchwork quarto \
-  gxx_linux-64 gcc_linux-64 gfortran_linux-64 make
-
+# 2. R, compilers, system libraries for the compiled packages, and Quarto
+if [ ! -x "$PREFIX/bin/R" ]; then
+  mm/bin/micromamba create -y -p "$PREFIX" -c conda-forge \
+    "r-base=4.6.2" gxx_linux-64 gcc_linux-64 gfortran_linux-64 make cmake pkg-config \
+    libcurl openssl libxml2 libxml2-devel zlib icu freetype harfbuzz fribidi fontconfig \
+    expat libpng libjpeg-turbo libtiff libwebp libuv libgit2 quarto
+fi
 export PATH="$PREFIX/bin:$PATH"
+export MAKEFLAGS=-j4
 
-# 3. Source packages (CRAN-only ones via the github.com/cran mirrors)
+# 3. opal at OPAL_REF; its renv.lock lists the package versions to install
 cd "$WORK/src"
-git clone -q --depth 1 https://github.com/cran/RcppParallel
-git clone -q --depth 1 https://github.com/cran/movMF
-git clone -q --depth 1 https://github.com/kaskr/RTMB
-git clone -q --depth 1 https://github.com/janoleko/RTMBdist
-git clone -q --depth 1 https://github.com/andrjohns/StanEstimators
-git clone -q --depth 1 https://github.com/noaa-afsc/SparseNUTS
-git clone -q --depth 1 https://github.com/r4ss/r4ss
-git clone -q -b dev https://github.com/N-DucharmeBarth-NOAA/opal
-# (optional) pin opal to the commit the vignettes were built with:
-# git -C opal checkout c493461
+[ -d opal ] || git clone -q https://github.com/N-DucharmeBarth-NOAA/opal
+git -C opal fetch -q origin "$OPAL_REF"
+git -C opal checkout -q --detach FETCH_HEAD   # never a stale clone from an earlier run
 
-# RcppParallel must be rebuilt from source: conda-forge's build lacks the
-# TBB_INTERFACE_NEW flag that StanEstimators' Stan headers need.
-# Its bundled-TBB build fails under a parallel make, so no MAKEFLAGS here.
-env -u MAKEFLAGS R CMD INSTALL RcppParallel
+# 4. R packages from source: opal's lock, then what the sandbox needs on top
+#    (r4ss and the packages the case-study scripts and vignettes load)
+cd /tmp   # avoid any project .Rprofile (renv)
+WORK_SRC="$WORK/src/pkgs" Rscript --no-init-file "$HERE/install-from-mirrors.R" \
+  "$WORK/src/opal/renv.lock" \
+  github:r4ss/r4ss this.path data.table yaml testthat knitr rmarkdown patchwork \
+  kableExtra forecast ggridges reshape2 viridis ellipse microbenchmark mvtnorm \
+  posterior sparseinv loo circular sn statmod rapidjsonr slam clue skmeans movMF \
+  rstan furrr future gh remotes coda corpcor
 
-# Order matters: each line depends on the ones above it.
-R CMD INSTALL RTMB/RTMB
-R CMD INSTALL movMF
-R CMD INSTALL RTMBdist
-MAKEFLAGS=-j4 R CMD INSTALL StanEstimators
-R CMD INSTALL SparseNUTS
-R CMD INSTALL opal
-R CMD INSTALL r4ss
+R CMD INSTALL "$WORK/src/opal"
 
-# 4. Check
-cd /tmp   # avoid any project .Rprofile (renv) in the current directory
-Rscript -e 'suppressMessages({library(opal); library(r4ss); library(yaml); library(data.table)});
+# 5. Check
+Rscript --no-init-file -e 'suppressMessages({library(opal); library(r4ss); library(yaml); library(data.table)});
   cat("R", as.character(getRversion()), "| opal", as.character(packageVersion("opal")),
-      "| r4ss", as.character(packageVersion("r4ss")), "| opal_obj:", exists("opal_obj"),
-      "| age-specific K:", "log_k_mult" %in% names(formals(opal::get_growth)), "\n")'
+      "| RTMB", as.character(packageVersion("RTMB")), "| TMB", as.character(packageVersion("TMB")),
+      "| r4ss", as.character(packageVersion("r4ss")), "\n")'
 QUARTO_SHARE_PATH="$PREFIX/share/quarto" quarto --version
 
 cat <<MSG

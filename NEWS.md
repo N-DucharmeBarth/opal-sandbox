@@ -1,5 +1,14 @@
 # opal-sandbox (development)
 
+- 2026/12/02: `shared/setup/install-r-opal.sh` installs R 4.6.2 (opal's
+  version since opal#170) into `/opt/renv46`. conda-forge's R packages are
+  not built for R 4.6, so it takes only R, compilers, system libraries and
+  Quarto from conda-forge and builds every R package from source with the
+  new `shared/setup/install-from-mirrors.R`: opal's `renv.lock` at its locked
+  versions from the github.com/cran mirrors, then r4ss and the packages the
+  sandbox scripts load (about 30 min on 4 cores). The one locked version the
+  mirrors cannot supply is foreign 0.8-92 (its tag is 0.8-91).
+
 - 2026/11/03: South-west Pacific albacore case study (`case-studies/swpo-alb/`).
   - An MFCL bridge from the 2024 WCPFC diagnostic model (two regions, MFCL
     2.2.7.0, now in `executables/`) to model region 1: M0 reproduces the

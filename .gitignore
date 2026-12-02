@@ -127,6 +127,8 @@ _site/*
 !*.patch
 !case-studies/*/opal-patches/*/README.md
 !case-studies/*/opal-patches/*/*.html
+# opal patch series not tied to a case study (opal-patches/<topic>/)
+!opal-patches/*/README.md
 
 # NPO swordfish SS3 bridge: commit only what the tests read (inputs, *.ss_new,
 # ss3.par, ss_summary.sso; the full Report.sso of B7 and B7s only). Placed last

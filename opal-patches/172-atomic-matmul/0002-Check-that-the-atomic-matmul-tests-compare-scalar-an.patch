@@ -1,0 +1,104 @@
+From 27cc1ca54a40b1b1bf4faf9df677fa2e6dfa5a7b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 05:43:38 +0000
+Subject: [PATCH 2/2] Check that the atomic-matmul tests compare scalar and
+ atomic tapes
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Every agreement test compares an object built with
+options(opal.atomic_matmul = FALSE) with one built with the default. If the
+option stopped changing the taping, both would be atomic and the tests would
+pass without testing anything. Each pair now checks that the atomic tape is
+smaller than the scalar one, and the IO yellowfin scalar tape is checked to
+be above 2.5 million operations (2.88 million in #172).
+
+The three perturbed parameter vectors were ±1e-4 and 2e-4 along one
+direction; they are now 0.02 * sin(k * i + k), k = 1, 2, 3, three
+independent directions. obj$report() evaluates the model without a tape, so
+a comment says the report comparison covers only the numeric path.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DnfY2EssvjUFAJQ8m69y9k
+---
+ tests/testthat/test-atomic-matmul.R | 32 ++++++++++++++++++++++++-----
+ 1 file changed, 27 insertions(+), 5 deletions(-)
+
+diff --git a/tests/testthat/test-atomic-matmul.R b/tests/testthat/test-atomic-matmul.R
+index 4c0213a..8cfe369 100644
+--- a/tests/testthat/test-atomic-matmul.R
++++ b/tests/testthat/test-atomic-matmul.R
+@@ -6,9 +6,26 @@ atomic_matmul_pair <- function(build) {
+   list(scalar = scalar, atomic = build())
+ }
+ 
+-expect_atomic_matmul_agreement <- function(pair, par, report = TRUE) {
+-  for (delta in c(0, -1e-4, 1e-4, 2e-4)) {
+-    p <- par + delta * sin(seq_along(par))
++# Number of operations on an object's objective tape.
++tape_size <- function(obj) {
++  info <- get("InfoADFunObject", asNamespace("RTMB"))
++  .Call(info, obj$env$ADFun$ptr)$opstack_size
++}
++
++# The option must change the taping, otherwise every comparison below would
++# compare two atomic tapes.
++expect_scalar_and_atomic_tapes <- function(pair) {
++  expect_lt(tape_size(pair$atomic), tape_size(pair$scalar))
++}
++
++# Compare at `par` and at three perturbed vectors in independent directions.
++# obj$report() evaluates the model without a tape, so the report comparison
++# checks the numeric path of .opal_matmul() only.
++expect_atomic_matmul_agreement <- function(pair, par, report = TRUE,
++                                           scale = 0.02) {
++  i <- seq_along(par)
++  for (k in 0:3) {
++    p <- par + if (k == 0) 0 else scale * sin(k * i + k)
+     f0 <- pair$scalar$fn(p)
+     expect_true(is.finite(f0))
+     expect_equal(pair$atomic$fn(p), f0, tolerance = 1e-12)
+@@ -47,13 +64,15 @@ test_that("atomic length composition products preserve bundled fits and derivati
+     })
+     p <- fit$fit$opt$par
+     expect_identical(names(pair$atomic$par), names(p))
++    expect_scalar_and_atomic_tapes(pair)
+     expect_atomic_matmul_agreement(pair, p)
+ 
+     if (file == "opaka_quickstart_fit.rds") {
+       expect_equal(pair$atomic$he(p), pair$scalar$he(p), tolerance = 1e-8)
+     } else {
+-      info <- get("InfoADFunObject", asNamespace("RTMB"))
+-      expect_lt(.Call(info, pair$atomic$env$ADFun$ptr)$opstack_size, 1.2e6)
++      # 2.88 million operations with scalar taping (issue #172).
++      expect_gt(tape_size(pair$scalar), 2.5e6)
++      expect_lt(tape_size(pair$atomic), 1.2e6)
+     }
+ 
+     parameters <- pair$scalar$env$parList(p)
+@@ -63,6 +82,7 @@ test_that("atomic length composition products preserve bundled fits and derivati
+       ))
+     })
+     expect_gt(length(unmapped$atomic$par), length(p))
++    expect_scalar_and_atomic_tapes(unmapped)
+     expect_atomic_matmul_agreement(unmapped, unmapped$scalar$par, report = FALSE)
+   }
+ })
+@@ -71,11 +91,13 @@ test_that("atomic weight composition products agree on legacy and scheme paths",
+   d <- synth_full_data(wf_switch = 1L, lf_switch = 0L)
+   d$wf_n_f <- d$n_wf
+   legacy <- atomic_matmul_pair(function() synth_obj(d))
++  expect_scalar_and_atomic_tapes(legacy)
+   expect_atomic_matmul_agreement(legacy, legacy$scalar$par)
+ 
+   d$wf_rebin_s <- list(d$wf_rebin_matrix)
+   d$wf_scheme <- rep(1L, d$n_wf)
+   d$wf_nbins_i <- rep(d$n_wt, d$n_wf)
+   schemes <- atomic_matmul_pair(function() synth_obj(d))
++  expect_scalar_and_atomic_tapes(schemes)
+   expect_atomic_matmul_agreement(schemes, schemes$scalar$par)
+ })
+-- 
+2.43.0
+

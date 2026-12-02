@@ -1,0 +1,49 @@
+From 4a0e111b92da9eb086f04e31ad8b9ed1a94616f5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 05:30:32 +0000
+Subject: [PATCH 1/2] Drop the unused ADoverload from .opal_matmul() and date
+ the NEWS entry
+
+.opal_matmul() makes no subassignment, so the [<- overload does nothing.
+The #172 NEWS entry gains the date prefix used by the other entries.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DnfY2EssvjUFAJQ8m69y9k
+---
+ NEWS.md   | 8 ++++----
+ R/utils.R | 1 -
+ 2 files changed, 4 insertions(+), 5 deletions(-)
+
+diff --git a/NEWS.md b/NEWS.md
+index 288a816..da7c463 100644
+--- a/NEWS.md
++++ b/NEWS.md
+@@ -1,9 +1,9 @@
+ # opal 0.1.5
+ 
+-- [#172](https://github.com/N-DucharmeBarth-NOAA/opal/issues/172): Length and
+-  weight composition likelihoods now tape the catch-at-age × PLA products
+-  as atomic RTMB matrix operations, reducing tape size and speeding up
+-  derivatives without changing the model. This requires RTMB 2.0 or later.
++- 2026/12/02 ([#172](https://github.com/N-DucharmeBarth-NOAA/opal/issues/172)):
++  Length and weight composition likelihoods now tape the catch-at-age × PLA
++  products as atomic RTMB matrix operations, reducing tape size and speeding
++  up derivatives without changing the model. This requires RTMB 2.0 or later.
+ 
+ - 2026/12/01 ([#170](https://github.com/N-DucharmeBarth-NOAA/opal/issues/170)):
+   The development and CI environment (`renv.lock`) now uses
+diff --git a/R/utils.R b/R/utils.R
+index 150c125..a19d130 100644
+--- a/R/utils.R
++++ b/R/utils.R
+@@ -1,7 +1,6 @@
+ # Tape this product atomically without changing how other products are taped.
+ # Set opal.atomic_matmul = FALSE to use the caller's existing configuration.
+ .opal_matmul <- function(a, b) {
+-  "[<-" <- ADoverload("[<-")
+   if (!isTRUE(getOption("opal.atomic_matmul", TRUE))) return(a %*% b)
+   prev <- RTMB::TapeConfig(list(matmul = "NA"))$matmul
+   RTMB::TapeConfig(list(matmul = "atomic"))
+-- 
+2.43.0
+

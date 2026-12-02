@@ -9,6 +9,15 @@
   sandbox scripts load (about 30 min on 4 cores). The one locked version the
   mirrors cannot supply is foreign 0.8-92 (its tag is 0.8-91).
 
+- 2026/12/02: `opal-patches/172-atomic-matmul/`: three `git am` patches on
+  top of opal PR #173 (atomic catch-at-age × PLA products, issue #172),
+  merged into opal `dev`. They drop an unused `ADoverload` from
+  `.opal_matmul()`, date the NEWS entry, make `test-atomic-matmul.R` check
+  that the option-off objects really are scalar-taped (with larger,
+  independent parameter perturbations), and refresh the benchmark baseline
+  from a hosted run. The README records the checks, the CI results and why
+  the Opakapaka fit-count gate fails (follow-up: opal#174).
+
 - 2026/11/03: South-west Pacific albacore case study (`case-studies/swpo-alb/`).
   - An MFCL bridge from the 2024 WCPFC diagnostic model (two regions, MFCL
     2.2.7.0, now in `executables/`) to model region 1: M0 reproduces the

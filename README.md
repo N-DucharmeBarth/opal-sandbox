@@ -32,6 +32,7 @@ shared/                code used by more than one case study
   extractors/mfcl/     MFCL output extractors and .frq parser
   setup/               install script for R, opal, r4ss and Quarto in a cloud container
 simulations/           simulation studies of opal behaviour (selectivity, catch timing)
+opal-patches/          `git am` patch series for opal not tied to a case study (one folder per topic)
 tests/testthat/        unit tests for the shared extractors and converter
 executables/           SS3 (3.30.22.1-3.30.24.1) and MFCL (2.0.7.0, 2.2.7.0) binaries
 ```

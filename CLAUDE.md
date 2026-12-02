@@ -50,6 +50,11 @@ studies and `tests/testthat/` the tests of the shared code, which
   `opal-export/patches/` holds the same changes as `git am` patches.
   Files in `opal-export/` and `opal-patches/` are snapshots of opal and still
   name the pre-reorganisation paths (`code/rtmb/...`).
+* Top-level `opal-patches/<topic>/`: `git am` patch series for opal not tied
+  to a case study (e.g. `172-atomic-matmul/`), each with a README giving the
+  base commit, what each patch does, how to apply it and what was verified.
+  Export with `git format-patch` (`--binary` for binary files) and check that
+  the series applies to a clean checkout of the base.
 * `case-studies/io-yft/scripts/05-io-yft-ss3-to-opal-workflow.r`: end-to-end
   conversion, tests and fit C2 with the settings as an R list; companion to the step-by-step
   guide `vignettes/ss3-to-opal-workflow.qmd` (HTML + PDF), which shows its

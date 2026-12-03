@@ -28,6 +28,59 @@ The repository's `.Rprofile` activates renv, which tries to reach CRAN. Run R
 with `--no-init-file` or from outside the repository root. Scripts find the
 project root with `this.path::this.proj()`, so they still work from anywhere.
 
+## GitHub access to opal (N-DucharmeBarth-NOAA/opal)
+
+Claude sessions can read opal (clone, fetch, `gh api` GET: issues, PRs, runs,
+artifacts) but cannot push to it or write to it: the Claude GitHub App cannot
+be connected to the `N-DucharmeBarth-NOAA` organization, and the user cannot
+change that. Do not suggest reconnecting GitHub or installing the app for it.
+
+Workflow (used for #172 and #174; `opal-patches/174-multistart-count-gate/`
+is a full example):
+
+* Work in a local opal clone, commit, and export with `git format-patch`
+  (`--binary` for `baseline.rds` and other binary files) into
+  `opal-patches/<topic>/` here, with a README (base commit, what each patch
+  does, how to apply, what was verified locally and on hosted runners).
+  Check the series applies to a clean checkout of its base (`git worktree
+  add --detach`, `git am`, `git diff --quiet`). Push it on this repository's
+  branch; that push is the delivery.
+* Codespace set-up (the user, once per terminal): open a Codespace on
+  `N-DucharmeBarth-NOAA/opal` (any branch) and its terminal; `unset
+  GITHUB_TOKEN` so the CLI stops using the Codespace's automatic token for
+  that terminal; then `gh auth login` (GitHub.com, HTTPS,
+  "Login with a web browser", enter the code shown). Remind the user of this
+  when a `gh workflow run` or push from the Codespace is refused.
+* The user applies it in an opal Codespace. Give commands that need no
+  editing: clone this repository's branch to a fixed path (e.g.
+  `/tmp/opal-sandbox`) if absent, never a `/path/to/...` placeholder, and
+  chain steps with `&&` so a failed `git am` stops before anything is pushed
+  or dispatched. One command per block where they can run separately.
+* `benchmark.yaml` is not on opal's `main`, but the user can dispatch it on a
+  branch from the Codespace: `gh workflow run benchmark.yaml --repo
+  N-DucharmeBarth-NOAA/opal --ref <branch> -f timing_profile=smoke`, with
+  `-f base_ref=<sha>` for BASE-versus-HEAD and `-f update_baseline=true` for
+  a baseline refresh. Dispatched runs do not cancel each other, so several
+  can be started at once; each also runs the hours-long `instructions` job,
+  which only baseline refreshes need (the user can cancel it in the others).
+* `timing-ab` runs the harness (`tests/testthat/helper-*.R`, `dev/`) from the
+  HEAD checkout for both libraries, so a deliberate regression in the harness
+  must be confined to the child that loads `OPAL_BENCHMARK_HEAD_LIBRARY`
+  (see `174-multistart-count-gate/validation/`). Push such hooks only to
+  throwaway branches, check the hook is on the branch before dispatching,
+  and have the user delete the branches afterwards.
+* Claude reads results with `gh api`: runs and jobs
+  (`actions/runs/<id>/jobs`), job logs (`actions/jobs/<id>/logs`; gate
+  messages and `OPAL_BENCHMARK_BASE_SHA` are there) and artifacts
+  (`actions/artifacts/<id>/zip`). Artifact downloads redirect to Azure
+  storage hosts that vary, and the session's network refuses some; if one
+  is refused, ask the user to `gh run download` it in the Codespace and push
+  the files here. A baseline refresh combines the memory and instruction
+  artifacts with opal's `dev/combine-benchmark-baseline.R`.
+* Claude cannot comment on opal issues or PRs: draft issue text as
+  `opal-patches/<topic>/issue-draft-*.md` (whitelisted in `.gitignore`) and
+  give it to the user to post.
+
 ## Layout
 
 See README.md. Each stock has its own folder under `case-studies/`; code used

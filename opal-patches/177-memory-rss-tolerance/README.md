@@ -39,23 +39,12 @@ changes exactly the `memory` job's RSS rows and nothing else.
 
 `tests/testthat/helper-benchmark.R`
 
-1. New helper next to `benchmark_tolerance()`:
-
-   ```r
-   # Committed-baseline peak RSS varies about +/-10% between hosted runners
-   # (#177), so it is a creep check at 20%; same-runner A/B keeps `tolerance`.
-   benchmark_rss_tolerance <- function() {
-     value <- suppressWarnings(as.numeric(Sys.getenv("OPAL_BENCHMARK_RSS_TOL", "0.20")))
-     if (length(value) != 1L || !is.finite(value) || value < 0)
-       stop("OPAL_BENCHMARK_RSS_TOL must be a finite non-negative number")
-     value
-   }
-   ```
-
-   (Env override only; no new workflow input. It lets a dispatch or a local
-   run tighten or relax it without editing code.)
+1. No new setting: the 20% limit is a fixed argument default (agreed on
+   #177's discussion: no `OPAL_BENCHMARK_RSS_TOL` override).
 2. `compare_to_baseline(observed, baseline, tolerance = benchmark_tolerance(),
-   same_runner = FALSE, rss_tolerance = benchmark_rss_tolerance())`:
+   same_runner = FALSE, rss_tolerance = 0.20)`, with a comment that
+   committed-baseline peak RSS varies about +/-10% between hosted runners
+   (#177), so it is a creep check; same-runner A/B keeps `tolerance`:
    validate `rss_tolerance` like `tolerance`; compute a per-row limit
 
    ```r
@@ -97,7 +86,7 @@ changes exactly the `memory` job's RSS rows and nothing else.
   baseline) must now use `same_runner = TRUE` or a larger baseline, since 5 MiB
   of 40 MiB is under 20%; rewrite it so the floor and the 20% limit are each
   tested at the value where they bind.
-* `rss_tolerance = -1` and `OPAL_BENCHMARK_RSS_TOL=abc` error.
+* `rss_tolerance = -1` errors.
 * No baseline refresh: `baseline.rds` is unchanged (the #174 refresh is
   current).
 
@@ -114,8 +103,8 @@ changes exactly the `memory` job's RSS rows and nothing else.
   to 20%; and the issue's option 3 (same-runner A/B for every memory case) as
   the follow-up if one slips through.
 * Line ~158, ~202, ~209 and ~318 mention the 10% threshold for memory; make
-  each say which comparison it means, and mention `OPAL_BENCHMARK_RSS_TOL`
-  next to the `tolerance` dispatch input.
+  each say which comparison it means, and note that the `tolerance`
+  dispatch input raises the RSS limit only above 20%.
 * `NEWS.md`: one line under the development version if benchmark changes
   are recorded there (check the #174 entry's convention first).
 
@@ -171,10 +160,7 @@ rather than hard-coding MiB, so it stays right if the baseline is refreshed.
 * `issue-draft-*.md` only if a comment on #177 is wanted (Claude cannot post
   to opal).
 
-## Open questions for the user
+## Decisions
 
-* 20% or another value? The issue's table tops out at 1.116 on one CPU model;
-  20% leaves about 8 points over the worst observed reading. 15% would leave
-  only ~3.
-* Keep the env override `OPAL_BENCHMARK_RSS_TOL`, or hard-code 0.20 (the
-  issue's "one line")?
+* Limit: 20% (worst same-tree reading 1.116; 15% would leave ~3 points).
+* Fixed value, as the `rss_tolerance = 0.20` argument default; no env override.

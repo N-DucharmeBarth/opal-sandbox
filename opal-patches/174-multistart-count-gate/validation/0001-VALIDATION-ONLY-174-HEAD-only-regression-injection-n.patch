@@ -1,0 +1,63 @@
+From 4dfe1f9c6945bcf70b0fe44aa13e8fd1f64f9299 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 05:47:07 +0000
+Subject: [PATCH] VALIDATION ONLY (#174): HEAD-only regression injection; never
+ merge
+
+tests/testthat/_benchmark/inject names the regression (extracall: one extra
+counted objective call per gradient call; reltol: nlminb rel.tol = 1e-12).
+It applies only in the benchmark child that loads OPAL_BENCHMARK_HEAD_LIBRARY.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DnfY2HWztik7rP7PwGy87Q
+---
+ tests/testthat/helper-benchmark.R | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/tests/testthat/helper-benchmark.R b/tests/testthat/helper-benchmark.R
+index be3c457..aa4416c 100644
+--- a/tests/testthat/helper-benchmark.R
++++ b/tests/testthat/helper-benchmark.R
+@@ -116,6 +116,8 @@ benchmark_fit <- function(obj, parameters, record = FALSE, start = obj$par,
+     function(par) {
+       key <- paste0(kind, "_evals")
+       counts[key] <<- counts[key] + 1L
++      # VALIDATION ONLY (#174): one extra counted objective call per gradient call.
++      if (kind == "gr" && identical(getOption("opal.benchmark.inject"), "extracall")) fn(par)
+       value <- obj[[kind]](par)
+       if (record) {
+         events[[length(events) + 1L]] <<- list(kind = kind, par = par, value = value)
+@@ -144,7 +146,10 @@ benchmark_fit <- function(obj, parameters, record = FALSE, start = obj$par,
+   for (pass in seq_len(2L)) {
+     opt <- tryCatch(
+       stats::nlminb(start, fn, gr, lower = bounds$lower, upper = bounds$upper,
+-                    control = list(eval.max = 10000L, iter.max = 10000L)),
++                    control = c(list(eval.max = 10000L, iter.max = 10000L),
++                                # VALIDATION ONLY (#174)
++                                if (identical(getOption("opal.benchmark.inject"), "reltol"))
++                                  list(rel.tol = 1e-12))),
+       error = function(e) if (allow_nonconvergence) e else stop(e))
+     if (inherits(opt, "error")) return(failed(pass, conditionMessage(opt)))
+     if (opt$convergence != 0L) {
+@@ -395,6 +400,18 @@ benchmark_child <- function(case = NULL, library = NULL, iterations = 20L, idle
+     hwm <- benchmark_hwm()
+     return(list(hwm = hwm, metadata = benchmark_metadata(), load_mode = mode))
+   }
++  # VALIDATION ONLY (#174): tests/testthat/_benchmark/inject names a regression
++  # ("extracall" or "reltol") applied to the HEAD library only. Never merge.
++  inject_file <- file.path(benchmark_root(), "tests/testthat/_benchmark/inject")
++  head_library <- Sys.getenv("OPAL_BENCHMARK_HEAD_LIBRARY")
++  if (file.exists(inject_file) && !is.null(library) && nzchar(head_library) &&
++      identical(normalizePath(library, mustWork = FALSE),
++                normalizePath(head_library, mustWork = FALSE))) {
++    inject <- trimws(readLines(inject_file, n = 1L, warn = FALSE))
++    if (!inject %in% c("extracall", "reltol")) stop("Unknown injection: ", inject)
++    options(opal.benchmark.inject = inject)
++    message("Injected HEAD regression: ", inject)
++  }
+   run <- benchmark_operation(case)
+   result <- NULL
+   measured_run <- function() {
+-- 
+2.43.0
+

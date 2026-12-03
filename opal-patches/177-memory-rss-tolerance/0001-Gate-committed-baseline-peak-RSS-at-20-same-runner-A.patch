@@ -1,0 +1,282 @@
+From 608f835097821c562d2ce0614df356bb5d8f7786 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 22:51:43 +0000
+Subject: [PATCH] Gate committed-baseline peak RSS at +20%; same-runner A/B
+ keeps 10% (#177)
+
+Peak RSS of the same tree differs by about +/-10% between hosted runners,
+so the memory job failed unchanged code at random on the IO yellowfin cases
+(1.100 and 1.116 x baseline on #176). compare_to_baseline() now applies
+rss_tolerance = 0.20 (or tolerance if larger) to peak_rss_bytes when
+same_runner is FALSE, both for failures and for the refresh message, and
+returns the limit used. Same-runner A/B comparisons are unchanged.
+CONTRIBUTING.md documents both limits, corrects the IO YFT size and notes the
+same-runner gate for every case (option 3) as not implemented.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DnfY2FUiBC8RkFw1ANNQ6a
+---
+ .github/CONTRIBUTING.md                 | 38 ++++++++++++++++++++-----
+ NEWS.md                                 |  7 +++++
+ dev/run-benchmark-ab.R                  |  2 ++
+ tests/testthat/helper-benchmark.R       | 22 +++++++++-----
+ tests/testthat/test-benchmark-models.R  | 23 ++++++++++++++-
+ tests/testthat/test-performance-gates.R | 19 +++++++++++--
+ 6 files changed, 94 insertions(+), 17 deletions(-)
+
+diff --git a/.github/CONTRIBUTING.md b/.github/CONTRIBUTING.md
+index ae1ec36..cc714af 100644
+--- a/.github/CONTRIBUTING.md
++++ b/.github/CONTRIBUTING.md
+@@ -155,8 +155,8 @@ that fit's calls: it is reported, not gated. Allocation per evaluation is
+ gated through `opaka_fn` and `opaka_gr`. The full profile also compares
+ `bet_fit` and `io_yft_fit_evals` (one fit each), but only warns. The committed
+ baseline records these metrics as trends (Opakapaka counts as medians over
+-the eight starts); it still gates the fit cases' peak RSS and structural size,
+-which do not depend on the path.
++the eight starts); it still gates the fit cases' peak RSS (at +20%, below)
++and structural size, which do not depend on the path.
+ 
+ Weekly `timing-ab` retains the full 17-case, ten-round suite, comparing two
+ separately installed copies of the same exact `dev` SHA. This checks
+@@ -206,7 +206,10 @@ the job summaries report results even when a regression fails. Re-running a
+ workflow deletes the previous attempt's artifacts (its job summary remains), so
+ download them before re-running.
+ 
+-The default regression tolerance is `0.10` (10%). Manual dispatch accepts a
++The default regression tolerance is `0.10` (10%). The exception is peak RSS
++against the committed baseline in the `memory` job, which fails above +20%, or
++above `tolerance` if that is larger (Known limitations, below); same-runner A/B
++peak RSS uses `tolerance`. Manual dispatch accepts a
+ `tolerance` fraction and an `update_baseline` boolean. Set `update_baseline` to generate candidate
+ baselines, or set `OPAL_BENCHMARK_UPDATE=true` locally. Download the artifacts,
+ review the measured changes and metadata, and explicitly merge the memory
+@@ -315,7 +318,8 @@ injected cases. Peak RSS failed for `opaka_fn` (2.12×), `opaka_gr`
+ 368 MB baseline.
+ 
+ Unit tests (`test-performance-gates.R`, `test-benchmark-models.R`) cover
+-the comparison logic: the 10% threshold, the 5 MiB RSS floor, same-runner fit
++the comparison logic: the 10% threshold, the 20% committed-baseline peak-RSS
++limit, the 5 MiB RSS floor, same-runner fit
+ counts, paired-bootstrap intervals, baseline merging and A/B provenance. The
+ hosted runs above show the same gates working end to end on GitHub runners.
+ 
+@@ -350,9 +354,29 @@ branch on R 4.6.2.
+   reliable 15% detection for IO YFT, and over the 20-minute PR step limit.
+   Smaller slowdowns are caught by the instruction counts, which run daily
+   (below).
+-- **Peak RSS on large models.** Peak RSS must exceed both 5 MiB and 10%, so on
+-  the 368 MB IO YFT cases it misses increases below about 37 MB. Allocation and
+-  structural size still gate those cases.
++- **Peak RSS against the committed baseline.** Peak RSS of the same tree
++  differs by about ±10% between hosted runners (the IO YFT cases, about
++  180–200 MiB since #172, read 1.00–1.12 × one baseline in #177), so the
++  `memory` job fails peak RSS only when it exceeds the committed baseline by
++  both 5 MiB and 20%: a creep check, not a 10% gate. The four smoke cases
++  (`opaka_fn`, `opaka_gr`, `io_yft_fn`, `io_yft_gr`) are still gated at 10%
++  by the same-runner A/B (median of five rounds). Other cases (BET, tape
++  construction, reports, `sdreport`, trajectories) can rise 10–20% unnoticed,
++  and a baseline refresh resets the reference. Structural size, and allocation
++  outside the fit cases, still gate them at 10%. For a PR likely to change
++  memory, dispatch `benchmark.yaml` on its branch with `base_ref` and
++  `timing_profile: full`, which compares every case's peak RSS BASE versus
++  HEAD on one runner.
++  A same-runner gate on every case's peak RSS (#177's option 3) is not
++  implemented. It would either install BASE in the `memory` job (about
++  doubling its ~6 minutes of measurement and repeating `timing-ab`'s BASE
++  selection) or add an RSS-only pass over the non-smoke cases to the smoke
++  profile of `timing-ab` (reusing its libraries and waiver, but within the
++  20-minute PR step limit; the step now takes 7–11 minutes). Before choosing
++  its limit, measure each case's single-run HEAD/BASE spread in BASE=HEAD
++  hosted runs: one run per side may be too noisy for 10% on the smaller cases
++  (Opakapaka medians of five rounds reached 1.07). Revisit it if an RSS
++  regression outside the smoke cases slips through.
+ - **Runner hardware varies.** Fit counts and fit allocations depend on the CPU,
+   so they are compared BASE versus HEAD on one runner, never against the
+   committed baseline. Committed timing rows are reference values, not gates.
+diff --git a/NEWS.md b/NEWS.md
+index 6ebc564..fcb7f29 100644
+--- a/NEWS.md
++++ b/NEWS.md
+@@ -1,5 +1,12 @@
+ # opal 0.1.5
+ 
++- 2026/12/03 ([#177](https://github.com/N-DucharmeBarth-NOAA/opal/issues/177)):
++  The `memory` benchmark fails peak RSS against the committed baseline only
++  above +20% (and 5 MiB), instead of +10%: hosted runners differ by about
++  ±10% for the same tree, so unchanged code failed at random on the IO
++  yellowfin cases. Same-runner A/B peak RSS is still gated at 10%. Benchmark
++  harness only; the package is unchanged.
++
+ - 2026/12/03 ([#174](https://github.com/N-DucharmeBarth-NOAA/opal/issues/174)):
+   The `timing-ab` benchmark gates Opakapaka fit counts on eight paired starts
+   per revision (median of the per-start HEAD/BASE ratios), plus where the fits
+diff --git a/dev/run-benchmark-ab.R b/dev/run-benchmark-ab.R
+index b17344d..ccbc365 100644
+--- a/dev/run-benchmark-ab.R
++++ b/dev/run-benchmark-ab.R
+@@ -73,6 +73,8 @@ benchmark_ab_main <- function() {
+     observed <- x[x$version == "head", c("case", "metric", "value", "units")]
+     row <- compare_to_baseline(observed, x[x$version == "base", names(observed)],
+                                tolerance, same_runner = TRUE)
++    # Same-runner limits are all `tolerance`; keep the A/B columns uniform.
++    row <- row[, c("case", "metric", "baseline", "observed", "ratio", "pass")]
+     row$lower <- NA_real_
+     row$upper <- NA_real_
+     # A fit's allocation scales with its fn/gr calls, so it follows the
+diff --git a/tests/testthat/helper-benchmark.R b/tests/testthat/helper-benchmark.R
+index be3c457..1fadf46 100644
+--- a/tests/testthat/helper-benchmark.R
++++ b/tests/testthat/helper-benchmark.R
+@@ -516,8 +516,11 @@ benchmark_tolerance <- function() {
+ # Single-run wall time is recorded, never gated. Optimizer-path metrics are
+ # gated only when both sides ran on the same runner (`same_runner`), because
+ # they depend on the hosted CPU model when compared to a committed baseline.
++# Peak RSS of the same tree varies by about +/-10% between hosted runners
++# (#177), so against a committed baseline it is a creep check at
++# `rss_tolerance` (or `tolerance` if larger); same-runner A/B uses `tolerance`.
+ compare_to_baseline <- function(observed, baseline, tolerance = benchmark_tolerance(),
+-                                same_runner = FALSE) {
++                                same_runner = FALSE, rss_tolerance = 0.20) {
+   if (is.list(baseline) && !is.data.frame(baseline)) baseline <- baseline$results
+   required <- c("case", "metric", "value", "units")
+   for (x in list(observed, baseline)) {
+@@ -525,6 +528,9 @@ compare_to_baseline <- function(observed, baseline, tolerance = benchmark_tolera
+     if (anyDuplicated(x[c("case", "metric")])) stop("Duplicate benchmark case/metric.")
+   }
+   if (length(tolerance) != 1L || !is.finite(tolerance) || tolerance < 0) stop("Invalid tolerance.")
++  if (length(rss_tolerance) != 1L || !is.finite(rss_tolerance) || rss_tolerance < 0) {
++    stop("Invalid rss_tolerance.")
++  }
+   names(observed)[names(observed) == "value"] <- "observed"
+   names(baseline)[names(baseline) == "value"] <- "baseline"
+   # Compare every observed row. Missing stored metrics cannot silently pass.
+@@ -536,21 +542,23 @@ compare_to_baseline <- function(observed, baseline, tolerance = benchmark_tolera
+   valid <- is.finite(result$baseline) & is.finite(result$observed) &
+     result$baseline >= 0 & result$observed >= 0 &
+     result$units.observed == result$units.baseline
+-  peak_noise <- result$metric == "peak_rss_bytes" &
+-    result$observed - result$baseline < 5 * 1024^2
++  peak <- result$metric == "peak_rss_bytes"
++  result$limit <- if (same_runner) rep(tolerance, nrow(result)) else
++    ifelse(peak, max(tolerance, rss_tolerance), tolerance)
++  peak_noise <- peak & result$observed - result$baseline < 5 * 1024^2
+   recorded <- result$metric == "median_seconds" |
+     (!same_runner & benchmark_path_metric(result$case, result$metric))
+   result$pass <- valid & (recorded |
+                            peak_noise |
+-                           result$observed <= result$baseline * (1 + tolerance))
++                           result$observed <= result$baseline * (1 + result$limit))
+   result$pass[is.na(result$pass)] <- FALSE
+-  improved <- valid & result$ratio < 1 - tolerance
++  improved <- valid & result$ratio < 1 - result$limit
+   if (any(improved, na.rm = TRUE)) {
+     message("Performance improved beyond tolerance; refresh the benchmark baseline: ",
+             paste(paste(result$case[which(improved)], result$metric[which(improved)]),
+                   collapse = ", "))
+   }
+-  result[c("case", "metric", "baseline", "observed", "ratio", "pass")]
++  result[c("case", "metric", "baseline", "observed", "ratio", "limit", "pass")]
+ }
+ 
+ benchmark_metadata <- function() {
+@@ -579,7 +587,7 @@ benchmark_metadata <- function() {
+          rounds = Sys.getenv("OPAL_BENCHMARK_ROUNDS")),
+        threads = Sys.getenv(c("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")),
+        cpu = if (file.exists("/proc/cpuinfo")) unique(grep("^model name", readLines("/proc/cpuinfo"), value = TRUE)) else NA_character_,
+-       peak_rss_method = "Linux VmHWM minus a fresh idle process loading opal and bench; 5 MiB comparison floor",
++       peak_rss_method = "Linux VmHWM minus a fresh idle process loading opal and bench; 5 MiB comparison floor; limit +20% (or tolerance if larger) against the committed baseline, tolerance same-runner",
+        fit_evals_method = "Two-pass nlminb fits; Opakapaka count rows are medians over eight fixed starts; other fits use one start. Wrappers count actual calls; iterations summed across passes",
+        source_md5 = tools::md5sum(c(file.path(root, "tests/testthat/helper-benchmark.R"),
+                                   list.files(file.path(root, "data"), pattern = "\\.rda$",
+diff --git a/tests/testthat/test-benchmark-models.R b/tests/testthat/test-benchmark-models.R
+index 274ed21..1d5b747 100644
+--- a/tests/testthat/test-benchmark-models.R
++++ b/tests/testthat/test-benchmark-models.R
+@@ -35,6 +35,25 @@ test_that("benchmark comparison gates memory and structure, not single-run time"
+   peak$value <- 0
+   raised$value <- 5.1 * 1024^2
+   expect_false(compare_to_baseline(raised, peak)$pass)
++  # Committed-baseline peak RSS allows +20% (#177); same-runner A/B keeps 10%.
++  peak$value <- 100 * 1024^2
++  raised$value <- 115 * 1024^2
++  committed <- compare_to_baseline(raised, peak)
++  expect_true(committed$pass)
++  expect_equal(committed$limit, 0.20)
++  same <- compare_to_baseline(raised, peak, same_runner = TRUE)
++  expect_false(same$pass)
++  expect_equal(same$limit, 0.10)
++  raised$value <- 121 * 1024^2
++  expect_false(compare_to_baseline(raised, peak)$pass)
++  # A larger dispatched tolerance also widens the RSS limit.
++  expect_true(compare_to_baseline(raised, peak, tolerance = 0.25)$pass)
++  expect_equal(compare_to_baseline(raised, peak, tolerance = 0.25)$limit, 0.25)
++  expect_false(compare_to_baseline(raised, peak, rss_tolerance = 0.10)$pass)
++  # Low RSS readings within the committed limit do not ask for a refresh.
++  raised$value <- 85 * 1024^2
++  expect_no_message(compare_to_baseline(raised, peak))
++  expect_message(compare_to_baseline(raised, peak, same_runner = TRUE), "refresh.*baseline")
+   boundary <- x[x$metric == "mem_alloc_bytes", ]
+   raised <- boundary
+   raised$value <- 110
+@@ -61,6 +80,8 @@ test_that("benchmark comparison gates memory and structure, not single-run time"
+   expect_true(is.na(missing$baseline[missing$metric == "mem_alloc_bytes"]))
+   expect_error(compare_to_baseline(rbind(x, x), x), "Duplicate")
+   expect_error(compare_to_baseline(x, x, tolerance = -1), "Invalid tolerance")
++  expect_error(compare_to_baseline(x, x, rss_tolerance = -1), "Invalid rss_tolerance")
++  expect_error(compare_to_baseline(x, x, rss_tolerance = NA_real_), "Invalid rss_tolerance")
+   invalid <- x
+   invalid$value[2] <- NA_real_
+   expect_false(compare_to_baseline(invalid, x)$pass[2])
+@@ -415,6 +436,6 @@ test_that("model performance stays within the explicit measured baseline", {
+   details <- sprintf("%s %s: %.6g vs baseline %.6g (%+.1f%%; limit +%.1f%%)",
+                      failures$case, failures$metric, failures$observed,
+                      failures$baseline, 100 * (failures$ratio - 1),
+-                     100 * benchmark_tolerance())
++                     100 * failures$limit)
+   expect_true(all(comparison$pass), info = paste(details, collapse = "\n"))
+ })
+diff --git a/tests/testthat/test-performance-gates.R b/tests/testthat/test-performance-gates.R
+index 1213deb..ea50c64 100644
+--- a/tests/testthat/test-performance-gates.R
++++ b/tests/testthat/test-performance-gates.R
+@@ -71,6 +71,8 @@ test_that("paired timing confidence intervals gate confident regressions", {
+ })
+ 
+ test_that("15 percent memory and fit-count regressions fail without waiving the RSS floor", {
++  # Committed-baseline counts are recorded and committed-baseline peak RSS
++  # allows +20% (#177); the same-runner A/B gates all of them at 10%.
+   baseline <- data.frame(case = "example",
+                          metric = c("mem_alloc_bytes", "fn_evals", "gr_evals",
+                                     "iterations", "peak_rss_bytes"),
+@@ -82,12 +84,25 @@ test_that("15 percent memory and fit-count regressions fail without waiving the
+   expect_false(any(compare_to_baseline(observed, baseline, tolerance = 0.10,
+                                        same_runner = TRUE)$pass))
+   committed <- compare_to_baseline(observed, baseline, tolerance = 0.10)
+-  expect_identical(committed$pass, committed$metric %in% c("fn_evals", "gr_evals", "iterations"))
++  expect_identical(committed$pass, committed$metric %in%
++                     c("fn_evals", "gr_evals", "iterations", "peak_rss_bytes"))
+   peak <- baseline[baseline$metric == "peak_rss_bytes", ]
+   observed <- peak
++  # The 5 MiB floor binds below 50 MiB same-runner and 25 MiB committed.
+   observed$value <- peak$value + 5 * 1024^2 - 1
+-  expect_true(compare_to_baseline(observed, peak, tolerance = 0.10)$pass)
++  expect_true(compare_to_baseline(observed, peak, tolerance = 0.10, same_runner = TRUE)$pass)
+   observed$value <- peak$value + 5 * 1024^2
++  expect_false(compare_to_baseline(observed, peak, tolerance = 0.10, same_runner = TRUE)$pass)
++  small <- peak
++  small$value <- 20 * 1024^2
++  observed$value <- small$value + 5 * 1024^2 - 1
++  expect_true(compare_to_baseline(observed, small, tolerance = 0.10)$pass)
++  observed$value <- small$value + 5 * 1024^2
++  expect_false(compare_to_baseline(observed, small, tolerance = 0.10)$pass)
++  # Above the floor, committed peak RSS fails beyond +20%.
++  observed$value <- peak$value * 1.20
++  expect_true(compare_to_baseline(observed, peak, tolerance = 0.10)$pass)
++  observed$value <- peak$value * 1.201
+   expect_false(compare_to_baseline(observed, peak, tolerance = 0.10)$pass)
+ })
+ 
+-- 
+2.43.0
+

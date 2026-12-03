@@ -1,0 +1,62 @@
+From 9942ac5cf90c1a963e281abdbbce5d9cdff8536f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 22:52:09 +0000
+Subject: [PATCH] VALIDATION ONLY (#177): HEAD-only peak-RSS injection; never
+ merge
+
+tests/testthat/_benchmark/inject holds "rss <case> <fraction>": that case's
+benchmark child holds a touched block of <fraction> x its committed peak RSS
+through the measurement. Applies in the memory job and, in timing-ab, only in
+the child that loads OPAL_BENCHMARK_HEAD_LIBRARY.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DnfY2FUiBC8RkFw1ANNQ6a
+---
+ tests/testthat/helper-benchmark.R | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)
+
+diff --git a/tests/testthat/helper-benchmark.R b/tests/testthat/helper-benchmark.R
+index 1fadf46..46dc4c4 100644
+--- a/tests/testthat/helper-benchmark.R
++++ b/tests/testthat/helper-benchmark.R
+@@ -396,6 +396,29 @@ benchmark_child <- function(case = NULL, library = NULL, iterations = 20L, idle
+     return(list(hwm = hwm, metadata = benchmark_metadata(), load_mode = mode))
+   }
+   run <- benchmark_operation(case)
++  # VALIDATION ONLY (#177): tests/testthat/_benchmark/inject holds
++  # "rss <case> <fraction>". That case's child holds an extra touched block of
++  # <fraction> x its committed peak_rss_bytes through the measurement, so only
++  # peak RSS rises. It applies in the memory job (no OPAL_BENCHMARK_HEAD_LIBRARY)
++  # and, in timing-ab, only to the HEAD library. Never merge.
++  inject_file <- file.path(benchmark_root(), "tests/testthat/_benchmark/inject")
++  head_library <- Sys.getenv("OPAL_BENCHMARK_HEAD_LIBRARY")
++  inject_block <- NULL
++  if (file.exists(inject_file) &&
++      (!nzchar(head_library) ||
++       (!is.null(library) && identical(normalizePath(library, mustWork = FALSE),
++                                       normalizePath(head_library, mustWork = FALSE))))) {
++    inject <- strsplit(trimws(readLines(inject_file, n = 1L, warn = FALSE)), "\\s+")[[1L]]
++    if (length(inject) != 3L || inject[[1L]] != "rss") stop("Unknown injection: ", inject_file)
++    if (identical(inject[[2L]], case)) {
++      baseline <- readRDS(file.path(benchmark_root(), "tests/testthat/_benchmark/baseline.rds"))$results
++      bytes <- as.numeric(inject[[3L]]) *
++        baseline$value[baseline$case == case & baseline$metric == "peak_rss_bytes"]
++      if (length(bytes) != 1L || !is.finite(bytes) || bytes <= 0) stop("Bad injection: ", inject_file)
++      inject_block <- rep(as.raw(1L), bytes)
++      message("Injected HEAD peak RSS: ", case, " +", round(bytes / 1024^2, 1), " MiB")
++    }
++  }
+   result <- NULL
+   measured_run <- function() {
+     result <<- run()
+@@ -422,6 +445,7 @@ benchmark_child <- function(case = NULL, library = NULL, iterations = 20L, idle
+                             check = FALSE, filter_gc = TRUE, memory = TRUE)
+   }
+   peak <- benchmark_hwm()
++  if (!is.null(inject_block)) stopifnot(inject_block[[length(inject_block)]] == as.raw(1L))
+   state <- attr(run, "benchmark_state")()
+   obj <- state$obj
+   if (grepl("_makeadfun$", case)) obj <- result
+-- 
+2.43.0
+

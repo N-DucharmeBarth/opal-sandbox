@@ -8,8 +8,8 @@ every same-runner A/B comparison (`timing-ab`) keeps 10%. A validation-only
 patch injects peak-RSS increases for the hosted checks and must never be
 merged.
 
-**Status:** implemented and checked locally (below); hosted checks not yet
-run. Claude sessions can read opal but not push to it, so the commits are
+**Status:** implemented and checked locally (below); ready to apply. Hosted
+checks not yet run. Claude sessions can read opal but not push to it, so the commits are
 delivered here and applied from a Codespace.
 
 ## Base
@@ -71,7 +71,8 @@ delivered here and applied from a Codespace.
 `validation/0001` (**never merge**): if `tests/testthat/_benchmark/inject`
 holds `rss <case> <fraction>`, that case's benchmark child allocates and
 touches a raw block of `<fraction>` × the case's committed `peak_rss_bytes`
-before the measurement and holds it until the peak is read, so only peak RSS
+before the case's setup (some cases, `bet_fit` among them, peak during setup)
+and holds it until the peak is read, so only peak RSS
 rises (allocation and structural size are measured inside the timed
 expression and do not see it). It applies in the `memory` job (where
 `OPAL_BENCHMARK_HEAD_LIBRARY` is unset) and, in `timing-ab`, only in the
@@ -113,7 +114,10 @@ Smoke profile, as on PRs. Each dispatch also starts the hours-long
    without the hook:
 
    * `bench-177-rss-bet-fit`: `rss bet_fit 0.25`. Expected: `memory` fails
-     on `bet_fit peak_rss_bytes` alone (about +25%, limit +20.0%).
+     on `bet_fit peak_rss_bytes` alone (about +25%, limit +20.0%). The block
+     is 25% of the committed value, so on a runner that reads more than about
+     4% below the baseline the total stays under +20% and `memory` passes;
+     if so, the other cases' ratios in the same run show the runner offset.
    * `bench-177-rss-io-yft-gr`: `rss io_yft_gr 0.15`. Expected: `timing-ab`
      fails on `io_yft_gr peak_rss_bytes` (about 1.15, limit 1.10). `memory`
      sees +15% of the committed value on top of runner noise, so it may pass
@@ -131,7 +135,32 @@ Smoke profile, as on PRs. Each dispatch also starts the hours-long
 
 ## Verified (local)
 
-Pending: the tests run once R is installed in this session.
+R 4.6.2 with opal's locked packages (`shared/setup/install-r-opal.sh`),
+AMD EPYC, 2026-12-03.
+
+* `testthat::test_local(filter = "performance-gates|benchmark-models")` on
+  `608f835`: all pass (the measuring test is skipped without
+  `OPAL_BENCHMARK=true`).
+* Full `testthat::test_local()` on `608f835`: no failures; 4 skips
+  (benchmark measurement, fresh-process loading, two self-tests, all gated
+  by environment variables) and the usual composition-bin warnings.
+* Validation hook (`ac6326a`, opal installed into a scratch library,
+  `run_benchmarks(cases = "bet_fit")`, inject `rss bet_fit 0.25`, i.e.
+  +48.5 MiB of the committed 194.0 MiB):
+
+  | Child | `bet_fit` peak RSS | Allocation, structural size |
+  | --- | --- | --- |
+  | no injection | 216.0 MiB | 9.589e6, 6040 bytes |
+  | `memory` job (no HEAD library set) | 263.0 MiB | unchanged |
+  | `timing-ab` BASE library | 210.5 MiB | unchanged |
+  | `timing-ab` HEAD library | 263.4 MiB | unchanged |
+
+  `compare_to_baseline()` of the injected runs against the uninjected one:
+  ratio 1.218 and 1.219, limit 0.2, both fail. A first version allocated the
+  block after the case's setup and raised `bet_fit`'s peak by only ~1 MiB,
+  because `bet_fit` peaks during setup; the hook now allocates before it.
+* Both patches apply to a clean checkout of `69c7a09` (`git worktree add
+  --detach`, `git am`, `git diff --quiet` against `608f835` and `ac6326a`).
 
 ## Verified (hosted)
 

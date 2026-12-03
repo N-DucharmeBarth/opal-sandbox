@@ -1,4 +1,4 @@
-From 9942ac5cf90c1a963e281abdbbce5d9cdff8536f Mon Sep 17 00:00:00 2001
+From ac6326afad1eb9e223c9c8286197084a01442d81 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Thu, 3 Dec 2026 22:52:09 +0000
 Subject: [PATCH] VALIDATION ONLY (#177): HEAD-only peak-RSS injection; never
@@ -12,22 +12,23 @@ the child that loads OPAL_BENCHMARK_HEAD_LIBRARY.
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01DnfY2FUiBC8RkFw1ANNQ6a
 ---
- tests/testthat/helper-benchmark.R | 24 ++++++++++++++++++++++++
- 1 file changed, 24 insertions(+)
+ tests/testthat/helper-benchmark.R | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)
 
 diff --git a/tests/testthat/helper-benchmark.R b/tests/testthat/helper-benchmark.R
-index 1fadf46..46dc4c4 100644
+index 1fadf46..7a8e37a 100644
 --- a/tests/testthat/helper-benchmark.R
 +++ b/tests/testthat/helper-benchmark.R
-@@ -396,6 +396,29 @@ benchmark_child <- function(case = NULL, library = NULL, iterations = 20L, idle
+@@ -395,6 +395,30 @@ benchmark_child <- function(case = NULL, library = NULL, iterations = 20L, idle
+     hwm <- benchmark_hwm()
      return(list(hwm = hwm, metadata = benchmark_metadata(), load_mode = mode))
    }
-   run <- benchmark_operation(case)
 +  # VALIDATION ONLY (#177): tests/testthat/_benchmark/inject holds
 +  # "rss <case> <fraction>". That case's child holds an extra touched block of
-+  # <fraction> x its committed peak_rss_bytes through the measurement, so only
-+  # peak RSS rises. It applies in the memory job (no OPAL_BENCHMARK_HEAD_LIBRARY)
-+  # and, in timing-ab, only to the HEAD library. Never merge.
++  # <fraction> x its committed peak_rss_bytes from before the case setup (where
++  # some cases peak) through the measurement, so only peak RSS rises. It
++  # applies in the memory job (no OPAL_BENCHMARK_HEAD_LIBRARY) and, in
++  # timing-ab, only to the HEAD library. Never merge.
 +  inject_file <- file.path(benchmark_root(), "tests/testthat/_benchmark/inject")
 +  head_library <- Sys.getenv("OPAL_BENCHMARK_HEAD_LIBRARY")
 +  inject_block <- NULL
@@ -46,10 +47,10 @@ index 1fadf46..46dc4c4 100644
 +      message("Injected HEAD peak RSS: ", case, " +", round(bytes / 1024^2, 1), " MiB")
 +    }
 +  }
+   run <- benchmark_operation(case)
    result <- NULL
    measured_run <- function() {
-     result <<- run()
-@@ -422,6 +445,7 @@ benchmark_child <- function(case = NULL, library = NULL, iterations = 20L, idle
+@@ -422,6 +446,7 @@ benchmark_child <- function(case = NULL, library = NULL, iterations = 20L, idle
                              check = FALSE, filter_gc = TRUE, memory = TRUE)
    }
    peak <- benchmark_hwm()

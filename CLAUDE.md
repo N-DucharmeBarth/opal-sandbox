@@ -2,10 +2,14 @@
 
 ## R environment in cloud containers
 
-R is not preinstalled. `shared/setup/install-r-opal.sh` installs R 4.5,
-opal (dev), r4ss and Quarto into `/opt/renv45` through conda-forge and
-`git clone` (CRAN and GitHub HTTP are blocked). It takes 20-30 minutes, so run
-it in the background:
+R is not preinstalled. `shared/setup/install-r-opal.sh` installs R 4.6.2,
+opal (dev), r4ss and Quarto into `/opt/renv46`: R, compilers, system
+libraries and Quarto from conda-forge, and every R package built from source
+through `git clone` (`shared/setup/install-from-mirrors.R`; CRAN and GitHub
+HTTP are blocked, and conda-forge's R packages are not built for R 4.6). The
+packages are those of opal's `renv.lock` at their locked versions (as in
+opal's CI) plus r4ss and what the sandbox scripts load. It takes about
+30 minutes, so run it in the background:
 
 ```bash
 bash shared/setup/install-r-opal.sh > /tmp/install-r.log 2>&1
@@ -14,10 +18,10 @@ bash shared/setup/install-r-opal.sh > /tmp/install-r.log 2>&1
 In each new shell afterwards:
 
 ```bash
-export PATH=/opt/renv45/bin:$PATH LANG=C.UTF-8 LC_ALL=C.UTF-8
-export QUARTO_SHARE_PATH=/opt/renv45/share/quarto QUARTO_DENO=/opt/renv45/bin/deno \
-       QUARTO_ESBUILD=/opt/renv45/bin/esbuild QUARTO_DART_SASS=/opt/renv45/bin/sass \
-       QUARTO_PANDOC=/opt/renv45/bin/pandoc QUARTO_TYPST=/opt/renv45/bin/typst
+export PATH=/opt/renv46/bin:$PATH LANG=C.UTF-8 LC_ALL=C.UTF-8
+export QUARTO_SHARE_PATH=/opt/renv46/share/quarto QUARTO_DENO=/opt/renv46/bin/deno \
+       QUARTO_ESBUILD=/opt/renv46/bin/esbuild QUARTO_DART_SASS=/opt/renv46/bin/sass \
+       QUARTO_PANDOC=/opt/renv46/bin/pandoc QUARTO_TYPST=/opt/renv46/bin/typst
 ```
 
 The repository's `.Rprofile` activates renv, which tries to reach CRAN. Run R
@@ -46,6 +50,11 @@ studies and `tests/testthat/` the tests of the shared code, which
   `opal-export/patches/` holds the same changes as `git am` patches.
   Files in `opal-export/` and `opal-patches/` are snapshots of opal and still
   name the pre-reorganisation paths (`code/rtmb/...`).
+* Top-level `opal-patches/<topic>/`: `git am` patch series for opal not tied
+  to a case study (e.g. `172-atomic-matmul/`), each with a README giving the
+  base commit, what each patch does, how to apply it and what was verified.
+  Export with `git format-patch` (`--binary` for binary files) and check that
+  the series applies to a clean checkout of the base.
 * `case-studies/io-yft/scripts/05-io-yft-ss3-to-opal-workflow.r`: end-to-end
   conversion, tests and fit C2 with the settings as an R list; companion to the step-by-step
   guide `vignettes/ss3-to-opal-workflow.qmd` (HTML + PDF), which shows its

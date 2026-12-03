@@ -1,0 +1,166 @@
+From e67659c1dfa8cf433506fbb76b59566cb6d91ee5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 10:45:51 +0000
+Subject: [PATCH] Refresh the benchmark baseline for the atomic composition
+ products
+
+Hosted run 46862279595 at 56df161 (update_baseline, AMD EPYC 9V45),
+memory artifact 15592754914 and instruction artifact 15593822563, combined
+with dev/combine-benchmark-baseline.R. Tape sizes fall to 28-39% and
+instruction counts to 41-46% of the previous baseline; structural sizes and
+allocations are unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DnfY2EssvjUFAJQ8m69y9k
+---
+ tests/testthat/_benchmark/baseline.rds | Bin 2977 -> 2958 bytes
+ tests/testthat/test-benchmark-models.R |  13 +++++++------
+ 2 files changed, 7 insertions(+), 6 deletions(-)
+
+diff --git a/tests/testthat/_benchmark/baseline.rds b/tests/testthat/_benchmark/baseline.rds
+index eaeabb64254bf3e5cf7c4538ca997d98414e9672..526275a07f3d4b02e2436410f74e3843b43bd35d 100644
+GIT binary patch
+literal 2958
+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
+E03_(tI{*Lx
+
+literal 2977
+zcmV;S3tsdeiwFP!000001MM4IY#dj06Wg^N630nP3<9JnRn>-e*YkcjR9QO-aYSsV
+zj$P6hlRJ0rc&FaoS>|CUQH3G|QhpGj1*!Z%(gNy3pz`hqkMK|tYAY30LQsm-4<w*M
+z2#HEad^DUpJ9oS@b~m<@G;X?<?7R2OdEayIoOAa2*p@<}&{gQ}=_+*fz{kSC=;YBu
+z<}s-x7X?Gr3x&-$0(3JV(Xkso4Z?T^KJ~-6-D{wEWY*9;LADdsHypUH33lG$`JDd_
+z&HEGiZn)6_Tblr%G(7)W!v>nLz}|4sZ59ca1@W~7-avuQRiC9HeKlqSbQb#PA%a8C
+zKe>URy|E|KU9v%@Tj?|xn%4?8=z8W!XL($1G<bgkcdiX!>6P$~0CpsRWdXf0AFxG(
+z5I4yJss`6P9NsQfv*y{PYBs9KtzTjIrShJ3VVX@L2WrH2QQZs(_Ubm%e|wG8OjNCU
+z*tAZDBsD7t{RoGV4@$Md2O0#;n|=^vpgTg;Ag0#{LWJkdz&%A6oA?2^D<Z*ixLa>T
+zVFupO@x7yCpHt85q`o;nGvDHd#7Cj))q{7DRUI8WI(Brt{&eh|RvjHXI(Bs2U?;&=
+zx8B5W5w||r=E4BL&g}iu(5};5p)mUN*Z*|{0HeFng#sO)I#Y<p-n)-y#$C_dM901N
+zz4G8W7|UnR#dzhzg(m*lyHB^JvmTJgDgL>H?$L5WcUOCPf4=j!7hZ??!R}bG@^=~C
+z-!HVIE4zuD<K<**>bdvq&gb8tcw>7Wi19x(^m;r#F;Z@;$G;!`<<wc~pBLVsoJT+Q
+zR#T5BkGHkEeCuET@ycU`!q`W5J=lAW`q_Ure*V%^O?ijT-;o*bo%jxYu=g7k<Wu_d
+z<*c87_R{ILbl<-55eG2J-%IEoKbz1!@oYP~^45uG{sWqq|MzB=?&sYX+R}aeSJusd
+zF>3wd(U|Thk0tURX{%@X3+I}0KKEQQCiAgJKk}JdFMz*>e*elK<@@SiV!9Xq`&e6k
+zxBc<V!mq*4H~;Rp_q|O0e1eOgKmY2J@wmTob7q{m<&M~2U)z1=50w6i3t2z^c#3aJ
+zcmA&5e4qOH2MOJ`1{1nN7uwO4drs9BKM&(uujS}=zuuPawt+8xfX?sdACKuCPW1fI
+zbI04#EtH#b{Fjrl>F2#)`pRp^DBkFs|IFBZ{>5^W{`ebTot>Q>oeMwremZ{nZ}UH;
+z@NfQb*X>U~{Y<Xu(3?H;dRot}HWTbc_3)CD4)e>Iyn7AoFu%^2Zv-7W%&#-%S5=1{
+zt-13shBW?4J}7i=h6kIN;5w>-;6nUj?M{H*7zL~%xuHfv-^C0)E@jvxs=Hy3W7zL|
+zizUW%8~koQ4Sz0Pym%rn8COxjBs1U^8-=Lk_&^V{w~~u1LkX)*$!{ygkjRT_Q4ou~
+z!12O}tdEEqH#@U0hjzOps)k4u3n8rQhHOY8)_D=B0?~*qSR#=Hfyb(p&=qp@AD-qG
+zh#!C(Ik}{kMDF&cT)rq8yK}fVp3qfOm5U8rth)8+L~*Vjfh82Bj~RcMK1e2mYDq8g
+zz)O>g=v3r0|4O&$;%7y%#LFe2IBP*zMcmPeBiu|xxG5ZRV5lgL2+{~2Tg*|764Gsc
+zRId|%p=LO;mo8;fFBY3oeZKB3reEJTDRQ%T$u?a~4D3t8`eZ<tm`#0BB})<0n>Z?&
+z_SHR`v|`r~uDJCyh^pRP`h`??6r?H)5XT`9xC_LLp>a55{Jg8>Yc1Gjp^tEAE~tsC
+zZ(suWl2BqscY!yVi9*RJi3-CKTCjQ~x*$tWl#-P51Y_P!RbZc|XC}s&oTZOF7OCS(
+z8uYLQnT5TL`MIix>=jHChAUo;3^!L{c+vCchpD7ufa<p8ooG%f1lbT_Ry<3r?p`Ut
+zx{jr*{=tK8I38KtX!A(m1ityB>j}d9WK~gAo)<-f&l$~l_fOAGP9B&xr;ak31TZ?i
+zZ#)N@9Gy78V)Edjneo{%6P}od_P1>Bo}BUHl`w1sBg4aUZdi$|6837tlg0fJhU&CN
+z#*iOYvfe<+`3CL^hBNwS_-+z%065!f^xNeuG{5x=IXCpAVIS4a$Y;yni^7o98tmxr
+zddRa_B!_Ozt<RYa-*en*x*L6XQP@G^2g<l>NzdgUvN|x-?Nbv+%*ojab7p+{!03Lq
+zAU91NIWRePc=YHB&$dr|@^A*cJo@g8_Y_ArZT|>2I<cQSaOB>7oN<pPb2?w#=lO&?
+z;(M3`f#>IFXXC)*?x~G`YJvl^qku!4<CCDmxptLsjV2vO10S5i(S_t-9l3a$?BNt{
+z!X4va$s5Rb12}G-s<%wY{Zn<qg^OOX0k06QUIjT8=eXe>&Z!U2`P`z98VxvwxcFtv
+zL3~6Yh3>sz54Y4p<ASJGBQ`wuJ>Wx`(brbI7&{VCoN8NGHbhmG6iJXI4LhnW@`7Or
+z3KDF^VR*7-^O~yaHqnq{$g*uag2u}VA%bm)24Z-UjBQOf6iww-L3IqxGO(^1Smt#_
+z;6;+kMewd7ijEb_5P99=HAS+KtP6%ABMBJ{4~s;=qAm!!AcGh~QUt-_4OKK`K(}p%
+zXQ;Y>HC<DPW$UsI%1gx1R9Q15RT5;0;SnTgmS_=Clte+(c%)mJB7+EGYZ_XTi&RCH
+zuqD!sMo$sNCRjrTCKgf*O;S@k6l8$TqGcEc#-hlpx?<~sWH=&$iOBG5RnUN+qexg1
+z6=d_Wja5}tRIJL9q^Edbp@meW12?2vk_@uIW>D4=6$KlqTtn7vq!W1J7~o68qOTL6
+z!<vL7!&<`Q4Fep5c#9`Q15H&2^RVPZa1bnBx*h~O#E>Of)GS5Bj^rqYgb4zL4Mjyt
+z>Sto9n!~F^Q*_O-RBE=394u)_k$6y-;W;`u7W2TxvTd-205{FHbV&vF8lT$h@Rp|Y
+zmTGIVq{<j6f}vWr>}VQj?Kn#AWMFYSv6?psn?UXv2Jzppg2Lenslx6l#yhfx{Q1&!
+z!nC{=rZklsPA-hZX`OGgO|W;pd}^rC!sZj}WdmmmoNaIp1TEYSte2Zl9O8qo$YojB
+zynB;#)LrXjQ*|!OuqKlgy|nfaXflH;B&@XX8CwsZs%b%<2}yOUs}Eitr@YJ89#mO&
+z*$`dRHe7+*ifgcT-!0;XXVPn#Ib+wpnklDDh>fqG&lQTYl;2`gujN@yKdpr!1t2ux
+zX658f3DQoM9j)m<5Z?X<|LQNSulBn3C9XlQ;_mO7@4R06p6KdtE~fv2l3A0jE&Dm&
+z3xJFOawA(omLfqiBWi|#2sRYi(IJ&VC|{FpW@`flg6lxe$1?GntrV83jjo)S!PXYZ
+zN@_sTBVb*FcQc}y9kSzgfu$IZ%?qlkC46@lR^6mf^buL_G$}ewicXVaO-%}enfqR9
+zQe<yZbXpaiRz;^(agAFQ*Qy1v+7?NtRncixbXpZxtX0uzFs#2h(`i+#vQ@ESZMq#w
+z>N(%7+eN7)=p~vOvJx|oD$i7WLbyemecH|ZA<1c6sBA(PAlxb9dqw()r8aMqs^yBK
+zxE^4YJ-rW5@se^NL(N(!0|Bm(8Zxs?wn1hIhc>D;%qV2n33?%UHiHUtWj~$Tt{<}Y
+z!X|c__cf|0bUeStw1DCcQrKj+Gr%sj(Q$E3YF`84c{G<^t>};Aw1Gla>trj+KDvC6
+z#Vs=ZLU1Zd?{9SBM#NSoy)m8mBdL<pMo1RECGa92!``)7Ew=?jg-PPYUBQ=ZC06WZ
+zB#%G<qVd#{6*ID<SE@J}PAY|9nC17MzH+P+(}1@k%Q7UC8ZTXCDH5b)yr}2AJ=BTZ
+zHAHSdt%u@{218l)PYFHr0uh_+Y<|lQY*7&Tq(;)~Q9~`I?Fx?vD;~JYHq#|sVWY67
+XUoVtxQ8f%!+8qA}p4Q8HA4dQH;I_@N
+
+diff --git a/tests/testthat/test-benchmark-models.R b/tests/testthat/test-benchmark-models.R
+index f2a4ab5..525c528 100644
+--- a/tests/testthat/test-benchmark-models.R
++++ b/tests/testthat/test-benchmark-models.R
+@@ -1,9 +1,10 @@
+-# Baseline calibration: 2026-12-01, hosted Ubuntu 22.04, R 4.6.2, RTMB 2.0,
+-# TMB 1.9.25, one OMP/OpenBLAS/MKL thread, opal commit 3caa21a (PR 2, the
+-# R 4.6.2 refresh), run on the opal-sandbox mirror at 32692e5: run
+-# 46556002290 attempt 1. Memory/timing/count rows: artifact 15444102703
+-# (AMD EPYC 9V74). Instruction rows: artifact 15443948028 (AMD EPYC 9V74,
+-# Valgrind 3.18.1). Combined with dev/combine-benchmark-baseline.R.
++# Baseline calibration: 2026-12-02, hosted Ubuntu 22.04, R 4.6.2, RTMB 2.0,
++# TMB 1.9.25, one OMP/OpenBLAS/MKL thread, opal commit 56df161 (#172, atomic
++# catch-at-age x PLA products; tape sizes fall to 28-39% and instruction
++# counts to 41-46% of the previous baseline): run 46862279595 attempt 1.
++# Memory/timing/count rows: artifact 15592754914 (AMD EPYC 9V45). Instruction
++# rows: artifact 15593822563 (AMD EPYC 9V45, Valgrind 3.18.1). Combined with
++# dev/combine-benchmark-baseline.R.
+ test_that("benchmark comparison gates memory and structure, not single-run time", {
+   old <- Sys.getenv("OPAL_BENCHMARK_TOL", unset = NA_character_)
+   on.exit(if (is.na(old)) Sys.unsetenv("OPAL_BENCHMARK_TOL") else
+-- 
+2.43.0
+

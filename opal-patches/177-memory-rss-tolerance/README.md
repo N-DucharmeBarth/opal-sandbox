@@ -8,8 +8,10 @@ every same-runner A/B comparison (`timing-ab`) keeps 10%. A validation-only
 patch injects peak-RSS increases for the hosted checks and must never be
 merged.
 
-**Status:** implemented and checked locally (below); ready to apply. Hosted
-checks not yet run. Claude sessions can read opal but not push to it, so the commits are
+**Status:** applied as
+[N-DucharmeBarth-NOAA/opal#179](https://github.com/N-DucharmeBarth-NOAA/opal/pull/179)
+(head `5fab016`, identical to `608f835`); all PR checks pass; hosted checks
+below. Claude sessions can read opal but not push to it, so the commits are
 delivered here and applied from a Codespace.
 
 ## Base
@@ -164,4 +166,35 @@ AMD EPYC, 2026-12-03.
 
 ## Verified (hosted)
 
-Not yet run.
+2026-12-04, smoke profile, head `5fab016`. Throwaway branches
+`bench-177-rss-bet-fit` (`7475c1e`) and `bench-177-rss-io-yft-gr` (`18cbeac`)
+are the hook plus the inject file on `5fab016`, with `base_ref=5fab016`.
+Ratios are against the committed baseline (`memory`) or BASE on the same
+runner (`timing-ab`, median of five rounds).
+
+| Check | Run | CPU (`memory` / `timing-ab`) | Result |
+| --- | --- | --- | --- |
+| PR push, `memory` 1 of 3 | 47235512323 | not read | `memory` and `timing-ab` pass (artifact host refused by this session's network) |
+| `memory` 2 of 3 | 47236288394 | EPYC 9V45 / EPYC 7763 | passes; peak RSS 0.95-1.10 (`opaka_gr` 1.104, `bet_fit` 1.103, `opaka_fn` 1.101); `io_yft_*` 1.03-1.04; A/B 0.96-0.99 |
+| `memory` 3 of 3 | 47236294429 | EPYC 9V74 / Xeon 8573C | passes; peak RSS 0.92-1.06; `io_yft_*` 0.97-1.04; A/B 0.99-1.01 |
+| `rss bet_fit 0.25` | 47236357656 | EPYC 9V45 / EPYC 9V45 | `memory` fails on `bet_fit peak_rss_bytes` alone (1.396, limit 0.2); other cases 0.92-1.11; `timing-ab` passes (`bet_fit` is not a smoke case) |
+| `rss io_yft_gr 0.15` | 47236376003 | EPYC 9V45 / EPYC 9V45 | `timing-ab` fails on `io_yft_gr peak_rss_bytes` alone (1.432; other cases 1.00); `memory` also fails on it (1.214) |
+
+* **Acceptance 1 holds**: `memory` passed on all three runs of the tree.
+  Run 47236288394 would have failed the old 10% gate: `opaka_gr` (1.104,
+  about +6 MiB) and `bet_fit` (1.103, about +20 MiB) are both over 10% and
+  over 5 MiB, on unchanged code. The noise is not only the IO YFT cases.
+* **Acceptance 2, `bet_fit`**: caught. The block was 48.5 MiB (25% of the
+  committed 194.0 MiB); the run read 1.396, versus 1.103 uninjected on the
+  same CPU model in 47236288394.
+* **Acceptance 2, `io_yft_gr`**: caught, but by more than intended. The
+  block was 29.9 MiB (15% of the committed 199.5 MiB), yet HEAD's median
+  peak RSS rose 89.6 MiB (BASE 207.7, HEAD 297.3 MiB; the other three smoke
+  cases 1.00). R raises its garbage-collection trigger in proportion to the
+  live heap, so a live block lets more garbage accumulate before each
+  collection; `io_yft_gr` makes a lot of garbage (20 repeated gradient
+  calls), so its peak rose about three times the block. `bet_fit`, which
+  peaks while building the tape, rose by about the block. This is how a
+  real increase in live memory would behave too, but it means this run shows
+  a 43% increase being caught, not 15%. A run with `rss io_yft_gr 0.05`
+  (about 10 MiB, expected peak about +15%) would test the 10% limit itself.

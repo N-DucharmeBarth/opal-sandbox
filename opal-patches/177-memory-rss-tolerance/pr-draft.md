@@ -54,11 +54,19 @@ Hosted (`benchmark.yaml`, smoke profile):
 
 | Check | Run | CPU | Result |
 | --- | --- | --- | --- |
-| `memory` on this branch, 1 of 3 | | | |
-| `memory` on this branch, 2 of 3 | | | |
-| `memory` on this branch, 3 of 3 | | | |
-| `bet_fit` +25% (throwaway branch): `memory` fails | | | |
-| `io_yft_gr` +15%, HEAD only (throwaway branch): `timing-ab` fails | | | |
+| `memory` on this branch, 1 of 3 (PR push) | 47235512323 | | passes |
+| `memory` on this branch, 2 of 3 | 47236288394 | EPYC 9V45 | passes; peak RSS 0.95-1.10, `io_yft_*` 1.03-1.04 |
+| `memory` on this branch, 3 of 3 | 47236294429 | EPYC 9V74 | passes; peak RSS 0.92-1.06, `io_yft_*` 0.97-1.04 |
+| `bet_fit` +25% (throwaway branch): `memory` fails | 47236357656 | EPYC 9V45 | fails on `bet_fit` alone, 1.396 (limit +20%) |
+| `io_yft_gr` +15% of baseline, HEAD only (throwaway branch): `timing-ab` fails | 47236376003 | EPYC 9V45 | fails on `io_yft_gr` alone, 1.432 HEAD/BASE (limit 1.10) |
+
+Run 47236288394 shows the problem this fixes: on unchanged code `opaka_gr`
+(1.104) and `bet_fit` (1.103) were over the old 10% limit and the 5 MiB floor.
+In the `io_yft_gr` check the 29.9 MiB block raised peak RSS by 89.6 MiB:
+R's garbage-collection trigger grows with the live heap, so a garbage-heavy
+case (repeated gradient calls) peaks higher by a multiple of the extra live
+memory. The run shows a 43% increase being caught; the 10% same-runner limit
+itself is covered by the unit tests.
 
 ## Checklist
 

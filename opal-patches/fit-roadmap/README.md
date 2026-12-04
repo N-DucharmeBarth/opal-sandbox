@@ -46,8 +46,10 @@ Work always starts from `upstream/dev`.
   fit passes the gradient check. #178 stays open until `dev` merges into
   `main` (or the user closes it).
 * Issues, all open, posted 2026-12-04. Parents have no PR of their own; each
-  closes with its last sub-issue (`Closes #<parent>` in that PR's text takes
-  effect once it reaches opal's default branch).
+  is closed with its last sub-issue (see "Closing issues").
+* opal's default branch is `main`, and every PR here targets `dev`, so
+  GitHub's closing keywords in PR text never take effect. Issues are closed
+  by the user when their PR merges into `dev` ("Closing issues").
 
 | Parent | Sub-issues (one PR each) |
 | --- | --- |
@@ -128,6 +130,9 @@ any rebase.
 * Gates work on the dependency table: tells a track when its inputs have
   merged and it must rebase.
 * Syncs the fork's `dev` after every merge (Rules for the fork, above).
+* After every merge, gives the user the command that closes the PR's issue
+  (and its parent, on the parent's last sub-issue), then checks with
+  `gh api` that it is closed ("Closing issues").
 * Before telling the user a branch is ready to open or merge: checks it
   contains the current upstream `dev` tip
   (`git merge-base --is-ancestor upstream/dev origin/<branch>`) and that
@@ -156,8 +161,9 @@ Never writes to upstream.
     locally (commands and results) and, later, hosted results (run ids,
     results).
   * `pr-draft.md`: the PR text, mirroring opal's PR template if it has one,
-    ending with `Closes #<issue>` (and `Closes #<parent>` on a parent's last
-    sub-issue), and the attribution footer from the session's instructions.
+    with an `Issue: #<issue> (part of #<parent>)` line near the top (no
+    closing keywords: they do nothing on a PR into `dev`), and the
+    attribution footer from the session's instructions.
     Timing-sensitive PRs say whether the smoke A/B is expected to change.
 
 Nothing from `opal-sandbox` goes into the opal branch.
@@ -241,6 +247,29 @@ that branch has merged and its own branch is rebased onto upstream `dev`.
   touches `data-raw/generate-io-yft*`, `data-raw/io-yft-setup.R`,
   `inst/extdata/io_yft_*` or `data/io_yft_*`. Binary files cannot be
   merged; a conflict there means regenerating.
+
+## Closing issues
+
+An issue is closed when its PR merges into upstream `dev`, by the user (the
+sessions cannot write to upstream). After each merge the orchestrator gives
+one command, with the real issue and PR numbers, e.g. for #195 merged in
+PR #196:
+
+```bash
+gh issue close 195 --repo N-DucharmeBarth-NOAA/opal --comment "Done in #196, merged into dev."
+```
+
+On a parent's last sub-issue, the same command closes the parent too:
+
+```bash
+gh issue close 194 --repo N-DucharmeBarth-NOAA/opal --comment "Done in #200, merged into dev." && gh issue close 190 --repo N-DucharmeBarth-NOAA/opal --comment "All sub-issues (#193, #194) merged into dev."
+```
+
+Parents and their last sub-issues: #190 with #194, #171 with #192, #180 with
+#182, #184 with #188. "Closed" therefore means "on `dev`", not released on
+`main`. `STATUS.md` shows each issue as in progress, PR open, merged into
+`dev`, or closed; an issue merged but not yet closed is flagged there until
+the orchestrator sees it closed.
 
 ## Where the records live
 

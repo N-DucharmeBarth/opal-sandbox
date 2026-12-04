@@ -28,6 +28,20 @@ Rules for the fork:
   `git fetch upstream dev && git push origin upstream/dev:refs/heads/dev`
   (fast-forward only; a refused push means something was committed there
   by mistake: stop and tell the user).
+* Actions is enabled on the fork with opal's own workflows left on, so
+  pushes to the fork run them there. Before every push to a PR branch:
+  `git fetch origin` and, if the branch exists there,
+  `git merge --ff-only origin/<branch>`, so nothing pushed to it (by the
+  user or a workflow) is overwritten by `--force-with-lease`.
+  `document.yaml` runs on any fork branch push touching `R/` and commits
+  "Update documentation" if `man/`, `NAMESPACE` or `DESCRIPTION` differ
+  from what roxygen makes. Such a commit means the local roxygen output
+  differs from CI's: report it to the orchestrator rather than keep
+  working around it. Each sync of the fork's `dev` runs R-CMD-check,
+  test-coverage and pkgdown (deploying to the fork's `gh-pages`) in the
+  fork; ignore those runs, the CI that counts is upstream's on the PR.
+  Scheduled workflows do not run in forks; if any appear in the fork's
+  Actions tab, tell the user.
 
 Clone layout in every session:
 
@@ -374,8 +388,8 @@ and its notes below filled in:
 
 1. Done 2026-12-05: `N-DucharmeBarth/opal` is in the Claude GitHub App's
    repositories, so sessions can attach the fork with push access.
-2. Enable Actions on the fork (Actions tab → enable). Needed only for
-   #191's hosted run; scheduled workflows stay off in forks.
+2. Done 2026-12-05: Actions enabled on the fork, opal's own workflows
+   left enabled (see "Rules for the fork").
 3. Optional: check upstream Settings → Actions → General → "Approval for
    running fork pull request workflows" (the default, first-time
    contributors only, needs no clicks for your PRs).

@@ -10,9 +10,10 @@ from a saved fit.
 
 ## Change
 
-- [ ] Wrap each pass of `.opal_optimise()`'s loop, and the loop as a whole,
-      in `system.time()`; store the elapsed seconds per pass and in total in
-      `x$fit$diagnostics$optimisation$elapsed`.
+- [ ] Store the elapsed seconds per pass and in total in
+      `x$fit$diagnostics$optimisation$elapsed`, reusing the per-pass timing
+      that `opal_fit(verbose = )` (#<verbosity>) already measures rather
+      than timing again.
 - [ ] #178's Newton polish gets its own elapsed time in its record, and the
       total includes it.
 - [ ] Document the fields (`opal_fit()` details), NEWS.

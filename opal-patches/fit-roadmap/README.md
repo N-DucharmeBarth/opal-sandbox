@@ -242,6 +242,24 @@ that branch has merged and its own branch is rebased onto upstream `dev`.
   `inst/extdata/io_yft_*` or `data/io_yft_*`. Binary files cannot be
   merged; a conflict there means regenerating.
 
+## Where the records live
+
+This plan, `CLAUDE.md` and the issue drafts are on `main` (merged from
+`claude/admiring-lovelace-a02mj6`), so every new session reads the fork
+workflow. While the work runs, `STATUS.md` lives on the orchestrator's
+branch and each track's `prs/<branch>/` notes and drafts on its sandbox
+branch, not on `main`. That is expected: the orchestrator merges the
+tracks' sandbox branches into its own as series land, and the user merges
+the orchestrator's branch into `main` at the end, or every so often to make
+the board visible there. The orchestrator gives the command, e.g.:
+
+```bash
+gh pr create --repo N-DucharmeBarth/opal-sandbox --base main --head <orchestrator branch> --title "Fit roadmap: status and PR records" --body "STATUS.md and per-PR notes and drafts for opal #181-#195."
+```
+
+The sandbox's `tests.yaml` runs on such PRs; they touch no code, so it
+should pass.
+
 ## User commands
 
 Any terminal with `gh` logged in as `N-DucharmeBarth` (in a Codespace:
@@ -336,14 +354,16 @@ and its notes below filled in:
 
 ## Orchestrator kickoff
 
-Start a new Claude Code session on this repository (N-DucharmeBarth/opal-sandbox)
+Once this branch has merged into `main`, start a new Claude Code session on
+this repository (N-DucharmeBarth/opal-sandbox, `main`)
 and send:
 
-> Fetch branch `claude/admiring-lovelace-a02mj6` and merge it into your
-> branch. Read `CLAUDE.md` and `opal-patches/fit-roadmap/README.md`, and
-> act as the orchestrator it describes. First: attach the fork (push) and upstream
-> (read), check upstream `dev`'s tip against the fork's `dev` and the state
-> of issues #181-#195 with `gh api`, create
-> `opal-patches/fit-roadmap/STATUS.md`, push, then start tracks A, D and P
-> as child sessions with the track prompt. Tell me what you started and
-> when to expect the first branches.
+> Read `CLAUDE.md` and `opal-patches/fit-roadmap/README.md`, and act as
+> the orchestrator it describes. First: attach the fork (`add_repo`
+> N-DucharmeBarth/opal, push) and upstream (`add_repo`
+> N-DucharmeBarth-NOAA/opal, read), set up a clone as in the plan's
+> "Repositories" section, and check that the fork's `dev` matches upstream
+> `dev`. Check the state of issues #181-#195 with `gh api`, create
+> `opal-patches/fit-roadmap/STATUS.md` on your branch, and push. Then start
+> tracks A, D and P as child sessions with the track prompt. Tell me what
+> you started and when to expect the first branches.

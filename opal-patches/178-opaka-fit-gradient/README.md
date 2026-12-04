@@ -108,6 +108,6 @@ head `babf3a6`, whose tree is identical to the local branch
 | selftest | 47316638967 | success |
 | document | 47316393653 | success |
 | render-documents | 47316393689 | success |
-| benchmarks | 47316638933 | memory success; timing-ab running at the time of writing |
+| benchmarks | 47316638933 | success (memory, timing-ab; instructions skipped on PRs) |
 
 The pkgdown logs do not name the runner's CPU model.

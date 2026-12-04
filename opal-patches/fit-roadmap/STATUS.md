@@ -1,0 +1,57 @@
+# Fit roadmap status
+
+Plan: `README.md` in this folder. Kept by the orchestrator session
+(`session_01DnfY2FyQLnuBz1eTSPadfB`, sandbox branch
+`claude/lucid-ramanujan-59i15u`); pushed after every change.
+
+Last updated: 2026-12-04 (kickoff).
+
+## Branch sync
+
+| Ref | Commit | Checked |
+| --- | --- | --- |
+| upstream `dev` | `f5698b4` (merge of #189) | 2026-12-04 |
+| fork `dev` | `f5698b4` (matches upstream) | 2026-12-04 |
+
+## Issues
+
+States: not started, in progress, branch ready, PR open, merged into `dev`
+(flagged until closed), closed.
+
+Issue states could not be read at kickoff: this session's `gh api` is
+refused on upstream (not an attached repository) and the public API and web
+pages answer 403 through the session proxy. Upstream git refs show no pull
+request after #189 and no branch for any of these issues, so none has a PR.
+Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
+
+| Issue | Track | Title | Depends on | State | Fork branch @ head | Base | Upstream PR | CI / smoke A/B | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| #195 | A | `opal_fit(verbose = )` | — | in progress | `195-fit-verbose` | | | | refactor of `.opal_optimise()` first |
+| #193 | A | `opal_fit(start = )`, `opal_jitter()` | — | not started | `193-fit-start-jitter` | | | | after #195 in track A |
+| #194 | A | `opal_multistart()` | #193, #195 | not started | `194-multistart` | | | | closes parent #190 |
+| #181 | D | `opal_attach_fit(diagnostics = )` | — | in progress | `181-attach-diagnostics` | | | | can merge any time |
+| #183 | D | gradient vector, KKT-masked gradient | #181 | not started | `183-gradient-kkt` | | | | |
+| #182 | D | elapsed time | #181, #195 | blocked (#195) | `182-elapsed-time` | | | | closes parent #180 |
+| #185 | P | store and validate `phases` | — | in progress | `185-phases-store` | | | | can merge any time |
+| #186 | P | fixed-effect phasing | #182, #183, #185 | blocked | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
+| #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
+| #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
+| #191 | Y | IO YFT multi-start generator | #194 | blocked (track Y not started) | `191-io-yft-multistart` | | | | IO YFT files frozen while open |
+| #192 | Y | IO YFT minima article | #191 | blocked | `192-io-yft-minima-article` | | | | closes parent #171 |
+
+Parents (no PR of their own): #190 (with #194), #180 (with #182),
+#184 (with #188), #171 (with #192).
+
+## Tracks
+
+| Track | Session | Sandbox branch | Started | Current |
+| --- | --- | --- | --- | --- |
+| A | | `claude/fit-track-a` | 2026-12-04 | #195 |
+| D | | `claude/fit-track-d` | 2026-12-04 | #181 |
+| P | | `claude/fit-track-p` | 2026-12-04 | #185 |
+| Y | — | `claude/fit-track-y` | after #194 merges | — |
+
+## Log
+
+* 2026-12-04: kickoff. Fork `dev` = upstream `dev` = `f5698b4`. Tracks A,
+  D, P started.

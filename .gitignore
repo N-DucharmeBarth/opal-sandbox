@@ -134,6 +134,9 @@ _site/*
 # PR text drafted with a patch series, and the fit-roadmap status board
 !opal-patches/*/pr-draft.md
 !opal-patches/fit-roadmap/STATUS.md
+# fit-roadmap per-PR notes and drafts (opal-patches/fit-roadmap/prs/<branch>/)
+!opal-patches/fit-roadmap/prs/*/notes.md
+!opal-patches/fit-roadmap/prs/*/pr-draft.md
 
 # NPO swordfish SS3 bridge: commit only what the tests read (inputs, *.ss_new,
 # ss3.par, ss_summary.sso; the full Report.sso of B7 and B7s only). Placed last

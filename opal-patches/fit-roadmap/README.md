@@ -1,16 +1,50 @@
 # opal fitting roadmap: orchestrated work on #180, #184, #190, #171, #195
 
 Plan for delivering thirteen opal issues as one PR each, worked in parallel
-by Claude Code sessions in this repository and applied by the user in an
-opal Codespace. Read `CLAUDE.md` first: R set-up, and the opal workflow
-(Claude reads opal but cannot push to it or comment on it; patches are
-delivered with `git format-patch` through this repository).
+by Claude Code sessions. Sessions push PR branches to the user's fork
+(`N-DucharmeBarth/opal`); the user opens each PR into
+`N-DucharmeBarth-NOAA/opal@dev`, reviews and merges. Read `CLAUDE.md` first
+for R set-up and GitHub access (its "fork workflow" is this plan's).
+Commits go to the fork as branches, not as patch series.
+
+## Repositories
+
+| Repository | Role | Session access |
+| --- | --- | --- |
+| `N-DucharmeBarth-NOAA/opal` ("upstream") | Where PRs are opened, reviewed, merged | read (public) |
+| `N-DucharmeBarth/opal` ("fork") | PR branches, throwaway run branches | push (`add_repo`, push) |
+| `N-DucharmeBarth/opal-sandbox` (this repository) | Plan, `STATUS.md`, PR drafts and notes | push |
+
+Rules for the fork:
+
+* Sessions push only their own PR branches (names in the Sessions table)
+  and `tmp-*` branches for hosted runs. They never push to the fork's `dev`
+  or `main`, except the orchestrator's fast-forward sync below.
+* Sessions never write to upstream: no PRs, comments, labels or workflow
+  dispatches there. The user posts nothing written by Claude without
+  reading it.
+* The fork's `dev` mirrors upstream `dev` and never holds commits of its
+  own. The orchestrator syncs it after every merge:
+  `git fetch upstream dev && git push origin upstream/dev:refs/heads/dev`
+  (fast-forward only; a refused push means something was committed there
+  by mistake: stop and tell the user).
+
+Clone layout in every session:
+
+```bash
+git clone https://github.com/N-DucharmeBarth/opal /home/user/opal
+git -C /home/user/opal remote add upstream https://github.com/N-DucharmeBarth-NOAA/opal
+git -C /home/user/opal fetch upstream dev
+```
+
+Work always starts from `upstream/dev`.
 
 ## Starting point
 
-* opal `dev` at `f5698b4` (merge of #189). #178 is done: `opal_fit()` has
-  `newton_steps` and the bundled Opakapaka fit passes the gradient check.
-  #178 stays open until `dev` merges into `main` (or the user closes it).
+* upstream `dev` at `f5698b4` (merge of #189); the fork's `dev` matches.
+  #178 is done: `opal_fit()` has `newton_steps` and the bundled Opakapaka
+  fit passes the gradient check. #178 stays open until `dev` merges into
+  `main` (or the user closes it).
 * Issues, all open, posted 2026-12-04. Parents have no PR of their own; each
   closes with its last sub-issue (`Closes #<parent>` in that PR's text takes
   effect once it reaches opal's default branch).
@@ -40,7 +74,7 @@ stored IO yellowfin fits are not regenerated twice) and #142.
  Phases:                #185 store/validate ─────────────┴─▶ #186 fixed-effect phases ─▶ #187 random effects ─▶ #188 helper + vignette
 ```
 
-"Depends on" means merged into `dev`, not just written.
+"Depends on" means merged into upstream `dev`, not just written.
 
 | Wave | Issues | Unblocked by |
 | --- | --- | --- |
@@ -51,9 +85,10 @@ stored IO yellowfin fits are not regenerated twice) and #142.
 | 5 | #188 | #186 (#187 for a random-effects example) |
 
 **Merge order of the PRs that edit `.opal_optimise()` / `opal_fit()`:**
-#195 → #193 → #183 → #182 → #194 → #186 → #187. Each is rebased onto the one
-before it after that one merges. #181 (`opal_attach_fit()` only) and #185
-(`opal_obj()` and validation only) can merge whenever they are ready.
+#195 → #193 → #183 → #182 → #194 → #186 → #187. Each is rebased onto
+upstream `dev` after the one before it merges. #181 (`opal_attach_fit()`
+only) and #185 (`opal_obj()` and validation only) can merge whenever they
+are ready.
 
 ## Sessions
 
@@ -61,9 +96,9 @@ One orchestrator session, and one child session per track. A track's issues
 run in sequence anyway, and a session per track keeps its R install (about
 30 minutes per container, `shared/setup/install-r-opal.sh`) and its
 knowledge of the code. At most two or three tracks are active at once: the
-user applies and merges every PR, and that is the limit.
+user reviews and merges every PR, and that is the limit.
 
-| Track | Issues, in order | Starts | Sandbox branch | opal PR branches |
+| Track | Issues, in order | Starts | Sandbox branch (notes, drafts) | Fork PR branches |
 | --- | --- | --- | --- | --- |
 | A: fitting API | #195, #193, #194 | wave 1 | `claude/fit-track-a` | `195-fit-verbose`, `193-fit-start-jitter`, `194-multistart` |
 | D: diagnostics | #181, #183, then #182 | wave 1 (#182 after #195 merges) | `claude/fit-track-d` | `181-attach-diagnostics`, `183-gradient-kkt`, `182-elapsed-time` |
@@ -72,53 +107,60 @@ user applies and merges every PR, and that is the limit.
 
 Start A, D and P together; start Y when #194 merges (or when A finishes).
 If a track's container is reclaimed while it waits for a merge, it
-reinstalls R on resume.
+reinstalls R on resume; its pushed branches are unaffected.
 
 ### Roles
 
-**User** (opal Codespace): runs the commands the orchestrator gives, opens
-each PR into `dev`, reviews, merges (merge commits, as for #189), and tells
-the orchestrator. Posts nothing written by Claude without reading it.
+**User**: opens each PR from the fork into upstream `dev` (command below),
+reviews, merges (merge commits, as for #189, so the fork's commit hashes
+survive), and tells the orchestrator. If the user pushes edits to a PR
+branch on GitHub before merging, they say so; the track pulls them before
+any rebase.
 
 **Orchestrator** (this repository, its own branch):
 * Starts track sessions (`create_session`, `source_url` this repository,
-  `source_revision` the orchestrator's pushed branch, `outcome_branch` from
-  the table, the track prompt below). Each track needs read access to opal
-  (`add_repo` N-DucharmeBarth-NOAA/opal, read).
+  `source_revision` the orchestrator's pushed branch, `outcome_branch` the
+  track's sandbox branch, the track prompt below). Each track needs the
+  fork with push access and upstream with read access (`add_repo`).
 * Keeps `opal-patches/fit-roadmap/STATUS.md` (one row per issue: state,
-  base commit, sandbox branch and commit, opal PR, hosted runs, notes) and
-  pushes it after every change.
+  fork branch and head commit, base commit, upstream PR, CI and benchmark
+  results, notes) and pushes it after every change.
 * Gates work on the dependency table: tells a track when its inputs have
   merged and it must rebase.
-* Before giving the user any command: checks the series applies to the
-  current `dev` tip (`git worktree add --detach <tmp> origin/dev`,
-  `git am`, then compare with the track's tree: `git diff --quiet`).
-  Needs git only, not R.
-* Writes one command block per step for the Codespace (templates below),
-  with real branch names and paths, never placeholders.
-* Reads hosted results with `gh api` (runs, jobs, logs, artifacts) and
-  records them in `STATUS.md` and in the series README.
+* Syncs the fork's `dev` after every merge (Rules for the fork, above).
+* Before telling the user a branch is ready to open or merge: checks it
+  contains the current upstream `dev` tip
+  (`git merge-base --is-ancestor upstream/dev origin/<branch>`) and that
+  its last pushed commit is the one the track reported.
+* Writes one command block per step for the user (templates below), with
+  real branch names and paths, never placeholders.
+* Reads hosted results with `gh api` (runs, jobs, logs, artifacts) on both
+  upstream (PR CI) and the fork (`tmp-*` runs), and records them in
+  `STATUS.md` and the PR's notes.
 * Checks tracks with `get_session` / `list_events`; a track that finished
   its turn may not send a message.
 
-**Track session**: does the work for its issues in a local opal clone,
-verifies locally, exports patch series here, pushes its branch, and reports
-to the orchestrator with `send_message`. Never writes to GitHub
-(opal or this repository's PRs/issues).
+**Track session**: does the work for its issues in `/home/user/opal`,
+verifies locally, pushes the PR branch to the fork and the notes and draft
+to its sandbox branch, and reports to the orchestrator with `send_message`.
+Never writes to upstream.
 
 ## Delivery of one PR
 
-Directory `opal-patches/<issue>-<topic>/` on the track's branch (the topic
-as in the opal PR branch name, e.g. `opal-patches/195-fit-verbose/`):
+* **Fork branch** `<issue>-<topic>` (Sessions table), cut from
+  `upstream/dev`, holding only the PR's commits.
+* **Sandbox directory** `opal-patches/fit-roadmap/prs/<issue>-<topic>/` on
+  the track's sandbox branch:
+  * `notes.md`: base commit (full SHA of the upstream `dev` tip the branch
+    sits on), head commit, what each commit does, what was verified
+    locally (commands and results) and, later, hosted results (run ids,
+    results).
+  * `pr-draft.md`: the PR text, mirroring opal's PR template if it has one,
+    ending with `Closes #<issue>` (and `Closes #<parent>` on a parent's last
+    sub-issue), and the attribution footer from the session's instructions.
+    Timing-sensitive PRs say whether the smoke A/B is expected to change.
 
-* `000N-*.patch`: `git format-patch` from the opal clone, `--binary` when
-  the series has binary files (`.rds`, `.rda`).
-* `README.md`: base commit (full SHA of the `dev` tip it applies to), what
-  each patch does, what was verified locally (commands and results) and,
-  later, on hosted runners (run ids, results).
-* `pr-draft.md`: the PR text, mirroring opal's PR template if it has one,
-  ending with `Closes #<issue>` (and `Closes #<parent>` on a parent's last
-  sub-issue), and the attribution footer from the session's instructions.
+Nothing from `opal-sandbox` goes into the opal branch.
 
 ### Local verification (every PR)
 
@@ -133,47 +175,56 @@ as in the opal PR branch name, e.g. `opal-patches/195-fit-verbose/`):
   `fn`/`gr` evaluation counts for the Opakapaka quickstart fit as on the
   base commit (compare in one R session with both libraries, or record the
   base values first).
-* The series applies to a clean checkout of its base (`git worktree add
-  --detach`, `git am`, `git diff --quiet` against the track's branch).
+* The branch sits on the current upstream `dev` tip and the working tree is
+  clean (`git status --porcelain` empty) when pushed.
 
 ### Hosted checks
 
-* PR CI (R-CMD-check, tests, document, pkgdown) runs when the user opens
-  the PR.
-* Benchmark smoke A/B, BASE = the base commit, for every PR that changes
-  `.opal_optimise()` or `opal_fit()`: #195, #193, #194, #182, #183, #186,
-  #187. Expected: counts unchanged (all defaults are unchanged behaviour).
-  The user may cancel the `instructions` job (needed only for a baseline
-  refresh). No PR in this plan should need a baseline refresh; if one does
-  (#191 changing `data/io_yft_*.rda`), follow #171's refresh steps in that
-  PR.
+* Opening the PR runs upstream CI on it: R-CMD-check, tests, document,
+  pkgdown, test coverage, and **`benchmark.yaml`'s smoke timing A/B**
+  (PR head merged into `dev` against the `dev` tip). No manual benchmark
+  dispatch is needed. Fork PRs get a read-only `GITHUB_TOKEN`, which is all
+  these workflows use; Codecov uploads tokenless.
+* If upstream's Actions setting requires approval for fork PR workflows,
+  the user clicks "Approve and run" once per PR.
+* Expected for #195, #193, #194, #182, #183, #186, #187: counts unchanged
+  (all defaults are unchanged behaviour). A deliberate change needs the
+  `performance-accepted` label, applied by the user (a maintainer), and a
+  `Performance rationale:` line in the PR text. No PR in this plan should
+  need a baseline refresh; if one does (#191 changing `data/io_yft_*.rda`),
+  follow #171's refresh steps in that PR.
 * #191: the multi-start generator runs on a hosted runner, one thread,
-  through a temporary push-triggered workflow on a throwaway opal branch
-  (as in #170). The workflow is never part of the PR. If an artifact
-  download is refused, the user runs `gh run download` in the Codespace
-  and pushes the files to the track's branch.
+  through a temporary push-triggered workflow on a throwaway fork branch
+  (`tmp-191-io-yft-run`, as in #170). Actions must be enabled on the fork
+  (Actions tab, once). The workflow is never part of the PR; delete the
+  branch once its artifacts are saved. If an artifact download is refused
+  in the session, the user runs `gh run download` and pushes the files to
+  the track's sandbox branch.
 
 ## Rebase routine
 
-After any merge into `dev` that a track's open or pending series overlaps:
+After any merge into upstream `dev` that a track's open or pending branch
+overlaps:
 
-1. In the track's opal clone: `git fetch origin dev`, then
-   `git rebase origin/dev`. Commits already on `dev` (applied with `git am`
-   in the Codespace, so with other hashes) are dropped by content. If the
-   user changed a PR on GitHub before merging it, rebase onto the merged
-   state; the user tells the orchestrator about such edits.
+1. In `/home/user/opal`: `git fetch upstream dev`, `git fetch origin`,
+   check out the PR branch, take any user edits
+   (`git merge --ff-only origin/<branch>`), then `git rebase upstream/dev`.
+   Commits already merged into `dev` keep their hashes (merge commits) and
+   drop out of the rebase.
 2. Resolve conflicts. `man/` is never merged by hand: regenerate with
    `devtools::document()`. NEWS.md and `_pkgdown.yml`: keep both entries.
 3. Re-run the local verification above (full tests if `.opal_optimise()`
-   changed), re-export the series, update the base commit in the README,
-   push, report.
-4. The orchestrator re-checks the series against the current `dev` tip
-   before giving the user the command. If `dev` moves between that check
-   and the user's apply, `git am` fails, nothing is pushed (the commands
-   chain with `&&`), and the routine starts again.
+   changed), `git push --force-with-lease origin <branch>` (the open PR
+   updates itself and CI reruns), update base and head commits in
+   `notes.md`, push the sandbox branch, report.
+4. The orchestrator re-checks that the branch contains the upstream `dev`
+   tip before telling the user it is ready. If `dev` moves again before the
+   merge, GitHub shows the PR as out of date; repeat from step 1 only if
+   the new commits overlap or CI on the merge result fails.
 
-A track may build on a sibling's unmerged series to keep working (#194 on
-#193), but hands over only once that series has merged.
+A track may build on a sibling's unmerged branch to keep working (#194 on
+#193: branch from `origin/193-fit-start-jitter`), but hands over only once
+that branch has merged and its own branch is rebased onto upstream `dev`.
 
 ### Keeping collisions small
 
@@ -181,7 +232,7 @@ A track may build on a sibling's unmerged series to keep working (#194 on
   named steps (resolve the start; the pass loop, one record per pass; the
   Newton polish; attach and check). Later PRs then add code in different
   places rather than the same lines. Verified by identical `opt` and
-  evaluation counts, and the benchmark smoke A/B.
+  evaluation counts, and the PR's smoke A/B.
 * **#186 is written against the merged #193, #195, #182 and #183**, not
   rebased across them: its phase loop has to combine `start`, `verbose`,
   the Newton polish and the per-pass records, which is design, not
@@ -191,35 +242,31 @@ A track may build on a sibling's unmerged series to keep working (#194 on
   `inst/extdata/io_yft_*` or `data/io_yft_*`. Binary files cannot be
   merged; a conflict there means regenerating.
 
-## Codespace commands
+## User commands
 
-Codespace set-up, once per terminal: `unset GITHUB_TOKEN`, then
-`gh auth login` (GitHub.com, HTTPS, "Login with a web browser"). Repeat it
-if a push or `gh workflow run` is refused.
+Any terminal with `gh` logged in as `N-DucharmeBarth` (in a Codespace:
+`unset GITHUB_TOKEN`, then `gh auth login`, GitHub.com, HTTPS, "Login with
+a web browser"). No opal clone is needed.
 
 Templates for the orchestrator. Fill in every name; each block is one
-command the user can paste. Each track has its own sandbox clone, under
-`/tmp/opal-sandbox-<track>`.
+command the user can paste.
 
-Apply a series and push the opal branch (first time and after a rebase;
-the branch is the user's own PR branch, so replacing it is safe once any
-GitHub edits have been taken into the series):
+Open the PR (once per branch; the body comes from the track's sandbox
+branch):
 
 ```bash
-sb=/tmp/opal-sandbox-a && { [ -d "$sb" ] || git clone -q https://github.com/N-DucharmeBarth/opal-sandbox "$sb"; } && git -C "$sb" fetch -q origin claude/fit-track-a && git -C "$sb" checkout -q --detach FETCH_HEAD && git fetch origin dev && git checkout -B 195-fit-verbose origin/dev && git am "$sb"/opal-patches/195-fit-verbose/*.patch && git push --force-with-lease -u origin 195-fit-verbose
+gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/opal-patches/fit-roadmap/prs/195-fit-verbose/pr-draft.md?ref=claude/fit-track-a" > /tmp/pr-195.md && gh pr create --repo N-DucharmeBarth-NOAA/opal --base dev --head N-DucharmeBarth:195-fit-verbose --title "opal_fit(verbose = ): optional progress output while fitting (#195)" --body-file /tmp/pr-195.md
 ```
 
-Open the PR (once per branch):
+Sync the fork's `dev` (the orchestrator normally does this; the user can
+press "Sync fork" on the fork's `dev` page instead):
 
 ```bash
-gh pr create --repo N-DucharmeBarth-NOAA/opal --base dev --head 195-fit-verbose --title "opal_fit(verbose = ): optional progress output while fitting (#195)" --body-file /tmp/opal-sandbox-a/opal-patches/195-fit-verbose/pr-draft.md
+gh repo sync N-DucharmeBarth/opal --branch dev
 ```
 
-Benchmark smoke A/B against the series' base commit:
-
-```bash
-gh workflow run benchmark.yaml --repo N-DucharmeBarth-NOAA/opal --ref 195-fit-verbose -f timing_profile=smoke -f base_ref=<full SHA of the base>
-```
+After a rebase there is nothing for the user to run: the PR updates when
+the track force-pushes.
 
 ## Track session prompt
 
@@ -227,24 +274,29 @@ The orchestrator sends this, with the track's row from the Sessions table
 and its notes below filled in:
 
 > You are track <X> of the opal fitting roadmap. Read `CLAUDE.md` and
-> `opal-patches/fit-roadmap/README.md` in this repository; follow the
-> "Delivery of one PR", "Rebase routine" and "Keeping collisions small"
-> sections. Your issues, in order: <list>. Read each issue and its parent
-> on GitHub (`gh api`) before starting it. Install R in the background
-> first (`bash shared/setup/install-r-opal.sh > /tmp/install-r.log 2>&1`)
-> and read the code while it runs. Clone opal (`add_repo`
-> N-DucharmeBarth-NOAA/opal, read access) to `/home/user/opal` and work
-> from `origin/dev`. Push only to <sandbox branch>. Do not write to
-> GitHub. When a series is ready, or you are blocked, or a design choice
-> belongs to the user, send the orchestrator (<orchestrator session id>) a
-> short report: issue, sandbox commit, base SHA, what was verified, open
-> questions. Wait for the orchestrator before starting an issue whose
-> dependencies have not merged.
+> `opal-patches/fit-roadmap/README.md` in this repository. Follow the
+> "Repositories", "Delivery of one PR", "Rebase routine" and "Keeping
+> collisions small" sections. Your issues, in order: <list>. Read each
+> issue and its parent on GitHub (`gh api`) before starting it. Install R
+> in the background first
+> (`bash shared/setup/install-r-opal.sh > /tmp/install-r.log 2>&1`) and
+> read the code while it runs. Attach the fork (`add_repo`
+> N-DucharmeBarth/opal, push) and upstream (`add_repo`
+> N-DucharmeBarth-NOAA/opal, read); set up `/home/user/opal` as in
+> "Repositories" and work from `upstream/dev`. Push PR branches only to
+> the fork, with the names <fork branches>, and notes and drafts only to
+> <sandbox branch>. Never push to the fork's `dev` or `main`, and never
+> write to upstream. When a branch is ready, or you are blocked, or a
+> design choice belongs to the user, send the orchestrator
+> (<orchestrator session id>) a short report: issue, fork branch and head
+> commit, base SHA, what was verified, open questions. Wait for the
+> orchestrator before starting an issue whose dependencies have not
+> merged.
 
 ### Track notes
 
 **A (#195, #193, #194)**
-* #195 starts with the `.opal_optimise()` refactor (its own patch, no
+* #195 starts with the `.opal_optimise()` refactor (its own commit, no
   change in behaviour), then `verbose`. It measures per-pass elapsed time,
   which #182 later stores.
 * #193: `opal_jitter(x, n = 7L, scale = 0.1, method = "uniform",
@@ -268,9 +320,19 @@ and its notes below filled in:
 
 **Y (#191, #192)**
 * Starts after #194 merges. The hosted run is the long step: set it up
-  early. IO yellowfin files are frozen for other tracks while #191 is
-  open.
+  early on `tmp-191-io-yft-run` in the fork. IO yellowfin files are frozen
+  for other tracks while #191 is open.
 * #192 refits nothing: every figure comes from #191's saved optima.
+
+## Before kickoff (user, once)
+
+1. Done 2026-12-05: `N-DucharmeBarth/opal` is in the Claude GitHub App's
+   repositories, so sessions can attach the fork with push access.
+2. Enable Actions on the fork (Actions tab → enable). Needed only for
+   #191's hosted run; scheduled workflows stay off in forks.
+3. Optional: check upstream Settings → Actions → General → "Approval for
+   running fork pull request workflows" (the default, first-time
+   contributors only, needs no clicks for your PRs).
 
 ## Orchestrator kickoff
 
@@ -279,8 +341,9 @@ and send:
 
 > Fetch branch `claude/admiring-lovelace-a02mj6` and merge it into your
 > branch. Read `CLAUDE.md` and `opal-patches/fit-roadmap/README.md`, and
-> act as the orchestrator it describes. First: check opal's `dev` tip and
-> the state of issues #181-#195 with `gh api`, create
+> act as the orchestrator it describes. First: attach the fork (push) and upstream
+> (read), check upstream `dev`'s tip against the fork's `dev` and the state
+> of issues #181-#195 with `gh api`, create
 > `opal-patches/fit-roadmap/STATUS.md`, push, then start tracks A, D and P
 > as child sessions with the track prompt. Tell me what you started and
-> when to expect the first series.
+> when to expect the first branches.

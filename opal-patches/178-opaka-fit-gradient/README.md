@@ -94,4 +94,20 @@ If a push or `gh workflow run` is refused, `unset GITHUB_TOKEN` and
 
 ## Hosted results
 
-(to fill in)
+Applied as opal PR #189 (https://github.com/N-DucharmeBarth-NOAA/opal/pull/189),
+head `babf3a6`, whose tree is identical to the local branch
+(`9a2d2b7`). All on 2026-12-04:
+
+| workflow | run | result |
+|---|---|---|
+| pkgdown (pull_request) | 47316638979 | success |
+| pkgdown (dispatch) | 47316901323 | success |
+| pkgdown (dispatch) | 47316919267 | success |
+| R-CMD-check | 47316639007 | success |
+| test-coverage | 47316638957 | success |
+| selftest | 47316638967 | success |
+| document | 47316393653 | success |
+| render-documents | 47316393689 | success |
+| benchmarks | 47316638933 | memory success; timing-ab running at the time of writing |
+
+The pkgdown logs do not name the runner's CPU model.

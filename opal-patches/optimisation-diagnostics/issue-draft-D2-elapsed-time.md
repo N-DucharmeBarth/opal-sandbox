@@ -1,6 +1,7 @@
 # Optimisation diagnostics 2/3: elapsed time per pass and in total
 
-Sub-issue of #<optimisation diagnostics>. Depends on D1.
+Sub-issue of #<optimisation diagnostics>. Depends on D1 and on
+#<verbosity> (`opal_fit(verbose = )`), whose per-pass timing it stores.
 
 ## Problem
 

@@ -28,55 +28,83 @@ The repository's `.Rprofile` activates renv, which tries to reach CRAN. Run R
 with `--no-init-file` or from outside the repository root. Scripts find the
 project root with `this.path::this.proj()`, so they still work from anywhere.
 
-## GitHub access to opal (N-DucharmeBarth-NOAA/opal)
+## GitHub access to opal
 
-Claude sessions can read opal (clone, fetch, `gh api` GET: issues, PRs, runs,
-artifacts) but cannot push to it or write to it: the Claude GitHub App cannot
-be connected to the `N-DucharmeBarth-NOAA` organization, and the user cannot
-change that. Do not suggest reconnecting GitHub or installing the app for it.
+| Repository | Claude sessions |
+| --- | --- |
+| `N-DucharmeBarth-NOAA/opal` ("upstream") | read only: clone, fetch, `gh api` GET (issues, PRs, runs, artifacts) |
+| `N-DucharmeBarth/opal` (the user's fork, "fork") | push (`add_repo` N-DucharmeBarth/opal, push) |
+| `N-DucharmeBarth/opal-sandbox` (this repository) | push |
 
-Workflow (used for #172 and #174; `opal-patches/174-multistart-count-gate/`
-is a full example):
+The Claude GitHub App cannot be connected to the `N-DucharmeBarth-NOAA`
+organization, and the user cannot change that. Do not suggest reconnecting
+GitHub or installing the app for it. The user's own GitHub account can push
+to upstream; a session's cannot, whatever `list_repos` reports.
 
-* Work in a local opal clone, commit, and export with `git format-patch`
-  (`--binary` for `baseline.rds` and other binary files) into
-  `opal-patches/<topic>/` here, with a README (base commit, what each patch
-  does, how to apply, what was verified locally and on hosted runners).
-  Check the series applies to a clean checkout of its base (`git worktree
-  add --detach`, `git am`, `git diff --quiet`). Push it on this repository's
-  branch; that push is the delivery.
-* Codespace set-up (the user, once per terminal): open a Codespace on
-  `N-DucharmeBarth-NOAA/opal` (any branch) and its terminal; `unset
-  GITHUB_TOKEN` so the CLI stops using the Codespace's automatic token for
-  that terminal; then `gh auth login` (GitHub.com, HTTPS,
-  "Login with a web browser", enter the code shown). Remind the user of this
-  when a `gh workflow run` or push from the Codespace is refused.
-* The user applies it in an opal Codespace. Give commands that need no
-  editing: clone this repository's branch to a fixed path (e.g.
-  `/tmp/opal-sandbox`) if absent, never a `/path/to/...` placeholder, and
-  chain steps with `&&` so a failed `git am` stops before anything is pushed
-  or dispatched. One command per block where they can run separately.
-* `benchmark.yaml` is not on opal's `main`, but the user can dispatch it on a
-  branch from the Codespace: `gh workflow run benchmark.yaml --repo
-  N-DucharmeBarth-NOAA/opal --ref <branch> -f timing_profile=smoke`, with
-  `-f base_ref=<sha>` for BASE-versus-HEAD and `-f update_baseline=true` for
-  a baseline refresh. Dispatched runs do not cancel each other, so several
-  can be started at once; each also runs the hours-long `instructions` job,
-  which only baseline refreshes need (the user can cancel it in the others).
+### Fork workflow (default)
+
+Used from the fit roadmap (#181-#195) on; `opal-patches/fit-roadmap/README.md`
+is the full description.
+
+* Clone the fork, add upstream as a remote, and work from `upstream/dev`:
+  `git clone https://github.com/N-DucharmeBarth/opal /home/user/opal`,
+  `git -C /home/user/opal remote add upstream https://github.com/N-DucharmeBarth-NOAA/opal`.
+* Push PR branches (`<issue>-<topic>`) and throwaway `tmp-*` branches to the
+  fork only. Never push to the fork's `dev` or `main`; the fork's `dev`
+  mirrors upstream and is only fast-forwarded
+  (`git push origin upstream/dev:refs/heads/dev`).
+* Never write to upstream: no PRs, comments, labels or dispatches. The user
+  opens each PR from the fork
+  (`gh pr create --repo N-DucharmeBarth-NOAA/opal --base dev --head N-DucharmeBarth:<branch> --body-file ...`),
+  reviews and merges with a merge commit. PR text goes in this repository
+  (`pr-draft.md`); give the user a command that needs no editing.
+* Opening the PR runs upstream CI on it, including `benchmark.yaml`'s smoke
+  timing A/B against the `dev` tip (fork PRs get a read-only token, which is
+  all the workflows use). No manual benchmark dispatch is needed for a PR.
+  A deliberate timing change needs the `performance-accepted` label, applied
+  by the user, and a `Performance rationale:` line in the PR text.
+* Rebase onto `upstream/dev` and `git push --force-with-lease` to the PR
+  branch; the open PR updates itself. Take any edits the user pushed to the
+  branch first (`git merge --ff-only origin/<branch>`).
+* Long hosted runs (e.g. a generator) go on a `tmp-*` fork branch with a
+  temporary push-triggered workflow (Actions must be enabled on the fork);
+  the workflow never goes into a PR.
+
+### Patch-series workflow (earlier; for reference)
+
+Used for #172 and #174 (`opal-patches/174-multistart-count-gate/` is a full
+example), before the fork existed: `git format-patch` series in
+`opal-patches/<topic>/` with a README (base commit, what each patch does,
+what was verified), applied by the user with `git am` in an opal Codespace.
+Use it only if the user asks for it.
+
+### Common to both
+
+* User terminal set-up (once per terminal, e.g. in a Codespace on
+  upstream): `unset GITHUB_TOKEN` so the CLI stops using the Codespace's
+  automatic token, then `gh auth login` (GitHub.com, HTTPS, "Login with a
+  web browser", enter the code shown). Remind the user of this when a push,
+  `gh pr create` or `gh workflow run` is refused.
+* Commands for the user need no editing: real branch names and fixed paths,
+  never a `/path/to/...` placeholder, steps chained with `&&`. One command
+  per block where they can run separately.
+* `benchmark.yaml` can also be dispatched by hand on a branch:
+  `-f timing_profile=smoke`, `-f base_ref=<sha>` for BASE-versus-HEAD,
+  `-f update_baseline=true` for a baseline refresh. Each dispatched run also
+  runs the hours-long `instructions` job, which only baseline refreshes need.
 * `timing-ab` runs the harness (`tests/testthat/helper-*.R`, `dev/`) from the
   HEAD checkout for both libraries, so a deliberate regression in the harness
   must be confined to the child that loads `OPAL_BENCHMARK_HEAD_LIBRARY`
   (see `174-multistart-count-gate/validation/`). Push such hooks only to
-  throwaway branches, check the hook is on the branch before dispatching,
-  and have the user delete the branches afterwards.
+  throwaway branches and delete them afterwards.
 * Claude reads results with `gh api`: runs and jobs
   (`actions/runs/<id>/jobs`), job logs (`actions/jobs/<id>/logs`; gate
   messages and `OPAL_BENCHMARK_BASE_SHA` are there) and artifacts
   (`actions/artifacts/<id>/zip`). Artifact downloads redirect to Azure
   storage hosts that vary, and the session's network refuses some; if one
-  is refused, ask the user to `gh run download` it in the Codespace and push
-  the files here. A baseline refresh combines the memory and instruction
-  artifacts with opal's `dev/combine-benchmark-baseline.R`.
+  is refused, ask the user to `gh run download` it and push the files here.
+  A baseline refresh combines the memory and instruction artifacts with
+  opal's `dev/combine-benchmark-baseline.R`.
 * Claude cannot comment on opal issues or PRs: draft issue text as
   `opal-patches/<topic>/issue-draft-*.md` (whitelisted in `.gitignore`) and
   give it to the user to post.
@@ -108,6 +136,9 @@ studies and `tests/testthat/` the tests of the shared code, which
   base commit, what each patch does, how to apply it and what was verified.
   Export with `git format-patch` (`--binary` for binary files) and check that
   the series applies to a clean checkout of the base.
+* `opal-patches/fit-roadmap/`: the fork-workflow plan for opal #181-#195
+  (`README.md`), its status board (`STATUS.md`) and per-PR notes and drafts
+  (`prs/<branch>/notes.md`, `pr-draft.md`).
 * `case-studies/io-yft/scripts/05-io-yft-ss3-to-opal-workflow.r`: end-to-end
   conversion, tests and fit C2 with the settings as an R list; companion to the step-by-step
   guide `vignettes/ss3-to-opal-workflow.qmd` (HTML + PDF), which shows its

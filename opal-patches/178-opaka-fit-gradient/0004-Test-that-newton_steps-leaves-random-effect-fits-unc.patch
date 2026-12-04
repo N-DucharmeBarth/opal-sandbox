@@ -1,0 +1,43 @@
+From 29e9e50cd8198b33bd194273187c1556a0777b62 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 10:58:54 +0000
+Subject: [PATCH] Test that newton_steps leaves random-effect fits unchanged
+ (#178)
+
+The helper's random-effect guard was tested only on a mock objective. Fit
+small_opal_object(random = TRUE) through opal_fit() with and without
+newton_steps: the record says "random_effects" with no steps, and the
+optimum, objective and message are identical.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DnfY2HqoVW7Vgudsid1FRw
+---
+ tests/testthat/test-newton-polish.R | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/tests/testthat/test-newton-polish.R b/tests/testthat/test-newton-polish.R
+index 76512bd..b7e84c9 100644
+--- a/tests/testthat/test-newton-polish.R
++++ b/tests/testthat/test-newton-polish.R
+@@ -95,6 +95,18 @@ test_that("opal_fit() takes Newton steps only when asked", {
+   expect_error(opal_fit(x, newton_steps = 1.5), "non-negative integer")
+ })
+ 
++test_that("opal_fit() leaves random-effect fits unchanged with newton_steps", {
++  x <- small_opal_object(random = TRUE)
++  plain <- suppressWarnings(opal_fit(x, check = FALSE))
++  asked <- suppressWarnings(opal_fit(x, newton_steps = 3L, check = FALSE))
++  newton <- asked$fit$diagnostics$optimisation$newton
++  expect_identical(newton$stopped, "random_effects")
++  expect_identical(newton$steps, 0L)
++  expect_identical(asked$fit$opt$par, plain$fit$opt$par)
++  expect_identical(asked$fit$opt$objective, plain$fit$opt$objective)
++  expect_identical(asked$fit$opt$message, plain$fit$opt$message)
++})
++
+ test_that("the bundled Opakapaka fit passes the fit check with margin", {
+   skip_on_cran()
+   fit <- suppressWarnings(opal_read(
+-- 
+2.43.0
+

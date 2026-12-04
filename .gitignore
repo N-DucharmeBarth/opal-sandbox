@@ -131,6 +131,7 @@ _site/*
 !opal-patches/*/README.md
 # draft opal issues kept with a patch series
 !opal-patches/*/issue-draft-*.md
+!opal-patches/*/pr-draft*.md
 
 # NPO swordfish SS3 bridge: commit only what the tests read (inputs, *.ss_new,
 # ss3.par, ss_summary.sso; the full Report.sso of B7 and B7s only). Placed last

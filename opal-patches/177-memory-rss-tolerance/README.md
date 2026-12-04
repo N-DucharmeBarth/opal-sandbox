@@ -70,6 +70,13 @@ delivered here and applied from a Codespace.
   limit. `NEWS.md` has a #177 entry.
 * No baseline refresh: `baseline.rds` is unchanged.
 
+`0002` CONTRIBUTING: the full A/B profile has no peak RSS for
+`io_yft_fit_evals` (Copilot review on #179). `timing-ab`'s full profile
+leaves `io_yft_fit_evals` out of the timing cases and keeps only the
+optimizer-path metrics of its single count measurement, so the advice to
+dispatch with `base_ref` and `timing_profile: full` gives a same-runner
+peak-RSS comparison for every case except that one. Documentation only.
+
 `validation/0001` (**never merge**): if `tests/testthat/_benchmark/inject`
 holds `rss <case> <fraction>`, that case's benchmark child allocates and
 touches a raw block of `<fraction>` × the case's committed `peak_rss_bytes`
@@ -92,6 +99,12 @@ sandbox=/tmp/opal-sandbox; [ -d "$sandbox" ] || git clone -b claude/stoic-darwin
 
 ```bash
 git fetch origin dev && git checkout -b 177-memory-rss-tolerance 69c7a09 && git am /tmp/opal-sandbox/opal-patches/177-memory-rss-tolerance/0001-*.patch && git push -u origin 177-memory-rss-tolerance
+```
+
+`0002` goes on top of the PR branch (head `5fab016` when it was written):
+
+```bash
+git -C /tmp/opal-sandbox pull --ff-only && git checkout 177-memory-rss-tolerance && git pull --ff-only origin 177-memory-rss-tolerance && git am /tmp/opal-sandbox/opal-patches/177-memory-rss-tolerance/0002-*.patch && git push origin 177-memory-rss-tolerance
 ```
 
 ## Hosted checks

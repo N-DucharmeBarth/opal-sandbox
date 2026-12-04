@@ -30,7 +30,7 @@ nine runs, and #176 failed twice in a row at 1.100 and 1.116.
   YFT size (not 368 MB), both limits, what the 20% limit misses (10-20% rises
   in cases outside the smoke profile), how to compare every case's peak RSS
   on one runner for a PR (dispatch with `base_ref` and `timing_profile:
-  full`), and a note on #177's option 3 (a same-runner gate for every case),
+  full`; every case except `io_yft_fit_evals`), and a note on #177's option 3 (a same-runner gate for every case),
   which is not implemented. `NEWS.md` has a #177 entry.
 
 No baseline refresh: `tests/testthat/_benchmark/baseline.rds` is unchanged.

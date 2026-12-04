@@ -122,19 +122,15 @@ phases each estimated element is free.
   parameter in the same phase) would cover most uses; worth adding with the
   first version?
 
-## Suggested order
+## Sub-issues
 
-Start after #178 and the optimisation diagnostics issue, whose timing and
-gradient code the per-phase records reuse. Each step is one PR:
+One PR each, in this order. Start after #178 and the optimisation
+diagnostics issue, whose per-pass timing and gradient code the per-phase
+records reuse.
 
-1. **Storage and validation only.** `phases` in `opal_obj()`,
-   `opal_update()`, validation, `summary()`, save/read round-trip, and the
-   conversion of the cumulative form to explicit phase sets. `opal_fit()`
-   ignores it, so nothing changes in fitting.
-2. **Fixed-effect phasing.** The phase loop in `.opal_optimise()`, the
-   per-phase records, and the Newton polish after the last phase. Check that a single
-   phase gives identical results and benchmark counts (smoke dispatch).
-3. **Random effects in the last phase.**
-4. **Helpers and documentation.** `opal_phases()` if wanted, and a
-   vignette example (for instance a phased fit of one of the converted
-   models from poor starting values).
+- [ ] P1. Phased estimation 1/4: store and validate `phases` on `opal_obj`
+- [ ] P2. Phased estimation 2/4: fit fixed-effect models in phases
+- [ ] P3. Phased estimation 3/4: random effects in the last phase
+- [ ] P4. Phased estimation 4/4: `opal_phases()` helper and vignette example
+
+The tests listed above are split among them.

@@ -81,12 +81,14 @@ Low-cost additions to `.opal_optimise()`, `opal_check()` and
 * Docs: roxygen for `opal_attach_fit()` and `opal_check()`'s metrics,
   `man/` regenerated, NEWS entry.
 
-## Suggested order
+## Sub-issues
 
-1. After #178 is merged: `opal_attach_fit(diagnostics = )`, with
-   `.opal_optimise()` passing its record through it (no new fields yet).
-2. Timing, the gradient vector and the KKT-masked gradient, in
-   `.opal_optimise()` and `opal_check()`'s metrics.
+One PR each. D1 first, after #178 is merged; D2 and D3 are independent of
+each other.
 
-Phased estimation (separate issue) builds on both: its per-phase records
-reuse the timing and gradient code.
+- [ ] D1. Optimisation diagnostics 1/3: `opal_attach_fit(diagnostics = )`
+- [ ] D2. Optimisation diagnostics 2/3: elapsed time per pass and in total
+- [ ] D3. Optimisation diagnostics 3/3: gradient vector and KKT-masked max gradient
+
+Phased estimation (separate issue) builds on D2 and D3: its per-phase
+records reuse their code.

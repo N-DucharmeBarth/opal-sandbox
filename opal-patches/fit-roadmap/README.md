@@ -43,8 +43,7 @@ Work always starts from `upstream/dev`.
 
 * upstream `dev` at `f5698b4` (merge of #189); the fork's `dev` matches.
   #178 is done: `opal_fit()` has `newton_steps` and the bundled Opakapaka
-  fit passes the gradient check. #178 stays open until `dev` merges into
-  `main` (or the user closes it).
+  fit passes the gradient check. #178 is closed (2026-12-05).
 * Issues, all open, posted 2026-12-04. Parents have no PR of their own; each
   is closed with its last sub-issue (see "Closing issues").
 * opal's default branch is `main`, and every PR here targets `dev`, so

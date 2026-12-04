@@ -65,7 +65,9 @@ verbosity setting they all report through. It changes no results.
 
 ## Suggested order
 
-After #178 and D1 of the optimisation diagnostics issue (the per-pass
-elapsed time comes from D2 if it has landed, otherwise from this PR's own
-timing), and before J2 (`opal_multistart()`) and P2 (phased fitting), so
-those report per start and per phase through `verbose` from the start.
+Right after #178, before the other planned `opal_fit()` work. It depends on
+nothing else: it measures the elapsed time of each pass itself (D2 of the
+optimisation diagnostics issue later stores that same measurement rather
+than timing again), and the multi-start (J1, J2), diagnostics (D1-D3) and
+phased estimation (P1-P4) PRs then report through `verbose` as they add
+their steps.

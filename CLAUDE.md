@@ -64,8 +64,11 @@ is the full description.
   A deliberate timing change needs the `performance-accepted` label, applied
   by the user, and a `Performance rationale:` line in the PR text.
 * Rebase onto `upstream/dev` and `git push --force-with-lease` to the PR
-  branch; the open PR updates itself. Take any edits the user pushed to the
-  branch first (`git merge --ff-only origin/<branch>`).
+  branch; the open PR updates itself. Before every push, `git fetch origin`
+  and `git merge --ff-only origin/<branch>`: the user, or the fork's own
+  `document.yaml` (Actions is on in the fork), may have pushed to it. A
+  "Update documentation" commit from `document.yaml` means local roxygen
+  output differs from CI's; report it.
 * Long hosted runs (e.g. a generator) go on a `tmp-*` fork branch with a
   temporary push-triggered workflow (Actions must be enabled on the fork);
   the workflow never goes into a PR.

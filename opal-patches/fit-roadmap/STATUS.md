@@ -46,9 +46,9 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 
 | Track | Session | Sandbox branch | Started | Current |
 | --- | --- | --- | --- | --- |
-| A | | `claude/fit-track-a` | 2026-12-04 | #195 |
-| D | | `claude/fit-track-d` | 2026-12-04 | #181 |
-| P | | `claude/fit-track-p` | 2026-12-04 | #185 |
+| A | `session_01DnfY2GwCfJfEvxbGPotqZV` | `claude/fit-track-a` | 2026-12-04 | #195 |
+| D | `session_01DnfY2KaQqDeR9EsZZgFC6D` | `claude/fit-track-d` | 2026-12-04 | #181 |
+| P | `session_01DnfY2Fg3Z2qPj3xqMaxDfn` | `claude/fit-track-p` | 2026-12-04 | #185 |
 | Y | — | `claude/fit-track-y` | after #194 merges | — |
 
 ## Log

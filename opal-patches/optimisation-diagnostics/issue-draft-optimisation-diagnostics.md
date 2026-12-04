@@ -80,3 +80,13 @@ Low-cost additions to `.opal_optimise()`, `opal_check()` and
   `save_opal_fit()` / `opal_read()`; invalid `diagnostics` errors.
 * Docs: roxygen for `opal_attach_fit()` and `opal_check()`'s metrics,
   `man/` regenerated, NEWS entry.
+
+## Suggested order
+
+1. After #178 is merged: `opal_attach_fit(diagnostics = )`, with
+   `.opal_optimise()` passing its record through it (no new fields yet).
+2. Timing, the gradient vector and the KKT-masked gradient, in
+   `.opal_optimise()` and `opal_check()`'s metrics.
+
+Phased estimation (separate issue) builds on both: its per-phase records
+reuse the timing and gradient code.

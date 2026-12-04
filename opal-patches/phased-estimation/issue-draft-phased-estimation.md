@@ -5,7 +5,9 @@
 Work on #178 (the stored Opakapaka fit misses the gradient check) is under
 way. It adds an optional, bounded Newton polish after the `nlminb` passes
 (`opal_fit(newton_steps = )`). Phasing is independent of that fix; when both
-exist, the polish runs once, after the last phase, on the full parameter set.
+exist, the polish runs once, after the last phase, on the parameters free in
+that phase (it is fixed-effect only, so it is skipped when the last phase has
+random effects).
 
 ## Problem
 
@@ -40,13 +42,23 @@ phases each estimated element is free.
   case and is converted to this form internally, so there is one code path.
 * **Validation.**
   * Elements that share a `map` factor level must have the same phase(s).
-  * The last phase must estimate every element the map estimates, so the
-    reported optimum, the gradient check and the Hessian are for the full
-    model. (Open question below.)
+  * The last phase may leave elements fixed that the map estimates, with a
+    warning naming them. The fit is still attached with the object's `map`,
+    so those elements appear in `opt$par` at the values the earlier phases
+    gave them, and the gradient check and Hessian in `opal_check()` cover
+    them: their gradients are usually not zero, so the check usually fails.
+    The warning says so and recommends fixing an element in `map` instead
+    when it is meant to stay fixed at the reported optimum.
   * Phase numbers are contiguous from 1, and every phase frees at least one
     element.
-  * Random-effect parameters (`random`) cannot be phased in a first version:
-    an error if they are not in every phase.
+  * Random-effect parameters (`random`) can be free only in the last phase,
+    and if any element of a random parameter is free there, all of them must
+    be. In earlier phases they are held at their current values (normally
+    the starting values, e.g. zero deviations) and dropped from that phase's
+    `random`, so the earlier phases are fixed-effect fits and the Laplace
+    approximation is used only in the last. An error if a random parameter
+    is free in an earlier phase. Leaving a random parameter fixed in the
+    last phase falls under the warning above.
 
 ### Where it lives
 
@@ -64,12 +76,15 @@ phases each estimated element is free.
 ### Behaviour of `opal_fit()` / `.opal_optimise()`
 
 * For each phase: build the phase's map (the object's `map`, with the
-  elements not free in this phase set to `NA`), with the parameters at their
-  current values (the starting values, then the previous phase's estimates),
-  run `n_passes` `nlminb` passes on the free elements with the matching
-  subset of `x$bounds`, and copy the estimates back.
-* The last phase's result is attached with `opal_attach_fit()` as now, and
-  `opal_check()` runs on the full model.
+  elements not free in this phase set to `NA`) and its `random` (the
+  object's `random` in the last phase, none before), with the parameters at
+  their current values (the starting values, then the previous phase's
+  estimates), run `n_passes` `nlminb` passes on the free elements with the
+  matching subset of `x$bounds`, and copy the estimates back (including the
+  random effects' last inner-optimisation values, from `last.par.best`).
+* The final point is expanded to the object's full layout (elements fixed
+  in the last phase at their held values) and attached with
+  `opal_attach_fit()`, and `opal_check()` runs on the full model.
 * Record per phase in `x$fit$diagnostics$optimisation$phases`: the free
   parameter names, the `nlminb` results of each pass, the objective and
   max gradient at the end of the phase (and the elapsed time, if the
@@ -86,9 +101,14 @@ phases each estimated element is free.
 * Elements not free in a phase keep their values through that phase.
 * A two-phase Opakapaka fit reaches the same optimum as the one-phase fit
   (objective within tolerance) and passes `opal_check()`.
+* A last phase that leaves an element fixed warns, names the element, keeps
+  its value and attaches a fit in the object's full layout.
+* A model with random effects in the last phase only matches the one-phase
+  random-effects fit (objective within tolerance); random effects free in
+  an earlier phase error.
 * Validation errors: shape mismatch, shared map level with different
-  phases, last phase not estimating everything, gaps in phase numbers,
-  phased random effects.
+  phases, gaps in phase numbers, random effects free before the last
+  phase or only partly free in it.
 * `save_opal_fit()` / `opal_read()` round-trip keeps `phases`.
 
 ## Open questions
@@ -96,9 +116,13 @@ phases each estimated element is free.
 * Should `n_passes` (and `control`) apply to every phase, or only to the
   last, with intermediate phases using one pass? The proposal applies it to
   every phase; per-phase values could be added later.
-* Should the last phase be allowed to leave parameters fixed (a warning
-  rather than an error)? The proposal errors, because the stored fit would
-  otherwise describe a different model than the map says.
+* When the last phase leaves elements fixed, should `opal_check()` leave
+  them out of the gradient check (as the KKT mask in the optimisation
+  diagnostics issue does for elements at a bound) rather than fail? The
+  proposal keeps the check on the full map and relies on the warning.
+* Should random effects also be allowed in earlier phases (Laplace fits in
+  every phase from the one where they are introduced)? The proposal limits
+  them to the last phase, which keeps earlier phases cheap.
 * Each phase builds a new `MakeADFun` (the map changes the tape). For the
   large conversions this costs a few seconds per phase. An alternative is a
   single tape with the fixed elements held through `nlminb` bounds
@@ -108,3 +132,21 @@ phases each estimated element is free.
   `opal_phases(log_B0 = 1, par_sel = 2, rdev_y = 3)`, with all elements of a
   parameter in the same phase) would cover most uses; worth adding with the
   first version?
+
+## Suggested order
+
+Start after #178 and the optimisation diagnostics issue, whose timing and
+gradient code the per-phase records reuse. Each step is one PR:
+
+1. **Storage and validation only.** `phases` in `opal_obj()`,
+   `opal_update()`, validation, `summary()`, save/read round-trip, and the
+   conversion of the cumulative form to explicit phase sets. `opal_fit()`
+   ignores it, so nothing changes in fitting.
+2. **Fixed-effect phasing.** The phase loop in `.opal_optimise()`, the
+   per-phase records, the warning for a last phase that leaves elements
+   fixed, and the Newton polish after the last phase. Check that a single
+   phase gives identical results and benchmark counts (smoke dispatch).
+3. **Random effects in the last phase.**
+4. **Helpers and documentation.** `opal_phases()` if wanted, and a
+   vignette example (for instance a phased fit of one of the converted
+   models from poor starting values).

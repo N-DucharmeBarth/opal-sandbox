@@ -1,0 +1,160 @@
+From 27e27a40b46485c26184dc1919c6b3a9129c564d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 10:02:44 +0000
+Subject: [PATCH 3/3] Vignettes: Newton steps in the quickstart; the stored fit
+ passes (#178)
+
+quickstart.qmd fits with opal_fit(fit, newton_steps = 5L) and prints the
+Newton record. projections.qmd, opakapaka-fit-review.qmd and
+assessment-tools.qmd describe a stored fit that passes the gradient check.
+Both refine loops and their stopifnot() stay as a fallback; neither refits
+now. NEWS entry.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DnfY2HqoVW7Vgudsid1FRw
+---
+ NEWS.md                            | 12 ++++++++++++
+ vignettes/assessment-tools.qmd     |  3 +--
+ vignettes/opakapaka-fit-review.qmd | 13 +++++++------
+ vignettes/projections.qmd          | 15 +++++++++------
+ vignettes/quickstart.qmd           | 27 ++++++++++++++++++---------
+ 5 files changed, 47 insertions(+), 23 deletions(-)
+
+diff --git a/NEWS.md b/NEWS.md
+index fcb7f29..0a5b87d 100644
+--- a/NEWS.md
++++ b/NEWS.md
+@@ -1,5 +1,17 @@
+ # opal 0.1.5
+ 
++- 2026/12/04 ([#178](https://github.com/N-DucharmeBarth-NOAA/opal/issues/178)):
++  `opal_fit()` gains `newton_steps` (default `0`, no change): after the
++  `nlminb()` passes, up to that many Newton steps with RTMB's exact Hessian,
++  holding parameters at active bounds, staying inside the bounds and never
++  raising the objective; fixed-effect models only. The bundled
++  `opaka_quickstart_fit.rds` is regenerated with a tight pass and Newton
++  steps, so it passes `opal_check()` with a maximum gradient below 1e-5
++  (previously 0.00229, above the 0.001 tolerance) and the projections
++  article no longer refits it; the quickstart uses `newton_steps = 5L`. Both
++  articles previously failed pkgdown on some hosted CPUs. Same model
++  contract; the golden reference is unchanged.
++
+ - 2026/12/03 ([#177](https://github.com/N-DucharmeBarth-NOAA/opal/issues/177)):
+   The `memory` benchmark fails peak RSS against the committed baseline only
+   above +20% (and 5 MiB), instead of +10%: hosted runners differ by about
+diff --git a/vignettes/assessment-tools.qmd b/vignettes/assessment-tools.qmd
+index e728588..0142480 100644
+--- a/vignettes/assessment-tools.qmd
++++ b/vignettes/assessment-tools.qmd
+@@ -24,8 +24,7 @@ OSA residual dispersion with a reference value of one.
+ ## The dataset-level OSA figure
+ 
+ Start with the bundled Opakapaka optimum. Reading it does not optimise or sample.
+-This legacy optimum is retained for comparison with the numerical reference; the
+-[fit-review article](opakapaka-fit-review.html) explains its remaining gradient.
++The [fit-review article](opakapaka-fit-review.html) reviews its fit checks.
+ An observation diagnostic can be inspected even when a fit check fails.
+ 
+ ```{r}
+diff --git a/vignettes/opakapaka-fit-review.qmd b/vignettes/opakapaka-fit-review.qmd
+index 235de00..24b7e35 100644
+--- a/vignettes/opakapaka-fit-review.qmd
++++ b/vignettes/opakapaka-fit-review.qmd
+@@ -73,12 +73,13 @@ fit$validation$fit$metrics
+ summary(fit)
+ ```
+ 
+-The bundled legacy fit's maximum gradient can exceed the default `0.001`
+-tolerance even with optimiser convergence code zero. That is a failed
+-diagnostic check, not a read or migration failure. This review preserves the
+-saved point; the [Quickstart](quickstart.html) and
+-[projection guide](projections.html) demonstrate bounded continuation from
+-that point before using a fit that passes the checks.
++The bundled fit was polished with Newton steps after two optimiser passes,
++so its maximum gradient is far below the default `0.001` tolerance. A fit's
++maximum gradient can exceed the tolerance even with optimiser convergence code
++zero. That is a failed diagnostic check, not a read or migration failure; the
++[Quickstart](quickstart.html) and [projection guide](projections.html)
++demonstrate Newton steps and bounded continuation before using a fit that
++passes the checks.
+ 
+ ## Continue and save the assessment
+ 
+diff --git a/vignettes/projections.qmd b/vignettes/projections.qmd
+index 5ce6aac..b93d9f7 100644
+--- a/vignettes/projections.qmd
++++ b/vignettes/projections.qmd
+@@ -29,12 +29,15 @@ assessment <- opal_check(assessment, scope = "fit")
+ summary(assessment)
+ ```
+ 
+-The saved fit may pass the optimiser's stopping rule while missing Opal's
+-stricter gradient check. Continue optimisation from the saved point when
+-needed, with the same model and diagnostic threshold. Tighten the optimiser's
+-relative objective tolerance so that it does not stop before the gradient
+-check passes. Check after each pass, allowing at most three; this example
+-stops if the checks still fail. Reading alone never refits a model.
++The saved fit was polished with Newton steps after the optimiser stopped, so
++it passes Opal's gradient check with a wide margin and the loop below does
++not refit. A saved fit can pass the optimiser's stopping rule while missing
++the stricter gradient check, for example one saved by an earlier version.
++Then continue optimisation from the saved point, with the same model and
++diagnostic threshold, and tighten the optimiser's relative objective
++tolerance so that it does not stop before the gradient check passes. Check
++after each pass, allowing at most three; this example stops if the checks
++still fail. Reading alone never refits a model.
+ 
+ ```{r}
+ #| label: refine-assessment
+diff --git a/vignettes/quickstart.qmd b/vignettes/quickstart.qmd
+index 18cc7f4..25d7a37 100644
+--- a/vignettes/quickstart.qmd
++++ b/vignettes/quickstart.qmd
+@@ -62,8 +62,13 @@ data.frame(
+ ## Fit the model
+ 
+ Create the assessment, then optimise twice using the existing Opal defaults.
+-The wrapper resolves bounds, stores both optimiser passes, and checks the
+-final fit. It retains results and warns if the checks fail.
++The optimiser can return convergence code zero while the maximum gradient
++still exceeds the default tolerance of `0.001`, and where it stops depends on
++rounding, so it can differ between computers. `newton_steps` continues from
++the second pass with up to five Newton steps, which use the model's exact
++Hessian, stay inside the bounds and never raise the objective. The wrapper
++resolves bounds, stores both optimiser passes and the Newton steps, and
++checks the final fit. It retains results and warns if the checks fail.
+ 
+ ```{r}
+ #| label: fit
+@@ -73,17 +78,21 @@ fit <- opal_obj(
+   map = inputs$map,
+   metadata = list(stock = "Opakapaka", model = "Fixed-effects quickstart")
+ )
+-fit <- opal_fit(fit)
++fit <- opal_fit(fit, newton_steps = 5L)
+ fit
+ fit$validation$fit
++fit$fit$diagnostics$optimisation$newton[
++  c("steps", "stopped", "max_gradient_before", "max_gradient_after")
++]
+ ```
+ 
+-The optimiser can return convergence code zero while the maximum gradient
+-still exceeds the default tolerance of `0.001`. Inspect the recorded metrics.
+-If needed, continue from the stored optimum with a tighter relative objective
+-tolerance for the optimiser, keeping the same model and diagnostic threshold.
+-This example checks after each pass, allows up to three further passes, and
+-stops if the checks still fail; the `fitted` stage alone is not acceptance.
++Inspect the recorded metrics. The Newton steps should leave a maximum
++gradient far below the tolerance. If the check still fails, for example after
++changing the model, continue from the stored optimum with a tighter relative
++objective tolerance for the optimiser, keeping the same model and diagnostic
++threshold. This example checks after each pass, allows up to three further
++passes, and stops if the checks still fail; the `fitted` stage alone is not
++acceptance.
+ 
+ ```{r}
+ #| label: refine-fit
+-- 
+2.43.0
+

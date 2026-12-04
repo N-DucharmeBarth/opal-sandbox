@@ -1,166 +1,97 @@
-# opal #178: stored Opakapaka fit misses the gradient check (plan)
+# opal #178: the stored Opakapaka fit misses the gradient check
 
-Status: **plan only, no patches yet.**
 Issue: https://github.com/N-DucharmeBarth-NOAA/opal/issues/178
-Base: opal `dev` at `c01a578` (merge of #179). Local branch in the opal
-clone: `claude/178-opaka-fit-gradient`.
+Base: opal `dev` at `c01a578` (merge of #179).
+Apply with `git am --keep-cr`: `data-raw/generate-opaka-quickstart-fit.R` has
+CRLF line endings, and plain `git am` strips them and rejects patch 2.
 
-## Problem in one paragraph
+## The problem
 
-`inst/extdata/opaka_quickstart_fit.rds` stores whatever two default `nlminb`
-passes return (max |gradient| 0.00229 > 0.001). `vignettes/projections.qmd`
-then refits up to three times and `stopifnot()`s the check; the refits land
-just under 0.001 (0.00059, 0.00033 locally), and on some hosted CPU models not
-at all, so pkgdown fails at random. `vignettes/quickstart.qmd` fits from
-scratch with the same loop and has the same exposure.
+`inst/extdata/opaka_quickstart_fit.rds` stored whatever two default `nlminb`
+passes returned, with a maximum gradient of 0.00229 against `opal_check()`'s
+0.001. `projections.qmd` refits it up to three times and `stopifnot()`s the
+check. The refits end just under 0.001 on some CPUs and above it on others,
+so pkgdown failed at random. `quickstart.qmd` fits from scratch with the same
+loop.
 
-## Design
+How large the spread is: fitting the quickstart from its starting values
+nudged at rounding level (`par * (1 + 1e-12 * rnorm)`, 20 seeds plus the
+unperturbed start), the two-pass maximum gradient ranges from 0.00064 to
+0.0069, and is above 0.001 in 14 of 21 fits. An extra pass with
+`rel.tol = 1e-10` does not fix this: on the stored fit it left 0.00524.
 
-The fix goes in the fit, not in the vignettes' assertions (issue point 3).
-The tool is a bounded, objective-monotone Newton polish that runs after the
-`nlminb` passes. One internal function serves both the generator script and
-`opal_fit()`, so both vignettes use the same code.
+## The fix
 
-### 1. Internal helper `.opal_newton_polish()` (new, `R/opal-lifecycle.R` or `R/opal-fit.R`)
+`nlminb()` stops on a small relative change in the objective. Newton steps
+with RTMB's exact Hessian take its stopping point to a gradient near machine
+precision, here in two steps from all 21 starts.
 
-```r
-.opal_newton_polish(obj, par, lower, upper,
-                    max_steps = 5L, target = 1e-8, max_halvings = 30L)
+| patch | what it does |
+|---|---|
+| `0001` | `opal_fit(x, newton_steps = 0L)`: after the `nlminb` passes, at most `newton_steps` Newton steps (internal `.opal_newton_polish()`). Parameters at a bound with the gradient pointing outward are held. Steps are cut to stay inside the bounds and halved until the objective does not rise beyond rounding (64 eps relative). They stop at a maximum gradient of 1e-8, on a Hessian that is not positive definite, or when no halving helps, keeping the last accepted point. Random-effect models are left unchanged (RTMB's `he()` is unsupported for Laplace models). The record goes in `fit$diagnostics$optimisation$newton`, and `opt$message` gets " + Newton polish (k steps)". The default 0 takes no steps, so existing results are unchanged. Docs (`man/opal_fit.Rd`) and `tests/testthat/test-newton-polish.R`: quadratic cases (one step, active and reached bounds, indefinite Hessian, random effects, no descent), the quickstart fit, `opal_fit()` with and without steps, argument errors. |
+| `0002` | `data-raw/generate-opaka-quickstart-fit.R`: after the two passes, one pass with `rel.tol = 1e-10`, then up to 10 Newton steps, recorded in the fit. The script stops unless the steps reach their target, the objective is not above the two-pass objective, the maximum gradient is below 1e-5 (also on the `OPAL_REBUILD_FROM` path), and `opal_check()` passes on the saved file. Regenerated `opaka_quickstart_fit.rds` (binary). A test that the bundled fit passes `opal_check()` with a maximum gradient below 1e-5. The stored-fit step in `CONTRIBUTING.md` and `copilot-instructions.md`. |
+| `0003` | `quickstart.qmd` fits with `opal_fit(fit, newton_steps = 5L)` and prints the Newton record. `projections.qmd`, `opakapaka-fit-review.qmd` and `assessment-tools.qmd` describe a stored fit that passes. Both refine loops and their `stopifnot()` stay as a fallback (issue point 3). NEWS entry. |
+
+Not changed: the golden reference `tests/testthat/_reference/opaka-quickstart.rds`.
+Its MLE comes from `make-test-references.R`'s own two passes, and the model is
+unchanged, so `.opal_model_scientific_version` stays as is. Nothing else
+changes either: the benchmark harness calls `nlminb()` directly, so the fit
+counts are unaffected, and `assessment_example.rds` is a separate model.
+
+## Verified locally
+
+R 4.6.2 with opal's locked packages (`shared/setup/install-r-opal.sh`).
+
+* Regenerated fit: two Newton steps, maximum gradient 0.00524 -> 1.2e-11,
+  objective 5.8e-9 lower (1832.41212838). `dev/compare-stored-fits.R`
+  (base `c01a578` vs branch): every stored file `same`, the opaka fit with
+  difference -5.8e-9 and maximum gradient 1.2e-11.
+* `opal_check(scope = "fit")` on the installed stored fit passes with a
+  maximum gradient of 1.2e-11, so the `projections.qmd` loop breaks before
+  refitting.
+* Robustness (the 21 perturbed starts above): every fit stops at its target
+  after two steps, with a maximum gradient of at most 1.3e-11 and an
+  identical objective to 15 significant digits.
+* `devtools::test()`: 4009 passed, 0 failed, 4 skipped (benchmark,
+  self-tests, fresh-process loading, all opt-in).
+* `quarto render` of `quickstart.qmd` (Newton steps: 2, maximum gradient
+  0.0058 -> 9.0e-12), `projections.qmd`, `opakapaka-fit-review.qmd` and
+  `assessment-tools.qmd`: all render. The OSA SDNRs in assessment-tools are
+  identical to four digits for the old and new fits, so its text holds.
+* `R CMD check --no-manual --ignore-vignettes`: 0 errors, 0 warnings, 2
+  NOTEs, both already on `dev` (`.renvignore` in the build; `tail()` without
+  an import in the `.opal_composition_*` functions).
+* `git worktree add --detach <tmp> c01a578 && git am --keep-cr *.patch`
+  gives a tree identical to the local branch.
+
+## Apply in an opal Codespace
+
+Clone this branch of the sandbox (once):
+
+```bash
+[ -d /tmp/opal-sandbox ] || git clone --branch claude/laughing-pascal-b22iby https://github.com/N-DucharmeBarth/opal-sandbox /tmp/opal-sandbox
 ```
 
-* Fixed-effect objectives only. It uses `obj$he()`, which is exact for RTMB
-  fixed-effect fits. If `obj$env$random` is non-empty it returns `par`
-  unchanged with a reason. A numerical Hessian is not worth it here.
-* Each step: `g <- obj$gr(par)`, `H <- obj$he(par)`. Parameters within
-  1e-8 of an active bound (gradient pushing outward) are held fixed. On the
-  free set, `chol(H)` must succeed: if `H` is not positive definite, stop and
-  keep the current point. The step is `d = -solve(H, g)`, scaled back to stay
-  inside the bounds, with step halving until `fn` does not rise (accept only
-  `fn(new) <= fn(old) + 1e-12`, never worse).
-* Stop when max |g| < `target`, after `max_steps` steps, or when no halving
-  reduces the objective.
-* Return a list shaped like `nlminb` output (`par`, `objective`,
-  `convergence` carried from the last `nlminb` pass, `iterations`,
-  `evaluations`, `message` with " + Newton polish (k steps)"), plus a record
-  `list(steps, max_gradient_before, max_gradient_after, objective_change,
-  stopped = "target"|"max_steps"|"no_decrease"|"not_pd"|"random_effects")`.
+```bash
+git -C /tmp/opal-sandbox pull --ff-only
+```
 
-### 2. `opal_fit()` option (`R/opal-fit.R`, `.opal_optimise()` in `R/opal-lifecycle.R`)
+Apply the series on a new branch from the base and push it:
 
-* New argument `newton_steps = 0L` (validated like `n_passes`). The default 0
-  keeps current behaviour exactly, so the benchmark harness (`opaka_fit`
-  counts, fit-count gate from #174) and all existing fits are unchanged.
-* When `> 0`, `.opal_optimise()` calls the helper after the last pass and
-  passes its `opt` to `opal_attach_fit()`. The polish record goes into
-  `x$fit$diagnostics$optimisation$newton`.
-* Also accept it on the legacy `opal_fit(data =, obj =, opt =)` path? No:
-  keep the change to the `opal_obj` workflow. The generator calls the
-  internal helper directly.
-* roxygen: document it, note that it needs a fixed-effect model and that it
-  never increases the objective. Regenerate `man/` (document.yaml checks it).
+```bash
+git fetch origin && git switch -c 178-opaka-fit-gradient c01a578 && git am --keep-cr /tmp/opal-sandbox/opal-patches/178-opaka-fit-gradient/*.patch && git push -u origin 178-opaka-fit-gradient
+```
 
-### 3. Generator `data-raw/generate-opaka-quickstart-fit.R`
+Open a PR to `dev` (R-CMD-check and pkgdown run on it), then dispatch pkgdown
+twice more on the branch, so there are at least three hosted runs:
 
-* After the two passes: one further `nlminb` pass with `rel.tol = 1e-10`,
-  then `.opal_newton_polish()` (target 1e-8). Then assert:
-  `max(abs(obj$gr(opt$par))) < 1e-5`, the objective not above the
-  two-pass objective, and, after `save_opal_fit()`, that
-  `opal_check(opal_read(output), scope = "fit")$validation$fit$passes` is
-  `TRUE` with the metric below 1e-5.
-* The `OPAL_REBUILD_FROM` branch is unchanged (it reattaches an old optimum).
-  Add the same post-hoc gradient assertion there so a rebuild cannot
-  reintroduce a failing fit.
+```bash
+gh workflow run pkgdown.yaml --repo N-DucharmeBarth-NOAA/opal --ref 178-opaka-fit-gradient
+```
 
-### 4. Vignettes
+If a push or `gh workflow run` is refused, `unset GITHUB_TOKEN` and
+`gh auth login` in that terminal first.
 
-* `quickstart.qmd` `fit` chunk: `fit <- opal_fit(fit, newton_steps = 5L)`.
-  Keep the `refine-fit` loop and its `stopifnot()` (it stays a safety net and
-  shows the pattern). Rewrite the paragraph above it: the Newton polish takes
-  the fit from the optimiser's stopping point to a gradient far below the
-  tolerance, and the loop is a fallback that should not run. Print
-  `fit$validation$fit$metrics$max_gradient` so a reader sees the margin.
-* `projections.qmd`: code unchanged. Text: "The saved fit is stored at a
-  polished optimum; the loop below continues optimisation only if the check
-  fails (for example after a model change)".
-* `opakapaka-fit-review.qmd` (lines ~76-81) and `assessment-tools.qmd`
-  (line ~28) say the bundled fit's gradient can exceed 0.001 / "explains its
-  remaining gradient". Rewrite both to describe a passing fit.
+## Hosted results
 
-### 5. Knock-on checks (no regeneration expected)
-
-* `tests/testthat/_reference/opaka-quickstart.rds`: its `mle` comes from
-  `make-test-references.R`'s own two passes, independent of the stored fit,
-  and this is not a numerical change (no `.opal_model_scientific_version`
-  bump). Leave it as is. `test-lambdas.R` and `test-golden-opaka.R` read the
-  reference, not the bundled fit.
-* `test-golden-opaka.R` (bundled fit compatible, names match) and
-  `test-atomic-matmul.R` (scalar vs atomic Hessian at the bundled `par`,
-  tolerance 1e-8) must still pass at the new point. Run them.
-* `assessment_example.rds` is a separate simulated model: unaffected.
-* Run `Rscript dev/compare-stored-fits.R <old> <new>`: the opaka row should
-  read `better` (or `same`) with max gradient < 1e-5; every other row `same`.
-* `.github/CONTRIBUTING.md` step 5 and `.github/copilot-instructions.md`:
-  add a sentence that the generator polishes and asserts the gradient check.
-* NEWS.md: entry under the dev heading (new `newton_steps` argument; bundled
-  Opakapaka fit regenerated at a polished optimum, same model contract;
-  fixes #178).
-
-### 6. New tests (`tests/testthat/test-newton-polish.R`)
-
-* Bundled fit: `opal_check(scope = "fit")` passes and max gradient < 1e-5.
-  This guards the acceptance criterion against a future regeneration.
-* Helper from the two-pass quickstart optimum: objective does not rise,
-  max gradient falls below 1e-6, all parameters stay within bounds.
-* A parameter pinned at a bound stays there, and the free parameters still
-  converge (synthetic fit with a tight bound).
-* Non-positive-definite Hessian → returns the input point with
-  `stopped = "not_pd"` (a simple quadratic `obj`-like list with an
-  indefinite `he`).
-* Random-effects objective → unchanged, `stopped = "random_effects"`.
-* `opal_fit(newton_steps = 0L)` gives the same `opt` as before (default path
-  unchanged); argument validation errors.
-
-## Patch series (planned)
-
-1. `opal_fit()`: optional bounded Newton polish after nlminb (#178): helper,
-   argument, docs, tests 2-6 above.
-2. Regenerate the bundled Opakapaka fit at a polished optimum (#178):
-   generator, `inst/extdata/opaka_quickstart_fit.rds` (`--binary`), test 1,
-   CONTRIBUTING/copilot notes, NEWS.
-3. Vignettes: polish the quickstart fit; describe the passing stored fit
-   (#178).
-
-## Verification
-
-Local (R 4.6.2 from `shared/setup/install-r-opal.sh`, locked packages):
-
-* Max gradient of the regenerated fit and of the quickstart fit after
-  `newton_steps = 5L`. Record both, and confirm `projections.qmd`'s loop does
-  not run (count `opal_fit` calls).
-* `devtools::test()` (full), `R CMD check` without vignettes, then render
-  `quickstart.qmd`, `projections.qmd`, `opakapaka-fit-review.qmd`,
-  `assessment-tools.qmd`.
-* Robustness: re-run the quickstart fit from the starting values perturbed at
-  rounding level (e.g. `par * (1 + 1e-12 * rnorm)`, 20 seeds) to emulate
-  runner differences. The polished max gradient should be < 1e-6 every time,
-  while the two-pass gradient varies.
-* `git worktree add --detach <tmp> c01a578 && git am` the series, then
-  `git diff --quiet` against the local branch.
-
-Hosted (user, in an opal Codespace): push the branch, open a PR to `dev`
-(pkgdown and R-CMD-check run on it), and dispatch pkgdown twice more on the
-branch (`gh workflow run pkgdown.yaml --ref <branch>`) so there are at least
-three runs. Record the CPU model of each (`lscpu` is not in the log; the
-rendered quickstart prints the max gradient, which is enough). A benchmark
-smoke dispatch should show `opaka_fit` counts unchanged, since the default is
-`newton_steps = 0`.
-
-## Open questions for the user
-
-* An API argument (`newton_steps`) versus generator-only plus an inline
-  Newton step in `quickstart.qmd`. The plan proposes the argument: the issue
-  allows both, and an argument keeps the quickstart short.
-* Default `0L` (no behaviour change, no benchmark baseline refresh) versus
-  turning the polish on by default (better fits everywhere, but it changes
-  `opaka_fit` counts and needs a baseline refresh). The plan proposes `0L`
-  now and a possible follow-up issue.
+(to fill in)

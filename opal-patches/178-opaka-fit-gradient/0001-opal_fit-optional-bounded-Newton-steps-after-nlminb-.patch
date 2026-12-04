@@ -1,0 +1,384 @@
+From 065ed1cafe80e5e96f5984426fe6ee5f3c6b4ec7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 10:02:43 +0000
+Subject: [PATCH 1/3] opal_fit(): optional bounded Newton steps after nlminb
+ (#178)
+
+nlminb() stops on a small relative change in the objective, which on the
+flat Opakapaka surface leaves maximum gradients of 6e-4 to 7e-3 depending
+on rounding-level differences (and so on the CPU), around opal_check()'s
+1e-3 tolerance.
+
+opal_fit(x, newton_steps = n) continues from the last pass with at most n
+Newton steps using RTMB's exact Hessian (.opal_newton_polish()):
+parameters at a bound with the gradient pointing outward are held, steps
+are cut to stay inside the bounds and halved until the objective does not
+rise beyond rounding, and the steps stop at a maximum gradient of 1e-8, on
+a Hessian that is not positive definite, or when no halving helps. Random
+effect models are left unchanged. The record is stored in
+fit$diagnostics$optimisation$newton.
+
+The default newton_steps = 0 takes no steps, so existing fits and the
+benchmark's fit counts are unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DnfY2HqoVW7Vgudsid1FRw
+---
+ R/opal-fit.R                        | 27 ++++++--
+ R/opal-lifecycle.R                  | 91 ++++++++++++++++++++++++++-
+ man/opal_fit.Rd                     | 26 ++++++--
+ tests/testthat/test-newton-polish.R | 96 +++++++++++++++++++++++++++++
+ 4 files changed, 230 insertions(+), 10 deletions(-)
+ create mode 100644 tests/testthat/test-newton-polish.R
+
+diff --git a/R/opal-fit.R b/R/opal-fit.R
+index 471e9c1..703c59b 100644
+--- a/R/opal-fit.R
++++ b/R/opal-fit.R
+@@ -433,9 +433,9 @@
+ #'
+ #' @details
+ #' For the object workflow, use `opal_fit(assessment, n_passes = 2L,
+-#' control = NULL, check = TRUE, check_args = list())`. Configuration comes
+-#' from the object; change bounds, maps, or metadata with [opal_update()].
+-#' Omitting `control` uses the stored controls, or the Opal defaults.
++#' control = NULL, check = TRUE, check_args = list(), newton_steps = 0L)`.
++#' Configuration comes from the object; change bounds, maps, or metadata with
++#' [opal_update()]. Omitting `control` uses the stored controls, or the Opal defaults.
+ #' Refitting an unchanged target preserves its posterior with the provenance
+ #' of the fit that originally supplied it. Failed checks warn and retain results.
+ #'
+@@ -444,6 +444,19 @@
+ #' that interface. New custom-optimiser workflows should use [opal_attach_fit()].
+ #' Convert an existing legacy fit with [opal_from_fit()].
+ #'
++#' `nlminb()` stops when the relative change in the objective is small, which
++#' can leave a maximum gradient above the [opal_check()] tolerance, and where
++#' it stops can depend on rounding and so on the computer. With
++#' `newton_steps > 0`, Newton steps using RTMB's exact Hessian continue from the
++#' last pass until the maximum absolute gradient is below `1e-8`, for at most
++#' `newton_steps` steps. Parameters at a bound with the gradient pointing
++#' outward are held there, steps stay inside the bounds, and a step is halved
++#' until the objective does not rise, so the result is never worse than the
++#' last pass. The steps stop early, keeping the last accepted point, if the
++#' Hessian is not positive definite. They need a fixed-effect model: with
++#' random effects the last pass is kept unchanged. The record is stored in
++#' `assessment$fit$diagnostics$optimisation$newton`.
++#'
+ #' @param data An `opal_obj` to optimise, or the legacy named model data list
+ #'   used to construct `obj`. With an `opal_obj`, returns an updated object.
+ #' @param obj Legacy only: fitted RTMB objective. Omit for an `opal_obj`.
+@@ -465,6 +478,9 @@
+ #'   rebuild `RTMB::MakeADFun()`. Core arguments are reserved.
+ #' @param optimizer Legacy only: non-empty character name of the optimiser used.
+ #' @param n_passes Number of sequential optimisation passes for an `opal_obj`.
++#' @param newton_steps Maximum number of Newton steps after the last pass, for
++#'   an `opal_obj` with fixed effects only. The default `0` takes none. See
++#'   Details.
+ #' @param check Run fitting diagnostics for an `opal_obj`.
+ #' @param check_args Named arguments passed to [opal_check()].
+ #'
+@@ -486,7 +502,7 @@ opal_fit <- function(data, obj, opt, bounds = NULL, control = NULL,
+                      metadata = list(), mcmc = NULL, mcmc_settings = list(),
+                      derived = list(), makeadfun_args = list(),
+                      optimizer = "nlminb", n_passes = 2L,
+-                     check = TRUE, check_args = list()) {
++                     check = TRUE, check_args = list(), newton_steps = 0L) {
+   if (inherits(data, "opal_obj")) {
+     if (!missing(obj) || !missing(opt)) {
+       stop("Do not supply legacy obj or opt with an opal_obj.", call. = FALSE)
+@@ -496,7 +512,8 @@ opal_fit <- function(data, obj, opt, bounds = NULL, control = NULL,
+     if (length(intersect(names(as.list(match.call())[-1L]), legacy_args))) {
+       stop("Use opal_update() to configure an opal_obj, or an explicit attachment helper.", call. = FALSE)
+     }
+-    return(.opal_optimise(data, n_passes, control, check, check_args))
++    return(.opal_optimise(data, n_passes, control, check, check_args,
++                          newton_steps = newton_steps))
+   }
+   if (!is.list(data)) stop("`data` must be a list.", call. = FALSE)
+   data <- .opal_sanitize_tables(data)
+diff --git a/R/opal-lifecycle.R b/R/opal-lifecycle.R
+index edbf910..f7ac5d8 100644
+--- a/R/opal-lifecycle.R
++++ b/R/opal-lifecycle.R
+@@ -121,13 +121,18 @@ opal_attach_fit <- function(x, opt, check = TRUE, check_args = list()) {
+ }
+ 
+ .opal_optimise <- function(x, n_passes = 2L, control = NULL,
+-                           check = TRUE, check_args = list()) {
++                           check = TRUE, check_args = list(), newton_steps = 0L) {
+   validate_opal_obj(x)
+   .opal_obj_flag(check, "check")
+   if (length(n_passes) != 1L || !is.numeric(n_passes) ||
+       !is.finite(n_passes) || n_passes < 1 || n_passes != as.integer(n_passes)) {
+     stop("`n_passes` must be a positive integer.", call. = FALSE)
+   }
++  if (length(newton_steps) != 1L || !is.numeric(newton_steps) ||
++      !is.finite(newton_steps) || newton_steps < 0 ||
++      newton_steps != as.integer(newton_steps)) {
++    stop("`newton_steps` must be a non-negative integer.", call. = FALSE)
++  }
+   if (!is.null(control)) x <- opal_update(x, control = control)
+   x <- opal_build(x)
+   object <- opal_rtmb(x, fresh = TRUE)
+@@ -141,13 +146,97 @@ opal_attach_fit <- function(x, opt, check = TRUE, check_args = list()) {
+     passes[[pass]] <- opt
+     start <- opt$par
+   }
++  newton <- NULL
++  if (newton_steps > 0L) {
++    newton <- .opal_newton_polish(object, opt$par, x$bounds$lower,
++                                  x$bounds$upper, max_steps = newton_steps)
++    if (newton$steps > 0L) {
++      opt$par <- newton$par
++      opt$objective <- newton$objective
++      opt$message <- paste0(opt$message, " + Newton polish (",
++                            newton$steps, if (newton$steps == 1L) " step)" else " steps)")
++    }
++    newton$par <- NULL
++  }
+   x$control <- effective_control
+   x <- opal_attach_fit(x, opt, check = FALSE)
+   x$fit$diagnostics$optimisation <- list(n_passes = n_passes, passes = passes)
++  if (!is.null(newton)) x$fit$diagnostics$optimisation$newton <- newton
+   if (check) x <- .opal_run_check(x, "fit", check_args)
+   .opal_obj_seal(x)
+ }
+ 
++# Bounded Newton steps from an optimiser's stopping point (issue #178).
++#
++# nlminb stops on relative objective change, which on a flat surface can leave
++# a gradient of several times 1e-3, and where it stops depends on rounding (and
++# so on the CPU). Newton steps with the exact Hessian of a fixed-effect RTMB
++# objective take such a point to a gradient near machine precision in one or
++# two steps. Each step solves on the parameters not held at a bound, is scaled
++# to stay inside the bounds and halved until the objective does not rise
++# (beyond rounding). Stops at `target`, after `max_steps`, or when the Hessian
++# on the free parameters is not positive definite or no halving helps; the
++# point returned is then the last accepted one. Random-effect objectives are
++# returned unchanged: RTMB's he() is unsupported for Laplace models.
++.opal_newton_polish <- function(obj, par, lower = NULL, upper = NULL,
++                                max_steps = 5L, target = 1e-8,
++                                max_halvings = 30L, bound_tolerance = 1e-8) {
++  n <- length(par)
++  lower <- if (is.null(lower)) rep(-Inf, n) else rep_len(as.numeric(lower), n)
++  upper <- if (is.null(upper)) rep(Inf, n) else rep_len(as.numeric(upper), n)
++  value <- obj$fn(par)
++  gradient <- as.vector(obj$gr(par))
++  start <- list(objective = value, max_gradient = max(abs(gradient)))
++  result <- function(stopped, steps = 0L) {
++    list(par = par, objective = value, steps = as.integer(steps),
++         stopped = stopped, max_steps = as.integer(max_steps), target = target,
++         objective_before = start$objective, objective_after = value,
++         max_gradient_before = start$max_gradient,
++         max_gradient_after = max(abs(gradient)))
++  }
++  if (length(obj$env$random)) return(result("random_effects"))
++  if (!is.function(obj$he)) return(result("no_hessian"))
++  steps <- 0L
++  repeat {
++    if (!is.finite(value) || any(!is.finite(gradient))) return(result("non_finite", steps))
++    if (max(abs(gradient)) < target) return(result("target", steps))
++    if (steps >= max_steps) return(result("max_steps", steps))
++    held <- (par - lower <= bound_tolerance & gradient > 0) |
++      (upper - par <= bound_tolerance & gradient < 0)
++    free <- !held
++    if (!any(free)) return(result("bounds", steps))
++    if (max(abs(gradient[free])) < target) return(result("target", steps))
++    hessian <- obj$he(par)[free, free, drop = FALSE]
++    factor <- if (all(is.finite(hessian))) {
++      tryCatch(chol(hessian), error = function(e) NULL)
++    }
++    if (is.null(factor)) return(result("not_pd", steps))
++    direction <- numeric(n)
++    direction[free] <- -backsolve(factor, forwardsolve(t(factor), gradient[free]))
++    # Largest fraction of the step that stays inside the bounds.
++    room <- ifelse(direction < 0, (lower - par) / direction,
++                   ifelse(direction > 0, (upper - par) / direction, Inf))
++    scale <- min(1, room[free])
++    tolerance <- 64 * .Machine$double.eps * max(1, abs(value))
++    accepted <- FALSE
++    for (halving in seq_len(max_halvings + 1L)) {
++      candidate <- pmin(pmax(par + scale * direction, lower), upper)
++      candidate_value <- obj$fn(candidate)
++      if (is.finite(candidate_value) && candidate_value <= value + tolerance) {
++        accepted <- TRUE
++        break
++      }
++      scale <- scale / 2
++    }
++    if (!accepted) return(result("no_decrease", steps))
++    names(candidate) <- names(par)
++    par <- candidate
++    value <- candidate_value
++    gradient <- as.vector(obj$gr(par))
++    steps <- steps + 1L
++  }
++}
++
+ .opal_check_identity <- function(x, scope) {
+   if (scope == "fit") return(x$identity)
+   list(target = x$identity$target, posterior = x$mcmc$payload_id)
+diff --git a/man/opal_fit.Rd b/man/opal_fit.Rd
+index be7de34..2b71a31 100644
+--- a/man/opal_fit.Rd
++++ b/man/opal_fit.Rd
+@@ -20,7 +20,8 @@ opal_fit(
+   optimizer = "nlminb",
+   n_passes = 2L,
+   check = TRUE,
+-  check_args = list()
++  check_args = list(),
++  newton_steps = 0L
+ )
+ }
+ \arguments{
+@@ -62,6 +63,10 @@ rebuild \code{RTMB::MakeADFun()}. Core arguments are reserved.}
+ \item{check}{Run fitting diagnostics for an \code{opal_obj}.}
+ 
+ \item{check_args}{Named arguments passed to \code{\link[=opal_check]{opal_check()}}.}
++
++\item{newton_steps}{Maximum number of Newton steps after the last pass, for
++an \code{opal_obj} with fixed effects only. The default \code{0} takes none. See
++Details.}
+ }
+ \value{
+ With an \code{opal_obj}, an updated \code{opal_obj}. Legacy constructor calls
+@@ -74,9 +79,9 @@ passes. A completed optimisation does not guarantee convergence: inspect
+ \code{summary(assessment)} and \code{assessment$validation$fit} before using results.
+ }
+ \details{
+-For the object workflow, use \code{opal_fit(assessment, n_passes = 2L, control = NULL, check = TRUE, check_args = list())}. Configuration comes
+-from the object; change bounds, maps, or metadata with \code{\link[=opal_update]{opal_update()}}.
+-Omitting \code{control} uses the stored controls, or the Opal defaults.
++For the object workflow, use \code{opal_fit(assessment, n_passes = 2L, control = NULL, check = TRUE, check_args = list(), newton_steps = 0L)}.
++Configuration comes from the object; change bounds, maps, or metadata with
++\code{\link[=opal_update]{opal_update()}}. Omitting \code{control} uses the stored controls, or the Opal defaults.
+ Refitting an unchanged target preserves its posterior with the provenance
+ of the fit that originally supplied it. Failed checks warn and retain results.
+ 
+@@ -84,6 +89,19 @@ The legacy call \code{opal_fit(data, obj, opt, ...)} remains available to captur
+ an already fitted RTMB model. Arguments marked legacy below apply only to
+ that interface. New custom-optimiser workflows should use \code{\link[=opal_attach_fit]{opal_attach_fit()}}.
+ Convert an existing legacy fit with \code{\link[=opal_from_fit]{opal_from_fit()}}.
++
++\code{nlminb()} stops when the relative change in the objective is small, which
++can leave a maximum gradient above the \code{\link[=opal_check]{opal_check()}} tolerance, and where
++it stops can depend on rounding and so on the computer. With
++\code{newton_steps > 0}, Newton steps using RTMB's exact Hessian continue from the
++last pass until the maximum absolute gradient is below \code{1e-8}, for at most
++\code{newton_steps} steps. Parameters at a bound with the gradient pointing
++outward are held there, steps stay inside the bounds, and a step is halved
++until the objective does not rise, so the result is never worse than the
++last pass. The steps stop early, keeping the last accepted point, if the
++Hessian is not positive definite. They need a fixed-effect model: with
++random effects the last pass is kept unchanged. The record is stored in
++\code{assessment$fit$diagnostics$optimisation$newton}.
+ }
+ \examples{
+ inputs <- opaka_quickstart_inputs()
+diff --git a/tests/testthat/test-newton-polish.R b/tests/testthat/test-newton-polish.R
+new file mode 100644
+index 0000000..b02cc0c
+--- /dev/null
++++ b/tests/testthat/test-newton-polish.R
+@@ -0,0 +1,96 @@
++# Bounded Newton polish after nlminb (issue #178).
++
++quadratic_obj <- function(hessian, centre, random = NULL) {
++  force(hessian)
++  force(centre)
++  list(
++    fn = function(p) 0.5 * drop(crossprod(p - centre, hessian %*% (p - centre))),
++    gr = function(p) drop(hessian %*% (p - centre)),
++    he = function(p) hessian,
++    env = list(random = random)
++  )
++}
++
++test_that("Newton polish reaches the minimum of a quadratic in one step", {
++  obj <- quadratic_obj(matrix(c(4, 1, 1, 3), 2), c(a = 1, b = -2))
++  out <- opal:::.opal_newton_polish(obj, c(a = 0, b = 0))
++  expect_identical(out$stopped, "target")
++  expect_identical(out$steps, 1L)
++  expect_equal(out$par, c(a = 1, b = -2))
++  expect_lt(out$max_gradient_after, 1e-8)
++  expect_lte(out$objective_after, out$objective_before)
++})
++
++test_that("Newton polish holds parameters at an active bound and stays inside", {
++  # The unconstrained minimum (1, -2) is below the lower bound on b.
++  obj <- quadratic_obj(diag(c(2, 5)), c(a = 1, b = -2))
++  out <- opal:::.opal_newton_polish(obj, c(a = 0, b = -1),
++                                    lower = c(-Inf, -1), upper = c(Inf, Inf))
++  expect_identical(out$stopped, "target")
++  expect_equal(out$par, c(a = 1, b = -1))
++  # From inside the bounds, the step is cut at the bound.
++  inside <- opal:::.opal_newton_polish(obj, c(a = 0, b = 0),
++                                       lower = c(-Inf, -1), upper = c(Inf, Inf))
++  expect_gte(inside$par[["b"]], -1)
++  expect_equal(inside$par[["a"]], 1)
++  expect_lte(inside$objective_after, inside$objective_before)
++})
++
++test_that("Newton polish keeps the point when it cannot step safely", {
++  indefinite <- quadratic_obj(diag(c(1, -1)), c(a = 0, b = 0))
++  out <- opal:::.opal_newton_polish(indefinite, c(a = 1, b = 1))
++  expect_identical(out$stopped, "not_pd")
++  expect_identical(out$steps, 0L)
++  expect_identical(out$par, c(a = 1, b = 1))
++
++  random <- quadratic_obj(diag(2), c(a = 0, b = 0), random = 3L)
++  out <- opal:::.opal_newton_polish(random, c(a = 1, b = 1))
++  expect_identical(out$stopped, "random_effects")
++  expect_identical(out$par, c(a = 1, b = 1))
++
++  # A Hessian that points uphill in the objective: no halving helps.
++  uphill <- quadratic_obj(diag(2), c(a = 0, b = 0))
++  uphill$he <- function(p) diag(c(1e-8, 1e-8))
++  uphill$gr <- function(p) -p
++  out <- opal:::.opal_newton_polish(uphill, c(a = 1, b = 1), max_halvings = 5L)
++  expect_identical(out$stopped, "no_decrease")
++  expect_identical(out$par, c(a = 1, b = 1))
++})
++
++test_that("Newton polish takes the quickstart fit far below the gradient tolerance", {
++  skip_on_cran()
++  inputs <- opaka_inputs()
++  obj <- opaka_obj(inputs)
++  opt <- suppressWarnings(fit_quickstart(obj, inputs$parameters))
++  bounds <- get_bounds(obj, inputs$parameters)
++  out <- opal:::.opal_newton_polish(obj, opt$par, bounds$lower, bounds$upper)
++  expect_identical(out$stopped, "target")
++  expect_lt(out$max_gradient_after, 1e-6)
++  expect_lte(out$objective_after, opt$objective + 1e-10)
++  expect_true(all(out$par >= bounds$lower & out$par <= bounds$upper))
++  expect_identical(names(out$par), names(opt$par))
++})
++
++test_that("opal_fit() takes Newton steps only when asked", {
++  skip_on_cran()
++  inputs <- opaka_inputs()
++  x <- opal_obj(inputs$data, inputs$parameters, inputs$map)
++  plain <- suppressWarnings(opal_fit(x, check = FALSE))
++  expect_null(plain$fit$diagnostics$optimisation$newton)
++  expect_identical(plain$fit$opt$par,
++                   plain$fit$diagnostics$optimisation$passes[[2L]]$par)
++
++  polished <- suppressWarnings(opal_fit(x, newton_steps = 5L))
++  newton <- polished$fit$diagnostics$optimisation$newton
++  expect_identical(newton$stopped, "target")
++  expect_gte(newton$steps, 1L)
++  expect_lte(polished$fit$opt$objective, plain$fit$opt$objective + 1e-10)
++  expect_match(polished$fit$opt$message, "Newton polish")
++  expect_true(polished$validation$fit$passes)
++  expect_lt(polished$validation$fit$metrics$max_gradient, 1e-6)
++  expect_equal(opal_rtmb(polished, fresh = TRUE)$fn(polished$fit$opt$par),
++               polished$fit$opt$objective)
++
++  expect_error(opal_fit(x, newton_steps = -1), "non-negative integer")
++  expect_error(opal_fit(x, newton_steps = 1.5), "non-negative integer")
++})
+-- 
+2.43.0
+

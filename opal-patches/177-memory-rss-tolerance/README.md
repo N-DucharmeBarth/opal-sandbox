@@ -8,11 +8,12 @@ every same-runner A/B comparison (`timing-ab`) keeps 10%. A validation-only
 patch injects peak-RSS increases for the hosted checks and must never be
 merged.
 
-**Status:** applied as
-[N-DucharmeBarth-NOAA/opal#179](https://github.com/N-DucharmeBarth-NOAA/opal/pull/179)
-(head `5fab016`, identical to `608f835`); all PR checks pass; hosted checks
-below. Claude sessions can read opal but not push to it, so the commits are
-delivered here and applied from a Codespace.
+**Status:** merged. [N-DucharmeBarth-NOAA/opal#179](https://github.com/N-DucharmeBarth-NOAA/opal/pull/179)
+merged into `dev` on 2026-12-04 as `c01a578`, with `0001` as `5fab016` and
+`0002` as `5a21693`; all PR checks passed on `5a21693`. Copilot's review
+raised three points: two answered without a change (the test already pins
+`OPAL_BENCHMARK_TOL`; `ifelse()` is safe there) and one fixed by `0002`.
+The throwaway branches `bench-177-rss-*` and the PR branch are deleted.
 
 ## Base
 

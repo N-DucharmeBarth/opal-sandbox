@@ -5,6 +5,7 @@
   `issue-draft-phased-estimation.md`): `gh api` on upstream is refused in
   track sessions (not attached; 403).
 * Fork branch: `185-phases-store`
+* Upstream PR: #198 (opened by the user, head `0b16adc`)
 * Base: `f5698b413fea89d707e50ae6f835e32b8df03984` = upstream `dev` tip (merge of #189)
 
 * Head: `0b16adced1a397f5e7f81d6150f573f898e06137`
@@ -29,20 +30,19 @@
 * NEWS entry; `man/opal_obj.Rd`, `man/opal_update.Rd`.
 * `tests/testthat/test-opal-phases.R` (75 expectations).
 
-## Design choices to confirm (for the user / reviewer)
+## Design decisions (accepted by the user, 2026-12-05)
 
-1. Explicit form: a parameter left out of a phase set is **free** in that
-   phase (as a parameter left out of `map` is estimated, and as cumulative
-   omits mean phase 1). The alternative (left out = held) would make the
-   last set list every parameter.
-2. Explicit form is an **unnamed** list; a named list of lists errors.
-3. Explicit entries use NA where the map fixes an element (same rule as the
-   cumulative form); FALSE there errors.
-4. `opal_fit()` silently ignores `phases` in this PR (documented in
-   `@param phases` and NEWS). No warning added.
-5. "Random effects only partly free in the last phase" is covered by the
-   other two rules (free only in the last phase; last phase estimates
-   everything), each with its own message.
+1. Explicit form: a parameter left out of a phase set is **estimated** in
+   that phase (as a parameter left out of `map` is estimated, and as
+   cumulative omits mean phase 1).
+2. `opal_fit()` ignores `phases` without a warning until #186 (documented
+   in `@param phases` and NEWS).
+
+Also as implemented: the explicit form is an unnamed list (a named list of
+lists errors); explicit entries use NA where the map fixes an element; the
+"random effects only partly free in the last phase" case is caught by the
+two other rules (free only in the last phase; last phase estimates
+everything). #188's example model: deferred until #191's results.
 
 ## Local verification (R 4.6.2, RTMB 2.0)
 

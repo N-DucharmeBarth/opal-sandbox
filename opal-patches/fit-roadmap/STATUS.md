@@ -26,9 +26,9 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 
 | Issue | Track | Title | Depends on | State | Fork branch @ head | Base | Upstream PR | CI / smoke A/B | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| #195 | A | `opal_fit(verbose = )` | — | in progress | `195-fit-verbose` | | | | refactor of `.opal_optimise()` first |
-| #193 | A | `opal_fit(start = )`, `opal_jitter()` | — | not started | `193-fit-start-jitter` | | | | after #195 in track A |
-| #194 | A | `opal_multistart()` | #193, #195 | not started | `194-multistart` | | | | closes parent #190 |
+| #195 | A | `opal_fit(verbose = )` | — | branch ready | `195-fit-verbose` @ `a4c4ebf` | `f5698b4` | | local: full tests 4061 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical at verbose 0/1/2; smoke A/B expected unchanged | open now; first in merge order |
+| #193 | A | `opal_fit(start = )`, `opal_jitter()` | — | in progress (local, checks running) | `193-fit-start-jitter` | | | | merges after #195 |
+| #194 | A | `opal_multistart()` | #193, #195 | in progress (local, on #195 + #193) | `194-multistart` | | | | closes parent #190; Opakapaka has two minima (see log) |
 | #181 | D | `opal_attach_fit(diagnostics = )` | — | branch ready | `181-attach-diagnostics` @ `bfa162d` | `f5698b4` | | local: tests, check, Opakapaka counts unchanged; smoke A/B expected unchanged | can merge any time; open now |
 | #183 | D | gradient vector, KKT-masked gradient | #181 | branch ready (stacked on #181) | `183-gradient-kkt` @ `2d8194f` | `f5698b4` + #181 | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; 3 questions for the user (notes) |
 | #182 | D | elapsed time | #181, #195 | blocked (#195) | `182-elapsed-time` | | | | closes parent #180 |
@@ -56,3 +56,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-04: kickoff. Fork `dev` = upstream `dev` = `f5698b4`. Tracks A,
   D, P started.
 * 2026-12-05 00:33: track D reports #181 (`bfa162d`) and #183 (`2d8194f`, on #181) ready; worked from the issue drafts (upstream `gh api` refused there too). Heads and ancestry checked. #181 handed to the user to open.
+* 2026-12-05 00:37: track A reports #195 ready (`a4c4ebf`, on `f5698b4`); checked. Finding: the Opakapaka quickstart has a second, lower minimum (1831.669 vs the stored fit's 1832.412; harness jitter starts 1 and 2), both passing `opal_check()`. Question to the user: an issue of its own?

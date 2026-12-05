@@ -32,7 +32,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #193 | A | `opal_fit(start = )`, `opal_jitter()` | — (merge order: after #195) | closed (merged in PR #202, `f47eb4b`) | `193-fit-start-jitter` @ `86f3caf` | `ef54f72` | #202 | CI on final head `86f3caf`: all pass (release FAIL 0, PASS 4260); timing-ab PASS vs `ef54f72`
 | #194 | A | `opal_multistart()` | #193, #195 | PR open; rebased, CI pending | `194-multistart` @ `6792746` | `7e6b5cf` | #203 | closes parent #190; conflicts with #181 in NEWS.md only |
 | #181 | D | `opal_attach_fit(diagnostics = )` | — | closed (merged in PR #197, `7e6b5cf`) | `181-attach-diagnostics` @ `323b565` | `f47eb4b` | #197 | CI on `323b565`: all pass (release FAIL 0, PASS 4278); timing-ab PASS vs `f47eb4b` | can merge any time |
-| #183 | D | gradient vector, KKT-masked gradient | #181 | PR open; CI running | `183-gradient-kkt` @ `c28038c` | `7e6b5cf` | #204 | open after #181 merges and the branch is rebased; design defaults accepted |
+| #183 | D | gradient vector, KKT-masked gradient | #181 | PR open; green, ready to merge | `183-gradient-kkt` @ `c28038c` | `7e6b5cf` | #204 | CI on `c28038c`: all pass (release FAIL 0, PASS 4308); timing-ab PASS vs `7e6b5cf`
 | #182 | D | elapsed time | #181, #195 | written; open after #183 merges | `182-elapsed-time` @ `dbf54a2` | `7e6b5cf` | | local: full tests pass, check 2 NOTEs, Opakapaka identical apart from times | closes parent #180; user decision: keep `total` (build included) and add `elapsed$build` |
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | blocked | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
@@ -104,3 +104,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05: user decision on #182: keep `elapsed$total` as written and add `elapsed$build`.
 * 2026-12-05: user opened PR #204 (#183, `c28038c`).
 * 2026-12-05 05:40: track A rebased #203 onto `7e6b5cf` (`6792746`, NEWS only; full tests 4354 pass, Opakapaka multistart unchanged). Track D added `elapsed$build` to #182 (`dbf54a2`).
+* 2026-12-05 05:42: PR #204 (#183, `c28038c`) green and clean.

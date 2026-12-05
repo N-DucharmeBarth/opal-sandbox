@@ -5,6 +5,7 @@
   `issue-draft-phased-estimation.md`); upstream `gh api` is refused here.
 * Fork branch: `186-phases-fixed`
 * Upstream PR: #206 (opened at `8d21d72`; rebased 2026-12-05 after #194 merged)
+* **Merged** into upstream `dev` as `a01ff39` (merge commit, head `2647a77`), 2026-12-05; #186 closed by the user.
 * Base: `3ce4743bd652df759a51843ac82f90e6e5f35a39` = upstream `dev` tip (merge of #203, #194);
   originally `cb21045` (containing #185, #195, #193, #200, #181, #183, #182).
 * Head: `2647a770dbe592b30df270d0212d276409ca435a` (two commits: `b5b00a9` the feature, `2647a77` the review fixes; first pushed as `8d21d72`)

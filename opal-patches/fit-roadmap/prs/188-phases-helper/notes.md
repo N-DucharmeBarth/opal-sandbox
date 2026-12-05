@@ -5,6 +5,7 @@
   `issue-draft-phased-estimation.md`); upstream `gh api` is refused here.
 * Fork branch: `188-phases-helper` (first cut from `187-phases-random`;
   rebased onto upstream `dev` after #208 merged, #187's commits dropped out)
+* Upstream PR: #211 (opened at `3b3332c`)
 * Base: `daa17238911e54e46719ea6656d47d3ad811c896` = upstream `dev` tip (merge of #208, #187; after #207)
 * Head: `3b3332c777abbf07398ebf2c7c644120f18cfdbf` (three commits; previously `fe91a0b` on `f206f36`)
 

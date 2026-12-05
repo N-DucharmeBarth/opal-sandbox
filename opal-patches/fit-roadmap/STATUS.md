@@ -40,7 +40,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
 | #191 | Y | IO YFT multi-start generator | #194 | blocked (track Y not started) | `191-io-yft-multistart` | | | | IO YFT files frozen while open |
 | #192 | Y | IO YFT minima article | #191 | blocked | `192-io-yft-minima-article` | | | | closes parent #171 |
-| #200 | D | `chol()` → `eigen()` fallback (OpenBLAS 0.3.20) | — | branch ready | `200-chol-eigen-fallback` @ `4958d52` | `b0941d5` | | local: full tests pass, check 2 NOTEs, Opakapaka record identical | outside the roadmap; can merge any time; overlaps #183 in `.opal_newton_polish()` |
+| #200 | D | `chol()` → `eigen()` fallback (OpenBLAS 0.3.20) | — | PR open | `200-chol-eigen-fallback` @ `4958d52` | `b0941d5` | #201 | outside the roadmap; can merge any time; overlaps #183 in `.opal_newton_polish()` |
 
 Parents (no PR of their own): #190 (with #194), #180 (with #182),
 #184 (with #188), #171 (with #192).
@@ -81,3 +81,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 03:30: track D rebased #181 onto `b0941d5` (`f253066`): record passed through `opal_attach_fit(diagnostics =)` in `.opal_optimise_attach()`; full tests pass, Opakapaka record identical to `b0941d5`.
 * 2026-12-05 03:34: track P rebased #185 onto `b0941d5` (`8dc6f07`; NEWS conflict only); full tests 4136 pass, Opakapaka identical. `dev` `b0941d5` push CI: R-CMD-check all pass (release in eastus).
 * 2026-12-05 03:34: track D: #200 fallback ready (`200-chol-eigen-fallback` @ `4958d52`, on `b0941d5`); given to the user to open.
+* 2026-12-05: user opened PR #201 (#200) with `--no-maintainer-edit` (the user's `gh` login, N-DucharmeBarth-NOAA, cannot grant maintainer edits on the fork). README and CLAUDE.md corrected.

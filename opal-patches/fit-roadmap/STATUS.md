@@ -6,7 +6,7 @@ Plan: `README.md` in this folder. Kept by the orchestrator session
 
 Last updated: 2026-12-05.
 
-Upstream CI results cannot be read from these sessions (upstream API refused); the user reports them.
+Upstream CI is read by the CI-reader session (`session_01DnfY2H42fdUJTqAxD3MryW`).
 
 ## Branch sync
 
@@ -28,13 +28,13 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 
 | Issue | Track | Title | Depends on | State | Fork branch @ head | Base | Upstream PR | CI / smoke A/B | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| #195 | A | `opal_fit(verbose = )` | — | PR open | `195-fit-verbose` @ `a4c4ebf` | `f5698b4` | #196 | local: full tests 4061 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical at verbose 0/1/2; smoke A/B expected unchanged; upstream CI: not yet reported | first in merge order |
+| #195 | A | `opal_fit(verbose = )` | — | PR open | `195-fit-verbose` @ `a4c4ebf` | `f5698b4` | #196 | local: full tests 4061 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical at verbose 0/1/2; upstream CI: R-CMD-check release FAILS (8 failures in test-newton-polish.R: Newton polish stops `not_pd`, bundled-fit check fails); oldrel, renv, coverage, pkgdown, selftest pass; timing-ab PASS (artifact 15907225355) | first in merge order; investigating the release failure |
 | #193 | A | `opal_fit(start = )`, `opal_jitter()` | — (merge order: after #195) | branch ready | `193-fit-start-jitter` @ `fd60cdd` | `f5698b4` | | local: full tests 4114 pass, check 2 NOTEs (as dev), default path identical, `opal_jitter()` reproduces harness starts | rebased onto `dev` after #195 merges |
 | #194 | A | `opal_multistart()` | #193, #195 | done locally; backup on fork (not for opening) | `194-multistart` @ `59502d4` (on #195 + #193) | | | | closes parent #190; Opakapaka has two minima (see log) |
-| #181 | D | `opal_attach_fit(diagnostics = )` | — | PR open | `181-attach-diagnostics` @ `bfa162d` | `f5698b4` | #197 | local: tests, check, Opakapaka counts unchanged; smoke A/B expected unchanged; upstream CI: not yet reported | can merge any time |
+| #181 | D | `opal_attach_fit(diagnostics = )` | — | PR open | `181-attach-diagnostics` @ `bfa162d` | `f5698b4` | #197 | local: tests, check, Opakapaka counts unchanged; upstream CI: all pass; timing-ab PASS (artifact 15905584147) | can merge any time |
 | #183 | D | gradient vector, KKT-masked gradient | #181 | branch ready (stacked on #181) | `183-gradient-kkt` @ `2d8194f` | `f5698b4` + #181 | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; design defaults accepted |
 | #182 | D | elapsed time | #181, #195 | blocked (#195) | `182-elapsed-time` | | | | closes parent #180 |
-| #185 | P | store and validate `phases` | — | PR open | `185-phases-store` @ `0b16adc` | `f5698b4` | #198 | local: full tests 4091 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical; smoke A/B expected unchanged; upstream CI: not yet reported | can merge any time; design defaults accepted |
+| #185 | P | store and validate `phases` | — | PR open | `185-phases-store` @ `0b16adc` | `f5698b4` | #198 | local: full tests 4091 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical; upstream CI: R-CMD-check (all 3), coverage, pkgdown, selftest pass; timing-ab PASS (artifact 15906314100); memory job still running at first read | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | blocked | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
 | #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
@@ -65,3 +65,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05: user opened #196 (#195, `a4c4ebf`), #197 (#181, `bfa162d`), #198 (#185, `0b16adc`). User accepted the tracks' defaults: #183 keeps raw `max_gradient`, `kkt_masked` expanded names vs `gradient` named like `opt$par`, absolute 1e-8 bound tolerance; #185 explicit form omitted = estimated, no warning from `opal_fit()` before #186. Opakapaka second minimum: track A drafts an issue for the user to post. #188 example model: deferred.
 * 2026-12-05: upstream cannot be attached to the orchestrator (same repository name `opal` as the fork). Started a read-only CI-reader session with upstream as its source.
 * 2026-12-05: track A pushed the second-minimum issue draft (`opal-patches/opakapaka-second-minimum/issue-draft-opakapaka-second-minimum.md`, `90f8590`); given to the user to post.
+* 2026-12-05 01:24: first CI read. #197 all green; #198 green (memory job running); #196 fails R-CMD-check release only, 8 failures in test-newton-polish.R (not in its diff; #197/#198 pass the same job on the same base). Track A investigating; CI reader fetching versions and logs. Issues #171, #180-#188, #190-#195 open.

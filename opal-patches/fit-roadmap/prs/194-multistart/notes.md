@@ -2,10 +2,10 @@
 
 * Fork branch: `N-DucharmeBarth/opal@194-multistart`
 * Upstream PR: N-DucharmeBarth-NOAA/opal#203
-* Base: `7e6b5cf` (upstream `dev`, merge of #197 = #181; contains #202 = #193,
-  #195, #200, #185)
-* Head: `6792746508a458e061c24d4f008881952a551aea` (one commit). Earlier heads: `59502d4` (backup on old
-  #193), `c520116` (on `f47eb4b`; PR #203 opened at it).
+* Base: `ca00631` (upstream `dev`, merge of #204 = #183; contains #197 = #181,
+  #202 = #193, #195, #200, #185)
+* Head: `14c9025067cb1abef2e548104d4a2b0c6931c015` (one commit). Earlier heads: `59502d4` (backup on old
+  #193), `c520116` (on `f47eb4b`; PR #203 opened at it), `6792746` (on `7e6b5cf`).
 * Issue text from `opal-patches/multistart-jitter/issue-draft-J2-multistart.md`
   and `issue-draft-multistart-jitter.md` (upstream issue API refused in this
   session).
@@ -33,6 +33,18 @@ The issue draft said the jittered Opakapaka starts reach one minimum. They
 reach two (jitters 1-2 at 1831.669, the rest at 1832.412; both pass
 `opal_check()` with Newton steps). The test checks grouping consistency
 instead. The finding is issue #199.
+
+## Rebase onto `ca00631` (after #183 merged)
+
+* Conflict in `NEWS.md` only; kept all entries, #194 above #183.
+  `document()` is a no-op.
+* #183 adds `max_gradient_kkt` and `kkt_masked` to `opal_check()`'s metrics.
+  `max_gradient` and `positive_hessian`, the metrics the table reads, are
+  still scalars, so the table is unchanged: same columns, numeric and
+  logical types.
+* Opakapaka example: same 2 minima (1831.6690 × 2, 1832.4121 × 6), selected
+  `jitter_2`, every start label recorded.
+* Full `devtools::test()`: 0 failed, 0 errors, 4 skipped, 4384 passed.
 
 ## Rebase onto `7e6b5cf` (after #181 merged)
 

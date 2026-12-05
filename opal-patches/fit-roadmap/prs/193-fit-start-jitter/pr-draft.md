@@ -23,6 +23,14 @@ Issue: #193 (part of #190)
   state is restored afterwards. `around = "fit"` centres on `x$fit$opt$par`;
   for a fitted object, `around = "start"` centres on the starting values
   from `x$parameters`, not on the optimum.
+* With `seed` under R's Box-Muller normal generator
+  (`RNGkind(normal.kind = "Box-Muller")`), `opal_jitter()` warns. Restoring
+  `.Random.seed` cannot restore Box-Muller's cached normal deviate, which
+  `set.seed()` clears, so the caller's next `rnorm()` may differ. This
+  follows Copilot's review on this PR. It is documented in `@details`, and
+  a test checks that under Inversion (R's default) the caller's subsequent
+  `runif()` and `rnorm()` draws are unchanged by a seeded call. Separate
+  commit, `86f3caf`.
 * `opal_jitter(x, n = 7L, scale = 0.1, method = "uniform", seed = 174L)`
   gives exactly the timing benchmark's eight Opakapaka starts
   (`tests/testthat/helper-benchmark.R`). A test checks this against the
@@ -64,7 +72,9 @@ the start with or without a label; invalid starts error; `opal_jitter()`
 is reproducible, restores (or leaves absent) `.Random.seed`, moves only the
 named parameters, stays inside the bounds, keeps the `obj$par` layout,
 centres on start or fit; it reproduces the harness starts; and
-`verbose = 1` names a supplied start and only then.
+`verbose = 1` names a supplied start and only then; the caller's later
+draws are unchanged under Inversion, and Box-Muller with `seed` warns (not
+without `seed`).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

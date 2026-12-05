@@ -12,8 +12,8 @@ Upstream CI is read by the CI-reader session (`session_01DnfY2H42fdUJTqAxD3MryW`
 
 | Ref | Commit | Checked |
 | --- | --- | --- |
-| upstream `dev` | `b0941d5` (merge of PR #196, #195) | 2026-12-05 |
-| fork `dev` | `b0941d5` (synced, fast-forward) | 2026-12-05 |
+| upstream `dev` | `e32a180` (merge of PR #201, #200) | 2026-12-05 |
+| fork `dev` | `e32a180` (synced, fast-forward) | 2026-12-05 |
 
 ## Issues
 
@@ -29,9 +29,9 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | Issue | Track | Title | Depends on | State | Fork branch @ head | Base | Upstream PR | CI / smoke A/B | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | #195 | A | `opal_fit(verbose = )` | — | closed (merged in PR #196, `b0941d5`) | `195-fit-verbose` @ `a4c4ebf` | `f5698b4` | #196 | local: full tests 4061 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical at verbose 0/1/2; upstream CI: all pass after re-run (release attempt 1 failed in test-newton-polish.R on an Intel Xeon 6973P-C runner, see log; attempt 2 passed); timing-ab PASS (artifact 15907225355) | first in merge order; ready to merge |
-| #193 | A | `opal_fit(start = )`, `opal_jitter()` | — (merge order: after #195) | branch ready (rebased) | `193-fit-start-jitter` @ `1351b12` | `b0941d5` | | local: full tests 4114 pass, check 2 NOTEs (as dev), default path identical, `opal_jitter()` reproduces harness starts | rebased onto `dev` after #195 merges |
+| #193 | A | `opal_fit(start = )`, `opal_jitter()` | — (merge order: after #195) | PR open; CI running | `193-fit-start-jitter` @ `1351b12` | `b0941d5` | #202 | rebased onto `dev` after #195 merges |
 | #194 | A | `opal_multistart()` | #193, #195 | done locally; backup on fork (not for opening) | `194-multistart` @ `59502d4` (on #195 + #193) | | | | closes parent #190; Opakapaka has two minima (see log) |
-| #181 | D | `opal_attach_fit(diagnostics = )` | — | PR open; green, ready to merge | `181-attach-diagnostics` @ `f253066` | `b0941d5` | #197 | CI on `f253066`: all pass (release FAIL 0, PASS 4057); timing-ab PASS vs `b0941d5` | can merge any time |
+| #181 | D | `opal_attach_fit(diagnostics = )` | — | PR open; green on `b0941d5`, now conflicts with `dev` in NEWS.md (after #201); rebase after #202 merges | `181-attach-diagnostics` @ `f253066` | `b0941d5` | #197 | CI on `f253066`: all pass (release FAIL 0, PASS 4057); timing-ab PASS vs `b0941d5` | can merge any time |
 | #183 | D | gradient vector, KKT-masked gradient | #181 | branch ready (stacked on #181) | `183-gradient-kkt` @ `443995e` (on #181 `f253066`) | `b0941d5` + #181 | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; design defaults accepted |
 | #182 | D | elapsed time | #181, #195 | blocked (#195) | `182-elapsed-time` | | | | closes parent #180 |
 | #185 | P | store and validate `phases` | — | PR open; green, ready to merge | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
@@ -40,7 +40,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
 | #191 | Y | IO YFT multi-start generator | #194 | blocked (track Y not started) | `191-io-yft-multistart` | | | | IO YFT files frozen while open |
 | #192 | Y | IO YFT minima article | #191 | blocked | `192-io-yft-minima-article` | | | | closes parent #171 |
-| #200 | D | `chol()` → `eigen()` fallback (OpenBLAS 0.3.20) | — | PR open; green, ready to merge | `200-chol-eigen-fallback` @ `4958d52` | `b0941d5` | #201 | CI on `4958d52`: all pass (release FAIL 0, PASS 4079); timing-ab PASS vs `b0941d5`
+| #200 | D | `chol()` → `eigen()` fallback (OpenBLAS 0.3.20) | — | closed (merged in PR #201, `e32a180`) | `200-chol-eigen-fallback` @ `4958d52` | `b0941d5` | #201 | CI on `4958d52`: all pass (release FAIL 0, PASS 4079); timing-ab PASS vs `b0941d5`
 
 Parents (no PR of their own): #190 (with #194), #180 (with #182),
 #184 (with #188), #171 (with #192).
@@ -87,3 +87,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 03:43: PR #197 (#181, `f253066`) green and clean.
 * 2026-12-05 03:45: PR #198 (#185, `8dc6f07`) green and clean.
 * 2026-12-05 03:50: PR #201 (#200, `4958d52`) green and clean. #197, #198, #201 all ready to merge.
+* 2026-12-05: user merged PR #201 (#200) into `dev` (`e32a180`) and closed #200; fork `dev` synced. User opened PR #202 (#193, `1351b12`). Test merges onto `e32a180`: #198 and #202 clean; #197 conflicts in NEWS.md; #183 in NEWS.md and R; #202 and #197 conflict with each other in R/opal-lifecycle.R. Plan: merge #198, then #202 (once green), then track D rebases #181 and #183 once.

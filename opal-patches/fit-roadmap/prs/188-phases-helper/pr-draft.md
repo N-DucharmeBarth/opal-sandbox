@@ -30,7 +30,12 @@ article.
   which of its two minima (#199) a fit reaches. From the benchmark's eight
   starts, one phase reaches the lower minimum twice. With selectivity held
   in phase 1, every start ends at the higher minimum. The counts in the
-  text are computed from the fits.
+  text are computed from the fits. One paragraph adds a test on the IO
+  yellowfin AGE model (SS3's solution plus 12 jittered starts): phasing
+  selectivity reached the better minimum from 12 of 13 starts, against 11
+  of 13 in one phase. It also found a third minimum once and took about
+  20% longer per fit, so it showed no clear benefit. Those numbers are
+  stated in the text, not refitted.
 
 Builds on #187 (#208). Once that merges, this branch is rebased onto `dev`
 and #187's commits drop out.

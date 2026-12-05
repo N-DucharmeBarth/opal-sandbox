@@ -47,7 +47,19 @@ timing A/B is expected to show no change in counts.
 - [x] Backward compatibility considered, and any breaking change documented (none: removes an error)
 - [x] Roxygen documentation regenerated if signatures changed
 
-VERIFICATION
+### Verified locally (R 4.6.2, RTMB 2.0)
+
+* Against `dev` (`a01ff39`) in separate libraries, Opakapaka: default fit
+  and a fixed-effect two-phase fit identical (`opt`, optimisation record
+  apart from elapsed times, evaluation counts).
+* New tests: a two-phase random-effects fit equals the one-phase fit;
+  phase 1 equals the fit with the random effects fixed at their starting
+  values; records' `par`/`active`; the last phase's gradient fields;
+  `verbose`; `start`; `newton_steps`; one phase identical to unphased.
+* Opakapaka with random `rdev_y`, two phases: the one-phase optimum
+  (1878.66766611 vs 1878.66766612).
+* Full `devtools::test()`: 0 failures, 0 errors. `R CMD check
+  --no-manual --ignore-vignettes`: no new NOTEs.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

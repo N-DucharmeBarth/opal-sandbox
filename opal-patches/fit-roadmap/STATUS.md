@@ -12,8 +12,8 @@ Upstream CI is read by the CI-reader session (`session_01DnfY2H42fdUJTqAxD3MryW`
 
 | Ref | Commit | Checked |
 | --- | --- | --- |
-| upstream `dev` | `daa1723` (merge of PR #208, #187) | 2026-12-05 |
-| fork `dev` | `daa1723` (synced, fast-forward) | 2026-12-05 |
+| upstream `dev` | `c10b81e` (merge of PR #210, #191) | 2026-12-05 |
+| fork `dev` | `c10b81e` (synced, fast-forward) | 2026-12-05 |
 
 ## Issues
 
@@ -37,9 +37,9 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | closed (merged in PR #206, `a01ff39`) | `186-phases-fixed` @ `2647a77` | `3ce4743` | #206 | CI on `2647a77`: all pass (release FAIL 0, PASS 4661); timing-ab PASS vs `3ce4743`
 | #187 | P | random effects in the last phase | #186 | merged into `dev` (`daa1723`) | `187-phases-random` @ `f206f36` | `a01ff39` | #208 | CI on `f206f36`: all pass (release FAIL 0, PASS 4717); timing-ab PASS vs `a01ff39`
-| #188 | P | `opal_phases()`, vignette | #186 (#187) | branch ready | `188-phases-helper` @ `3b3332c` | `daa1723` | example model: Opakapaka (user); closes parent #184 |
-| #191 | Y | IO YFT multi-start generator | #194 | PR open; green, ready to merge | `191-io-yft-multistart` @ `bf48be9` | `daa1723` | #210 | CI on `bf48be9`: all pass (release FAIL 0, PASS 4754); timing-ab PASS vs `daa1723`
-| #192 | Y | IO YFT minima article | #191 | blocked | `192-io-yft-minima-article` | | | | closes parent #171 |
+| #188 | P | `opal_phases()`, vignette | #186 (#187) | PR open; NEWS conflict after #210, rebasing | `188-phases-helper` @ `3b3332c` | `daa1723` | #211
+| #191 | Y | IO YFT multi-start generator | #194 | merged into `dev` (`c10b81e`) | `191-io-yft-multistart` @ `bf48be9` | `daa1723` | #210 | CI on `bf48be9`: all pass (release FAIL 0, PASS 4754); timing-ab PASS vs `daa1723`
+| #192 | Y | IO YFT minima article | #191 | in progress (track Y), from `c10b81e` | `192-io-yft-minima-article` | | | | closes parent #171 |
 | #200 | D | `chol()` → `eigen()` fallback (OpenBLAS 0.3.20) | — | closed (merged in PR #201, `e32a180`) | `200-chol-eigen-fallback` @ `4958d52` | `b0941d5` | #201 | CI on `4958d52`: all pass (release FAIL 0, PASS 4079); timing-ab PASS vs `b0941d5`
 
 Parents (no PR of their own): #190 (with #194), #180 (with #182),
@@ -167,3 +167,4 @@ To do once #188, #191 and #192 have merged (user's request, 2026-12-05):
 * 2026-12-05 21:49: track Y rebased #210 onto `daa1723` (`bf48be9`, NEWS only, no regeneration); full tests 4774 pass, article renders.
 * 2026-12-05 21:54: track P: #188 rebased onto `daa1723` (`3b3332c`, three commits); full tests 4758 pass, check clean, article re-rendered; given to the user to open.
 * 2026-12-05 22:02: PR #210 (#191, `bf48be9`) green and clean; no reviews.
+* 2026-12-05: user opened PR #211 (#188) and merged PR #210 (#191) into `dev` (`c10b81e`); fork `dev` synced. Track Y starts #192; track P rebases #211 (NEWS).

@@ -7,12 +7,13 @@
   PR #208, not merged yet): it holds #187's three commits; once #208
   merges, rebase onto upstream `dev` and they drop out.
 * Base: `f206f36` (187-phases-random) on upstream `dev` `a01ff39`
-* Head: `813ee6f55d3a0c61b4c99b8038bb53c10d4d8087`
+* Head: `fe91a0be0619db2307bb72973f3478fa1e77dd84`
 
 ## Commits (own)
 
 * `c86b559` opal_phases(): phases from parameter names (#188)
 * `813ee6f` Phased Estimation article (#188)
+* `fe91a0b` Phased Estimation article: IO yellowfin AGE result (#188) — the user's decision: one paragraph with the numbers stated (no cache, no extra files); article re-rendered, links to the IO yellowfin case study
 
 ## Decisions (user, via the orchestrator, 2026-12-05)
 

@@ -1,11 +1,13 @@
 # #191 IO yellowfin multi-start generator: notes
 
 * Fork branch: `N-DucharmeBarth/opal@191-io-yft-multistart`
-* Base: `a01ff39` (upstream `dev`, merge of PR #206 = #186); first built
-  on `3ce4743`.
-* Head: `bd4eecdebe9f496373cf28a240abd10b6519c228` (two commits: `e2ba591`
-  the generator, `bd4eecd` the regenerated files, NEWS, test, article
-  wording). Earlier push `b73c2fb` (on `3ce4743`).
+* Upstream PR: N-DucharmeBarth-NOAA/opal#210 (opened at `bd4eecd`)
+* Base: `daa1723` (upstream `dev`, merge of PR #208 = #187); earlier
+  `a01ff39`, first built on `3ce4743`.
+* Head: `bf48be935df09f3adbd8be84c11fde96ee948af9` (two commits: `f562cbb`
+  the generator, `bf48be9` the regenerated files, NEWS, test, article
+  wording). Earlier heads: `b73c2fb` (on `3ce4743`), `bd4eecd` (on
+  `a01ff39`; PR #210 opened at it).
 * Issue text from the drafts in this repository
   (`opal-patches/io-yft-multiple-minima/issue-draft-Y1-generator.md`, parent
   `issue-draft-io-yft-multiple-minima.md` = #171); upstream `gh api` is
@@ -136,3 +138,13 @@
 * `data/io_yft_*.rda` unchanged: no benchmark baseline refresh.
 * `tmp-191-io-yft-run` (fork) can be deleted: the files are committed and
   the run artifacts stay with the runs.
+
+## Rebase onto `daa1723` (after #207, #208 = #187)
+
+* `dev` changed no IO yellowfin file, generator, article or stored-fit test
+  (`git diff` of `data-raw`, `inst/extdata`, `data`, the article,
+  `test-atomic-matmul.R`, `test-opal-object.R`: empty). Conflict in
+  `NEWS.md` only; all entries kept, #191 on top. No regeneration.
+* `document()` no-op; full `devtools::test()` 0 failed, 0 errors,
+  4 skipped, 4774 passed; `io-yft-ss3-comparison.qmd` renders with the
+  branch installed.

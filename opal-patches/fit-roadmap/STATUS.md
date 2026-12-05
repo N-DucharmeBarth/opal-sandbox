@@ -12,8 +12,8 @@ Upstream CI is read by the CI-reader session (`session_01DnfY2H42fdUJTqAxD3MryW`
 
 | Ref | Commit | Checked |
 | --- | --- | --- |
-| upstream `dev` | `f5698b4` (merge of #189) | 2026-12-04 |
-| fork `dev` | `f5698b4` (matches upstream) | 2026-12-04 |
+| upstream `dev` | `b0941d5` (merge of PR #196, #195) | 2026-12-05 |
+| fork `dev` | `b0941d5` (synced, fast-forward) | 2026-12-05 |
 
 ## Issues
 
@@ -28,13 +28,13 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 
 | Issue | Track | Title | Depends on | State | Fork branch @ head | Base | Upstream PR | CI / smoke A/B | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| #195 | A | `opal_fit(verbose = )` | — | PR open | `195-fit-verbose` @ `a4c4ebf` | `f5698b4` | #196 | local: full tests 4061 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical at verbose 0/1/2; upstream CI: all pass after re-run (release attempt 1 failed in test-newton-polish.R on an Intel Xeon 6973P-C runner, see log; attempt 2 passed); timing-ab PASS (artifact 15907225355) | first in merge order; ready to merge |
-| #193 | A | `opal_fit(start = )`, `opal_jitter()` | — (merge order: after #195) | branch ready | `193-fit-start-jitter` @ `fd60cdd` | `f5698b4` | | local: full tests 4114 pass, check 2 NOTEs (as dev), default path identical, `opal_jitter()` reproduces harness starts | rebased onto `dev` after #195 merges |
+| #195 | A | `opal_fit(verbose = )` | — | merged into `dev` (`b0941d5`), not yet closed | `195-fit-verbose` @ `a4c4ebf` | `f5698b4` | #196 | local: full tests 4061 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical at verbose 0/1/2; upstream CI: all pass after re-run (release attempt 1 failed in test-newton-polish.R on an Intel Xeon 6973P-C runner, see log; attempt 2 passed); timing-ab PASS (artifact 15907225355) | first in merge order; ready to merge |
+| #193 | A | `opal_fit(start = )`, `opal_jitter()` | — (merge order: after #195) | branch ready; rebasing onto `b0941d5` | `193-fit-start-jitter` @ `fd60cdd` | `f5698b4` | | local: full tests 4114 pass, check 2 NOTEs (as dev), default path identical, `opal_jitter()` reproduces harness starts | rebased onto `dev` after #195 merges |
 | #194 | A | `opal_multistart()` | #193, #195 | done locally; backup on fork (not for opening) | `194-multistart` @ `59502d4` (on #195 + #193) | | | | closes parent #190; Opakapaka has two minima (see log) |
-| #181 | D | `opal_attach_fit(diagnostics = )` | — | PR open | `181-attach-diagnostics` @ `bfa162d` | `f5698b4` | #197 | local: tests, check, Opakapaka counts unchanged; upstream CI: all pass; timing-ab PASS (artifact 15905584147) | can merge any time |
+| #181 | D | `opal_attach_fit(diagnostics = )` | — | PR open; conflicts with `dev` after #196, rebasing | `181-attach-diagnostics` @ `bfa162d` | `f5698b4` | #197 | local: tests, check, Opakapaka counts unchanged; upstream CI: all pass; timing-ab PASS (artifact 15905584147) | can merge any time |
 | #183 | D | gradient vector, KKT-masked gradient | #181 | branch ready (stacked on #181) | `183-gradient-kkt` @ `2d8194f` | `f5698b4` + #181 | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; design defaults accepted |
 | #182 | D | elapsed time | #181, #195 | blocked (#195) | `182-elapsed-time` | | | | closes parent #180 |
-| #185 | P | store and validate `phases` | — | PR open | `185-phases-store` @ `0b16adc` | `f5698b4` | #198 | local: full tests 4091 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical; upstream CI: R-CMD-check (all 3), coverage, pkgdown, selftest pass; timing-ab PASS (artifact 15906314100); memory pass | can merge any time; design defaults accepted |
+| #185 | P | store and validate `phases` | — | PR open; conflicts with `dev` after #196, rebasing | `185-phases-store` @ `0b16adc` | `f5698b4` | #198 | local: full tests 4091 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical; upstream CI: R-CMD-check (all 3), coverage, pkgdown, selftest pass; timing-ab PASS (artifact 15906314100); memory pass | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | blocked | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
 | #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
@@ -74,3 +74,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 01:47: cause found (diag run 2, 47462420581): on an Intel Xeon 6973P-C (Granite Rapids) runner, Ubuntu 22.04's system OpenBLAS 0.3.20 falls back to Cooperlake kernels and `chol()` reports not positive definite for a Hessian whose eigenvalues are all positive (min 3.199). This reproduces all 8 failures in test-newton-polish.R, alone or in the suite. Other CPUs pass. Pre-existing on `dev`; any job landing on that CPU fails. Track A drafts an issue (`opal-patches/openblas-cooperlake-chol/`) with options: CI BLAS/`OPENBLAS_CORETYPE`, an `eigen()` fallback in the PD checks, or leave it.
 * 2026-12-05 02:02: diag run 3 (47463611826, 30 jobs): `chol()` fails whenever OpenBLAS 0.3.20 runs its Cooperlake kernels (forced on AMD EPYC 9V74/9V45), succeeds with any other kernel; Haswell and SkylakeX correct everywhere. Issue draft `opal-patches/openblas-cooperlake-chol/issue-draft-openblas-cooperlake-chol.md` (`bec22e9`) given to the user. `tmp-cpu-diag` (@ `f1860c1`, inert) could not be deleted from the session (proxy refuses ref deletion); user to delete it.
 * 2026-12-05: user decision on the OpenBLAS issue: `eigen()` fallback when `chol()` fails, in `opal_check()` and `.opal_newton_polish()` (step from the eigendecomposition); own PR by track D now, from upstream `dev`, branch named after the new issue's number; #183 rebases over it. CI `OPENBLAS_CORETYPE` optional. Issue draft updated with the decision.
+* 2026-12-05: user merged PR #196 (#195) into `dev` (`b0941d5`); fork `dev` synced. #197 and #198 conflict with `dev`: tracks D and P rebasing. Track A rebasing #193. User posted the OpenBLAS issue (reported as #200; being confirmed). User's delete of `tmp-cpu-diag` returned 404 (branch still on the fork at `f1860c1`).

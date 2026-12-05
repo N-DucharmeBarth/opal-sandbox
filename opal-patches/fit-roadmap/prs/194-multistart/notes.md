@@ -4,7 +4,7 @@
 * Upstream PR: N-DucharmeBarth-NOAA/opal#203
 * Base: `7e6b5cf` (upstream `dev`, merge of #197 = #181; contains #202 = #193,
   #195, #200, #185)
-* Head: `6792746` (one commit). Earlier heads: `59502d4` (backup on old
+* Head: `6792746508a458e061c24d4f008881952a551aea` (one commit). Earlier heads: `59502d4` (backup on old
   #193), `c520116` (on `f47eb4b`; PR #203 opened at it).
 * Issue text from `opal-patches/multistart-jitter/issue-draft-J2-multistart.md`
   and `issue-draft-multistart-jitter.md` (upstream issue API refused in this
@@ -47,7 +47,8 @@ instead. The finding is issue #199.
   "all"`): same 2 minima (1831.6690 × 2, 1832.4121 × 6), selected
   `jitter_2`. Every fit's start label equals its name. The selected fit's
   record has `n_passes`, `passes`, `newton` and `start`.
-* Full tests and check: running (to be filled in).
+* Full `devtools::test()`: 0 failed, 0 errors, 4 skipped, 4354 passed. `R CMD check
+  --no-manual --ignore-vignettes`: 2 NOTEs, both already on `dev`.
 
 ## Local verification on `f47eb4b` (R 4.6.2, roxygen2 8.1.1)
 

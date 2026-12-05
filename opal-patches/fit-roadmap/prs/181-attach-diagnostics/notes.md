@@ -35,15 +35,15 @@
 
 ## Rebase onto b0941d5 (#195 merged)
 
-* Conflicts: \`R/opal-lifecycle.R\` (#195 split \`.opal_optimise()\` into
-  steps): took \`dev\`'s file and re-applied the change; the record is now
-  passed through \`opal_attach_fit(diagnostics = )\` in
-  \`.opal_optimise_attach()\`. NEWS: both entries kept. \`man/\` regenerated.
-* Re-verified: full \`devtools::test()\` 0 failures; \`R CMD check
-  --no-manual --ignore-vignettes --no-tests\` same 2 NOTEs; Opakapaka
-  quickstart (newton 0 and 5) against \`b0941d5\` installed side by side:
-  \`fit\$opt\`, pass evaluations (179/114, 32/23), Newton record and the whole
-  \`x\$fit\$diagnostics\$optimisation\` identical; check results unchanged.
+* Conflicts: `R/opal-lifecycle.R` (#195 split `.opal_optimise()` into
+  steps): took `dev`'s file and re-applied the change; the record is now
+  passed through `opal_attach_fit(diagnostics = )` in
+  `.opal_optimise_attach()`. NEWS: both entries kept. `man/` regenerated.
+* Re-verified: full `devtools::test()` 0 failures; `R CMD check
+  --no-manual --ignore-vignettes --no-tests` same 2 NOTEs; Opakapaka
+  quickstart (newton 0 and 5) against `b0941d5` installed side by side:
+  `fit$opt`, pass evaluations (179/114, 32/23), Newton record and the whole
+  `x$fit$diagnostics$optimisation` identical; check results unchanged.
 
 ## Hosted
 

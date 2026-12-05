@@ -5,7 +5,7 @@
   (`gh api` on upstream refused, 403).
 * Base: `ca00631` (upstream `dev`, merge of #204 / #183); first written on `7e6b5cf`
   (`4402574`, `dbf54a2`)
-* Upstream PR: #205 (opened 2026-12-05 at 8ec4686)
+* Upstream PR: #205 (opened 2026-12-05 at 8ec4686; merged as cb21045)
 * Head: `8ec46862f0e5e4434601a5203a2983af44465ffd` (fork `182-elapsed-time`)
 * Last sub-issue of #180 (close #180 with it).
 
@@ -79,5 +79,5 @@
 
 ## Hosted
 
-PR #205: upstream CI pending. Smoke timing A/B expected unchanged. If #203
-(#194) merges first, a NEWS-only rebase is needed.
+PR #205 merged into upstream `dev` as `cb21045` (branch head `8ec4686`
+unchanged), 2026-12-05. #182 and parent #180 closed by the user.

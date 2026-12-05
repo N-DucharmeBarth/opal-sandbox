@@ -5,7 +5,7 @@
   `issue-draft-phased-estimation.md`); upstream `gh api` is refused here.
 * Fork branch: `187-phases-random`
 * Base: `a01ff39f0ca6a7faad3d0582b29e296cacbc265e` = upstream `dev` tip (merge of #206, #186)
-* Head: `a0a1d3763325835f7f914790fde48265c359e2c8` (one commit)
+* Head: `14745d7` (two commits: `a0a1d37` the feature, `14745d7` a doc correction; first pushed as `a0a1d37`)
 
 ## Commit
 
@@ -77,6 +77,20 @@
   `newton_steps = 5`) identical `opt` and record incl. every phase entry
   (minus elapsed), objective 1832.4121283811307 on both.
 * No vignette touched. Tree clean at push.
+
+## Doc correction (14745d7, 2026-12-05)
+
+Found while timing #188's example: the hyperparameter note said that
+`log_sigma_r`, estimated in an earlier phase against held zero deviations, is
+"pulled towards its bounds". In opal it is also informed by the recruitment
+bias correction (`exp(rdev - sigma_r^2 / 2)`) and the fixed-effect
+`init_rdev_a` penalty: on Opakapaka (`rdev_y` random, `log_sigma_r` freed and
+put in phase 1) sigma_r went 0.52 -> 0.42 in phase 1 (bound 0.1), and the
+final fit was the same as with `log_sigma_r` in the last phase (1863.91,
+sigma_r 0.3038; ~65 s per fit). The note now says what such a parameter is
+estimated from, and that it goes to its lower bound only when nothing else
+informs it. Doc only: `man/opal_fit.Rd` regenerated, no code change. Pushed
+after fetch + ff-only (fast-forward).
 
 ## Hosted results
 

@@ -12,8 +12,8 @@ Upstream CI is read by the CI-reader session (`session_01DnfY2H42fdUJTqAxD3MryW`
 
 | Ref | Commit | Checked |
 | --- | --- | --- |
-| upstream `dev` | `3ce4743` (merge of PR #203, #194) | 2026-12-05 |
-| fork `dev` | `3ce4743` (synced, fast-forward) | 2026-12-05 |
+| upstream `dev` | `a01ff39` (merge of PR #206, #186) | 2026-12-05 |
+| fork `dev` | `a01ff39` (synced, fast-forward) | 2026-12-05 |
 
 ## Issues
 
@@ -35,8 +35,8 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #183 | D | gradient vector, KKT-masked gradient | #181 | closed (merged in PR #204, `ca00631`) | `183-gradient-kkt` @ `c28038c` | `7e6b5cf` | #204 | CI on `c28038c`: all pass (release FAIL 0, PASS 4308); timing-ab PASS vs `7e6b5cf`
 | #182 | D | elapsed time | #181, #195 | closed (merged in PR #205, `cb21045`); parent #180 closed | `182-elapsed-time` @ `8ec4686` | `ca00631` | #205 | CI on `8ec4686`: all pass (release FAIL 0, PASS 4321); timing-ab PASS vs `ca00631`
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
-| #186 | P | fixed-effect phasing | #182, #183, #185 | PR open; green, ready to merge | `186-phases-fixed` @ `2647a77` | `3ce4743` | #206 | CI on `2647a77`: all pass (release FAIL 0, PASS 4661); timing-ab PASS vs `3ce4743`
-| #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
+| #186 | P | fixed-effect phasing | #182, #183, #185 | closed (merged in PR #206, `a01ff39`) | `186-phases-fixed` @ `2647a77` | `3ce4743` | #206 | CI on `2647a77`: all pass (release FAIL 0, PASS 4661); timing-ab PASS vs `3ce4743`
+| #187 | P | random effects in the last phase | #186 | in progress (track P), from `a01ff39` | `187-phases-random` | | | | |
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
 | #191 | Y | IO YFT multi-start generator | #194 | in progress; hosted run 47491069844 on fork `tmp-191-io-yft-run` (`3742c78`) | `191-io-yft-multistart` (local `a49c56e`) | `3ce4743` | | IO YFT files frozen while open |
 | #192 | Y | IO YFT minima article | #191 | blocked | `192-io-yft-minima-article` | | | | closes parent #171 |
@@ -51,7 +51,7 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 | --- | --- | --- | --- | --- |
 | A | `session_01DnfY2GwCfJfEvxbGPotqZV` | `claude/fit-track-a` | 2026-12-04 | done (#195, #193, #194) |
 | D | `session_01DnfY2KaQqDeR9EsZZgFC6D` | `claude/fit-track-d` | 2026-12-04 | done (#181, #183, #182, #200) |
-| P | `session_01DnfY2Fg3Z2qPj3xqMaxDfn` | `claude/fit-track-p` | 2026-12-04 | #186 (PR #206); then #187, #188 |
+| P | `session_01DnfY2Fg3Z2qPj3xqMaxDfn` | `claude/fit-track-p` | 2026-12-04 | #187; then #188 |
 | Y | `session_01DnfY2FD3Ln4EcvysxqHucF` | `claude/fit-track-y` | 2026-12-05 | #191 |
 | CI reader | `session_01DnfY2H42fdUJTqAxD3MryW` | — (read only, upstream as source) | 2026-12-05 | reads upstream PR checks, runs, logs and issue states for the orchestrator |
 
@@ -128,3 +128,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 07:21: Copilot review on #206 (`b5b00a9`): phase map reorders factor levels (high: wrong elements with reordered maps); per-phase KKT names renumbered (medium). User: fix both. Track P adding a commit; replies drafted in `prs/186-phases-fixed/`.
 * 2026-12-05 08:27: track P pushed #206 review fixes (`2647a77` on `b5b00a9`): phase map keeps level order (Opakapaka's own `par_sel` map triggered the swap) plus a per-phase layout check; per-phase KKT names from the full layout. Full tests 4681 pass, check clean, default path identical.
 * 2026-12-05 08:39: PR #206 (#186, `2647a77`) green and clean; Copilot replies posted.
+* 2026-12-05 08:46: user merged PR #206 (#186) into `dev` (`a01ff39`); #186 closed; fork `dev` synced. Track P starts #187. User's own PR #207 (weekly dev report workflow, `.github/` only, base `dev`) reviewed by the orchestrator: `rev-list --before` picks PR-branch commits as diff base (needs `--first-parent`); artifact lost if posting fails; manual runs post by default; schedule needs `main`.

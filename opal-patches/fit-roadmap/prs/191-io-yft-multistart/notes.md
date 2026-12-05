@@ -40,6 +40,42 @@
   (LEN ∥ AGE, then AGE-SF ∥ AGE-SF-NP, then the rest); also lets a rerun
   reuse finished multi-starts.
 
+* Comparison arm ("arm-b", user's request): LEN and AGE fitted once from
+  SS3's solution, AGE-SF multi-started (same starts) from that AGE fit,
+  AGE-SF-NP fitted once from it, then hold-and-refit. Recorded as
+  `arm_b` in `io_yft_multistart.rds` with `hours` per arm; not stored as
+  fits.
+* AGE-SF-NP's final fit takes no Newton steps: its Hessian is positive
+  definite but near singular (eigenvalues 2e-4 to 1.3e8); `opal_fit()`'s
+  steps lowered the objective by 1e-4 while raising the max gradient from
+  0.005 to 4.7 (hosted) / 45 (local). Without them the result equals the
+  old guarded polish (which rejected every step).
+
 ## Hosted runs
 
-* Run 47490980915 (`tmp-191-io-yft-run` @ `64b154b`, PR commit `3535925`).
+* Run 47490980915 (`64b154b`): cancelled during set-up (CPU recording
+  added).
+* Run 47491069844 (`tmp-191-io-yft-run` @ `3742c78`, PR commit `a49c56e`):
+  arm (a), stages 1-3, all success. LEN on AMD EPYC 9V45, AGE and AGE-SF on
+  EPYC 7763, AGE-SF-NP on Xeon 8370C. Wall 44 min.
+* Run 47500842141 (`8ccd91a`, PR commit `4a3fab8`): arm-b job (EPYC 7763),
+  then stage 3 with run 47491069844's checkpoints (Xeon 6973P-C, the
+  OpenBLAS "Cooperlake" CPU: fine after #200). Results artifact
+  `io-yft-results`.
+
+## Results (run 47500842141; `arm-comparison.txt`, `arm-comparison.R`)
+
+* Stored AGE-SF reproduced: 15601.9871525636, diff -5.5e-12 to the
+  committed fit, max |par diff| 2.4e-12. Bridge LEN/AGE/AGE-SF identical
+  to the committed values; AGE-SF-NP B0 4232582 (committed 4232521), max
+  gradient 4.6e-3 (committed 0.117), check fails in both.
+* LEN: one minimum from all 9 starts. AGE: two minima, 14625.286 (9 starts,
+  B0 3.90 Mt) and 14650.045 (jitter_7, +24.76, B0 4.38 Mt: the AGE end point
+  of #170). AGE-SF: one minimum from all 11 starts. AGE-SF-NP free fit:
+  14912.41 (10 starts, 9 with nlminb code 1, so grouped n = 1) and 14933.81
+  (ss3, the documented worse optimum).
+* Arms (a) and (b) select the same optima for LEN, AGE, AGE-SF (AGE's ss3
+  start reaches AGE's best minimum). Fit time: (a) 0.66 h, (b) 0.32 h.
+* Local smoke test (OPAL_IO_YFT_JITTERS=1, both arms, end to end): found
+  and fixed `runs$AGE$fit$fit$opt$par` and arm-b's non-converged single
+  AGE-SF-NP free fit (kept as the fit, as before multi-starts).

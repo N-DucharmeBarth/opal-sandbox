@@ -1,0 +1,118 @@
+stored AGE-SF: old 15601.9871525636 new 15601.9871525636 diff -5.46e-12, max|dpar| 2.41e-12
+hours:
+multistart      arm_b 
+ 0.6566149  0.3237347 
+arm_b fit/refit hours: 0.2585894 0.06514529 
+LEN: selected-optimum max |par a - par b| = 4.50e-14
+AGE: selected-optimum max |par a - par b| = 0.00e+00
+AGE-SF: selected-optimum max |par a - par b| = 0.00e+00
+AGE-SF-NP: selected-optimum max |par a - par b| = 2.99e+00
+     model arm n_starts n_minima selected    objective delta_best conv max_grad
+       LEN   a        9        1      ss3 14406.584798   0.00e+00    0  1.1e-11
+       LEN   b        1        1      ss3 14406.584798   5.46e-12    0  8.2e-12
+       AGE   a       10        2      ss3 14625.285970   0.00e+00    0  4.5e-12
+       AGE   b        1        1      ss3 14625.285970   0.00e+00    0  4.5e-12
+    AGE-SF   a       11        1 jitter_8 15601.987153   0.00e+00    0  8.2e-12
+    AGE-SF   b       11        1 jitter_8 15601.987153   0.00e+00    0  8.2e-12
+ AGE-SF-NP   a       11        2 jitter_6 14912.410292   1.17e-03    0  1.1e+00
+ AGE-SF-NP   b        1        0      age 14912.409169   5.14e-05    1  2.6e-02
+ check  log_B0 B0_Mt    dep                                           cpu
+  TRUE 15.2254 4.096 0.3072               AMD EPYC 9V45 96-Core Processor
+  TRUE 15.2254 4.096 0.3072               AMD EPYC 7763 64-Core Processor
+  TRUE 15.1755 3.896 0.2984               AMD EPYC 7763 64-Core Processor
+  TRUE 15.1755 3.896 0.2984               AMD EPYC 7763 64-Core Processor
+  TRUE 15.2265 4.100 0.3643               AMD EPYC 7763 64-Core Processor
+  TRUE 15.2265 4.100 0.3643               AMD EPYC 7763 64-Core Processor
+ FALSE 15.2583 4.233 0.3743 Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+ FALSE 15.2583 4.233 0.3743               AMD EPYC 7763 64-Core Processor
+
+All minima per model and arm:
+LEN a : 14406.5848 (n=9, B0 4.096, dep 0.307, from ss3) 
+LEN b : 14406.5848 (n=1, B0 4.096, dep 0.307, from ss3) 
+AGE a : 14625.2860 (n=9, B0 3.896, dep 0.298, from ss3); 14650.0452 (n=1, B0 4.378, dep 0.343, from jitter_7) 
+AGE b : 14625.2860 (n=1, B0 3.896, dep 0.298, from ss3) 
+AGE-SF a : 15601.9872 (n=11, B0 4.100, dep 0.364, from jitter_8) 
+AGE-SF b : 15601.9872 (n=11, B0 4.100, dep 0.364, from jitter_8) 
+AGE-SF-NP a : 14912.4103 (n=1, B0 4.233, dep 0.374, from jitter_6); 14933.8140 (n=1, B0 4.752, dep 0.407, from ss3) 
+AGE-SF-NP b :  
+
+AGE minimum 2 - minimum 1, largest differences:
+     i    name     m1      m2   diff
+1  312 par_sel -2.891 -11.048 -8.157
+2  303 par_sel -0.417  -1.021 -0.603
+3  305 par_sel -0.075  -0.342 -0.267
+4  310 par_sel -0.682  -0.917 -0.235
+5  291 par_sel -0.997  -1.227 -0.230
+6  309 par_sel  0.617   0.392 -0.225
+7  178  rdev_y -0.190   0.010  0.199
+8  177  rdev_y -0.092  -0.274 -0.183
+9  308 par_sel -3.776  -3.947 -0.171
+10 181  rdev_y  0.013  -0.157 -0.170
+11 307 par_sel -3.702  -3.856 -0.154
+12 179  rdev_y  0.289   0.161 -0.128
+par_sel elements differing by > 0.1: 9 of 58 
+  nll_index nll_length nll_sizefreq nll_recruitment nll_prior nll_penalty
+1 -240.2476   14038.53            0        148.3383  678.6625           0
+2 -240.7644   14048.70            0        148.6043  693.5004           0
+
+AGE-SF-NP table:
+      start objective convergence max_gradient positive_hessian minimum      B0
+1       ss3  14933.81           0  0.100202763            FALSE       2 4751826
+2       age  14912.41           1  0.005100567            FALSE      NA 4232609
+3    stored  14912.41           1  0.018869695            FALSE      NA 4232552
+4  jitter_1  14912.41           1  0.098992416            FALSE      NA 4232527
+5  jitter_2  14912.41           1  0.012173869            FALSE      NA 4232630
+6  jitter_3  14912.41           1  0.020309334            FALSE      NA 4232541
+7  jitter_4  14912.41           1  0.005114027            FALSE      NA 4232608
+8  jitter_5  14912.41           1  0.013395717            FALSE      NA 4232535
+9  jitter_6  14912.41           0  1.140525700            FALSE       1 4232579
+10 jitter_7  14912.41           1  0.007288322            FALSE      NA 4232617
+11 jitter_8  14912.41           1  0.014260914            FALSE      NA 4232618
+   terminal_depletion
+1           0.4068463
+2           0.3743302
+3           0.3743436
+4           0.3743425
+5           0.3743249
+6           0.3743468
+7           0.3743281
+8           0.3743282
+9           0.3743289
+10          0.3743283
+11          0.3743281
+
+bridge new (a):
+      model sel_free n_par      B0 terminal_depletion max_gradient
+1       LEN       49   310 4095647          0.3071791 1.112456e-11
+2       AGE       58   319 3896265          0.2984484 4.481157e-12
+3    AGE-SF       58   319 4100026          0.3643135 8.163984e-12
+4 AGE-SF-NP       38   299 4232582          0.3743290 4.605356e-03
+  positive_hessian passes
+1             TRUE   TRUE
+2             TRUE   TRUE
+3             TRUE   TRUE
+4             TRUE  FALSE
+
+bridge arm b:
+      model sel_free n_par      B0 terminal_depletion max_gradient
+1       LEN       49   310 4095647          0.3071791 8.193514e-12
+2       AGE       58   319 3896265          0.2984484 4.481157e-12
+3    AGE-SF       58   319 4100026          0.3643135 8.163984e-12
+4 AGE-SF-NP       38   299 4232525          0.3743394 1.290463e-02
+  positive_hessian passes
+1             TRUE   TRUE
+2             TRUE   TRUE
+3             TRUE   TRUE
+4            FALSE  FALSE
+
+bridge committed:
+      model sel_free n_par      B0 terminal_depletion max_gradient
+1       LEN       49   310 4095647          0.3071791 7.964851e-12
+2       AGE       58   319 3896265          0.2984484 1.198151e-11
+3    AGE-SF       58   319 4100026          0.3643135 7.048802e-12
+4 AGE-SF-NP       38   299 4232521          0.3743409 1.174951e-01
+  positive_hessian passes
+1             TRUE   TRUE
+2             TRUE   TRUE
+3             TRUE   TRUE
+4            FALSE  FALSE

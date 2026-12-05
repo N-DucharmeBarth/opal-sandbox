@@ -12,8 +12,8 @@ Upstream CI is read by the CI-reader session (`session_01DnfY2H42fdUJTqAxD3MryW`
 
 | Ref | Commit | Checked |
 | --- | --- | --- |
-| upstream `dev` | `cb21045` (merge of PR #205, #182) | 2026-12-05 |
-| fork `dev` | `cb21045` (synced, fast-forward) | 2026-12-05 |
+| upstream `dev` | `3ce4743` (merge of PR #203, #194) | 2026-12-05 |
+| fork `dev` | `3ce4743` (synced, fast-forward) | 2026-12-05 |
 
 ## Issues
 
@@ -30,15 +30,15 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | #195 | A | `opal_fit(verbose = )` | — | closed (merged in PR #196, `b0941d5`) | `195-fit-verbose` @ `a4c4ebf` | `f5698b4` | #196 | local: full tests 4061 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical at verbose 0/1/2; upstream CI: all pass after re-run (release attempt 1 failed in test-newton-polish.R on an Intel Xeon 6973P-C runner, see log; attempt 2 passed); timing-ab PASS (artifact 15907225355) | first in merge order; ready to merge |
 | #193 | A | `opal_fit(start = )`, `opal_jitter()` | — (merge order: after #195) | closed (merged in PR #202, `f47eb4b`) | `193-fit-start-jitter` @ `86f3caf` | `ef54f72` | #202 | CI on final head `86f3caf`: all pass (release FAIL 0, PASS 4260); timing-ab PASS vs `ef54f72`
-| #194 | A | `opal_multistart()` | #193, #195 | PR open; green, ready to merge | `194-multistart` @ `9a27849` | `cb21045` | #203 | CI on `9a27849`: all pass (release FAIL 0, PASS 4388); timing-ab PASS vs `cb21045`
+| #194 | A | `opal_multistart()` | #193, #195 | merged into `dev` (`3ce4743`); closing with #190 | `194-multistart` @ `9a27849` | `cb21045` | #203 | CI on `9a27849`: all pass (release FAIL 0, PASS 4388); timing-ab PASS vs `cb21045`
 | #181 | D | `opal_attach_fit(diagnostics = )` | — | closed (merged in PR #197, `7e6b5cf`) | `181-attach-diagnostics` @ `323b565` | `f47eb4b` | #197 | CI on `323b565`: all pass (release FAIL 0, PASS 4278); timing-ab PASS vs `f47eb4b` | can merge any time |
 | #183 | D | gradient vector, KKT-masked gradient | #181 | closed (merged in PR #204, `ca00631`) | `183-gradient-kkt` @ `c28038c` | `7e6b5cf` | #204 | CI on `c28038c`: all pass (release FAIL 0, PASS 4308); timing-ab PASS vs `7e6b5cf`
 | #182 | D | elapsed time | #181, #195 | closed (merged in PR #205, `cb21045`); parent #180 closed | `182-elapsed-time` @ `8ec4686` | `ca00631` | #205 | CI on `8ec4686`: all pass (release FAIL 0, PASS 4321); timing-ab PASS vs `ca00631`
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
-| #186 | P | fixed-effect phasing | #182, #183, #185 | branch ready | `186-phases-fixed` @ `8d21d72` | `cb21045` | | local: full tests 4437 pass, check 2 NOTEs, default path identical (opt, record, counts) | per-phase `par` and `active`; two-phase Opakapaka reaches the one-phase optimum |
+| #186 | P | fixed-effect phasing | #182, #183, #185 | PR open; NEWS conflict after #203, rebasing | `186-phases-fixed` @ `8d21d72` | `cb21045` | #206 | per-phase `par` and `active`; two-phase Opakapaka reaches the one-phase optimum |
 | #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
-| #191 | Y | IO YFT multi-start generator | #194 | blocked (track Y not started) | `191-io-yft-multistart` | | | | IO YFT files frozen while open |
+| #191 | Y | IO YFT multi-start generator | #194 | in progress (track Y) | `191-io-yft-multistart` | | | | IO YFT files frozen while open |
 | #192 | Y | IO YFT minima article | #191 | blocked | `192-io-yft-minima-article` | | | | closes parent #171 |
 | #200 | D | `chol()` → `eigen()` fallback (OpenBLAS 0.3.20) | — | closed (merged in PR #201, `e32a180`) | `200-chol-eigen-fallback` @ `4958d52` | `b0941d5` | #201 | CI on `4958d52`: all pass (release FAIL 0, PASS 4079); timing-ab PASS vs `b0941d5`
 
@@ -49,10 +49,10 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 
 | Track | Session | Sandbox branch | Started | Current |
 | --- | --- | --- | --- | --- |
-| A | `session_01DnfY2GwCfJfEvxbGPotqZV` | `claude/fit-track-a` | 2026-12-04 | #195 |
+| A | `session_01DnfY2GwCfJfEvxbGPotqZV` | `claude/fit-track-a` | 2026-12-04 | done (#195, #193, #194) |
 | D | `session_01DnfY2KaQqDeR9EsZZgFC6D` | `claude/fit-track-d` | 2026-12-04 | done (#181, #183, #182, #200) |
 | P | `session_01DnfY2Fg3Z2qPj3xqMaxDfn` | `claude/fit-track-p` | 2026-12-04 | #185 |
-| Y | — | `claude/fit-track-y` | after track D finishes (#182 merged; user's choice) and #194 merges | — |
+| Y | `session_01DnfY2FD3Ln4EcvysxqHucF` | `claude/fit-track-y` | 2026-12-05 | #191 |
 | CI reader | `session_01DnfY2H42fdUJTqAxD3MryW` | — (read only, upstream as source) | 2026-12-05 | reads upstream PR checks, runs, logs and issue states for the orchestrator |
 
 ## Log
@@ -119,3 +119,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05: user decision on #186 records: every `optimisation$phases` entry gets `par` (full vector at the end of the phase's passes, named like `opt$par`) and `active` (logical, free elements); design choices 1-7 otherwise stand.
 * 2026-12-05 06:41: track P: #186 ready (`8d21d72`, on `cb21045`); given to the user to open.
 * 2026-12-05 06:43: PR #203 (#194, `9a27849`) green and clean, Copilot points addressed.
+* 2026-12-05: user opened PR #206 (#186, `8d21d72`) and merged PR #203 (#194) into `dev` (`3ce4743`); fork `dev` synced. Track A done. Track Y started (`session_01DnfY2FD3Ln4EcvysxqHucF`) on #191. Track P rebases #206 (NEWS).

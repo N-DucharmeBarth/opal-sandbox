@@ -22,12 +22,12 @@ OpenBLAS 0.3.34). They are not IO yellowfin results.
   start passed, with gradient 3e-12 to 2e-11. Without them, most starts
   fail the check, so `fit` falls back to the lowest converged fit and
   `check_passed` says little.
-* **Grouping tolerance.** With Newton steps, fits within a minimum agree to
-  about 1e-8 in objective, and the two minima are 0.743 apart, so the
-  default `tolerance = 1e-4` separates them cleanly. Without Newton steps,
-  end points within a minimum differ by up to about 1e-5 (e.g.
-  1832.4121283 to ...907); still inside 1e-4, but check before tightening
-  it. A `summarise()` column (e.g. `log_B0`) with `summarise_tolerance`
+* **Grouping tolerance.** The two Opakapaka minima are 0.743 apart. End
+  points within a minimum differed by about 1e-8 in objective even without
+  Newton steps (two passes: 1832.4121283811, ...3875, ...3907 across CPUs
+  and starts), and less with them. So the default `tolerance = 1e-4`
+  separates them with a wide margin. IO yellowfin's minima may be much
+  closer; look at the `delta` column before trusting the grouping. A `summarise()` column (e.g. `log_B0`) with `summarise_tolerance`
   helps tell apart minima with near-equal objectives.
 * **What the minima differ in.** The Opakapaka minima differ mostly in one
   selectivity parameter (`par_sel[1]` -2.76 vs -2.18). A summary of the

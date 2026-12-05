@@ -1,7 +1,11 @@
 # #191 IO yellowfin multi-start generator: notes
 
 * Fork branch: `N-DucharmeBarth/opal@191-io-yft-multistart`
-* Base: `3ce4743` (upstream `dev`, merge of PR #203 = #194)
+* Base: `a01ff39` (upstream `dev`, merge of PR #206 = #186); first built
+  on `3ce4743`.
+* Head: `bd4eecdebe9f496373cf28a240abd10b6519c228` (two commits: `e2ba591`
+  the generator, `bd4eecd` the regenerated files, NEWS, test, article
+  wording). Earlier push `b73c2fb` (on `3ce4743`).
 * Issue text from the drafts in this repository
   (`opal-patches/io-yft-multiple-minima/issue-draft-Y1-generator.md`, parent
   `issue-draft-io-yft-multiple-minima.md` = #171); upstream `gh api` is
@@ -79,3 +83,56 @@
 * Local smoke test (OPAL_IO_YFT_JITTERS=1, both arms, end to end): found
   and fixed `runs$AGE$fit$fit$opt$par` and arm-b's non-converged single
   AGE-SF-NP free fit (kept as the fit, as before multi-starts).
+
+## Changes after the first results (user's decisions via the orchestrator)
+
+* Q1: AGE-SF and AGE-SF-NP also start from AGE's other minima
+  (`age_minimum_2`). Arm (b)'s AGE has one minimum, so its starts are
+  unchanged. Result: AGE-SF from AGE's second minimum reaches 15625.359148
+  (B0 4.62 Mt, dep 0.398), #170's second AGE-SF optimum.
+* Q2: `opal_multistart()`'s rule kept (only code-0 fits form minima); the
+  per-start table is reported as is; #192 explains the code-1 end points.
+* Rerun 47504125290 (AGE-SF, AGE-SF-NP on EPYC 9V74): every AGE-SF-NP free
+  fit but `ss3` ended with code 1, so the only "minimum" was ss3's worse
+  optimum (14933.35) and the refit followed it (297 parameters). Fixed: the
+  generator refits AGE-SF-NP's lowest-objective free fit whatever its code
+  (`np_free`, as the single free fit was used before), keeping every
+  AGE-SF-NP fit (`keep = "all"`). Rerun 47506004473: refitted from
+  `jitter_7` (14912.409072); final 299 parameters (38 selectivity, as
+  committed), max gradient 0.022, Hessian positive definite, check fails.
+* AGE-SF-NP final fit without Newton steps: see Design.
+* Held-parameter count is CPU-dependent: 38 free selectivity parameters on
+  the hosted runners (AMD EPYC 7763, 9V74; Xeon 8370C, 6973P-C) as
+  committed; 39 in this container (local smoke test). The stored bridge is
+  the hosted one.
+* Article: one sentence changed ("its Hessian is still not positive
+  definite" -> "still nearly singular and its fit fails `opal_check()`"),
+  because the regenerated AGE-SF-NP row has a positive definite Hessian;
+  the bridge table shows "failed" instead of "failed (Hessian)". The rest
+  of the text is #192's.
+
+## Final files (run 47506004473; `arm-comparison.txt`)
+
+* `io_yft_age_sf_fit.rds`: objective 15601.9871525636, identical to the
+  committed fit (difference 0, par identical).
+* `io_yft_bridge.rds`: LEN/AGE/AGE-SF as committed; AGE-SF-NP B0 4232549,
+  dep 0.374334, max gradient 0.0216, positive Hessian, check fails.
+* `io_yft_vignette_cache.rds`: `models` and `inputs_fingerprint`
+  `all.equal()` to the committed cache.
+* `io_yft_multistart.rds`: new; minima LEN 1; AGE 2 (14625.286, 14650.045);
+  AGE-SF 2 (15601.987, 15625.359); AGE-SF-NP 1 code-0 (ss3, 14933.35) plus
+  10 code-1 end points at 14912.41 and one at 14917.07 (age_minimum_2).
+  Fitting hours: chain 0.68, arm b 0.32.
+
+## Local verification
+
+* `devtools::document()`: no-op. Full `devtools::test()` on `a01ff39`:
+  0 failed, 0 errors, 4 skipped, 4718 passed (4445 on `3ce4743`).
+  New `test-io-yft-multistart.R` passes; `test-atomic-matmul.R` and
+  `test-opal-object.R` (read the stored fit) pass.
+* `vignettes/io-yft-ss3-comparison.qmd` renders with the branch installed
+  (reads the new cache).
+* Rebase onto `a01ff39`: NEWS conflict only, both entries kept.
+* `data/io_yft_*.rda` unchanged: no benchmark baseline refresh.
+* `tmp-191-io-yft-run` (fork) can be deleted: the files are committed and
+  the run artifacts stay with the runs.

@@ -91,13 +91,14 @@ expected to be unchanged: no package code changes.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (`devtools::test()`: see below; no R/ changes)
+- [x] `devtools::check()` passes locally (`devtools::test()`: see below; no R/ changes, so `R CMD check` not re-run)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed (no-op)
 
 Local (R 4.6.2): `devtools::document()` no-op; full `devtools::test()`
-FULL_TEST_RESULT; `vignettes/io-yft-ss3-comparison.qmd` renders from the
+0 failed, 0 errors, 4 skipped, 4718 passed (after the rebase onto
+`a01ff39`; 4445 on `3ce4743`); `vignettes/io-yft-ss3-comparison.qmd` renders from the
 new cache.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

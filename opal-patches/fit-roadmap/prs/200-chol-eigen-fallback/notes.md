@@ -6,7 +6,7 @@
   Option (b), decided by the user.
 * Base: `b0941d5` (upstream `dev`, merge of #196). Written first on `f5698b4`
   (`a0ecf50`, never pushed) and rebased.
-* Upstream PR: #201 (opened 2026-12-05 at 4958d52)
+* Upstream PR: #201 (opened 2026-12-05 at 4958d52; merged as e32a180)
 * Head: `4958d52e3d2c4eddf85c87d9d55e3eb899034355` (fork `200-chol-eigen-fallback`)
 
 ## Commit
@@ -56,4 +56,5 @@ reproduce here, so the failure is mocked)
 
 ## Hosted
 
-PR #201: upstream CI pending. Smoke timing A/B expected unchanged.
+PR #201 merged into upstream `dev` as `e32a180` (merge commit; branch head
+`4958d52` unchanged), 2026-12-05. Issue #200 closed by the user.

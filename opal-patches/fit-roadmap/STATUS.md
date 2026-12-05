@@ -33,7 +33,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #194 | A | `opal_multistart()` | #193, #195 | PR open; rebased, CI pending; Copilot review requested | `194-multistart` @ `14c9025` | `ca00631` | #203 | CI on `6792746`: all pass (release FAIL 0, PASS 4334); timing-ab PASS vs `7e6b5cf`
 | #181 | D | `opal_attach_fit(diagnostics = )` | — | closed (merged in PR #197, `7e6b5cf`) | `181-attach-diagnostics` @ `323b565` | `f47eb4b` | #197 | CI on `323b565`: all pass (release FAIL 0, PASS 4278); timing-ab PASS vs `f47eb4b` | can merge any time |
 | #183 | D | gradient vector, KKT-masked gradient | #181 | closed (merged in PR #204, `ca00631`) | `183-gradient-kkt` @ `c28038c` | `7e6b5cf` | #204 | CI on `c28038c`: all pass (release FAIL 0, PASS 4308); timing-ab PASS vs `7e6b5cf`
-| #182 | D | elapsed time | #181, #195 | PR open; CI running | `182-elapsed-time` @ `8ec4686` | `ca00631` | #205 | closes parent #180; user decision: keep `total` (build included) and add `elapsed$build` |
+| #182 | D | elapsed time | #181, #195 | PR open; green, ready to merge | `182-elapsed-time` @ `8ec4686` | `ca00631` | #205 | CI on `8ec4686`: all pass (release FAIL 0, PASS 4321); timing-ab PASS vs `ca00631`
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | blocked | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
 | #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
@@ -111,3 +111,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 06:04: track A rebased #203 onto `ca00631` (`14c9025`, NEWS only); full tests 4384 pass (R CMD check not re-run; CI covers it).
 * 2026-12-05 06:05: Copilot review on #203 (on `6792746`): summarise() names can overwrite bookkeeping columns (high); empty minima drops summary columns (medium). User: fix both. Track A adding a commit; replies drafted in `prs/194-multistart/`.
 * 2026-12-05: user opened PR #205 (#182, `8ec4686`). User: start track Y once track D is done (#205 merged), and after #194 merges.
+* 2026-12-05 06:18: PR #205 (#182, `8ec4686`) green and clean.

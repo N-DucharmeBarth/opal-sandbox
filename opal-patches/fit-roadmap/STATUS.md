@@ -33,7 +33,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #194 | A | `opal_multistart()` | #193, #195 | PR open; NEWS conflict after #197, rebasing | `194-multistart` @ `c520116` | `f47eb4b` | #203 | closes parent #190; conflicts with #181 in NEWS.md only |
 | #181 | D | `opal_attach_fit(diagnostics = )` | — | closed (merged in PR #197, `7e6b5cf`) | `181-attach-diagnostics` @ `323b565` | `f47eb4b` | #197 | CI on `323b565`: all pass (release FAIL 0, PASS 4278); timing-ab PASS vs `f47eb4b` | can merge any time |
 | #183 | D | gradient vector, KKT-masked gradient | #181 | branch ready | `183-gradient-kkt` @ `c28038c` | `7e6b5cf` | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; design defaults accepted |
-| #182 | D | elapsed time | #181, #195 | written; open after #183 merges | `182-elapsed-time` @ `4402574` | `7e6b5cf` | | local: full tests pass, check 2 NOTEs, Opakapaka identical apart from times | closes parent #180; design question on `elapsed$total` (includes the build) |
+| #182 | D | elapsed time | #181, #195 | written; open after #183 merges | `182-elapsed-time` @ `4402574` | `7e6b5cf` | | local: full tests pass, check 2 NOTEs, Opakapaka identical apart from times | closes parent #180; user decision: keep `total` (build included) and add `elapsed$build` |
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | blocked | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
 | #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
@@ -101,3 +101,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05: user opened PR #203 (#194, `c520116`), merged PR #197 (#181) into `dev` (`7e6b5cf`) and closed #181; fork `dev` synced. Track D rebases #183 and starts #182; track A rebases #203 (NEWS only).
 * 2026-12-05 05:28: track D: #183 rebased onto `7e6b5cf` (`c28038c`, tree identical to the verified `6bc16ed`); given to the user to open.
 * 2026-12-05 05:33: track D: #182 pushed (`4402574`, on `7e6b5cf`); to be opened after #183 merges. Question to the user: what `elapsed$total` covers.
+* 2026-12-05: user decision on #182: keep `elapsed$total` as written and add `elapsed$build`.

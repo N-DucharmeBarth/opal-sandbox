@@ -52,6 +52,7 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 | D | `session_01DnfY2KaQqDeR9EsZZgFC6D` | `claude/fit-track-d` | 2026-12-04 | #181 |
 | P | `session_01DnfY2Fg3Z2qPj3xqMaxDfn` | `claude/fit-track-p` | 2026-12-04 | #185 |
 | Y | — | `claude/fit-track-y` | after #194 merges | — |
+| CI reader | `session_01DnfY2H42fdUJTqAxD3MryW` | — (read only, upstream as source) | 2026-12-05 | reads upstream PR checks, runs, logs and issue states for the orchestrator |
 
 ## Log
 
@@ -62,3 +63,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 00:42: track P reports #185 ready (`0b16adc`, on `f5698b4`); checked. #186 design sketched in its notes; waits for #182, #183, #185.
 * 2026-12-05 00:46: track A reports #193 ready (`fd60cdd`, on `f5698b4`) and a backup of #194 (`59502d4`, on #195 + #193); checked.
 * 2026-12-05: user opened #196 (#195, `a4c4ebf`), #197 (#181, `bfa162d`), #198 (#185, `0b16adc`). User accepted the tracks' defaults: #183 keeps raw `max_gradient`, `kkt_masked` expanded names vs `gradient` named like `opt$par`, absolute 1e-8 bound tolerance; #185 explicit form omitted = estimated, no warning from `opal_fit()` before #186. Opakapaka second minimum: track A drafts an issue for the user to post. #188 example model: deferred.
+* 2026-12-05: upstream cannot be attached to the orchestrator (same repository name `opal` as the fork). Started a read-only CI-reader session with upstream as its source.

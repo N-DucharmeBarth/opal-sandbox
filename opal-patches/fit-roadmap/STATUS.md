@@ -109,3 +109,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05: user merged PR #204 (#183) into `dev` (`ca00631`) and closed #183; fork `dev` synced. User requested a Copilot review on #203. Track A rebases #203 (NEWS); track D rebases #182.
 * 2026-12-05 06:02: track D: #182 rebased onto `ca00631` (`8ec4686`, two commits); full tests pass; given to the user to open.
 * 2026-12-05 06:04: track A rebased #203 onto `ca00631` (`14c9025`, NEWS only); full tests 4384 pass (R CMD check not re-run; CI covers it).
+* 2026-12-05 06:05: Copilot review on #203 (on `6792746`): summarise() names can overwrite bookkeeping columns (high); empty minima drops summary columns (medium). User: fix both. Track A adding a commit; replies drafted in `prs/194-multistart/`.

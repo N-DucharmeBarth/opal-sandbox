@@ -1,9 +1,10 @@
 # #193 `opal_fit(start = )`, `opal_jitter()`: notes
 
 * Fork branch: `N-DucharmeBarth/opal@193-fit-start-jitter`
-* Base: `f5698b413fea89d707e50ae6f835e32b8df03984` (upstream `dev`); not yet
-  rebased onto #195 (merges after it).
-* Head: `fd60cdda84b510d62d35a068f359ea3166683cd0` (one commit)
+* Base: `b0941d53cc1806b6677ac5d4bec14a3fd5702261` (upstream `dev`, merge of
+  #196 = #195). Rebased 2026-12-05 from `f5698b4`.
+* Head: `1351b129f3cccd17750af623d57b9ebd5f20ad7f` (one commit; was `fd60cdd`
+  before the rebase)
 * Issue text from `opal-patches/multistart-jitter/issue-draft-J1-start-jitter.md`
   and `issue-draft-multistart-jitter.md` (upstream issue API refused here).
 
@@ -22,7 +23,32 @@
 * `around = "start"` on a fitted object rebuilds the runtime on an unfitted
   copy, because opal tapes a fitted object at its optimum.
 
-## Local verification (R 4.6.2, roxygen2 8.1.1)
+## Rebase onto `b0941d5` (after #195 merged)
+
+* Conflicts in `R/opal-lifecycle.R`, `R/opal-fit.R`, `NEWS.md` and
+  `man/opal_fit.Rd`. `start` now goes through #195's
+  `.opal_optimise_start(x, object, start)`, which returns
+  `list(label, par, supplied)`. The record is written in
+  `.opal_optimise_attach()` only for a supplied start. `opal_fit()`'s
+  signature ends `newton_steps, verbose, start`. `man/` was regenerated, not
+  merged; NEWS has #193 above #195.
+* Added: with `verbose >= 1`, a supplied start prints `opal_fit: start <label>`
+  (`start supplied` without a label), with a test.
+
+### Verification after the rebase
+
+* `devtools::document()`: idempotent; working tree clean.
+* Default path: the Opakapaka quickstart (`opal_fit(x)`, and with
+  `newton_steps = 5L`) at `verbose` 0, 1 and 2 is `identical()` to `dev`.
+  The comparison used a library of `a4c4ebf`, whose tree is identical to
+  `b0941d5`.
+* `devtools::test(filter = "fit-start-jitter|fit-verbose|newton-polish")`:
+  all pass, including the harness-start equivalence.
+* Full `devtools::test()`: 0 failed, 0 errors, 4 skipped, 4161 passed.
+* `R CMD check --no-manual --ignore-vignettes`: 2 NOTEs, both already on
+  `dev`.
+
+## Local verification before the rebase (base `f5698b4`; R 4.6.2, roxygen2 8.1.1)
 
 * `devtools::document()`: NAMESPACE export, `man/opal_jitter.Rd`,
   `man/opal_fit.Rd` and a family link on 15 other pages; committed;

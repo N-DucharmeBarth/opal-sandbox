@@ -3,6 +3,7 @@
 * Issue: #181 (part of #180). Issue text read from the sandbox drafts in
   `opal-patches/optimisation-diagnostics/` (`gh api` on upstream refused, 403).
 * Base: `f5698b413fea89d707e50ae6f835e32b8df03984` (upstream `dev`, merge of #189)
+* Upstream PR: #197 (opened 2026-12-05, head bfa162d)
 * Head: `bfa162dfac03c45a54a28ec829c45d64caab0357` (fork `181-attach-diagnostics`)
 
 ## Commits
@@ -33,4 +34,4 @@
 
 ## Hosted
 
-Pending: the PR's upstream CI. Smoke timing A/B expected unchanged.
+PR #197: upstream CI pending. Smoke timing A/B expected unchanged.

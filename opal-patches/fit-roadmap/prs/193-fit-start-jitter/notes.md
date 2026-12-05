@@ -1,7 +1,7 @@
 # #193 `opal_fit(start = )`, `opal_jitter()`: notes
 
 * Fork branch: `N-DucharmeBarth/opal@193-fit-start-jitter`
-* Upstream PR: N-DucharmeBarth-NOAA/opal#202
+* Upstream PR: N-DucharmeBarth-NOAA/opal#202, merged into `dev` as `f47eb4b` (merge commit; includes `2c4147f` and `86f3caf`)
 * Base: `ef54f72` (upstream `dev`, merge of #198 = #185; also contains #201
   = #200 and #196 = #195).
 * Head: `86f3cafdc9e6e0e180ae6233fa00adb3498a4aca` (two commits:

@@ -4,7 +4,8 @@
 * Upstream PR: N-DucharmeBarth-NOAA/opal#203
 * Base: `ca00631` (upstream `dev`, merge of #204 = #183; contains #197 = #181,
   #202 = #193, #195, #200, #185)
-* Head: `14c9025067cb1abef2e548104d4a2b0c6931c015` (one commit). Earlier heads: `59502d4` (backup on old
+* Head: `a17dfbc3d692f965883813c0da88462d2bfe0aee` (two commits: `14c9025` the change, `a17dfbc`
+  the review fix). Earlier heads: `59502d4` (backup on old
   #193), `c520116` (on `f47eb4b`; PR #203 opened at it), `6792746` (on `7e6b5cf`).
 * Issue text from `opal-patches/multistart-jitter/issue-draft-J2-multistart.md`
   and `issue-draft-multistart-jitter.md` (upstream issue API refused in this
@@ -33,6 +34,27 @@ The issue draft said the jittered Opakapaka starts reach one minimum. They
 reach two (jitters 1-2 at 1831.669, the rest at 1832.412; both pass
 `opal_check()` with Newton steps). The test checks grouping consistency
 instead. The finding is issue #199.
+
+## Review fix `a17dfbc` (Copilot on PR #203; user's decision: fix both)
+
+* (1) A `summarise()` name equal to an output column (e.g. `objective`)
+  replaced that column in `table` and could change grouping and selection.
+  Now `.opal_multistart_reserved_names` lists every column of `table` and
+  `minima`, defined once; `.opal_multistart_check_summary()` errors with the
+  clashing names on each summary as soon as it is returned (before any
+  grouping or selection). Duplicate summary names are also an error. The
+  reserved names are listed in `@param summarise`.
+* (2) The zero-row `minima`, when no fit converges, dropped the summary
+  columns. It now keeps them (numeric, zero rows, same order).
+* Tests: summaries named `objective`, `delta` (with another name) or
+  `n_starts`, or with duplicate names, error. With no converged fit,
+  `minima` has zero rows and the same names and column types as the
+  non-empty case.
+* Verification: `document()` updates only `man/opal_multistart.Rd`
+  (committed). Opakapaka example: same 2 minima, selected `jitter_2`.
+  Full `devtools::test()`: 0 failed, 0 errors, 4 skipped, 4395 passed.
+  `R CMD check`: only the 2 NOTEs already on `dev`, none about the new
+  code.
 
 ## Rebase onto `ca00631` (after #183 merged)
 

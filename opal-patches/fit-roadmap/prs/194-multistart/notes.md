@@ -1,7 +1,8 @@
 # #194 `opal_multistart()`: notes
 
 * Fork branch: `N-DucharmeBarth/opal@194-multistart`
-* Upstream PR: N-DucharmeBarth-NOAA/opal#203
+* Upstream PR: N-DucharmeBarth-NOAA/opal#203, merged into `dev` as `3ce4743`
+  (merge commit; includes `45ee5bc` and `9a27849`). Completes #190.
 * Base: `cb21045` (upstream `dev`, merge of #205 = #182; contains #204 = #183,
   #197 = #181, #202 = #193, #195, #200, #185)
 * Head: `9a27849b3c7fed54be9bf335c5f175f78a080488` (two commits: `45ee5bc` the change, `9a27849`
@@ -10,6 +11,51 @@
 * Issue text from `opal-patches/multistart-jitter/issue-draft-J2-multistart.md`
   and `issue-draft-multistart-jitter.md` (upstream issue API refused in this
   session).
+
+## For track Y (IO yellowfin, #191/#192)
+
+Observations from the Opakapaka quickstart, this container (R 4.6.2,
+OpenBLAS 0.3.34). They are not IO yellowfin results.
+
+* **Use Newton steps.** Two `nlminb()` passes leave a max gradient of
+  1e-3 to 1e-2, which fails `opal_check()`. With `newton_steps = 5L` every
+  start passed, with gradient 3e-12 to 2e-11. Without them, most starts
+  fail the check, so `fit` falls back to the lowest converged fit and
+  `check_passed` says little.
+* **Grouping tolerance.** With Newton steps, fits within a minimum agree to
+  about 1e-8 in objective, and the two minima are 0.743 apart, so the
+  default `tolerance = 1e-4` separates them cleanly. Without Newton steps,
+  end points within a minimum differ by up to about 1e-5 (e.g.
+  1832.4121283 to ...907); still inside 1e-4, but check before tightening
+  it. A `summarise()` column (e.g. `log_B0`) with `summarise_tolerance`
+  helps tell apart minima with near-equal objectives.
+* **What the minima differ in.** The Opakapaka minima differ mostly in one
+  selectivity parameter (`par_sel[1]` -2.76 vs -2.18). A summary of the
+  selectivity parameters, not only B0 or depletion, may show IO yellowfin
+  minima more clearly.
+* **Timing.** About 2 s per start (2 passes plus Newton) here; the
+  multi-start adds no overhead beyond the fits. `table$elapsed` records it.
+  On hosted runners, where `nlminb()` stops depends on the CPU (see the
+  CPU-diagnostic notes in `opal-patches/openblas-cooperlake-chol/`), so the
+  start-to-minimum assignment, and counts per minimum, can differ between
+  runners for borderline starts. Record the CPU with the results.
+* **Hosted-runner Hessian fault.** OpenBLAS 0.3.20 with "Cooperlake" kernels
+  (Xeon 6973P-C on ubuntu-22.04) made `chol()` reject positive-definite
+  Hessians. #200 (`chol()` confirmed by `eigen()`) is merged, so
+  `opal_check()` and the Newton polish should now be robust to it.
+  `OPENBLAS_CORETYPE=Haswell` gave a correct `chol()` on every runner CPU
+  tested, if a runner still misbehaves.
+* **Warnings are recorded, not shown.** `nlminb()`'s "NA/NaN function
+  evaluation" appears in `table$warning` for most Opakapaka starts and is
+  harmless there. A failed `opal_check()` warning also lands in
+  `table$warning`, so look at `check_passed`.
+* **`summarise()` names** must not clash with output columns (`objective`,
+  `delta`, `n_starts`, etc.; see `?opal_multistart`).
+* **Seeds.** `opal_jitter(seed = )` restores the caller's `.Random.seed`;
+  under `RNGkind(normal.kind = "Box-Muller")` it warns, because the cached
+  normal is not restored.
+* **`keep = "all"`** holds every fit in memory. For many IO yellowfin starts,
+  `keep = "minima"` keeps one fit per minimum.
 
 ## Design choices (for review)
 

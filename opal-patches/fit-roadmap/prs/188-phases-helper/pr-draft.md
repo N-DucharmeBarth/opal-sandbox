@@ -1,6 +1,6 @@
 ## What this changes
 
-Issue: #188 (part of #184)
+Issue: #188 (part of #184); last sub-issue of #184
 
 Phased estimation 4/4: `opal_phases()` and the "Phased Estimation"
 article.
@@ -36,9 +36,6 @@ article.
   of 13 in one phase. It also found a third minimum once and took about
   20% longer per fit, so it showed no clear benefit. Those numbers are
   stated in the text, not refitted.
-
-Builds on #187 (#208). Once that merges, this branch is rebased onto `dev`
-and #187's commits drop out.
 
 ## Numerical impact
 

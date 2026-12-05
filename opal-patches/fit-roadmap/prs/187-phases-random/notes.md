@@ -1,0 +1,83 @@
+# 187-phases-random: notes
+
+* Issue: #187 (part of #184), from the sandbox drafts
+  (`opal-patches/phased-estimation/issue-draft-P3-random-effects-last-phase.md`,
+  `issue-draft-phased-estimation.md`); upstream `gh api` is refused here.
+* Fork branch: `187-phases-random`
+* Base: `a01ff39f0ca6a7faad3d0582b29e296cacbc265e` = upstream `dev` tip (merge of #206, #186)
+* Head: `a0a1d3763325835f7f914790fde48265c359e2c8` (one commit)
+
+## Commit
+
+`a0a1d37` Phases: random effects in the last phase only (#187)
+
+* `R/opal-lifecycle.R`: removes #186's error for phased random-effect
+  models; `.opal_optimise_attach()` fills the last phase's gradient fields
+  from the final-point gradient when they are NULL (random effects), after
+  checking the last phase's `par` is the final `opt$par`; verbose names the
+  integrated random effects on the last phase's line.
+* `R/opal-phases.R`: `.opal_phase_active()` gains `random` and leaves the
+  random-effect parameters out of the active layout (RTMB's `object$par`
+  does not contain them); `.opal_phase_parameters()` starts each earlier
+  phase from the fixed effects at the running point and the random effects
+  at the object's values (`.opal_fit_or(x$fit$parameters, x$parameters)`);
+  `.opal_phase_last_record()` skips the second (Laplace) gradient for
+  random-effect fits.
+* `R/opal-fit.R`, `R/opal-object.R` docs; `man/`; NEWS.
+* `tests/testthat/test-opal-phases.R`: the "refused" test replaced by two
+  test blocks.
+
+## Design (reported early; the user accepted 1-6 and chose documentation
+## only for the hyperparameter point, 2026-12-05)
+
+1. Earlier phases: random effects mapped NA on a fixed-effect tape, held at
+   the object's values (starting values, or a fitted object's). Found while
+   testing: the runtime's `last.par` is not the starting values (building
+   the runtime runs a Laplace evaluation, moving the random effects to
+   their inner optimum), so the phase start is built explicitly. The
+   earlier phases' objectives are joint objectives at the held random
+   effects, not comparable with the last phase's Laplace objective
+   (documented).
+2. Hyperparameters (e.g. `log_sigma_r`): documentation only. Put them in
+   the last phase with their random effects; #188's vignette will repeat
+   it.
+3. Last phase: the object's tape with its random effects; existing passes,
+   polish (#178: warning, `random_effects`, no steps), attach, check.
+4. Records: `par`/`active` cover the fixed effects (like `opt$par`);
+   `free` names include the random parameters in the last phase; `n_free`
+   counts fixed effects.
+5. Last phase's gradient fields from the final-point gradient (same point;
+   avoids a second Laplace gradient). Fixed-effect fits unchanged.
+6. verbose: "phase K/K: all N parameters free (random effects rdev_y
+   integrated out)".
+
+## Local verification (R 4.6.2, RTMB 2.0)
+
+* `devtools::document()`: man committed, then clean.
+* `test-opal-phases.R`: all pass, 0 warnings. New: small random fixture
+  (`rdev_y` random, `log_B0` fixed) two-phase fit equals the one-phase
+  random-effects fit (objective 1e-6, `opt$par`, `rdev_y` modes 1e-4, same
+  check result, same target identity); phase 1's passes and objective
+  identical to a fit with `rdev_y` fixed at its starting values by the
+  map; `par`/`active` invariants; last phase's gradient fields equal the
+  final point's; verbose lines; early random effects still refused; one
+  phase (`list()`) identical to unphased incl. record; `newton_steps` with
+  phases (warning, `random_effects`, 0 steps, last phase recorded);
+  `start` with phases.
+* Opakapaka with `random = "rdev_y"` (manual run, not a test: ~45 s per
+  fit): `par_sel` and `rdev_y` in phase 2, phased 1878.66766611 vs
+  one-phase 1878.66766612.
+* Full `devtools::test()`: 529 test blocks, 4731 passed, 0 failed,
+  0 errors, 4 skipped.
+* `R CMD check --no-manual --ignore-vignettes --no-tests`: only the 2
+  pre-existing NOTEs.
+* Against base `a01ff39` (separate libraries, Opakapaka): default fit
+  identical `opt`, record (minus elapsed, so incl. evaluation counts) and
+  identity; fixed-effect two-phase fit (`par_sel`, `rdev_y` in phase 2,
+  `newton_steps = 5`) identical `opt` and record incl. every phase entry
+  (minus elapsed), objective 1832.4121283811307 on both.
+* No vignette touched. Tree clean at push.
+
+## Hosted results
+
+(pending: upstream CI on the PR)

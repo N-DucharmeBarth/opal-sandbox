@@ -144,3 +144,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 21:17: track Y: #191 ready (`bd4eecd`, on `a01ff39`). AGE-SF from AGE's second minimum reaches #170's 15625.359148; AGE-SF-NP refit now from its lowest free fit regardless of nlminb code (rerun 47506004473); one article sentence updated. Given to the user to open.
 * 2026-12-05 21:17: PR #208 (#187, `f206f36`) green and clean; replies to Copilot posted.
 * 2026-12-05 21:23: track P: #188 pushed (`813ee6f`, on #187 `f206f36`): `opal_phases()` + Phased estimation article (Opakapaka live: one phase reaches the lower minimum from 2 of 8 benchmark starts, phased from 0 of 8). AGE experiment (13 starts): better minimum 11/13 one-phase vs 12/13 phased (+ a third minimum once), ~20% slower: no clear benefit. User: one sentence in the article.
+* 2026-12-05 21:23: PR #207 (`41aa97a`) green and clean; reply to Copilot posted. #207 and #208 both ready to merge.

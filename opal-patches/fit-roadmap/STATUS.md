@@ -32,7 +32,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #193 | A | `opal_fit(start = )`, `opal_jitter()` | — (merge order: after #195) | closed (merged in PR #202, `f47eb4b`) | `193-fit-start-jitter` @ `86f3caf` | `ef54f72` | #202 | CI on final head `86f3caf`: all pass (release FAIL 0, PASS 4260); timing-ab PASS vs `ef54f72`
 | #194 | A | `opal_multistart()` | #193, #195 | PR open; NEWS conflict after #197, rebasing | `194-multistart` @ `c520116` | `f47eb4b` | #203 | closes parent #190; conflicts with #181 in NEWS.md only |
 | #181 | D | `opal_attach_fit(diagnostics = )` | — | closed (merged in PR #197, `7e6b5cf`) | `181-attach-diagnostics` @ `323b565` | `f47eb4b` | #197 | CI on `323b565`: all pass (release FAIL 0, PASS 4278); timing-ab PASS vs `f47eb4b` | can merge any time |
-| #183 | D | gradient vector, KKT-masked gradient | #181 | rebasing onto `7e6b5cf` | `183-gradient-kkt` @ `6bc16ed` (on #181 `323b565`) | `f47eb4b` + #181 | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; design defaults accepted |
+| #183 | D | gradient vector, KKT-masked gradient | #181 | branch ready | `183-gradient-kkt` @ `c28038c` | `7e6b5cf` | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; design defaults accepted |
 | #182 | D | elapsed time | #181, #195 | in progress (track D) | `182-elapsed-time` | | | | closes parent #180 |
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | blocked | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
@@ -99,3 +99,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 05:24: track A: #194 ready (`c520116`, on `f47eb4b`); given to the user to open.
 * 2026-12-05 05:26: PR #197 (#181, `323b565`) green and clean.
 * 2026-12-05: user opened PR #203 (#194, `c520116`), merged PR #197 (#181) into `dev` (`7e6b5cf`) and closed #181; fork `dev` synced. Track D rebases #183 and starts #182; track A rebases #203 (NEWS only).
+* 2026-12-05 05:28: track D: #183 rebased onto `7e6b5cf` (`c28038c`, tree identical to the verified `6bc16ed`); given to the user to open.

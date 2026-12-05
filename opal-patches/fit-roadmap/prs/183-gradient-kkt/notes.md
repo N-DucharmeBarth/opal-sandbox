@@ -87,6 +87,5 @@
 
 ## Hosted
 
-PR #204: upstream CI pending. 
-Pending. Smoke timing A/B expected unchanged (one extra `gr()` after the
+PR #204: upstream CI pending. Smoke timing A/B expected unchanged (one extra `gr()` after the
 optimisation; the harness's gated counts come from its own `nlminb`).

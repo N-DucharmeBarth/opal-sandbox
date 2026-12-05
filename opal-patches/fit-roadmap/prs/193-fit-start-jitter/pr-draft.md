@@ -34,9 +34,10 @@ Issue: #193 (part of #190)
 `opal_jitter()` lives in a new `R/opal-multistart.R`, where
 `opal_multistart()` (#194) will follow.
 
-Merges after #195. This branch is cut from `dev` before #195; it will be
-rebased once #195 merges, with `start` moving into #195's
-`.opal_optimise_start()` step.
+Builds on #195 (merged): `start` is resolved in `.opal_optimise_start()`,
+the step #195 set aside for it. With `verbose >= 1`, a supplied start adds
+one line before the passes, `opal_fit: start jitter_1` (or `start supplied`
+for an unlabelled vector). The default start prints nothing new.
 
 ## Numerical impact
 
@@ -44,8 +45,9 @@ rebased once #195 merges, with `start` moving into #195's
 - [ ] Changes model output (described above)
 
 With `start = NULL`, the Opakapaka quickstart fit (`opal_fit(x)` and
-`opal_fit(x, newton_steps = 5L)`) is `identical()` to `dev` (`opt`
-including evaluations, passes, Newton record, controls, check). The smoke
+`opal_fit(x, newton_steps = 5L)`, at `verbose` 0, 1 and 2) is `identical()`
+to `dev` (`b0941d5`): `opt` including evaluations, passes, Newton record,
+controls and check. The smoke
 timing A/B should show no change in counts.
 
 ## Checklist
@@ -61,7 +63,8 @@ from another start keeps `parameters` and the target identity and records
 the start with or without a label; invalid starts error; `opal_jitter()`
 is reproducible, restores (or leaves absent) `.Random.seed`, moves only the
 named parameters, stays inside the bounds, keeps the `obj$par` layout,
-centres on start or fit; and it reproduces the harness starts.
+centres on start or fit; it reproduces the harness starts; and
+`verbose = 1` names a supplied start and only then.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

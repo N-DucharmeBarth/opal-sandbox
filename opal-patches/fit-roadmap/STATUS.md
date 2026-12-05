@@ -12,8 +12,8 @@ Upstream CI is read by the CI-reader session (`session_01DnfY2H42fdUJTqAxD3MryW`
 
 | Ref | Commit | Checked |
 | --- | --- | --- |
-| upstream `dev` | `ca00631` (merge of PR #204, #183) | 2026-12-05 |
-| fork `dev` | `ca00631` (synced, fast-forward) | 2026-12-05 |
+| upstream `dev` | `cb21045` (merge of PR #205, #182) | 2026-12-05 |
+| fork `dev` | `cb21045` (synced, fast-forward) | 2026-12-05 |
 
 ## Issues
 
@@ -30,12 +30,12 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | #195 | A | `opal_fit(verbose = )` | — | closed (merged in PR #196, `b0941d5`) | `195-fit-verbose` @ `a4c4ebf` | `f5698b4` | #196 | local: full tests 4061 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical at verbose 0/1/2; upstream CI: all pass after re-run (release attempt 1 failed in test-newton-polish.R on an Intel Xeon 6973P-C runner, see log; attempt 2 passed); timing-ab PASS (artifact 15907225355) | first in merge order; ready to merge |
 | #193 | A | `opal_fit(start = )`, `opal_jitter()` | — (merge order: after #195) | closed (merged in PR #202, `f47eb4b`) | `193-fit-start-jitter` @ `86f3caf` | `ef54f72` | #202 | CI on final head `86f3caf`: all pass (release FAIL 0, PASS 4260); timing-ab PASS vs `ef54f72`
-| #194 | A | `opal_multistart()` | #193, #195 | PR open; review fixes pushed, CI pending | `194-multistart` @ `a17dfbc` | `ca00631` | #203 | CI on `6792746`: all pass (release FAIL 0, PASS 4334); timing-ab PASS vs `7e6b5cf`
+| #194 | A | `opal_multistart()` | #193, #195 | PR open; NEWS conflict after #205, rebasing; Copilot replies posted | `194-multistart` @ `a17dfbc` | `ca00631` | #203 | CI on `6792746`: all pass (release FAIL 0, PASS 4334); timing-ab PASS vs `7e6b5cf`
 | #181 | D | `opal_attach_fit(diagnostics = )` | — | closed (merged in PR #197, `7e6b5cf`) | `181-attach-diagnostics` @ `323b565` | `f47eb4b` | #197 | CI on `323b565`: all pass (release FAIL 0, PASS 4278); timing-ab PASS vs `f47eb4b` | can merge any time |
 | #183 | D | gradient vector, KKT-masked gradient | #181 | closed (merged in PR #204, `ca00631`) | `183-gradient-kkt` @ `c28038c` | `7e6b5cf` | #204 | CI on `c28038c`: all pass (release FAIL 0, PASS 4308); timing-ab PASS vs `7e6b5cf`
-| #182 | D | elapsed time | #181, #195 | PR open; green, ready to merge | `182-elapsed-time` @ `8ec4686` | `ca00631` | #205 | CI on `8ec4686`: all pass (release FAIL 0, PASS 4321); timing-ab PASS vs `ca00631`
+| #182 | D | elapsed time | #181, #195 | closed (merged in PR #205, `cb21045`); parent #180 closed | `182-elapsed-time` @ `8ec4686` | `ca00631` | #205 | CI on `8ec4686`: all pass (release FAIL 0, PASS 4321); timing-ab PASS vs `ca00631`
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
-| #186 | P | fixed-effect phasing | #182, #183, #185 | blocked | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
+| #186 | P | fixed-effect phasing | #182, #183, #185 | in progress (track P), from `cb21045` | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
 | #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
 | #191 | Y | IO YFT multi-start generator | #194 | blocked (track Y not started) | `191-io-yft-multistart` | | | | IO YFT files frozen while open |
@@ -50,7 +50,7 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 | Track | Session | Sandbox branch | Started | Current |
 | --- | --- | --- | --- | --- |
 | A | `session_01DnfY2GwCfJfEvxbGPotqZV` | `claude/fit-track-a` | 2026-12-04 | #195 |
-| D | `session_01DnfY2KaQqDeR9EsZZgFC6D` | `claude/fit-track-d` | 2026-12-04 | #181 |
+| D | `session_01DnfY2KaQqDeR9EsZZgFC6D` | `claude/fit-track-d` | 2026-12-04 | done (#181, #183, #182, #200) |
 | P | `session_01DnfY2Fg3Z2qPj3xqMaxDfn` | `claude/fit-track-p` | 2026-12-04 | #185 |
 | Y | — | `claude/fit-track-y` | after track D finishes (#182 merged; user's choice) and #194 merges | — |
 | CI reader | `session_01DnfY2H42fdUJTqAxD3MryW` | — (read only, upstream as source) | 2026-12-05 | reads upstream PR checks, runs, logs and issue states for the orchestrator |
@@ -113,3 +113,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05: user opened PR #205 (#182, `8ec4686`). User: start track Y once track D is done (#205 merged), and after #194 merges.
 * 2026-12-05 06:18: PR #205 (#182, `8ec4686`) green and clean.
 * 2026-12-05 06:18: track A pushed #203 review fixes (`a17dfbc` on `14c9025`): reserved summarise() names error early; empty minima keeps summary columns. Full tests 4395 pass, check clean.
+* 2026-12-05: user posted the Copilot replies on #203, merged PR #205 (#182) into `dev` (`cb21045`) and closed #182 and #180; fork `dev` synced. Track D done. Track P starts #186. Track A rebases #203 (NEWS).

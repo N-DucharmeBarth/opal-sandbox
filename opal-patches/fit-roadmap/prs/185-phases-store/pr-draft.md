@@ -46,12 +46,23 @@ change.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (see below)
+- [x] `devtools::check()` passes locally (see below; no new NOTEs)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented (none: new trailing argument, optional element)
 - [x] Roxygen documentation regenerated if signatures changed
 
-VERIFICATION
+### Verified locally (R 4.6.2, RTMB 2.0)
+
+* New tests (`tests/testthat/test-opal-phases.R`): conversion of both
+  forms, each validation rule, resolution after the parameters are
+  supplied, `opal_update(phases = )` keeping the fit and identity,
+  `opal_save()` / `opal_read()` round-trip, objects without `phases`,
+  `summary()` output.
+* Full `devtools::test()`: 0 failures, 0 errors.
+* `R CMD check --no-manual --ignore-vignettes`: no new NOTEs (the two
+  existing ones: `.renvignore`, `head`/`tail` imports).
+* Opakapaka quickstart `opal_fit()` on `dev` and on this branch: identical
+  `opt`, same `fn`/`gr` evaluation counts.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

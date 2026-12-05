@@ -30,7 +30,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | #195 | A | `opal_fit(verbose = )` | — | closed (merged in PR #196, `b0941d5`) | `195-fit-verbose` @ `a4c4ebf` | `f5698b4` | #196 | local: full tests 4061 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical at verbose 0/1/2; upstream CI: all pass after re-run (release attempt 1 failed in test-newton-polish.R on an Intel Xeon 6973P-C runner, see log; attempt 2 passed); timing-ab PASS (artifact 15907225355) | first in merge order; ready to merge |
 | #193 | A | `opal_fit(start = )`, `opal_jitter()` | — (merge order: after #195) | closed (merged in PR #202, `f47eb4b`) | `193-fit-start-jitter` @ `86f3caf` | `ef54f72` | #202 | CI on final head `86f3caf`: all pass (release FAIL 0, PASS 4260); timing-ab PASS vs `ef54f72`
-| #194 | A | `opal_multistart()` | #193, #195 | merged into `dev` (`3ce4743`); closing with #190 | `194-multistart` @ `9a27849` | `cb21045` | #203 | CI on `9a27849`: all pass (release FAIL 0, PASS 4388); timing-ab PASS vs `cb21045`
+| #194 | A | `opal_multistart()` | #193, #195 | closed (merged in PR #203, `3ce4743`); parent #190 closed | `194-multistart` @ `9a27849` | `cb21045` | #203 | CI on `9a27849`: all pass (release FAIL 0, PASS 4388); timing-ab PASS vs `cb21045`
 | #181 | D | `opal_attach_fit(diagnostics = )` | — | closed (merged in PR #197, `7e6b5cf`) | `181-attach-diagnostics` @ `323b565` | `f47eb4b` | #197 | CI on `323b565`: all pass (release FAIL 0, PASS 4278); timing-ab PASS vs `f47eb4b` | can merge any time |
 | #183 | D | gradient vector, KKT-masked gradient | #181 | closed (merged in PR #204, `ca00631`) | `183-gradient-kkt` @ `c28038c` | `7e6b5cf` | #204 | CI on `c28038c`: all pass (release FAIL 0, PASS 4308); timing-ab PASS vs `7e6b5cf`
 | #182 | D | elapsed time | #181, #195 | closed (merged in PR #205, `cb21045`); parent #180 closed | `182-elapsed-time` @ `8ec4686` | `ca00631` | #205 | CI on `8ec4686`: all pass (release FAIL 0, PASS 4321); timing-ab PASS vs `ca00631`
@@ -120,3 +120,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 06:41: track P: #186 ready (`8d21d72`, on `cb21045`); given to the user to open.
 * 2026-12-05 06:43: PR #203 (#194, `9a27849`) green and clean, Copilot points addressed.
 * 2026-12-05: user opened PR #206 (#186, `8d21d72`) and merged PR #203 (#194) into `dev` (`3ce4743`); fork `dev` synced. Track A done. Track Y started (`session_01DnfY2FD3Ln4EcvysxqHucF`) on #191. Track P rebases #206 (NEWS).
+* 2026-12-05: #194 and #190 closed. Track A done; its "For track Y" notes are in `prs/194-multistart/notes.md`.

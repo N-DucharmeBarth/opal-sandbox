@@ -1,6 +1,7 @@
 # #195 `opal_fit(verbose = )`: notes
 
 * Fork branch: `N-DucharmeBarth/opal@195-fit-verbose`
+* Upstream PR: N-DucharmeBarth-NOAA/opal#196 (head a4c4ebf)
 * Base: `f5698b413fea89d707e50ae6f835e32b8df03984` (upstream `dev`, merge of #189)
 * Head: `a4c4ebfd0b34b04dcb4fe54d5fa57a3c060d6792`
 * Issue text: the upstream issue API was refused in this session (upstream is

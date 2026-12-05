@@ -2,14 +2,14 @@
 
 * Issue: #181 (part of #180). Issue text read from the sandbox drafts in
   `opal-patches/optimisation-diagnostics/` (`gh api` on upstream refused, 403).
-* Base: `b0941d5` (upstream `dev`, merge of #196 / #195), rebased 2026-12-05;
-  first pushed on `f5698b4` as `bfa162d`
-* Upstream PR: #197 (opened 2026-12-05 at bfa162d; force-pushed f253066)
-* Head: `f253066d7aa29d4b5e932d4541f923f1a11525be` (fork `181-attach-diagnostics`)
+* Base: `f47eb4b` (upstream `dev`, merge of #202 / #193), rebased 2026-12-05;
+  first pushed on `f5698b4` as `bfa162d`, then on `b0941d5` as `f253066`
+* Upstream PR: #197 (opened 2026-12-05 at bfa162d; force-pushed f253066, then 323b565)
+* Head: `323b565c44e5212946941c80ea396cfb33523c95` (fork `181-attach-diagnostics`)
 
 ## Commits
 
-* `f253066` (was `bfa162d`) opal_attach_fit(diagnostics = ): new last argument
+* `323b565` (was `bfa162d`, `f253066`) opal_attach_fit(diagnostics = ): new last argument
   `diagnostics = list()`, validated with `.opal_validate_named_list()` and
   `.opal_obj_portable()`, stored as `x$fit$diagnostics` (replaces, does not
   merge). `.opal_optimise()` passes `list(optimisation = list(n_passes,
@@ -44,6 +44,22 @@
   quickstart (newton 0 and 5) against `b0941d5` installed side by side:
   `fit$opt`, pass evaluations (179/114, 32/23), Newton record and the whole
   `x$fit$diagnostics$optimisation` identical; check results unchanged.
+
+## Rebase onto f47eb4b (#193, #185, #200 merged)
+
+* Conflicts: `R/opal-lifecycle.R` (#193 records `optimisation$start` for a
+  supplied start in `.opal_optimise_attach()`): took `dev`'s file and
+  re-applied; the whole record, `start` included, now goes through
+  `opal_attach_fit(diagnostics = )`, same field order (`n_passes`, `passes`,
+  `start`, `newton`). NEWS: all entries kept, #181's moved to the top and
+  now lists `start`. Roxygen for `diagnostics` mentions `start`. New test:
+  a fit with a supplied start keeps its start record. `man/` regenerated.
+* Re-verified: full `devtools::test()` 0 failures; `R CMD check --no-tests`
+  same 2 NOTEs; Opakapaka quickstart against `f47eb4b` installed side by
+  side, three cases (newton 0; newton 5; `start = opal_jitter(x, 2, seed =
+  174)[2]` with newton 5): `fit$opt`, the whole optimisation record
+  (including `start`) and check results identical; evaluations 179/114,
+  32/23 (default) and 223/142, 35/20 (jittered start).
 
 ## Hosted
 

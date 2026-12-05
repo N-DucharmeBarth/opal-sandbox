@@ -54,7 +54,27 @@ opal_multistart(x, starts, newton_steps = 5L,
   summarise = function(fit) c(log_B0 = fit$fit$opt$par[["log_B0"]]))
 ```
 
-(output to be added from the local verification run)
+```
+<opal_multistart> 8 starts, 2 minima (objective tolerance 1e-04)
+
+Minima:
+ minimum objective n_starts    start      delta check_passed    log_B0
+       1 1831.6690        2 jitter_2 0.00000000         TRUE 8.4194353
+       2 1832.4121        6 jitter_4 0.74311267         TRUE 8.4116253
+
+Starts:
+    start objective convergence max_gradient positive_hessian check_passed elapsed minimum  log_B0
+    start   1832.41           0  9.02811e-12             TRUE         TRUE   2.033       2 8.41163
+ jitter_1   1831.67           0  1.49863e-11             TRUE         TRUE   2.102       1 8.41944
+ jitter_2   1831.67           0  1.73956e-11             TRUE         TRUE   2.063       1 8.41944
+ jitter_3   1832.41           0  8.17990e-12             TRUE         TRUE   2.428       2 8.41163
+ jitter_4   1832.41           0  1.16590e-11             TRUE         TRUE   1.926       2 8.41163
+ jitter_5   1832.41           0  3.13201e-12             TRUE         TRUE   1.915       2 8.41163
+ jitter_6   1832.41           0  7.87381e-12             TRUE         TRUE   1.922       2 8.41163
+ jitter_7   1832.41           0  5.34750e-12             TRUE         TRUE   1.980       2 8.41163
+
+Selected fit: start jitter_2 (passes opal_check())
+```
 
 The draft for #190 expected the jittered Opakapaka starts to reach one
 minimum. They don't: jitters 1 and 2 reach a minimum 0.743 lower than the

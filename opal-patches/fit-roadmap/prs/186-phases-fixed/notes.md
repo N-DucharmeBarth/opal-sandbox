@@ -7,7 +7,7 @@
 * Upstream PR: #206 (opened at `8d21d72`; rebased 2026-12-05 after #194 merged)
 * Base: `3ce4743bd652df759a51843ac82f90e6e5f35a39` = upstream `dev` tip (merge of #203, #194);
   originally `cb21045` (containing #185, #195, #193, #200, #181, #183, #182).
-* Head: `b5b00a91da177d612b336d9b39e9cbc2199f9e02` (one commit; previously `8d21d72`)
+* Head: `2647a770dbe592b30df270d0212d276409ca435a` (two commits: `b5b00a9` the feature, `2647a77` the review fixes; first pushed as `8d21d72`)
 
 ## Commit
 
@@ -93,7 +93,7 @@
 
 ## Review fixes (Copilot on PR #206 at b5b00a9; the user chose to fix both)
 
-Second commit `REVIEWSHA` (no squash):
+Second commit `2647a77` (no squash):
 
 1. **Phase map level order.** `.opal_phase_map()` kept the free map levels
    in element order (`unique()`), while RTMB and `.opal_phase_active()`
@@ -132,7 +132,17 @@ Tests added (`test-opal-phases.R`):
   identity of phase 1's `par` with the manual fit (2 of 49 elements
   swapped), the unequal-start ones with the layout error.
 
-VERIFYC
+Verification at `2647a77` (base `3ce4743`):
+* `devtools::document()`: no change.
+* `test-opal-phases.R`: all pass, 0 warnings.
+* Full `devtools::test()`: 528 test blocks, 4681 passed, 0 failed,
+  0 errors, 4 skipped.
+* `R CMD check --no-manual --ignore-vignettes --no-tests`: only the 2
+  pre-existing NOTEs.
+* Default path vs `3ce4743` (separate libraries): identical `opt`, record
+  (minus elapsed) and identity; fn/gr 179/114 and 32/23 on both.
+* Pushed after `git fetch` + `merge --ff-only` (fork branch was at
+  `b5b00a9`, no outside commits); plain push (fast-forward).
 
 ## Hosted results
 

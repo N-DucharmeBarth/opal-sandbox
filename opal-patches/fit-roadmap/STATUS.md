@@ -37,7 +37,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | closed (merged in PR #206, `a01ff39`) | `186-phases-fixed` @ `2647a77` | `3ce4743` | #206 | CI on `2647a77`: all pass (release FAIL 0, PASS 4661); timing-ab PASS vs `3ce4743`
 | #187 | P | random effects in the last phase | #186 | merged into `dev` (`daa1723`) | `187-phases-random` @ `f206f36` | `a01ff39` | #208 | CI on `f206f36`: all pass (release FAIL 0, PASS 4717); timing-ab PASS vs `a01ff39`
-| #188 | P | `opal_phases()`, vignette | #186 (#187) | rebasing onto `daa1723`; then the user opens it | `188-phases-helper` @ `fe91a0b` | | | example model: Opakapaka (user); closes parent #184 |
+| #188 | P | `opal_phases()`, vignette | #186 (#187) | branch ready | `188-phases-helper` @ `3b3332c` | `daa1723` | example model: Opakapaka (user); closes parent #184 |
 | #191 | Y | IO YFT multi-start generator | #194 | PR open; rebased, CI pending | `191-io-yft-multistart` @ `bf48be9` | `daa1723` | #210 | IO YFT files frozen while open; `tmp-191-io-yft-run` can be deleted |
 | #192 | Y | IO YFT minima article | #191 | blocked | `192-io-yft-minima-article` | | | | closes parent #171 |
 | #200 | D | `chol()` → `eigen()` fallback (OpenBLAS 0.3.20) | — | closed (merged in PR #201, `e32a180`) | `200-chol-eigen-fallback` @ `4958d52` | `b0941d5` | #201 | CI on `4958d52`: all pass (release FAIL 0, PASS 4079); timing-ab PASS vs `b0941d5`
@@ -165,3 +165,4 @@ To do once #188, #191 and #192 have merged (user's request, 2026-12-05):
 * 2026-12-05 21:23: PR #207 (`41aa97a`) green and clean; reply to Copilot posted. #207 and #208 both ready to merge.
 * 2026-12-05: user merged PR #207 (weekly report, `be6f975`) and PR #208 (#187, `daa1723`), opened PR #210 (#191); fork `dev` synced. Track P rebases #188; track Y rebases #210 (NEWS only).
 * 2026-12-05 21:49: track Y rebased #210 onto `daa1723` (`bf48be9`, NEWS only, no regeneration); full tests 4774 pass, article renders.
+* 2026-12-05 21:54: track P: #188 rebased onto `daa1723` (`3b3332c`, three commits); full tests 4758 pass, check clean, article re-rendered; given to the user to open.

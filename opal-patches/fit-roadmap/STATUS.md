@@ -35,7 +35,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #183 | D | gradient vector, KKT-masked gradient | #181 | closed (merged in PR #204, `ca00631`) | `183-gradient-kkt` @ `c28038c` | `7e6b5cf` | #204 | CI on `c28038c`: all pass (release FAIL 0, PASS 4308); timing-ab PASS vs `7e6b5cf`
 | #182 | D | elapsed time | #181, #195 | closed (merged in PR #205, `cb21045`); parent #180 closed | `182-elapsed-time` @ `8ec4686` | `ca00631` | #205 | CI on `8ec4686`: all pass (release FAIL 0, PASS 4321); timing-ab PASS vs `ca00631`
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
-| #186 | P | fixed-effect phasing | #182, #183, #185 | PR open; NEWS conflict after #203, rebasing | `186-phases-fixed` @ `8d21d72` | `cb21045` | #206 | per-phase `par` and `active`; two-phase Opakapaka reaches the one-phase optimum |
+| #186 | P | fixed-effect phasing | #182, #183, #185 | PR open; rebased, CI pending | `186-phases-fixed` @ `b5b00a9` | `3ce4743` | #206 | per-phase `par` and `active`; two-phase Opakapaka reaches the one-phase optimum |
 | #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
 | #191 | Y | IO YFT multi-start generator | #194 | in progress (track Y) | `191-io-yft-multistart` | | | | IO YFT files frozen while open |
@@ -121,3 +121,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 06:43: PR #203 (#194, `9a27849`) green and clean, Copilot points addressed.
 * 2026-12-05: user opened PR #206 (#186, `8d21d72`) and merged PR #203 (#194) into `dev` (`3ce4743`); fork `dev` synced. Track A done. Track Y started (`session_01DnfY2FD3Ln4EcvysxqHucF`) on #191. Track P rebases #206 (NEWS).
 * 2026-12-05: #194 and #190 closed. Track A done; its "For track Y" notes are in `prs/194-multistart/notes.md`.
+* 2026-12-05 06:54: track P rebased #206 onto `3ce4743` (`b5b00a9`, NEWS only); full tests 4504 pass, check clean; `opal_multistart()` with phases works unchanged.

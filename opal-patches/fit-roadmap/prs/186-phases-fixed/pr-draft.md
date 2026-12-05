@@ -32,6 +32,14 @@ random effects in the last phase follow in #187.
   its pass lines.
 * Models with random effects and more than one phase stop with an error
   ("not yet supported"; #187).
+* Review (Copilot): a phase's map keeps the map's own level order (RTMB
+  orders a parameter's active elements by level, not position; Opakapaka's
+  `par_sel` map is out of element order), and each phase checks element by
+  element that its free elements sit at the same active positions as in
+  the model; a phase's `kkt_masked` uses the full layout's names
+  (`rdev_y[2]`), through a new `labels` argument of the internal KKT
+  helper. Tests cover reordered and shared-level maps with unequal and
+  equal starts against a one-phase fit of the phase's model.
 * With one phase (`phases` `NULL`, `list()` or all ones) only the phase
   sets are computed: same `opt`, evaluation counts and record.
 * Documented in `opal_fit()`'s Details and `opal_obj()`'s `phases`; NEWS.

@@ -32,6 +32,16 @@ identity), so the fits are directly comparable.
 * **`fits`** per `keep`: none (`"best"`), the representative of each
   minimum (`"minima"`, named `minimum_1`, ...), or one per start (`"all"`,
   `NULL` where the fit errored).
+* **`summarise()` names are checked:** names must be unique and must not
+  be a column of `table` or `minima` (`start`, `objective`, `convergence`,
+  `max_gradient`, `positive_hessian`, `check_passed`, `elapsed`, `minimum`,
+  `error`, `warning`, `n_starts`, `delta`). The check runs on each summary
+  as soon as it is returned, so a clash stops the run before any grouping
+  or selection. Otherwise a summary named `objective` would replace the
+  optimiser's objective and could select the higher minimum. When no fit
+  converges, the zero-row `minima` keeps the `summarise` columns, so its
+  names are those of the non-empty case. Both follow Copilot's review of
+  this PR; separate commit `a17dfbc`.
 * **`print()` method:** a header (starts, minima, tolerance, errors and
   non-converged counts), the minima table, the per-start table without the
   text columns, and the selected start.
@@ -116,6 +126,10 @@ Tests (`tests/testthat/test-multistart.R`). Most use a stand-in for
 * `summarise` columns appear in both tables, and `summarise_tolerance`
   separates minima with equal objectives;
 * `keep` gives the documented `fits`;
+* `summarise()` names that clash with an output column (`objective`,
+  `delta`, `n_starts`) or repeat are errors;
+* with no converged fit, `minima` has zero rows and the same column names
+  and types as the non-empty case;
 * `verbose = 1` gives one line per start, including the error line;
 * invalid arguments error.
 

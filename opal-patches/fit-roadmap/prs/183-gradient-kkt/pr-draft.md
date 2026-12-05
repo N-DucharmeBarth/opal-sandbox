@@ -1,6 +1,6 @@
 ## What this changes
 
-Issue: #183 (part of #180). Builds on #181 (PR #197).
+Issue: #183 (part of #180). Uses #181's `opal_attach_fit(diagnostics = )`.
 
 `opal_fit()` stores, in `x$fit$diagnostics$optimisation` and at the final
 point (after any Newton steps):
@@ -31,8 +31,9 @@ Design choices (agreed before the PR): the record also keeps the raw
 bounds) while `gradient` is named exactly like `fit$opt$par`; the bound
 tolerance is an absolute `1e-8`, the same as the Newton polish.
 
-* `R/opal-lifecycle.R`: helpers, `.opal_optimise()`, `opal_check()` and its
-  roxygen. `R/opal-fit.R`: `opal_fit()` documents the optimisation record.
+* `R/opal-lifecycle.R`: helpers, `.opal_optimise_attach()` (computes the
+  gradient; takes the RTMB object), `.opal_newton_polish()` (shared held-at-bound
+  rule), `opal_check()` and its roxygen. `R/opal-fit.R`: `opal_fit()` documents the optimisation record.
 * `tests/testthat/test-gradient-kkt.R`: the mask on synthetic vectors
   (outward at lower and upper masked, inward kept, tolerance, vector names,
   no bounds); the stored gradient matches `gr()` and the masked value equals

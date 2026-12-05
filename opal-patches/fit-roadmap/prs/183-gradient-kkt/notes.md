@@ -2,15 +2,13 @@
 
 * Issue: #183 (part of #180). Issue text read from the sandbox drafts
   (`gh api` on upstream refused, 403).
-* Base: `f47eb4b` (upstream `dev`, merge of #202), **on top of `181-attach-diagnostics`
-  (`323b565`, PR #197)** until #181 (PR #197) merges; then rebase onto upstream `dev` (and onto
-  #195 (PR #196) / #193 per the merge order).
-* Head: `6bc16ed6131e7e6c4c16b8a22a9d211310ba5507` (was `2d8194f` on f5698b4, `443995e` on b0941d5) (fork `183-gradient-kkt`)
+* Base: `7e6b5cf` (upstream `dev`, merge of #197 / #181). Previously stacked
+  on #181.
+* Head: `c28038c37df30f8b36ffd553bb99fce16f51b476` (was `2d8194f` on f5698b4, `443995e` on b0941d5, `6bc16ed` on 323b565) (fork `183-gradient-kkt`)
 
 ## Commits
 
-* `323b565` #181 (see its notes).
-* `6bc16ed` Store the gradient and a KKT-masked max gradient:
+* `c28038c` Store the gradient and a KKT-masked max gradient:
   * `.opal_kkt_held()`: the held-at-bound rule (within 1e-8 of a bound, gradient
     outward), now shared with `.opal_newton_polish()` (same rule and tolerance).
   * `.opal_kkt_gradient()`: `max_gradient`, `max_gradient_kkt` (0 if all
@@ -79,6 +77,12 @@
   identical; new fields appended (record order n_passes, passes, [start],
   [newton], gradient, max_gradient, max_gradient_kkt, kkt_masked); nothing
   masked, max_gradient_kkt = max_gradient (0.00577, 9.0e-12, 1.5e-11).
+
+## Rebase onto 7e6b5cf (#181 merged)
+
+* Clean; #181's commit dropped out. The tree of `c28038c` is identical to the
+  verified `6bc16ed` (upstream `dev` is `323b565` merged), so the
+  verification above holds unchanged.
 
 ## Hosted
 

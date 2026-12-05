@@ -1,0 +1,97 @@
+# 188-phases-helper: notes
+
+* Issue: #188 (part of #184), from the sandbox drafts
+  (`opal-patches/phased-estimation/issue-draft-P4-helper-vignette.md`,
+  `issue-draft-phased-estimation.md`); upstream `gh api` is refused here.
+* Fork branch: `188-phases-helper`, cut from `187-phases-random` (#187,
+  PR #208, not merged yet): it holds #187's three commits; once #208
+  merges, rebase onto upstream `dev` and they drop out.
+* Base: `f206f36` (187-phases-random) on upstream `dev` `a01ff39`
+* Head: `813ee6f55d3a0c61b4c99b8038bb53c10d4d8087`
+
+## Commits (own)
+
+* `c86b559` opal_phases(): phases from parameter names (#188)
+* `813ee6f` Phased Estimation article (#188)
+
+## Decisions (user, via the orchestrator, 2026-12-05)
+
+* `opal_phases(x, ...)` returns the validated cumulative list for
+  `opal_update(x, phases = )`; needs resolved parameters and map (no
+  build); errors: unknown names, non-whole or < 1 phases, a parameter fixed
+  entirely by the map, and the phase validation (gaps; random effects not
+  last).
+* New article `vignettes/phased-estimation.qmd` under "Assessment
+  workflow".
+* Example model: the user first chose Opakapaka; the exploration below
+  showed phasing does not help it, so the user asked for (1) the mechanics
+  on Opakapaka with an honest framing and (2) an IO yellowfin AGE
+  experiment to decide on a cached IO yellowfin section.
+
+## Article (Opakapaka, fitted live; renders in ~2 min locally)
+
+`opal_phases()`, summary, `opal_fit(verbose = 1)` per phase, one-phase vs
+phased comparison, per-phase records with `par`/`active`, the explicit form
+(holding `log_B0` again in phase 2), the two minima across phase plans with
+`opal_multistart()`, and random effects (`rdev_y` random, `log_sigma_r`
+freed alongside, one ~60 s fit) with the hyperparameter note as corrected
+in #187. Rendered result of the multistart section (`opal_jitter(n = 7,
+seed = 174)`, `newton_steps = 5`): one phase reaches the lower minimum
+(1831.669) from 2 of 8 starts (jitters 1 and 2, as in #199); with
+`par_sel` and `rdev_y` in phase 2 all 8 end at 1832.412; every fit passes
+its checks. Counts in the text are computed inline from the fits.
+
+## Opakapaka exploration (before the article)
+
+* Jitters (scale 0.5, seed 1, 13 starts): one-phase and phased disagree on
+  6 of 13, in both directions.
+* `log_B0` start 10 / 12 / 14: one phase 1832.41 / 1831.67 / 1831.67;
+  `par_sel` + `rdev_y` in phase 2: 1832.41 for all three; only `rdev_y`
+  phased: like one phase. `log_B0` 6 or 7: both fail before a fit.
+* The minima differ mainly in opt$par's 2nd `par_sel` element (matrix
+  element [1, 2]; #199 calls it `par_sel[1]`): -2.18 vs -2.76.
+
+## IO yellowfin experiments (read/fit only; files frozen for #191)
+
+Settings: `io_yft_inputs()`, `io_yft_age_bounds()`, control eval/iter 1e4,
+`newton_steps = 5`, `opal_check(gradient_tolerance = 1e-4)`.
+
+First round (SS3's solution + `opal_jitter(n = 3, seed = 174)`):
+* AGE: one phase reaches 14625.29 from 3 of 4 (jitter_2 → 14650.05);
+  `par_sel` in phase 2 from 4 of 4; `par_sel` 2 + `rdev_y` 3 from 3 of 4.
+* AGE-SF-NP (priors off): no fit passes the check under any plan (max
+  gradient 0.007-1.04): unidentified parameters, not a phasing case.
+
+Second round, AGE, SS3's solution + `opal_jitter(n = 12, seed = 174)`
+(`io-yft-age-phasing.R`, table `io-yft-age-phasing.csv`):
+
+| plan | at 14625.29 | at 14650.05 | other | check passes | conv 0 | median s |
+| --- | --- | --- | --- | --- | --- | --- |
+| one phase | 11 | 2 (jitters 2, 4) | 0 | 13 | 13 | 61.7 |
+| `par_sel` in phase 2 | 12 | 0 | 1 (jitter_10: 14651.90) | 13 | 13 | 74.4 |
+
+Phasing selectivity reaches the better minimum from one more start, and
+finds a third minimum from another; it costs ~20% more time. Not a clear
+improvement. (The container restarted during this run; the script resumed
+from its saved rows.)
+
+## Local verification (R 4.6.2, RTMB 2.0), head 813ee6f
+
+* `devtools::document()`: man committed, then clean (`opal_phases.Rd`
+  new; the family "See also" lists of the other workflow pages gain it).
+* `test-opal-phases.R`: all pass, 0 warnings (opal_phases(): output shape,
+  NA where the map fixes, same sets as hand-written, update keeps the
+  identity; every error).
+* Full `devtools::test()`: 533 test blocks, 4758 passed, 0 failed,
+  0 errors, 4 skipped.
+* `R CMD check --no-manual --ignore-vignettes --no-tests`: only the 2
+  pre-existing NOTEs (examples run, incl. `opal_phases()`'s).
+* vs `a01ff39`: default Opakapaka fit identical (opt, record incl.
+  counts, identity); fixed-effect two-phase fit identical (opt, phase
+  records minus elapsed).
+* Vignette rendered with quarto (installed branch library): ~2 min; output
+  checked against the text.
+
+## Hosted results
+
+(pending)

@@ -2,15 +2,15 @@
 
 * Issue: #183 (part of #180). Issue text read from the sandbox drafts
   (`gh api` on upstream refused, 403).
-* Base: `f5698b413fea89d707e50ae6f835e32b8df03984` (upstream `dev`), **on top of `181-attach-diagnostics`
-  (`bfa162d`)** until #181 (PR #197) merges; then rebase onto upstream `dev` (and onto
+* Base: `b0941d5` (upstream `dev`, merge of #196), **on top of `181-attach-diagnostics`
+  (`f253066`, PR #197)** until #181 (PR #197) merges; then rebase onto upstream `dev` (and onto
   #195 (PR #196) / #193 per the merge order).
-* Head: `2d8194f0ec4a3bfcb09ad36faea097e6bccfdaff` (fork `183-gradient-kkt`)
+* Head: `443995e72b38f81d5ee973e4684c3dd006c3d87e` (was `2d8194f` on f5698b4) (fork `183-gradient-kkt`)
 
 ## Commits
 
-* `bfa162d` #181 (see its notes).
-* `2d8194f` Store the gradient and a KKT-masked max gradient:
+* `f253066` #181 (see its notes).
+* `443995e` Store the gradient and a KKT-masked max gradient:
   * `.opal_kkt_held()`: the held-at-bound rule (within 1e-8 of a bound, gradient
     outward), now shared with `.opal_newton_polish()` (same rule and tolerance).
   * `.opal_kkt_gradient()`: `max_gradient`, `max_gradient_kkt` (0 if all
@@ -49,6 +49,19 @@
   9.0e-12 with).
 * The synthetic bound test uses a tight check tolerance (1e-5): the small
   fixture is flat in `log_B0` (gradient 1.5e-4 at 0.3 above the optimum).
+
+## Rebase onto f253066 (#181 rebased onto b0941d5, #195 merged)
+
+* Conflicts: new helpers next to #195's `.opal_optimise_report_end()` (kept
+  both); `opal_fit()` roxygen (kept #195's `verbose` paragraph and this
+  record paragraph); NEWS (all entries). The gradient code moved into
+  #195's `.opal_optimise_attach()`, which now takes `object` (its one caller
+  updated). `man/` regenerated.
+* Re-verified: full `devtools::test()` 0 failures (includes #195's verbose
+  tests); `R CMD check --no-tests` same 2 NOTEs; Opakapaka quickstart (newton
+  0 and 5) vs `b0941d5`: `fit$opt`, evaluations, Newton record and the
+  existing record fields identical; check results unchanged; new fields:
+  max_gradient = max_gradient_kkt (0.00577 / 9.0e-12), nothing masked.
 
 ## Hosted
 

@@ -1,0 +1,87 @@
+# After the roadmap: merging `dev` into `main`, and the version
+
+Prepared 2026-12-05 for the user's decision once #188 and #192 have merged.
+Facts are from upstream `N-DucharmeBarth-NOAA/opal` at `dev` = `c10b81e`,
+`main` = `ad6ba77`, read with `git` only.
+
+## Where the branches stand
+
+| | `main` | `dev` |
+| --- | --- | --- |
+| Head | `ad6ba77` (merge of #145, 2026-10-15) | `c10b81e` (merge of #210, 2026-12-05) |
+| `DESCRIPTION` version | 0.1.1 | 0.1.5 |
+| Scientific model contract | `opal_model_contract_v5` | `opal_model_contract_v6` |
+| Last tag on it | `v0.1.1` (`2ddff56`) | `v0.1.2` (`596daa9`, only on `dev`) |
+
+* `main` is an ancestor of `dev`: `dev` is 157 commits ahead and `main` has
+  nothing `dev` lacks, so `main` can be fast-forwarded to `dev` without
+  conflicts.
+* The diff is large: 156 files, +22,487 / -8,801 lines.
+* `NEWS.md` on `dev` has sections for 0.1.2, 0.1.3, 0.1.4 and 0.1.5 that `main`
+  has never had. Every fit-roadmap entry (#181-#195, #200) sits under the
+  `# opal 0.1.5` heading, added on 2026-12-01 for the R 4.6.2 environment.
+  0.1.3, 0.1.4 and 0.1.5 were never tagged.
+
+## What merging changes for people on `main`
+
+* **Saved fits (breaking).** 0.1.3 changed the scientific model contract from
+  v5 to v6 (commit `babd3fd`, 2026-11-02, "Correct fractional multinomial
+  reports"; NEWS: "Fits saved under v5 must be refitted or rebuilt before
+  reading with the new contract"). Anyone using `main` today has v5 fits.
+  This is the most important line of the release notes.
+* **New user-facing API** from the roadmap: `opal_fit(verbose =, start =,
+  newton_steps =)`, `opal_jitter()`, `opal_multistart()`,
+  `opal_attach_fit(diagnostics =)`, the optimisation record (gradient,
+  KKT-masked gradient, elapsed time), `opal_obj(phases =)` / `opal_update(phases =)`,
+  `opal_phases()`, and the `chol()` → `eigen()` fallback in `opal_check()`.
+  Default behaviour is unchanged (every roadmap PR verified identical fits).
+* **New and changed articles:** Phased estimation (#188), the IO yellowfin
+  multiple-minima section (#192), plus everything since 0.1.1.
+* **Workflows that only act on `main`** start running once their files are
+  there:
+  * the release pkgdown site is deployed from `main` (the `/opal/dev/` site
+    keeps building from `dev`);
+  * scheduled workflows (the weekly benchmark against `dev`, and #207's
+    weekly development report, which posts to the "Weekly Development
+    Reports" Discussion; check that Discussions are enabled and the category
+    exists, or the run only warns);
+  * the Copilot setup wrapper is read from `main` (CONTRIBUTING: after
+    environment changes reach `main`, run the manual setup and check that a
+    dev-based Copilot task restores the cache).
+* **Issues:** all roadmap issues were closed by hand, so nothing changes
+  there. #209 (weekly report request) is still open; close it as done in
+  #207.
+
+## Version: options
+
+| Option | What it means | For | Against |
+| --- | --- | --- | --- |
+| **A. Release 0.1.5 as is** | `main` gets `dev` with `DESCRIPTION` 0.1.5; tag `v0.1.5` | No edits; NEWS already has the heading | A patch-level number for a breaking saved-fit change (v5 → v6 since 0.1.1) and a substantial new API |
+| **B. 0.2.0 (recommended)** | One release-prep PR into `dev`: `DESCRIPTION` 0.2.0; `NEWS.md` top heading `# opal 0.2.0` with a short summary at the top (contract v6 breaking change, new fitting API, new articles), keeping the 0.1.2-0.1.4 sections as history; then `dev` → `main`; tag `v0.2.0` | The minor bump signals the contract change and the new API to anyone on 0.1.1; one clear release | One small PR first |
+| **C. 0.1.5 now, 0.2.0 later** | Release `dev` as 0.1.5 now; bump next time | Fastest | Ships the breaking change under a patch number, then bumps without a change to justify it |
+
+The roadmap itself does not need a scientific contract bump: no roadmap PR
+changed model numerics.
+
+## Suggested steps (option B)
+
+1. When #188 and #192 have merged: a release-prep PR into `dev`
+   (`DESCRIPTION` 0.2.0, NEWS heading and summary). A session can draft it on
+   the fork like any roadmap PR.
+2. Check `dev`'s CI on the merge result (R-CMD-check, pkgdown, benchmark).
+3. Open a PR from `dev` into `main`. Merging it with a merge commit (the
+   repository's usual method) puts one commit on `main` that `dev` lacks;
+   afterwards merge `main` back into `dev` (or fast-forward `dev`) so the two
+   stay in line, as CONTRIBUTING describes for environment changes. Merging
+   with "Rebase and merge" is not suitable for 157 commits including merges.
+4. Tag `v0.2.0` on `main` and publish a GitHub release whose notes start with
+   the contract v6 warning.
+5. After the merge: check the release pkgdown site, the first scheduled runs
+   on `main`, and the Copilot setup workflow.
+
+Each step is a user action on upstream (sessions cannot write there); the
+orchestrator can prepare the release-prep branch, the PR text and the
+release notes.
+
+---
+_Generated by [Claude Code](https://claude.ai/code)_

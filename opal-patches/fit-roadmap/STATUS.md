@@ -55,6 +55,24 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 | Y | `session_01DnfY2FD3Ln4EcvysxqHucF` | `claude/fit-track-y` | 2026-12-05 | #191 |
 | CI reader | `session_01DnfY2H42fdUJTqAxD3MryW` | — (read only, upstream as source) | 2026-12-05 | reads upstream PR checks, runs, logs and issue states for the orchestrator |
 
+## After the roadmap
+
+To do once #188, #191 and #192 have merged (user's request, 2026-12-05):
+
+- [ ] **Evaluate merging `dev` into `main`.** `main` is opal's default branch and still at
+      `DESCRIPTION` version 0.1.1; `dev` is at 0.1.5, with NEWS sections for 0.1.2-0.1.5 that
+      `main` has never had. Merging also activates scheduled workflows that only run from
+      `main` (e.g. #207's weekly report) and closes nothing by itself: roadmap issues are
+      already closed by hand.
+- [ ] **Decide on a version bump.** The roadmap adds exported functions and arguments
+      (`opal_fit(verbose =, start =)`, `opal_jitter()`, `opal_multistart()`,
+      `opal_attach_fit(diagnostics =)`, `opal_obj(phases =)`, `opal_phases()`) and changes
+      stored IO yellowfin files: check which NEWS heading they sit under on `dev` and whether
+      that version (or a new one) should be what `main` gets.
+- [ ] Delete the merged PR branches on the fork (as N-DucharmeBarth); merge the orchestrator's
+      sandbox branch into the sandbox's `main`.
+- [ ] Decide #199 (Opakapaka's lower minimum) and close #209 (weekly report request, done in #207).
+
 ## Log
 
 * 2026-12-04: kickoff. Fork `dev` = upstream `dev` = `f5698b4`. Tracks A,

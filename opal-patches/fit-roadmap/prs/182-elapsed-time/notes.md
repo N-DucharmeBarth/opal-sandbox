@@ -4,7 +4,7 @@
   `opal-patches/optimisation-diagnostics/issue-draft-D2-elapsed-time.md`
   (`gh api` on upstream refused, 403).
 * Base: `7e6b5cf` (upstream `dev`, merge of #197 / #181; contains #195, #193, #200)
-* Head: `44025744e2dc8ff2875c276dc3ead46b793fc752` (fork `182-elapsed-time`)
+* Head: `dbf54a2e05ef9a5bb5601ea1bfd94b060b32194e` (fork `182-elapsed-time`)
 * Merge order: after #183 (both edit `.opal_optimise_attach()`, the
   `opal_fit()` roxygen, NEWS and `test-attach-diagnostics.R`); rebase when it merges.
 
@@ -20,7 +20,12 @@
     `elapsed` in the record names; `test-fit-verbose.R`'s `fit_result()` leaves
     the times out when comparing records across verbose levels.
 
-## Design (for the user)
+* `dbf54a2` Store the build time separately (user's decision, option (c)):
+  `elapsed$build`, everything before the first pass; docs say what each
+  time covers; tests check build + sum(passes) + newton <= total (1e-2 s
+  tolerance for proc.time() rounding).
+
+## Design (decided 2026-12-05: option (c))
 
 * Per-pass times are #195's (`proc.time()` elapsed around each `nlminb()`),
   not timed again.
@@ -31,8 +36,10 @@
   s, polish ~0.17 s, total ~1.0-1.4 s (mostly building the objective). The
   alternative, total = passes + polish only, would hide build cost; #195's
   verbose "done in" line (which includes the check) is unchanged.
-* Layout: `optimisation$elapsed = list(passes = <numeric, one per pass>,
-  total = <numeric>)`, `optimisation$newton$elapsed` (numeric).
+* Decision: keep `total` (start of the object path to the end of the polish,
+  build included) and also store `build` separately.
+* Layout: `optimisation$elapsed = list(build = <numeric>, passes = <numeric,
+  one per pass>, total = <numeric>)`, `optimisation$newton$elapsed` (numeric).
 
 ## Local verification (R 4.6.2, 2026-12-05)
 
@@ -45,6 +52,14 @@
   newton 5): `fit$opt`, the optimisation record without the times, and
   check results identical.
 * No vignette change needed (the quickstart selects named Newton fields).
+
+## Verification of the build-time commit
+
+* Targeted: elapsed-time 13, attach-diagnostics 18, fit-verbose 45.
+* Full `devtools::test()` 0 failures; `R CMD check --no-tests` same 2 NOTEs.
+* Opakapaka vs `7e6b5cf`: `fit$opt`, record without times, check results
+  identical. Times (s), e.g. newton 5: build 0.943, passes 0.077 + 0.014,
+  newton 0.170, total 1.204 (sum of parts = total to the ms).
 
 ## Hosted
 

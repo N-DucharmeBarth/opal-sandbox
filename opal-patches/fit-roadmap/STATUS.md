@@ -32,7 +32,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #181 | D | `opal_attach_fit(diagnostics = )` | — | branch ready | `181-attach-diagnostics` @ `bfa162d` | `f5698b4` | | local: tests, check, Opakapaka counts unchanged; smoke A/B expected unchanged | can merge any time; open now |
 | #183 | D | gradient vector, KKT-masked gradient | #181 | branch ready (stacked on #181) | `183-gradient-kkt` @ `2d8194f` | `f5698b4` + #181 | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; 3 questions for the user (notes) |
 | #182 | D | elapsed time | #181, #195 | blocked (#195) | `182-elapsed-time` | | | | closes parent #180 |
-| #185 | P | store and validate `phases` | — | in progress | `185-phases-store` | | | | can merge any time |
+| #185 | P | store and validate `phases` | — | branch ready | `185-phases-store` @ `0b16adc` | `f5698b4` | | local: full tests 4091 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical; smoke A/B expected unchanged | can merge any time; open now; 2 design questions (notes) |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | blocked | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
 | #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
@@ -57,3 +57,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
   D, P started.
 * 2026-12-05 00:33: track D reports #181 (`bfa162d`) and #183 (`2d8194f`, on #181) ready; worked from the issue drafts (upstream `gh api` refused there too). Heads and ancestry checked. #181 handed to the user to open.
 * 2026-12-05 00:37: track A reports #195 ready (`a4c4ebf`, on `f5698b4`); checked. Finding: the Opakapaka quickstart has a second, lower minimum (1831.669 vs the stored fit's 1832.412; harness jitter starts 1 and 2), both passing `opal_check()`. Question to the user: an issue of its own?
+* 2026-12-05 00:42: track P reports #185 ready (`0b16adc`, on `f5698b4`); checked. #186 design sketched in its notes; waits for #182, #183, #185.

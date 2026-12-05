@@ -3,14 +3,14 @@
 * Issue: #182 (part of #180). Issue text from the sandbox draft
   `opal-patches/optimisation-diagnostics/issue-draft-D2-elapsed-time.md`
   (`gh api` on upstream refused, 403).
-* Base: `7e6b5cf` (upstream `dev`, merge of #197 / #181; contains #195, #193, #200)
-* Head: `dbf54a2e05ef9a5bb5601ea1bfd94b060b32194e` (fork `182-elapsed-time`)
-* Merge order: after #183 (both edit `.opal_optimise_attach()`, the
-  `opal_fit()` roxygen, NEWS and `test-attach-diagnostics.R`); rebase when it merges.
+* Base: `ca00631` (upstream `dev`, merge of #204 / #183); first written on `7e6b5cf`
+  (`4402574`, `dbf54a2`)
+* Head: `8ec46862f0e5e4434601a5203a2983af44465ffd` (fork `182-elapsed-time`)
+* Last sub-issue of #180 (close #180 with it).
 
 ## Commit
 
-* `4402574` Store elapsed time per pass and in total:
+* `0485a73` (was `4402574`) Store elapsed time per pass and in total:
   * `.opal_optimise()`: `elapsed <- list(passes = run$elapsed, total = ...)`
     after the polish, passed to `.opal_optimise_attach(elapsed = )`, stored
     last in `x$fit$diagnostics$optimisation`.
@@ -20,7 +20,7 @@
     `elapsed` in the record names; `test-fit-verbose.R`'s `fit_result()` leaves
     the times out when comparing records across verbose levels.
 
-* `dbf54a2` Store the build time separately (user's decision, option (c)):
+* `8ec4686` (was `dbf54a2`) Store the build time separately (user's decision, option (c)):
   `elapsed$build`, everything before the first pass; docs say what each
   time covers; tests check build + sum(passes) + newton <= total (1e-2 s
   tolerance for proc.time() rounding).
@@ -61,6 +61,21 @@
   identical. Times (s), e.g. newton 5: build 0.943, passes 0.077 + 0.014,
   newton 0.170, total 1.204 (sum of parts = total to the ms).
 
+## Rebase onto ca00631 (#183 merged)
+
+* Took `dev`'s `R/opal-fit.R`, `R/opal-lifecycle.R`, NEWS and
+  `test-attach-diagnostics.R` and re-applied the first commit; the second
+  conflicted on one line (the `.opal_optimise_attach()` call), resolved by
+  hand. The record keeps #183's gradient fields and appends `elapsed` last
+  (n_passes, passes, [start], [newton], gradient, max_gradient,
+  max_gradient_kkt, kkt_masked, elapsed). `opal_fit()` docs: #183's record
+  paragraph, then the elapsed paragraph. `test-gradient-kkt.R`'s exact
+  record names gain `elapsed`. `man/` regenerated.
+* Re-verified: full `devtools::test()` 0 failures; `R CMD check --no-tests`
+  same 2 NOTEs; Opakapaka vs `ca00631` (newton 0; newton 5; jittered start +
+  newton 5): `fit$opt`, the record without times and check results
+  identical; build + passes + newton = total to the ms.
+
 ## Hosted
 
-Pending (PR not yet opened; open after #183 merges and this is rebased).
+Pending (PR not yet opened).

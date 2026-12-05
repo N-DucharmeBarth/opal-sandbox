@@ -1,6 +1,6 @@
 ## What this changes
 
-Issue: #183 (part of #180). Builds on #181.
+Issue: #183 (part of #180). Builds on #181 (PR #197).
 
 `opal_fit()` stores, in `x$fit$diagnostics$optimisation` and at the final
 point (after any Newton steps):
@@ -25,6 +25,11 @@ One internal helper, `.opal_kkt_gradient()`, computes both from `par`, the
 gradient and the bounds; the held-at-bound rule (`.opal_kkt_held()`) is the
 one the Newton polish from #178 already used, now shared (same rule and
 tolerance, no change in the polish).
+
+Design choices (agreed before the PR): the record also keeps the raw
+`max_gradient`; `kkt_masked` uses element names (`rdev_y[3]`, as in the
+bounds) while `gradient` is named exactly like `fit$opt$par`; the bound
+tolerance is an absolute `1e-8`, the same as the Newton polish.
 
 * `R/opal-lifecycle.R`: helpers, `.opal_optimise()`, `opal_check()` and its
   roxygen. `R/opal-fit.R`: `opal_fit()` documents the optimisation record.

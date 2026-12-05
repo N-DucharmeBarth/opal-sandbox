@@ -3,8 +3,8 @@
 * Issue: #183 (part of #180). Issue text read from the sandbox drafts
   (`gh api` on upstream refused, 403).
 * Base: `f5698b413fea89d707e50ae6f835e32b8df03984` (upstream `dev`), **on top of `181-attach-diagnostics`
-  (`bfa162d`)** until #181 merges; then rebase onto upstream `dev` (and onto
-  #195/#193 per the merge order).
+  (`bfa162d`)** until #181 (PR #197) merges; then rebase onto upstream `dev` (and onto
+  #195 (PR #196) / #193 per the merge order).
 * Head: `2d8194f0ec4a3bfcb09ad36faea097e6bccfdaff` (fork `183-gradient-kkt`)
 
 ## Commits
@@ -24,15 +24,15 @@
     `man/`, NEWS, `tests/testthat/test-gradient-kkt.R`; #181's test relaxed to
     check the first fields' names only.
 
-## Design choices (flag to the user in review)
+## Design choices (accepted by the user, 2026-12-05)
 
 * Also stores the raw `max_gradient` in the record (the issue lists the
   gradient and the masked value; the raw max is one `max()` and saves readers
-  recomputing it).
+  recomputing it). Kept.
 * `kkt_masked` uses expanded names (`rdev_y[3]`, as in the bounds) so each
   masked element is identified; `gradient` is named exactly like `opt$par`
-  (repeated names for vector parameters), as the issue says.
-* The bound tolerance is absolute (1e-8), as in the Newton polish.
+  (repeated names for vector parameters), as the issue says. Kept.
+* The bound tolerance is absolute (1e-8), shared with the Newton polish. Kept.
 
 ## Local verification (R 4.6.2, 2026-12-05)
 

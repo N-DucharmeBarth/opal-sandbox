@@ -34,7 +34,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #181 | D | `opal_attach_fit(diagnostics = )` | — | PR open; rebased, CI pending | `181-attach-diagnostics` @ `f253066` | `b0941d5` | #197 | local: tests, check, Opakapaka counts unchanged; upstream CI: all pass; timing-ab PASS (artifact 15905584147) | can merge any time |
 | #183 | D | gradient vector, KKT-masked gradient | #181 | branch ready (stacked on #181) | `183-gradient-kkt` @ `2d8194f` | `f5698b4` + #181 | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; design defaults accepted |
 | #182 | D | elapsed time | #181, #195 | blocked (#195) | `182-elapsed-time` | | | | closes parent #180 |
-| #185 | P | store and validate `phases` | — | PR open; conflicts with `dev` after #196, rebasing | `185-phases-store` @ `0b16adc` | `f5698b4` | #198 | local: full tests 4091 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical; upstream CI: R-CMD-check (all 3), coverage, pkgdown, selftest pass; timing-ab PASS (artifact 15906314100); memory pass | can merge any time; design defaults accepted |
+| #185 | P | store and validate `phases` | — | PR open; rebased, CI pending | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | local: full tests 4091 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical; upstream CI: R-CMD-check (all 3), coverage, pkgdown, selftest pass; timing-ab PASS (artifact 15906314100); memory pass | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | blocked | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
 | #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
@@ -78,3 +78,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 03:25: CI reader: #199 and #200 open; #195 still open (awaiting the user's close); #197, #198 `dirty` (conflicts). `dev` push runs on `b0941d5` in progress. Track D: #200 fallback done locally (`.opal_hessian_pd()`), pushing after the #181 rebase.
 * 2026-12-05: #195 closed by the user.
 * 2026-12-05 03:30: track D rebased #181 onto `b0941d5` (`f253066`): record passed through `opal_attach_fit(diagnostics =)` in `.opal_optimise_attach()`; full tests pass, Opakapaka record identical to `b0941d5`.
+* 2026-12-05 03:34: track P rebased #185 onto `b0941d5` (`8dc6f07`; NEWS conflict only); full tests 4136 pass, Opakapaka identical. `dev` `b0941d5` push CI: R-CMD-check all pass (release in eastus).

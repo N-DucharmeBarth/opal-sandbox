@@ -1,6 +1,6 @@
 ## What this changes
 
-Issue: #182 (part of #180)
+Issue: #182 (part of #180; the last sub-issue of #180)
 
 `opal_fit()` stores elapsed times, in seconds, in
 `x$fit$diagnostics$optimisation$elapsed`:
@@ -22,13 +22,15 @@ identity, so `opal_fit_compatibility()` and `dev/compare-stored-fits.R` are
 unaffected. Older objects lack the field.
 
 * `R/opal-lifecycle.R`: `.opal_optimise()`, `.opal_optimise_polish()`,
-  `.opal_optimise_attach()`. `R/opal-fit.R`: `opal_fit()` documents the
+  `.opal_optimise_attach()` (`elapsed` is stored last, after #183's gradient
+  fields). `R/opal-fit.R`: `opal_fit()` documents the
   fields.
 * `tests/testthat/test-elapsed-time.R`: build and one time per pass present
   and non-negative, build + passes (+ polish) at most the total; the polish's time is included in the total;
   the fit and its identity do not depend on the times.
-  `test-attach-diagnostics.R` expects the new field; `test-fit-verbose.R`
-  leaves the times out when comparing records across verbose levels.
+  `test-gradient-kkt.R` expects the new field in the record names;
+  `test-fit-verbose.R` leaves the times out when comparing records across
+  verbose levels.
 * `man/opal_fit.Rd`, NEWS.
 
 ## Numerical impact

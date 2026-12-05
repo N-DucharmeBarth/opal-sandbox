@@ -38,7 +38,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #186 | P | fixed-effect phasing | #182, #183, #185 | PR open; rebased, CI pending | `186-phases-fixed` @ `b5b00a9` | `3ce4743` | #206 | per-phase `par` and `active`; two-phase Opakapaka reaches the one-phase optimum |
 | #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
-| #191 | Y | IO YFT multi-start generator | #194 | in progress (track Y) | `191-io-yft-multistart` | | | | IO YFT files frozen while open |
+| #191 | Y | IO YFT multi-start generator | #194 | in progress; hosted run 47491069844 on fork `tmp-191-io-yft-run` (`3742c78`) | `191-io-yft-multistart` (local `a49c56e`) | `3ce4743` | | IO YFT files frozen while open |
 | #192 | Y | IO YFT minima article | #191 | blocked | `192-io-yft-minima-article` | | | | closes parent #171 |
 | #200 | D | `chol()` → `eigen()` fallback (OpenBLAS 0.3.20) | — | closed (merged in PR #201, `e32a180`) | `200-chol-eigen-fallback` @ `4958d52` | `b0941d5` | #201 | CI on `4958d52`: all pass (release FAIL 0, PASS 4079); timing-ab PASS vs `b0941d5`
 
@@ -122,3 +122,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05: user opened PR #206 (#186, `8d21d72`) and merged PR #203 (#194) into `dev` (`3ce4743`); fork `dev` synced. Track A done. Track Y started (`session_01DnfY2FD3Ln4EcvysxqHucF`) on #191. Track P rebases #206 (NEWS).
 * 2026-12-05: #194 and #190 closed. Track A done; its "For track Y" notes are in `prs/194-multistart/notes.md`.
 * 2026-12-05 06:54: track P rebased #206 onto `3ce4743` (`b5b00a9`, NEWS only); full tests 4504 pass, check clean; `opal_multistart()` with phases works unchanged.
+* 2026-12-05 06:55: track Y: #191 design (every model incl. LEN through `opal_multistart()`; starts ss3/age/stored + 8 jitters, seed 191; n_passes 2, newton_steps 5; `io_yft_fit_polished()` replaced by `opal_fit(newton_steps =)`; new `inst/extdata/io_yft_multistart.rds`; checkpoint env vars). Hosted run 47491069844 started (3 stages, each job < 6 h). `data/io_yft_*.rda` untouched. Design put to the user.

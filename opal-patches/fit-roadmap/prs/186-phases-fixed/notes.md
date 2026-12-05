@@ -1,60 +1,77 @@
 # 186-phases-fixed: notes
 
-Status: **not started** — waits for #182, #183 (and #185) to merge; uses
-#193's `start` and #195's `verbose`. Written against the merged code, not
-rebased across it ("Keeping collisions small").
+* Issue: #186 (part of #184). Issue text from the sandbox drafts
+  (`opal-patches/phased-estimation/issue-draft-P2-fixed-effect-phases.md`,
+  `issue-draft-phased-estimation.md`); upstream `gh api` is refused here.
+* Fork branch: `186-phases-fixed`
+* Base: `cb2104505c988d4a52c9805df2096bd00a468fd9` = upstream `dev` tip (merge of #205, #182),
+  containing #185, #195, #193, #200, #181, #183, #182.
+* Head: `8d21d72a295bd8e2b1d07c948dc1405a04404333` (one commit)
 
-## Design sketch (before the inputs merge; to be revised against them)
+## Commit
 
-* Interpretation of `x$phases` is `.opal_phase_sets(x$phases, x$parameters,
-  x$map, x$random)` from #185: a list of K named lists of logical vectors
-  over every parameter (FALSE where the map fixes an element).
-* `K == 1` (NULL, `list()`, all ones): `.opal_optimise()` takes exactly
-  today's path (same `opt`, same evaluation counts, same tape). The phase
-  loop is entered only when `K > 1`.
-* Phase `k < K`:
-  * map_k = `x$map` with the elements not free in phase k set to `NA`
-    (factor levels kept for shared elements: `factor(ifelse(free, map, NA))`;
-    parameters absent from `x$map` get a fresh factor `seq_along` with NA
-    where held). Parameters at their current values: start values (or
-    #193's `start`, mapped back to the parameter list), then the previous
-    phase's estimates.
-  * Tape: `MakeADFun` with map_k and the object's `makeadfun_args`, through
-    the same constructor as `.opal_obj_make_runtime()` (refactor a small
-    internal `.opal_make_adfun(x, parameters, map, random)` so phases do
-    not duplicate it). Built as a transient object, not cached.
-  * Bounds: `x$bounds` is in the full active order; subset to the phase's
-    free active names (`.opal_expand_parameter_names()` on both layouts).
-    Shared levels map one active element to many parameter elements, so
-    match on the full layout's active names, not on positions.
-  * `n_passes` nlminb passes with the effective control (open question in
-    #184: every phase gets `n_passes`; proposal kept).
-  * Copy back: `obj$env$parList(opt$par)` gives the full parameter list.
-* Phase K: the object's own layout (`opal_rtmb(x, fresh = TRUE)` built with
-  the current parameter values as start, i.e. the full-layout `object$par`
-  taken from the parList), so the existing pass loop, the Newton polish
-  (#178, once, after the last phase), `opal_attach_fit()` and
-  `opal_check()` run unchanged on it. Simplest: feed phase K through the
-  existing code path with `start` = the full-layout vector from the phase
-  K-1 estimates (this is where #193's `start` plumbing is reused).
-* Records: `x$fit$diagnostics$optimisation$phases[[k]]` = list(free =
-  parameter names with any free element, passes = the pass records as
-  #195/#182 shape them (incl. elapsed), objective, max_gradient (#183's
-  helper) at the end of the phase). The top-level `passes` stay those of
-  the last phase so existing consumers keep working.
-* `verbose` (#195): a line per phase ("Phase k/K: n free parameters ...")
-  before its pass lines.
-* Random effects with K > 1: error "not yet supported" (#187 lifts it).
-* `start` (#193) with phases: `start` is a full-layout vector; it sets the
-  starting values for phase 1 (the held elements stay at `start`'s
-  values). Test the combination.
+`8d21d72` Fit fixed-effect models in phases (#186)
 
-## Tests planned
+* `R/opal-phases.R`: `.opal_phase_map()` (object's map, held elements NA,
+  levels kept), `.opal_phase_active()` (which of the object's active
+  elements are free), `.opal_phase_runtime()` (fixed-effect tape for a
+  phase; priors resolved with the object's map), `.opal_optimise_phases()`
+  (phases 1..K-1, using #195's `.opal_optimise_passes()`), records
+  (`.opal_phase_last_record()` for phase K).
+* `R/opal-lifecycle.R`: `.opal_optimise()` computes the phase sets; with
+  K > 1 runs the earlier phases from `start$par` and starts the existing
+  passes/polish/attach from where they ended; `.opal_optimise_attach()`
+  gains `phases`; `.opal_optimise_check_args()` errors for random effects
+  with K > 1.
+* `R/opal-fit.R` (`opal_fit()` Details), `R/opal-object.R` (`phases`
+  docs), `man/`, NEWS.
+* `tests/testthat/test-opal-phases.R`: 6 new test blocks.
 
-* NULL / all-ones: identical `opt` and fn/gr counts to the base commit.
-* Held elements unchanged through their phases (compare parList after
-  phase 1 with the start).
-* Two/three-phase Opakapaka fit reaches the one-phase optimum (objective
-  within tolerance), passes `opal_check()`.
-* Per-phase records consistent with passes; `verbose` output per phase;
-  `start` + phases; `newton_steps` + phases (polish once, last phase).
+## Design (choices 1-7 reported to the orchestrator early; the user saw
+## them and kept them, adding `par` and `active`)
+
+1. `n_passes` and `control` apply to every phase.
+2. Phases 1..K-1: own fixed-effect tape, active elements an in-order subset
+   of the object's (checked: names and starting values must match, else an
+   error); bounds subset. Phase K: the object's tape via the existing steps;
+   Newton polish once, after the last phase.
+3. Phase objective = full objective with held elements fixed (priors
+   resolved with the object's map). Tested: `object$fn(par)` at the end of
+   phase 1 equals the phase's objective.
+4. `start` is phase 1's start; `optimisation$start` unchanged.
+5. Records `optimisation$phases[[k]]`: `phase`, `free`, `n_free`, `par`
+   (full vector named like `opt$par`, held elements at held values, end of
+   the phase's passes, before any polish), `active` (same names, TRUE where
+   free), `passes`, `objective`, `max_gradient`, `max_gradient_kkt`,
+   `kkt_masked`, `elapsed` (`build`, `passes`, `total`). Last phase
+   included (its `passes` identical to the top-level ones). Top-level
+   fields unchanged in meaning; `elapsed$total` covers all phases.
+   (`par`/`active` added at the user's request, 2026-12-05.)
+6. `verbose >= 1`: "phase k/K: n of N parameters free (names)" per phase.
+7. Random effects with K > 1: error ("not yet supported"; #187).
+
+## Local verification (R 4.6.2, RTMB 2.0)
+
+* `devtools::document()`: man committed, then `git diff --quiet -- man NAMESPACE` clean.
+* `test-opal-phases.R`: 171 passed, 0 warnings.
+* Full `devtools::test()`: 515 test blocks, 4437 passed, 0 failed,
+  0 errors, 4 skipped.
+* `R CMD check --no-manual --ignore-vignettes --no-tests`: only the 2
+  pre-existing NOTEs (`.renvignore`; `head`/`tail` imports).
+* Default path vs base `cb21045` (separate libraries, Opakapaka quickstart,
+  `opal_fit(check = FALSE)`): objective 1832.4121283907098 both;
+  `identical()` TRUE for `opt`, the optimisation record (without
+  `elapsed`) and the identity; fn/gr per pass 179/114 and 32/23 on both.
+* Tested combinations: one phase (NULL, `list()`, all ones) identical to
+  unphased, incl. record; two-phase Opakapaka (`par_sel`, `rdev_y` in
+  phase 2) reaches the one-phase optimum (1e-8) with `newton_steps = 5`
+  and passes `opal_check()`; cumulative and equivalent explicit forms give
+  identical fits; held elements unchanged through a phase; `start` +
+  phases; a three-phase explicit fit holding `log_B0` again in phase 2;
+  `verbose` lines per phase and pass; records' `par`/`active` invariants
+  per phase; random effects with two phases error, one phase identical.
+* No vignette touched. Tree clean at push.
+
+## Hosted results
+
+(pending: upstream CI on the PR)

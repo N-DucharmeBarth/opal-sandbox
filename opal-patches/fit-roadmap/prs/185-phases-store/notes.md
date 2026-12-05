@@ -6,6 +6,7 @@
   track sessions (not attached; 403).
 * Fork branch: `185-phases-store`
 * Upstream PR: #198 (opened at `0b16adc`; rebased 2026-12-05 after #195 merged)
+* **Merged** into upstream `dev` as `ef54f72` (merge commit, head `8dc6f07`), 2026-12-05; #185 closed by the user.
 * Base: `b0941d53cc1806b6677ac5d4bec14a3fd5702261` = upstream `dev` tip (merge of #196, #195); originally `f5698b4`
 
 * Head: `8dc6f077d2cd4712259f71154ce869066a2927ea` (previously `0b16adc`)

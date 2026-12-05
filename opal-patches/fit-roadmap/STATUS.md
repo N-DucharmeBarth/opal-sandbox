@@ -12,8 +12,8 @@ Upstream CI is read by the CI-reader session (`session_01DnfY2H42fdUJTqAxD3MryW`
 
 | Ref | Commit | Checked |
 | --- | --- | --- |
-| upstream `dev` | `f47eb4b` (merge of PR #202, #193) | 2026-12-05 |
-| fork `dev` | `f47eb4b` (synced, fast-forward) | 2026-12-05 |
+| upstream `dev` | `7e6b5cf` (merge of PR #197, #181) | 2026-12-05 |
+| fork `dev` | `7e6b5cf` (synced, fast-forward) | 2026-12-05 |
 
 ## Issues
 
@@ -30,10 +30,10 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | #195 | A | `opal_fit(verbose = )` | — | closed (merged in PR #196, `b0941d5`) | `195-fit-verbose` @ `a4c4ebf` | `f5698b4` | #196 | local: full tests 4061 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical at verbose 0/1/2; upstream CI: all pass after re-run (release attempt 1 failed in test-newton-polish.R on an Intel Xeon 6973P-C runner, see log; attempt 2 passed); timing-ab PASS (artifact 15907225355) | first in merge order; ready to merge |
 | #193 | A | `opal_fit(start = )`, `opal_jitter()` | — (merge order: after #195) | closed (merged in PR #202, `f47eb4b`) | `193-fit-start-jitter` @ `86f3caf` | `ef54f72` | #202 | CI on final head `86f3caf`: all pass (release FAIL 0, PASS 4260); timing-ab PASS vs `ef54f72`
-| #194 | A | `opal_multistart()` | #193, #195 | branch ready | `194-multistart` @ `c520116` | `f47eb4b` | | local: full tests 4336 pass, check 2 NOTEs, default path identical; Opakapaka multistart 8 starts, 2 minima | closes parent #190; conflicts with #181 in NEWS.md only |
-| #181 | D | `opal_attach_fit(diagnostics = )` | — | PR open; green, ready to merge | `181-attach-diagnostics` @ `323b565` | `f47eb4b` | #197 | CI on `323b565`: all pass (release FAIL 0, PASS 4278); timing-ab PASS vs `f47eb4b` | can merge any time |
-| #183 | D | gradient vector, KKT-masked gradient | #181 | branch ready (stacked on #181) | `183-gradient-kkt` @ `6bc16ed` (on #181 `323b565`) | `f47eb4b` + #181 | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; design defaults accepted |
-| #182 | D | elapsed time | #181, #195 | blocked (#195) | `182-elapsed-time` | | | | closes parent #180 |
+| #194 | A | `opal_multistart()` | #193, #195 | PR open; NEWS conflict after #197, rebasing | `194-multistart` @ `c520116` | `f47eb4b` | #203 | closes parent #190; conflicts with #181 in NEWS.md only |
+| #181 | D | `opal_attach_fit(diagnostics = )` | — | closed (merged in PR #197, `7e6b5cf`) | `181-attach-diagnostics` @ `323b565` | `f47eb4b` | #197 | CI on `323b565`: all pass (release FAIL 0, PASS 4278); timing-ab PASS vs `f47eb4b` | can merge any time |
+| #183 | D | gradient vector, KKT-masked gradient | #181 | rebasing onto `7e6b5cf` | `183-gradient-kkt` @ `6bc16ed` (on #181 `323b565`) | `f47eb4b` + #181 | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; design defaults accepted |
+| #182 | D | elapsed time | #181, #195 | in progress (track D) | `182-elapsed-time` | | | | closes parent #180 |
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | blocked | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
 | #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
@@ -98,3 +98,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 05:20: track D rebased #183 onto #181 `323b565` (`6bc16ed`), keeping #200's `.opal_hessian_pd()` in the polish; full tests pass, Opakapaka identical. Waits for #197.
 * 2026-12-05 05:24: track A: #194 ready (`c520116`, on `f47eb4b`); given to the user to open.
 * 2026-12-05 05:26: PR #197 (#181, `323b565`) green and clean.
+* 2026-12-05: user opened PR #203 (#194, `c520116`), merged PR #197 (#181) into `dev` (`7e6b5cf`) and closed #181; fork `dev` synced. Track D rebases #183 and starts #182; track A rebases #203 (NEWS only).

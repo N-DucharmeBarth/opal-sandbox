@@ -2,15 +2,15 @@
 
 * Issue: #183 (part of #180). Issue text read from the sandbox drafts
   (`gh api` on upstream refused, 403).
-* Base: `b0941d5` (upstream `dev`, merge of #196), **on top of `181-attach-diagnostics`
-  (`f253066`, PR #197)** until #181 (PR #197) merges; then rebase onto upstream `dev` (and onto
+* Base: `f47eb4b` (upstream `dev`, merge of #202), **on top of `181-attach-diagnostics`
+  (`323b565`, PR #197)** until #181 (PR #197) merges; then rebase onto upstream `dev` (and onto
   #195 (PR #196) / #193 per the merge order).
-* Head: `443995e72b38f81d5ee973e4684c3dd006c3d87e` (was `2d8194f` on f5698b4) (fork `183-gradient-kkt`)
+* Head: `6bc16ed6131e7e6c4c16b8a22a9d211310ba5507` (was `2d8194f` on f5698b4, `443995e` on b0941d5) (fork `183-gradient-kkt`)
 
 ## Commits
 
-* `f253066` #181 (see its notes).
-* `443995e` Store the gradient and a KKT-masked max gradient:
+* `323b565` #181 (see its notes).
+* `6bc16ed` Store the gradient and a KKT-masked max gradient:
   * `.opal_kkt_held()`: the held-at-bound rule (within 1e-8 of a bound, gradient
     outward), now shared with `.opal_newton_polish()` (same rule and tolerance).
   * `.opal_kkt_gradient()`: `max_gradient`, `max_gradient_kkt` (0 if all
@@ -62,6 +62,23 @@
   0 and 5) vs `b0941d5`: `fit$opt`, evaluations, Newton record and the
   existing record fields identical; check results unchanged; new fields:
   max_gradient = max_gradient_kkt (0.00577 / 9.0e-12), nothing masked.
+
+## Rebase onto 323b565 (#181 on f47eb4b: #193, #185, #200 merged)
+
+* Took #181's side of `R/opal-lifecycle.R`, `R/opal-fit.R` and NEWS and
+  re-applied this commit: helpers placed before #200's `.opal_chol()`; the
+  Newton polish keeps #200's `.opal_hessian_pd()` and uses `.opal_kkt_held()`;
+  `.opal_optimise_attach()` takes `object` alongside #193's `start`; the
+  `opal_fit()` record paragraph follows #193's `start` paragraph and lists
+  `start`. #181's new start test checks the first four names only.
+* Re-verified: targeted tests (gradient-kkt 30, attach-diagnostics 18,
+  hessian-pd 33+1 skip, newton-polish 24+3, fit-start-jitter 105+1); full
+  `devtools::test()` 0 failures; `R CMD check --no-tests` same 2 NOTEs;
+  Opakapaka vs `f47eb4b` (newton 0; newton 5; jittered start + newton 5):
+  `fit$opt`, existing record fields (incl. `start`) and check results
+  identical; new fields appended (record order n_passes, passes, [start],
+  [newton], gradient, max_gradient, max_gradient_kkt, kkt_masked); nothing
+  masked, max_gradient_kkt = max_gradient (0.00577, 9.0e-12, 1.5e-11).
 
 ## Hosted
 

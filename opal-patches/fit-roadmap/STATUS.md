@@ -33,7 +33,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #194 | A | `opal_multistart()` | #193, #195 | PR open; NEWS conflict after #204, rebasing; Copilot review requested | `194-multistart` @ `6792746` | `7e6b5cf` | #203 | CI on `6792746`: all pass (release FAIL 0, PASS 4334); timing-ab PASS vs `7e6b5cf`
 | #181 | D | `opal_attach_fit(diagnostics = )` | — | closed (merged in PR #197, `7e6b5cf`) | `181-attach-diagnostics` @ `323b565` | `f47eb4b` | #197 | CI on `323b565`: all pass (release FAIL 0, PASS 4278); timing-ab PASS vs `f47eb4b` | can merge any time |
 | #183 | D | gradient vector, KKT-masked gradient | #181 | closed (merged in PR #204, `ca00631`) | `183-gradient-kkt` @ `c28038c` | `7e6b5cf` | #204 | CI on `c28038c`: all pass (release FAIL 0, PASS 4308); timing-ab PASS vs `7e6b5cf`
-| #182 | D | elapsed time | #181, #195 | rebasing onto `ca00631`; then the user opens it | `182-elapsed-time` @ `dbf54a2` | `7e6b5cf` | | local: full tests pass, check 2 NOTEs, Opakapaka identical apart from times | closes parent #180; user decision: keep `total` (build included) and add `elapsed$build` |
+| #182 | D | elapsed time | #181, #195 | branch ready | `182-elapsed-time` @ `8ec4686` | `ca00631` | | local: full tests pass, check 2 NOTEs, Opakapaka identical apart from times | closes parent #180; user decision: keep `total` (build included) and add `elapsed$build` |
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | blocked | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
 | #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
@@ -107,3 +107,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 05:42: PR #204 (#183, `c28038c`) green and clean.
 * 2026-12-05 05:52: PR #203 (#194, `6792746`) green and clean; `dev` `7e6b5cf` checks pass.
 * 2026-12-05: user merged PR #204 (#183) into `dev` (`ca00631`) and closed #183; fork `dev` synced. User requested a Copilot review on #203. Track A rebases #203 (NEWS); track D rebases #182.
+* 2026-12-05 06:02: track D: #182 rebased onto `ca00631` (`8ec4686`, two commits); full tests pass; given to the user to open.

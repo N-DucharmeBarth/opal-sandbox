@@ -4,8 +4,9 @@
 * Upstream PR: N-DucharmeBarth-NOAA/opal#202
 * Base: `ef54f72` (upstream `dev`, merge of #198 = #185; also contains #201
   = #200 and #196 = #195).
-* Head: `2c4147f7d3c50f09630fd02fafd26a680047101a` (one commit). Earlier heads:
-  `fd60cdd` (on `f5698b4`), `1351b12` (on `b0941d5`).
+* Head: `86f3cafdc9e6e0e180ae6233fa00adb3498a4aca` (two commits:
+  `2c4147f` the change, `86f3caf` the review fix). Earlier heads: `fd60cdd`
+  (on `f5698b4`), `1351b12` (on `b0941d5`), `2c4147f` (on `ef54f72`).
 * Issue text from `opal-patches/multistart-jitter/issue-draft-J1-start-jitter.md`
   and `issue-draft-multistart-jitter.md` (upstream issue API refused here).
 
@@ -23,6 +24,28 @@
   no `.Random.seed`, one was left behind before the fix.
 * `around = "start"` on a fitted object rebuilds the runtime on an unfitted
   copy, because opal tapes a fitted object at its optimum.
+
+## Review fix `86f3caf` (Copilot on PR #202; user's decision: document and warn)
+
+* Copilot: `set.seed()` clears the Box-Muller normal generator's cached
+  deviate, which is not part of `.Random.seed`, so restoring `.Random.seed`
+  does not fully restore the caller's RNG state under
+  `normal.kind = "Box-Muller"`.
+* Confirmed locally: after a seeded draw and a restored `.Random.seed`, the
+  caller's next `rnorm()` values are unchanged under Inversion and differ
+  under Box-Muller.
+* Change: `opal_jitter()` warns (before `set.seed()`) when `seed` is given
+  and `RNGkind()[2]` is `"Box-Muller"`, and the `@details` say why.
+  Behaviour is otherwise unchanged. Tests: under Inversion, seeded uniform
+  and normal calls give no warning and the caller's subsequent
+  `runif()`/`rnorm()` draws are identical to those without the call; under
+  Box-Muller, a seeded call warns and `seed = NULL` does not. Both tests
+  restore `RNGkind()` with `on.exit()`.
+* Verification: `document()` updates only `man/opal_jitter.Rd`
+  (committed). The default path is `identical()` to `ef54f72` at
+  `verbose` 0, 1 and 2. Full `devtools::test()`: 0 failed, 4280 passed,
+  including the harness-starts test. `R CMD check`: only the 2 NOTEs
+  already on `dev`.
 
 ## Rebase onto `ef54f72` (after #200 and #185 merged)
 

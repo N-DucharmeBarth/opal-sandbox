@@ -4,6 +4,7 @@
   (`gh api` on upstream refused, 403).
 * Base: `7e6b5cf` (upstream `dev`, merge of #197 / #181). Previously stacked
   on #181.
+* Upstream PR: #204 (opened 2026-12-05 at c28038c)
 * Head: `c28038c37df30f8b36ffd553bb99fce16f51b476` (was `2d8194f` on f5698b4, `443995e` on b0941d5, `6bc16ed` on 323b565) (fork `183-gradient-kkt`)
 
 ## Commits
@@ -86,5 +87,5 @@
 
 ## Hosted
 
-Pending. Smoke timing A/B expected unchanged (one extra `gr()` after the
+PR #204: upstream CI pending. Smoke timing A/B expected unchanged (one extra `gr()` after the
 optimisation; the harness's gated counts come from its own `nlminb`).

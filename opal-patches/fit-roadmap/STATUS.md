@@ -30,7 +30,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | #195 | A | `opal_fit(verbose = )` | — | closed (merged in PR #196, `b0941d5`) | `195-fit-verbose` @ `a4c4ebf` | `f5698b4` | #196 | local: full tests 4061 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical at verbose 0/1/2; upstream CI: all pass after re-run (release attempt 1 failed in test-newton-polish.R on an Intel Xeon 6973P-C runner, see log; attempt 2 passed); timing-ab PASS (artifact 15907225355) | first in merge order; ready to merge |
 | #193 | A | `opal_fit(start = )`, `opal_jitter()` | — (merge order: after #195) | closed (merged in PR #202, `f47eb4b`) | `193-fit-start-jitter` @ `86f3caf` | `ef54f72` | #202 | CI on final head `86f3caf`: all pass (release FAIL 0, PASS 4260); timing-ab PASS vs `ef54f72`
-| #194 | A | `opal_multistart()` | #193, #195 | in progress: rebasing onto `f47eb4b`, PR text | `194-multistart` @ `59502d4` (on #195 + #193) | | | | closes parent #190; Opakapaka has two minima (see log) |
+| #194 | A | `opal_multistart()` | #193, #195 | branch ready | `194-multistart` @ `c520116` | `f47eb4b` | | local: full tests 4336 pass, check 2 NOTEs, default path identical; Opakapaka multistart 8 starts, 2 minima | closes parent #190; conflicts with #181 in NEWS.md only |
 | #181 | D | `opal_attach_fit(diagnostics = )` | — | PR open; rebased, CI pending | `181-attach-diagnostics` @ `323b565` | `f47eb4b` | #197 | CI on `f253066`: all pass (release FAIL 0, PASS 4057); timing-ab PASS vs `b0941d5` | can merge any time |
 | #183 | D | gradient vector, KKT-masked gradient | #181 | branch ready (stacked on #181) | `183-gradient-kkt` @ `6bc16ed` (on #181 `323b565`) | `f47eb4b` + #181 | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; design defaults accepted |
 | #182 | D | elapsed time | #181, #195 | blocked (#195) | `182-elapsed-time` | | | | closes parent #180 |
@@ -96,3 +96,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05: #193 closed by the user.
 * 2026-12-05 05:15: track D rebased #181 onto `f47eb4b` (`323b565`): #193's start record goes through `opal_attach_fit(diagnostics =)`; full tests pass; Opakapaka identical incl. a supplied start.
 * 2026-12-05 05:20: track D rebased #183 onto #181 `323b565` (`6bc16ed`), keeping #200's `.opal_hessian_pd()` in the polish; full tests pass, Opakapaka identical. Waits for #197.
+* 2026-12-05 05:24: track A: #194 ready (`c520116`, on `f47eb4b`); given to the user to open.

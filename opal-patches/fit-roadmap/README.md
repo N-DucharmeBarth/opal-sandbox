@@ -304,9 +304,21 @@ should pass.
 
 ## User commands
 
-Any terminal with `gh` logged in as `N-DucharmeBarth` (in a Codespace:
-`unset GITHUB_TOKEN`, then `gh auth login`, GitHub.com, HTTPS, "Login with
-a web browser"). No opal clone is needed.
+Any terminal with `gh` logged in as the user's upstream account,
+`N-DucharmeBarth-NOAA` (in a Codespace: `unset GITHUB_TOKEN`, then
+`gh auth login`, GitHub.com, HTTPS, "Login with a web browser"). No opal
+clone is needed. That account opens, merges and re-runs PRs and closes
+issues on upstream, but has no write access to the fork
+(`N-DucharmeBarth/opal`, the user's personal account):
+
+* `gh pr create` therefore takes `--no-maintainer-edit`. By default it asks
+  to let upstream maintainers push to the fork branch, which only an
+  account with write access to the fork can grant ("Fork collab can't be
+  granted by someone without permission"). The tracks push to the fork
+  branch themselves, so the setting is not needed.
+* Writes to the fork itself (deleting a `tmp-*` branch, "Sync fork") need
+  the `N-DucharmeBarth` account: the fork's web pages logged in as it, or
+  `gh auth login` as it and `gh auth switch` between the two.
 
 Templates for the orchestrator. Fill in every name; each block is one
 command the user can paste.
@@ -315,7 +327,7 @@ Open the PR (once per branch; the body comes from the track's sandbox
 branch):
 
 ```bash
-gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/opal-patches/fit-roadmap/prs/195-fit-verbose/pr-draft.md?ref=claude/fit-track-a" > /tmp/pr-195.md && gh pr create --repo N-DucharmeBarth-NOAA/opal --base dev --head N-DucharmeBarth:195-fit-verbose --title "opal_fit(verbose = ): optional progress output while fitting (#195)" --body-file /tmp/pr-195.md
+gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/opal-patches/fit-roadmap/prs/195-fit-verbose/pr-draft.md?ref=claude/fit-track-a" > /tmp/pr-195.md && gh pr create --repo N-DucharmeBarth-NOAA/opal --base dev --head N-DucharmeBarth:195-fit-verbose --title "opal_fit(verbose = ): optional progress output while fitting (#195)" --body-file /tmp/pr-195.md --no-maintainer-edit
 ```
 
 Sync the fork's `dev` (the orchestrator normally does this; the user can

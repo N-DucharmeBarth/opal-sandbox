@@ -6,7 +6,7 @@
 * Fork branch: `187-phases-random`
 * Upstream PR: #208 (opened at `14745d7`)
 * Base: `a01ff39f0ca6a7faad3d0582b29e296cacbc265e` = upstream `dev` tip (merge of #206, #186)
-* Head: `14745d7` (two commits: `a0a1d37` the feature, `14745d7` a doc correction; first pushed as `a0a1d37`)
+* Head: `f206f36338ceb29cb2363159895cb27ace4ba78a` (three commits: `a0a1d37` feature, `14745d7` doc correction, `f206f36` review fix; first pushed as `a0a1d37`)
 
 ## Commit
 
@@ -92,6 +92,29 @@ sigma_r 0.3038; ~65 s per fit). The note now says what such a parameter is
 estimated from, and that it goes to its lower bound only when nothing else
 informs it. Doc only: `man/opal_fit.Rd` regenerated, no code change. Pushed
 after fetch + ff-only (fast-forward).
+
+## Copilot review of PR #208 (f206f36, 2026-12-05)
+
+1. *Attachment re-solves the random effects on a fresh tape* — not a phase
+   bug: every random-effect fit (one-phase too) attaches through
+   `opal_attach_fit()`, which re-solves the inner problem at `opt$par`.
+   Opakapaka (`rdev_y` random): attached vs optimiser-tape random effects
+   max |diff| 1.7e-11 (one phase) and 1.71e-11 (phased), objectives
+   identical. Regression test added (phased small fixture, within 1e-8).
+2. *Laplace runtime checked before phase 1* — shared design:
+   `opal_build()` / `.opal_obj_make_runtime()` checks the initial objective
+   and gradient for every fit. Not changed.
+3. *Tied random effects held at different values* — real: RTMB starts a
+   shared level at the mean of its entries' starts; the earlier phases held
+   each entry's own value. Fixed in `.opal_phase_parameters()` (level mean
+   via `stats::ave()`; map-fixed entries unchanged). Test reproduces it on
+   `14745d7` and passes on `f206f36`.
+
+Verification at `f206f36`: full `devtools::test()` 4737 passed, 0 failed,
+0 errors, 4 skipped; `R CMD check` only the 2 pre-existing NOTEs; vs
+`a01ff39`: default and fixed-effect two-phase Opakapaka fits identical
+(opt, records minus elapsed, counts, identity). Pushed after fetch +
+ff-only (fast-forward).
 
 ## Hosted results
 

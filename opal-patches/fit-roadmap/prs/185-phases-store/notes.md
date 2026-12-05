@@ -5,8 +5,8 @@
   `issue-draft-phased-estimation.md`): `gh api` on upstream is refused in
   track sessions (not attached; 403).
 * Fork branch: `185-phases-store`
-* Base: `f5698b4fba` = upstream `dev` tip (merge of #189), full SHA
-  `git rev-parse upstream/dev` at branch time.
+* Base: `f5698b413fea89d707e50ae6f835e32b8df03984` = upstream `dev` tip (merge of #189)
+
 * Head: `0b16adced1a397f5e7f81d6150f573f898e06137`
 
 ## Commit

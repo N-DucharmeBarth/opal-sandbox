@@ -1,9 +1,11 @@
 # #194 `opal_multistart()`: notes
 
 * Fork branch: `N-DucharmeBarth/opal@194-multistart`
-* Base: `f47eb4b` (upstream `dev`, merge of #202 = #193; contains #195, #200,
-  #185)
-* Head: `c520116` (one commit; replaces the backup `59502d4` on the fork)
+* Upstream PR: N-DucharmeBarth-NOAA/opal#203
+* Base: `7e6b5cf` (upstream `dev`, merge of #197 = #181; contains #202 = #193,
+  #195, #200, #185)
+* Head: `6792746` (one commit). Earlier heads: `59502d4` (backup on old
+  #193), `c520116` (on `f47eb4b`; PR #203 opened at it).
 * Issue text from `opal-patches/multistart-jitter/issue-draft-J2-multistart.md`
   and `issue-draft-multistart-jitter.md` (upstream issue API refused in this
   session).
@@ -32,7 +34,22 @@ reach two (jitters 1-2 at 1831.669, the rest at 1832.412; both pass
 `opal_check()` with Newton steps). The test checks grouping consistency
 instead. The finding is issue #199.
 
-## Local verification (R 4.6.2, roxygen2 8.1.1)
+## Rebase onto `7e6b5cf` (after #181 merged)
+
+* Conflict in `NEWS.md` only; kept all entries, #194 above #181.
+  `document()` is a no-op.
+* #181 passes the optimisation record through
+  `opal_attach_fit(diagnostics =)` instead of writing it after attaching.
+  The record is stored in the same place, so `opal_multistart()` needs no
+  change: its table reads `fit$opt` and `validation$fit`, and the start
+  label is still at `fit$diagnostics$optimisation$start$label`.
+* Opakapaka example (8 starts, seed 174, `newton_steps = 5L`, `keep =
+  "all"`): same 2 minima (1831.6690 × 2, 1832.4121 × 6), selected
+  `jitter_2`. Every fit's start label equals its name. The selected fit's
+  record has `n_passes`, `passes`, `newton` and `start`.
+* Full tests and check: running (to be filled in).
+
+## Local verification on `f47eb4b` (R 4.6.2, roxygen2 8.1.1)
 
 * Rebase from `1351b12` (old #193) onto `f47eb4b`: no conflicts.
   `document()` is a no-op. `git diff upstream/dev` holds only #194's

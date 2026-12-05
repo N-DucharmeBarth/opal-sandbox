@@ -34,7 +34,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #181 | D | `opal_attach_fit(diagnostics = )` | — | PR open; green, ready to merge | `181-attach-diagnostics` @ `f253066` | `b0941d5` | #197 | CI on `f253066`: all pass (release FAIL 0, PASS 4057); timing-ab PASS vs `b0941d5` | can merge any time |
 | #183 | D | gradient vector, KKT-masked gradient | #181 | branch ready (stacked on #181) | `183-gradient-kkt` @ `443995e` (on #181 `f253066`) | `b0941d5` + #181 | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; design defaults accepted |
 | #182 | D | elapsed time | #181, #195 | blocked (#195) | `182-elapsed-time` | | | | closes parent #180 |
-| #185 | P | store and validate `phases` | — | PR open; rebased, CI pending | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | local: full tests 4091 pass, check 2 NOTEs (as dev), Opakapaka opt/counts identical; upstream CI: R-CMD-check (all 3), coverage, pkgdown, selftest pass; timing-ab PASS (artifact 15906314100); memory pass | can merge any time; design defaults accepted |
+| #185 | P | store and validate `phases` | — | PR open; green, ready to merge | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | blocked | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
 | #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
@@ -85,3 +85,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 03:37: track D rebased #183 onto #181 `f253066` (`443995e`); full tests pass, Opakapaka identical. Waits for #197.
 * 2026-12-05 03:39: track A rebased #193 onto `b0941d5` (`1351b12`; start via `.opal_optimise_start()`, verbose prints the start label); full tests 4161 pass, default path identical. Given to the user to open. #194 rebased locally on it.
 * 2026-12-05 03:43: PR #197 (#181, `f253066`) green and clean.
+* 2026-12-05 03:45: PR #198 (#185, `8dc6f07`) green and clean.

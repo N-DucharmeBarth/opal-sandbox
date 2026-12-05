@@ -4,13 +4,14 @@
   (`opal-patches/phased-estimation/issue-draft-P2-fixed-effect-phases.md`,
   `issue-draft-phased-estimation.md`); upstream `gh api` is refused here.
 * Fork branch: `186-phases-fixed`
-* Base: `cb2104505c988d4a52c9805df2096bd00a468fd9` = upstream `dev` tip (merge of #205, #182),
-  containing #185, #195, #193, #200, #181, #183, #182.
-* Head: `8d21d72a295bd8e2b1d07c948dc1405a04404333` (one commit)
+* Upstream PR: #206 (opened at `8d21d72`; rebased 2026-12-05 after #194 merged)
+* Base: `3ce4743bd652df759a51843ac82f90e6e5f35a39` = upstream `dev` tip (merge of #203, #194);
+  originally `cb21045` (containing #185, #195, #193, #200, #181, #183, #182).
+* Head: `b5b00a91da177d612b336d9b39e9cbc2199f9e02` (one commit; previously `8d21d72`)
 
 ## Commit
 
-`8d21d72` Fit fixed-effect models in phases (#186)
+`b5b00a9` Fit fixed-effect models in phases (#186)
 
 * `R/opal-phases.R`: `.opal_phase_map()` (object's map, held elements NA,
   levels kept), `.opal_phase_active()` (which of the object's active
@@ -71,6 +72,24 @@
   `verbose` lines per phase and pass; records' `par`/`active` invariants
   per phase; random effects with two phases error, one phase identical.
 * No vignette touched. Tree clean at push.
+
+## Rebase onto 3ce4743 (#194 merged)
+
+* Only conflict: NEWS.md (all entries kept, #186 first). `man/`
+  regenerated: no change.
+* Full `devtools::test()`: 524 test blocks, 4504 passed, 0 failed,
+  0 errors, 4 skipped.
+* `R CMD check --no-manual --ignore-vignettes --no-tests`: same 2
+  pre-existing NOTEs.
+* Default path vs base `3ce4743`: identical `opt`, record (minus elapsed)
+  and identity; fn/gr 179/114 and 32/23 on both.
+* `opal_multistart()` with phases (Opakapaka, `par_sel`/`rdev_y` in
+  phase 2, `opal_jitter(n = 2, seed = 1)`, `newton_steps = 5`,
+  `check = FALSE`, `keep = "all"`): all three starts fit in two phases,
+  start labels recorded, all reach 1832.412 (one minimum). Nothing needed
+  in `opal_multistart()`; its table's `max_gradient` is NA there only
+  because it comes from the check metrics and `check = FALSE`.
+* Force-pushed with lease (expected `8d21d72`).
 
 ## Hosted results
 

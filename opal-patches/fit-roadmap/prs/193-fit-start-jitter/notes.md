@@ -33,7 +33,7 @@
   "uniform", seed = 174L)` is `identical()` (unnamed) to
   `attr(benchmark_fit_starts(obj, parameters), "parameters")` with its fits
   stubbed.
-* `devtools::test(filter = "fit-start-jitter")`: 98 passed.
+* `devtools::test(filter = "fit-start-jitter")`: all passed, no failures.
 * Full `devtools::test()`: 0 failed, 0 errors, 4 skipped, 4114 passed.
 * `R CMD check --no-manual --ignore-vignettes`: 2 NOTEs, both already on
   `dev`.

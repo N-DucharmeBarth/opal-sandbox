@@ -41,7 +41,7 @@ gradient (0 fallbacks); pass 2's value (5.77e-03) equals `opal_check()`'s.
   32/23 on the last pass), all passes, Newton record (2 steps, objective
   1832.41212838113), `x$control`, check result and max gradient are
   `identical()` across all five runs.
-* `devtools::test(filter = "fit-verbose")`: 45 passed.
+* `devtools::test(filter = "fit-verbose")`: all passed, no failures.
 * Full `devtools::test()`: 0 failed, 0 errors, 4 skipped, 4061 passed.
 * `R CMD check --no-manual --ignore-vignettes`: 2 NOTEs, both already on
   `dev` (hidden `.renvignore`; `head`/`tail` without `utils::`); tests OK.

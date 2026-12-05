@@ -2,10 +2,10 @@
 
 * Fork branch: `N-DucharmeBarth/opal@194-multistart`
 * Upstream PR: N-DucharmeBarth-NOAA/opal#203
-* Base: `ca00631` (upstream `dev`, merge of #204 = #183; contains #197 = #181,
-  #202 = #193, #195, #200, #185)
-* Head: `a17dfbc3d692f965883813c0da88462d2bfe0aee` (two commits: `14c9025` the change, `a17dfbc`
-  the review fix). Earlier heads: `59502d4` (backup on old
+* Base: `cb21045` (upstream `dev`, merge of #205 = #182; contains #204 = #183,
+  #197 = #181, #202 = #193, #195, #200, #185)
+* Head: `9a27849b3c7fed54be9bf335c5f175f78a080488` (two commits: `45ee5bc` the change, `9a27849`
+  the review fix). Earlier heads: `a17dfbc` (on `ca00631`), `59502d4` (backup on old
   #193), `c520116` (on `f47eb4b`; PR #203 opened at it), `6792746` (on `7e6b5cf`).
 * Issue text from `opal-patches/multistart-jitter/issue-draft-J2-multistart.md`
   and `issue-draft-multistart-jitter.md` (upstream issue API refused in this
@@ -34,6 +34,16 @@ The issue draft said the jittered Opakapaka starts reach one minimum. They
 reach two (jitters 1-2 at 1831.669, the rest at 1832.412; both pass
 `opal_check()` with Newton steps). The test checks grouping consistency
 instead. The finding is issue #199.
+
+## Rebase onto `cb21045` (after #182 merged)
+
+* Both commits rebased and kept separate (`14c9025` → `45ee5bc`,
+  `a17dfbc` → `9a27849`). Conflict in `NEWS.md` only; kept all entries,
+  #194 above #182. `document()` is a no-op.
+* Opakapaka example unchanged (2 minima, selected `jitter_2`). Full
+  `devtools::test()`: 0 failed, 0 errors, 4 skipped, 4408 passed.
+  `R CMD check` skipped for this NEWS-only rebase; the last one, on
+  `a17dfbc`, showed only the 2 NOTEs already on `dev`.
 
 ## Review fix `a17dfbc` (Copilot on PR #203; user's decision: fix both)
 

@@ -12,8 +12,8 @@ Upstream CI is read by the CI-reader session (`session_01DnfY2H42fdUJTqAxD3MryW`
 
 | Ref | Commit | Checked |
 | --- | --- | --- |
-| upstream `dev` | `a01ff39` (merge of PR #206, #186) | 2026-12-05 |
-| fork `dev` | `a01ff39` (synced, fast-forward) | 2026-12-05 |
+| upstream `dev` | `daa1723` (merge of PR #208, #187) | 2026-12-05 |
+| fork `dev` | `daa1723` (synced, fast-forward) | 2026-12-05 |
 
 ## Issues
 
@@ -36,9 +36,9 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #182 | D | elapsed time | #181, #195 | closed (merged in PR #205, `cb21045`); parent #180 closed | `182-elapsed-time` @ `8ec4686` | `ca00631` | #205 | CI on `8ec4686`: all pass (release FAIL 0, PASS 4321); timing-ab PASS vs `ca00631`
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | closed (merged in PR #206, `a01ff39`) | `186-phases-fixed` @ `2647a77` | `3ce4743` | #206 | CI on `2647a77`: all pass (release FAIL 0, PASS 4661); timing-ab PASS vs `3ce4743`
-| #187 | P | random effects in the last phase | #186 | PR open; green, ready to merge | `187-phases-random` @ `f206f36` | `a01ff39` | #208 | CI on `f206f36`: all pass (release FAIL 0, PASS 4717); timing-ab PASS vs `a01ff39`
-| #188 | P | `opal_phases()`, vignette | #186 (#187) | branch pushed (stacked on #187); rebase after #208 merges | `188-phases-helper` @ `fe91a0b` | | | example model: Opakapaka (user); closes parent #184 |
-| #191 | Y | IO YFT multi-start generator | #194 | branch ready | `191-io-yft-multistart` @ `bd4eecd` | `a01ff39` | | local: full tests 4718 pass, document no-op, article renders; stored AGE-SF identical to committed; `data/io_yft_*.rda` untouched | IO YFT files frozen while open; `tmp-191-io-yft-run` can be deleted |
+| #187 | P | random effects in the last phase | #186 | merged into `dev` (`daa1723`) | `187-phases-random` @ `f206f36` | `a01ff39` | #208 | CI on `f206f36`: all pass (release FAIL 0, PASS 4717); timing-ab PASS vs `a01ff39`
+| #188 | P | `opal_phases()`, vignette | #186 (#187) | rebasing onto `daa1723`; then the user opens it | `188-phases-helper` @ `fe91a0b` | | | example model: Opakapaka (user); closes parent #184 |
+| #191 | Y | IO YFT multi-start generator | #194 | PR open; NEWS conflict after #208, rebasing | `191-io-yft-multistart` @ `bd4eecd` | `a01ff39` | #210 | IO YFT files frozen while open; `tmp-191-io-yft-run` can be deleted |
 | #192 | Y | IO YFT minima article | #191 | blocked | `192-io-yft-minima-article` | | | | closes parent #171 |
 | #200 | D | `chol()` → `eigen()` fallback (OpenBLAS 0.3.20) | — | closed (merged in PR #201, `e32a180`) | `200-chol-eigen-fallback` @ `4958d52` | `b0941d5` | #201 | CI on `4958d52`: all pass (release FAIL 0, PASS 4079); timing-ab PASS vs `b0941d5`
 
@@ -145,3 +145,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 21:17: PR #208 (#187, `f206f36`) green and clean; replies to Copilot posted.
 * 2026-12-05 21:23: track P: #188 pushed (`813ee6f`, on #187 `f206f36`): `opal_phases()` + Phased estimation article (Opakapaka live: one phase reaches the lower minimum from 2 of 8 benchmark starts, phased from 0 of 8). AGE experiment (13 starts): better minimum 11/13 one-phase vs 12/13 phased (+ a third minimum once), ~20% slower: no clear benefit. User: one sentence in the article.
 * 2026-12-05 21:23: PR #207 (`41aa97a`) green and clean; reply to Copilot posted. #207 and #208 both ready to merge.
+* 2026-12-05: user merged PR #207 (weekly report, `be6f975`) and PR #208 (#187, `daa1723`), opened PR #210 (#191); fork `dev` synced. Track P rebases #188; track Y rebases #210 (NEWS only).

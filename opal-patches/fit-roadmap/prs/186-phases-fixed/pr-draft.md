@@ -23,7 +23,9 @@ random effects in the last phase follow in #187.
   `elapsed$total` covers every phase).
 * **Record:** `fit$diagnostics$optimisation$phases`, one entry per phase
   including the last: `phase`, `free` (parameters with any free element),
-  `n_free`, `passes`, `objective`, `max_gradient`, `max_gradient_kkt` and
+  `n_free`, `par` (the full parameter vector at the end of the phase's
+  passes, named like `opt$par`, held elements at their held values),
+  `active` (same names, `TRUE` where free in the phase), `passes`, `objective`, `max_gradient`, `max_gradient_kkt` and
   `kkt_masked` at the end of its passes, and `elapsed` (`build`, `passes`,
   `total`). Absent for one-phase fits.
 * **`verbose >= 1`:** a line per phase naming its free parameters, before
@@ -49,7 +51,20 @@ show no change in counts.
 - [x] Backward compatibility considered, and any breaking change documented (none: phases only act when set)
 - [x] Roxygen documentation regenerated if signatures changed
 
-VERIFICATION
+### Verified locally (R 4.6.2, RTMB 2.0)
+
+* Default path against `dev` (`cb21045`) in separate libraries, Opakapaka
+  quickstart: identical `opt`, optimisation record (apart from elapsed
+  times) and identity; same `fn`/`gr` counts.
+* New tests (`tests/testthat/test-opal-phases.R`): one phase identical to
+  unphased; a two-phase Opakapaka fit reaching the one-phase optimum and
+  passing `opal_check()` with `newton_steps`; cumulative and explicit forms
+  identical; held elements unchanged; `start` with phases; three explicit
+  phases holding a parameter again in the middle; `verbose`; the `par` /
+  `active` invariants of every phase; random effects refused with two
+  phases.
+* Full `devtools::test()`: 0 failures, 0 errors.
+* `R CMD check --no-manual --ignore-vignettes`: no new NOTEs.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

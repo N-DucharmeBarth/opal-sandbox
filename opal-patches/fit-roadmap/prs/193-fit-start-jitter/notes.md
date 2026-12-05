@@ -1,11 +1,11 @@
 # #193 `opal_fit(start = )`, `opal_jitter()`: notes
 
 * Fork branch: `N-DucharmeBarth/opal@193-fit-start-jitter`
-* Upstream PR: N-DucharmeBarth-NOAA/opal#202 (head 1351b12)
-* Base: `b0941d53cc1806b6677ac5d4bec14a3fd5702261` (upstream `dev`, merge of
-  #196 = #195). Rebased 2026-12-05 from `f5698b4`.
-* Head: `1351b129f3cccd17750af623d57b9ebd5f20ad7f` (one commit; was `fd60cdd`
-  before the rebase)
+* Upstream PR: N-DucharmeBarth-NOAA/opal#202
+* Base: `ef54f72` (upstream `dev`, merge of #198 = #185; also contains #201
+  = #200 and #196 = #195).
+* Head: `2c4147f7d3c50f09630fd02fafd26a680047101a` (one commit). Earlier heads:
+  `fd60cdd` (on `f5698b4`), `1351b12` (on `b0941d5`).
 * Issue text from `opal-patches/multistart-jitter/issue-draft-J1-start-jitter.md`
   and `issue-draft-multistart-jitter.md` (upstream issue API refused here).
 
@@ -23,6 +23,20 @@
   no `.Random.seed`, one was left behind before the fix.
 * `around = "start"` on a fitted object rebuilds the runtime on an unfitted
   copy, because opal tapes a fitted object at its optimum.
+
+## Rebase onto `ef54f72` (after #200 and #185 merged)
+
+* Conflict in `NEWS.md` only; kept both entries, #193 above #185. The R code
+  merged cleanly and `document()` was a no-op.
+* Default path: the Opakapaka quickstart (`opal_fit(x)`, and with
+  `newton_steps = 5L`) at `verbose` 0, 1 and 2 is `identical()` to `ef54f72`
+  (each installed in its own library; objective 1832.41212839071,
+  evaluations 32/23; with Newton 1832.41212838113).
+* Full `devtools::test()`: 0 failed, 0 errors, 4 skipped, 4274 passed,
+  including "opal_jitter() reproduces the benchmark harness's Opakapaka
+  starts".
+* `R CMD check --no-manual --ignore-vignettes`: 2 NOTEs, both already on
+  `dev`.
 
 ## Rebase onto `b0941d5` (after #195 merged)
 

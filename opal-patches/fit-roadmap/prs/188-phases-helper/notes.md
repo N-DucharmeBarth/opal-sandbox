@@ -3,17 +3,16 @@
 * Issue: #188 (part of #184), from the sandbox drafts
   (`opal-patches/phased-estimation/issue-draft-P4-helper-vignette.md`,
   `issue-draft-phased-estimation.md`); upstream `gh api` is refused here.
-* Fork branch: `188-phases-helper`, cut from `187-phases-random` (#187,
-  PR #208, not merged yet): it holds #187's three commits; once #208
-  merges, rebase onto upstream `dev` and they drop out.
-* Base: `f206f36` (187-phases-random) on upstream `dev` `a01ff39`
-* Head: `fe91a0be0619db2307bb72973f3478fa1e77dd84`
+* Fork branch: `188-phases-helper` (first cut from `187-phases-random`;
+  rebased onto upstream `dev` after #208 merged, #187's commits dropped out)
+* Base: `daa17238911e54e46719ea6656d47d3ad811c896` = upstream `dev` tip (merge of #208, #187; after #207)
+* Head: `3b3332c777abbf07398ebf2c7c644120f18cfdbf` (three commits; previously `fe91a0b` on `f206f36`)
 
 ## Commits (own)
 
-* `c86b559` opal_phases(): phases from parameter names (#188)
-* `813ee6f` Phased Estimation article (#188)
-* `fe91a0b` Phased Estimation article: IO yellowfin AGE result (#188) — the user's decision: one paragraph with the numbers stated (no cache, no extra files); article re-rendered, links to the IO yellowfin case study
+* `cb434cc` opal_phases(): phases from parameter names (#188) (was `c86b559`)
+* `a9a6467` Phased Estimation article (#188) (was `813ee6f`)
+* `3b3332c` Phased Estimation article: IO yellowfin AGE result (#188) (was `fe91a0b`) — the user's decision: one paragraph with the numbers stated (no cache, no extra files); article re-rendered, links to the IO yellowfin case study
 
 ## Decisions (user, via the orchestrator, 2026-12-05)
 
@@ -92,6 +91,24 @@ from its saved rows.)
   records minus elapsed).
 * Vignette rendered with quarto (installed branch library): ~2 min; output
   checked against the text.
+
+## Rebase onto daa1723 (#187 merged, 2026-12-05)
+
+* Clean rebase (no conflicts; NEWS already had #187's entry from the
+  merge). `man/` regenerated: no change.
+* Full `devtools::test()`: 533 test blocks, 4758 passed, 0 failed,
+  0 errors, 4 skipped.
+* `R CMD check --no-manual --ignore-vignettes --no-tests`: only the 2
+  pre-existing NOTEs.
+* vs `daa1723`: default Opakapaka fit identical (opt, record incl.
+  counts, identity); fixed-effect two-phase fit identical (opt, phase
+  records minus elapsed).
+* Article re-rendered with quarto against the installed branch: minima
+  counts 2 of 8 (one phase) and 0 of 8 (phased), gap 0.743, IO yellowfin
+  paragraph present, random-effects sigma_r 0.3037867.
+* Force-pushed with lease (expected `fe91a0b`; no outside commits).
+* PR #210 (#191) conflicts with dev in NEWS.md only: whichever of #188 /
+  #210 merges second needs a NEWS rebase.
 
 ## Hosted results
 

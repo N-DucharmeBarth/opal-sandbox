@@ -91,6 +91,49 @@
   because it comes from the check metrics and `check = FALSE`.
 * Force-pushed with lease (expected `8d21d72`).
 
+## Review fixes (Copilot on PR #206 at b5b00a9; the user chose to fix both)
+
+Second commit `REVIEWSHA` (no squash):
+
+1. **Phase map level order.** `.opal_phase_map()` kept the free map levels
+   in element order (`unique()`), while RTMB and `.opal_phase_active()`
+   order a parameter's active elements by level. For maps whose levels are
+   out of element order (Opakapaka's own `par_sel`: elements 1, 3, 4, 12,
+   18 have levels 1, 3, 2, 4, 5) the phase layout differed from the model's
+   when such levels were freed in an earlier phase: unequal starts stopped
+   with the layout error; equal starts silently applied bounds to, and
+   copied estimates into, swapped elements. Now
+   `factor(level, levels = intersect(levels(map), level))`, plus an
+   element-by-element check in every phase (`.opal_phase_layout_matches()`:
+   `parList()` of index vectors on both tapes; every free element must have
+   phase index i and model index `which(active)[i]`), else the layout error.
+2. **KKT names in phase records.** `.opal_kkt_gradient()` gains
+   `labels = NULL`; phases pass the full layout's expanded names subset by
+   `active`, so a masked element is `rdev_y[2]`, not `rdev_y[1]`. The
+   final-point path does not pass `labels` (unchanged; default path record
+   identical, see below).
+
+Tests added (`test-opal-phases.R`):
+* small fixture, `par_sel` levels `c(2, 1, 3)` (first two free first) and
+  shared `c(3, 3, 1, 1, 2, 2)` (levels 3 and 1 free first), unequal and
+  equal starts: the phase map's levels, `active`, the explicit equivalent
+  giving an identical fit, phase 1 identical to a one-phase fit of the
+  same model with the held elements fixed by the map. The small fixture's
+  selectivity is external, so `par_sel` does not move there: these check
+  layout and records only;
+* Opakapaka, its own `par_sel` map (levels 3 and 2 free first) and a
+  shared-level map (levels 3 and 1 free first), each with unequal and
+  equal starts: phase 1's passes, `par`, `active` and bounds identical to
+  the manual one-phase fit of the phase-1 model;
+* KKT: `rdev_y[2]` free alone in phase 1, held in a bound interval at 0.3,
+  recorded as `rdev_y[2]`; and the helper's `labels` directly.
+* Against the old code (`b5b00a9`'s R files with the new tests): all four
+  new test blocks fail; the Opakapaka equal-start cases fail on the
+  identity of phase 1's `par` with the manual fit (2 of 49 elements
+  swapped), the unequal-start ones with the layout error.
+
+VERIFYC
+
 ## Hosted results
 
 (pending: upstream CI on the PR)

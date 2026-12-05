@@ -32,7 +32,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #193 | A | `opal_fit(start = )`, `opal_jitter()` | — (merge order: after #195) | closed (merged in PR #202, `f47eb4b`) | `193-fit-start-jitter` @ `86f3caf` | `ef54f72` | #202 | CI on final head `86f3caf`: all pass (release FAIL 0, PASS 4260); timing-ab PASS vs `ef54f72`
 | #194 | A | `opal_multistart()` | #193, #195 | in progress: rebasing onto `f47eb4b`, PR text | `194-multistart` @ `59502d4` (on #195 + #193) | | | | closes parent #190; Opakapaka has two minima (see log) |
 | #181 | D | `opal_attach_fit(diagnostics = )` | — | PR open; rebased, CI pending | `181-attach-diagnostics` @ `323b565` | `f47eb4b` | #197 | CI on `f253066`: all pass (release FAIL 0, PASS 4057); timing-ab PASS vs `b0941d5` | can merge any time |
-| #183 | D | gradient vector, KKT-masked gradient | #181 | branch ready (stacked on #181) | `183-gradient-kkt` @ `443995e` (on #181 `f253066`) | `b0941d5` + #181 | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; design defaults accepted |
+| #183 | D | gradient vector, KKT-masked gradient | #181 | branch ready (stacked on #181) | `183-gradient-kkt` @ `6bc16ed` (on #181 `323b565`) | `f47eb4b` + #181 | | local: tests, check, Opakapaka counts unchanged; fork document.yaml clean | open after #181 merges and the branch is rebased; design defaults accepted |
 | #182 | D | elapsed time | #181, #195 | blocked (#195) | `182-elapsed-time` | | | | closes parent #180 |
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | blocked | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
@@ -95,3 +95,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 05:14: #202's CI on `86f3caf` finished after the merge: all pass, timing-ab PASS. User's reply to Copilot posted.
 * 2026-12-05: #193 closed by the user.
 * 2026-12-05 05:15: track D rebased #181 onto `f47eb4b` (`323b565`): #193's start record goes through `opal_attach_fit(diagnostics =)`; full tests pass; Opakapaka identical incl. a supplied start.
+* 2026-12-05 05:20: track D rebased #183 onto #181 `323b565` (`6bc16ed`), keeping #200's `.opal_hessian_pd()` in the polish; full tests pass, Opakapaka identical. Waits for #197.

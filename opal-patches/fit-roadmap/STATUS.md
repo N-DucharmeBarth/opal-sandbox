@@ -40,7 +40,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
 | #191 | Y | IO YFT multi-start generator | #194 | blocked (track Y not started) | `191-io-yft-multistart` | | | | IO YFT files frozen while open |
 | #192 | Y | IO YFT minima article | #191 | blocked | `192-io-yft-minima-article` | | | | closes parent #171 |
-| #200 | D | `chol()` → `eigen()` fallback (OpenBLAS 0.3.20) | — | PR open | `200-chol-eigen-fallback` @ `4958d52` | `b0941d5` | #201 | outside the roadmap; can merge any time; overlaps #183 in `.opal_newton_polish()` |
+| #200 | D | `chol()` → `eigen()` fallback (OpenBLAS 0.3.20) | — | PR open; green, ready to merge | `200-chol-eigen-fallback` @ `4958d52` | `b0941d5` | #201 | CI on `4958d52`: all pass (release FAIL 0, PASS 4079); timing-ab PASS vs `b0941d5`
 
 Parents (no PR of their own): #190 (with #194), #180 (with #182),
 #184 (with #188), #171 (with #192).
@@ -86,3 +86,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 03:39: track A rebased #193 onto `b0941d5` (`1351b12`; start via `.opal_optimise_start()`, verbose prints the start label); full tests 4161 pass, default path identical. Given to the user to open. #194 rebased locally on it.
 * 2026-12-05 03:43: PR #197 (#181, `f253066`) green and clean.
 * 2026-12-05 03:45: PR #198 (#185, `8dc6f07`) green and clean.
+* 2026-12-05 03:50: PR #201 (#200, `4958d52`) green and clean. #197, #198, #201 all ready to merge.

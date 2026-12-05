@@ -35,7 +35,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #183 | D | gradient vector, KKT-masked gradient | #181 | closed (merged in PR #204, `ca00631`) | `183-gradient-kkt` @ `c28038c` | `7e6b5cf` | #204 | CI on `c28038c`: all pass (release FAIL 0, PASS 4308); timing-ab PASS vs `7e6b5cf`
 | #182 | D | elapsed time | #181, #195 | closed (merged in PR #205, `cb21045`); parent #180 closed | `182-elapsed-time` @ `8ec4686` | `ca00631` | #205 | CI on `8ec4686`: all pass (release FAIL 0, PASS 4321); timing-ab PASS vs `ca00631`
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
-| #186 | P | fixed-effect phasing | #182, #183, #185 | in progress (track P), from `cb21045` | `186-phases-fixed` | | | | written against merged #193, #195, #182, #183 |
+| #186 | P | fixed-effect phasing | #182, #183, #185 | branch ready | `186-phases-fixed` @ `8d21d72` | `cb21045` | | local: full tests 4437 pass, check 2 NOTEs, default path identical (opt, record, counts) | per-phase `par` and `active`; two-phase Opakapaka reaches the one-phase optimum |
 | #187 | P | random effects in the last phase | #186 | blocked | `187-phases-random` | | | | |
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | blocked | `188-phases-helper` | | | | example model: user's choice; closes parent #184 |
 | #191 | Y | IO YFT multi-start generator | #194 | blocked (track Y not started) | `191-io-yft-multistart` | | | | IO YFT files frozen while open |
@@ -117,3 +117,4 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 * 2026-12-05 06:26: track P: #186 phase loop working locally (two-phase Opakapaka reaches the one-phase optimum and passes the check). Design choices 1-7 sent early (n_passes/control per phase; per-phase fixed-effect tapes, last phase on the object's tape with one Newton polish at the end; held priors kept as constants; start = phase 1 start; `optimisation$phases` per phase, top-level record = last phase; verbose phase lines; random effects + >1 phase errors until #187). Put to the user.
 * 2026-12-05 06:28: track A rebased #203 onto `cb21045` (`45ee5bc` + review fix `9a27849`, NEWS only); full tests 4408 pass.
 * 2026-12-05: user decision on #186 records: every `optimisation$phases` entry gets `par` (full vector at the end of the phase's passes, named like `opt$par`) and `active` (logical, free elements); design choices 1-7 otherwise stand.
+* 2026-12-05 06:41: track P: #186 ready (`8d21d72`, on `cb21045`); given to the user to open.

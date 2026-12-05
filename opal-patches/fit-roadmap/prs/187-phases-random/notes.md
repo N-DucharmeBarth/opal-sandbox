@@ -4,6 +4,7 @@
   (`opal-patches/phased-estimation/issue-draft-P3-random-effects-last-phase.md`,
   `issue-draft-phased-estimation.md`); upstream `gh api` is refused here.
 * Fork branch: `187-phases-random`
+* Upstream PR: #208 (opened at `14745d7`)
 * Base: `a01ff39f0ca6a7faad3d0582b29e296cacbc265e` = upstream `dev` tip (merge of #206, #186)
 * Head: `14745d7` (two commits: `a0a1d37` the feature, `14745d7` a doc correction; first pushed as `a0a1d37`)
 

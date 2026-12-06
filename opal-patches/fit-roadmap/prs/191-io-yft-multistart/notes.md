@@ -1,7 +1,8 @@
 # #191 IO yellowfin multi-start generator: notes
 
 * Fork branch: `N-DucharmeBarth/opal@191-io-yft-multistart`
-* Upstream PR: N-DucharmeBarth-NOAA/opal#210 (opened at `bd4eecd`)
+* Upstream PR: N-DucharmeBarth-NOAA/opal#210 (opened at `bd4eecd`);
+  merged into `dev` as `c10b81e` (head `bf48be9`), 2026-12-05.
 * Base: `daa1723` (upstream `dev`, merge of PR #208 = #187); earlier
   `a01ff39`, first built on `3ce4743`.
 * Head: `bf48be935df09f3adbd8be84c11fde96ee948af9` (two commits: `f562cbb`

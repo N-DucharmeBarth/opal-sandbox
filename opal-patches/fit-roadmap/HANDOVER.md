@@ -40,3 +40,4 @@ The full board is `STATUS.md`; this page is what to do on return.
 * 02:37 (06 Dec): `dev` `c10b81e` all green (R-CMD-check, pkgdown with the regenerated IO yellowfin files, coverage). #211 not yet re-pushed (track P finishing verification after container restarts); #192 in its final tests and render (track Y).
 * 02:38: #211 rebased onto `c10b81e` (`3f21bfa`, NEWS only; tests, check, article OK). CI running.
 * 02:44: #192 ready to open (`7d1b0c6`); see task 2.
+* 02:50: #211 all checks green on `3f21bfa` (release FAIL 0; timing-ab pass). Copilot review requested, not yet in.

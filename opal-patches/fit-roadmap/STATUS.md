@@ -37,7 +37,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #185 | P | store and validate `phases` | — | closed (merged in PR #198, `ef54f72`) | `185-phases-store` @ `8dc6f07` | `b0941d5` | #198 | CI on `8dc6f07`: all pass (release FAIL 0, PASS 4116); timing-ab PASS vs `b0941d5` | can merge any time; design defaults accepted |
 | #186 | P | fixed-effect phasing | #182, #183, #185 | closed (merged in PR #206, `a01ff39`) | `186-phases-fixed` @ `2647a77` | `3ce4743` | #206 | CI on `2647a77`: all pass (release FAIL 0, PASS 4661); timing-ab PASS vs `3ce4743`
 | #187 | P | random effects in the last phase | #186 | merged into `dev` (`daa1723`) | `187-phases-random` @ `f206f36` | `a01ff39` | #208 | CI on `f206f36`: all pass (release FAIL 0, PASS 4717); timing-ab PASS vs `a01ff39`
-| #188 | P | `opal_phases()`, vignette | #186 (#187) | PR open; rebased, CI pending | `188-phases-helper` @ `3f21bfa` | `c10b81e` | #211
+| #188 | P | `opal_phases()`, vignette | #186 (#187) | PR open; green; Copilot review requested | `188-phases-helper` @ `3f21bfa` | `c10b81e` | #211 | CI on `3f21bfa`: all pass (release FAIL 0, PASS 4775); timing-ab PASS vs `c10b81e` | example model Opakapaka (user); closes parent #184 |
 | #191 | Y | IO YFT multi-start generator | #194 | merged into `dev` (`c10b81e`) | `191-io-yft-multistart` @ `bf48be9` | `daa1723` | #210 | CI on `bf48be9`: all pass (release FAIL 0, PASS 4754); timing-ab PASS vs `daa1723`
 | #192 | Y | IO YFT minima article | #191 | branch ready | `192-io-yft-minima-article` @ `7d1b0c6` | `c10b81e` | | local: full tests 4800 pass, article renders, cache's existing entries unchanged | closes parent #171; 3 open questions (conservative choices) in notes |
 | #200 | D | `chol()` → `eigen()` fallback (OpenBLAS 0.3.20) | — | closed (merged in PR #201, `e32a180`) | `200-chol-eigen-fallback` @ `4958d52` | `b0941d5` | #201 | CI on `4958d52`: all pass (release FAIL 0, PASS 4079); timing-ab PASS vs `b0941d5`
@@ -170,3 +170,4 @@ To do once #188, #191 and #192 have merged (user's request, 2026-12-05):
 * 2026-12-05: user opened PR #211 (#188) and merged PR #210 (#191) into `dev` (`c10b81e`); fork `dev` synced. Track Y starts #192; track P rebases #211 (NEWS).
 * 2026-12-06 02:38: track P rebased #211 onto `c10b81e` (`3f21bfa`, NEWS only); full tests 4795 pass, check clean, article re-rendered.
 * 2026-12-06 02:44: track Y: #192 ready (`7d1b0c6`, on `c10b81e`): "Multiple minima" section in `io-yft-ss3-comparison.qmd` from #191's stored optima (no refits). Conflicts with #211 in NEWS.md only. Waiting for the user to open it.
+* 2026-12-06 02:50: PR #211 (#188, `3f21bfa`) green and clean; Copilot review requested by the user, pending.

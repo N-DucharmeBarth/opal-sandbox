@@ -6,8 +6,8 @@
 * Fork branch: `188-phases-helper` (first cut from `187-phases-random`;
   rebased onto upstream `dev` after #208 merged, #187's commits dropped out)
 * Upstream PR: #211 (opened at `3b3332c`)
-* Base: `daa17238911e54e46719ea6656d47d3ad811c896` = upstream `dev` tip (merge of #208, #187; after #207)
-* Head: `3b3332c777abbf07398ebf2c7c644120f18cfdbf` (three commits; previously `fe91a0b` on `f206f36`)
+* Base: `c10b81e1b9e2796f08a55c3dd3b59d7c866542db` = upstream `dev` tip (merge of #210, #191); previously `daa1723`
+* Head: `3f21bfa9c2e6d37c78dfd0928c914159990d103a` (three commits; previously `3b3332c` on `daa1723`, `fe91a0b` on `f206f36`)
 
 ## Commits (own)
 
@@ -110,6 +110,29 @@ from its saved rows.)
 * Force-pushed with lease (expected `fe91a0b`; no outside commits).
 * PR #210 (#191) conflicts with dev in NEWS.md only: whichever of #188 /
   #210 merges second needs a NEWS rebase.
+
+## Rebase onto c10b81e (#191 merged, 2026-12-05)
+
+* Conflict in NEWS.md only (all entries kept, #188 first); `man/`
+  unchanged.
+* #191's changes do not touch what the article reads: it removed
+  `io_yft_fit_polished()` from `data-raw/io-yft-setup.R`; `io_yft_inputs()`
+  and `io_yft_age_bounds()` are unchanged, so the AGE inputs of the
+  article's IO yellowfin paragraph (numbers from this track's own run) are
+  the same. #191's NEWS agrees with them (AGE second minimum +24.8 in
+  objective, B0 +12%: 14650.05 vs 14625.29). The case study still
+  describes AGE. The article reads no IO yellowfin files.
+* Full `devtools::test()`: 534 test blocks, 4795 passed, 0 failed,
+  0 errors, 4 skipped. `R CMD check`: only the 2 pre-existing NOTEs.
+  vs `c10b81e`: default and fixed-effect two-phase Opakapaka fits
+  identical (opt, records minus elapsed, counts, identity).
+* Article re-rendered: minima 2 of 8 (one phase) vs 0 of 8, gap 0.743,
+  IO yellowfin paragraph, sigma_r 0.3037867.
+* Force-pushed with lease (remote was `3b3332c`).
+
+## Open questions for the user
+
+None.
 
 ## Hosted results
 

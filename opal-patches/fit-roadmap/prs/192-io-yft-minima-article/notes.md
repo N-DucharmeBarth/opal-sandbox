@@ -1,0 +1,76 @@
+# #192 IO yellowfin multiple-minima article section: notes
+
+* Fork branch: `N-DucharmeBarth/opal@192-io-yft-minima-article`
+* Base: `c10b81e` (upstream `dev`, merge of PR #210 = #191)
+* Head: `7d1b0c699bf7ac46b4b02ce1f802d034f5f69bf8` (one commit)
+* Issue text from `opal-patches/io-yft-multiple-minima/issue-draft-Y2-article.md`
+  and the parent `issue-draft-io-yft-multiple-minima.md` (#171); upstream
+  `gh api` is refused in this session. Last sub-issue of #171.
+
+## What the commit does
+
+* `data-raw/generate-io-yft-vignette-cache.R`: reads
+  `io_yft_multistart.rds` and reports each saved optimum once, at its saved
+  parameters, with the existing `extract()` (no optimisation; each report
+  first checks `fn(par)` against the saved objective within 1e-6): every
+  minimum of LEN (1), AGE (2), AGE-SF (2), and AGE-SF-NP's refitted free
+  fit (`jitter_7`) and its end points from `age_minimum_2` and `ss3`. The
+  cache gains `multistart`: per-model `table`/`minima`, the comparison arm
+  (`bridge`, tables), `np_free`, `hours`, `settings`, `machine`, and the
+  eight reports (`optima`: B0, objective, weighted components,
+  trajectory, rdev, selectivity at age, log_B0). The existing `models`,
+  `bridge` and `inputs_fingerprint` are `all.equal()` to `c10b81e`'s.
+  Cache 60 KB -> 120 KB; generator about 4 min (was about 1).
+* `vignettes/io-yft-ss3-comparison.qmd`: new `# Multiple minima
+  {#sec-minima}` after "How we got here", before "Stock status":
+  * intro (why: R 4.5.2 vs 4.6.2 path; the starts; nothing refitted);
+  * table of minima (LEN, AGE, AGE-SF: starts, starts reaching, objective,
+    above lowest, B0 / SS3 B0, terminal depletion, check);
+  * bullets: LEN one minimum; AGE two (the R 4.6.2 end point); AGE-SF two,
+    the second from AGE's second minimum (the R 4.6.2 refit's optimum);
+  * figure: objective above lowest vs B0 for every start, by model,
+    coloured by minimum (code-1 fits grey);
+  * text + figure: weighted components, second minus first, AGE and
+    AGE-SF (length +10.7, priors +14.1 for AGE-SF; index, size comps,
+    recruitment slightly better);
+  * figures: AGE-SF's two minima vs SS3 and truth (SSB and depletion),
+    recruitment deviations, selectivity at age; text: second minimum's
+    SSB within 1.2% of SS3's on average vs 14.6% for the stored fit;
+  * AGE-SF-NP: code-1 end points explained (flat directions without
+    priors; only code 0 grouped; CPU-dependent; the generator refits the
+    lowest free fit), table of its three end-point regions;
+  * comparison arm: table of B0 and depletion per arm, fitting hours
+    (0.32 vs 0.68), why they agree, what only the full multi-start shows.
+* "Fit" section: mentions the multi-start, links the section; "Summary":
+  the dependence on the optimum now points to the section (second AGE-SF
+  minimum close to SS3). The repeated `compare()` helper moved into the
+  section's values chunk (first use).
+* `tests/testthat/test-io-yft-multistart.R`: new test that the cache's
+  tables, `np_free`, comparison bridge and reports match
+  `io_yft_multistart.rds` (objective and B0 of each minimum).
+* NEWS entry (completes #171).
+
+## Local verification (R 4.6.2)
+
+* Cache regenerated in this container (reports only: CPU-independent up to
+  rounding; every objective checked against the saved one).
+* `devtools::document()`: no-op. Full `devtools::test()`: 0 failed,
+  0 errors, 4 skipped, 4800 passed.
+* `vignettes/io-yft-ss3-comparison.qmd` renders with the branch installed
+  (`quarto render`, no warnings); section text and the four main figures
+  checked by eye (LEN panel's y-axis given a minimum range of 0-1, since
+  its starts differ by 1e-12). Cross-references kept off line starts
+  (CLAUDE.md quarto caveat).
+* `data/io_yft_*.rda` and the stored fits unchanged: no benchmark impact.
+
+## Open questions for the user (conservative choices taken)
+
+1. Placement: a section of `io-yft-ss3-comparison.qmd` (issue draft's
+   default), not a new article.
+2. Trajectory, recruitment and selectivity figures show AGE-SF's two
+   minima only (the article's model); AGE's two minima appear in the
+   minima table, the objective-vs-B0 figure and the components figure.
+3. Wording: "SS3's estimate is close to opal's second minimum, which opal's
+   likelihood, priors included, ranks lower" (Section text) and the Summary
+   bullet. The article draws no conclusion about which minimum is "right";
+   both are compared with the truth in the trajectories figure.

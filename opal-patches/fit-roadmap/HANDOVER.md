@@ -16,7 +16,14 @@ The full board is `STATUS.md`; this page is what to do on return.
    ```bash
    gh issue close 188 --repo N-DucharmeBarth-NOAA/opal --comment "Done in #211, merged into dev." && gh issue close 184 --repo N-DucharmeBarth-NOAA/opal --comment "All sub-issues (#185, #186, #187, #188) merged into dev."
    ```
-2. **#192:** track Y is writing a "Multiple minima" section in `io-yft-ss3-comparison.qmd` from #191's stored results. When its branch is ready, the orchestrator adds the open-PR command below.
+2. **#192 is ready to open** (`192-io-yft-minima-article` @ `7d1b0c6`, on `c10b81e`; checked by the orchestrator). A "Multiple minima" section in `io-yft-ss3-comparison.qmd` (after "How we got here"), every number from #191's stored optima, no refits: the minima table (LEN 1, AGE 2, AGE-SF 2, AGE-SF-NP's end points), objective vs B0 for every start, the likelihood components separating the minima, AGE-SF's two minima against SS3 and the truth (the second minimum's SSB is within 1.2% of SS3's, the stored fit's 14.6%), why AGE-SF-NP stops at code 1, and your full-chain vs AGE-SF-only comparison. Local: full tests 4800 pass, article renders, existing cache entries unchanged. Open it:
+   ```bash
+   gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/opal-patches/fit-roadmap/prs/192-io-yft-minima-article/pr-draft.md?ref=claude/fit-track-y" > /tmp/pr-192.md && gh pr create --repo N-DucharmeBarth-NOAA/opal --base dev --head N-DucharmeBarth:192-io-yft-minima-article --title "IO yellowfin article: multiple-minima section (#192)" --body-file /tmp/pr-192.md --no-maintainer-edit
+   ```
+   Three choices track Y made conservatively, for you to confirm in review: (a) a section of the existing article, not a new article; (b) the SSB, deviation and selectivity figures show AGE-SF's two minima only (AGE's two appear in the table and the objective and component figures); (c) the text does not say which minimum is "right": "SS3's estimate is close to opal's second minimum, which opal's likelihood, priors included, ranks lower". #192 and #211 conflict in NEWS.md only; whichever merges second gets a quick rebase. After it merges:
+   ```bash
+   gh issue close 192 --repo N-DucharmeBarth-NOAA/opal --comment "Done in #<PR>, merged into dev." && gh issue close 171 --repo N-DucharmeBarth-NOAA/opal --comment "All sub-issues (#191, #192) merged into dev."
+   ```
 3. **Decide the release** (see `after-roadmap-main-release.md`): merge `dev` into `main`, and the version. Recommendation: 0.2.0, because `main` (0.1.1) has never had the scientific contract v6 change (saved v5 fits must be refitted) or the new fitting API.
 4. **Housekeeping (any time, as N-DucharmeBarth on the fork):** delete `tmp-191-io-yft-run`, `tmp-207-copilot-fix`, and the merged PR branches (`181-attach-diagnostics`, `182-elapsed-time`, `183-gradient-kkt`, `185-phases-store`, `186-phases-fixed`, `187-phases-random`, `193-fit-start-jitter`, `194-multistart`, `195-fit-verbose`, `200-chol-eigen-fallback`, `191-io-yft-multistart`); keep `188-phases-helper` until #211 merges.
 5. **Upstream issues:** close #209 (done in #207); decide #199 later (Opakapaka's lower minimum).
@@ -32,3 +39,4 @@ The full board is `STATUS.md`; this page is what to do on return.
 * 22:40: handover written; release analysis in `after-roadmap-main-release.md`.
 * 02:37 (06 Dec): `dev` `c10b81e` all green (R-CMD-check, pkgdown with the regenerated IO yellowfin files, coverage). #211 not yet re-pushed (track P finishing verification after container restarts); #192 in its final tests and render (track Y).
 * 02:38: #211 rebased onto `c10b81e` (`3f21bfa`, NEWS only; tests, check, article OK). CI running.
+* 02:44: #192 ready to open (`7d1b0c6`); see task 2.

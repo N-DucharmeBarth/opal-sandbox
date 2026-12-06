@@ -30,3 +30,4 @@ The full board is `STATUS.md`; this page is what to do on return.
 (newest last; the orchestrator appends here)
 
 * 22:40: handover written; release analysis in `after-roadmap-main-release.md`.
+* 02:37 (06 Dec): `dev` `c10b81e` all green (R-CMD-check, pkgdown with the regenerated IO yellowfin files, coverage). #211 not yet re-pushed (track P finishing verification after container restarts); #192 in its final tests and render (track Y).

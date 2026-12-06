@@ -7,7 +7,7 @@
   rebased onto upstream `dev` after #208 merged, #187's commits dropped out)
 * Upstream PR: #211 (opened at `3b3332c`)
 * Base: `c10b81e1b9e2796f08a55c3dd3b59d7c866542db` = upstream `dev` tip (merge of #210, #191); previously `daa1723`
-* Head: `3f21bfa9c2e6d37c78dfd0928c914159990d103a` (three commits; previously `3b3332c` on `daa1723`, `fe91a0b` on `f206f36`)
+* Head: `9ec75526fc94358dbddd6f4f902da60ce4dfb5be` (four commits; previously `3f21bfa`, `3b3332c` on `daa1723`, `fe91a0b` on `f206f36`)
 
 ## Commits (own)
 
@@ -129,6 +129,22 @@ from its saved rows.)
 * Article re-rendered: minima 2 of 8 (one phase) vs 0 of 8, gap 0.743,
   IO yellowfin paragraph, sigma_r 0.3037867.
 * Force-pushed with lease (remote was `3b3332c`).
+
+## Copilot review of PR #211 (9ec7552, 2026-12-06)
+
+* Comment: the random-effects example starts from the bundled recruitment
+  deviations, not the zeros the text describes. **Real**:
+  `opaka_quickstart_inputs()$parameters$rdev_y` holds the SS3 reference
+  model's deviations (`opaka_parameters$rdev_y`, from `ss.par`): 74 of 75
+  non-zero, range -1.27 to 0.98. The text said "here zero recruitment
+  deviations" and "the joint objective with zero deviations".
+* Fix (new commit `9ec7552`, vignette only): `rdev_y` set to zero on a
+  local copy of the parameters, with a sentence saying why. Effect in the
+  rendered article: phase 1 objective 2011.277 -> 2168.929; final Laplace
+  objective 1863.910 and sigma_r 0.3037867 unchanged.
+* No R code changed, so no test or check rerun; article re-rendered
+  (quarto, branch library at 3f21bfa's code). Pushed after fetch +
+  ff-only (fast-forward).
 
 ## Open questions for the user
 

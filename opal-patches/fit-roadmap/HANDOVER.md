@@ -12,7 +12,7 @@ The full board is `STATUS.md`; this page is what to do on return.
 
 ## Your tasks on return (top first)
 
-1. **PR #211 (#188):** green on `3f21bfa`; Copilot's one comment (the article's random-effects example started from the bundled non-zero `rdev_y` while the text said zeros) was real and is fixed in `9ec7552` (vignette only; phase 1 objective 2168.929, final fit unchanged). Wait for CI on `9ec7552` (logged below), post the reply, merge, then close the issues:
+1. **PR #211 (#188):** green on `3f21bfa`; Copilot's one comment (the article's random-effects example started from the bundled non-zero `rdev_y` while the text said zeros) was real and is fixed in `9ec7552` (vignette only; phase 1 objective 2168.929, final fit unchanged). **CI on `9ec7552` is all green** (release FAIL 0, pkgdown builds the article, timing-ab pass). Post the reply, merge, then close the issues:
    ```bash
    gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/opal-patches/fit-roadmap/prs/188-phases-helper/reply-copilot-rdev-start.md?ref=claude/lucid-ramanujan-59i15u" > /tmp/r211.md && gh api repos/N-DucharmeBarth-NOAA/opal/pulls/211/comments/4814762293/replies -F body=@/tmp/r211.md
    ```
@@ -46,3 +46,4 @@ The full board is `STATUS.md`; this page is what to do on return.
 * 02:50: #211 all checks green on `3f21bfa` (release FAIL 0; timing-ab pass). Copilot review requested, not yet in.
 * 02:55: Copilot on #211: one low-severity comment (the random-effects example in the article starts from the bundled non-zero `rdev_y`, while the text describes zero deviations). Sent to track P to check and fix.
 * 02:58: #211 Copilot comment real, fixed in `9ec7552` (vignette only); reply drafted (task 1). CI on `9ec7552` running.
+* 03:13: #211 all green on `9ec7552`; ready to merge after the reply (task 1).

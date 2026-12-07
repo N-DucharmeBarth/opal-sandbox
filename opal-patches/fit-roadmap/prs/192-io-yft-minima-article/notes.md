@@ -4,8 +4,9 @@
 * Upstream PR: N-DucharmeBarth-NOAA/opal#212 (opened at `7d1b0c6`)
 * Base: `2a41847` (upstream `dev`, merge of PR #211 = #188); first built on
   `c10b81e`.
-* Head: `31b0be59b6446ace03e6c7a9712e7b6200cbf08a` (one commit). Earlier
-  head: `7d1b0c6` (on `c10b81e`; PR #212 opened at it).
+* Head: `7c31f3d23aacdf73b1fc3a8997a5387517175f79` (two commits: `31b0be5`
+  the section, `7c31f3d` the wording change). Earlier heads: `7d1b0c6` (on
+  `c10b81e`; PR #212 opened at it), `31b0be5`.
 * Issue text from `opal-patches/io-yft-multiple-minima/issue-draft-Y2-article.md`
   and the parent `issue-draft-io-yft-multiple-minima.md` (#171); upstream
   `gh api` is refused in this session. Last sub-issue of #171.
@@ -87,3 +88,53 @@
    likelihood, priors included, ranks lower" (Section text) and the Summary
    bullet. The article draws no conclusion about which minimum is "right";
    both are compared with the truth in the trajectories figure.
+
+## Wording change `7c31f3d` (user's request via the orchestrator)
+
+Minima compared only as better or worse objective; "lower/higher" kept only
+for quantities (B0, SSB). Changed:
+
+* New first paragraph: "Here a fit's *objective* is the value `nlminb()`
+  minimises: the negative log-likelihood, priors and penalties included. A
+  smaller objective is a better fit, and a model's *best minimum* is the one
+  with the smallest objective. The objective of the age-based fits has more
+  than one minimum, ..." (was "The likelihood of the age-based fits has
+  more than one minimum").
+* "each model keeps its lowest-objective fit" -> "its best fit (smallest
+  objective)".
+* Minima table caption "its objective above the model's lowest" -> "how
+  much worse its objective is than the model's best minimum"; column
+  "Above lowest" -> "Objective worse than best by" (also in the AGE-SF-NP
+  table, whose "Lowest start" -> "Best start in region").
+* AGE: "reach the lower one; ... a second minimum 24.8 higher" -> "reach
+  the best one; ... a second minimum whose objective is worse by 24.8".
+* AGE-SF: "Every start near AGE's lower minimum ... reaches AGE-SF's lower
+  minimum, the stored fit ... a second minimum 23.4 higher" -> "AGE's best
+  minimum ... AGE-SF's best minimum, the stored fit ... a second minimum
+  whose objective is worse by 23.4".
+* Objective-vs-B0 figure: caption "objective above the model's lowest" ->
+  "how much worse its objective is than the model's best end point (0 =
+  best; lower is better)"; y axis "Objective above lowest" -> "Objective
+  minus best (lower is better)".
+* "The second minimum's likelihood is worse by" -> "At the second minimum
+  the weighted objective components are worse by".
+* "which opal's likelihood, priors included, ranks lower" -> "which opal's
+  objective (priors included) rates worse".
+* Components caption: "Weighted likelihood components at the second
+  minimum minus those at the first ... Positive values are worse." ->
+  "Weighted objective components at the second minimum minus those at the
+  best minimum ... Positive values are worse at the second minimum."
+* AGE-SF-NP: "refits the free fit with the lowest objective" -> "with the
+  best (smallest) objective"; "stops at the worse optimum with the larger
+  stock ...; started from AGE's second minimum, between the two" -> "stops
+  at the optimum with the worst objective and the larger stock ...;
+  started from AGE's second minimum, at an objective between the two".
+* Arm comparison: "reach AGE's lower minimum" -> "reach AGE's best
+  minimum".
+* Summary: "which its likelihood ranks lower" -> "which opal's objective
+  (priors included) rates worse".
+* NEWS #192: "(the second AGE-SF minimum, 23.4 worse in objective, ...)" ->
+  "(AGE-SF's second minimum, whose objective is worse by 23.4 than the
+  best, ...)".
+* PR draft updated to match. Text and labels only (no code paths changed;
+  tests not re-run); the article re-renders cleanly.

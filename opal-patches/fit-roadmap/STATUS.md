@@ -176,3 +176,4 @@ To do once #188, #191 and #192 have merged (user's request, 2026-12-05):
 * 2026-12-06 03:13: PR #211 green on `9ec7552`.
 * 2026-12-07: user proposes a proper `opal_compare()` (fits and/or diagnostics) to replace the #188 article's local helper. Issue drafted: `opal-patches/fit-compare/issue-draft-opal-compare.md`.
 * 2026-12-07: user posted the #211 reply, merged PR #211 (#188) into `dev` (`2a41847`), closed #188, #184 and #209, opened PR #212 (#192) and issue #213 (`opal_compare()`); fork `dev` synced. Track Y rebases #212 (NEWS); track P starts #213.
+* 2026-12-07: #213 design decisions (user): `what = "phases"` on its own; `fit` max_gradient falls back to the optimisation record without a check (multistart output unchanged via a flag); `largest_diff` in opt$par order plus a new exported utility converting opt$par-order names to array notation and back (added to #213's scope); evaluation sums, unphased phase records, print format and delta as track P proposed.

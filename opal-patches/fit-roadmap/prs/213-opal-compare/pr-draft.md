@@ -39,7 +39,10 @@ New functions for comparing fitted objects. Nothing in fitting changes.
   `opal_phase_records()` instead of its local `compare()` helper and
   hand-built tables. It also compares the two Opakapaka minima with
   `parameters = TRUE` and converts their most different parameter with
-  `opal_par_index()`.
+  `opal_par_index()`. The article now describes minima by their objective,
+  not as lower or higher. It says once that the objective is the negative
+  log-likelihood, priors and penalties included, so smaller is better. It
+  then speaks of the better and the worse minimum.
 * All three functions are in the assessment workflow family and the
   pkgdown reference. NEWS updated.
 
@@ -58,7 +61,28 @@ change.
 - [x] Backward compatibility considered, and any breaking change documented (new exports only; `opal_multistart()` output identical)
 - [x] Roxygen documentation regenerated if signatures changed
 
-VERIFICATION
+### Verified locally (R 4.6.2, RTMB 2.0)
+
+* New tests (`tests/testthat/test-opal-compare.R`):
+  * the fit and check columns, including `delta` = 0.743 between the two
+    Opakapaka minima;
+  * diagnostics with and without Newton steps or phases, and on an
+    attached fit (`NA`);
+  * `largest_diff` = `par_sel[2]` between the minima, and different
+    layouts erroring;
+  * list input, and every input error;
+  * phase records equal to the stored records, with one row for an
+    unphased fit, and `what = "phases"` equal to the stacked records;
+  * `opal_multistart()` columns equal to `opal_compare()`'s, with
+    unchecked fits keeping `NA`;
+  * `opal_par_index()` both ways, round trip, shared level, map-fixed
+    `NA`, and errors.
+* `opal_multistart()` output (tables and minima) identical before and
+  after.
+* Full `devtools::test()`: 0 failures, 0 errors. `R CMD check
+  --no-manual --ignore-vignettes`: no new NOTEs.
+* Default and phased Opakapaka fits identical to `dev`.
+* The article renders with quarto, and its text matches its output.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

@@ -1,8 +1,11 @@
 # #192 IO yellowfin multiple-minima article section: notes
 
 * Fork branch: `N-DucharmeBarth/opal@192-io-yft-minima-article`
-* Base: `c10b81e` (upstream `dev`, merge of PR #210 = #191)
-* Head: `7d1b0c699bf7ac46b4b02ce1f802d034f5f69bf8` (one commit)
+* Upstream PR: N-DucharmeBarth-NOAA/opal#212 (opened at `7d1b0c6`)
+* Base: `2a41847` (upstream `dev`, merge of PR #211 = #188); first built on
+  `c10b81e`.
+* Head: `31b0be59b6446ace03e6c7a9712e7b6200cbf08a` (one commit). Earlier
+  head: `7d1b0c6` (on `c10b81e`; PR #212 opened at it).
 * Issue text from `opal-patches/io-yft-multiple-minima/issue-draft-Y2-article.md`
   and the parent `issue-draft-io-yft-multiple-minima.md` (#171); upstream
   `gh api` is refused in this session. Last sub-issue of #171.
@@ -63,7 +66,17 @@
   (CLAUDE.md quarto caveat).
 * `data/io_yft_*.rda` and the stored fits unchanged: no benchmark impact.
 
-## Open questions for the user (conservative choices taken)
+## Rebase onto `2a41847` (after #211 = #188)
+
+* `dev` changed none of the IO yellowfin files, the article or the test
+  (`git diff c10b81e 2a41847` of them: empty). Conflict in `NEWS.md` only;
+  all entries kept, #192 on top. No regeneration.
+* `document()` no-op; full `devtools::test()` 0 failed, 0 errors,
+  4 skipped, 4821 passed; `io-yft-ss3-comparison.qmd` renders with the
+  branch installed.
+
+## Open questions for the user (conservative choices taken; accepted by
+## the user when opening PR #212 as drafted)
 
 1. Placement: a section of `io-yft-ss3-comparison.qmd` (issue draft's
    default), not a new article.

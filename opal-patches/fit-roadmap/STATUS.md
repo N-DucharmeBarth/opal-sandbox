@@ -39,7 +39,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #187 | P | random effects in the last phase | #186 | merged into `dev` (`daa1723`) | `187-phases-random` @ `f206f36` | `a01ff39` | #208 | CI on `f206f36`: all pass (release FAIL 0, PASS 4717); timing-ab PASS vs `a01ff39`
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | closed (merged in PR #211, `2a41847`); parent #184 closed | `188-phases-helper` @ `9ec7552` | `c10b81e` | #211 | CI on `9ec7552`: all pass (release FAIL 0, PASS 4775); timing-ab PASS vs `c10b81e` | example model Opakapaka (user); closes parent #184 |
 | #191 | Y | IO YFT multi-start generator | #194 | merged into `dev` (`c10b81e`) | `191-io-yft-multistart` @ `bf48be9` | `daa1723` | #210 | CI on `bf48be9`: all pass (release FAIL 0, PASS 4754); timing-ab PASS vs `daa1723`
-| #192 | Y | IO YFT minima article | #191 | PR open; rebased, CI pending | `192-io-yft-minima-article` @ `31b0be5` | `2a41847` | #212 | closes parent #171; 3 open questions (conservative choices) in notes |
+| #192 | Y | IO YFT minima article | #191 | PR open; rebased, CI pending | `192-io-yft-minima-article` @ `7c31f3d` | `2a41847` | #212 | closes parent #171; 3 open questions (conservative choices) in notes |
 | #213 | P | `opal_compare()`, `opal_phase_records()` (outside the roadmap; user's request) | — | in progress (track P), from `2a41847` | `213-opal-compare` | | | | replaces the #188 article's local helper and tables |
 | #200 | D | `chol()` → `eigen()` fallback (OpenBLAS 0.3.20) | — | closed (merged in PR #201, `e32a180`) | `200-chol-eigen-fallback` @ `4958d52` | `b0941d5` | #201 | CI on `4958d52`: all pass (release FAIL 0, PASS 4079); timing-ab PASS vs `b0941d5`
 
@@ -178,3 +178,4 @@ To do once #188, #191 and #192 have merged (user's request, 2026-12-05):
 * 2026-12-07: user posted the #211 reply, merged PR #211 (#188) into `dev` (`2a41847`), closed #188, #184 and #209, opened PR #212 (#192) and issue #213 (`opal_compare()`); fork `dev` synced. Track Y rebases #212 (NEWS); track P starts #213.
 * 2026-12-07: #213 design decisions (user): `what = "phases"` on its own; `fit` max_gradient falls back to the optimisation record without a check (multistart output unchanged via a flag); `largest_diff` in opt$par order plus a new exported utility converting opt$par-order names to array notation and back (added to #213's scope); evaluation sums, unphased phase records, print format and delta as track P proposed.
 * 2026-12-07 04:15: `dev` `2a41847` all green (pkgdown builds the Phased estimation article). Track Y rebased #212 onto `2a41847` (`31b0be5`, NEWS only); full tests 4821 pass, article renders.
+* 2026-12-07 04:35: track Y: better/worse wording on #212 (`7c31f3d`, text and labels only).

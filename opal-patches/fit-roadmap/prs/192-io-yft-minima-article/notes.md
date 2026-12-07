@@ -4,9 +4,10 @@
 * Upstream PR: N-DucharmeBarth-NOAA/opal#212 (opened at `7d1b0c6`)
 * Base: `2a41847` (upstream `dev`, merge of PR #211 = #188); first built on
   `c10b81e`.
-* Head: `7c31f3d23aacdf73b1fc3a8997a5387517175f79` (two commits: `31b0be5`
-  the section, `7c31f3d` the wording change). Earlier heads: `7d1b0c6` (on
-  `c10b81e`; PR #212 opened at it), `31b0be5`.
+* Head: `e6527040f6e3371bdac3875be950045dc019569a` (three commits:
+  `31b0be5` the section, `7c31f3d` the wording change, `e652704` the
+  Copilot fix). Earlier heads: `7d1b0c6` (on `c10b81e`; PR #212 opened at
+  it), `31b0be5`, `7c31f3d`.
 * Issue text from `opal-patches/io-yft-multiple-minima/issue-draft-Y2-article.md`
   and the parent `issue-draft-io-yft-multiple-minima.md` (#171); upstream
   `gh api` is refused in this session. Last sub-issue of #171.
@@ -138,3 +139,27 @@ for quantities (B0, SSB). Changed:
   best, ...)".
 * PR draft updated to match. Text and labels only (no code paths changed;
   tests not re-run); the article re-renders cleanly.
+
+## Copilot review on PR #212 (`extract()` and initial recruitment): real, fixed in `e652704`
+
+* `extract()` (cache generator) sums `lp_rec_w` only for the weighted
+  `recruitment` component; the multi-start tables (`nll_recruitment` in
+  `generate-io-yft-fits.R`'s summariser) add `lp_init_rec_w`.
+* `lp_init_rec_w` is 11.427161 at every reported optimum, so the new
+  reports' recruitment was 11.43 below the tables' (e.g. AGE-SF minimum 1:
+  136.0709 vs 147.4981; minimum 2: 135.7483 vs 147.1755), and their
+  components did not add up to the objective.
+* Fix (new reports only; `extract()` and the existing cache entries
+  untouched): `report_optimum()` adds `sum(lp_init_rec_w)` and checks
+  `sum(nll_w) == objective` within 1e-6 (largest gap now 2.4e-11). After:
+  recruitment equals the tables' (147.4981, 147.1755, ...).
+* The article is unaffected: it shows differences between minima, and the
+  term is the same constant at every optimum. Differences before and after,
+  identical to 4 decimals: AGE-SF (index, length, sizefreq, recruitment,
+  prior) -0.342, 10.7161, -0.7689, -0.3226, 14.0895; AGE -0.5168, 10.172,
+  0, 0.2661, 14.8379. Rendered sentence unchanged ("... recruitment
+  (-0.3)").
+* Checks: cache `models`, `bridge`, `inputs_fingerprint` `all.equal()` to
+  `dev`'s; test extended (reports' recruitment = tables'; components sum to
+  the objective); targeted tests (io-yft-multistart, atomic-matmul,
+  opal-object) 0 failed, 468 passed; article re-rendered.

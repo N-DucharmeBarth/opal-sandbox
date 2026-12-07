@@ -41,6 +41,13 @@ organization, and the user cannot change that. Do not suggest reconnecting
 GitHub or installing the app for it. The user's own GitHub account can push
 to upstream; a session's cannot, whatever `list_repos` reports.
 
+### Orchestrating several sessions
+
+Before starting a multi-PR batch, read `opal-patches/ORCHESTRATION.md`: one
+session per PR, few and final messages, NEWS entries in the PR drafts, small
+models for the CI reader. It is the token-efficient version of the fit
+roadmap's workflow.
+
 ### Fork workflow (default)
 
 Used from the fit roadmap (#181-#195) on; `opal-patches/fit-roadmap/README.md`

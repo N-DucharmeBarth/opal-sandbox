@@ -50,8 +50,8 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 
 | Track | Session | Sandbox branch | Started | Current |
 | --- | --- | --- | --- | --- |
-| A | `session_01DnfY2GwCfJfEvxbGPotqZV` | `claude/fit-track-a` | 2026-12-04 | done (#195, #193, #194) |
-| D | `session_01DnfY2KaQqDeR9EsZZgFC6D` | `claude/fit-track-d` | 2026-12-04 | done (#181, #183, #182, #200) |
+| A | `session_01DnfY2GwCfJfEvxbGPotqZV` | `claude/fit-track-a` | 2026-12-04 | done (#195, #193, #194); session archived 2026-12-07 |
+| D | `session_01DnfY2KaQqDeR9EsZZgFC6D` | `claude/fit-track-d` | 2026-12-04 | done (#181, #183, #182, #200); session archived 2026-12-07 |
 | P | `session_01DnfY2Fg3Z2qPj3xqMaxDfn` | `claude/fit-track-p` | 2026-12-04 | #187; then #188 |
 | Y | `session_01DnfY2FD3Ln4EcvysxqHucF` | `claude/fit-track-y` | 2026-12-05 | #191 |
 | CI reader | `session_01DnfY2H42fdUJTqAxD3MryW` | — (read only, upstream as source) | 2026-12-05 | reads upstream PR checks, runs, logs and issue states for the orchestrator |
@@ -179,3 +179,4 @@ To do once #188, #191 and #192 have merged (user's request, 2026-12-05):
 * 2026-12-07: #213 design decisions (user): `what = "phases"` on its own; `fit` max_gradient falls back to the optimisation record without a check (multistart output unchanged via a flag); `largest_diff` in opt$par order plus a new exported utility converting opt$par-order names to array notation and back (added to #213's scope); evaluation sums, unphased phase records, print format and delta as track P proposed.
 * 2026-12-07 04:15: `dev` `2a41847` all green (pkgdown builds the Phased estimation article). Track Y rebased #212 onto `2a41847` (`31b0be5`, NEWS only); full tests 4821 pass, article renders.
 * 2026-12-07 04:35: track Y: better/worse wording on #212 (`7c31f3d`, text and labels only).
+* 2026-12-07: tracks A and D archived (user). Token-efficient workflow written: `opal-patches/ORCHESTRATION.md` (linked from CLAUDE.md). Copilot on #212: `lp_init_rec_w` missing from new recruitment reports; with track Y.

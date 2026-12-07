@@ -130,6 +130,7 @@ _site/*
 # opal patch series not tied to a case study (opal-patches/<topic>/)
 !opal-patches/*/README.md
 # draft opal issues kept with a patch series
+!opal-patches/ORCHESTRATION.md
 !opal-patches/*/issue-draft-*.md
 !opal-patches/*/review-*.md
 # PR text drafted with a patch series, and the fit-roadmap status board

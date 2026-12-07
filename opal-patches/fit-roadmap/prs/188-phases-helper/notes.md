@@ -6,6 +6,7 @@
 * Fork branch: `188-phases-helper` (first cut from `187-phases-random`;
   rebased onto upstream `dev` after #208 merged, #187's commits dropped out)
 * Upstream PR: #211 (opened at `3b3332c`)
+* **Merged** into upstream `dev` as `2a41847` (merge commit, head `9ec7552`), 2026-12-06; #188 and #184 closed by the user.
 * Base: `c10b81e1b9e2796f08a55c3dd3b59d7c866542db` = upstream `dev` tip (merge of #210, #191); previously `daa1723`
 * Head: `9ec75526fc94358dbddd6f4f902da60ce4dfb5be` (four commits; previously `3f21bfa`, `3b3332c` on `daa1723`, `fe91a0b` on `f206f36`)
 

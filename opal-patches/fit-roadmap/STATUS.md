@@ -173,3 +173,4 @@ To do once #188, #191 and #192 have merged (user's request, 2026-12-05):
 * 2026-12-06 02:50: PR #211 (#188, `3f21bfa`) green and clean; Copilot review requested by the user, pending.
 * 2026-12-06 02:58: Copilot on #211 (non-zero `rdev_y` start vs text) real; track P fixed it in `9ec7552` (vignette only). Reply drafted.
 * 2026-12-06 03:13: PR #211 green on `9ec7552`.
+* 2026-12-07: user proposes a proper `opal_compare()` (fits and/or diagnostics) to replace the #188 article's local helper. Issue drafted: `opal-patches/fit-compare/issue-draft-opal-compare.md`.

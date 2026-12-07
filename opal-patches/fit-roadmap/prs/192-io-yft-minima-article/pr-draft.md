@@ -18,24 +18,29 @@ refitted: every figure and table reports the optima saved in
   recruitment deviations, selectivity at age, weighted likelihood
   components). Its existing entries are unchanged.
 * **Article section**:
+  * the objective defined once (negative log-likelihood, priors and
+    penalties included; smaller is better; the best minimum has the
+    smallest objective); minima are then compared only as better or worse;
   * a table of the minima of LEN, AGE and AGE-SF (starts reaching each,
-    objective above the lowest, B0, terminal depletion, `opal_check()`);
-  * objective against B0 for every start, coloured by minimum;
-  * the weighted likelihood components that separate the two minima of AGE
-    and of AGE-SF (length compositions +10.7 and priors +14.1 at AGE-SF's
-    second minimum; index, index size compositions and recruitment slightly
-    better);
+    how much worse each objective is than the best, B0, terminal
+    depletion, `opal_check()`);
+  * objective minus the best against B0 for every start, coloured by
+    minimum;
+  * the weighted objective components that separate the two minima of AGE
+    and of AGE-SF (at AGE-SF's second minimum, length compositions worse by
+    10.7 and priors by 14.1; index, index size compositions and recruitment
+    slightly better);
   * AGE-SF's two minima against SS3 and the simulated truth: spawning
     biomass and depletion, recruitment deviations, selectivity at age. The
     second minimum, reached only from AGE's second minimum (the R 4.6.2
-    refit's optimum, #170), has a B0 13% larger and a spawning biomass
+    refit's optimum, #170), has an objective worse by 23.4, a B0 13% larger and a spawning biomass
     within 1.2% of SS3's on average, against 14.6% for the stored fit;
   * AGE-SF-NP: why most of its free fits stop with `nlminb()` code 1 (flat
     directions without priors) and form no minimum, which free fit the
     generator refits, and its three end-point regions;
   * the comparison with fitting the chain once (only AGE-SF multi-started):
     the same stored fits in 0.32 rather than 0.68 hours of fitting, because
-    AGE's start from SS3's solution reaches AGE's lower minimum; only the
+    AGE's start from SS3's solution reaches AGE's best minimum; only the
     full multi-start shows AGE's second minimum.
 * The "Fit" and "Summary" sections point to the new section.
 * New test (`test-io-yft-multistart.R`): the cache's tables and reports

@@ -32,7 +32,8 @@ A new exported function in the "assessment workflow" family:
 
 ```r
 opal_compare(..., what = c("fit", "diagnostics"), parameters = FALSE,
-             reference = 1L, summarise = NULL)
+             reference = 1L)
+opal_phase_records(x)
 ```
 
 * `...`: fitted `opal_obj`s, named (`opal_compare(one = fit_a, two = fit_b)`),
@@ -57,33 +58,47 @@ opal_compare(..., what = c("fit", "diagnostics"), parameters = FALSE,
 * `reference`: index or name of the fit that `delta` and the parameter
   differences are measured against (default: the first; `delta` stays
   relative to the lowest objective).
-* `summarise`: an optional function of a fitted object returning a named
-  numeric vector (as in `opal_multistart()`), appended as columns, with the
-  same reserved-name check.
-
 Returns a data frame with class `opal_comparison` (one row per fit, a `fit`
 column with the names) and a `print()` method; the data frame stays usable
 as is.
+
+### `opal_phase_records(x)`: an accessor for one fit's phase records
+
+The article's "What the fit records" chunks read
+`fit$fit$diagnostics$optimisation$phases` directly and build the table with
+`vapply()`. A small exported accessor returns it instead:
+
+* one row per phase: `phase`, `free` (the parameters with any element free,
+  comma-separated), `n_free`, `objective`, `max_gradient`, `max_gradient_kkt`,
+  `n_passes`, `elapsed`;
+* `par` and `active` (the full parameter vector at the end of the phase, and
+  which elements were free) as list-columns, so
+  `records$par[[1]][!records$active[[1]]]` gives phase 1's held values;
+* an unphased fit gives one row (the whole fit as phase 1); an unfitted object
+  errors.
+
+`opal_compare(what = "phases")` stacks `opal_phase_records()` of each fit with
+a `fit` column, so the two cannot disagree.
 
 ### Reuse
 
 * `opal_multistart()` builds its per-start table with the same helpers, so
   the two report the same columns the same way (no change to its output
   columns or values).
-* A phase-level view, `what = "phases"` (one row per fit and phase: `phase`,
-  `free`, `n_free`, `objective`, `max_gradient`, `elapsed`), replaces the
-  hand-built table in the Phased estimation article. It could equally be a
-  separate small function; proposed here as an option of `opal_compare()` to
-  keep one entry point.
+* `what = "phases"` (one row per fit and phase, from `opal_phase_records()`)
+  and `opal_phase_records()` itself replace the hand-built tables in the
+  Phased estimation article.
 
 ## Changes
 
-- [ ] `R/opal-compare.R`: `opal_compare()`, `print.opal_comparison()`, internal
-      column extractors shared with `opal_multistart()`.
+- [ ] `R/opal-compare.R`: `opal_compare()`, `print.opal_comparison()`,
+      `opal_phase_records()`, internal column extractors shared with
+      `opal_multistart()`.
 - [ ] `opal_multistart()`: use the shared extractors; output unchanged
       (existing tests pass unchanged).
-- [ ] Phased estimation article: replace the local `compare()` helper and the
-      hand-built phase table with `opal_compare()`.
+- [ ] Phased estimation article: replace the local `compare()` helper with
+      `opal_compare()` and the hand-built phase tables with
+      `opal_phase_records()` / `opal_compare(what = "phases")`.
 - [ ] Roxygen (family "assessment workflow"), `_pkgdown.yml`, NEWS, tests.
 
 ## Tests
@@ -99,11 +114,15 @@ as is.
 * A list input (`opal_multistart(keep = "all")$fits`) gives the same rows as
   passing the fits one by one.
 * `opal_multistart()`'s table is identical before and after the refactor.
+* `opal_phase_records()`: a two-phase fit gives two rows whose `objective`,
+  `par` and `active` equal the stored records; an unphased fit gives one row;
+  `opal_compare(what = "phases")` equals the stacked records.
 * No change to fitting: no smoke timing change expected.
 
 ## Out of scope
 
-Comparing fits of different models (different data or structure) beyond the
+A `summarise =` argument (user-defined extra columns, as in
+`opal_multistart()`); comparing fits of different models (different data or structure) beyond the
 objective and checks, and statistical comparisons (AIC, likelihood-ratio
 tests): possible later additions.
 

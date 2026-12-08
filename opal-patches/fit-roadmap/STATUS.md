@@ -12,8 +12,8 @@ Upstream CI is read by the CI-reader session (`session_01DnfY2H42fdUJTqAxD3MryW`
 
 | Ref | Commit | Checked |
 | --- | --- | --- |
-| upstream `dev` | `2a41847` (merge of PR #211, #188) | 2026-12-07 |
-| fork `dev` | `2a41847` (synced, fast-forward) | 2026-12-07 |
+| upstream `dev` | `92f7ce1` (merge of PR #212, #192) | 2026-12-08 |
+| fork `dev` | `92f7ce1` (synced, fast-forward) | 2026-12-08 |
 
 ## Issues
 
@@ -39,7 +39,7 @@ Issue text is read from the drafts in `opal-patches/<topic>/issue-draft-*.md`.
 | #187 | P | random effects in the last phase | #186 | merged into `dev` (`daa1723`) | `187-phases-random` @ `f206f36` | `a01ff39` | #208 | CI on `f206f36`: all pass (release FAIL 0, PASS 4717); timing-ab PASS vs `a01ff39`
 | #188 | P | `opal_phases()`, vignette | #186 (#187) | closed (merged in PR #211, `2a41847`); parent #184 closed | `188-phases-helper` @ `9ec7552` | `c10b81e` | #211 | CI on `9ec7552`: all pass (release FAIL 0, PASS 4775); timing-ab PASS vs `c10b81e` | example model Opakapaka (user); closes parent #184 |
 | #191 | Y | IO YFT multi-start generator | #194 | merged into `dev` (`c10b81e`) | `191-io-yft-multistart` @ `bf48be9` | `daa1723` | #210 | CI on `bf48be9`: all pass (release FAIL 0, PASS 4754); timing-ab PASS vs `daa1723`
-| #192 | Y | IO YFT minima article | #191 | PR open; green, ready to merge (reply to Copilot pending) | `192-io-yft-minima-article` @ `e652704` | `2a41847` | #212 | CI on `e652704`: all pass (release FAIL 0, PASS 4811); timing-ab PASS vs `2a41847` | closes parent #171; 3 open questions (conservative choices) in notes |
+| #192 | Y | IO YFT minima article | #191 | closed (merged in PR #212, `92f7ce1`); parent #171 closed | `192-io-yft-minima-article` @ `e652704` | `2a41847` | #212 | CI on `e652704`: all pass (release FAIL 0, PASS 4811); timing-ab PASS vs `2a41847` | closes parent #171; 3 open questions (conservative choices) in notes |
 | #213 | P | `opal_compare()`, `opal_phase_records()` (outside the roadmap; user's request) | — | PR open (#214); CI green; Copilot review: 3 points with track P | `213-opal-compare` @ `760e588` | `2a41847` | #214 | CI on `760e588`: all pass (release FAIL 0, PASS 4867); timing-ab PASS vs `2a41847` | | replaces the #188 article's local helper and tables |
 | #200 | D | `chol()` → `eigen()` fallback (OpenBLAS 0.3.20) | — | closed (merged in PR #201, `e32a180`) | `200-chol-eigen-fallback` @ `4958d52` | `b0941d5` | #201 | CI on `4958d52`: all pass (release FAIL 0, PASS 4079); timing-ab PASS vs `b0941d5`
 
@@ -53,7 +53,7 @@ Parents (no PR of their own): #190 (with #194), #180 (with #182),
 | A | `session_01DnfY2GwCfJfEvxbGPotqZV` | `claude/fit-track-a` | 2026-12-04 | done (#195, #193, #194); session archived 2026-12-07 |
 | D | `session_01DnfY2KaQqDeR9EsZZgFC6D` | `claude/fit-track-d` | 2026-12-04 | done (#181, #183, #182, #200); session archived 2026-12-07 |
 | P | `session_01DnfY2Fg3Z2qPj3xqMaxDfn` | `claude/fit-track-p` | 2026-12-04 | #187; then #188 |
-| Y | `session_01DnfY2FD3Ln4EcvysxqHucF` | `claude/fit-track-y` | 2026-12-05 | #191 |
+| Y | `session_01DnfY2FD3Ln4EcvysxqHucF` | `claude/fit-track-y` | 2026-12-05 | #191; done (#191, #192); session archived 2026-12-08 |
 | CI reader | `session_01DnfY2H42fdUJTqAxD3MryW` | — (read only, upstream as source) | 2026-12-05 | reads upstream PR checks, runs, logs and issue states for the orchestrator |
 
 ## After the roadmap
@@ -183,3 +183,4 @@ To do once #188, #191 and #192 have merged (user's request, 2026-12-05):
 * 2026-12-07 04:39: track P: #213 ready (`760e588`, 4 commits on `2a41847`): `opal_compare()`, `opal_phase_records()`, `opal_par_index()`, article updated incl. better/worse wording; full tests 4887 pass, multistart tables identical.
 * 2026-12-07 04:44: Copilot on #212 (`lp_init_rec_w` missing from new reports) real; fixed in `e652704` (new reports only; differences between minima unchanged). Reply drafted.
 * 2026-12-08: #212 green on `e652704`, ready to merge. #214 (#213) green on `760e588`; Copilot: layout check by names only, `max()` of an empty diff, print() duplicate arguments; with track P.
+* 2026-12-08: user merged PR #212 (#192) into `dev` (`92f7ce1`), closed #192 and #171: **the fit roadmap (#181-#195) is complete**. Fork `dev` synced. Track Y archived. Open: #213 (PR #214, review fixes with track P), then the release decision.

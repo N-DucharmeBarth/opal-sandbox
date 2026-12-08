@@ -7,7 +7,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | W1 release-prep PR into `dev` | merged (#217, `93f05b3`); worker archived | `release-0.2.0` @ `4046229` (base `46c6456`) | | drafts on `claude/release-0.2.0` @ `f0f46b2`; check_pkgdown not run (no `quarto` R pkg) |
 | Discussions decision | done: on, discussion created by user | | | |
 | `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | timing-ab harness error (BASE=main lacks io_yft data); on hold until the fixes PR merges |
-| Release fixes PR into `dev` (Copilot 1, 2, 4, 6 + timing-ab) | PR open, CI + Copilot | `release-0.2.0-fixes` @ `92a4555` (base `93f05b3`) | #219 | drafts merged into orchestrator branch; worker session_01DnfY2J3JJSXxuCkoVufets |
+| Release fixes PR into `dev` (Copilot 1, 2, 4, 6 + timing-ab) | merged (`a8f9e8b`) | `release-0.2.0-fixes` @ `92a4555` | #219 | drafts merged into orchestrator branch; worker session_01DnfY2J3JJSXxuCkoVufets |
 | Issues for Copilot 3, 5, 7 | drafts written; user to post | | | `issue-draft-{render-force-push,composition-pooled-bins,cessation-sd-defaults}.md` |
 | `dev` level with `main` | not started | | | |
 | Tag `v0.2.0` and release notes | not started | | | |
@@ -39,3 +39,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-08 23:21: side task (user): living devlog in the sandbox. Decided: `devlog/<handle>/YYYY-MM-DD-<slug>.md`, one file per entry; handles `nico`, `phil`, `darcy`; orchestrators write one entry per wave; generated `INDEX.md`; agents may push new devlog entries directly to `main` (1a). Worker started (Sonnet, session_01DnfY2ForMUJcGbZBY2R1bX, branch `claude/devlog`): README, generator + workflow, CLAUDE.md rule, four seed entries for nico.
 * 2026-12-08 23:25: devlog worker done and archived: `claude/devlog` @ `7fb9536` (one commit on `main` `f3af7e3`; README, generator, workflow, CLAUDE.md first section, ORCHESTRATION checklist item, 4 seed entries for nico). Merged into the orchestrator branch (clean). Awaiting user OK to fast-forward sandbox `main` to it. Follow-up: devlog entry after #218/#219 and the release.
 * 2026-12-08: added devlog entry `nico/2026-12-08-claude-workflow-lessons.md` (user asked for more workflow lessons); with user approval fast-forwarded sandbox `main` `f3af7e3` → `25bc8c9` (`claude/devlog`). `devlog-index` workflow queued on `main` (INDEX already current, so no commit expected).
+* 2026-12-08: user merged #219 (`a8f9e8b`); fork `dev` synced. Worker session_01DnfY2J3JJSXxuCkoVufets archived. Replies to the 7 Copilot comments on #218 and the codetools one on #219 drafted in `replies/` with `post-replies.sh` (finds comment ids by path, issue numbers by title; DRY=1 previews).

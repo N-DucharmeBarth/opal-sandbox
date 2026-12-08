@@ -3,15 +3,17 @@
 * Issue: #213 (`opal_compare()`; spec: `opal-patches/fit-compare/issue-draft-opal-compare.md`
   on the orchestrator's branch, posted unchanged).
 * Fork branch: `213-opal-compare`
-* Base: `2a41847` = upstream `dev` tip (merge of #211, #188)
-* Head: `760e588075e5871ea1f2cc6574a0e224a71b5972`
+* Upstream PR: #214 (opened at `760e588`)
+* Base: `92f7ce184a97e84de73be51e3ab3189e235faeb7` = upstream `dev` tip (merge of #212, #192); previously `2a41847`
+* Head: `054bb6478eed8479017573d6a5373a2a7ff508b2` (five commits; previously `760e588` on `2a41847`)
 
 ## Commits
 
-* `766974c` opal_compare() and opal_phase_records() (#213)
-* `ec46eba` opal_compare() max_gradient fallback; opal_par_index() (#213)
-* `75c4997` Phased Estimation article: opal_compare(), opal_phase_records(), opal_par_index() (#213)
-* `760e588` Phased Estimation article: better and worse minima (#213)
+* `aa1d000` opal_compare() and opal_phase_records() (#213) (was `766974c`)
+* `4d56c2f` opal_compare() max_gradient fallback; opal_par_index() (#213) (was `ec46eba`)
+* `af38767` Phased Estimation article: opal_compare(), opal_phase_records(), opal_par_index() (#213) (was `75c4997`)
+* `d7bdb44` Phased Estimation article: better and worse minima (#213) (was `760e588`)
+* `054bb64` opal_compare(): layout, empty-parameter and print fixes (#214 review)
 
 ## Decisions (user, via the orchestrator, 2026-12-07)
 
@@ -61,6 +63,32 @@
 * Article rendered with quarto against the installed branch (`760e588`):
   compare tables, phase records, `par_sel[2]` -> `par_sel[1, 2]`,
   better/worse wording with the 0.743 gap computed inline.
+
+## Copilot review of PR #214 (054bb64, 2026-12-08)
+
+All three points real; each reproduced by a test that fails on `760e588`'s
+`R/opal-compare.R` and passes on the fix:
+1. *Layout check by names only*: small fixture, `par_sel` map on elements
+   1-2 vs 3-4 (and levels swapped): identical `opt$par` names, compared
+   silently (difference 41, `largest_diff` `par_sel[2]`). Now also compares
+   `.opal_par_elements()` (array element <-> opt name) and errors.
+2. *Empty parameter vector*: `opal_profile()` on the small fixture's only
+   free parameter attaches fits with no estimated fixed effects;
+   `max_abs_par_diff` was `-Inf` with warnings. Now 0 (n_par 0,
+   `largest_diff` NA).
+3. *Print options*: `print(cmp, digits = 3)` and
+   `print(records, row.names = TRUE)` errored ("matched by multiple actual
+   arguments"). The compact defaults now apply only when the caller does
+   not supply them (also positional `print(cmp, 3)`).
+
+Rebased onto `92f7ce1` (#212 merged) in the same push: NEWS.md conflicts
+only, all entries kept. Verification at `054bb64`: `devtools::document()`
+clean; `test-opal-compare.R` 106 passed; full `devtools::test()` 545 test
+blocks, 4937 passed, 0 failed, 0 errors, 4 skipped; `R CMD check` only the
+2 pre-existing NOTEs; vs `92f7ce1` default and fixed-effect phased
+Opakapaka fits identical; `opal_multistart()` identical to the baseline;
+article rendered (better/worse table, `par_sel[1, 2]`). Force-pushed with
+lease (remote was `760e588`).
 
 ## Open questions for the user
 

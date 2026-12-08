@@ -67,6 +67,10 @@ context, so cost per turn grows with the session's age. The drivers were:
 
 * The session that owns the fork cannot attach upstream (both repositories
   are named `opal`), so upstream API reads need a second session. Keep it, but:
+  * start it with upstream as its source (`create_session` `source_url`
+    https://github.com/N-DucharmeBarth-NOAA/opal): that gives `gh api` read.
+    Attaching upstream with `add_repo` read to a session started elsewhere
+    gives anonymous git only, and every `gh api` call is refused (403);
   * run it on a smaller model (`model: "sonnet"` or `"haiku"` in
     `create_session`; it only runs `gh api` GET and summarises);
   * give it a fixed reply format and ask for **one message per PR when CI has

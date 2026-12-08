@@ -6,7 +6,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | --- | --- | --- | --- | --- |
 | W1 release-prep PR into `dev` | merged (#217, `93f05b3`); worker archived | `release-0.2.0` @ `4046229` (base `46c6456`) | | drafts on `claude/release-0.2.0` @ `f0f46b2`; check_pkgdown not run (no `quarto` R pkg) |
 | Discussions decision | done: on, discussion created by user | | | |
-| `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | waiting for user paste of failing log + Copilot comments |
+| `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | timing-ab failing; CI reader session_01DnfY2KUmWWFkikr9sS1rpo |
 | `dev` level with `main` | not started | | | |
 | Tag `v0.2.0` and release notes | not started | | | |
 
@@ -20,3 +20,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-08: user opened #218 (`dev` → `main`), requested a Copilot review; one CI check failing. Started CI/review reader (Sonnet, session_01DnfY2H3LzNgK3sRm8Tu6GE): read-only, diagnose the failure, collect Copilot points, at most two reports.
 * 2026-12-08: CI reader could not read upstream: `add_repo` read gives only anonymous git; `gh api` on upstream is 403 (API needs a push attach, which the Claude App cannot get for the NOAA org). Reader archived. Asked the user to paste the failing check log and the Copilot comments. Lesson for ORCHESTRATION.md: CI reader sessions no longer work; use user pastes.
 * 2026-12-08: #218 checks (user paste): 9 pass, 4 pending, 1 skipped (instructions), 1 fail: `benchmark.yaml/timing-ab` (smoke A/B, HEAD = test merge, BASE = `main` 0.1.1; run 48156906180 still in progress, log not yet available). Waiting for the log: a timing gate is waivable with `performance-accepted` + `Performance rationale:`; convergence/count gates are not (see 174-multistart-count-gate).
+* 2026-12-08: cause of the reader failure: it was started with the sandbox as source and `add_repo` upstream read (anonymous git only). The fit roadmap's reader had upstream as its `source_url`, which gives `gh api` read. New reader started that way (Sonnet, session_01DnfY2KUmWWFkikr9sS1rpo); user paste no longer needed.

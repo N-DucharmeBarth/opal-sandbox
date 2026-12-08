@@ -6,7 +6,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | --- | --- | --- | --- | --- |
 | W1 release-prep PR into `dev` | merged (#217, `93f05b3`); worker archived | `release-0.2.0` @ `4046229` (base `46c6456`) | | drafts on `claude/release-0.2.0` @ `f0f46b2`; check_pkgdown not run (no `quarto` R pkg) |
 | Discussions decision | done: on, discussion created by user | | | |
-| `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | timing-ab harness error (BASE=main lacks io_yft data); user decision: merge over it or fix harness in `dev`; CI reader session_01DnfY2KUmWWFkikr9sS1rpo |
+| `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | timing-ab harness error (BASE=main lacks io_yft data); all other checks green; Copilot 7 comments; user decision pending (fix PR into `dev` before merge?) |
 | `dev` level with `main` | not started | | | |
 | Tag `v0.2.0` and release notes | not started | | | |
 
@@ -22,3 +22,12 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-08: #218 checks (user paste): 9 pass, 4 pending, 1 skipped (instructions), 1 fail: `benchmark.yaml/timing-ab` (smoke A/B, HEAD = test merge, BASE = `main` 0.1.1; run 48156906180 still in progress, log not yet available). Waiting for the log: a timing gate is waivable with `performance-accepted` + `Performance rationale:`; convergence/count gates are not (see 174-multistart-count-gate).
 * 2026-12-08: cause of the reader failure: it was started with the sandbox as source and `add_repo` upstream read (anonymous git only). The fit roadmap's reader had upstream as its `source_url`, which gives `gh api` read. New reader started that way (Sonnet, session_01DnfY2KUmWWFkikr9sS1rpo); user paste no longer needed.
 * 2026-12-08: CI reader: #218 timing-ab (BASE `ad6ba77` = main, HEAD test merge `4422356`) fails in step "Measure interleaved BASE and HEAD timing" at case `io_yft_fn`: `data set 'io_yft_data' not found` in the BASE (0.1.1) library, then RTMB `Not compatible with requested type`. No gate ran: harness error, not waivable by `performance-accepted`. opaka cases ran. Fix location if wanted: `tests/testthat/helper-benchmark.R` `benchmark_timing_cases()` / `dev/run-benchmark-ab.R` (skip cases whose data are absent from BASE). memory, oldrel, Copilot pending. Asked the user: merge over it (recommended; one-off, `main` gets io_yft data with this merge) or fix in `dev` first.
+* 2026-12-08 21:04: CI reader final report (reader archived). All checks green except timing-ab (harness error). Copilot review on #218 (7 comments):
+  1. `R/opal-io.R:87` (High): re-saving an R<=4.5 assessment with an `opal_profile()` result leaves legacy identities on nested fits; on R>=4.6 they error. Recursive migration + test.
+  2. `R/utils.R:3` (High): `.opal_matmul` missing from `opal_globals()` (`R/model.R`), so `opal_mcmc()` workers cannot resolve it. **Verified** by the orchestrator. One line + test.
+  3. `.github/workflows/render-rmarkdown.yaml:58` (Med): force-push to `dev` makes the diff empty and skips renders. CI only.
+  4. `R/opal-par-index.R:11` (Med): zero-length parameter blocks make `data.frame()` error in `opal_par_index()` / `opal_compare(parameters = TRUE)`. **Verified** (`array` has length 1 when n = 0).
+  5. `R/opal-posterior.R:113` (Med): minbin/maxbin pooled rows lose the pooled tail edges; plot edges and density divisor wrong.
+  6. `R/opal-sensitivity.R:129` (Med): grid checkpoint key omits `phases`, so scenarios differing only in phases reuse one fit. Key code checked: identity + control + fit_args only.
+  7. `R/parameters.R:63` (Med): cessation + SD-linear growth: default SD reference lengths from the cessation curve at A1/A2, not log_L1/log_L2. Changes numeric defaults if fixed.
+  Proposed to user: one fix PR into `dev` for 1, 2, 4, 6 and the timing-ab harness (skip cases whose data BASE lacks); 3, 5, 7 as issues for later (7 changes defaults, 5 is plotting).

@@ -6,7 +6,9 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | --- | --- | --- | --- | --- |
 | W1 release-prep PR into `dev` | merged (#217, `93f05b3`); worker archived | `release-0.2.0` @ `4046229` (base `46c6456`) | | drafts on `claude/release-0.2.0` @ `f0f46b2`; check_pkgdown not run (no `quarto` R pkg) |
 | Discussions decision | done: on, discussion created by user | | | |
-| `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | timing-ab harness error (BASE=main lacks io_yft data); all other checks green; Copilot 7 comments; user decision pending (fix PR into `dev` before merge?) |
+| `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | timing-ab harness error (BASE=main lacks io_yft data); on hold until the fixes PR merges |
+| Release fixes PR into `dev` (Copilot 1, 2, 4, 6 + timing-ab) | worker running (opus, session_01DnfY2J3JJSXxuCkoVufets) | `release-0.2.0-fixes` | | drafts on `claude/release-0.2.0-fixes` |
+| Issues for Copilot 3, 5, 7 | drafts to write (orchestrator) | | | after `copilot-218.md` arrives |
 | `dev` level with `main` | not started | | | |
 | Tag `v0.2.0` and release notes | not started | | | |
 
@@ -31,3 +33,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
   6. `R/opal-sensitivity.R:129` (Med): grid checkpoint key omits `phases`, so scenarios differing only in phases reuse one fit. Key code checked: identity + control + fit_args only.
   7. `R/parameters.R:63` (Med): cessation + SD-linear growth: default SD reference lengths from the cessation curve at A1/A2, not log_L1/log_L2. Changes numeric defaults if fixed.
   Proposed to user: one fix PR into `dev` for 1, 2, 4, 6 and the timing-ab harness (skip cases whose data BASE lacks); 3, 5, 7 as issues for later (7 changes defaults, 5 is plotting).
+* 2026-12-08 21:10: user decided: fix 1, 2, 4, 6 and timing-ab before merging #218; 3, 5, 7 as issues later. Started the fixes worker (opus, session_01DnfY2J3JJSXxuCkoVufets; NEWS "Bug fixes" under 0.2.0) and a Haiku session (session_01DnfY2EvJnDBG6heN2ftWd4, upstream source) to write Copilot's comments verbatim, with suggestions, to `copilot-218.md` on `claude/release-0.2.0-copilot-218`.

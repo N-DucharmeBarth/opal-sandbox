@@ -10,7 +10,8 @@ estimates will not change. Nothing else in 0.2.0 changes the contract.
 
 ## Issues and changes since 0.1.1
 
-Detailed entries are in `NEWS.md` (0.1.2-0.1.5).
+Detailed entries are in `NEWS.md` (0.1.2-0.1.5); version and NEWS summary
+prepared in #217.
 
 - Fitting API: `opal_fit(verbose =, start =, newton_steps =)` (#195, #193,
   #178), `opal_jitter()` (#193), `opal_multistart()` (#194),
@@ -33,8 +34,8 @@ Detailed entries are in `NEWS.md` (0.1.2-0.1.5).
 - The release pkgdown site is deployed from `main` (`/opal/dev/` keeps
   building from `dev`).
 - Scheduled workflows start on `main`, including the weekly development
-  report (posts to the "Weekly Development Reports" Discussion; create it by
-  hand if Discussions are on, otherwise the run only warns).
+  report (posts to the "Weekly Development Reports" Discussion; Discussions
+  are enabled and the discussion exists).
 - The Copilot setup workflow is read from `main`; after merging, run the
   manual setup and check a dev-based Copilot task restores the cache.
 

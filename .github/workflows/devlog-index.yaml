@@ -1,0 +1,55 @@
+# Regenerates devlog/INDEX.md when a devlog entry is pushed to main.
+name: devlog-index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "devlog/**/*.md"
+      - "devlog/build-index.py"
+      - "!devlog/INDEX.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: devlog-index
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Build index
+        run: python3 devlog/build-index.py
+
+      - name: Commit index if changed
+        run: |
+          if git diff --quiet -- devlog/INDEX.md; then
+            echo "INDEX.md is up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add devlog/INDEX.md
+          git commit -m "devlog: update INDEX.md [skip ci]"
+          for attempt in 1 2 3 4; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "push rejected (attempt $attempt); rebasing"
+            git fetch origin main
+            git rebase origin/main
+            python3 devlog/build-index.py
+            git add devlog/INDEX.md
+            git diff --cached --quiet || git commit --amend --no-edit
+            sleep $((attempt * 5))
+          done
+          echo "could not push INDEX.md" >&2
+          exit 1

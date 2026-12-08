@@ -188,3 +188,4 @@ To do once #188, #191 and #192 have merged (user's request, 2026-12-05):
 * 2026-12-08 18:16: track P: #214's three Copilot points real, fixed in `054bb64` with the rebase onto `92f7ce1`; full tests 4937 pass. Replies drafted.
 * 2026-12-08 18:29: PR #214 green on `054bb64`; user posted the three replies.
 * 2026-12-08: user merged PR #214 (#213) into `dev` (`b395f4c`), closed #213; fork `dev` synced; track P archived (final cost ~$66). Open: #199 (worker session_01DnfY2FUPpgM2gpG7DCzjdR), then the release.
+* 2026-12-08 18:56: #199 worker: branch `199-opakapaka-second-minimum` @ `0467afb` on `b395f4c` (article only; `opal_compare()` + `opal_par_index()` name `par_sel[1, 2]`). Given to the user to open.

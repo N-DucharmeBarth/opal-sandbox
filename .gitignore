@@ -143,6 +143,8 @@ _site/*
 !opal-patches/fit-roadmap/prs/*/notes.md
 !opal-patches/fit-roadmap/prs/*/pr-draft.md
 !opal-patches/fit-roadmap/prs/*/reply-*.md
+# release-0.2.0 per-PR notes, drafts and A/B summaries
+!opal-patches/release-0.2.0/prs/*/*.md
 
 # NPO swordfish SS3 bridge: commit only what the tests read (inputs, *.ss_new,
 # ss3.par, ss_summary.sso; the full Report.sso of B7 and B7s only). Placed last

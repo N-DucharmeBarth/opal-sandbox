@@ -156,3 +156,9 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 !case-studies/npo-swo/model-files/ss3/07-index-month-1/Report.sso
 !case-studies/npo-swo/model-files/ss3/07s-index-month-1/Report.sso
 !case-studies/npo-swo/model-files/ss3/*/ss_summary.sso
+
+# development log (devlog/<handle>/YYYY-MM-DD-<slug>.md, README, generated INDEX, generator)
+!devlog/*.md
+!devlog/*/*.md
+!devlog/build-index.py
+!devlog/*/.gitkeep

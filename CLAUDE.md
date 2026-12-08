@@ -1,5 +1,22 @@
 # Notes for Claude Code
 
+## Development log (read first)
+
+`devlog/` is the running record of what was done, decided and learned. At the
+start of every session read `devlog/README.md` and `devlog/INDEX.md`, then
+the full entries from the last ~14 days plus older ones whose topics match
+your task.
+
+* Orchestrators write one entry per wave or milestone
+  (`devlog/<handle>/YYYY-MM-DD-<slug>.md`, template in the README); workers
+  do not (their notes stay in `opal-patches/<topic>/prs/`).
+* Permission: a session may push NEW files under `devlog/<handle>/` directly
+  to `main`, and nothing else there. From a clean checkout of `origin/main`
+  (e.g. a separate `git worktree`), add only the entry, commit,
+  `git push origin HEAD:main`; on rejection
+  `git fetch origin main && git rebase origin/main` and retry. Never edit or
+  delete another author's entry; `devlog/INDEX.md` is generated, not edited.
+
 ## R environment in cloud containers
 
 R is not preinstalled. `shared/setup/install-r-opal.sh` installs R 4.6.2,

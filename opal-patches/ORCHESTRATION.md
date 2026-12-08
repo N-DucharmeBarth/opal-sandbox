@@ -144,6 +144,8 @@ pace in this batch at much lower cost.
    finished worker, start the next.
 8. End of batch: release-prep PR (NEWS, version), then the `dev` → `main`
    decision (`fit-roadmap/after-roadmap-main-release.md` is the template).
+9. At the end of each wave, the orchestrator writes a devlog entry
+   (`devlog/README.md`) and pushes it to `main` as it describes.
 
 ### Kickoff prompt (orchestrator)
 

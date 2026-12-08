@@ -4,7 +4,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 
 | Item | State | Branch @ head | PR | Notes |
 | --- | --- | --- | --- | --- |
-| W1 release-prep PR into `dev` | not started | `release-0.2.0` | | |
+| W1 release-prep PR into `dev` | worker running (session_01DnfY2HtrYGdFBMWPs6nYae) | `release-0.2.0` | | |
 | Discussions decision | open (user) | | | |
 | `dev` → `main` PR | not started | `dev` | | |
 | `dev` level with `main` | not started | | | |

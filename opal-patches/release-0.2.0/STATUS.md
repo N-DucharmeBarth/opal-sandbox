@@ -6,7 +6,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | --- | --- | --- | --- | --- |
 | W1 release-prep PR into `dev` | merged (#217, `93f05b3`); worker archived | `release-0.2.0` @ `4046229` (base `46c6456`) | | drafts on `claude/release-0.2.0` @ `f0f46b2`; check_pkgdown not run (no `quarto` R pkg) |
 | Discussions decision | done: on, discussion created by user | | | |
-| `dev` → `main` PR | user to open | `dev` | | |
+| `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | CI reader session_01DnfY2H3LzNgK3sRm8Tu6GE | `dev` | | |
 | `dev` level with `main` | not started | | | |
 | Tag `v0.2.0` and release notes | not started | | | |
 
@@ -17,3 +17,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-08: W1 worker reported: `release-0.2.0` @ `4046229` (one commit: DESCRIPTION 0.2.0, NEWS 0.2.0 section). Checked: contains upstream `dev` `46c6456`, head matches, diff DESCRIPTION + NEWS only. Tests pass; R CMD check 2 NOTEs (pre-existing); `pkgdown::check_pkgdown()` not run (R `quarto` missing), so CI's pkgdown job is the NEWS check. Worker added #181-#183, portable checksums and #170 to the NEWS bullets (from existing NEWS). Drafts merged into the orchestrator branch. Sent user W2 step 1 command and the Discussions reminder.
 * 2026-12-08: user opened the release-prep PR into `dev` (number not yet recorded; this session cannot read upstream).
 * 2026-12-08: user merged #217 into `dev` (`93f05b3`, DESCRIPTION 0.2.0); fork `dev` synced to `93f05b3`; W1 worker archived. Discussions enabled and "Weekly Development Reports" discussion created by the user. `pr-draft-main.md` updated (Discussions done, #217). Sent user the `dev` → `main` command (W2 step 3).
+* 2026-12-08: user opened #218 (`dev` → `main`), requested a Copilot review; one CI check failing. Started CI/review reader (Sonnet, session_01DnfY2H3LzNgK3sRm8Tu6GE): read-only, diagnose the failure, collect Copilot points, at most two reports.

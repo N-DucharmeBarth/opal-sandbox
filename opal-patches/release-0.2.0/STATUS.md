@@ -6,7 +6,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | --- | --- | --- | --- | --- |
 | W1 release-prep PR into `dev` | merged (#217, `93f05b3`); worker archived | `release-0.2.0` @ `4046229` (base `46c6456`) | | drafts on `claude/release-0.2.0` @ `f0f46b2`; check_pkgdown not run (no `quarto` R pkg) |
 | Discussions decision | done: on, discussion created by user | | | |
-| `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | CI reader session_01DnfY2H3LzNgK3sRm8Tu6GE | `dev` | | |
+| `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | CI reader session_01DnfY2H3LzNgK3sRm8Tu6GE |
 | `dev` level with `main` | not started | | | |
 | Tag `v0.2.0` and release notes | not started | | | |
 

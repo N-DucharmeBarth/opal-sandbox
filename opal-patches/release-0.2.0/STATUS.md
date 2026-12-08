@@ -13,3 +13,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 ## Log
 
 * 2026-12-08: plan written by the fit-roadmap orchestrator; upstream `dev` = `46c6456`.
+* 2026-12-08: orchestrator started; fork `dev` = upstream `dev` = `46c6456` (checked). W1 worker started (Sonnet), outcome branch `claude/release-0.2.0`.

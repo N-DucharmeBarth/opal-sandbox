@@ -6,7 +6,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | --- | --- | --- | --- | --- |
 | W1 release-prep PR into `dev` | merged (#217, `93f05b3`); worker archived | `release-0.2.0` @ `4046229` (base `46c6456`) | | drafts on `claude/release-0.2.0` @ `f0f46b2`; check_pkgdown not run (no `quarto` R pkg) |
 | Discussions decision | done: on, discussion created by user | | | |
-| `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | CI reader session_01DnfY2H3LzNgK3sRm8Tu6GE |
+| `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | waiting for user paste of failing log + Copilot comments |
 | `dev` level with `main` | not started | | | |
 | Tag `v0.2.0` and release notes | not started | | | |
 
@@ -18,3 +18,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-08: user opened the release-prep PR into `dev` (number not yet recorded; this session cannot read upstream).
 * 2026-12-08: user merged #217 into `dev` (`93f05b3`, DESCRIPTION 0.2.0); fork `dev` synced to `93f05b3`; W1 worker archived. Discussions enabled and "Weekly Development Reports" discussion created by the user. `pr-draft-main.md` updated (Discussions done, #217). Sent user the `dev` → `main` command (W2 step 3).
 * 2026-12-08: user opened #218 (`dev` → `main`), requested a Copilot review; one CI check failing. Started CI/review reader (Sonnet, session_01DnfY2H3LzNgK3sRm8Tu6GE): read-only, diagnose the failure, collect Copilot points, at most two reports.
+* 2026-12-08: CI reader could not read upstream: `add_repo` read gives only anonymous git; `gh api` on upstream is 403 (API needs a push attach, which the Claude App cannot get for the NOAA org). Reader archived. Asked the user to paste the failing check log and the Copilot comments. Lesson for ORCHESTRATION.md: CI reader sessions no longer work; use user pastes.

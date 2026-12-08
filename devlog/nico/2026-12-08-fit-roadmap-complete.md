@@ -27,6 +27,7 @@ title: Fit roadmap (#180-#195) merged into dev, with #199, #200 and #213
 ## Gotchas / lessons
 * Issue closing keywords never fire because PRs target `dev`, not the default branch `main`: the user closes issues by hand.
 * NEWS.md conflicts made about half of all rebases; see the 2026-12-07 workflow entry.
+* The workflow lessons (access, fork mechanics, CI diagnosis, reviews) are collected in the 2026-12-08 "Lessons from building the multi-session Claude workflow" entry.
 * A CI failure on one runner type can be a library-kernel problem, not the PR (#196's first release run).
 
 ## Open threads

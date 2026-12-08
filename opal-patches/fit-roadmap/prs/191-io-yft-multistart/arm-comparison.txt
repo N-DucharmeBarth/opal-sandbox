@@ -1,0 +1,83 @@
+stored AGE-SF: old 15601.9871525636 new 15601.9871525636 diff 0.00e+00, max|dpar| 0.00e+00
+hours:
+multistart      arm_b 
+ 0.6835738  0.3237347 
+arm_b fit/refit hours: 0.2585894 0.06514529 
+LEN: selected-optimum max |par a - par b| = 4.50e-14
+AGE: selected-optimum max |par a - par b| = 0.00e+00
+AGE-SF: selected-optimum max |par a - par b| = 0.00e+00
+AGE-SF-NP: selected-optimum max |par a - par b| = 1.94e+01
+     model arm n_starts n_minima selected    objective delta_best conv max_grad
+       LEN   a        9        1      ss3 14406.584798   0.00e+00    0  1.1e-11
+       LEN   b        1        1      ss3 14406.584798   5.46e-12    0  8.2e-12
+       AGE   a       10        2      ss3 14625.285970   0.00e+00    0  4.5e-12
+       AGE   b        1        1      ss3 14625.285970   0.00e+00    0  4.5e-12
+    AGE-SF   a       12        2 jitter_8 15601.987153   0.00e+00    0  8.2e-12
+    AGE-SF   b       11        1 jitter_8 15601.987153   0.00e+00    0  8.2e-12
+ AGE-SF-NP   a       12        1      ss3 14933.350190   2.09e+01    0  7.4e-02
+ AGE-SF-NP   b        1        0      age 14912.409169   9.73e-05    1  2.6e-02
+ check  log_B0 B0_Mt    dep                             cpu
+  TRUE 15.2254 4.096 0.3072 AMD EPYC 9V45 96-Core Processor
+  TRUE 15.2254 4.096 0.3072 AMD EPYC 7763 64-Core Processor
+  TRUE 15.1755 3.896 0.2984 AMD EPYC 7763 64-Core Processor
+  TRUE 15.1755 3.896 0.2984 AMD EPYC 7763 64-Core Processor
+  TRUE 15.2265 4.100 0.3643 AMD EPYC 7763 64-Core Processor
+  TRUE 15.2265 4.100 0.3643 AMD EPYC 7763 64-Core Processor
+ FALSE 15.3698 4.732 0.4048 AMD EPYC 9V74 80-Core Processor
+ FALSE 15.2583 4.233 0.3743 AMD EPYC 7763 64-Core Processor
+
+All minima per model and arm:
+LEN a : 14406.5848 (n=9, B0 4.096, dep 0.307, from ss3) 
+LEN b : 14406.5848 (n=1, B0 4.096, dep 0.307, from ss3) 
+AGE a : 14625.2860 (n=9, B0 3.896, dep 0.298, from ss3); 14650.0452 (n=1, B0 4.378, dep 0.343, from jitter_7) 
+AGE b : 14625.2860 (n=1, B0 3.896, dep 0.298, from ss3) 
+AGE-SF a : 15601.9872 (n=11, B0 4.100, dep 0.364, from jitter_8); 15625.3591 (n=1, B0 4.622, dep 0.398, from age_minimum_2) 
+AGE-SF b : 15601.9872 (n=11, B0 4.100, dep 0.364, from jitter_8) 
+AGE-SF-NP a : 14933.3502 (n=1, B0 4.732, dep 0.405, from ss3) 
+AGE-SF-NP b :  
+
+AGE minimum 2 - minimum 1, largest differences:
+     i    name     m1      m2   diff
+[1] "jitter_7"
+multistart      arm_b 
+ 0.6835738  0.3237347 
+LEN 
+  minimum objective n_starts start delta      B0 terminal_depletion
+1       1  14406.58        9   ss3     0 4095647          0.3071791
+AGE 
+  minimum objective n_starts    start   delta      B0 terminal_depletion
+1       1  14625.29        9      ss3  0.0000 3896265          0.2984484
+2       2  14650.05        1 jitter_7 24.7592 4377857          0.3428755
+AGE-SF 
+  minimum objective n_starts         start  delta      B0 terminal_depletion
+1       1  15601.99       11      jitter_8  0.000 4100026          0.3643135
+2       2  15625.36        1 age_minimum_2 23.372 4621886          0.3983072
+AGE-SF-NP 
+  minimum objective n_starts start delta      B0 terminal_depletion
+1       1  14933.35        1   ss3     0 4731758          0.4048081
+           start objective convergence max_gradient minimum      B0
+1            ss3  14933.35           0  0.073644408       1 4731758
+2            age  14912.41           1  0.025787914      NA 4232523
+3         stored  14912.41           1  0.014039677      NA 4232527
+4  age_minimum_2  14917.07           1  0.053523638      NA 4504002
+5       jitter_1  14912.41           1  0.012769033      NA 4232512
+6       jitter_2  14912.41           1  0.016791477      NA 4232604
+7       jitter_3  14912.41           1  0.005227596      NA 4232544
+8       jitter_4  14912.41           1  0.045900926      NA 4232616
+9       jitter_5  14912.41           1  0.056868378      NA 4232620
+10      jitter_6  14912.41           1  0.009582668      NA 4232598
+11      jitter_7  14912.41           1  0.021644386      NA 4232549
+12      jitter_8  14912.41           1  0.009788090      NA 4232629
+   terminal_depletion
+1           0.4048081
+2           0.3743390
+3           0.3743287
+4           0.3918886
+5           0.3743433
+6           0.3743284
+7           0.3743431
+8           0.3743289
+9           0.3743278
+10          0.3743266
+11          0.3743345
+12          0.3743267

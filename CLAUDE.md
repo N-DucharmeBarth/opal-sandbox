@@ -41,6 +41,13 @@ organization, and the user cannot change that. Do not suggest reconnecting
 GitHub or installing the app for it. The user's own GitHub account can push
 to upstream; a session's cannot, whatever `list_repos` reports.
 
+### Orchestrating several sessions
+
+Before starting a multi-PR batch, read `opal-patches/ORCHESTRATION.md`: one
+session per PR, few and final messages, NEWS entries in the PR drafts, small
+models for the CI reader. It is the token-efficient version of the fit
+roadmap's workflow.
+
 ### Fork workflow (default)
 
 Used from the fit roadmap (#181-#195) on; `opal-patches/fit-roadmap/README.md`
@@ -87,7 +94,11 @@ Use it only if the user asks for it.
   upstream): `unset GITHUB_TOKEN` so the CLI stops using the Codespace's
   automatic token, then `gh auth login` (GitHub.com, HTTPS, "Login with a
   web browser", enter the code shown). Remind the user of this when a push,
-  `gh pr create` or `gh workflow run` is refused.
+  `gh pr create` or `gh workflow run` is refused. The user's `gh` login is
+  `N-DucharmeBarth-NOAA`, which has no write access to the fork
+  (`N-DucharmeBarth`): `gh pr create` from the fork needs
+  `--no-maintainer-edit`, and writes to the fork (deleting branches) need
+  the `N-DucharmeBarth` account (see the fit roadmap's "User commands").
 * Commands for the user need no editing: real branch names and fixed paths,
   never a `/path/to/...` placeholder, steps chained with `&&`. One command
   per block where they can run separately.

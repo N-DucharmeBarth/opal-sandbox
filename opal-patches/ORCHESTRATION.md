@@ -15,6 +15,9 @@ about how sessions are organised and how they talk.
 | Track P (4 PRs + #213) | 40+ | 510k+ |
 | Track Y (2 PRs) | 25+ | 360k |
 | Track D (4 PRs) | ~20 | 337k |
+| #199 worker (1 PR, Sonnet, one report) | ~1.15 | 133k |
+
+The #199 worker, run the way this page describes, cost about 1/20 of a long-lived track per PR.
 
 Almost all of it was **cache reads**: every turn re-reads the session's whole
 context, so cost per turn grows with the session's age. The drivers were:

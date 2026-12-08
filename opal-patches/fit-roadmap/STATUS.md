@@ -12,8 +12,8 @@ Upstream CI is read by the CI-reader session (`session_01DnfY2H42fdUJTqAxD3MryW`
 
 | Ref | Commit | Checked |
 | --- | --- | --- |
-| upstream `dev` | `b395f4c` (merge of PR #214, #213) | 2026-12-08 |
-| fork `dev` | `b395f4c` (synced, fast-forward) | 2026-12-08 |
+| upstream `dev` | `46c6456` (merge of PR #216, #199) | 2026-12-08 |
+| fork `dev` | `46c6456` (synced, fast-forward) | 2026-12-08 |
 
 ## Issues
 
@@ -189,3 +189,4 @@ To do once #188, #191 and #192 have merged (user's request, 2026-12-05):
 * 2026-12-08 18:29: PR #214 green on `054bb64`; user posted the three replies.
 * 2026-12-08: user merged PR #214 (#213) into `dev` (`b395f4c`), closed #213; fork `dev` synced; track P archived (final cost ~$66). Open: #199 (worker session_01DnfY2FUPpgM2gpG7DCzjdR), then the release.
 * 2026-12-08 18:56: #199 worker: branch `199-opakapaka-second-minimum` @ `0467afb` on `b395f4c` (article only; `opal_compare()` + `opal_par_index()` name `par_sel[1, 2]`). Given to the user to open.
+* 2026-12-08: user opened PR #216 (#199), Copilot review clean, merged into `dev` (`46c6456`), closed #199; fork `dev` synced. #199 worker (Sonnet, ~$1.15) and the CI reader archived. **Fit roadmap and follow-ups complete.** Next: opal 0.2.0 release, `opal-patches/release-0.2.0/` (new orchestrator).

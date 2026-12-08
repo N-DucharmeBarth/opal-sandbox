@@ -48,3 +48,4 @@ The full board is `STATUS.md`; this page is what to do on return.
 * 02:58: #211 Copilot comment real, fixed in `9ec7552` (vignette only); reply drafted (task 1). CI on `9ec7552` running.
 * 03:13: #211 all green on `9ec7552`; ready to merge after the reply (task 1).
 * 2026-12-07: user back. #211 merged (`2a41847`); #188, #184, #209 closed; #212 (#192) opened; #213 (`opal_compare()`) posted, track P on it. Remaining: #212 merge, #213 PR, then the release decision.
+* 2026-12-08: all done. Roadmap, #213 and #199 merged and closed; the release continues in `opal-patches/release-0.2.0/` with a new orchestrator.

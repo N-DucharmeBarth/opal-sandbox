@@ -115,7 +115,7 @@
             seed_curve(sel_type_f[f[1]], target, pla_q, dq4$len_mid)
         pq4$par_sel[f, ] = matrix(sq$par, length(f), 6, byrow = TRUE)
     }
-    fits$O4q = fit_model(dq4, pq4, q_map(pq4, sel_map(group_f, sel_type_f)), "O4q")
+    fits$O4q = fit_multistart(dq4, pq4, q_map(pq4, sel_map(group_f, sel_type_f)), "O4q")
     report_summary("O4q", fits$O4q)
     saveRDS(list(fits = fits), out_file)
 

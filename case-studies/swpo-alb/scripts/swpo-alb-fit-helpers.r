@@ -90,6 +90,38 @@
              seconds = proc.time()[["elapsed"]] - t0)
     }
 
+    # Fits with opal's own selectivity estimated are not fully converged
+    # (knife-edge widths at their bounds; see the vignette), and from a single
+    # start the optimiser path decides where they stop: under R 4.6.2 and
+    # opal 0.2.0, O2 from its default start stops 8.7 above the point that
+    # 6 of 8 jittered starts reach. Fit from the default start and from
+    # n_jitter starts drawn by opal_jitter() around it (uniform, +/- scale on
+    # the optimiser's scale, clipped to fit_model()'s bounds), keep the lowest
+    # objective, and record every end point in $starts.
+    fit_multistart = function(data, start, map, label, n_jitter = 8L, scale = 0.1, seed = 17L) {
+        if (!is.null(saved[[label]])) return(saved[[label]])
+        ob = MakeADFun(cmb(opal_model, data), start, map = map, silent = TRUE)
+        jit = opal_jitter(opal_obj(data = data, parameters = start, map = map), n = n_jitter,
+                          scale = scale, seed = seed)
+        stopifnot(identical(names(jit$start), names(ob$par)), max(abs(jit$start - ob$par)) < 1e-10)
+        runs = lapply(jit, function(v) {
+            pp = ob$env$parList(v)
+            for (k in names(pp)) attributes(pp[[k]]) = attributes(start[[k]])
+            fit_model(data, pp, map, label)
+        })
+        starts = data.table(start = names(runs), objective = vapply(runs, `[[`, 0, "objective"),
+                            max_gradient = vapply(runs, `[[`, 0, "max_gradient"),
+                            at_bound = vapply(runs, `[[`, 0L, "at_bound"),
+                            log_B0 = vapply(runs, function(x) x$par[["log_B0"]], 0),
+                            seconds = vapply(runs, `[[`, 0, "seconds"))
+        best = runs[[which.min(starts$objective)]]
+        best$starts = starts
+        best$start_used = starts$start[which.min(starts$objective)]
+        cat(sprintf("%s: %d starts, objectives %.3f-%.3f, best from %s\n", label, nrow(starts),
+                    min(starts$objective), max(starts$objective), best$start_used))
+        best
+    }
+
     annual_start = function(p) {
         p = with_growth(p, g_mid$par)
         p$init_rdev_a[] = 0

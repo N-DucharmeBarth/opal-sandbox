@@ -84,7 +84,8 @@
         dd = make_data(sel, pool, dm)
         p = start
         if (dm) p$log_lf_tau = rep(log(50), dd$n_fishery)
-        fit = fit_model(dd, p, make_map(p, dd, sel == "opal", dm, sd2), label)
+        fit = if (sel == "opal") fit_multistart(dd, p, make_map(p, dd, TRUE, dm, sd2), label) else
+            fit_model(dd, p, make_map(p, dd, FALSE, dm, sd2), label)
         cat(sprintf("%-8s objective %.2f  log_B0 %.3f  max grad %.2g  at bound %d  SD2 %.2f\n", label,
                     fit$objective, fit$par[["log_B0"]], fit$max_gradient, fit$at_bound,
                     exp(fit$parameters$log_SD2)))

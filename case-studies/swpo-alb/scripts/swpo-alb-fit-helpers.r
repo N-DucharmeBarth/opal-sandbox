@@ -85,7 +85,47 @@
              parameters = ob$env$parList(op$par), at_bound = sum(op$par <= lower + 1e-4 | op$par >= upper - 1e-4),
              lp = c(cpue = sum(r$lp_cpue), lf = sum(r$lp_lf), rec = sum(r$lp_rec), penalty = sum(r$lp_penalty)),
              sb = r$spawning_biomass_y, sb0 = r$spawning_biomass0_y, recruits = r$number_ysa[, 1, 1],
-             cpue_pred = r$cpue_pred, sel_fya = r$sel_fya[, 1, ], seconds = proc.time()[["elapsed"]] - t0)
+             cpue_pred = r$cpue_pred, sel_fya = r$sel_fya[, 1, ],
+             hrate_max_y = apply(r$hrate_ysa, 1, max),   # largest harvest rate by time step
+             seconds = proc.time()[["elapsed"]] - t0)
+    }
+
+    # Fits with opal's own selectivity estimated are not fully converged
+    # (knife-edge widths at their bounds; see the vignette), and from a single
+    # start the optimiser path decides where they stop: under R 4.6.2 and
+    # opal 0.2.0, O2 from its default start stops 8.7 above the point that
+    # 6 of 8 jittered starts reach (and O3, O4 stop 25-1300 above the best of several jittered starts). Fit from the default start and from
+    # n_jitter starts drawn by opal_jitter() around it (uniform, +/- scale on
+    # the optimiser's scale, clipped to fit_model()'s bounds), keep the lowest
+    # objective, and record every end point in $starts.
+    fit_multistart = function(data, start, map, label, n_jitter = 24L, scale = 0.1, seed = 17L) {
+        if (!is.null(saved[[label]])) return(saved[[label]])
+        ob = MakeADFun(cmb(opal_model, data), start, map = map, silent = TRUE)
+        jit = opal_jitter(opal_obj(data = data, parameters = start, map = map), n = n_jitter,
+                          scale = scale, seed = seed)
+        stopifnot(identical(names(jit$start), names(ob$par)), max(abs(jit$start - ob$par)) < 1e-10)
+        runs = lapply(jit, function(v) {
+            pp = ob$env$parList(v)
+            for (k in names(pp)) attributes(pp[[k]]) = attributes(start[[k]])
+            # a start can fail (e.g. a Dirichlet-multinomial alpha <= 0 on the
+            # way); it is recorded with an NA objective
+            tryCatch(fit_model(data, pp, map, label), error = function(e)
+                list(objective = NA_real_, max_gradient = NA_real_, at_bound = NA_integer_,
+                     par = c(log_B0 = NA_real_), seconds = NA_real_, error = conditionMessage(e)))
+        })
+        starts = data.table(start = names(runs), objective = vapply(runs, `[[`, 0, "objective"),
+                            max_gradient = vapply(runs, `[[`, 0, "max_gradient"),
+                            at_bound = vapply(runs, `[[`, 0L, "at_bound"),
+                            log_B0 = vapply(runs, function(x) x$par[["log_B0"]], 0),
+                            seconds = vapply(runs, `[[`, 0, "seconds"),
+                            error = vapply(runs, function(x) x$error %||% NA_character_, ""))
+        best = runs[[which.min(starts$objective)]]
+        best$starts = starts
+        best$start_used = starts$start[which.min(starts$objective)]
+        cat(sprintf("%s: %d starts (%d failed), objectives %.3f-%.3f, best from %s\n", label, nrow(starts),
+                    sum(is.na(starts$objective)), min(starts$objective, na.rm = TRUE),
+                    max(starts$objective, na.rm = TRUE), best$start_used))
+        best
     }
 
     annual_start = function(p) {

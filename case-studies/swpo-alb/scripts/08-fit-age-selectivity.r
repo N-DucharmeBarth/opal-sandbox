@@ -94,7 +94,7 @@
             m$log_lf_tau = factor(k)
         }
         if (sd2) m$log_SD2 = factor(1)
-        fit = fit_model(dd, p, m, label)
+        fit = fit_multistart(dd, p, m, label)
         cat(sprintf("%-7s objective %.2f  log_B0 %.3f  max grad %.2g  at bound %d  SD2 %.2f\n", label,
                     fit$objective, fit$par[["log_B0"]], fit$max_gradient, fit$at_bound,
                     exp(fit$parameters$log_SD2)))
@@ -138,5 +138,5 @@
                                                    age = rep(ages, d0$n_fishery),
                                                    sel = as.vector(t(fits[[id]]$sel_fya))))))
     sel_age[, name := fishery_names[fishery]]
-    saveRDS(list(fits = fits, summary = summary_dt, trajectory = traj, sel_age = sel_age, seed_rmse = seed_rmse),
+    saveRDS(list(fits = fits, session = session_record(), summary = summary_dt, trajectory = traj, sel_age = sel_age, seed_rmse = seed_rmse),
             out_file)

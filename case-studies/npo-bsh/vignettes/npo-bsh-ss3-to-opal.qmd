@@ -43,6 +43,7 @@ library(patchwork)
 bridge  = readRDS(file.path("data", "npo-bsh-ss3-bridge-cache.rds"))
 profile = readRDS(file.path("data", "npo-bsh-ss3-r0-profile-cache.rds"))
 opal_c  = readRDS(file.path("data", "npo-bsh-opal-cache.rds"))
+ms_o2   = opal_c$o2_multistart
 
 theme_set(theme_bw(base_size = 11) +
           theme(legend.position = "bottom", panel.grid.minor = element_blank()))
@@ -551,7 +552,7 @@ initial F doubled (0.11 to 0.22) and depleted the 1971 stock to 0.37 of B~0~.
 
 ```{r}
 #| label: tbl-fits
-#| tbl-cap: "Fits. The objective values are opal's and are not comparable with SS3's likelihood (different constants, and opal's compositions are predicted differently)."
+#| tbl-cap: "Fits. The objective values are opal's and are not comparable with SS3's likelihood (different constants, and opal's compositions are predicted differently). The length NLL is the sum of opal's reported multinomial terms, which use unrounded fractional counts (opal 0.1.3), and the objective equals the sum of its weighted reported terms."
 knitr::kable(S[, .(Model = model, `Est. par.` = n_par,
                    Objective = ifelse(is.na(objective), "", fmt(objective, 2)),
                    `Max gradient` = ifelse(is.na(max_gradient), "", sci(max_gradient, 1)),
@@ -584,7 +585,17 @@ compositions by `r fmt(o1$lp_lf - o2$lp_lf, 0)` units over O1 while
 indices by `r fmt(abs(o2$lp_cpue - o1$lp_cpue), 1)`, and the
 optimiser does not settle (several widths move to the flat ends of the double
 normal, where the gradient vanishes). Its depletion of
-`r fmt(o2$depletion_2020, 3)` should not be read as an estimate.
+`r fmt(o2$depletion_2020, 3)` should not be read as an estimate. Refitting
+O2 from eight jittered starts (`opal_multistart()` with `opal_jitter()`,
+scale 0.1) confirms this: the starts end at
+`r length(unique(round(ms_o2$table$objective)))` different objective values
+between `r fmt(min(ms_o2$table$objective), 1)` and
+`r fmt(max(ms_o2$table$objective), 1)`, none of them checked as a
+verified optimum, and the lowest (`r fmt(ms_o2$best$objective, 1)`) has B~0~
+`r fmt(ms_o2$best$B0, 0)` and terminal depletion
+`r fmt(ms_o2$best$depletion_2020, 3)`. The O2 reported here is the fit from SS3's
+curves, as for the previous opal version; the best start is not adopted
+because it is no more credible as an estimate.
 
 ## What moves opal away from SS3
 
@@ -757,6 +768,7 @@ selectivity and the compositions.
 cat(sprintf("Caches: bridge %s (SS3 %s); opal %s (opal %s, r4ss %s, R %s).\n",
             bridge$made_at, bridge$ss3_version, opal_c$created,
             opal_c$session$opal, opal_c$session$r4ss, opal_c$session$r))
+cat(sprintf("opal commit %s.\n", opal_c$session$opal_sha))
 ```
 
 ::: {.content-visible when-format="html"}

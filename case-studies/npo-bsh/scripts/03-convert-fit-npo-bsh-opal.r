@@ -190,6 +190,10 @@
     fits_file = file.path(dir_cache, "npo-bsh-opal-fits.rds")
     refit = !file.exists(fits_file) || identical(Sys.getenv("NPO_BSH_REFIT"), "true")
     saved = if (refit) list() else readRDS(fits_file)
+    # Stored fits from an earlier model contract (v5, opal <= 0.1.2) cannot be
+    # reused: refit them
+    if (!refit) invisible(lapply(saved[c("O1", "O2")], check_opal_contract, path = fits_file,
+        refit = "Refit with NPO_BSH_REFIT=true scripts/03-convert-fit-npo-bsh-opal.r."))
 
     # O1: SS3 selectivity fixed
     o1 = o0
@@ -214,7 +218,22 @@
     b$upper[i_sel] = sb$upper
     o2 = opal_update(o2, bounds = list(lower = b$lower, upper = b$upper)) %>% opal_build()
     fit_o2 = if (refit) fit_opal(o2) else saved$O2
-    if (refit) saveRDS(list(O1 = fit_o1, O2 = fit_o2), fits_file, compress = "xz")
+    check_opal_contract(fit_o1, path = "O1 fit"); check_opal_contract(fit_o2, path = "O2 fit")
+
+    # O2 does not settle (see the vignette): the same fit from eight jittered
+    # starts shows how many minima it reaches. The O2 reported is the fit from
+    # SS3's curves above, not the best start.
+    o2_multistart = if (refit) {
+        ms = opal_multistart(fit_o2, opal_jitter(fit_o2, n = 8L, scale = 0.1, seed = 1L, around = "start"),
+                             n_passes = 3L, check = FALSE,
+                             control = list(eval.max = 1e5, iter.max = 1e5), keep = "all")
+        r_best = opal_report(ms$fit)
+        list(table = as.data.table(ms$table)[, .(start, objective, convergence, elapsed)],
+             best = list(start = ms$settings$selected, objective = ms$fit$fit$opt$objective,
+                         B0 = exp(ms$fit$fit$opt$par[["log_B0"]]),
+                         depletion_2020 = r_best$static_depletion_y[converted$data$n_year]))
+    } else saved$O2_multistart
+    if (refit) saveRDS(list(O1 = fit_o1, O2 = fit_o2, O2_multistart = o2_multistart), fits_file, compress = "xz")
 
 #_____________________________________________________________________________
 # Diagnostics: what moves O1 away from SS3
@@ -283,6 +302,17 @@
                                   B0 = ssb0_ss3, ssb_2020 = last(ts_ss3$SpawnBio),
                                   depletion_2020 = last(ts_ss3$SpawnBio) / ssb0_ss3),
                        summary_dt, fill = TRUE)
+    # opal's objective is the sum of its weighted reported terms (opal#155,
+    # fixed in 0.1.3; under 0.1.2 O1's objective exceeded them by ~270)
+    w_terms = c("lp_prior_w", "lp_penalty_w", "lp_rec_w", "lp_init_rec_w",
+                "lp_cpue_w", "lp_lf_w", "lp_wf_w")
+    unreported = vapply(c("O1", "O2", "O1-noLF", "O1-mid"), function(id) {
+        x = models[[id]]
+        r = opal_report(x)
+        x$fit$opt$objective - sum(vapply(r[w_terms], sum, numeric(1L)))
+    }, numeric(1L))
+    stopifnot("objective differs from the sum of its weighted reported terms" =
+              all(abs(unreported) < 1e-6))
     print(summary_dt)
 
     # Index fits
@@ -314,6 +344,9 @@
         created     = format(Sys.time(), tz = "UTC", usetz = TRUE),
         session     = list(r = as.character(getRversion()),
                            opal = as.character(packageVersion("opal")),
+                           opal_sha = tryCatch(utils::packageDescription("opal")$RemoteSha %||%
+                                                   Sys.getenv("OPAL_SHA", NA_character_),
+                                               error = function(e) NA_character_),
                            r4ss = as.character(packageVersion("r4ss"))),
         fleets      = data.table(fishery = seq_along(ss3_fleet_f), ss3_fleet = ss3_fleet_f,
                                  name = converted$meta$dims$.fleet_names[ss3_fleet_f],
@@ -328,6 +361,7 @@
         summary     = summary_dt,
         trajectory  = trajectory,
         cpue        = cpue,
-        selectivity = selectivity
+        selectivity = selectivity,
+        o2_multistart = o2_multistart
     )
     saveRDS(cache, file.path(dir_cache, "npo-bsh-opal-cache.rds"), compress = "xz")

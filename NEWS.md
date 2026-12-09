@@ -1,5 +1,42 @@
 # opal-sandbox (development)
 
+- 2026/12/09: The case studies are rebuilt with R 4.6.2 and opal 0.2.0
+  (`02a0ad2`, tag v0.2.0, model contract v6), issue #17.
+  - Environment: `renv.lock`, `tests.yaml` and `shared/setup/install-r-opal.sh`
+    pin R 4.6.2 and opal `02a0ad2`; `check_opal_contract()`
+    (`shared/ss3-to-opal/opal-contract.R`) stops with a refit message when a
+    stored fit is not contract v6. The caches record the opal commit in
+    `opal_sha`. `README.md` and `CLAUDE.md` state the versions.
+  - io-yft: caches, the stored workflow fit (now contract v6) and the three
+    vignettes rebuilt. Every fit reproduces its previous optimum (objective
+    within 7.6e-10 relative); reported `lp_lf` is about 1.3% lower (opal#155).
+  - epo-bet: O0, O1 and O1-noComp reproduce the 0.1.2 fits (<= 2e-14
+    relative); O2 is fitted from the default start and six jittered starts and
+    the lowest objective is kept, because the default start stops 11 objective
+    units above the ridge's optimum. The objective now equals the sum of the
+    reported terms (opal#155), so the "unreported" gap is removed.
+  - npo-bsh: O1, O1-noLF and O1-mid reproduce their optima (objective within
+    1e-11); O2, which never converged, stops 2.1 higher in 8 s instead of
+    774 s. Decision: O2 stays the fit from SS3's curves; the jittered-start
+    check (new in script 03, eight starts, six distinct objectives, none
+    verified) is reported in the vignette and not adopted. Reported `lp_lf`
+    is about 18% higher (unrounded counts, opal#155) and the objective equals
+    the sum of its weighted reported terms (it exceeded it by 269 for O1 under
+    0.1.2).
+  - npo-swo: B7 and the sex-averaged B7s reproduce their opal 0.1.3 optima
+    (objective within 2.3e-8 relative; B0 within 7.2e-6).
+  - swpo-alb: opal fits, profiles and the vignette rebuilt; the MFCL bridge
+    is not re-run. Fits with opal's own selectivity are fitted from 25 starts
+    (`opal_jitter()`), which reproduces O2's family but finds lower minima for
+    O2-split, O3 and O4 (the old points were local minima). Decision: the
+    lower O4-fix minimum is the headline: 487 kt in 2022, depletion 0.64,
+    against MFCL's 860 kt and 0.75 (previously 886 kt and 0.76). Fits with
+    MFCL's selectivity are unchanged (<= 2e-10).
+  - `simulations/timing/01-om-inputs.r` reads the refitted io-yft workflow
+    fit (contract v6) instead of the v5 `opal-export/` snapshot, which opal
+    0.2.0 cannot read; the snapshot is unchanged. wcpo-bet: the scripts were
+    run under R 4.6.2 (see `orchestration/sandbox-17/prs/claude-sandbox-17-wrapup/notes.md`).
+
 - 2026/12/02: `shared/setup/install-r-opal.sh` installs R 4.6.2 (opal's
   version since opal#170) into `/opt/renv46`. conda-forge's R packages are
   not built for R 4.6, so it takes only R, compilers, system libraries and

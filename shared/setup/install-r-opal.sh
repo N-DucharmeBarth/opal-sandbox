@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# R 4.6.2 + opal (dev) + r4ss + Quarto for the opal-sandbox case studies.
+# R 4.6.2 + opal 0.2.0 (02a0ad2) + r4ss + Quarto for the opal-sandbox case studies.
 # For containers where CRAN and package-manager hosts are blocked but
 # conda-forge and `git clone` from GitHub work. Installs into /opt/renv46;
 # about 30 min on 4 cores (31 min in a clean run), almost all of it compiling
@@ -15,7 +15,8 @@ set -euo pipefail
 
 PREFIX=${PREFIX:-/opt/renv46}
 WORK=${WORK:-$HOME/r-setup}
-OPAL_REF=${OPAL_REF:-dev}
+# opal 0.2.0 (tag v0.2.0); keep in step with renv.lock and tests.yaml
+OPAL_REF=${OPAL_REF:-02a0ad2ffcbdee4dafcd811474ed40319cb2b430}
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 mkdir -p "$WORK/src" && cd "$WORK"
 

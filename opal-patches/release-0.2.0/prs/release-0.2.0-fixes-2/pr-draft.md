@@ -57,7 +57,7 @@ What changes:
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (CHECK_SUMMARY; full `devtools::test()`: TESTS_SUMMARY)
+- [x] `devtools::check()` passes locally (`R CMD check --no-manual --ignore-vignettes`: 2 NOTEs, both already on `dev`; full `devtools::test()`: 0 failures)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no golden outputs change; one new regression test per fix)
 - [x] Backward compatibility considered, and any breaking change documented (no breaking change; `prior_mapped_only` profiles change as above)
 - [x] Roxygen documentation regenerated if signatures changed (no signature change; `man/opal_profile.Rd` `@details`)

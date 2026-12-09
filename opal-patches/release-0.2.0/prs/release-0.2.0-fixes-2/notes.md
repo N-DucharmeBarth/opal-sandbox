@@ -1,7 +1,7 @@
 # release-0.2.0-fixes-2: fixes from the Copilot re-review of #218
 
 * Fork branch: `N-DucharmeBarth/opal` `release-0.2.0-fixes-2`, head
-  `HEAD_SHA` (one commit).
+  `bfcaad0` (one commit).
 * Base: `upstream/dev` `a8f9e8b` (merge of #219).
 * PR into `dev`. Version unchanged (0.2.0). `NEWS.md`: three bullets appended
   to the existing "Bug fixes, found in the review of #218" list at the end of
@@ -82,11 +82,11 @@ prior (delta 0 at the fitted value instead of minus the prior), and their
 stored conditional fits carry resolved priors in `data$priors`. Profiles of
 phased fits that used to fail now return fitted rows (single phase).
 
-## Verification (once, on `HEAD_SHA`)
+## Verification (once, on `bfcaad0`)
 
 * `devtools::document()`: only `man/opal_profile.Rd` (the new `@details`).
-* Full `devtools::test()`: TESTS_RESULT.
-* `R CMD check --no-manual --ignore-vignettes`: CHECK_RESULT.
+* Full `devtools::test()`: 0 failures, 0 errors, 4 skips (benchmark, installed-package fresh load, two opaka self-tests; all env-gated as on `dev`).
+* `R CMD check --no-manual --ignore-vignettes`: Status: 2 NOTEs, both pre-existing on `dev` (hidden `.renvignore`; `head`/`tail` without `utils::` in `R/composition-schemes.R`).
 
 R 4.6.2 from `shared/setup/install-r-opal.sh` (renv.lock versions).
 

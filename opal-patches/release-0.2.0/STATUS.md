@@ -9,6 +9,8 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | timing-ab harness error (BASE=main lacks io_yft data); on hold until the fixes PR merges |
 | Release fixes PR into `dev` (Copilot 1, 2, 4, 6 + timing-ab) | merged (`a8f9e8b`) | `release-0.2.0-fixes` @ `92a4555` | #219 | drafts merged into orchestrator branch; worker session_01DnfY2J3JJSXxuCkoVufets |
 | Issues for Copilot 3, 5, 7 | drafts written; user to post | | | `issue-draft-{render-force-push,composition-pooled-bins,cessation-sd-defaults}.md` |
+| Second fixes PR (re-review R1, R2, R6) | worker running (opus, session_01DnfY2GxFubQxKCGaeim2j1) | `release-0.2.0-fixes-2` | | |
+| Issues for re-review R3, R4, R5, R7 | drafts written; user to post | | | `issue-draft-{cessation-rmax-start,opaka-generator-unlink,compare-elapsed-shape,opakapaka-article-minima}.md` |
 | `dev` level with `main` | not started | | | |
 | Tag `v0.2.0` and release notes | not started | | | |
 
@@ -50,3 +52,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
   R6 `R/opal-sensitivity.R:45` (id 4849500793): profile keeps the phase plan; a plan naming the profiled element fails validation; pass `phases = NULL`. Confirmed; phased fits only.
   R7 `vignettes/opakapaka-fit-review.qmd:111` (id 4849500834): article assumes multistart finds >= 2 minima. Fragile, deterministic with fixed seeds.
   Proposed: small second fixes PR for R1, R2, R6 (profile/conversion correctness); R3, R4, R5, R7 as issues. User to decide.
+* 2026-12-09 00:15: user chose option 1: fix R1, R2, R6 now, R3-R5, R7 as issues; last review round for #218. Second fixes worker started (opus, session_01DnfY2GxFubQxKCGaeim2j1, fork `release-0.2.0-fixes-2`). Issue drafts written. Replies to the 7 re-review comments to be drafted when the worker reports (need commit SHAs).

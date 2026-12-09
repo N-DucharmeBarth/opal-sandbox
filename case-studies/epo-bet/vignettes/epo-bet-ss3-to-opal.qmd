@@ -482,6 +482,7 @@ knitr::kable(fit_tab[, .(model, `n par` = n_par, objective = fmt(objective, 2),
 
 ```{r}
 #| label: fits-text
+os = opal_c$o2_starts
 o0 = S[model == "O0"]; o1 = S[model == "O1"]; o2 = S[model == "O2"]
 nc = S[model == "O1-noComp"]; ss = S[model == "SS3 B1"]
 conv = function(x) if (isTRUE(x$check_passes)) "converges and passes opal's fit check" else
@@ -499,7 +500,16 @@ compositions (O1-noComp), the index and the recruitment and
 initial-deviation penalties give a depletion of `r fmt(nc$depletion_end, 3)` (B~0~ `r fmt(nc$B0, 0)` t), so the
 compositions push O1 towards a larger, less depleted stock.
 
-O2 `r conv(o2)` and is shown for completeness only. Freeing opal's
+O2 `r conv(o2)` and is shown for completeness only. Its likelihood has a
+flat ridge: the single fit from O1's estimates (opal 0.2.0, R 4.6.2) stopped
+at an objective of `r fmt(os$objective[os$start == "start"], 1)` (B~0~
+`r fmt(os$B0[os$start == "start"], 0)` t), `r fmt(os$objective[os$start == "start"] - min(os$objective), 1)`
+above the best of seven fits from the default and six jittered starts
+(`opal_jitter()`, scale 0.05, as `opal_multistart()` does); three of the
+seven reach `r fmt(min(os$objective), 3)`, and that fit is the one shown.
+The end points range over B~0~ of `r fmt(min(os$B0[os$objective < min(os$objective) + 1]), 0)`
+to `r fmt(max(os$B0[os$objective < min(os$objective) + 1]), 0)` t within one
+objective unit. Freeing opal's
 selectivity improves the fit to the compositions by
 `r fmt(o1$lp_lf - o2$lp_lf, 0)` units over O1, and its depletion of
 `r fmt(o2$depletion_end, 3)` should not be read as an estimate.

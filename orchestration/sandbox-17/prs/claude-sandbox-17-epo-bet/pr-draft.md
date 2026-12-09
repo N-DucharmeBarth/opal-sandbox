@@ -38,7 +38,7 @@ are unchanged to 1e-12 relative, so every opal-vs-SS3 number in the vignette
 for them is unchanged. O2's B0 is 20.5% above SS3's (was 20.5%), depletion
 0.3540 (was 0.3540). The catch-timing replays, the conversion checks,
 growth fit and seed checks are equal (`all.equal` at 1e-6) to the old cache.
-Reported `lp_lf` is about 1.6-2.3k higher than the old cache's in every fit
+Reported `lp_lf` is about 2.3-2.4k higher than the old cache's in every fit
 with compositions (O1 4032.6 → 6335.0): opal#155 (0.1.3) reports unrounded
 fractional counts. `lp_cpue` and `lp_rec` are unchanged. The objective is
 now equal to the sum of the weighted reported terms (asserted to 1e-6; it

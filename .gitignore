@@ -164,3 +164,6 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 !devlog/*/*.md
 !devlog/build-index.py
 !devlog/*/.gitkeep
+# orchestration plans and status (sandbox issue #17 onwards)
+!orchestration/*/*.md
+!orchestration/*/prs/*/*.md

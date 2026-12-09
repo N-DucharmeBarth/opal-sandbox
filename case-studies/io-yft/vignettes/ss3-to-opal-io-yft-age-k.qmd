@@ -144,7 +144,14 @@ estimate its own selectivity.
 | 4 | `case-studies/io-yft/vignettes/ss3-to-opal-io-yft-age-k.qmd` | This document; reads only the caches |
 
 The cache was written `r cache$created` with R `r cache$session$r`, opal
-`r cache$session$opal` and r4ss `r cache$session$r4ss`.
+`r cache$session$opal` (commit `r substr(cache$session$opal_sha, 1, 7)`) and
+r4ss `r cache$session$r4ss`.
+Refitted under opal 0.2.0 and R 4.6.2 (sandbox issue #17), every fit
+reproduces the previous cache (opal 0.1.1, R 4.5.3) to within 1e-9 relative in
+the objective, on the same optimum, so no extra starts were needed. The
+reported length-composition likelihood `lp_lf` is about 1.3% lower than in
+that cache because opal 0.1.3 (opal#155) reports the multinomial with
+unrounded counts; the objective and the estimates are unchanged.
 
 # SS3 growth in opal
 

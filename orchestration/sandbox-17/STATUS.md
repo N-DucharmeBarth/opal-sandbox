@@ -7,7 +7,7 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 | 1 env | `claude/sandbox-17-env` | sonnet session_01DnfY2GgFysywMDiKovCxdo | PR #23 open (`d74bb66`) |
 | 2 io-yft | `claude/sandbox-17-io-yft` | opus session_01DnfY2HvoNcTQ9jWHgooDSy | PR #24 open (`0e18076`); swap inline checks after #23 |
 | 3 epo-bet | `claude/sandbox-17-epo-bet` | sonnet session_01DnfY2GPXAZg6EjR1yjQ92F | PR #26 open (`a63793d`) |
-| 4 npo-bsh | `claude/sandbox-17-npo-bsh` | sonnet session_01DnfY2HPHZ94YGBWM4BvRLU | PR #25 open (`114cdb5`); O2 decision with user |
+| 4 npo-bsh | `claude/sandbox-17-npo-bsh` | sonnet session_01DnfY2HPHZ94YGBWM4BvRLU | PR #25 open (`114cdb5`); O2 kept (user) |
 | 5 npo-swo | `claude/sandbox-17-npo-swo` | opus session_01DnfY2HchT55SVwPzgmRzXT | PR #27 open (`5c3120b`) |
 | 6 swpo-alb | `claude/sandbox-17-swpo-alb` | opus session_01DnfY2EuNiVU5JhbSBUJJqx | working |
 | 7 wrap-up | `claude/sandbox-17-wrapup` | - | queued |
@@ -31,3 +31,4 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 * 2026-12-09 11:28: npo-swo worker reported `5c3120b` (on env; checked). Both variants: every fit reproduces its 0.1.3 optimum (max 2.3e-8 rel, D); B0 within 7.2e-6; same check/Hessian outcomes; lp_lf unchanged (already 0.1.3); elapsed 1.1-8x faster; O2b flat fixed params moved up to 0.33 (explained in draft). Tests pass, no tolerance changes. Opened PR #27. Started PR 6 swpo-alb (opus) from env; told not to run 01/MFCL.
 * 2026-12-09 11:30: swpo-alb worker defaults (accepted): SWPO_ALB_REFIT=true for 03-09 only (01 never run); only O1/O1-mid are opal_fit objects (contract check + opal_check()), others bare MakeADFun+nlminb (report code, max grad, bounds, PD Hessian); session_record() helper adds R/opal/opal_sha to every cache; jittered restarts on a worse optimum.
 * 2026-12-09 11:37: PR #27 CI green, mergeable.
+* 2026-12-09: user: #25 O2 keep the fit from SS3's curves (recommendation); no change to #25.

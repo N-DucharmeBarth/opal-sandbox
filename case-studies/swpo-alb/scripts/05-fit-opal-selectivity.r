@@ -123,7 +123,9 @@
              parameters = ob$env$parList(op$par), at_bound = sum(op$par <= lower + 1e-4 | op$par >= upper - 1e-4),
              lp = c(cpue = sum(r$lp_cpue), lf = sum(r$lp_lf), rec = sum(r$lp_rec), penalty = sum(r$lp_penalty)),
              sb = r$spawning_biomass_y, sb0 = r$spawning_biomass0_y, recruits = r$number_ysa[, 1, 1],
-             cpue_pred = r$cpue_pred, sel_fya = r$sel_fya[, 1, ], seconds = proc.time()[["elapsed"]] - t0)
+             cpue_pred = r$cpue_pred, sel_fya = r$sel_fya[, 1, ],
+             hrate_max_y = apply(r$hrate_ysa, 1, max),   # largest harvest rate by time step
+             seconds = proc.time()[["elapsed"]] - t0)
     }
     fits = saved
     # Initial population: age 1 and a shared level for the older ages

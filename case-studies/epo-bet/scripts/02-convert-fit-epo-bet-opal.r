@@ -387,7 +387,7 @@
         fit_o2_default = fit_opal(o2)
         jit = opal_jitter(fit_o2_default, n = 6, scale = 0.05, seed = 11, around = "fit", include_start = FALSE)
         fits_o2 = c(list(start = fit_o2_default),
-                    lapply(jit, function(s) fit_opal(o2, start = list(s))))
+                    lapply(names(jit), function(nm) fit_opal(o2, start = jit[nm])) %>% setNames(names(jit)))
         o2_starts = data.table(start = names(fits_o2),
                                objective = sapply(fits_o2, function(f) f$fit$opt$objective),
                                max_gradient = sapply(fits_o2, attr, "max_gradient"),

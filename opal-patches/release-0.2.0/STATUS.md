@@ -9,9 +9,9 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | timing-ab harness error (BASE=main lacks io_yft data); on hold until the fixes PR merges |
 | Release fixes PR into `dev` (Copilot 1, 2, 4, 6 + timing-ab) | merged (`a8f9e8b`) | `release-0.2.0-fixes` @ `92a4555` | #219 | drafts merged into orchestrator branch; worker session_01DnfY2J3JJSXxuCkoVufets |
 | Issues for Copilot 3, 5, 7 | posted by user | | | `issue-draft-{render-force-push,composition-pooled-bins,cessation-sd-defaults}.md` |
-| Second fixes PR (re-review R1, R2, R6) | PR open, CI + Copilot | `release-0.2.0-fixes-2` @ `bfcaad0` (base `a8f9e8b`) | #223 | drafts on `claude/release-0.2.0-fixes-2` (merged here) |
+| Second fixes PR (re-review R1, R2, R6) | merged (`97faea8`); worker archived | `release-0.2.0-fixes-2` @ `bfcaad0` | #223 | drafts on `claude/release-0.2.0-fixes-2` (merged here) |
 | Issues for re-review R3, R4, R5, R7 | posted by user | | | `issue-draft-{cessation-rmax-start,opaka-generator-unlink,compare-elapsed-shape,opakapaka-article-minima}.md` |
-| `dev` level with `main` | not started | | | |
+| `dev` level with `main` | user: fast-forward `dev` to `02a0ad2` | | | |
 | Tag `v0.2.0` and release notes | not started | | | |
 
 ## Log
@@ -55,3 +55,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-09 00:15: user chose option 1: fix R1, R2, R6 now, R3-R5, R7 as issues; last review round for #218. Second fixes worker started (opus, session_01DnfY2GxFubQxKCGaeim2j1, fork `release-0.2.0-fixes-2`). Issue drafts written. Replies to the 7 re-review comments to be drafted when the worker reports (need commit SHAs).
 * 2026-12-09 00:52: second fixes worker reported: `release-0.2.0-fixes-2` @ `bfcaad0`, one commit on `a8f9e8b` (checked: ancestor, head, 8 files). R1 advice now refit or save_opal_fit()+opal_read() (tested); R2 priors resolved once against the original map; R6 `phases = NULL` in conditional fits; opal_grid() not affected. Tests 0 failures; R CMD check 2 pre-existing NOTEs. Minor open point kept as default: conditional fits keep resolved priors (attr), so a later `opal_update(map=)` on them does not re-resolve. Replies to re-review comments drafted (`replies/218r2-*.md`). Sent user PR, issue and reply commands.
 * 2026-12-09: user opened #223 (second fixes), posted the R3/R4/R5/R7 issues and the 7 re-review replies on #218. Waiting for #223 CI; then merge, #218 re-runs, merge #218.
+* 2026-12-09: user merged #223 (`97faea8`) and #218 (`main` = `02a0ad2`, merge of `97faea8` into old `main`). `dev` is an ancestor of `main`, so `dev` can fast-forward to `02a0ad2` (CONTRIBUTING: merge `main` into `dev` after environment changes reach `main`). Fork `dev` synced to `97faea8`. Second fixes worker archived. `release-notes.md`: added the review fixes line. Sent user steps 4-6.

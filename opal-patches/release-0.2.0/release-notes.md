@@ -15,5 +15,9 @@ estimates will not change.
 - New articles: Phased Estimation, IO yellowfin multiple minima, Opakapaka
   second minimum.
 - Development environment: R 4.6.2.
+- Fixes from the release review (#219, #223): saved profiles across R
+  versions, `opal_mcmc()` workers (`opal_globals()`), `opal_par_index()` with
+  empty parameter blocks, sensitivity-grid checkpoints with phases, and
+  `opal_profile()` with `prior_mapped_only` priors and phase plans.
 
 Full details: `NEWS.md` (0.1.2-0.1.5 and 0.2.0).

@@ -84,6 +84,8 @@ The SS3 and MFCL extractors return outputs in a common format, so that models ca
 
 R is managed with `renv` (`renv.lock`). Scripts find the project root with `this.path::this.proj()`, so they can be run from any working directory. In a cloud container with no R installed, `shared/setup/install-r-opal.sh` installs R 4.6.2 (with the package versions of opal's `renv.lock`), opal, r4ss and Quarto (see `CLAUDE.md`).
 
+The case studies were built with R 4.6.2 and opal 0.2.0 (`02a0ad2ffcbdee4dafcd811474ed40319cb2b430`, model contract v6); `renv.lock`, `.github/workflows/tests.yaml` and `install-r-opal.sh` pin the same versions. Stored opal fits must be contract v6: `check_opal_contract()` (`shared/ss3-to-opal/opal-contract.R`) stops with a refit message on an older fit. The caches written by the scripts record R, opal and, in the field `opal_sha`, the opal commit they were made with.
+
 ## Unit testing
 
 The tests in `tests/testthat/` cover the shared code:

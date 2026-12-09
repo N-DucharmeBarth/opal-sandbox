@@ -138,5 +138,5 @@
                                                    age = rep(ages, d0$n_fishery),
                                                    sel = as.vector(t(fits[[id]]$sel_fya))))))
     sel_age[, name := fishery_names[fishery]]
-    saveRDS(list(fits = fits, summary = summary_dt, trajectory = traj, sel_age = sel_age, seed_rmse = seed_rmse),
+    saveRDS(list(fits = fits, session = session_record(), summary = summary_dt, trajectory = traj, sel_age = sel_age, seed_rmse = seed_rmse),
             out_file)

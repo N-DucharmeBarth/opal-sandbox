@@ -275,7 +275,7 @@
     summary_dt = merge(summary_dt, traj[year == max(year), .(model, sb_end = sb, depletion_end = dynamic_depletion)],
                        by = "model")
     print(summary_dt)
-    saveRDS(c(list(fits = fits), list(summary = summary_dt, trajectory = traj, group_f = group_f,
+    saveRDS(c(list(fits = fits), list(session = session_record(), summary = summary_dt, trajectory = traj, group_f = group_f,
                          sel_type_f = sel_type_f, split_map = fm, curve_split = curve_s,
                          len_mid = d2$len_mid, age_class_q = qm$age_class, age_season_q = qm$age_season,
                          mfcl_sel_fsa = mf$sel_fsa)), out_file)

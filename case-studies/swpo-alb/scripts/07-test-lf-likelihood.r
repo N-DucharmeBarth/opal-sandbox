@@ -124,4 +124,4 @@
     traj = rbindlist(lapply(names(all_fits), function(id) data.table(
         model = id, year = d0$years, sb = all_fits[[id]]$sb[seq_len(n_year)],
         depletion = all_fits[[id]]$sb[seq_len(n_year)] / all_fits[[id]]$sb0[seq_len(n_year)])))
-    saveRDS(list(fits = fits, summary = summary_dt, trajectory = traj, tail_bins = tb), out_file)
+    saveRDS(list(fits = fits, session = session_record(), summary = summary_dt, trajectory = traj, tail_bins = tb), out_file)

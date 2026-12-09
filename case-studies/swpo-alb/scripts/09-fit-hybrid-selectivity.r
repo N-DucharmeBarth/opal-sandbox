@@ -150,4 +150,4 @@
         data.table(model = id, year = d0$years, sb = all_fits[[id]]$sb[st],
                    depletion = all_fits[[id]]$sb[st] / all_fits[[id]]$sb0[st])
     }))
-    saveRDS(list(fits = fits, summary = summary_dt, trajectory = traj), out_file)
+    saveRDS(list(fits = fits, session = session_record(), summary = summary_dt, trajectory = traj), out_file)

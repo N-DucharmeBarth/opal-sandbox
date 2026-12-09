@@ -32,7 +32,9 @@ opal 0.2.0 (`v0.2.0` = `02a0ad2`) already ships the IO YFT data
 (`io_yft_*`), fits and a vignette cache in `inst/extdata`
 (`io_yft_vignette_cache.rds`, `io_yft_age_sf_fit.rds`, ...), and the package
 vignettes `io-yft-ss3-comparison.qmd` and `opakapaka-fit-review.qmd`. Its
-imports are all in the site's `renv.lock` already. Model contract is v6
+imports are all in the site's `renv.lock`, but 0.2.0 needs **RTMB >= 2.0**
+(#172) and the site locks RTMB 1.9 (TMB 1.9.21, RTMBdist 1.0.4, Matrix 1.7-1;
+opal's own lock: RTMB 2.0, TMB 1.9.25, RTMBdist 1.2.1, Matrix 1.7-6, R 4.6.2). Model contract is v6
 (saved fits from opal < 0.1.3 must be refitted or rebuilt).
 
 ## Delivery route
@@ -60,9 +62,9 @@ at most two workers are active.
 ### D1: opal 0.2.0 (Opus)
 
 * `renv.lock`: opal record to `Version 0.2.0`, `RemoteRef v0.2.0`,
-  `RemoteSha 02a0ad2ffcbdee4dafcd811474ed40319cb2b430` (plus any dependency
-  records 0.2.0 needs; none expected: every import is already locked). R stays
-  4.5.2.
+  `RemoteSha 02a0ad2ffcbdee4dafcd811474ed40319cb2b430`, and RTMB, TMB,
+  RTMBdist and Matrix to opal's locked versions (plus anything those pull
+  in); nothing else in the lock changes. R stays 4.5.2 (open question 5).
 * `assets/opakapaka.qmd`: bring the code to the 0.2.0 API (contract v6,
   `opal_fit()`/diagnostics/`opal_read()`/`opal_save()` where they replace
   hand-rolled code, current argument names), refit and write **new** cache

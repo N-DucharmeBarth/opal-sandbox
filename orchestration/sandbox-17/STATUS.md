@@ -7,7 +7,7 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 | 1 env | `claude/sandbox-17-env` | sonnet session_01DnfY2GgFysywMDiKovCxdo | PR #23 open (`d74bb66`) |
 | 2 io-yft | `claude/sandbox-17-io-yft` | opus session_01DnfY2HvoNcTQ9jWHgooDSy | PR #24 open (`0e18076`); swap inline checks after #23 |
 | 3 epo-bet | `claude/sandbox-17-epo-bet` | sonnet session_01DnfY2GPXAZg6EjR1yjQ92F | working |
-| 4 npo-bsh | `claude/sandbox-17-npo-bsh` | sonnet session_01DnfY2HPHZ94YGBWM4BvRLU | working |
+| 4 npo-bsh | `claude/sandbox-17-npo-bsh` | sonnet session_01DnfY2HPHZ94YGBWM4BvRLU | PR #25 open (`114cdb5`); O2 decision with user |
 | 5 npo-swo | `claude/sandbox-17-npo-swo` | - | queued |
 | 6 swpo-alb | `claude/sandbox-17-swpo-alb` | - | queued |
 | 7 wrap-up | `claude/sandbox-17-wrapup` | - | queued |
@@ -24,3 +24,4 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
   Open: (1) swap the inline v6 checks for `check_opal_contract()` after #23 merges (ask the io-yft worker then). (2) `simulations/timing/01-om-inputs.r` reads v5 `opal-export/.../io_yft_c2_fit.rds`: add to PR 7 (e.g. read opal's installed fit at `02a0ad2` instead).
 * 2026-12-09 09:25: started PR 3 epo-bet and PR 4 npo-bsh (sonnet), both from `claude/sandbox-17-env`; they merge `origin/main` after #23 merges. Convention: caches record `opal_sha` (RemoteSha, else env `OPAL_SHA`).
 * 2026-12-09 09:32: PR #24 CI green (testthat; on main's tests.yaml, i.e. opal@dev = 02a0ad2), mergeable.
+* 2026-12-09 10:05: npo-bsh worker reported `114cdb5` (on env `d74bb66`; checked). O1, O1-noLF, O1-mid same optima (1e-11); O2 (never converged) 1442.48 -> 1444.60, stops in 8 s (R 4.6.2 nlminb); multistart 8 jitters: 6 objectives 1423.0-1444.6, none verified (best depletion 0.158). #155 gap 269.2 -> 0, asserted. Kept plain O2, multistart reported in vignette; asked user whether to adopt best start (default: keep). Opened PR #25.

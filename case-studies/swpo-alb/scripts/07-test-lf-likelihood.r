@@ -84,7 +84,8 @@
         dd = make_data(sel, pool, dm)
         p = start
         if (dm) p$log_lf_tau = rep(log(50), dd$n_fishery)
-        fit = fit_model(dd, p, make_map(p, dd, sel == "opal", dm, sd2), label)
+        fit = if (sel == "opal") fit_multistart(dd, p, make_map(p, dd, TRUE, dm, sd2), label) else
+            fit_model(dd, p, make_map(p, dd, FALSE, dm, sd2), label)
         cat(sprintf("%-8s objective %.2f  log_B0 %.3f  max grad %.2g  at bound %d  SD2 %.2f\n", label,
                     fit$objective, fit$par[["log_B0"]], fit$max_gradient, fit$at_bound,
                     exp(fit$parameters$log_SD2)))
@@ -124,4 +125,4 @@
     traj = rbindlist(lapply(names(all_fits), function(id) data.table(
         model = id, year = d0$years, sb = all_fits[[id]]$sb[seq_len(n_year)],
         depletion = all_fits[[id]]$sb[seq_len(n_year)] / all_fits[[id]]$sb0[seq_len(n_year)])))
-    saveRDS(list(fits = fits, summary = summary_dt, trajectory = traj, tail_bins = tb), out_file)
+    saveRDS(list(fits = fits, session = session_record(), summary = summary_dt, trajectory = traj, tail_bins = tb), out_file)

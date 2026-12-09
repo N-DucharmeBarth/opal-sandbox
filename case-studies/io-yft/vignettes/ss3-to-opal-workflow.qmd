@@ -131,7 +131,9 @@ The workflow has eight steps:
 # What you need
 
 * R with **opal** ≥ 0.1.1 (`dev` branch; 0.1.1 adds SS3's age-specific K
-  growth), **r4ss**, **data.table**, **magrittr** and **this.path**.
+  growth; ≥ 0.1.3 to read the stored fit, which is model contract v6;
+  this guide was built with 0.2.0), **r4ss**, **data.table**, **magrittr**
+  and **this.path**.
 * The SS3 model folder, with these files from a converged run:
   * `data.ss_new` (data);
   * `control.ss_new` (control);
@@ -535,7 +537,9 @@ knitr::kable(C[, .(fmt(objective_start, 2), fmt(objective_fit, 3), sci(max_gradi
 
 `opal_save()` stores the whole object: data, parameters, map, fit and
 provenance. `opal_read(path, rebuild = TRUE)` loads it again and rebuilds the
-RTMB tape, ready for `opal_report()`.
+RTMB tape, ready for `opal_report()`. The script also checks that the saved
+object is opal model contract v6: opal 0.1.3 and later refuse fits saved under
+v5, which must be refitted.
 
 # A first look at the fit
 

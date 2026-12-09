@@ -150,6 +150,7 @@
     saveRDS(list(laa_month = laa_month, mid_year = mid_year, length_fit = lfit,
                  profiles = profiles, by_fishery = by_fishery, summary = summary_dt,
                  o0q_check = o0q_check,
+                 session = session_record(),
                  quarterly_growth = qm$growth_check,
                  fishery_map_split = cs$meta$fishery_map,
                  log_B0_mfcl = p0$log_B0), out_file)

@@ -9,7 +9,7 @@ your task.
 
 * Orchestrators write one entry per wave or milestone
   (`devlog/<handle>/YYYY-MM-DD-<slug>.md`, template in the README); workers
-  do not (their notes stay in `opal-patches/<topic>/prs/`).
+  do not (their notes stay in `orchestration/<job>/prs/`).
 * Permission: a session may push NEW files under `devlog/<handle>/` directly
   to `main`, and nothing else there. From a clean checkout of `origin/main`
   (e.g. a separate `git worktree`), add only the entry, commit,
@@ -40,6 +40,13 @@ export QUARTO_SHARE_PATH=/opt/renv46/share/quarto QUARTO_DENO=/opt/renv46/bin/de
        QUARTO_ESBUILD=/opt/renv46/bin/esbuild QUARTO_DART_SASS=/opt/renv46/bin/sass \
        QUARTO_PANDOC=/opt/renv46/bin/pandoc QUARTO_TYPST=/opt/renv46/bin/typst
 ```
+
+The case studies were built with R 4.6.2 and opal 0.2.0 (`02a0ad2`, model
+contract v6; `renv.lock`, `tests.yaml` and the script's `OPAL_REF` use the
+same SHA). Stored opal fits (`opal_read()`) must be contract v6: call
+`check_opal_contract()` (`shared/ss3-to-opal/opal-contract.R`), which errors
+with a refit message on v5 fits. Case-study caches record `opal_sha` in their
+session record (from `RemoteSha`, else the `OPAL_SHA` environment variable).
 
 The repository's `.Rprofile` activates renv, which tries to reach CRAN. Run R
 with `--no-init-file` or from outside the repository root. Scripts find the
@@ -145,7 +152,7 @@ Use it only if the user asks for it.
   A baseline refresh combines the memory and instruction artifacts with
   opal's `dev/combine-benchmark-baseline.R`.
 * Claude cannot comment on opal issues or PRs: draft issue text as
-  `opal-patches/<topic>/issue-draft-*.md` (whitelisted in `.gitignore`) and
+  `orchestration/<job>/issue-draft-*.md` (whitelisted in `.gitignore`) and
   give it to the user to post.
 
 ## Layout
@@ -175,6 +182,10 @@ studies and `tests/testthat/` the tests of the shared code, which
   base commit, what each patch does, how to apply it and what was verified.
   Export with `git format-patch` (`--binary` for binary files) and check that
   the series applies to a clean checkout of the base.
+* `orchestration/<job>/`: plan (`README.md`), `STATUS.md`, issue drafts and
+  per-PR notes, drafts and reviews of each orchestrated job (layout in
+  `opal-patches/ORCHESTRATION.md` §1); jobs before 2026-12-10 kept theirs
+  under `opal-patches/<topic>/`.
 * `opal-patches/fit-roadmap/`: the fork-workflow plan for opal #181-#195
   (`README.md`), its status board (`STATUS.md`) and per-PR notes and drafts
   (`prs/<branch>/notes.md`, `pr-draft.md`).

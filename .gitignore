@@ -170,3 +170,7 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 # opal design document (DESIGN.md) incorporation: source, status, per-PR notes
 !opal-patches/design-doc/*.md
 !opal-patches/design-doc/prs/*/*.md
+
+# orchestration plans and status (sandbox issue #17 onwards)
+!orchestration/*/*.md
+!orchestration/*/prs/*/*.md

@@ -327,9 +327,9 @@
 
 #_____________________________________________________________________________
 # Fits
-    fit_opal = function(x) {
+    fit_opal = function(x, start = NULL) {
         t0  = proc.time()[["elapsed"]]
-        fit = opal_fit(x, n_passes = 3L, check = FALSE,
+        fit = opal_fit(x, n_passes = 3L, check = FALSE, start = start,
                        control = list(eval.max = 1e5, iter.max = 1e5))
         obj = opal_rtmb(fit, fresh = TRUE)
         opt = fit$fit$opt
@@ -357,6 +357,10 @@
     fits_file = file.path(dir_cache, "epo-bet-opal-fits.rds")
     refit = !file.exists(fits_file) || identical(Sys.getenv("EPO_BET_REFIT"), "true")
     saved = if (refit) list() else readRDS(fits_file)
+    if (!refit) {
+        check_opal_contract(saved$O1, fits_file)
+        check_opal_contract(saved$O2, fits_file)
+    }
 
     # O1: SS3 selectivity fixed
     o1 = o0
@@ -373,7 +377,25 @@
     m2 = base_map(o2)
     m2$par_sel = sel_map(seed$par_sel)
     o2 = opal_update(o2, map = m2) %>% build_with_q_bounds(sel = sel_bounds())
-    fit_o2 = if (refit) fit_opal(o2) else saved$O2
+    # O2 has a flat ridge in B0 and the selectivity parameters: under R 4.6.2
+    # the single fit from O1's estimates stops at 6180.9, 11 above the optimum
+    # found from jittered starts (6169.8). Fit from the default start and
+    # from jittered starts around it (opal_jitter(), as opal_multistart() does)
+    # and keep the lowest objective; `o2_starts` records every end point.
+    fit_o2 = NULL; o2_starts = NULL
+    if (refit) {
+        fit_o2_default = fit_opal(o2)
+        jit = opal_jitter(fit_o2_default, n = 6, scale = 0.05, seed = 11, around = "fit", include_start = FALSE)
+        fits_o2 = c(list(start = fit_o2_default),
+                    lapply(names(jit), function(nm) fit_opal(o2, start = jit[nm])) %>% setNames(names(jit)))
+        o2_starts = data.table(start = names(fits_o2),
+                               objective = sapply(fits_o2, function(f) f$fit$opt$objective),
+                               max_gradient = sapply(fits_o2, attr, "max_gradient"),
+                               B0 = sapply(fits_o2, function(f) exp(f$fit$opt$par[["log_B0"]])),
+                               seconds = sapply(fits_o2, attr, "seconds"))
+        print(o2_starts)
+        fit_o2 = fits_o2[[which.min(o2_starts$objective)]]
+    } else fit_o2 = saved$O2
     if (refit) saveRDS(list(O1 = fit_o1, O2 = fit_o2), fits_file, compress = "xz")
 
 #_____________________________________________________________________________
@@ -427,8 +449,8 @@
             lp_cpue      = sum(r$lp_cpue),
             lp_lf        = sum(r$lp_lf),
             lp_rec       = sum(r$lp_rec),
-            # opal's objective against the sum of the weighted terms it reports
-            # (with the compositions in the likelihood the two differ)
+            # the sum of the weighted terms opal reports, checked against the
+            # objective below
             reported     = r$lp_prior_w + r$lp_penalty_w + sum(r$lp_rec_w) + sum(r$lp_init_rec_w) +
                            sum(r$lp_cpue_w) + sum(r$lp_lf_w) + sum(r$lp_wf_w),
             lp_lf_in_objective = !identical(x$data$lambdas$lf, 0)
@@ -438,7 +460,11 @@
                                   B0 = ssb0_ss3, ssb_end = last(ts_ss3$SpawnBio),
                                   depletion_end = last(ts_ss3$SpawnBio) / ssb0_ss3),
                        summary_dt, fill = TRUE)
+    # Since opal 0.1.3 (opal#155) the objective is the sum of the weighted
+    # terms opal reports (the gap was ~2,300 for O1 under 0.1.2)
     summary_dt[, unreported := objective - reported]
+    stopifnot(all(abs(summary_dt[!is.na(reported), unreported]) < 1e-6))
+    summary_dt[, c("reported", "unreported") := NULL]
     print(summary_dt)
 
     # Index fits
@@ -498,6 +524,8 @@
         created     = format(Sys.time(), tz = "UTC", usetz = TRUE),
         session     = list(r = as.character(getRversion()),
                            opal = as.character(packageVersion("opal")),
+                           opal_sha = { sha = utils::packageDescription("opal")$RemoteSha
+                                        if (is.null(sha) || is.na(sha)) Sys.getenv("OPAL_SHA", NA_character_) else sha },
                            r4ss = as.character(packageVersion("r4ss"))),
         fleets      = data.table(fishery = seq_along(ss3_fleet_f), ss3_fleet = ss3_fleet_f,
                                  name = fleet_names, units = converted$data$catch_units_f,
@@ -516,6 +544,7 @@
         seed_check  = seed_check,
         sel_start_diff = sel_start_diff,
         summary     = summary_dt,
+        o2_starts   = o2_starts,
         trajectory  = trajectory,
         cpue        = cpue,
         comps       = comps,

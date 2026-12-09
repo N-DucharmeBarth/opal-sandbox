@@ -61,6 +61,17 @@ context, so cost per turn grows with the session's age. The drivers were:
   The job name is the same across the orchestrator and all its workers, so
   one job's sessions sort and search together.
 
+* **Layout (user rule, 2026-12-09).** Each job keeps its files in
+  `orchestration/<job>/`, where `<job>` is the session titles' job name in
+  kebab case (e.g. `orchestration/opal-228-readme-vignettes/`): `README.md`
+  (plan), `STATUS.md` (memory), `issue-draft-*.md`, and per PR
+  `prs/<branch>/{notes,pr-draft,review}.md`. These paths are whitelisted
+  once in `.gitignore`; add no per-job rules. `opal-patches/` is only for
+  `git am` patch series and opal snapshots (and this file). Earlier jobs'
+  folders under `opal-patches/` (fit-roadmap, release-0.2.0,
+  228-readme-vignettes, design-doc) stay where they are, because devlog
+  entries link to them.
+
 ### 2. Messages are few and final
 
 * Workers report to the orchestrator **once**, when the PR branch is ready to
@@ -91,14 +102,14 @@ context, so cost per turn grows with the session's age. The drivers were:
 
 ### 4. Everything a cold session needs is in files
 
-* The plan (`<topic>/README.md`): issues, dependencies, merge order, branch
+* The plan (`orchestration/<job>/README.md`): issues, dependencies, merge order, branch
   names, the worker prompt.
 * `STATUS.md`: one row per issue; the log at the bottom; updated with one
   commit per event (not several).
 * Per PR: `prs/<branch>/notes.md` (base, head, verification, decisions) and
   `pr-draft.md`. A worker's first act is to read these; a resumed orchestrator
   needs nothing else.
-* Issue drafts in the sandbox (`opal-patches/<topic>/issue-draft-*.md`) so
+* Issue drafts in the sandbox (`orchestration/<job>/issue-draft-*.md`) so
   workers never depend on reading upstream issues.
 
 ### 4a. The design document
@@ -200,8 +211,8 @@ pace in this batch at much lower cost.
 ### Kickoff prompt (orchestrator)
 
 > Read `CLAUDE.md`, `opal-patches/ORCHESTRATION.md` and
-> `opal-patches/<topic>/README.md`, then act as the orchestrator. Keep
-> `opal-patches/<topic>/STATUS.md` as your memory and write to me only when I
+> `orchestration/<job>/README.md`, then act as the orchestrator. Keep
+> `orchestration/<job>/STATUS.md` as your memory and write to me only when I
 > have something to do. Start at most two workers, one per ready PR, on the
 > large model; start the CI reader on the smallest model only if I ask.
 
@@ -209,7 +220,7 @@ pace in this batch at much lower cost.
 
 > You are the worker for opal issue #<n> (branch `<n>-<topic>`). Read
 > `CLAUDE.md`, `opal-patches/ORCHESTRATION.md`, the plan and
-> `opal-patches/<topic>/issue-draft-<...>.md`, and sections 5-7 of opal's
+> `orchestration/<job>/issue-draft-<...>.md`, and sections 5-7 of opal's
 > `dev/DESIGN.md` (architecture, invariants, forward-compatibility checklist).
 > Install R in the background first. Work from `upstream/dev`; push only `<n>-<topic>` to the fork and
 > notes/draft to `<sandbox branch>`. Do not edit `NEWS.md`: put the NEWS entry
@@ -263,8 +274,10 @@ to the user (user rule, 2026-12-09).
 >    readability without a benchmark. Report these as **design questions**,
 >    never blocking.
 > For docs PRs (examples again, not a limit): every function, argument, behaviour, link and version claim
-> against the code at the head; examples run if they are evaluated.
-> Write `opal-patches/<topic>/prs/<branch>/review.md` (findings ranked:
+> against the code at the head; examples run if they are evaluated; links
+> from `.github/*.md` to files outside the pkgdown site are absolute URLs
+> (pkgdown renders those files; `dev/check-site-links.py` fails otherwise).
+> Write `orchestration/<job>/prs/<branch>/review.md` (findings ranked:
 > blocking / should-fix / nit, then design questions; file:line; concrete failure scenario;
 > **verified** (reproduced) or **plausible**; suggested fix; plus what you
 > checked and found clean) and push it to sandbox branch `<review branch>`.

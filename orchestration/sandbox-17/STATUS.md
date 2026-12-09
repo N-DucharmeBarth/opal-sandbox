@@ -44,3 +44,4 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 * 2026-12-09 23:30: user merged #28 (swpo-alb); worker archived. #24 still open (wanted before #29).
 * 2026-12-09 23:32: user merged #24 (io-yft); worker archived. Only #29 left.
 * 2026-12-09 23:35: user merged #29 (main `c4a1ee6`); wrap-up worker archived; issue #17 closed. Devlog entry `nico/2026-12-09-sandbox-17-case-studies-opal-0.2.0.md` pushed to main (`f85ae8d`). **Complete.** Costs: orchestrator ~$12, workers ~$24.
+* 2026-12-09: user asked to put the plan/status on main (PR from this branch) and delete the merged `claude/sandbox-17-*` branches; deletion refused from this session (API 403, git push --delete blocked), command given to the user.

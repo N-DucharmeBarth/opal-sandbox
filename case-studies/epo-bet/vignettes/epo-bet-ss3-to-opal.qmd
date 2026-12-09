@@ -467,7 +467,7 @@ to the quarter after the model, is fixed at 0.
 
 ```{r}
 #| label: tbl-fits
-#| tbl-cap: "Fits. The objective values are opal's and are not comparable with SS3's likelihood (different constants, and opal's compositions are predicted differently). Depletion is SSB / SSB0 in 2021 Q4. CPUE, compositions and recruitment are the negative log-likelihood terms opal reports (O1-noComp's composition term is reported but not in its objective, lambda 0); the objective also contains the initial-deviation penalty, and 'unreported' is the objective minus the sum of every weighted term opal reports (see @sec-limitations)."
+#| tbl-cap: "Fits. The objective values are opal's and are not comparable with SS3's likelihood (different constants, and opal's compositions are predicted differently). Depletion is SSB / SSB0 in 2021 Q4. CPUE, compositions and recruitment are the negative log-likelihood terms opal reports (O1-noComp's composition term is reported but not in its objective, lambda 0); the objective is the sum of every weighted term opal reports (the weighted terms, with the initial-deviation penalty, add up to it to 1e-6; the script asserts this)."
 fit_tab = copy(S)
 fit_tab[, comp := ifelse(is.na(lp_lf), "", ifelse(lp_lf_in_objective %in% FALSE,
                                                    paste0(fmt(lp_lf, 1), " (not in objective)"), fmt(lp_lf, 1)))]
@@ -477,11 +477,12 @@ knitr::kable(fit_tab[, .(model, `n par` = n_par, objective = fmt(objective, 2),
                    `B0 (t)` = fmt(B0, 0), `SSB 2021 Q4 (t)` = fmt(ssb_end, 0),
                    depletion = fmt(depletion_end, 3),
                    CPUE = fmt(lp_cpue, 1), compositions = comp,
-                   recruitment = fmt(lp_rec, 1), unreported = fmt(unreported, 1))], format = "pipe")
+                   recruitment = fmt(lp_rec, 1))], format = "pipe")
 ```
 
 ```{r}
 #| label: fits-text
+os = opal_c$o2_starts
 o0 = S[model == "O0"]; o1 = S[model == "O1"]; o2 = S[model == "O2"]
 nc = S[model == "O1-noComp"]; ss = S[model == "SS3 B1"]
 conv = function(x) if (isTRUE(x$check_passes)) "converges and passes opal's fit check" else
@@ -499,7 +500,16 @@ compositions (O1-noComp), the index and the recruitment and
 initial-deviation penalties give a depletion of `r fmt(nc$depletion_end, 3)` (B~0~ `r fmt(nc$B0, 0)` t), so the
 compositions push O1 towards a larger, less depleted stock.
 
-O2 `r conv(o2)` and is shown for completeness only. Freeing opal's
+O2 `r conv(o2)` and is shown for completeness only. Its likelihood has a
+flat ridge: the single fit from O1's estimates (opal 0.2.0, R 4.6.2) stopped
+at an objective of `r fmt(os$objective[os$start == "start"], 1)` (B~0~
+`r fmt(os$B0[os$start == "start"], 0)` t), `r fmt(os$objective[os$start == "start"] - min(os$objective), 1)`
+above the best of seven fits from the default and six jittered starts
+(`opal_jitter()`, scale 0.05, as `opal_multistart()` does); three of the
+seven reach `r fmt(min(os$objective), 3)`, and that fit is the one shown.
+The end points range over B~0~ of `r fmt(min(os$B0[os$objective < min(os$objective) + 1]), 0)`
+to `r fmt(max(os$B0[os$objective < min(os$objective) + 1]), 0)` t within one
+objective unit. Freeing opal's
 selectivity improves the fit to the compositions by
 `r fmt(o1$lp_lf - o2$lp_lf, 0)` units over O1, and its depletion of
 `r fmt(o2$depletion_end, 3)` should not be read as an estimate.
@@ -592,14 +602,6 @@ ggplot(sel, aes(age, sel, colour = model)) + geom_line(linewidth = 0.6) +
   fleet's length-based curve by an age curve (pattern 10: 0 at age 0;
   pattern 11 for the discards); opal has one or the other per fishery.
 * **Conditional age-at-length data** (a few records, with lambda 0 in SS3).
-* **A complete decomposition of the objective.** With the compositions in
-  the likelihood, opal's objective is larger than the sum of the weighted
-  terms it reports (by `r fmt(o1$unreported, 0)` units for O1; @tbl-fits),
-  and the difference disappears when the compositions' lambda is 0, so part
-  of what the composition likelihood contributes is not in the reported
-  `lp_lf`. The NPO blue shark fits show the same. Until it is resolved, the
-  reported terms cannot be added up to the objective, and composition
-  likelihood comparisons between fits rest on the reported `lp_lf` only.
 
 ## Other structural differences and conversion choices
 
@@ -628,9 +630,10 @@ ggplot(sel, aes(age, sel, colour = model)) + geom_line(linewidth = 0.6) +
 
 ```{r}
 #| label: session
-cat(sprintf("Caches: bridge %s (SS3 %s); opal %s (opal %s, r4ss %s, R %s).\n",
+cat(sprintf("Caches: bridge %s (SS3 %s); opal %s (opal %s, commit %s, r4ss %s, R %s).\n",
             bridge$made_at, bridge$ss3_version, opal_c$created,
-            opal_c$session$opal, opal_c$session$r4ss, opal_c$session$r))
+            opal_c$session$opal, substr(opal_c$session$opal_sha, 1, 7),
+            opal_c$session$r4ss, opal_c$session$r))
 ```
 
 ::: {.content-visible when-format="html"}

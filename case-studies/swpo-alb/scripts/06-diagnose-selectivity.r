@@ -87,7 +87,7 @@
                          peak = ps[, 1], plateau = ps[, 2], asc_width = ps[, 3], desc_width = ps[, 4],
                          init = ps[, 5], final = ps[, 6])
 
-    saveRDS(list(samples = samples, by_fishery = by_fishery, pooled = pooled, sel_age = sel_age,
+    saveRDS(list(session = session_record(), samples = samples, by_fishery = by_fishery, pooled = pooled, sel_age = sel_age,
                  sel_len = sel_len, par_sel = par_sel,
                  totals = c(O1i_lf = sum(r1$lp_lf), O2_lf = sum(r2$lp_lf),
                             O1i_cpue = sum(r1$lp_cpue), O2_cpue = sum(r2$lp_cpue))),

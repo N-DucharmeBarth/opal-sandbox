@@ -105,6 +105,11 @@ NPO_SWO_VARIANT=sexavg scripts/02-convert-fit-npo-swo-opal.r   # sex-averaged bi
 quarto render vignettes/npo-swo-ss3-to-opal.qmd
 ```
 
+The opal caches, the stored fits and the rendered vignette were built with
+R 4.6.2 and opal 0.2.0 (commit `02a0ad2`, model contract v6; sandbox issue
+#17). Without `NPO_SWO_REFIT=true`, script 02 stops if a stored fit is not
+contract v6.
+
 ## Credit
 
 Model files: ISC Billfish Working Group (2023), *Stock assessment report for

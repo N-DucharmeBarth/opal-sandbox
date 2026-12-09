@@ -1185,9 +1185,10 @@ structure, not between SS3 and opal.
 
 ```{r}
 #| label: session
-cat(sprintf("Caches: bridge %s (SS3 %s); opal %s and %s (opal %s, r4ss %s, R %s).\n",
+cat(sprintf("Caches: bridge %s (SS3 %s); opal %s and %s (opal %s, commit %s; r4ss %s, R %s).\n",
             bridge$made_at, bridge$ss3_version, opal_c$created, opal_s$created,
-            opal_c$session$opal, opal_c$session$r4ss, opal_c$session$r))
+            opal_c$session$opal, substr(opal_c$session$opal_sha %||% "unrecorded", 1, 7),
+            opal_c$session$r4ss, opal_c$session$r))
 ```
 
 ::: {.content-visible when-format="html"}

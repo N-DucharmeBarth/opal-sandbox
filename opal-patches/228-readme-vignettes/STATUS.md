@@ -4,7 +4,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 
 | Item | State | Branch @ head | PR | Notes |
 | --- | --- | --- | --- | --- |
-| W1 README + vignettes PR into `dev` | worker started | `228-readme-vignettes-0.2.0` | | Sonnet; drafts on `claude/opal-228-worker` |
+| W1 README + vignettes PR into `dev` | worker started (session_01DnfY2F5BaB75kVL5NKsWNW) | `228-readme-vignettes-0.2.0` | | Sonnet; drafts on `claude/opal-228-worker` |
 | docs-only `dev` -> `main` | after W1 merges | | | user decides |
 
 ## Log

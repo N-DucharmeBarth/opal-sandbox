@@ -20,6 +20,7 @@ initial-equilibrium regime offset, so the bridge has a single step (B1)
 that removes it, and opal is converted from and compared with B1. Growth
 needs no bridge step: SS3's growth cessation model (GrowthModel 8) and its
 SD-linear growth variability (CV_Growth_Pattern 2) are both in opal (0.1.2).
+The opal fits and the vignette are built with opal 0.2.0 (`02a0ad2`) under R 4.6.2.
 
 Any model runs contained within this case study represent preliminary model
 explorations and should not be used *as is* for the consideration of
@@ -57,11 +58,6 @@ advice on the stock is based on its benchmark assessments.
   the reason opal is converted from B1 rather than the supplied model.
 * No combined age and length selectivity (SS3 age pattern 10 sets age 0 to
   zero on top of each fleet's length curve).
-* opal's objective is larger than the sum of the weighted terms it reports
-  whenever the compositions are in the likelihood (by about 2,300 units for
-  O1 here, and about 270 for the NPO blue shark O1); the gap disappears with
-  the compositions' lambda at 0, so part of the composition likelihood is not
-  in the reported `lp_lf`.
 
 ## Time
 

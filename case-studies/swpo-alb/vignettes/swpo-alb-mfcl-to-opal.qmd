@@ -98,6 +98,20 @@ sb_at = function(s, y) TS[step == s & year == y, sb]
 dep_at = function(s, y) TS[step == s & year == y, depletion]
 o1_lb = oc$o1$par[["log_B0"]]
 o1m_lb = oc$o1_mid$par[["log_B0"]]
+SS = sel$summary
+LT = lft$summary
+AS = asel$summary
+HY = hyb$summary
+# Fits from several starts (scripts/swpo-alb-fit-helpers.r, fit_multistart())
+MS = rbindlist(lapply(list(sel$fits, lft$fits, asel$fits, hyb$fits), function(f)
+    rbindlist(lapply(Filter(function(x) !is.null(x$starts), f), function(x) {
+        st = x$starts
+        best = min(st$objective, na.rm = TRUE)
+        data.table(model = x$label, starts = nrow(st), failed = sum(is.na(st$objective)),
+                   default = st[start == "start", objective], best = best,
+                   at_best = sum(st$objective - best < 0.01, na.rm = TRUE),
+                   worst = max(st$objective, na.rm = TRUE))
+    }))))
 ```
 
 # Overview
@@ -143,9 +157,15 @@ developers on the features the stock would need.
   model's spread of length within an age (@sec-collapse). Age-based curves
   for the longline fisheries with length-based ones for troll and driftnet
   (@sec-agesel) fit the compositions best; with the selectivity parameters
-  left at bounds fixed there (O4-fix) the fit converges with a stock close
-  to MFCL's. Its quarterly-age version (O4q-fix) converges with about half
-  the stock, for reasons not yet identified.
+  left at bounds fixed there (O4-fix) the fit converges, with
+  `r pct(HY[model == "O4-fix", sb_2022] / TR[model == "MFCL M3" & year == max(year), sb], 0)`
+  of MFCL's spawning biomass in 2022 (depletion
+  `r fmt(HY[model == "O4-fix", depletion_2022], 2)` against
+  `r fmt(TR[model == "MFCL M3" & year == max(year), dynamic_depletion], 2)`). Its
+  quarterly-age version (O4q-fix) converges with a lower stock still, for
+  reasons not yet identified. The fits with opal's own selectivity have
+  several local minima, so each is fitted from 25 starts
+  (@sec-multistart).
 * **Seasonal set-ups** (@sec-seasonal). Splitting the fisheries with
   seasonal selectivity into one fishery per season, and an opal model with
   quarterly age classes and time steps (recruitment kept annual), are set up
@@ -647,7 +667,36 @@ With opal's selectivity the fits do not settle on sensible curves, even with
 three of the six parameters free. In O2 and O2q many double-normal widths go
 to their bounds (knife-edge limbs), the largest gradients stay above 1, and
 the stock is a quarter of MFCL's in 2022. O2-split ends at a point where the
-gradient explodes as its curves collapse.
+gradient explodes as its curves collapse, with a scale far above MFCL's.
+
+## Several starts {#sec-multistart}
+
+The fits with opal's own selectivity (O2, O2-split, O2q, the O2 tests of
+@sec-collapse, O3, O3-SD2, O3-all, O4, O4-all and O4q) are not fully
+converged, with widths pressing on their bounds, and their objective
+surfaces have several minima. Each is therefore fitted from its default
+start and from 24 starts drawn with `opal_jitter()` around it (uniform,
+±0.1 on the optimiser's scale), and the lowest objective is kept
+(`fit_multistart()` in `scripts/swpo-alb-fit-helpers.r`; every end point is
+stored with the fit). The `-fix` refits start from their parent's estimates.
+@tbl-multistart lists the spread. For most fits the best point is reached
+from many starts; for O2-split and the O3 fits from only one, so a lower minimum
+cannot be ruled out.
+
+These fits were first made (opal 0.1.3, R 4.5.3) from the default start
+alone. Refitted under opal 0.2.0 and R 4.6.2, the default start lands on the
+same points for most fits; the jittered starts find lower minima for
+O2-split, O3, O3-SD2, O3-all, O4 and O4-all. For O3 and O4 the default
+start reproduces the earlier fits exactly, so the earlier results were
+local minima, not an effect of the new versions. The O3 and O4 results
+below (and O4-fix's) differ from the earlier ones accordingly.
+
+```{r}
+#| label: tbl-multistart
+#| tbl-cap: "Fits from 25 starts (the default and 24 jittered): objective from the default start, the best and the worst, and the number of starts within 0.01 of the best. Failed: starts on which the objective could not be evaluated (a Dirichlet-multinomial parameter left its range)."
+knitr::kable(MS[, .(model, starts, failed, default = fmt(default, 2), best = fmt(best, 2),
+                    `at best` = at_best, worst = fmt(worst, 2))], format = "pipe")
+```
 
 ## Why the double normals collapse {#sec-collapse}
 
@@ -736,23 +785,29 @@ ggplot(sa, aes(age, sel, colour = model)) + geom_line() + geom_point(size = 0.8)
     scale_colour_manual(values = model_col) + facet_wrap(~name) + labs(x = "age", y = "selectivity", colour = NULL)
 ```
 
-Age-based curves keep MFCL's domed shapes, with far fewer widths at their
-bounds, and fit every longline fishery's compositions better than MFCL's own
-selectivity does (O1i). They fail for the troll fisheries: these catch young
-fish (ages 1-4) whose lengths change quickly through the year, and a curve
-on whole ages cannot follow which lengths are caught in each season, so O3
-loses about 1000 units on fishery 11 alone. The hybrid O4 keeps the
-age-based curves for the longline fisheries and length-based ones for troll
-and driftnet. It fits the compositions better than any other multinomial
-fit (O1i included), and its stock is the closest to MFCL's:
+Age-based curves keep MFCL's domed shapes, with fewer widths at their
+bounds than the length-based ones, and at their best (@sec-multistart) fit
+the compositions better than MFCL's own selectivity does (O1i), the troll
+fisheries included. O3's surface has a further minimum
+`r fmt(MS[model == "O3", default - best], 0)` units higher, which its default start reaches,
+where the troll fisheries fit badly: they catch young fish (ages 1-4) whose
+lengths change quickly through the year, and a curve on whole ages can miss
+which lengths are caught in each season. The hybrid O4 keeps the age-based
+curves for the longline fisheries and length-based ones for troll and
+driftnet. It fits the compositions better than any other multinomial fit
+(O3 and O1i included), but its stock is well below MFCL's:
 `r fmt(AS[model == "O4", sb_2022] / 1e3, 0)` kt and depletion
-`r fmt(AS[model == "O4", depletion_2022], 2)` in 2022, against
+`r fmt(AS[model == "O4", depletion_2022], 2)` in 2022 (O3:
+`r fmt(AS[model == "O3", sb_2022] / 1e3, 0)` kt), against
 `r fmt(TR[model == "MFCL M3" & year == max(year), sb] / 1e3, 0)` kt and
 `r fmt(TR[model == "MFCL M3" & year == max(year), dynamic_depletion], 2)`. It is
 not fully converged (largest gradient `r fmt(AS[model == "O4", max_gradient], 1)`)
-and 7 widths are at bounds (converged as O4-fix below); with the SD of
-length estimated as well (O4-all) the gradient is smaller but the stock lower
-(`r fmt(AS[model == "O4-all", sb_2022] / 1e3, 0)` kt).
+and `r AS[model == "O4", widths_at_bound]` widths are at bounds (converged as O4-fix below); with the SD of
+length estimated as well (O4-all) the stock is higher
+(`r fmt(AS[model == "O4-all", sb_2022] / 1e3, 0)` kt). (O4's second minimum,
+`r fmt(MS[model == "O4", default - best], 1)` units higher and reached from its default
+start, is the earlier fit, whose stock was near MFCL's: 886 kt and depletion
+0.76 in 2022.)
 
 ### Converging the hybrid, and its quarterly version
 
@@ -776,15 +831,16 @@ knitr::kable(HY[, .(model, `n par` = n_par, `max grad.` = sci(max_gradient), fix
 Fixing the bounded parameters leaves the objectives unchanged and the fits
 converge: O4's and O4q's large gradients were only those of parameters
 pressing on their bounds. O4-fix (largest gradient
-`r sci(HY[model == "O4-fix", max_gradient])`) keeps O4's result, the closest to
-MFCL of the fits here. The quarterly hybrid O4q-fix also converges and fits
+`r sci(HY[model == "O4-fix", max_gradient])`) keeps O4's result. The quarterly hybrid O4q-fix also converges and fits
 both the indices and the quarterly compositions better than O1q, but its
 stock is about half O1q's (`r fmt(HY[model == "O4q-fix", sb_2022] / 1e3, 0)` kt and
 depletion `r fmt(HY[model == "O4q-fix", depletion_2022], 2)` in 2022).
 
 ### Open issue: the quarterly hybrid's lower stock
 
-Why O4q-fix's stock is about half of O1q's and O4-fix's is not established.
+Why O4q-fix's stock is about half of O1q's, and
+`r pct(1 - HY[model == "O4q-fix", sb_2022] / HY[model == "O4-fix", sb_2022], 0)` below
+O4-fix's, is not established.
 One hypothesis is seasonal selectivity: on quarterly ages each age-based
 curve is smooth in quarterly age, so it cannot follow MFCL's selectivity,
 which differs by season for fisheries 1-7 and which O1q holds exactly, and
@@ -829,7 +885,9 @@ PG = data.table(
              "quarterly ages and steps (recruitment annual), MFCL's seasonal selectivity",
              "hybrid selectivity on quarterly ages, parameters at bounds fixed"),
   fit = c("", "not fitted", "log(B0) at its bound", "converged", "converged",
-          "not converged; 16 at bounds", "not converged; 22 at bounds", "not converged; 7 at bounds",
+          paste0("not converged; ", SS[model == "O2", at_bound], " at bounds"),
+          paste0("not converged; ", LT[model == "O2-all", at_bound], " at bounds"),
+          paste0("not converged; ", AS[model == "O4", at_bound], " at bounds"),
           "converged", "converged", "converged"))
 PG = merge(PG, ALL[year == min(year), .(model, sb_1954 = sb)], by = "model", sort = FALSE)
 PG = merge(PG, ALL[year == max(year), .(model, sb_2022 = sb, dep_2022 = depletion)], by = "model", sort = FALSE)
@@ -875,15 +933,21 @@ ggplot(mapping = aes(year, sb / 1e3)) +
   (O2-all) restores the scale but does not converge.
 * **O2 to O4 to O4-fix** evaluates the longline curves on age, which keeps
   their domed shapes, and fixes the parameters left at bounds. O4-fix is the
-  only fit with opal's own selectivity that converges and is close to MFCL:
+  only fit with opal's own selectivity that converges, and it fits the
+  compositions best, but its stock is well below MFCL's:
   `r fmt(PG[model == "O4-fix", sb_1954] / 1e3, 0)` against
   `r fmt(PG[model == "MFCL M3", sb_1954] / 1e3, 0)` kt in 1954 and
   `r fmt(PG[model == "O4-fix", sb_2022] / 1e3, 0)` against
   `r fmt(PG[model == "MFCL M3", sb_2022] / 1e3, 0)` kt in 2022 (depletion
   `r fmt(PG[model == "O4-fix", dep_2022], 2)` against
-  `r fmt(PG[model == "MFCL M3", dep_2022], 2)`), with a higher peak in the
-  early 1960s (`r fmt(ALL[model == "O4-fix", max(sb)] / 1e3, 0)` against
-  `r fmt(ALL[model == "MFCL M3", max(sb)] / 1e3, 0)` kt).
+  `r fmt(PG[model == "MFCL M3", dep_2022], 2)`), with a
+  `r if (ALL[model == "O4-fix", max(sb)] > ALL[model == "MFCL M3", max(sb)]) "higher" else "lower"`
+  peak (`r fmt(ALL[model == "O4-fix", max(sb)] / 1e3, 0)` against
+  `r fmt(ALL[model == "MFCL M3", max(sb)] / 1e3, 0)` kt). With MFCL's
+  selectivity (O1i) the stock is much closer to MFCL's, so the gap is in
+  the estimated selectivity: the compositions alone do not pin down the
+  scale, and the hybrid curves' best fit (@sec-multistart) gives a smaller
+  stock than MFCL's curves.
 * **The quarterly branch** reproduces O1i with MFCL's seasonal selectivity
   (O1q) but not O4-fix with the hybrid curves (O4q-fix; open issue in the
   hybrid section).
@@ -935,14 +999,16 @@ gaps = data.table(
   remaining = c("compared with the bridge model, not the assessment: region 1's 1954 SB is 7.6 times M0's",
                 "none beyond the bridge",
                 "MFCL's SD of length (7.6 cm at the oldest age); the longline compositions want 4-5 cm",
-                "one length-at-age per year; troll fisheries (young, fast-growing fish) need length-based curves",
+                "one length-at-age per year; troll fisheries (young, fast-growing fish) fit best with length-based curves",
                 "<0.1% on SB at MFCL's values; effect on estimated selectivity untested (O4q-fix's lower stock unexplained)",
                 "up to ~2% on SB (O0 against the replays)",
-                "7 parameters fixed at bounds; curves estimated, not MFCL's",
+                paste(hyb$fits[["O4-fix"]]$n_sel_fixed, "parameters fixed at bounds; curves estimated, not MFCL's; stock below MFCL's"),
                 "tail bins weigh more than under MFCL's likelihood; drives the knife-edges in O2",
                 "small (not measured)",
                 "recruitment estimated by opal; timing of the stock-recruitment link differs",
-                "initial age structure has two levels, not MFCL's shape; 1954 SB 14% below MFCL's"))
+                paste0("initial age structure has two levels, not MFCL's shape; 1954 SB ",
+                       pct(1 - ALL[model == "O4-fix" & year == min(year), sb] / ALL[model == "MFCL M3" & year == min(year), sb], 0),
+                       " below MFCL's")))
 setnames(gaps, c("MFCL", "opal", "workaround here", "remaining in O4-fix"))
 pipe_table(gaps, c(25, 20, 30, 25))
 ```
@@ -974,5 +1040,14 @@ Scripts 05-09 build on 05's fits (08 also on 07's, 09 on 08's), so run them
 in order. The MFCL fits, opal fits and profiles are cached
 (`SWPO_ALB_REFIT=true` repeats them). The document reads only
 `vignettes/data/`.
+
+```{r}
+#| label: session
+#| echo: false
+ses = oc$session
+cat(sprintf("Caches: opal fits %s (opal %s, commit %s; RTMB %s; R %s); MFCL bridge from %s.\n",
+            ses$created, ses$opal, substr(ses$opal_sha %||% "unrecorded", 1, 7), ses$rtmb, ses$r,
+            "MFCL 2.2.7.0"))
+```
 
 # References {.unnumbered}

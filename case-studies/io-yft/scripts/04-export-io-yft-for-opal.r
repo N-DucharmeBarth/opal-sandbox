@@ -151,6 +151,8 @@
     opal_save(fit, fit_path, compress = "xz", overwrite = TRUE)
     stopifnot(isTRUE(all.equal(opal_read(fit_path, rebuild = TRUE)$fit$opt$objective,
                                opt$objective)))
+    # Saved opal objects must carry opal 0.2.0's model contract (v6).
+    check_opal_contract(opal_read(fit_path), fit_path)
 
 #_____________________________________________________________________________
 # Comparison tables: SS3, the simulated truth and the earlier opal fits

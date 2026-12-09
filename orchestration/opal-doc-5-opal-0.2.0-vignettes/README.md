@@ -43,7 +43,7 @@ Workers push PR branches and `tmp-*` branches to the fork only, never the
 fork's `main` (it mirrors upstream; fast-forward only). The user opens each PR
 from the fork into upstream `main` with `--no-maintainer-edit` and merges it
 (merge commit). Notes and drafts go to sandbox branches
-(`opal-patches/doc-5-opal-0.2.0-vignettes/prs/<branch>/`).
+(`orchestration/opal-doc-5-opal-0.2.0-vignettes/prs/<branch>/`).
 
 ## PRs
 
@@ -139,7 +139,7 @@ command; the user requests a Copilot review when opening.
    orchestrator sends the finished command, of this form:
 
    ```bash
-   gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/opal-patches/doc-5-opal-0.2.0-vignettes/prs/5-opal-0.2.0/pr-draft.md?ref=claude/opal-doc-5-orchestrator" > /tmp/pr-doc-5-d1.md && gh pr create --repo N-DucharmeBarth-NOAA/opal-documentation --base main --head N-DucharmeBarth:5-opal-0.2.0 --title "Render the site with opal 0.2.0; update the 'opakapaka vignette (#5)" --body-file /tmp/pr-doc-5-d1.md --no-maintainer-edit
+   gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/orchestration/opal-doc-5-opal-0.2.0-vignettes/prs/5-opal-0.2.0/pr-draft.md?ref=claude/opal-doc-5-orchestrator" > /tmp/pr-doc-5-d1.md && gh pr create --repo N-DucharmeBarth-NOAA/opal-documentation --base main --head N-DucharmeBarth:5-opal-0.2.0 --title "Render the site with opal 0.2.0; update the 'opakapaka vignette (#5)" --body-file /tmp/pr-doc-5-d1.md --no-maintainer-edit
    ```
 
 3. Merge (merge commit). A merge deploys to Connect; check the site after
@@ -182,7 +182,7 @@ command; the user requests a Copilot review when opening.
 
 > You are the worker for opal-documentation issue #5, PR D1 (fork branch
 > `5-opal-0.2.0`). Read `CLAUDE.md`, `opal-patches/ORCHESTRATION.md`,
-> `opal-patches/doc-5-opal-0.2.0-vignettes/README.md` (this plan, with the
+> `orchestration/opal-doc-5-opal-0.2.0-vignettes/README.md` (this plan, with the
 > user's decisions in `STATUS.md`) and `issue-draft-doc-5.md`. Install R in
 > the background first (`CLAUDE.md`). Attach the fork (`add_repo`
 > N-DucharmeBarth/opal-documentation, push), clone it to

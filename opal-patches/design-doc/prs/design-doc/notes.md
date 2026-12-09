@@ -40,3 +40,10 @@ for planning; 5-7 for implementing, as DESIGN.md §1), CONTRIBUTING "check the
 work against". Nits not taken: `dev/` row in the layout table; sub-bullet in
 the reading order. `opal-patches/design-doc/DESIGN.md` updated to match;
 `opal-design-doc-final.patch` is the series as pushed.
+
+## CI fix (orchestrator)
+
+`1fe49d3`: the `../dev/DESIGN.md` links in `.github/CONTRIBUTING.md` and
+`.github/copilot-instructions.md` are absolute GitHub URLs. pkgdown renders
+both files into the site, where the relative link has no target, and
+`dev/check-site-links.py` failed on it.

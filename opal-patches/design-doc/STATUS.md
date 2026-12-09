@@ -5,7 +5,7 @@ Brief: `README.md`. Base: upstream `dev` = `main` = `02a0ad2`; fork `dev` = `02a
 
 | Item | Branch / where | State |
 | --- | --- | --- |
-| opal PR: `dev/DESIGN.md` + CONTRIBUTING, copilot-instructions, .Rbuildignore | fork `design-doc` (no issue) | upstream PR #230 @ `aa97a89` (worker session_01DnfY2JeZLvXQe9VHd72ErC) |
+| opal PR: `dev/DESIGN.md` + CONTRIBUTING, copilot-instructions, .Rbuildignore | fork `design-doc` (no issue) | upstream PR #230 @ `1fe49d3` (worker session_01DnfY2JeZLvXQe9VHd72ErC) |
 | Pre-PR review | reviewer session_01DnfY2JY2SLYih3edcBS9ke (Sonnet), sandbox `claude/opal-design-doc-review` | done on `4362037`: 0 blocking, 1 should-fix (verified), 3 nits, 1 design question; user approved 3 text fixes; amended to `aa97a89` |
 | Sandbox workflow (ORCHESTRATION.md §4a, CLAUDE.md) | this branch | done |
 | Target `main` | joint docs-only `dev` -> `main` (design-doc + #228 PR from `228-readme-vignettes-0.2.0` @ `cf3457d`); this orchestrator owns the draft (agreed with #228 orchestrator) | to propose to user |
@@ -26,3 +26,4 @@ Brief: `README.md`. Base: upstream `dev` = `main` = `02a0ad2`; fork `dev` = `02a
 * 2026-12-09: #228 is upstream PR #229 (cf3457d into dev), checks green, awaiting user merge.
 * 2026-12-09: #229 merged, upstream dev = a40d077 (fork dev ff'd by #228 orchestrator). design-doc merges cleanly with it (no shared files); no rebase.
 * 2026-12-09: user opened #230. pkgdown failed in phased-estimation.qmd [random] (opal_build with random = "rdev_y": "Initial objective or gradient is not finite"). #230 touches no R or vignette code, and the same vignette rendered green on #229 a few minutes earlier, so treated as runner-dependent (suspect #200-type BLAS issue in the Laplace path). Asked user to re-run failed jobs; if it fails again, issue draft.
+* 2026-12-09: re-run passed the render (phased-estimation failure was runner-dependent, not #230) but dev/check-site-links.py failed: pkgdown renders .github/CONTRIBUTING.md and copilot-instructions.md into the site, so ../dev/DESIGN.md had no target. Fixed in `1fe49d3` (absolute URL to blob/dev/dev/DESIGN.md; the checker skips absolute URLs). Lesson: links from .github/*.md to non-site files must be absolute.

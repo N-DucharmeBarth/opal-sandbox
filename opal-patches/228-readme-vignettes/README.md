@@ -61,3 +61,9 @@ tag), as with #218. The user decides when the PR is merged.
 > ready or you are blocked: branch, head SHA, base, files changed,
 > verification results, open questions. At most one earlier message with
 > design questions and the defaults you are proceeding with. Then stop.
+>
+> Approvals go through the orchestrator: act autonomously within this task.
+> If a tool call is refused, needs a permission you lack, or anything needs
+> the user's approval, do not wait on a prompt in your own session: send the
+> orchestrator one message (what, why, the exact command) and continue with
+> other work or stop; the orchestrator relays it to the user.

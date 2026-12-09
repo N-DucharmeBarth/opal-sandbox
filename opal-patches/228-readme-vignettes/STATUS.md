@@ -4,8 +4,8 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 
 | Item | State | Branch @ head | PR | Notes |
 | --- | --- | --- | --- | --- |
-| W1 README + vignettes PR into `dev` | open, all checks green; awaiting merge | `228-readme-vignettes-0.2.0` @ `cf3457d` (base `02a0ad2`) | #229 | |
-| docs-only `dev` -> `main` | after W1 merges | | | user decides |
+| W1 README + vignettes PR into `dev` | merged (`a40d077`); #228 closed by user | `228-readme-vignettes-0.2.0` @ `cf3457d` (base `02a0ad2`) | #229 | |
+| docs-only `dev` -> `main` | handed to the DESIGN.md orchestrator (joint with its PR) | | | |
 
 ## Log
 
@@ -21,3 +21,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-09 22:26: user supplied `DESIGN.md` and an opal patch (adds `dev/DESIGN.md`, links from CONTRIBUTING and copilot-instructions, `.Rbuildignore`; applies to `dev`). Started a separate DESIGN.md orchestrator (Opus, medium; session_01DnfY2GNPCVuE5LwauCmzan; branch `claude/opal-design-doc-orchestrator`, cut from this branch, files in `opal-patches/design-doc/`) for the opal PR and the sandbox workflow updates (design check at planning/worker/reviewer). #228 paused here until that is done; likely a joint docs-only `dev` -> `main`.
 * 2026-12-09 22:29: design-doc orchestrator plans fork branch `design-doc` into `dev` (no file overlap with #228) and owns the joint docs-only `dev` -> `main` draft (both PRs). Agreed; I send it the #228 PR number and merge.
 * 2026-12-09: user opened #229 (`228-readme-vignettes-0.2.0` @ `cf3457d` into `dev`); all checks green (user). Told the design-doc orchestrator. Sessions renamed to the Orchestrator:/Worker: convention (ORCHESTRATION.md §1).
+* 2026-12-09: user merged #229 (`dev` = `a40d077`) and closed #228. Fork `dev` fast-forwarded to `a40d077`. DESIGN.md orchestrator told; it owns the joint `dev` -> `main`. **#228 done**; devlog entry `nico/2026-12-09-opal-228-readme-vignettes.md`.

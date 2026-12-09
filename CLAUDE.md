@@ -41,6 +41,13 @@ export QUARTO_SHARE_PATH=/opt/renv46/share/quarto QUARTO_DENO=/opt/renv46/bin/de
        QUARTO_PANDOC=/opt/renv46/bin/pandoc QUARTO_TYPST=/opt/renv46/bin/typst
 ```
 
+The case studies were built with R 4.6.2 and opal 0.2.0 (`02a0ad2`, model
+contract v6; `renv.lock`, `tests.yaml` and the script's `OPAL_REF` use the
+same SHA). Stored opal fits (`opal_read()`) must be contract v6: call
+`check_opal_contract()` (`shared/ss3-to-opal/opal-contract.R`), which errors
+with a refit message on v5 fits. Case-study caches record `opal_sha` in their
+session record (from `RemoteSha`, else the `OPAL_SHA` environment variable).
+
 The repository's `.Rprofile` activates renv, which tries to reach CRAN. Run R
 with `--no-init-file` or from outside the repository root. Scripts find the
 project root with `this.path::this.proj()`, so they still work from anywhere.

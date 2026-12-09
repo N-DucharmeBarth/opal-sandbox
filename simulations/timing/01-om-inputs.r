@@ -4,7 +4,8 @@
 #
 # Biology, length-at-age, catches and true selectivity come from the IO
 # yellowfin conversion (case-studies/io-yft/opal-export/data and the fitted C2 opal
-# object), simplified to three fisheries by gear so the estimation models fit
+# object, the model contract v6 workflow fit written by the io-yft scripts,
+# vignettes/data/io-yft-workflow-fit.rds), simplified to three fisheries by gear so the estimation models fit
 # in seconds:
 #   1 purse seine   SS3 fleets 11-13 (ps_1, ps_2, ps_4); selectivity of fleet 11
 #   2 longline      SS3 fleets 4-7   (ll_1-ll_4);       selectivity of fleet 4
@@ -22,10 +23,15 @@
     dir_exp  = file.path(proj_dir, "case-studies", "io-yft", "opal-export")
     dir.create(file.path(dir_sim, "data"), showWarnings = FALSE)
     source(file.path(dir_sim, "R", "timing-model.R"))
+    source(file.path(proj_dir, "shared", "ss3-to-opal", "opal-contract.R"))
 
     for (f in list.files(file.path(dir_exp, "data"), full.names = TRUE)) load(f)
     d   = io_yft_data
-    fit = opal::opal_read(file.path(dir_exp, "inst", "extdata", "io_yft_c2_fit.rds"))
+    # opal 0.2.0 reads only model contract v6 fits; opal-export/.../io_yft_c2_fit.rds
+    # is a v5 snapshot (an opal 0.1.x fit), so use the refitted workflow fit (C2)
+    path_fit = file.path(proj_dir, "case-studies", "io-yft", "vignettes", "data", "io-yft-workflow-fit.rds")
+    fit = opal::opal_read(path_fit)
+    check_opal_contract(fit, path_fit, refit = "Refit it with case-studies/io-yft/scripts/05-io-yft-ss3-to-opal-workflow.r.")
     pl  = opal::opal_rtmb(fit, fresh = TRUE)$env$parList(fit$fit$opt$par)
 
     groups = list(purse_seine = 11:13, longline = 4:7,

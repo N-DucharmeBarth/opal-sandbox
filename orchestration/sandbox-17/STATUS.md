@@ -25,3 +25,4 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 * 2026-12-09 09:25: started PR 3 epo-bet and PR 4 npo-bsh (sonnet), both from `claude/sandbox-17-env`; they merge `origin/main` after #23 merges. Convention: caches record `opal_sha` (RemoteSha, else env `OPAL_SHA`).
 * 2026-12-09 09:32: PR #24 CI green (testthat; on main's tests.yaml, i.e. opal@dev = 02a0ad2), mergeable.
 * 2026-12-09 10:05: npo-bsh worker reported `114cdb5` (on env `d74bb66`; checked). O1, O1-noLF, O1-mid same optima (1e-11); O2 (never converged) 1442.48 -> 1444.60, stops in 8 s (R 4.6.2 nlminb); multistart 8 jitters: 6 objectives 1423.0-1444.6, none verified (best depletion 0.158). #155 gap 269.2 -> 0, asserted. Kept plain O2, multistart reported in vignette; asked user whether to adopt best start (default: keep). Opened PR #25.
+* 2026-12-09 10:14: PR #25 CI green (testthat on pinned 4.6.2 + 02a0ad2), mergeable.

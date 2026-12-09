@@ -6,7 +6,7 @@ Brief: `README.md`. Base: upstream `dev` = `main` = `02a0ad2`; fork `dev` = `02a
 | Item | Branch / where | State |
 | --- | --- | --- |
 | opal PR: `dev/DESIGN.md` + CONTRIBUTING, copilot-instructions, .Rbuildignore | fork `design-doc` (no issue) | worker session_01DnfY2JeZLvXQe9VHd72ErC (Sonnet, sandbox `claude/opal-design-doc-worker`) |
-| Pre-PR review | sandbox `claude/opal-design-doc-review` | pending |
+| Pre-PR review | reviewer session_01DnfY2JY2SLYih3edcBS9ke (Sonnet), sandbox `claude/opal-design-doc-review` | running on `4362037` |
 | Sandbox workflow (ORCHESTRATION.md §4a, CLAUDE.md) | this branch | done |
 | Target `main` | joint docs-only `dev` -> `main` (design-doc + #228 PR from `228-readme-vignettes-0.2.0` @ `cf3457d`); this orchestrator owns the draft (agreed with #228 orchestrator) | to propose to user |
 | Devlog entry | `devlog/nico/` on sandbox `main` | at end |
@@ -20,3 +20,4 @@ Brief: `README.md`. Base: upstream `dev` = `main` = `02a0ad2`; fork `dev` = `02a
 * 2026-12-09: fork attached, `/home/user/opal` set up, patch applies to `02a0ad2`; line 547 fixed in sandbox copy.
 * 2026-12-09: worker started; ORCHESTRATION.md §4a + checklist, worker and reviewer prompts, CLAUDE.md pointer written.
 * 2026-12-09: #228 orchestrator agreed: I draft the joint dev -> main; it sends the #228 PR number and merge.
+* 2026-12-09: worker reported: fork `design-doc` @ `4362037` (base `02a0ad2`), DESIGN.md identical to sandbox copy; notes/draft on `claude/opal-design-doc-worker` @ `97478c8`. Reviewer started.

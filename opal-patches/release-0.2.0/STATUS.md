@@ -41,3 +41,12 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-08: added devlog entry `nico/2026-12-08-claude-workflow-lessons.md` (user asked for more workflow lessons); with user approval fast-forwarded sandbox `main` `f3af7e3` → `25bc8c9` (`claude/devlog`). `devlog-index` workflow queued on `main` (INDEX already current, so no commit expected).
 * 2026-12-08: user merged #219 (`a8f9e8b`); fork `dev` synced. Worker session_01DnfY2J3JJSXxuCkoVufets archived. Replies to the 7 Copilot comments on #218 and the codetools one on #219 drafted in `replies/` with `post-replies.sh` (finds comment ids by path, issue numbers by title; DRY=1 previews).
 * 2026-12-09 00:02: user posted the replies to the first review and requested a Copilot re-review of #218: 7 new comments. Reader started (Sonnet, upstream source, session_01DnfY2GYUBBF4ktY5mjws8Z) to fetch them, check each against `dev` `a8f9e8b` and report once with verdicts. `devlog-index` on sandbox `main` ran green (no commit, index current).
+* 2026-12-09 00:03: re-review reader reported (archived). Copilot review 6251625547 on `a8f9e8b`, 7 comments (all medium), checked against `dev` by code reading:
+  R1 `R/opal-io.R:27` (id 4849500533): `opal_from_fit()` error advises editing `prior_mapped_only` and converting again, but editing breaks the legacy fit's checksum; advise save_opal_fit() + opal_read(). Confirmed; message wording.
+  R2 `R/opal-sensitivity.R:57` (id 4849500624): with `prior_mapped_only = TRUE`, profile conditional fits drop the profiled element's prior, so delta != 0 at the fit. Confirmed; opt-in flag.
+  R3 `R/parameters.R:56` (id 4849500679): cessation `log_rmax` start is Inf/NaN if A2 <= A1 or L2 <= L1; no validation. Confirmed; custom inputs only.
+  R4 `data-raw/generate-opaka-quickstart-fit.R:79` (id 4849500712): unlink() of the bundled fit before validating the new one. Confirmed; dev script.
+  R5 `R/opal-compare.R:72-73, 323` (id 4849500754): numeric `elapsed` from hand-built `opal_attach_fit()` makes `$build`/`$total` error. Plausible; hand-built fits only.
+  R6 `R/opal-sensitivity.R:45` (id 4849500793): profile keeps the phase plan; a plan naming the profiled element fails validation; pass `phases = NULL`. Confirmed; phased fits only.
+  R7 `vignettes/opakapaka-fit-review.qmd:111` (id 4849500834): article assumes multistart finds >= 2 minima. Fragile, deterministic with fixed seeds.
+  Proposed: small second fixes PR for R1, R2, R6 (profile/conversion correctness); R3, R4, R5, R7 as issues. User to decide.

@@ -1,0 +1,14 @@
+# opal #228 (README and vignettes for 0.2.0): status
+
+Plan: `README.md` in this folder. The orchestrator keeps this file.
+
+| Item | State | Branch @ head | PR | Notes |
+| --- | --- | --- | --- | --- |
+| W1 README + vignettes PR into `dev` | worker started | `228-readme-vignettes-0.2.0` | | Sonnet; drafts on `claude/opal-228-worker` |
+| docs-only `dev` -> `main` | after W1 merges | | | user decides |
+
+## Log
+
+* 2026-12-09 08:15: orchestrator started (session_01DnfY2KPXVpkcWTGaKZVgDu) from sandbox `main`. Upstream `dev` = `main` = `02a0ad2` = `v0.2.0`; fork `dev` = `02a0ad2` (checked; fork `main` is the old `ad6ba77`, not used).
+* 2026-12-09 08:16: reader (Haiku, upstream source, session_01DnfY2Fkvk8PZ4syBotemVh) fetched #228: open, no labels, no comments, body identical to `release-0.2.0/issue-draft-readme-vignettes-0.2.0.md`. Its send_message stalled on a permission prompt, so the output was read from its transcript; archived. Copied to `issue-draft-228-readme-vignettes.md`.
+* 2026-12-09: plan written: one docs PR (W1, Sonnet); defaults for citation, badges, NEWS; docs-only `dev` -> `main` afterwards.

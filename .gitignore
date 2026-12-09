@@ -164,3 +164,6 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 !devlog/*/*.md
 !devlog/build-index.py
 !devlog/*/.gitkeep
+# opal #228 (README and vignettes for 0.2.0): status and per-PR notes and drafts
+!opal-patches/228-readme-vignettes/STATUS.md
+!opal-patches/228-readme-vignettes/prs/*/*.md

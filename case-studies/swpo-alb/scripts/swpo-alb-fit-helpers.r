@@ -94,11 +94,11 @@
     # (knife-edge widths at their bounds; see the vignette), and from a single
     # start the optimiser path decides where they stop: under R 4.6.2 and
     # opal 0.2.0, O2 from its default start stops 8.7 above the point that
-    # 6 of 8 jittered starts reach. Fit from the default start and from
+    # 6 of 8 jittered starts reach (and O3, O4 stop 25-1300 above the best of several jittered starts). Fit from the default start and from
     # n_jitter starts drawn by opal_jitter() around it (uniform, +/- scale on
     # the optimiser's scale, clipped to fit_model()'s bounds), keep the lowest
     # objective, and record every end point in $starts.
-    fit_multistart = function(data, start, map, label, n_jitter = 8L, scale = 0.1, seed = 17L) {
+    fit_multistart = function(data, start, map, label, n_jitter = 24L, scale = 0.1, seed = 17L) {
         if (!is.null(saved[[label]])) return(saved[[label]])
         ob = MakeADFun(cmb(opal_model, data), start, map = map, silent = TRUE)
         jit = opal_jitter(opal_obj(data = data, parameters = start, map = map), n = n_jitter,

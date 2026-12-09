@@ -6,9 +6,9 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 | --- | --- | --- | --- |
 | 1 env | `claude/sandbox-17-env` | sonnet session_01DnfY2GgFysywMDiKovCxdo | PR #23 open (`d74bb66`) |
 | 2 io-yft | `claude/sandbox-17-io-yft` | opus session_01DnfY2HvoNcTQ9jWHgooDSy | PR #24 open (`0e18076`); swap inline checks after #23 |
-| 3 epo-bet | `claude/sandbox-17-epo-bet` | sonnet session_01DnfY2GPXAZg6EjR1yjQ92F | working |
+| 3 epo-bet | `claude/sandbox-17-epo-bet` | sonnet session_01DnfY2GPXAZg6EjR1yjQ92F | PR #26 open (`a63793d`) |
 | 4 npo-bsh | `claude/sandbox-17-npo-bsh` | sonnet session_01DnfY2HPHZ94YGBWM4BvRLU | PR #25 open (`114cdb5`); O2 decision with user |
-| 5 npo-swo | `claude/sandbox-17-npo-swo` | - | queued |
+| 5 npo-swo | `claude/sandbox-17-npo-swo` | opus session_01DnfY2HchT55SVwPzgmRzXT | working |
 | 6 swpo-alb | `claude/sandbox-17-swpo-alb` | - | queued |
 | 7 wrap-up | `claude/sandbox-17-wrapup` | - | queued |
 
@@ -26,3 +26,4 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 * 2026-12-09 09:32: PR #24 CI green (testthat; on main's tests.yaml, i.e. opal@dev = 02a0ad2), mergeable.
 * 2026-12-09 10:05: npo-bsh worker reported `114cdb5` (on env `d74bb66`; checked). O1, O1-noLF, O1-mid same optima (1e-11); O2 (never converged) 1442.48 -> 1444.60, stops in 8 s (R 4.6.2 nlminb); multistart 8 jitters: 6 objectives 1423.0-1444.6, none verified (best depletion 0.158). #155 gap 269.2 -> 0, asserted. Kept plain O2, multistart reported in vignette; asked user whether to adopt best start (default: keep). Opened PR #25.
 * 2026-12-09 10:14: PR #25 CI green (testthat on pinned 4.6.2 + 02a0ad2), mergeable.
+* 2026-12-09 10:56: epo-bet worker reported `a63793d` (on env; checked). O0, O1, O1-noComp reproduce (<=2e-14); O2 default start landed worse (6180.923 vs 6169.839); script now fits O2 from default + 6 jitters (scale 0.05, seed 11), keeps lowest: 6169.818 (-3.4e-6 rel, B0 +4e-5), fails opal_check() as before (grad 0.2). Issue comment 3 done (unreported assertion, README/vignette text). lp_lf ~+2.3k (#155). Rule kept: lowest objective (alternative jitter_5 grad 3e-3 at +3e-5). Opened PR #26. Started PR 5 npo-swo (opus) from env.

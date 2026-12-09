@@ -202,7 +202,9 @@ to the user (user rule, 2026-12-09).
 > fork (`add_repo` N-DucharmeBarth/opal, read), clone it, add upstream, and
 > diff `upstream/dev...<sha>`. For code PRs install R in the background first
 > (read the diff meanwhile); you may start with the `code-review` skill on the
-> diff, then check by hand:
+> diff, then check by hand. The four areas are required; the items under
+> each are examples from past opal bugs, not a checklist to stop at: follow
+> whatever the diff touches.
 > 1. **Bugs**: edge cases (zero-length parameter blocks, one season/fleet,
 >    mapped-off parameters, NA data, R >= 4.6 vs older saved objects).
 > 2. **Consistency**: argument names, defaults, validation and error style,
@@ -217,7 +219,7 @@ to the user (user rule, 2026-12-09).
 >    package tree, unremoved temp files, `setwd()`); no weakened assertions
 >    (looser tolerances, removed expectations, new `skip_*()`); snapshot or
 >    golden changes match the stated numerical impact.
-> For docs PRs: every function, argument, behaviour, link and version claim
+> For docs PRs (examples again, not a limit): every function, argument, behaviour, link and version claim
 > against the code at the head; examples run if they are evaluated.
 > Write `opal-patches/<topic>/prs/<branch>/review.md` (findings ranked:
 > blocking / should-fix / nit; file:line; concrete failure scenario;

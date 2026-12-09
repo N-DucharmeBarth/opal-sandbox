@@ -39,7 +39,7 @@ option exists; R/dynamics.R:314), copilot-instructions reading order (2, 6, 7
 for planning; 5-7 for implementing, as DESIGN.md §1), CONTRIBUTING "check the
 work against". Nits not taken: `dev/` row in the layout table; sub-bullet in
 the reading order. `opal-patches/design-doc/DESIGN.md` updated to match;
-`opal-design-doc-final.patch` is the series as pushed.
+`opal-design-doc-final.patch` is the series as merged (`aa97a89`, `1fe49d3`).
 
 ## CI fix (orchestrator)
 

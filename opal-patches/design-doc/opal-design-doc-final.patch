@@ -1,7 +1,7 @@
 From aa97a895b365e91338752a30c85c908974269f96 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Wed, 9 Dec 2026 22:28:34 +0000
-Subject: [PATCH] Add design document dev/DESIGN.md and link it from
+Subject: [PATCH 1/2] Add design document dev/DESIGN.md and link it from
  CONTRIBUTING and Copilot instructions
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
@@ -834,6 +834,48 @@ index 0000000..7806e9d
 +  going.
 +- Do not record confidential inputs, internal planning documents, budgets
 +  or results that are not public. The repository is public.
+-- 
+2.43.0
+
+
+From 1fe49d383e63cc25be8b61040f5a7cf5bc1561a1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 23:34:14 +0000
+Subject: [PATCH 2/2] Link dev/DESIGN.md by URL: pkgdown renders .github/*.md
+ into the site, where the relative link has no target
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .github/CONTRIBUTING.md         | 2 +-
+ .github/copilot-instructions.md | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/.github/CONTRIBUTING.md b/.github/CONTRIBUTING.md
+index bb365d6..0bddee7 100644
+--- a/.github/CONTRIBUTING.md
++++ b/.github/CONTRIBUTING.md
+@@ -2,7 +2,7 @@
+ 
+ Thank you for your interest in contributing to opal. This guide describes how to propose changes, set up a development environment, and the checks a pull request must pass. Contributions of all sizes are welcome, including bug reports, documentation fixes, tests, and new model features.
+ 
+-opal is under active development and interfaces may change. The goals, target architecture and roadmap are in [`dev/DESIGN.md`](../dev/DESIGN.md). If you are unsure whether a change fits the project, open an issue first.
++opal is under active development and interfaces may change. The goals, target architecture and roadmap are in [`dev/DESIGN.md`](https://github.com/N-DucharmeBarth-NOAA/opal/blob/dev/dev/DESIGN.md). If you are unsure whether a change fits the project, open an issue first.
+ 
+ ## Where to contribute
+ 
+diff --git a/.github/copilot-instructions.md b/.github/copilot-instructions.md
+index a2cb04a..401d11f 100644
+--- a/.github/copilot-instructions.md
++++ b/.github/copilot-instructions.md
+@@ -14,7 +14,7 @@ Two case studies drive development:
+ The design is general and is not specific to either case study.
+ 
+ Where opal is going (goals, target architecture, invariants, planned
+-extensions and roadmap) is in [`dev/DESIGN.md`](../dev/DESIGN.md). It lists
++extensions and roadmap) is in [`dev/DESIGN.md`](https://github.com/N-DucharmeBarth-NOAA/opal/blob/dev/dev/DESIGN.md). It lists
+ further case studies, converted in the opal-sandbox repository, that set
+ requirements for development.
+ 
 -- 
 2.43.0
 

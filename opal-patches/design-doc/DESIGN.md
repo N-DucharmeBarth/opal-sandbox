@@ -544,7 +544,8 @@ report a conflict here as a design question.
   population state, with parameter draws fixed across calls, for
   closed-loop MSE.
 - Outputs can report vulnerable biomass by fishery and index at the
-  observation time.- Return shapes and table layouts are a public interface. Planned
+  observation time.
+- Return shapes and table layouts are a public interface. Planned
   partitions must fit them without a breaking change.
 - Converters write the configuration tables, so a configuration feature
   that cannot be written as table rows is a problem.

@@ -51,6 +51,16 @@ context, so cost per turn grows with the session's age. The drivers were:
 * **Archive finished sessions immediately.** An idle session costs nothing,
   but a finished one that is still messaged does.
 
+* **Session titles follow one convention** (user rule, 2026-12-09), set with
+  `create_session`'s `title` (or `set_session_title`):
+  * `Orchestrator: <job name>`, e.g. `Orchestrator: opal #228 README & vignettes`;
+  * `Worker: <job name>; <task>` for every session an orchestrator starts,
+    including reviewers, fixers and readers, e.g.
+    `Worker: opal #228; implement`, `Worker: opal #228; pre-PR review`,
+    `Worker: opal #228; review fixes`, `Worker: opal #228; read issue`.
+  The job name is the same across the orchestrator and all its workers, so
+  one job's sessions sort and search together.
+
 ### 2. Messages are few and final
 
 * Workers report to the orchestrator **once**, when the PR branch is ready to

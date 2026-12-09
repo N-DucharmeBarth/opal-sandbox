@@ -231,8 +231,9 @@ Mappings are data, built in R before the model is taped.
 - **Spawning-to-settlement link L.** The share of each pool's output that
   settles at a given step and fraction, and the partitions it settles into.
   It covers protracted tuna spawning, a shark's single settlement months
-  after spawning, and today's lag of zero or one step. L can cross step and
-  year boundaries.
+  after spawning, and today's timing (recruits enter at the start of the
+  year, from that year's spawning biomass). L can cross step and year
+  boundaries.
 - **Recruitment-deviation map.** Each settlement event points to a
   deviation index, so deviations can be per event or per year.
 

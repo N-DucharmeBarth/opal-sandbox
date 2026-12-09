@@ -1,5 +1,3 @@
-# Add design document dev/DESIGN.md
-
 ## Summary
 
 Adds `dev/DESIGN.md`, a living design document: goals and scope, drivers

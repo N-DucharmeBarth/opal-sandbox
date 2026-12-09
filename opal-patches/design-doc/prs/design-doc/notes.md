@@ -30,3 +30,13 @@
 
 * None substantive. Note `^dev/vignettes$` is the only other `dev/` rule, so
   existing `dev/*.R` scripts are not build-ignored (pre-existing, unchanged).
+
+## Review fixes (orchestrator, 2026-12-09)
+
+Review: `review.md`. User approved three text fixes, amended into the single
+commit (head `aa97a89`, was `4362037`): DESIGN.md recruitment timing (no lag
+option exists; R/dynamics.R:314), copilot-instructions reading order (2, 6, 7
+for planning; 5-7 for implementing, as DESIGN.md §1), CONTRIBUTING "check the
+work against". Nits not taken: `dev/` row in the layout table; sub-bullet in
+the reading order. `opal-patches/design-doc/DESIGN.md` updated to match;
+`opal-design-doc-final.patch` is the series as pushed.

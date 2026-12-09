@@ -8,7 +8,7 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 | 2 io-yft | `claude/sandbox-17-io-yft` | opus session_01DnfY2HvoNcTQ9jWHgooDSy | PR #24 open (`0e18076`); swap inline checks after #23 |
 | 3 epo-bet | `claude/sandbox-17-epo-bet` | sonnet (archived) | merged (#26) |
 | 4 npo-bsh | `claude/sandbox-17-npo-bsh` | sonnet (archived) | merged (#25) |
-| 5 npo-swo | `claude/sandbox-17-npo-swo` | opus session_01DnfY2HchT55SVwPzgmRzXT | PR #27 open (`5c3120b`) |
+| 5 npo-swo | `claude/sandbox-17-npo-swo` | opus (archived) | merged (#27) |
 | 6 swpo-alb | `claude/sandbox-17-swpo-alb` | opus session_01DnfY2EuNiVU5JhbSBUJJqx | PR #28 open (`1776c1d`); lower O4-fix minimum accepted (user) |
 | 7 wrap-up | `claude/sandbox-17-wrapup` | sonnet session_01DnfY2K2buP8VxtA2q41Gqy | working |
 
@@ -39,3 +39,4 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 * 2026-12-09 23:13: io-yft worker pushed `3279799` to #24: merged main (`.gitignore` blank-line conflict), `check_opal_contract()` in 00/04/05, 00 and 04 re-run, workflow guide re-rendered; PR body updated. simulations/timing item is in PR 7.
 * 2026-12-09 23:14: user merged #25 (npo-bsh); worker archived.
 * 2026-12-09 23:18: user merged #26 (epo-bet); worker archived.
+* 2026-12-09 23:20: user merged #27 (npo-swo); worker archived.

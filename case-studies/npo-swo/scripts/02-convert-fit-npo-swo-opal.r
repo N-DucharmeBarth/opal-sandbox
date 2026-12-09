@@ -406,6 +406,7 @@
     fits_file = file.path(dir_cache, paste0("npo-swo-opal-fits", sfx, ".rds"))
     refit = !file.exists(fits_file) || identical(Sys.getenv("NPO_SWO_REFIT"), "true")
     saved = if (refit) list() else readRDS(fits_file)
+    if (!refit) for (id in names(saved)) check_opal_contract(saved[[id]], fits_file)
     get_fit = function(id, x) {
         if (!refit && !is.null(saved[[id]])) return(saved[[id]])
         message("fitting ", id)
@@ -728,6 +729,8 @@
         created     = format(Sys.time(), tz = "UTC", usetz = TRUE),
         session     = list(r = as.character(getRversion()),
                            opal = as.character(packageVersion("opal")),
+                           opal_sha = { sha = utils::packageDescription("opal")$RemoteSha
+                                        if (is.null(sha) || is.na(sha)) Sys.getenv("OPAL_SHA", NA_character_) else sha },
                            r4ss = as.character(packageVersion("r4ss"))),
         fleets      = data.table(fishery = seq_len(n_f), ss3_fleet = ss3_fleet_f,
                                  name = converted$meta$dims$.fleet_names[ss3_fleet_f],

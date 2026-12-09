@@ -9,7 +9,7 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 | 3 epo-bet | `claude/sandbox-17-epo-bet` | sonnet session_01DnfY2GPXAZg6EjR1yjQ92F | PR #26 open (`a63793d`) |
 | 4 npo-bsh | `claude/sandbox-17-npo-bsh` | sonnet session_01DnfY2HPHZ94YGBWM4BvRLU | PR #25 open (`114cdb5`); O2 kept (user) |
 | 5 npo-swo | `claude/sandbox-17-npo-swo` | opus session_01DnfY2HchT55SVwPzgmRzXT | PR #27 open (`5c3120b`) |
-| 6 swpo-alb | `claude/sandbox-17-swpo-alb` | opus session_01DnfY2EuNiVU5JhbSBUJJqx | working |
+| 6 swpo-alb | `claude/sandbox-17-swpo-alb` | opus session_01DnfY2EuNiVU5JhbSBUJJqx | PR #28 open (`1776c1d`); O4 decision with user |
 | 7 wrap-up | `claude/sandbox-17-wrapup` | - | queued |
 
 ## Log
@@ -32,3 +32,4 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 * 2026-12-09 11:30: swpo-alb worker defaults (accepted): SWPO_ALB_REFIT=true for 03-09 only (01 never run); only O1/O1-mid are opal_fit objects (contract check + opal_check()), others bare MakeADFun+nlminb (report code, max grad, bounds, PD Hessian); session_record() helper adds R/opal/opal_sha to every cache; jittered restarts on a worse optimum.
 * 2026-12-09 11:37: PR #27 CI green, mergeable.
 * 2026-12-09: user: #25 O2 keep the fit from SS3's curves (recommendation); no change to #25.
+* 2026-12-09 18:37: swpo-alb worker reported `1776c1d` (on env; checked). O1, O1-mid, profiles, O1i/O1q/O2 family, O4q(-fix) unchanged (<=2e-10; O2-SD2 -1.1e-6). Default start now stops higher on knife-edge O2 fits, so opal-selectivity fits run default + 24 jitters, keep lowest (`fit_multistart()`): O2 family back on old points. New lower minima: O2-split -721, O3 -1255, O3-SD2 -1305, O3-all -47, O4/O4-fix -24.7 (5/25 starts), O4-all -3.0; old points were local minima (default start reproduces them). O4-fix: 886 -> 487 kt 2022, depletion 0.76 -> 0.64 (MFCL 860/0.75); vignette claims rewritten, new 'Several starts' section. O2-split/O3 best from 1/25 starts. Opened PR #28; asked user: accept lower O4 minimum as headline (recommended) or keep old point.

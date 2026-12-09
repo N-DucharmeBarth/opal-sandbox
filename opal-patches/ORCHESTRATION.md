@@ -51,6 +51,27 @@ context, so cost per turn grows with the session's age. The drivers were:
 * **Archive finished sessions immediately.** An idle session costs nothing,
   but a finished one that is still messaged does.
 
+* **Session titles follow one convention** (user rule, 2026-12-09), set with
+  `create_session`'s `title` (or `set_session_title`):
+  * `Orchestrator: <job name>`, e.g. `Orchestrator: opal #228 README & vignettes`;
+  * `Worker: <job name>; <task>` for every session an orchestrator starts,
+    including reviewers, fixers and readers, e.g.
+    `Worker: opal #228; implement`, `Worker: opal #228; pre-PR review`,
+    `Worker: opal #228; review fixes`, `Worker: opal #228; read issue`.
+  The job name is the same across the orchestrator and all its workers, so
+  one job's sessions sort and search together.
+
+* **Layout (user rule, 2026-12-09).** Each job keeps its files in
+  `orchestration/<job>/`, where `<job>` is the session titles' job name in
+  kebab case (e.g. `orchestration/opal-228-readme-vignettes/`): `README.md`
+  (plan), `STATUS.md` (memory), `issue-draft-*.md`, and per PR
+  `prs/<branch>/{notes,pr-draft,review}.md`. These paths are whitelisted
+  once in `.gitignore`; add no per-job rules. `opal-patches/` is only for
+  `git am` patch series and opal snapshots (and this file). Earlier jobs'
+  folders under `opal-patches/` (fit-roadmap, release-0.2.0,
+  228-readme-vignettes, design-doc) stay where they are, because devlog
+  entries link to them.
+
 ### 2. Messages are few and final
 
 * Workers report to the orchestrator **once**, when the PR branch is ready to
@@ -81,14 +102,14 @@ context, so cost per turn grows with the session's age. The drivers were:
 
 ### 4. Everything a cold session needs is in files
 
-* The plan (`<topic>/README.md`): issues, dependencies, merge order, branch
+* The plan (`orchestration/<job>/README.md`): issues, dependencies, merge order, branch
   names, the worker prompt.
 * `STATUS.md`: one row per issue; the log at the bottom; updated with one
   commit per event (not several).
 * Per PR: `prs/<branch>/notes.md` (base, head, verification, decisions) and
   `pr-draft.md`. A worker's first act is to read these; a resumed orchestrator
   needs nothing else.
-* Issue drafts in the sandbox (`opal-patches/<topic>/issue-draft-*.md`) so
+* Issue drafts in the sandbox (`orchestration/<job>/issue-draft-*.md`) so
   workers never depend on reading upstream issues.
 
 ### 5. Avoid conflicts that exist only to be rebased
@@ -106,6 +127,17 @@ context, so cost per turn grows with the session's age. The drivers were:
 
 ### 6. Reviews and verification once, early
 
+* **Pre-PR review worker (every PR; user decision 2026-12-09).** When a
+  worker reports its branch ready, the orchestrator starts a fresh reviewer
+  session (never the author) before the user opens the PR: Opus for code
+  PRs, Sonnet for docs or mechanical PRs. It backstops the Copilot review,
+  which is not always available. The reviewer is **report only**: it never
+  pushes to the PR branch; it writes `prs/<branch>/review.md` to its own
+  sandbox branch and sends one message. The orchestrator checks each claim,
+  sends blocking and should-fix findings to a fixer (the original worker if
+  alive, else a short new session), turns out-of-scope ones into issue
+  drafts, and asks the user only about decisions. The open-PR command goes
+  to the user once the reviewed (and fixed) head is final. Prompt below.
 * The user requests the Copilot review **when opening the PR**; the worker
   handles review and any CI failure in one round.
 * Full local verification (all tests, `R CMD check`, render) once before the
@@ -118,6 +150,8 @@ context, so cost per turn grows with the session's age. The drivers were:
 | Orchestrator | large, medium effort | judgement across PRs, short-lived |
 | Worker, design or debugging PR | large | numerical and design work |
 | Worker, mechanical PR (rebase, docs, data regeneration) | smaller | follows instructions |
+| Reviewer, code PR | large | bugs, consistency, downstream, tests |
+| Reviewer, docs or mechanical PR | smaller | claims against the code |
 | CI reader | smallest | `gh api` GET and summaries |
 
 ### 8. Parallelism matched to review capacity
@@ -135,6 +169,9 @@ pace in this batch at much lower cost.
    for them.
 4. Worker: read, implement, verify once, push, write notes and draft (NEWS
    entry in the draft), **one** report.
+4a. Orchestrator: start the reviewer on the reported head; on its report,
+   verify the findings, have them fixed (fixer session) and, after a fix,
+   check the new head. Report only; the reviewer never pushes the PR branch.
 5. Orchestrator: check the branch (`merge-base --is-ancestor`, head matches),
    one `STATUS.md` commit, one message to the user with the open-PR command
    (with `--no-maintainer-edit`) and "request a Copilot review now".
@@ -150,8 +187,8 @@ pace in this batch at much lower cost.
 ### Kickoff prompt (orchestrator)
 
 > Read `CLAUDE.md`, `opal-patches/ORCHESTRATION.md` and
-> `opal-patches/<topic>/README.md`, then act as the orchestrator. Keep
-> `opal-patches/<topic>/STATUS.md` as your memory and write to me only when I
+> `orchestration/<job>/README.md`, then act as the orchestrator. Keep
+> `orchestration/<job>/STATUS.md` as your memory and write to me only when I
 > have something to do. Start at most two workers, one per ready PR, on the
 > large model; start the CI reader on the smallest model only if I ask.
 
@@ -159,13 +196,59 @@ pace in this batch at much lower cost.
 
 > You are the worker for opal issue #<n> (branch `<n>-<topic>`). Read
 > `CLAUDE.md`, `opal-patches/ORCHESTRATION.md`, the plan and
-> `opal-patches/<topic>/issue-draft-<...>.md`. Install R in the background
+> `orchestration/<job>/issue-draft-<...>.md`. Install R in the background
 > first. Work from `upstream/dev`; push only `<n>-<topic>` to the fork and
 > notes/draft to `<sandbox branch>`. Do not edit `NEWS.md`: put the NEWS entry
 > in `pr-draft.md`. Verify once (tests, `R CMD check`, render what you touch).
 > Send the orchestrator (<id>) exactly one message when the branch is ready or
 > you are blocked, plus at most one early message with design questions and
 > the defaults you are proceeding with. Then stop.
+> Work autonomously; anything that needs approval goes through the
+> orchestrator (one message: what, why, exact command), never a prompt left
+> waiting in your own session.
+
+Create workers (and readers) with `extra_allowed_tools` covering what they
+need (`mcp__claude-code-remote__send_message`, `add_repo`,
+`register_repo_root`, Bash and the file tools): a reader's `send_message` sat
+on a permission prompt nobody watched. The orchestrator relays every approval
+to the user (user rule, 2026-12-09).
+
+### Reviewer prompt
+
+> You are the pre-PR reviewer for opal branch `<branch>` (fork
+> N-DucharmeBarth/opal) at head `<sha>`, base `upstream/dev` `<sha>`; issue
+> #<n>. Read `CLAUDE.md`, `opal-patches/ORCHESTRATION.md`, the plan, the issue
+> draft and the worker's `prs/<branch>/notes.md` and `pr-draft.md`. You did not
+> write this code: review it. Report only: never push to the fork. Attach the
+> fork (`add_repo` N-DucharmeBarth/opal, read), clone it, add upstream, and
+> diff `upstream/dev...<sha>`. For code PRs install R in the background first
+> (read the diff meanwhile); you may start with the `code-review` skill on the
+> diff, then check by hand. The four areas are required; the items under
+> each are examples from past opal bugs, not a checklist to stop at: follow
+> whatever the diff touches.
+> 1. **Bugs**: edge cases (zero-length parameter blocks, one season/fleet,
+>    mapped-off parameters, NA data, R >= 4.6 vs older saved objects).
+> 2. **Consistency**: argument names, defaults, validation and error style,
+>    return shapes and print/summary methods versus sibling functions; a fix
+>    applied to one function but not its siblings.
+> 3. **Downstream**: callers of every changed function (grep the package,
+>    vignettes, `dev/`, `data-raw/`, the sandbox case studies); saved-fit
+>    contract and checksums; `opal_globals()` for MCMC workers; pkgdown
+>    reference index; the `timing-ab` harness against an older BASE.
+> 4. **Test integrity**: each new test fails with the code change reverted
+>    (run it); no leaks (`options()`, env vars, global RNG state, files in the
+>    package tree, unremoved temp files, `setwd()`); no weakened assertions
+>    (looser tolerances, removed expectations, new `skip_*()`); snapshot or
+>    golden changes match the stated numerical impact.
+> For docs PRs (examples again, not a limit): every function, argument, behaviour, link and version claim
+> against the code at the head; examples run if they are evaluated.
+> Write `orchestration/<job>/prs/<branch>/review.md` (findings ranked:
+> blocking / should-fix / nit; file:line; concrete failure scenario;
+> **verified** (reproduced) or **plausible**; suggested fix; plus what you
+> checked and found clean) and push it to sandbox branch `<review branch>`.
+> Send the orchestrator (<id>) one message: counts per severity, the blocking
+> and should-fix findings in one line each, the review file path. Work
+> autonomously; any approval goes through the orchestrator. Then stop.
 
 ---
 _Written by Claude Code from the fit roadmap's records, 2026-12-07._

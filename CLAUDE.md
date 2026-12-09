@@ -9,7 +9,7 @@ your task.
 
 * Orchestrators write one entry per wave or milestone
   (`devlog/<handle>/YYYY-MM-DD-<slug>.md`, template in the README); workers
-  do not (their notes stay in `opal-patches/<topic>/prs/`).
+  do not (their notes stay in `orchestration/<job>/prs/`).
 * Permission: a session may push NEW files under `devlog/<handle>/` directly
   to `main`, and nothing else there. From a clean checkout of `origin/main`
   (e.g. a separate `git worktree`), add only the entry, commit,
@@ -144,7 +144,7 @@ Use it only if the user asks for it.
   A baseline refresh combines the memory and instruction artifacts with
   opal's `dev/combine-benchmark-baseline.R`.
 * Claude cannot comment on opal issues or PRs: draft issue text as
-  `opal-patches/<topic>/issue-draft-*.md` (whitelisted in `.gitignore`) and
+  `orchestration/<job>/issue-draft-*.md` (whitelisted in `.gitignore`) and
   give it to the user to post.
 
 ## Layout
@@ -174,6 +174,10 @@ studies and `tests/testthat/` the tests of the shared code, which
   base commit, what each patch does, how to apply it and what was verified.
   Export with `git format-patch` (`--binary` for binary files) and check that
   the series applies to a clean checkout of the base.
+* `orchestration/<job>/`: plan (`README.md`), `STATUS.md`, issue drafts and
+  per-PR notes, drafts and reviews of each orchestrated job (layout in
+  `opal-patches/ORCHESTRATION.md` §1); jobs before 2026-12-10 kept theirs
+  under `opal-patches/<topic>/`.
 * `opal-patches/fit-roadmap/`: the fork-workflow plan for opal #181-#195
   (`README.md`), its status board (`STATUS.md`) and per-PR notes and drafts
   (`prs/<branch>/notes.md`, `pr-draft.md`).

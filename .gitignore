@@ -167,5 +167,3 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 # opal #228 (README and vignettes for 0.2.0): status and per-PR notes and drafts
 !opal-patches/228-readme-vignettes/STATUS.md
 !opal-patches/228-readme-vignettes/prs/*/*.md
-!opal-patches/doc-5-opal-0.2.0-vignettes/STATUS.md
-!opal-patches/doc-5-opal-0.2.0-vignettes/prs/*/*.md

@@ -5,9 +5,9 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 | PR | Branch | Worker | State |
 | --- | --- | --- | --- |
 | 1 env | `claude/sandbox-17-env` | sonnet session_01DnfY2GgFysywMDiKovCxdo | PR #23 open (`d74bb66`) |
-| 2 io-yft | `claude/sandbox-17-io-yft` | opus session_01DnfY2HvoNcTQ9jWHgooDSy | working |
-| 3 epo-bet | `claude/sandbox-17-epo-bet` | - | queued |
-| 4 npo-bsh | `claude/sandbox-17-npo-bsh` | - | queued |
+| 2 io-yft | `claude/sandbox-17-io-yft` | opus session_01DnfY2HvoNcTQ9jWHgooDSy | PR #24 open (`0e18076`); swap inline checks after #23 |
+| 3 epo-bet | `claude/sandbox-17-epo-bet` | sonnet session_01DnfY2GPXAZg6EjR1yjQ92F | working |
+| 4 npo-bsh | `claude/sandbox-17-npo-bsh` | sonnet session_01DnfY2HPHZ94YGBWM4BvRLU | working |
 | 5 npo-swo | `claude/sandbox-17-npo-swo` | - | queued |
 | 6 swpo-alb | `claude/sandbox-17-swpo-alb` | - | queued |
 | 7 wrap-up | `claude/sandbox-17-wrapup` | - | queued |
@@ -20,3 +20,6 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 * 2026-12-09: PR 1 worker reported `claude/sandbox-17-env` @ `3ef4b6e` (on main `644497b`; 5 files: renv.lock, tests.yaml, install-r-opal.sh, `check_opal_contract()` + test). Tests 0 failures locally. Open: tests.yaml installs FLCore/FLR4MFCL unpinned; helper to be called by case-study PRs. notes/pr-draft were gitignored on main: asked the worker to add the `orchestration/` whitelist to .gitignore in PR 1 and commit them; told io-yft worker the same.
 * 2026-12-09: PR 1 head `d74bb66` (adds .gitignore whitelist, notes, draft). Opened sandbox PR #23; subscribed to its activity. User to review and merge.
 * 2026-12-09 09:06: PR #23 CI green (testthat), mergeable. Waiting for user review/merge.
+* 2026-12-09 09:24: io-yft worker reported `claude/sandbox-17-io-yft` @ `0e18076` (on main `644497b`; checked). All 10 fits same optimum, max rel change 7.6e-10 (C/C2: R 4.6.2 `optim()` in `ss3_seed_par_sel()` moves fixed seeds <= 8.8e-7); `lp_lf` -1.3% (#155); elapsed 1.6-4x faster; 04 export matches opal `io_yft_*` (no opal update needed). Opened sandbox PR #24, subscribed.
+  Open: (1) swap the inline v6 checks for `check_opal_contract()` after #23 merges (ask the io-yft worker then). (2) `simulations/timing/01-om-inputs.r` reads v5 `opal-export/.../io_yft_c2_fit.rds`: add to PR 7 (e.g. read opal's installed fit at `02a0ad2` instead).
+* 2026-12-09 09:25: started PR 3 epo-bet and PR 4 npo-bsh (sonnet), both from `claude/sandbox-17-env`; they merge `origin/main` after #23 merges. Convention: caches record `opal_sha` (RemoteSha, else env `OPAL_SHA`).

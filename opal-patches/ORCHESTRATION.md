@@ -166,6 +166,15 @@ pace in this batch at much lower cost.
 > Send the orchestrator (<id>) exactly one message when the branch is ready or
 > you are blocked, plus at most one early message with design questions and
 > the defaults you are proceeding with. Then stop.
+> Work autonomously; anything that needs approval goes through the
+> orchestrator (one message: what, why, exact command), never a prompt left
+> waiting in your own session.
+
+Create workers (and readers) with `extra_allowed_tools` covering what they
+need (`mcp__claude-code-remote__send_message`, `add_repo`,
+`register_repo_root`, Bash and the file tools): a reader's `send_message` sat
+on a permission prompt nobody watched. The orchestrator relays every approval
+to the user (user rule, 2026-12-09).
 
 ---
 _Written by Claude Code from the fit roadmap's records, 2026-12-07._

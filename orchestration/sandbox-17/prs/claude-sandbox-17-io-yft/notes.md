@@ -1,8 +1,10 @@
 # Notes: `claude/sandbox-17-io-yft` (sandbox #17, PR 2)
 
-* Base: `origin/main` `644497b`. PR 1 was not merged when this branch was
-  pushed, so the v6 checks are inline, and the `.gitignore` lines are
-  copied verbatim from PR 1 (so they merge cleanly).
+* Base: `origin/main` `644497b`. `origin/main` was merged in after PR 1
+  (#23) landed. The `.gitignore` conflict, a blank line, was resolved to
+  main's version. The inline v6 checks were replaced with
+  `check_opal_contract()`. 00 and 04 were re-run (pass, and
+  `opal-export/` was restored); 05's stored fit was checked directly.
 * Environment: `install-r-opal.sh` with `OPAL_REF=02a0ad2…`, giving R 4.6.2
   and opal 0.2.0. Runs used `OPAL_SHA=02a0ad2ffcbdee4dafcd811474ed40319cb2b430`
   so the caches record the SHA; an `R CMD INSTALL` from a clone records no
@@ -23,5 +25,3 @@
     `opal-export/inst/extdata/io_yft_c2_fit.rds`, which is still v5. That
     file is out of scope here; the simulation needs either the refreshed
     export or opal's own data.
-  * Replace the inline checks with PR 1's `check_opal_contract()` when PR 1
-    merges.

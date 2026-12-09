@@ -3541,11 +3541,8 @@ vertical-align: -.125em;
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>fit_path <span class="ot">=</span> <span class="fu">file.path</span>(dir_out, <span class="st">&quot;io-yft-workflow-fit.rds&quot;</span>)</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">opal_save</span>(fit, fit_path, <span class="at">compress =</span> <span class="st">&quot;xz&quot;</span>, <span class="at">overwrite =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Later: fit = opal_read(fit_path, rebuild = TRUE)</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Saved opal objects must be model contract v6 (opal &gt;= 0.1.3); inline until</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co"># the shared check from sandbox #17 PR 1 is on main.</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="st">&quot;stored object is not opal model contract v6&quot;</span> <span class="ot">=</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>              <span class="fu">identical</span>(<span class="fu">opal_read</span>(fit_path)<span class="sc">$</span>model<span class="sc">$</span>scientific_version,</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>                        <span class="st">&quot;opal_model_contract_v6&quot;</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Saved opal objects must carry opal 0.2.0&#39;s model contract (v6).</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="fu">check_opal_contract</span>(<span class="fu">opal_read</span>(fit_path), fit_path)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>opal_save()</code> stores the whole object: data, parameters, map, fit and provenance. <code>opal_read(path, rebuild = TRUE)</code> loads it again and rebuilds the RTMB tape, ready for <code>opal_report()</code>. The script also checks that the saved object is opal model contract v6: opal 0.1.3 and later refuse fits saved under v5, which must be refitted.</p>
 </section>

@@ -10,9 +10,9 @@
   `opal_sha` = `02a0ad2…`. opal is installed from a git clone, so the SHA
   comes from `RemoteSha` or, failing that, the `OPAL_SHA` environment
   variable.
-* Inline v6-contract checks after `opal_save()` in scripts 00, 04 and 05.
-  PR 1's shared `check_opal_contract()` was not yet on `main`; swap it in
-  once it is.
+* Scripts 00, 04 and 05 call PR 1's `check_opal_contract()`
+  (`shared/ss3-to-opal/opal-contract.R`) on what they save with
+  `opal_save()`, so a saved object that is not contract v6 stops the script.
 * Ran 04 and checked its export against opal's stored `io_yft_*` data at
   `02a0ad2` (below). Nothing under `opal-export/` is committed.
 * Re-rendered the three vignettes (HTML + PDF). They now name the opal
@@ -91,10 +91,14 @@ So opal's stored `io_yft_*` data need no update from this PR.
 
 * Scripts 00-05 ran start to finish (~25 min); logs are kept in the
   worker session.
-* The v6 checks in 00, 04 and 05 pass.
+* After merging `main` (PR 1, #23), 00 and 04 were re-run with
+  `check_opal_contract()` and pass. 05's stored fit passes the same check
+  (05 was not re-run: its cache is unchanged). A v5 object is rejected with
+  the helper's refit message.
 * `tests/testthat/test-ss3-to-opal-io-yft.r`: 10 expectations, 0
-  failures.
-* `quarto render` of the three vignettes: HTML + PDF.
+  failures. `test-opal-contract.r`: 7 expectations, 0 failures.
+* `quarto render` of the three vignettes: HTML + PDF. The workflow guide
+  was re-rendered after the switch, because it shows 05's `save` chunk.
 
 ## NEWS text (for PR 7)
 

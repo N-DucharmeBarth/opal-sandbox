@@ -9,7 +9,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | `dev` → `main` PR | open, one check failing; Copilot review (max) requested | `dev` @ `93f05b3` | #218 | timing-ab harness error (BASE=main lacks io_yft data); on hold until the fixes PR merges |
 | Release fixes PR into `dev` (Copilot 1, 2, 4, 6 + timing-ab) | merged (`a8f9e8b`) | `release-0.2.0-fixes` @ `92a4555` | #219 | drafts merged into orchestrator branch; worker session_01DnfY2J3JJSXxuCkoVufets |
 | Issues for Copilot 3, 5, 7 | drafts written; user to post | | | `issue-draft-{render-force-push,composition-pooled-bins,cessation-sd-defaults}.md` |
-| Second fixes PR (re-review R1, R2, R6) | worker running (opus, session_01DnfY2GxFubQxKCGaeim2j1) | `release-0.2.0-fixes-2` | | |
+| Second fixes PR (re-review R1, R2, R6) | branch ready; user to open PR | `release-0.2.0-fixes-2` @ `bfcaad0` (base `a8f9e8b`) | | drafts on `claude/release-0.2.0-fixes-2` (merged here) |
 | Issues for re-review R3, R4, R5, R7 | drafts written; user to post | | | `issue-draft-{cessation-rmax-start,opaka-generator-unlink,compare-elapsed-shape,opakapaka-article-minima}.md` |
 | `dev` level with `main` | not started | | | |
 | Tag `v0.2.0` and release notes | not started | | | |
@@ -53,3 +53,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
   R7 `vignettes/opakapaka-fit-review.qmd:111` (id 4849500834): article assumes multistart finds >= 2 minima. Fragile, deterministic with fixed seeds.
   Proposed: small second fixes PR for R1, R2, R6 (profile/conversion correctness); R3, R4, R5, R7 as issues. User to decide.
 * 2026-12-09 00:15: user chose option 1: fix R1, R2, R6 now, R3-R5, R7 as issues; last review round for #218. Second fixes worker started (opus, session_01DnfY2GxFubQxKCGaeim2j1, fork `release-0.2.0-fixes-2`). Issue drafts written. Replies to the 7 re-review comments to be drafted when the worker reports (need commit SHAs).
+* 2026-12-09 00:52: second fixes worker reported: `release-0.2.0-fixes-2` @ `bfcaad0`, one commit on `a8f9e8b` (checked: ancestor, head, 8 files). R1 advice now refit or save_opal_fit()+opal_read() (tested); R2 priors resolved once against the original map; R6 `phases = NULL` in conditional fits; opal_grid() not affected. Tests 0 failures; R CMD check 2 pre-existing NOTEs. Minor open point kept as default: conditional fits keep resolved priors (attr), so a later `opal_update(map=)` on them does not re-resolve. Replies to re-review comments drafted (`replies/218r2-*.md`). Sent user PR, issue and reply commands.

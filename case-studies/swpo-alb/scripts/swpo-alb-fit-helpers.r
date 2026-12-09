@@ -107,18 +107,24 @@
         runs = lapply(jit, function(v) {
             pp = ob$env$parList(v)
             for (k in names(pp)) attributes(pp[[k]]) = attributes(start[[k]])
-            fit_model(data, pp, map, label)
+            # a start can fail (e.g. a Dirichlet-multinomial alpha <= 0 on the
+            # way); it is recorded with an NA objective
+            tryCatch(fit_model(data, pp, map, label), error = function(e)
+                list(objective = NA_real_, max_gradient = NA_real_, at_bound = NA_integer_,
+                     par = c(log_B0 = NA_real_), seconds = NA_real_, error = conditionMessage(e)))
         })
         starts = data.table(start = names(runs), objective = vapply(runs, `[[`, 0, "objective"),
                             max_gradient = vapply(runs, `[[`, 0, "max_gradient"),
                             at_bound = vapply(runs, `[[`, 0L, "at_bound"),
                             log_B0 = vapply(runs, function(x) x$par[["log_B0"]], 0),
-                            seconds = vapply(runs, `[[`, 0, "seconds"))
+                            seconds = vapply(runs, `[[`, 0, "seconds"),
+                            error = vapply(runs, function(x) x$error %||% NA_character_, ""))
         best = runs[[which.min(starts$objective)]]
         best$starts = starts
         best$start_used = starts$start[which.min(starts$objective)]
-        cat(sprintf("%s: %d starts, objectives %.3f-%.3f, best from %s\n", label, nrow(starts),
-                    min(starts$objective), max(starts$objective), best$start_used))
+        cat(sprintf("%s: %d starts (%d failed), objectives %.3f-%.3f, best from %s\n", label, nrow(starts),
+                    sum(is.na(starts$objective)), min(starts$objective, na.rm = TRUE),
+                    max(starts$objective, na.rm = TRUE), best$start_used))
         best
     }
 

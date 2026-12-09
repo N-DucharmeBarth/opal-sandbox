@@ -4,7 +4,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 
 | Item | State | Branch @ head | PR | Notes |
 | --- | --- | --- | --- | --- |
-| W1 README + vignettes PR into `dev` | branch ready, awaiting user to open; workers archived | `228-readme-vignettes-0.2.0` @ `179a3d0` (base `02a0ad2`) | | Sonnet; drafts on `claude/opal-228-worker` |
+| W1 README + vignettes PR into `dev` | branch ready; pre-PR review running (session_01DnfY2JuR4dr8VfKLAVyi94); workers archived | `228-readme-vignettes-0.2.0` @ `179a3d0` (base `02a0ad2`) | | Sonnet; drafts on `claude/opal-228-worker` |
 | docs-only `dev` -> `main` | after W1 merges | | | user decides |
 
 ## Log
@@ -15,3 +15,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-09: user archived W1 worker session_01DnfY2F5BaB75kVL5NKsWNW (nothing pushed). Rule from the user: workers act autonomously (pre-approved tools incl. send_message) and route any approval through the orchestrator, which relays to the user. Worker prompt updated; W1 restarted.
 * Devlog gotcha to include (user, 2026-12-09): create workers/readers with `extra_allowed_tools` (send_message, add_repo, register_repo_root, Bash, file tools) and tell them to route any approval through the orchestrator; the #228 reader's send_message sat on an unwatched permission prompt. Also in ORCHESTRATION.md (user: both places).
 * 2026-12-09 09:02: the first W1 worker (session_01DnfY2F5BaB75kVL5NKsWNW) had not actually been archived and finished: `228-readme-vignettes-0.2.0` @ `179a3d0`, one commit on `02a0ad2` (checked: ancestor, head matches, 6 files: README.Rmd/.md, quickstart, projections, assessment-tools, seasonal-cpue-impact; only the dev-docs row links `/opal/dev/`). Diff read by the orchestrator: text and links only. Not run: `check_pkgdown()` (no R `quarto`), site link check, badge URLs (shields.io blocked); CI covers them. The duplicate restarted worker (session_01DnfY2Jux44Wh4N1NusXz8Y, still installing R, nothing pushed) and the finished one archived. Drafts merged here. Sent user the open-PR command. Devlog gotcha: confirm an archive took (`get_session`) before restarting a worker, or two workers race on one branch.
+* 2026-12-09 09:25: user decided: pre-PR review worker for every PR, report only (ORCHESTRATION.md §6, reviewer prompt). Pilot on #228: Sonnet reviewer session_01DnfY2JuR4dr8VfKLAVyi94 on `179a3d0`, review branch `claude/opal-228-review`. Hold the open-PR command until the review is triaged (and fixed). User back in the morning.

@@ -11,8 +11,8 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | Issues for Copilot 3, 5, 7 | posted by user | | | `issue-draft-{render-force-push,composition-pooled-bins,cessation-sd-defaults}.md` |
 | Second fixes PR (re-review R1, R2, R6) | merged (`97faea8`); worker archived | `release-0.2.0-fixes-2` @ `bfcaad0` | #223 | drafts on `claude/release-0.2.0-fixes-2` (merged here) |
 | Issues for re-review R3, R4, R5, R7 | posted by user | | | `issue-draft-{cessation-rmax-start,opaka-generator-unlink,compare-elapsed-shape,opakapaka-article-minima}.md` |
-| `dev` level with `main` | user: fast-forward `dev` to `02a0ad2` | | | |
-| Tag `v0.2.0` and release notes | not started | | | |
+| done: `dev` = `main` = `02a0ad2`; fork `dev` synced | | | |
+| done: `v0.2.0` → `02a0ad2` | | | |
 
 ## Log
 
@@ -56,3 +56,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-09 00:52: second fixes worker reported: `release-0.2.0-fixes-2` @ `bfcaad0`, one commit on `a8f9e8b` (checked: ancestor, head, 8 files). R1 advice now refit or save_opal_fit()+opal_read() (tested); R2 priors resolved once against the original map; R6 `phases = NULL` in conditional fits; opal_grid() not affected. Tests 0 failures; R CMD check 2 pre-existing NOTEs. Minor open point kept as default: conditional fits keep resolved priors (attr), so a later `opal_update(map=)` on them does not re-resolve. Replies to re-review comments drafted (`replies/218r2-*.md`). Sent user PR, issue and reply commands.
 * 2026-12-09: user opened #223 (second fixes), posted the R3/R4/R5/R7 issues and the 7 re-review replies on #218. Waiting for #223 CI; then merge, #218 re-runs, merge #218.
 * 2026-12-09: user merged #223 (`97faea8`) and #218 (`main` = `02a0ad2`, merge of `97faea8` into old `main`). `dev` is an ancestor of `main`, so `dev` can fast-forward to `02a0ad2` (CONTRIBUTING: merge `main` into `dev` after environment changes reach `main`). Fork `dev` synced to `97faea8`. Second fixes worker archived. `release-notes.md`: added the review fixes line. Sent user steps 4-6.
+* 2026-12-09: upstream `dev` fast-forwarded to `02a0ad2` (= `main`); fork `dev` synced. Tag `v0.2.0` at `02a0ad2` exists (release created). `main` push runs: Copilot Setup Steps and document.yaml green (no doc commit), pkgdown / R-CMD-check / coverage / render running. Manual Copilot setup dispatch refused (403, Codespace token): user to re-auth. User wants the weekly report and the weekly benchmark run now: dispatch commands sent.

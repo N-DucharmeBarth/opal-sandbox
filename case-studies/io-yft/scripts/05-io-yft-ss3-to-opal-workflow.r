@@ -323,6 +323,11 @@ convergence
 fit_path = file.path(dir_out, "io-yft-workflow-fit.rds")
 opal_save(fit, fit_path, compress = "xz", overwrite = TRUE)
 # Later: fit = opal_read(fit_path, rebuild = TRUE)
+# Saved opal objects must be model contract v6 (opal >= 0.1.3); inline until
+# the shared check from sandbox #17 PR 1 is on main.
+stopifnot("stored object is not opal model contract v6" =
+              identical(opal_read(fit_path)$model$scientific_version,
+                        "opal_model_contract_v6"))
 
 ## ---- results ----
 # Quantities to compare with SS3, from opal_report() and Report.sso.
@@ -391,6 +396,8 @@ cache = list(
     created     = format(Sys.time(), tz = "UTC", usetz = TRUE),
     session     = list(r = as.character(getRversion()),
                        opal = as.character(packageVersion("opal")),
+                       opal_sha = utils::packageDescription("opal")$RemoteSha %||%
+                           Sys.getenv("OPAL_SHA", NA_character_),
                        r4ss = as.character(packageVersion("r4ss"))),
     fleet_names = converted$meta$dims$.fleet_names,
     features    = features,

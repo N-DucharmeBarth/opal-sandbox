@@ -151,6 +151,11 @@
     opal_save(fit, fit_path, compress = "xz", overwrite = TRUE)
     stopifnot(isTRUE(all.equal(opal_read(fit_path, rebuild = TRUE)$fit$opt$objective,
                                opt$objective)))
+    # Saved opal objects must be model contract v6 (opal >= 0.1.3); inline until
+    # the shared check from sandbox #17 PR 1 is on main.
+    stopifnot("stored object is not opal model contract v6" =
+                  identical(opal_read(fit_path)$model$scientific_version,
+                            "opal_model_contract_v6"))
 
 #_____________________________________________________________________________
 # Comparison tables: SS3, the simulated truth and the earlier opal fits

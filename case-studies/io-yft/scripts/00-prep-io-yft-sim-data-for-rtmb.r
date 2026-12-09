@@ -200,6 +200,13 @@
     opal_save(assessment_external,
               file.path(dir_out, paste0(prefix, "_external.rds")),
               overwrite = TRUE)
+    for (f in paste0(prefix, c(".rds", "_external.rds"))) {
+        # Saved opal objects must be model contract v6 (opal >= 0.1.3); inline until
+        # the shared check from sandbox #17 PR 1 is on main.
+        stopifnot("stored object is not opal model contract v6" =
+                      identical(opal_read(file.path(dir_out, f))$model$scientific_version,
+                                "opal_model_contract_v6"))
+    }
 
     assign(paste0(prefix, "_lf"),          converted$lf)
     assign(paste0(prefix, "_selectivity"),

@@ -58,6 +58,14 @@ organization, and the user cannot change that. Do not suggest reconnecting
 GitHub or installing the app for it. The user's own GitHub account can push
 to upstream; a session's cannot, whatever `list_repos` reports.
 
+### opal's design document
+
+`dev/DESIGN.md` in opal (goals, target architecture, invariants,
+forward-compatibility checklist, roadmap; sandbox copy until merged:
+`opal-patches/design-doc/DESIGN.md`). Plans are checked against §2, 6, 7,
+workers read §5-7, reviewers report design questions against §2, 6, 7, 8
+(`opal-patches/ORCHESTRATION.md` §4a).
+
 ### Orchestrating several sessions
 
 Before starting a multi-PR batch, read `opal-patches/ORCHESTRATION.md`: one

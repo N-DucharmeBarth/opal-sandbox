@@ -36,3 +36,4 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 * 2026-12-09 18:46: PR #28 CI green, mergeable.
 * 2026-12-09: user accepted the lower O4-fix minimum as swpo-alb headline (#28 unchanged; no extra starts). Started PR 7 wrap-up (sonnet) from env: wcpo-bet check, simulations/timing v5 fit, README/CLAUDE.md versions, one NEWS entry.
 * 2026-12-09 23:06: user merged #23. Env worker archived (cost ~$0.89). Asked io-yft worker to merge main into #24 and swap inline checks for `check_opal_contract()`. #25-#28 already contain #23's commits; their diffs shrink to their own changes.
+* 2026-12-09 23:13: io-yft worker pushed `3279799` to #24: merged main (`.gitignore` blank-line conflict), `check_opal_contract()` in 00/04/05, 00 and 04 re-run, workflow guide re-rendered; PR body updated. simulations/timing item is in PR 7.

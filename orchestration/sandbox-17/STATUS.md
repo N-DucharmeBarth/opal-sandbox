@@ -5,7 +5,7 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 | PR | Branch | Worker | State |
 | --- | --- | --- | --- |
 | 1 env | `claude/sandbox-17-env` | sonnet (archived) | merged (#23) |
-| 2 io-yft | `claude/sandbox-17-io-yft` | opus session_01DnfY2HvoNcTQ9jWHgooDSy | PR #24 open (`0e18076`); swap inline checks after #23 |
+| 2 io-yft | `claude/sandbox-17-io-yft` | opus (archived) | merged (#24) |
 | 3 epo-bet | `claude/sandbox-17-epo-bet` | sonnet (archived) | merged (#26) |
 | 4 npo-bsh | `claude/sandbox-17-npo-bsh` | sonnet (archived) | merged (#25) |
 | 5 npo-swo | `claude/sandbox-17-npo-swo` | opus (archived) | merged (#27) |
@@ -42,3 +42,4 @@ Plan: `README.md`. Target opal `02a0ad2` (0.2.0, v6), R 4.6.2.
 * 2026-12-09 23:20: user merged #27 (npo-swo); worker archived.
 * 2026-12-09 23:25: wrap-up worker reported `8862c43` (main merged). wcpo-bet scripts need no opal; rtmb/00, ss3/00-02 run (ss3 run() stubbed, Windows exe; html script ends at browseURL); outputs equal committed. timing/01 now reads io-yft workflow fit (v6 after #24) with check_opal_contract(); om-inputs.rds not regenerated (<=2.3e-8). README/CLAUDE.md versions; one NEWS entry with both decisions. Tests 195 exp, 0 failures. Opened PR #29 (merge after #24, #28). #24 CI green on `3279799`.
 * 2026-12-09 23:30: user merged #28 (swpo-alb); worker archived. #24 still open (wanted before #29).
+* 2026-12-09 23:32: user merged #24 (io-yft); worker archived. Only #29 left.

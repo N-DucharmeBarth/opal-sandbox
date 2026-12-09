@@ -357,6 +357,10 @@
     fits_file = file.path(dir_cache, "epo-bet-opal-fits.rds")
     refit = !file.exists(fits_file) || identical(Sys.getenv("EPO_BET_REFIT"), "true")
     saved = if (refit) list() else readRDS(fits_file)
+    if (!refit) {
+        check_opal_contract(saved$O1, fits_file)
+        check_opal_contract(saved$O2, fits_file)
+    }
 
     # O1: SS3 selectivity fixed
     o1 = o0
@@ -427,8 +431,8 @@
             lp_cpue      = sum(r$lp_cpue),
             lp_lf        = sum(r$lp_lf),
             lp_rec       = sum(r$lp_rec),
-            # opal's objective against the sum of the weighted terms it reports
-            # (with the compositions in the likelihood the two differ)
+            # the sum of the weighted terms opal reports, checked against the
+            # objective below
             reported     = r$lp_prior_w + r$lp_penalty_w + sum(r$lp_rec_w) + sum(r$lp_init_rec_w) +
                            sum(r$lp_cpue_w) + sum(r$lp_lf_w) + sum(r$lp_wf_w),
             lp_lf_in_objective = !identical(x$data$lambdas$lf, 0)
@@ -438,7 +442,11 @@
                                   B0 = ssb0_ss3, ssb_end = last(ts_ss3$SpawnBio),
                                   depletion_end = last(ts_ss3$SpawnBio) / ssb0_ss3),
                        summary_dt, fill = TRUE)
+    # Since opal 0.1.3 (opal#155) the objective is the sum of the weighted
+    # terms opal reports (the gap was ~2,300 for O1 under 0.1.2)
     summary_dt[, unreported := objective - reported]
+    stopifnot(all(abs(summary_dt[!is.na(reported), unreported]) < 1e-6))
+    summary_dt[, c("reported", "unreported") := NULL]
     print(summary_dt)
 
     # Index fits
@@ -498,6 +506,8 @@
         created     = format(Sys.time(), tz = "UTC", usetz = TRUE),
         session     = list(r = as.character(getRversion()),
                            opal = as.character(packageVersion("opal")),
+                           opal_sha = { sha = utils::packageDescription("opal")$RemoteSha
+                                        if (is.null(sha) || is.na(sha)) Sys.getenv("OPAL_SHA", NA_character_) else sha },
                            r4ss = as.character(packageVersion("r4ss"))),
         fleets      = data.table(fishery = seq_along(ss3_fleet_f), ss3_fleet = ss3_fleet_f,
                                  name = fleet_names, units = converted$data$catch_units_f,

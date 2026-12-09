@@ -200,6 +200,10 @@
     opal_save(assessment_external,
               file.path(dir_out, paste0(prefix, "_external.rds")),
               overwrite = TRUE)
+    for (f in paste0(prefix, c(".rds", "_external.rds"))) {
+        # Saved opal objects must carry opal 0.2.0's model contract (v6).
+        check_opal_contract(opal_read(file.path(dir_out, f)), file.path(dir_out, f))
+    }
 
     assign(paste0(prefix, "_lf"),          converted$lf)
     assign(paste0(prefix, "_selectivity"),

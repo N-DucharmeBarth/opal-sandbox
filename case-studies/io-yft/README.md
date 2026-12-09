@@ -43,6 +43,13 @@ scripts/05-io-yft-ss3-to-opal-workflow.r     # workflow guide cache
 quarto render vignettes/<name>.qmd
 ```
 
+The caches, the stored workflow fit and the rendered vignettes were built
+with R 4.6.2 and opal 0.2.0 (commit `02a0ad2`, model contract v6; sandbox
+issue #17). Scripts 00, 04 and 05 stop if a saved opal object is not
+contract v6. Script 04 writes into `opal-export/`, which is a snapshot of
+what went into opal: rerunning it there changes tracked files that are not
+meant to be committed (`git restore case-studies/io-yft/opal-export`).
+
 The selectivity and catch-timing simulations in
 [`simulations/`](../../simulations) use this case study's exported opal data
 as their operating-model inputs.

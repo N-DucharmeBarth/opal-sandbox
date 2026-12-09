@@ -164,8 +164,8 @@
         created     = format(Sys.time(), tz = "UTC", usetz = TRUE),
         session     = list(r = as.character(getRversion()),
                            opal = as.character(packageVersion("opal")),
-                           opal_sha = tryCatch(utils::packageDescription("opal")$RemoteSha %||%
-                                                   NA_character_, error = function(e) NA_character_),
+                           opal_sha = utils::packageDescription("opal")$RemoteSha %||%
+                               Sys.getenv("OPAL_SHA", NA_character_),
                            r4ss = as.character(packageVersion("r4ss")),
                            cpu = tryCatch(trimws(sub(".*: ", "", grep("model name",
                                readLines("/proc/cpuinfo"), value = TRUE)[1])),

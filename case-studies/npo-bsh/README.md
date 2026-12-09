@@ -48,6 +48,10 @@ scripts/03-convert-fit-npo-bsh-opal.r
 quarto render vignettes/npo-bsh-ss3-to-opal.qmd
 ```
 
+Script 03 reuses the stored fits unless `NPO_BSH_REFIT=true`, and refuses
+fits stored under an earlier model contract. The caches were built with R
+4.6.2 and opal 0.2.0 (`02a0ad2`; `session` in the cache records it).
+
 The tests `tests/testthat/test-npo-bsh-ss3-bridge.r` and
 `tests/testthat/test-ss3-to-opal-npo-bsh.r` check the bridge models
 (convergence, Hessian, the structure and data of each step) and the

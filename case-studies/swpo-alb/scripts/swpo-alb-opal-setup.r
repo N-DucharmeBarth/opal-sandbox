@@ -26,7 +26,20 @@
     source(file.path(proj_dir, "shared", "extractors", "mfcl", "parse-frq.r"))
     for (f in list.files(file.path(proj_dir, "shared", "mfcl-to-opal"), "\\.R$", full.names = TRUE)) source(f)
 
+    source(file.path(proj_dir, "shared", "ss3-to-opal", "opal-contract.R"))
+
+    # SWPO_ALB_REFIT=true refits the opal fits and profiles of scripts 03-09
+    # here; only 01-build-mfcl-bridge.r runs MFCL, and it reads the same
+    # switch, so do not run 01 with it unless the MFCL fits are wanted too
     refit = identical(tolower(Sys.getenv("SWPO_ALB_REFIT")), "true")
+    # The versions a cache was made with (opal's commit from its
+    # DESCRIPTION's RemoteSha, else the OPAL_SHA environment variable)
+    session_record = function() list(
+        created = format(Sys.time(), tz = "UTC", usetz = TRUE),
+        r = as.character(getRversion()), opal = as.character(packageVersion("opal")),
+        opal_sha = { sha = utils::packageDescription("opal")$RemoteSha
+                     if (is.null(sha) || is.na(sha)) Sys.getenv("OPAL_SHA", NA_character_) else sha },
+        rtmb = as.character(packageVersion("RTMB")))
     # MFCL's recruitment penalty is equivalent to a CV of 0.71 (assessment
     # report, section 5.2.2): sigma_R = sqrt(log(1 + 0.71^2))
     sigma_r = sqrt(log(1 + 0.71^2))

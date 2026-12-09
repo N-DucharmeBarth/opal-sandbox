@@ -58,6 +58,7 @@
     o1 = opal_build(o1)
     fits_file = file.path(dir_cache, "swpo-alb-opal-fits.rds")
     saved = if (!refit && file.exists(fits_file)) readRDS(fits_file) else list()
+    for (x in saved) check_opal_contract(x, fits_file)
     fit_o1 = saved$O1 %||% opal_fit(o1, n_passes = 3L, check = FALSE,
                                     control = list(eval.max = 1e5, iter.max = 1e5))
     if (is.null(saved$O1)) saveRDS(list(O1 = fit_o1), fits_file, compress = "xz")
@@ -142,16 +143,17 @@
         lf_years = vapply(seq_len(d0$n_fishery), function(f) sum(cv$lf$fishery == f), integer(1)),
         catch_total = vapply(seq_len(d0$n_fishery), function(f) sum(d0$catch_obs_ysf[, , f]), numeric(1)))
     saveRDS(list(
+        session = session_record(),
         meta = cv$meta, fishery_names = fishery_names, fisheries = fisheries,
         n_lf_incident_samples = nrow(cv$lf_season), growth = growth_check,
         o0_check = o0_check, trajectory = trajectory, replays = replays, cpue = cpue_fit,
         selectivity = list(seasonal = mf$sel_fsa, average = d0$sel_fa_external,
                            weights = cv$meta$sel_weights_fs),
         profile = profile, log_B0_mfcl = log_B0_mfcl,
-        o1 = list(objective = opt1$objective, par = opt1$par,
+        o1 = list(objective = opt1$objective, par = opt1$par, optimisation = fit_o1$fit$diagnostics$optimisation,
                   lp = rep1[intersect(c("lp_cpue", "lp_lf", "lp_rec", "lp_penalty", "nll"), names(rep1))],
                   sigma_r = sigma_r, rdev_years = d0$years[rdev_years + 1L]),
-        o1_mid = list(objective = opt1m$objective, par = opt1m$par,
+        o1_mid = list(objective = opt1m$objective, par = opt1m$par, optimisation = fit_o1m$fit$diagnostics$optimisation,
                       lp = rep1m[intersect(c("lp_cpue", "lp_lf", "lp_rec", "lp_penalty", "nll"), names(rep1m))],
                       growth = data.table(age = seq_len(n_age), mfcl_mid_year = mid_year,
                                           opal = get_growth(n_age, A1 = 1, A2 = n_age, L1 = exp(g_mid$par[1]),

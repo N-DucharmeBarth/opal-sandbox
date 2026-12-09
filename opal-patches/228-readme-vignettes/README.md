@@ -28,6 +28,14 @@ One PR: every item is text and links in `README.Rmd`/`README.md`,
   root, `dev` builds `/dev/`).
 * **NEWS:** no `NEWS.md` edit; a one-line documentation entry in `pr-draft.md`.
 
+## Pre-PR review (pilot, user decision 2026-12-09)
+
+Reviewer: Sonnet (docs PR), report only, on `228-readme-vignettes-0.2.0` @
+`179a3d0`; writes `prs/228-readme-vignettes-0.2.0/review.md` to sandbox
+branch `claude/opal-228-review`. Prompt: ORCHESTRATION.md "Reviewer prompt".
+Fixes, if any, by a short Sonnet fixer session; the user opens the PR from
+the final head.
+
 ## After the PR merges into `dev`
 
 The release site (root) is built from `main`, so the README and articles reach

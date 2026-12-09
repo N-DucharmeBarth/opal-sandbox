@@ -112,6 +112,27 @@ context, so cost per turn grows with the session's age. The drivers were:
 * Issue drafts in the sandbox (`orchestration/<job>/issue-draft-*.md`) so
   workers never depend on reading upstream issues.
 
+### 4a. The design document
+
+opal's `dev/DESIGN.md` (goals, target architecture, invariants,
+forward-compatibility checklist, roadmap) is the reference every plan, worker
+and review is checked against. Until it is merged into opal's `dev`, use
+`opal-patches/design-doc/DESIGN.md` in this repository.
+
+* **Planning**: the orchestrator checks each plan item against DESIGN.md §2
+  (goals and design principles), §6 (invariants) and §7 (forward-compatibility
+  checklist) and adds a one-line design note per item in the plan or
+  `STATUS.md` ("fits", or the section it touches and how). A conflict goes to
+  the user before a worker starts on that item.
+* **Workers** read §5-7 and put any conflict in their early design-questions
+  message, with the default they proceed with.
+* **Reviewers** check a fifth area, forward compatibility and design
+  principles (§2, 6, 7, 8), reported as design questions, never blocking.
+* **End of wave**: the orchestrator proposes DESIGN.md updates to the user
+  (new decisions for §9, roadmap progress in §8, answered or new open
+  questions in §11) in its one end-of-wave message; the user decides, and an
+  accepted update goes in as a docs PR into `dev`.
+
 ### 5. Avoid conflicts that exist only to be rebased
 
 * **NEWS: no edits in feature PRs.** Each PR puts its NEWS entry in its
@@ -163,6 +184,8 @@ pace in this batch at much lower cost.
 ## Checklist for the next batch
 
 1. Write the plan and issue drafts in the sandbox; the user posts the issues.
+   Check each item against DESIGN.md §2, 6, 7 and add a design note per item;
+   conflicts go to the user before any worker starts (§4a).
 2. Start a fresh orchestrator with the kickoff prompt (below).
 3. The orchestrator starts at most two workers, one per ready PR, with the
    worker prompt; the CI reader (small model) only if the user wants CI read
@@ -182,7 +205,8 @@ pace in this batch at much lower cost.
 8. End of batch: release-prep PR (NEWS, version), then the `dev` → `main`
    decision (`fit-roadmap/after-roadmap-main-release.md` is the template).
 9. At the end of each wave, the orchestrator writes a devlog entry
-   (`devlog/README.md`) and pushes it to `main` as it describes.
+   (`devlog/README.md`) and pushes it to `main` as it describes, and proposes
+   any DESIGN.md updates (decisions, roadmap) to the user (§4a).
 
 ### Kickoff prompt (orchestrator)
 
@@ -196,13 +220,15 @@ pace in this batch at much lower cost.
 
 > You are the worker for opal issue #<n> (branch `<n>-<topic>`). Read
 > `CLAUDE.md`, `opal-patches/ORCHESTRATION.md`, the plan and
-> `orchestration/<job>/issue-draft-<...>.md`. Install R in the background
-> first. Work from `upstream/dev`; push only `<n>-<topic>` to the fork and
+> `orchestration/<job>/issue-draft-<...>.md`, and sections 5-7 of opal's
+> `dev/DESIGN.md` (architecture, invariants, forward-compatibility checklist).
+> Install R in the background first. Work from `upstream/dev`; push only `<n>-<topic>` to the fork and
 > notes/draft to `<sandbox branch>`. Do not edit `NEWS.md`: put the NEWS entry
 > in `pr-draft.md`. Verify once (tests, `R CMD check`, render what you touch).
 > Send the orchestrator (<id>) exactly one message when the branch is ready or
-> you are blocked, plus at most one early message with design questions and
-> the defaults you are proceeding with. Then stop.
+> you are blocked, plus at most one early message with design questions
+> (including any conflict with DESIGN.md) and the defaults you are proceeding
+> with. Then stop.
 > Work autonomously; anything that needs approval goes through the
 > orchestrator (one message: what, why, exact command), never a prompt left
 > waiting in your own session.
@@ -223,7 +249,7 @@ to the user (user rule, 2026-12-09).
 > fork (`add_repo` N-DucharmeBarth/opal, read), clone it, add upstream, and
 > diff `upstream/dev...<sha>`. For code PRs install R in the background first
 > (read the diff meanwhile); you may start with the `code-review` skill on the
-> diff, then check by hand. The four areas are required; the items under
+> diff, then check by hand. The five areas are required; the items under
 > each are examples from past opal bugs, not a checklist to stop at: follow
 > whatever the diff touches.
 > 1. **Bugs**: edge cases (zero-length parameter blocks, one season/fleet,
@@ -240,10 +266,19 @@ to the user (user rule, 2026-12-09).
 >    package tree, unremoved temp files, `setwd()`); no weakened assertions
 >    (looser tolerances, removed expectations, new `skip_*()`); snapshot or
 >    golden changes match the stated numerical impact.
+> 5. **Forward compatibility and design principles** (opal's `dev/DESIGN.md`
+>    §2, 6, 7, 8): hard-coded single sex, area, season or time step; return
+>    shapes or table layouts a planned partition would break; options without
+>    a default, fishery-term name, setup message or example; wrappers that do
+>    more than write configuration tables; optimisations that cost
+>    readability without a benchmark. Report these as **design questions**,
+>    never blocking.
 > For docs PRs (examples again, not a limit): every function, argument, behaviour, link and version claim
-> against the code at the head; examples run if they are evaluated.
+> against the code at the head; examples run if they are evaluated; links
+> from `.github/*.md` to files outside the pkgdown site are absolute URLs
+> (pkgdown renders those files; `dev/check-site-links.py` fails otherwise).
 > Write `orchestration/<job>/prs/<branch>/review.md` (findings ranked:
-> blocking / should-fix / nit; file:line; concrete failure scenario;
+> blocking / should-fix / nit, then design questions; file:line; concrete failure scenario;
 > **verified** (reproduced) or **plausible**; suggested fix; plus what you
 > checked and found clean) and push it to sandbox branch `<review branch>`.
 > Send the orchestrator (<id>) one message: counts per severity, the blocking

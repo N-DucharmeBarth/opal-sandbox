@@ -4,7 +4,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 
 | Item | State | Branch @ head | PR | Notes |
 | --- | --- | --- | --- | --- |
-| W1 README + vignettes PR into `dev` | reviewed and fixed; awaiting user to open; all sessions archived | `228-readme-vignettes-0.2.0` @ `cf3457d` (base `02a0ad2`) | | |
+| W1 README + vignettes PR into `dev` | open, all checks green; awaiting merge | `228-readme-vignettes-0.2.0` @ `cf3457d` (base `02a0ad2`) | #229 | |
 | docs-only `dev` -> `main` | after W1 merges | | | user decides |
 
 ## Log
@@ -20,3 +20,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-09 10:08: fixer (session_01DnfY2KZBfyz1w2TAMdWKUn, archived; ~$0.46) pushed `cf3457d`, one ff commit on `179a3d0` (checked: 4 files, text only; rebuild section now v6). README re-knit, two vignettes rendered. Notes merged here. Open-PR command for `cf3457d` ready for the user (morning). Pilot cost: reviewer ~3 min (Sonnet), fixer ~40 min incl. R install. Pending discussion with the user: design-document check (plan/worker/reviewer).
 * 2026-12-09 22:26: user supplied `DESIGN.md` and an opal patch (adds `dev/DESIGN.md`, links from CONTRIBUTING and copilot-instructions, `.Rbuildignore`; applies to `dev`). Started a separate DESIGN.md orchestrator (Opus, medium; session_01DnfY2GNPCVuE5LwauCmzan; branch `claude/opal-design-doc-orchestrator`, cut from this branch, files in `opal-patches/design-doc/`) for the opal PR and the sandbox workflow updates (design check at planning/worker/reviewer). #228 paused here until that is done; likely a joint docs-only `dev` -> `main`.
 * 2026-12-09 22:29: design-doc orchestrator plans fork branch `design-doc` into `dev` (no file overlap with #228) and owns the joint docs-only `dev` -> `main` draft (both PRs). Agreed; I send it the #228 PR number and merge.
+* 2026-12-09: user opened #229 (`228-readme-vignettes-0.2.0` @ `cf3457d` into `dev`); all checks green (user). Told the design-doc orchestrator. Sessions renamed to the Orchestrator:/Worker: convention (ORCHESTRATION.md §1).

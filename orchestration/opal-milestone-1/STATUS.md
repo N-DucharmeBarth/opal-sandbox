@@ -35,3 +35,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: D3 partly answered (season table default+message; coarse data equal split); fine-data and four defaults under discussion.
 * 2026-12-10: D3 decided (one pulse default, monthly pulses optional; compositions at observation time; year_start_month, point observations, ties records-before-catch, exact fractions). Only D1 open, waiting for the prototype.
 * 2026-12-10: composition rule settled: snapshot (sel x N at observation time, lengths then) by default; catch-weighted default where a composition covers several pulses or continuous F; option per fishery. DESIGN.md PR to reword §3 blue shark and §5.6.
+* 2026-12-10: form H (flat groups x separate area, SS3 layout) added to the prototype by message; user adopts H only for a clear computational benefit. decisions-overview.md written (SS3 comparison; 3 SS3 points to verify against the manual).

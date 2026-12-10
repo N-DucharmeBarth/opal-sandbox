@@ -4,3 +4,4 @@ Brief: `README.md`. Branch `claude/opal-milestone-1-orchestrator`.
 
 ## Log
 * 2026-12-10: brief written by the design-doc orchestrator; orchestrator session started.
+* 2026-12-10: orchestrator read CLAUDE.md, devlog, ORCHESTRATION.md, DESIGN.md (§2-8, 11) and the brief. Started reader `Worker: opal milestone 1; upstream inventory` (haiku, session_01DnfY2JNibhpumGoEpNWPEC, source_url upstream).

@@ -53,15 +53,27 @@ The IO yellowfin case study follows in a second PR, which closes #5.
 * Render of the whole site with this branch's `renv.lock` exactly as
   `deploy-connect.yml` does (R 4.5.2, `setup-renv`, Quarto 1.8.27, TinyTeX),
   without the deploy step, and the same render of `main`, on a temporary
-  fork branch (run RUN_ID): RENDER_RESULT
+  fork branch (run 48444465782): both renders succeed; this branch installs
+  opal 0.2.0 @ `02a0ad2`, RTMB 2.0, TMB 1.9.25, RTMBdist 1.2.1, Matrix 1.7-6
+  on R 4.5.2; the opakapaka page renders from the new cache (cache hit) with
+  no warnings.
 * WP and presentation before/after (text of the HTML and PDF, embedded
-  figures): COMPARE_RESULT
+  figures): the WP's HTML text and the presentation's text are identical;
+  29 of 30 WP figures and 31 of 32 presentation figures are byte-identical.
+  The one that differs in each is the same panel: the CPUE trajectory panel of
+  the 'opakapaka posterior-predictive figure, whose 50 trajectories are drawn
+  with `sample()` before any `set.seed()` (WP line 2047; the only earlier seed
+  is in the cache-miss branch), so it changes on every render, with either
+  opal version. The WP also saves it to `cached/pres/paka-cpue-ppc.rds` for
+  the presentation. In the PDF text only that panel's axis ticks differ.
 
 ## Notes for reviewers
 
 * The opakapaka results change slightly from the 0.0.3 cache (spawning
   biomass by up to ~2.7%; model changes between 0.0.3 and 0.2.0, contract
   v6); the page says the SC22 documents keep their 0.0.3 results.
+* The render of current `main` installed RTMB 2.0 although `main` locks
+  RTMB 1.9, so the live site already renders with RTMB 2.0.
 * Once merged, PR #4 and the `ndd` branch also render with opal 0.2.0.
 * A merge into `main` deploys to Posit Connect; please check
   https://connect.fisheries.noaa.gov/opal/ afterwards.

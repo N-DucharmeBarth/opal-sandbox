@@ -1,0 +1,7 @@
+"test","case","method","n","frac_cres_gt_1e6","frac_cres_gt_1e3","frac_cres_gt_1e1","frac_nonfinite","median_cres","max_F_q99","frac_dep_lt_0.1"
+"2-map","mvn_x1","pope_1_nocap",500,0,0,0,0,0,0,0
+"2-map","mvn_x3","pope_1_nocap",500,0,0,0,0,0,0,0
+"2-map","uniform","pope_1_nocap",500,0,0,0,0.24,0,0,0.166
+"2-map","mvn_x1","estf05_c",500,1,1,1,0,0.211873268017772,0.0747408938659856,0
+"2-map","mvn_x3","estf05_c",500,1,1,1,0,1.58306611657096,0.124265397482369,0
+"2-map","uniform","estf05_c",500,1,1,1,0,528.61388346169,8.08627736561203,0.988

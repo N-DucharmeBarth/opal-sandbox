@@ -21,3 +21,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-10: user widened D2: also refresh About (`assets/about.qmd`) for 0.2.0 and add a 'Case studies use opal 0.2.0' line on the homepage (plan updated). D2 waits for D1's merge.
 * 2026-12-10 19:22: D2 worker started (Sonnet, session_01DnfY2Gn3F4EHUW4No7XsDu), branching from D1's final head `fc95d22` (plan default), notes branch `claude/opal-doc-5-worker-d2`.
 * 2026-12-10 19:57: user opened D1 as upstream PR #6. Sent the user the gh command for the opal issue draft.
+* 2026-12-10 20:00: D2 worker reported: `5-io-yft-vignette` @ `8f1953f` (1 commit on D1's `fc95d22`; checked; 4 files: new io-yft.qmd, _quarto.yml, index.qmd, about.qmd; also fixed About's broken WP link). Tmp render run 48632223168 OK. `tmp-5-render-d2` needs deleting by the user. Notes merged. Pre-PR reviewer started (Sonnet).

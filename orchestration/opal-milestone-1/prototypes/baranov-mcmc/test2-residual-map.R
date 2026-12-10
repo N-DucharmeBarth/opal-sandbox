@@ -15,7 +15,7 @@ fit_mode <- function(meth) {
   if (file.exists(f)) return(readRDS(f))
   obj <- shark_obj(method_cfgs[[meth]](), dat)
   opt <- nlminb(obj$par, obj$fn, obj$gr, control = list(eval.max = 2000, iter.max = 1000))
-  for (i in 1:3) opt$par <- opt$par - solve(optimHess(opt$par, obj$fn, obj$gr), obj$gr(opt$par))
+  for (i in 1:3) opt$par <- opt$par - as.vector(solve(optimHess(opt$par, obj$fn, obj$gr), as.vector(obj$gr(opt$par))))
   H <- optimHess(opt$par, obj$fn, obj$gr)
   out <- list(par = opt$par, nll = obj$fn(opt$par), maxgrad = max(abs(obj$gr(opt$par))),
               H = H, conv = opt$convergence)

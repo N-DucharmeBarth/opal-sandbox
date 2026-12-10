@@ -60,7 +60,7 @@ qs <- c("ssbT", "dep", "log_R0", "sel_a50_1")
 mon <- sapply(qs, function(q) diag_q(samp[[q]]))
 cres_frac <- function(v) c(gt1e6 = mean(!is.finite(v) | v > 1e-6), gt1e3 = mean(!is.finite(v) | v > 1e-3),
                            max = max(v, na.rm = TRUE), nonfinite = mean(!is.finite(v)))
-mx <- fit$max_treedepth %||% 10
+mx <- as.numeric(fit$max_treedepth %||% 10)
 t_total <- sum(fit$timing$time.total)
 summ <- data.frame(
   test = "3-nuts", case = sprintf("%dx(%d+%d)%s", chains, nwarm, nsamp, tag), method = meth,

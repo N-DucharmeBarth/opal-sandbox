@@ -35,13 +35,21 @@ obj$gr <- function(x = obj$par, ...) {
 metric <- Sys.getenv("NUTS_METRIC", "dense")
 init <- "random"
 if (metric == "stan") {
-  # same starting points for every variant: Baranov k = 3 mode + N(0, V)
-  md <- readRDS(file.path(proto_dir, "cache", "mode-baranov_k3.rds"))
+  # same starting points for every variant of a model: its reference mode
+  # (Baranov k = 3; estimated F CV 0.05 centred) + N(0, inverse Hessian)
+  est_f <- identical(cfg$catch, "estf")
+  md <- readRDS(file.path(proto_dir, "cache", if (est_f) "mode-estf05_c.rds" else "mode-baranov_k3.rds"))
   set.seed(seed)
   L <- t(chol(solve(md$H)))
   init <- lapply(seq_len(chains), function(i) {
     x <- as.numeric(md$par + L %*% rnorm(length(md$par)))
     if (isTRUE(cfg$scaled)) { sc <- scale_info(); x <- (x - unlist(sc$m)) / unlist(sc$s) }
+    if (est_f && isTRUE(cfg$f_nc)) {      # centred -> non-centred coordinates
+      cc <- make_estf_config(cfg$catch_cv, FALSE)
+      p <- relist_par(x, par0_for(cc), cfg_est(cc))
+      p$F_dev <- sweep(p$F_dev, 2, p$log_Fbar) / exp(p$log_sigma_F)
+      x <- unlist(p[names(p)[names(p) %in% cfg_est(cfg)]], use.names = FALSE)
+    }
     x
   })
 }
@@ -50,6 +58,10 @@ fit <- sample_snuts(obj, num_samples = nsamp, num_warmup = nwarm, chains = chain
                     cores = 1, seed = seed, metric = metric, init = init,
                     print = FALSE, refresh = 0)
 wall <- proc.time()[["elapsed"]] - t0
+# keep the raw fit outside the repository (scratch), before any post-processing
+fit_dir <- Sys.getenv("NUTS_FIT_DIR", tempdir())
+saveRDS(list(fit = fit, G = do.call(rbind, lg$buf), wall = wall),
+        file.path(fit_dir, sprintf("fit-%s-%s%s.rds", meth, metric, tag)))
 
 post_all <- extract_samples(fit, inc_warmup = TRUE)
 sp_all <- extract_sampler_params(fit, inc_warmup = TRUE)

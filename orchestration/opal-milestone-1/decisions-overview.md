@@ -82,3 +82,22 @@ the D4 prototype.
 
 Both would extend the partition-axis prototype's engine, in one worker
 after its report (cheaper than a cold start).
+
+## Movement and the atomic matrix product (discussion 2026-12-10)
+
+Prototype movement (flat F): per sex, `N[, sex_cols] %*% Mov[[s]]`
+(age x area times area x area), taped as scalar operations.
+"Index sets" = the partition columns of one sex, built in R. A single
+dense P x P matrix (block-diagonal over sexes, zeros elsewhere) would tape
+P^2 instead of nsex x narea^2 entries per age (2x at 2 sexes; more with
+morphs). Age-varying movement (§7) is not one matrix product at all.
+
+opal's `.opal_matmul()` (`R/utils.R`, #172) tapes a product as one atomic
+node: tape 0.28-0.39 of scalar on the composition products. For movement:
+helps tape size per sex product, removes the cost of structural zeros
+(dense block-diagonal becomes cheap in tape terms), but products are small
+(41 x 4 times 4 x 4) and called per step and sex, so call overhead may
+dominate; does not apply to age-varying movement. Bigger expected gains:
+age-length-key products per biology version (P2) and catch-weighted
+compositions. Proposed: measure in P2/P3 (movement scalar vs atomic per
+sex vs atomic dense; age-varying movement; ALK products atomic vs scalar).

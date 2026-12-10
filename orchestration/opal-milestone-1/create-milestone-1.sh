@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Creates opal milestone 1 on N-DucharmeBarth-NOAA/opal: labels, two milestones,
-# 14 issues (bodies from the sandbox drafts, cross-references filled in), and
+# 16 issues (bodies from the sandbox drafts, cross-references filled in), and
 # assigns #220-#227 to "0.2.1 maintenance". Run once, in bash 4+, after
 # `unset GITHUB_TOKEN && gh auth login`. Prints the key -> issue number table at the end.
 set -euo pipefail
@@ -37,7 +37,9 @@ W5|issue-draft-10-legacy-preset-adapter.md|Legacy preset, opal_from_legacy() and
 W6|issue-draft-11-opal-setup-validation.md|opal_setup(): validation and setup messages|stage: 1a,enhancement
 W7|issue-draft-12-verbs.md|Configuration verbs as table writers|stage: 1a,enhancement
 W8|issue-draft-13-string-option-names.md|Replace integer option codes with string names|stage: 1a,enhancement
-W9|issue-draft-14-vignette.md|Vignette: configuring a model with opal_data() and opal_config()|stage: 1a,documentation
+W10|issue-draft-15-data-driven-defaults.md|Default configuration and initial parameter values from the data|stage: 1a,enhancement
+W11|issue-draft-16-io-yft-long-tables.md|IO yellowfin observations as calendar-time long tables|stage: 1a,enhancement
+W9|issue-draft-14-vignette.md|Vignette: the IO yellowfin model built with opal_data(), opal_config() and the verbs|stage: 1a,documentation
 LIST
 )
 
@@ -61,4 +63,4 @@ done
 gh issue edit 227 --repo "$R" --milestone "$M2" --add-label documentation > /dev/null
 
 echo "--- paste this back to the orchestrator ---"
-for k in D1 D2 D3 D4 W0 W1 W2 W3 W4 W5 W6 W7 W8 W9; do echo "$k=#${N[$k]}"; done
+for k in D1 D2 D3 D4 W0 W1 W2 W3 W4 W5 W6 W7 W8 W10 W11 W9; do echo "$k=#${N[$k]}"; done

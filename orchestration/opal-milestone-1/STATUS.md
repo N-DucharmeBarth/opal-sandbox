@@ -21,7 +21,9 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26); not yet create
 | W6 | - | draft | W5 | no | principle 3; inv. 2, 9 |
 | W7 | - | draft | W3, W4 | no | inv. 10; §11 verb naming question |
 | W8 | - | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
-| W9 | - | draft | W5-W7 | no | inv. 12 |
+| W10 | - | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
+| W11 | - | draft | W1 | no | inv. 8; no converter in 1a |
+| W9 | - | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
 
 Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked here).
 
@@ -49,3 +51,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: Baranov-under-MCMC test kept as a separate follow-up (user).
 * 2026-12-10: started `Worker: opal milestone 1; Baranov MCMC test` (opus, session_01DnfY2Ev3Pt5DMBce2AnCgE, branch claude/opal-milestone-1-baranov-mcmc) overnight at the user's request.
 * 2026-12-10: prototype 2 reported (head 4ff34a3, files copied here, worker archived). 68/68 equality. M: movement 1-4% of tape; per-group atomic, scalar sums for age-varying. K: atomic ALK products by default (tape -28 to -68%, gr -7 to -72%). P2: exact stays default; year-varying catch months (967 versions) cost 5.5x gr, 2.2 GB; add "biology on a 1/24 grid interpolated, events exact" setting (7 versions, SSB error 3.5e-5); not plain snapping. P3: Baranov k = 3 (4 for margin), atomic Jacobian; costs 1.5-2x one Pope pulse; Pope pulses do not converge to Baranov (constant catch rate, not constant F); one pulse is the right Pope default; monthly pulses a different model. U: ~0.02-0.06 s per ADREPORTed value; keep 0.2.0's set, per-partition series opt-in; history and its uncertainty via plain-R draws (~0.4 s/draw). Waiting for prototype 3 before the morning message.
+* 2026-12-10: user made the IO yellowfin vignette (data prep, setup, configuration with the new interface) the milestone deliverable: W9 rewritten, W10 (data-driven defaults) and W11 (IO yellowfin long tables) added; script now creates 16 issues.

@@ -103,9 +103,12 @@ filled with issue numbers in a second pass).
 | W6 opal_setup() | 11 | W5 | worker |
 | W7 verbs | 12 | W3, W4 (W6 for messages) | worker |
 | W8 string option names | 13 | W0, W4 | worker |
-| W9 vignette | 14 | W5, W6, W7 | worker, smaller model |
+| W10 data-driven defaults | 15 | W3, W4 (W1, W6, W11) | worker, large model |
+| W11 IO yellowfin long tables | 16 | W1 | worker, smaller model |
+| W9 IO yellowfin vignette | 14 | W5, W6, W7, W10, W11 | worker |
 
-Order: D1-D4 (user) -> W0 -> W1 -> W2 -> {W3, W4} -> {W5, W8} -> {W6, W7} -> W9.
+Order: D1-D4 (user) -> W0 -> W1 -> {W2, W11} -> {W3, W4} -> {W5, W10} -> {W6, W7, W8} -> W9.
+(2026-12-10: user added the IO yellowfin vignette as the milestone deliverable, with W10 and W11.)
 At most two workers at a time (ORCHESTRATION.md §8). First ready: the
 decisions for the user, and W0 (can be drafted on the design document's
 proposals while D1-D3 are open, then updated).

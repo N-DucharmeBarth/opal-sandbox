@@ -126,3 +126,17 @@ job's workers: messages to the orchestrator never quote external text
 reply or in a file, and send only a short pointer ("done; result in the
 final reply / at <path>"); the orchestrator reads it with `list_events` or
 from the branch.
+
+## Kickoff for the next orchestrator (wave 1)
+Read `CLAUDE.md`, `opal-patches/ORCHESTRATION.md`, this README,
+`STATUS.md`, `decisions-summary.md` and opal's `dev/CONFIG-SPEC.md` (merged
+in #251) and `dev/DESIGN.md` (#250). First: fast-forward the fork's `dev`
+to upstream (`git push origin upstream/dev:refs/heads/dev`). Then start the
+worker for #238 (`opal_data()`, branch `238-opal-data`, large model) with
+ORCHESTRATION.md's worker prompt, the issue draft `issue-draft-06-opal-data.md`
+and the spec; then #239 and #247 together when #238 has merged. At most two
+workers; pre-PR review on every PR; worker messages never quote external
+text; every approval through the orchestrator; Project board card moves via
+`Orchestrator: opal project board`. End of wave: DESIGN.md §11 additions
+(new-engine default spawning fraction, stage 7; fishery-term selectivity,
+stage 5) proposed to the user.

@@ -5,7 +5,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | Item | State | Branch @ head | PR | Notes |
 | --- | --- | --- | --- | --- |
 | D1 renv -> opal 0.2.0, opakapaka vignette | ready to open | `5-opal-0.2.0` @ `fc95d22` (base `3f9bca5`) | | reviewed + fixed; worker archived |
-| D2 IO YFT vignette + About/home text | planned; after D1 merges | `5-io-yft-vignette` | | Sonnet worker |
+| D2 IO YFT vignette + About/home text | in progress (from D1 head) | `5-io-yft-vignette` | | Sonnet worker session_01DnfY2Gn3F4EHUW4No7XsDu |
 
 ## Log
 
@@ -19,3 +19,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-10 03:56: reviewer reported (archived; ~$4.60, ~22 min): 0 blocking, 2 should-fix (S1 opal_fit() checks attribution: estimability not in `passes`, biology checks omitted; S2 cache-miss path can save a failing RE fit, warnings hidden), 6 nits. WP compat-only, MCMC rds identical, lock coherent on R 4.5.2, RE-start explanation reproduced and correct. Sent to the D1 worker as fixer: S1, S2, N1-N3; N5 skipped; N4 -> opal issue draft `issue-draft-opal-attach-fit-re.md`; N6 (tmp-5-render delete) to the user with the open-PR command.
 * 2026-12-10 04:03: fixer (D1 worker) pushed `fc95d22` (ff on `9567213`, opakapaka.qmd only; checked): S1, S2, N1-N3 done; opal issue draft `issue-draft-opal-attach-fit-re.md` (reproduction re-run with 0.2.0). Local render OK (cache hit). Worker archived. Open-PR command, tmp-5-render delete and the opal issue sent to the user.
 * 2026-12-10: user widened D2: also refresh About (`assets/about.qmd`) for 0.2.0 and add a 'Case studies use opal 0.2.0' line on the homepage (plan updated). D2 waits for D1's merge.
+* 2026-12-10 19:22: D2 worker started (Sonnet, session_01DnfY2Gn3F4EHUW4No7XsDu), branching from D1's final head `fc95d22` (plan default), notes branch `claude/opal-doc-5-worker-d2`.

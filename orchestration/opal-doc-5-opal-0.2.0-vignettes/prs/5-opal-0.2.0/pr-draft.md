@@ -18,8 +18,10 @@ The IO yellowfin case study follows in a second PR, which closes #5.
   nothing else changes. R stays 4.5.2; `deploy-connect.yml` is unchanged.
 * `assets/opakapaka.qmd`:
   * fits with `opal_obj()` + `opal_fit()` (bounds from `get_bounds()`, the
-    same values the page set by hand; Newton polish for the fixed-effects
-    fit; fit checks), `opal_rtmb()` + `RTMB::sdreport()` for standard
+    same values the page set by hand, plus a bound on `log_sigma_r`
+    ([log 0.1, log 2]) in the random-effects model; Newton polish for the
+    fixed-effects fit; fit checks, and the render stops on a cache miss if
+    they fail), `opal_rtmb()` + `RTMB::sdreport()` for standard
     errors, `opal_report()`, `opal_save()`/`opal_read()` for the fits;
     `cpue_creep` (0, fixed) added to the parameters and map;
   * the random-effects model starts from the fixed-effects estimates and is
@@ -31,7 +33,7 @@ The IO yellowfin case study follows in a second PR, which closes #5.
     once with opal 0.2.0 (cache miss) under R 4.6.2;
   * an "opal version" note and a table of the versions that made the cache
     versus the versions rendering the page; convergence table from the fit
-    checks; "Next steps" links the package articles (Review an Opakapaka
+    checks and the separate estimability result; "Next steps" links the package articles (Review an Opakapaka
     Fit, Quickstart, projections, assessment tools) in place of the retired
     `vignette("projections_opakapaka")`.
 * `assets/opal-sc22-wp.qmd` (two code comments and one path, no text or
@@ -45,8 +47,9 @@ The IO yellowfin case study follows in a second PR, which closes #5.
 
 * Full build-and-fit code of `opakapaka.qmd` run with opal 0.2.0 (R 4.6.2,
   RTMB 2.0, TMB 1.9.25), cache miss: both fits pass `opal_fit()`'s checks
-  (max gradient 8.8e-9 FE, 2.2e-4 RE), positive-definite Hessians, all
-  parameters estimable. Local `quarto render` of the page (cache hit) and of
+  (convergence, max gradient 8.8e-9 FE and 2.2e-4 RE, positive-definite
+  Hessian, bounds, numbers at age, `opal_diagnose()`'s biological checks),
+  and its separate estimability check finds all parameters estimable. Local `quarto render` of the page (cache hit) and of
   the WP (HTML) under 0.2.0 succeed.
 * The WP's live BET objective decomposition (rebuilds `opal_model`) still
   reproduces the cached optima within its 1e-5 check under 0.2.0.
@@ -68,6 +71,11 @@ The IO yellowfin case study follows in a second PR, which closes #5.
   the presentation. In the PDF text only that panel's axis ticks differ.
 
 ## Notes for reviewers
+
+* The random-effects fit fails from the page's original starting values
+  (`opal_fit()` cannot re-evaluate the optimum on a fresh objective); an opal
+  issue is drafted separately. Starting from the fixed-effects estimates
+  gives the same optimum.
 
 * The opakapaka results change slightly from the 0.0.3 cache (spawning
   biomass by up to ~2.7%; model changes between 0.0.3 and 0.2.0, contract

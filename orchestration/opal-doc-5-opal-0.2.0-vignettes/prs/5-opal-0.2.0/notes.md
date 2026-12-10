@@ -2,7 +2,8 @@
 
 * Fork: N-DucharmeBarth/opal-documentation, branch `5-opal-0.2.0`.
 * Base: upstream `main` = `3f9bca54015603db87644e37e52e24b0b35e75e1`.
-* Head: `9567213ebf67d4df99b0c7ae84d66047bff879a9` (one commit).
+* Head: `fc95d22b6b7f33427541f335f8dc5bd5c03ff33a` (two commits: `9567213`
+  migration, `fc95d22` pre-PR review fixes).
 * PR into N-DucharmeBarth-NOAA/opal-documentation `main`; text in
   `pr-draft.md` (title on line 1). Does not close #5 (D2 does).
 
@@ -37,8 +38,7 @@ text and cached ggplot objects), all existing caches, `_quarto.yml`,
   `MakeADFun()`: `fn(start)` then `fn(opt)` gives NaN; `fn(opt)` first gives
   1868.41. From the FE estimates it works and the optimum is the same
   (par diff 5e-6, objective diff 2e-10 vs the original-start optimum).
-  Possible opal issue (fragile re-evaluation of RE fits in
-  `opal_attach_fit()`/`.opal_obj_make_runtime()`); not filed.
+  opal issue drafted: `../../issue-draft-opal-attach-fit-re.md`.
 * SEs: `RTMB::sdreport(opal_rtmb(fit, fresh = TRUE), par.fixed = opt$par)`.
   Simulation from the FE runtime after `fn(opt$par)`, `set.seed(124)` as before.
 * Cache hit path: `readRDS()` the bundle, `opal_read()` the two fits (no
@@ -101,3 +101,22 @@ text and cached ggplot objects), all existing caches, `_quarto.yml`,
 * The page links the SC22 page (`sc22.qmd`), which embeds the WP.
 * The WP's unseeded PPC panel left as is (plan: no WP text/figure changes);
   flagged for the user.
+
+## Pre-PR review fixes (`fc95d22`, review on `claude/opal-doc-5-review`)
+
+* S1: convergence text now lists what `opal_fit()`'s checks are
+  (`opal_check()`: convergence, max gradient, PD Hessian, bounds,
+  `valid_population` = finite non-negative numbers at age, `opal_diagnose()`
+  biology) and reports estimability (`fit$fit$estimability`) separately; new
+  table row "All parameters estimable" (TRUE/TRUE). PR draft wording too.
+* S2: `stopifnot(isTRUE(fit_*$validation$fit$passes))` after the FE fit and
+  after the RE refinement loop; the RE chunk keeps `warning: false` with a
+  comment naming the hidden warnings. Cache-miss only; the cached fits pass
+  both, so no refit (cache unchanged).
+* N1: version-note link now targets "Assemble and save the cache", where the
+  version table is. N2: `tbl-cap` for both tables ("Table 1: Versions...",
+  "Table 2: Convergence..."). N3: PR draft mentions the RE `log_sigma_r`
+  bound. N4: issue draft written. N5, N6: no change (orchestrator's call).
+* Verified: local `quarto render assets/opakapaka.qmd` (opal 0.2.0, R 4.6.2):
+  cache hit, both captions, estimability row TRUE/TRUE, link anchor exists,
+  no warnings in the output.

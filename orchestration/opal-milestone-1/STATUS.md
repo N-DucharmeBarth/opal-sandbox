@@ -4,26 +4,26 @@ Brief: `README.md`. Branch `claude/opal-milestone-1-orchestrator`.
 
 ## Milestone tracker
 
-Milestone "Configuration contract and stage 1a" (due 2027-02-26); not yet created upstream.
+Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github.com/N-DucharmeBarth-NOAA/opal/milestone/1 ; "0.2.1 maintenance": milestone/2 (#220-#222, #224-#227, #232).
 
 | Key | Issue | State | Depends on | Ready for a worker | Design note |
 |---|---|---|---|---|---|
-| D1 | - | **decided: flat axis from 1b, state only** | - | - | §7 population structure; proposal: flattened partition axis from 1b |
-| D2 | - | **decided: partitions only** (no data-table reservations) | D1 | - | §7 data types; reserve as schema entries rejected by setup |
-| D3 | - | **decided** (7 points in the draft) | - | - | §6 inv. 8, §7 time; no design-doc proposal, orchestrator suggestions given |
-| D4 | - | **decided: prototype by April** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
-| W0 | - | draft | D1-D3 | yes (on proposals) | the contract later items are checked against |
-| W1 | - | draft | W0 | no | inv. 8; fits |
-| W2 | - | draft | W1 | no | §7 time (dt a setting); fits |
-| W3 | - | draft | W2 | no | §9 weights/lambdas; partition-group rows |
-| W4 | - | draft | W2 | no | §5.5/§7 versions plus a map from the start |
-| W5 | - | draft | W3, W4 | no | inv. 4, 5; no contract bump |
-| W6 | - | draft | W5 | no | principle 3; inv. 2, 9 |
-| W7 | - | draft | W3, W4 | no | inv. 10; §11 verb naming question |
-| W8 | - | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
-| W10 | - | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
-| W11 | - | draft | W1 | no | inv. 8; no converter in 1a |
-| W9 | - | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
+| D1 | #233 | **decided: flat axis from 1b, state only** | - | - | §7 population structure; proposal: flattened partition axis from 1b |
+| D2 | #234 | **decided: partitions only** (no data-table reservations) | D1 | - | §7 data types; reserve as schema entries rejected by setup |
+| D3 | #235 | **decided** (7 points in the draft) | - | - | §6 inv. 8, §7 time; no design-doc proposal, orchestrator suggestions given |
+| D4 | #236 | **decided: prototype by April** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
+| W0 | #237 | open; worker starting | D1-D3 | yes (on proposals) | the contract later items are checked against |
+| W1 | #238 | draft | W0 | no | inv. 8; fits |
+| W2 | #239 | draft | W1 | no | §7 time (dt a setting); fits |
+| W3 | #240 | draft | W2 | no | §9 weights/lambdas; partition-group rows |
+| W4 | #241 | draft | W2 | no | §5.5/§7 versions plus a map from the start |
+| W5 | #242 | draft | W3, W4 | no | inv. 4, 5; no contract bump |
+| W6 | #243 | draft | W5 | no | principle 3; inv. 2, 9 |
+| W7 | #244 | draft | W3, W4 | no | inv. 10; §11 verb naming question |
+| W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
+| W10 | #246 | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
+| W11 | #247 | draft | W1 | no | inv. 8; no converter in 1a |
+| W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
 
 Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked here).
 
@@ -59,3 +59,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: interpolation grid changed to monthly (user): month midpoints plus step start/end, switch above 12·dt+2. User will create the milestone and issues before W0 starts.
 * 2026-12-10: upstream #232 (opal_fit() random-effects re-evaluation on a fresh runtime) read by a haiku reader (archived); added to the 0.2.1 maintenance milestone in the script, label bug. Design note for stage 1b: Laplace inner state must not depend on evaluation history (§5.6 random effects).
 * 2026-12-10: #232 reader's send_message was held for the user's approval (service hold on a message quoting an upstream issue body). Rule added to README: worker messages never quote external text; short pointer only.
+* 2026-12-10: user created labels, milestones 1 and 2 and issues #233-#248 (D1-D4 = #233-#236, W0-W8 = #237-#245, W10 = #246, W11 = #247, W9 = #248) and the maintenance assignments. Starting the W0 worker.

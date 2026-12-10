@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Creates opal milestone 1 on N-DucharmeBarth-NOAA/opal: labels, two milestones,
 # 16 issues (bodies from the sandbox drafts, cross-references filled in), and
-# assigns #220-#227 to "0.2.1 maintenance". Run once, in bash 4+, after
+# assigns #220-#227 and #232 to "0.2.1 maintenance". Run once, in bash 4+, after
 # `unset GITHUB_TOKEN && gh auth login`. Prints the key -> issue number table at the end.
 set -euo pipefail
 R=N-DucharmeBarth-NOAA/opal
@@ -57,7 +57,7 @@ for key in "${!N[@]}"; do
   gh issue edit "${N[$key]}" --repo "$R" --body-file "$T/$key.md" > /dev/null
 done
 
-for n in 220 221 222 224 225 226; do
+for n in 220 221 222 224 225 226 232; do
   gh issue edit "$n" --repo "$R" --milestone "$M2" --add-label bug > /dev/null
 done
 gh issue edit 227 --repo "$R" --milestone "$M2" --add-label documentation > /dev/null

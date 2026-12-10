@@ -27,6 +27,7 @@ Existing issues assigned to it:
 | 225 | bug | dev script deletes the bundled fit before validating |
 | 226 | bug | opal_compare() on numeric elapsed |
 | 227 | documentation | Vignette assumes two multistart minima |
+| 232 | bug | opal_fit() on random effects fails: fresh runtime first evaluated at the start leaves extreme inner random effects (added 2026-12-10) |
 
 Left without a milestone: #134 (selectivity blocks; becomes stage 5,
 `vary(selectivity, by = blocks())`), #142 (SS3-to-opal skill; after stage 4,

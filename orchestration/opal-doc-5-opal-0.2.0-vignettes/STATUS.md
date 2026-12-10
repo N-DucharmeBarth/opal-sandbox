@@ -4,7 +4,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 
 | Item | State | Branch @ head | PR | Notes |
 | --- | --- | --- | --- | --- |
-| D1 renv -> opal 0.2.0, opakapaka vignette | in progress | `5-opal-0.2.0` | | Opus worker session_01DnfY2KY1UVtvsNNQirrWfw |
+| D1 renv -> opal 0.2.0, opakapaka vignette | in review | `5-opal-0.2.0` @ `9567213` | | worker session_01DnfY2KY1UVtvsNNQirrWfw; reviewer session_01DnfY2JoQ9z9qSRViSa7Ub7 |
 | D2 IO YFT case study vignette | planned; after D1 merges | `5-io-yft-vignette` | | Sonnet worker |
 
 ## Log
@@ -15,3 +15,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-09 23:48: per the #228 orchestrator (user-approved layout), moved this folder from `opal-patches/doc-5-opal-0.2.0-vignettes/` to `orchestration/opal-doc-5-opal-0.2.0-vignettes/`; .gitignore rules dropped (main whitelists `orchestration/`).
 * 2026-12-10: correction: opal 0.2.0 needs RTMB >= 2.0 (site locks 1.9); D1 also bumps RTMB, TMB, RTMBdist, Matrix. User approved the plan and all defaults: SC22 WP/presentation kept as submitted; IO YFT page from opal's `io-yft-ss3-comparison`; two PRs D1 then D2; Actions on the fork (user enables); R stays 4.5.2 (pages render from saved fits; the worker runs the full code once with 0.2.0 and the page states the versions). D1 worker started (Opus, session_01DnfY2KY1UVtvsNNQirrWfw; notes branch `claude/opal-doc-5-worker-d1`).
 * 2026-12-10 00:11: user enabled Actions on the fork.
+* 2026-12-10 03:33: D1 worker reported: `5-opal-0.2.0` @ `9567213` (1 commit on `3f9bca5`; checked ancestor, head; 6 files: renv.lock, opakapaka.qmd, 3 new caches in `cached/opakapaka-0.2.0/`, WP 7 lines compat-only). Tmp render run 48444465782: before/after both OK; WP and presentation text identical, one image differs (unseeded `sample()` in the WP's PPC panel; changes every render). Decision: RE fit starts from FE estimates (from the original start `opal_fit()` errors "obj does not reproduce opt$objective"; possible opal issue). Live site already installs RTMB 2.0 (main locks 1.9). `tmp-5-render` needs deleting by the user. Notes merged here. Pre-PR reviewer started (Opus, session_01DnfY2JoQ9z9qSRViSa7Ub7, branch `claude/opal-doc-5-review`). Worker kept alive as fixer.

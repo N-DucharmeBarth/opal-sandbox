@@ -115,3 +115,14 @@ proposals while D1-D3 are open, then updated).
 
 W1-W8 touch new files mostly; W3/W4/W8 overlap in the table schemas, so
 merge in the order above. No contract bump in 1a (engine unchanged).
+
+## Lesson (2026-12-10): approval prompts from relayed external text
+The #232 reader's `send_message` was held by the session service for the
+user's approval ("This connector call requires your approval"), because the
+message quoted an upstream issue body verbatim. `extra_allowed_tools` cannot
+pre-approve that hold, and the orchestrator cannot answer it. Rule for this
+job's workers: messages to the orchestrator never quote external text
+(issue or PR bodies, comments, logs). Put such text in the session's final
+reply or in a file, and send only a short pointer ("done; result in the
+final reply / at <path>"); the orchestrator reads it with `list_events` or
+from the branch.

@@ -45,3 +45,13 @@ In `orchestration/opal-milestone-1/prototypes/baranov-mcmc/`: scripts,
 catch-method defaults and MCMC guidance; 1-2 pages plus tables). Push to
 branch `claude/opal-milestone-1-baranov-mcmc`. One message to the
 orchestrator when done or blocked.
+
+## 5. Added 2026-12-10 (user, by message)
+
+A. Estimated F as a third catch method (F by fleet and step as parameters,
+lognormal catch likelihood, CV 0.05 and 0.01), in tests 1-3.
+B. NUTS mitigations versus the plain forms: (1) non-centred
+parametrisation (log F = log Fbar + sigma_F z; rdev = sigma_R z);
+(2) parameters on a similar (unit) scale; (3) no implicit hard bounds
+(no posfun-style caps, logit-to-bounds or clamps; unbounded transforms
+with soft priors). Same diagnostics per variant.

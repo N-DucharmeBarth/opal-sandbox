@@ -52,7 +52,7 @@ from the fork into upstream `main` with `--no-maintainer-edit` and merges it
 | # | Branch (fork) | Into | Worker | Depends on | Content |
 | --- | --- | --- | --- | --- | --- |
 | D1 | `5-opal-0.2.0` | `main` | Opus | - | `renv.lock` opal -> 0.2.0; `opakapaka.qmd` to the 0.2.0 API with new caches; SC22 pages kept as submitted |
-| D2 | `5-io-yft-vignette` | `main` | Sonnet | D1 merged | new `assets/io-yft.qmd`; navbar and index card |
+| D2 | `5-io-yft-vignette` | `main` | Sonnet | D1 merged | new `assets/io-yft.qmd`; navbar and index card; About page and homepage text for 0.2.0 (user, 2026-12-10) |
 
 Merge order D1 then D2 (D2 needs 0.2.0 in `renv.lock`). D2 can be written
 while D1 is in review by branching from D1's head and rebasing onto `main`
@@ -86,7 +86,7 @@ at most two workers are active.
 * Verification (below) includes a before/after comparison of the WP's
   rendered numbers.
 
-### D2: IO YFT case study vignette (Sonnet)
+### D2: IO YFT case study vignette and site text for 0.2.0 (Sonnet)
 
 * New `assets/io-yft.qmd`, adapted from opal 0.2.0's
   `vignettes/io-yft-ss3-comparison.qmd` (simulated-data IO yellowfin: opal
@@ -101,6 +101,17 @@ at most two workers are active.
   opakapaka entries.
 * No fitting in the render (all `eval: false` for refits, as in the package
   vignette).
+* Site text for 0.2.0 (scope widened by the user, 2026-12-10):
+  `assets/about.qmd` "What opal does" refreshed against opal 0.2.0's NEWS
+  release summary and NAMESPACE (projections exist: `opal_project()` and the
+  "Project a saved assessment" article, so drop "in active development" for
+  them; add phased estimation, `opal_jitter()`/`opal_multistart()`,
+  `opal_profile()`, `opal_compare()` and the stored fit diagnostics; keep the
+  MCMC wording true to the code); "Learn more" lists the two case-study
+  pages. `index.qmd`: one line "Case studies use opal 0.2.0" (near the
+  development-status callout). Development and SC22 pages unchanged.
+* D2 closes #5 ("Closes #5" in the PR draft: the PR goes into the default
+  branch).
 
 ## Verification
 

@@ -5,7 +5,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | Item | State | Branch @ head | PR | Notes |
 | --- | --- | --- | --- | --- |
 | D1 renv -> opal 0.2.0, opakapaka vignette | ready to open | `5-opal-0.2.0` @ `fc95d22` (base `3f9bca5`) | | reviewed + fixed; worker archived |
-| D2 IO YFT case study vignette | planned; after D1 merges | `5-io-yft-vignette` | | Sonnet worker |
+| D2 IO YFT vignette + About/home text | planned; after D1 merges | `5-io-yft-vignette` | | Sonnet worker |
 
 ## Log
 
@@ -18,3 +18,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-10 03:33: D1 worker reported: `5-opal-0.2.0` @ `9567213` (1 commit on `3f9bca5`; checked ancestor, head; 6 files: renv.lock, opakapaka.qmd, 3 new caches in `cached/opakapaka-0.2.0/`, WP 7 lines compat-only). Tmp render run 48444465782: before/after both OK; WP and presentation text identical, one image differs (unseeded `sample()` in the WP's PPC panel; changes every render). Decision: RE fit starts from FE estimates (from the original start `opal_fit()` errors "obj does not reproduce opt$objective"; possible opal issue). Live site already installs RTMB 2.0 (main locks 1.9). `tmp-5-render` needs deleting by the user. Notes merged here. Pre-PR reviewer started (Opus, session_01DnfY2JoQ9z9qSRViSa7Ub7, branch `claude/opal-doc-5-review`). Worker kept alive as fixer.
 * 2026-12-10 03:56: reviewer reported (archived; ~$4.60, ~22 min): 0 blocking, 2 should-fix (S1 opal_fit() checks attribution: estimability not in `passes`, biology checks omitted; S2 cache-miss path can save a failing RE fit, warnings hidden), 6 nits. WP compat-only, MCMC rds identical, lock coherent on R 4.5.2, RE-start explanation reproduced and correct. Sent to the D1 worker as fixer: S1, S2, N1-N3; N5 skipped; N4 -> opal issue draft `issue-draft-opal-attach-fit-re.md`; N6 (tmp-5-render delete) to the user with the open-PR command.
 * 2026-12-10 04:03: fixer (D1 worker) pushed `fc95d22` (ff on `9567213`, opakapaka.qmd only; checked): S1, S2, N1-N3 done; opal issue draft `issue-draft-opal-attach-fit-re.md` (reproduction re-run with 0.2.0). Local render OK (cache hit). Worker archived. Open-PR command, tmp-5-render delete and the opal issue sent to the user.
+* 2026-12-10: user widened D2: also refresh About (`assets/about.qmd`) for 0.2.0 and add a 'Case studies use opal 0.2.0' line on the homepage (plan updated). D2 waits for D1's merge.

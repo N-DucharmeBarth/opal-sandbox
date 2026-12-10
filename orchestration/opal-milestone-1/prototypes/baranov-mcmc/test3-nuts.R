@@ -6,6 +6,7 @@
 # residual at every saved draw, at every warm-up draw and at a sample of all
 # gradient evaluations (the leapfrog points, warm-up included).
 # Rscript --no-init-file test3-nuts.R baranov_k3 [chains] [warmup] [samples]
+# NUTS_METRIC=stan for Stan's diagonal adaptation (section 5 B2)
 source(file.path(dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))), "setup.R"))
 suppressPackageStartupMessages({library(SparseNUTS); library(posterior)})
 
@@ -28,10 +29,26 @@ obj$gr <- function(x = obj$par, ...) {
   gr0(x, ...)
 }
 
+# metric: "dense" (default; SNUTS dense metric from the mode's Hessian, no
+# Stan metric adaptation) or "stan" (Stan's own diagonal adaptation, no
+# Hessian: the set-up where parameter scales matter, brief section 5 B2).
+metric <- Sys.getenv("NUTS_METRIC", "dense")
+init <- "random"
+if (metric == "stan") {
+  # same starting points for every variant: Baranov k = 3 mode + N(0, V)
+  md <- readRDS(file.path(proto_dir, "cache", "mode-baranov_k3.rds"))
+  set.seed(seed)
+  L <- t(chol(solve(md$H)))
+  init <- lapply(seq_len(chains), function(i) {
+    x <- as.numeric(md$par + L %*% rnorm(length(md$par)))
+    if (isTRUE(cfg$scaled)) { sc <- scale_info(); x <- (x - unlist(sc$m)) / unlist(sc$s) }
+    x
+  })
+}
 t0 <- proc.time()[["elapsed"]]
 fit <- sample_snuts(obj, num_samples = nsamp, num_warmup = nwarm, chains = chains,
-                    cores = 1, seed = seed, metric = "dense", init = "random",
-                    adapt_stan_metric = FALSE, print = FALSE, refresh = 0)
+                    cores = 1, seed = seed, metric = metric, init = init,
+                    print = FALSE, refresh = 0)
 wall <- proc.time()[["elapsed"]] - t0
 
 post_all <- extract_samples(fit, inc_warmup = TRUE)
@@ -47,9 +64,13 @@ draws <- data.frame(method = meth, chain = sp_all$chain, iter = sp_all$iteration
                     warmup = sp_all$iteration <= nwarm,
                     divergent = sp_all$divergent__, treedepth = sp_all$treedepth__,
                     n_leapfrog = sp_all$n_leapfrog__, stepsize = sp_all$stepsize__,
-                    D, log_R0 = X[, "log_R0"], sel_a50_1 = X[, which(startsWith(nm, "sel_a50"))[1]])
+                    D)
+mp <- lapply(seq_len(nrow(X)), function(i) to_par(X[i, ], cfg))
+draws$log_R0 <- vapply(mp, function(p) p$log_R0, 0)
+draws$sel_a50_1 <- vapply(mp, function(p) p$sel_a50[1], 0)
 # leapfrog points: thin to at most 3000
 G <- do.call(rbind, lg$buf)
+n_grad_opt <- NA   # gradient calls include sample_snuts' optimisation (small share)
 set.seed(1); keep <- sort(sample(nrow(G), min(nrow(G), 3000)))
 DG <- t(apply(G[keep, , drop = FALSE], 1, point_diag, cfg = cfg, dat = dat))
 
@@ -63,7 +84,8 @@ cres_frac <- function(v) c(gt1e6 = mean(!is.finite(v) | v > 1e-6), gt1e3 = mean(
 mx <- as.numeric(fit$max_treedepth %||% 10)
 t_total <- sum(fit$timing$time.total)
 summ <- data.frame(
-  test = "3-nuts", case = sprintf("%dx(%d+%d)%s", chains, nwarm, nsamp, tag), method = meth,
+  test = "3-nuts", case = sprintf("%dx(%d+%d) %s%s", chains, nwarm, nsamp, metric, tag), method = meth,
+  npar = length(obj$par),
   divergent_samp = sum(samp$divergent), divergent_warm = sum(draws$divergent[draws$warmup]),
   treedepth_hits = sum(samp$treedepth >= mx), mean_leapfrog = mean(samp$n_leapfrog),
   stepsize = mean(samp$stepsize),
@@ -87,5 +109,5 @@ summ$Fmax_leap_q99 <- quantile(DG[, "fmax"], 0.99, na.rm = TRUE)
 print(t(summ))
 out <- file.path(proto_dir, "cache")
 saveRDS(list(summ = summ, draws = draws, leap = data.frame(DG), monitor = fit$monitor,
-             timing = fit$timing), file.path(out, sprintf("nuts-%s%s.rds", meth, tag)))
-write.csv(summ, file.path(out, sprintf("nuts-%s%s.csv", meth, tag)), row.names = FALSE)
+             timing = fit$timing), file.path(out, sprintf("nuts-%s%s%s.rds", meth, if (metric == "dense") "" else paste0("-", metric), tag)))
+write.csv(summ, file.path(out, sprintf("nuts-%s%s%s.csv", meth, if (metric == "dense") "" else paste0("-", metric), tag)), row.names = FALSE)

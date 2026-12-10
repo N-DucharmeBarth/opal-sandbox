@@ -8,6 +8,8 @@ source(file.path(dirname(normalizePath(sub("--file=", "", grep("--file=", comman
 dat <- shark_data()
 par <- make_par(shark_cfg())
 
+# Methods added for brief section 5: Pope without the harvest-rate cap,
+# estimated F (CV 0.05).
 # Stress: catches from F x mult along the true F path (f_path_catch()),
 # so every stressed catch is feasible at the true parameters. Near depletion:
 # the multiplier (grid 0.25) that takes terminal SSB/S0 closest to 0.05.
@@ -28,14 +30,21 @@ for (cs in cases) {
   m <- cs$m
   d <- dat
   d$catch <- if (grepl("infeasible", cs$lab)) dat$catch * 2 else stress(m)$catch
-  g25 <- shark_obj(cfg25, d)$gr()
+  g25_b <- shark_obj(cfg25, d)$gr()
   true_dep <- if (grepl("infeasible", cs$lab)) NA else tail(stress(m)$dep, 1)
   trueF <- if (grepl("infeasible", cs$lab)) NA else max(stress(m)$F)
-  for (meth in c("baranov_k2", "baranov_k3", "baranov_k6", "baranov_k25", "pope_1", "pope_4")) {
+  for (meth in c("baranov_k2", "baranov_k3", "baranov_k6", "baranov_k25", "pope_1", "pope_4",
+                  "pope_1_nocap", "estf05_c")) {
     cfg <- method_cfgs[[meth]]()
-    pd <- point_diag(unlist(par[est_names]), cfg, d)
-    obj <- shark_obj(cfg, d)
+    # estimated F: evaluated at the F that produced the stressed catch (the
+    # data's F path for the infeasible case); no solve, so the residual is
+    # the fitted-catch residual
+    p0 <- if (identical(cfg$catch, "estf"))
+      estf_par(cfg, if (grepl("infeasible", cs$lab)) true_F() else stress(m)$F) else par
+    obj <- shark_obj(cfg, d, p0)
+    pd <- point_diag(obj$par, cfg, d)
     fn <- obj$fn(); gr <- obj$gr()
+    g25 <- if (identical(cfg$catch, "estf")) rep(NA, length(gr)) else g25_b   # estf: different parameters
     rows[[length(rows) + 1]] <- data.frame(
       test = "1-stress", case = cs$lab, method = meth,
       true_max_fleetF = trueF, true_depT = true_dep, max_cres = pd[["cres"]], max_Fage = pd[["fmax"]], dep = pd[["dep"]],

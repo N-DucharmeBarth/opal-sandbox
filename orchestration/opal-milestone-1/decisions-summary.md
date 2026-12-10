@@ -1,7 +1,7 @@
 # Milestone 1 decisions: consolidated summary (2026-12-10)
 
-Status: D1-D4 decided; the five prototype-driven changes (marked *) agreed
-in principle by the user, pending confirmation after this walk-through.
+Status: D1-D4 decided; the prototype-driven changes (marked *) confirmed by
+the user 2026-12-10, including the interpolation switch and piecewise-constant F.
 
 ## D1 Population state
 * N[age, p]: one flat partition axis over the rows of a partition table
@@ -27,7 +27,7 @@ in principle by the user, pending confirmation after this walk-through.
 4. Coarser data: equal split across steps, with message, editable.
 5. Finer data: one catch pulse per fishery and step at the catch-weighted
    month; monthly pulses optional, documented as a different within-step
-   model, not a closer approximation of continuous F.* Under continuous F: piecewise-constant F (Baranov per month or interval) as the option (proposed).
+   model, not a closer approximation of continuous F.* Under continuous F: piecewise-constant F (Baranov per month or interval) as the option.
 6. Compositions: sel x N at the observation time, lengths then; catch-
    weighted by default where a composition covers several pulses or
    continuous F; either per fishery. Lengths at the observation time by

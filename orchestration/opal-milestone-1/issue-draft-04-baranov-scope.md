@@ -4,6 +4,8 @@ Decision for milestone "Configuration contract and stage 1a" (dev/DESIGN.md §11
 
 **Option 3, a prototype by April.** A continuous-F prototype on the new engine for the Task 2 validation against SS3 before the April 2027 freeze; fully supported as a catch method only at stage 10. Continuous F is one catch method among several: an iterative F solve may behave poorly under MCMC (non-convergence at extreme parameter values during warm-up, truncated-iteration gradients), so the harvest-rate and Pope methods remain supported, and catch with error and estimated F stay planned (§5.6). The options below are kept for the record.
 
+**Prototype evidence and default (project lead, 2026-12-10).** Sandbox prototypes (timing-catch and Baranov-under-MCMC) found continuous F solved with 3 Newton steps exact to machine precision up to high F, 1.5-2x the cost of one Pope pulse, and the cheapest catch method per effective sample under NUTS; Pope pulses do not converge to it as pulses grow. The planned default catch method for the new engine is therefore **continuous F** (`"continuous"`): Baranov with a fixed number of Newton steps (3), atomic products in the Newton Jacobian, and a smooth cap on F inside the iteration plus a catch penalty so that infeasible catch gives a finite objective. `"harvest_rate"` (legacy preset) and `"pope"` remain settings; estimated F (catch with error) is a separate model choice later. Option: piecewise-constant F within a step (Baranov per catch interval, e.g. monthly catch in an annual model), see the calendar decision.
+
 ## Question
 
 Does the 2027 work plan's Task 2 deliverable ("Pope's approximation and continuous F via the Baranov catch equation") require continuous F (stage 10) on the new engine before the April 2027 freeze?

@@ -20,8 +20,10 @@ the user 2026-12-10, including the interpolation switch and piecewise-constant F
 ## D3 Calendar and timing
 1. Events at exact fractions of dt; data at month (or season) midpoints;
    annual data at mid-year; the timing table holds the fractions used.
-   Setting: biology on a 1/24-year grid, interpolated, events exact,
-   applied by setup (with a message) when exact versions would exceed the grid's points per step (24·dt + 1: 7 quarterly, 25 annual); user can force either.*
+   Setting: biology on a monthly grid (month midpoints plus step start and
+   end), interpolated, events exact, applied by setup (with a message) when
+   exact versions would exceed 12·dt + 2 (14 annual, 5 quarterly); grid
+   spacing and switch user-settable.*
 2. year_start_month (default 1); model year named by the year it ends in.
 3. Season-only data: equal seasons from January by default, with message.
 4. Coarser data: equal split across steps, with message, editable.

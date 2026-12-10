@@ -64,3 +64,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: started `Worker: opal milestone 1; DESIGN.md decisions` (sonnet, session_01DnfY2GXtCY4TuB8mAFCLSD; fork branch 233-design-decisions; sandbox branch claude/opal-milestone-1-design-decisions). Told W0 not to touch DESIGN.md.
 * 2026-12-10: DESIGN.md decisions branch ready (233-design-decisions @ 1fc4e4b on 34e7515; DESIGN.md only, +83/-36); worker reported 5 open questions. Started pre-PR reviewer (sonnet, session_01DnfY2JLd6XSogRj1n7vE5M, review branch claude/opal-milestone-1-design-decisions-review).
 * 2026-12-10: no GitHub Project exists; create-project.sh written (opal roadmap: Stage, Type fields; 24 issues).
+* 2026-12-10: DESIGN.md review: 0 blocking, 4 should-fix, 5 nits, 3 design questions (review on claude/opal-milestone-1-design-decisions-review). Fixes sent to the worker (should-fix, nits, DQ2, DQ3); DQ1 (default catch method before stage 10) asked of the user.

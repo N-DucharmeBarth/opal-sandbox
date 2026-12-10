@@ -15,8 +15,7 @@ A minimal event-walk engine (§5.2-5.4), the same model in three forms:
 
 * A: age only, `N[age]` (today's shape without year/season dims; the baseline);
 * F: flat axis, `N[age, p]`, partition table (sex, area) built in R;
-* D: separate dimensions, `N[age, sex, area]`;
-* H: SS3's layout, `N[age, g, area]` (biological groups flat, area separate). Added 2026-12-10; the user's preference is F and H is adopted only for a clear computational benefit.
+* D: separate dimensions, `N[age, sex, area]`.
 
 Time is the loop over steps, not a dimension of the state; history is
 stored as `[step, age, ...]` and reported only when asked (§5.8).

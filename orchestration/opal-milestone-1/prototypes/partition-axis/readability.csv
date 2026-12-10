@@ -1,0 +1,9 @@
+"operator","lines.A","lines.F","lines.D"
+"setup",1,10,8
+"init",1,6,7
+"settle",4,4,4
+"survive",1,1,1
+"spawn",1,1,1
+"pulse",18,24,20
+"move",1,8,8
+"age",6,6,6

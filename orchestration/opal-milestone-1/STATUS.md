@@ -29,7 +29,7 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 
 ## Follow-ups (not started)
 
-* (started 2026-12-10, see Log) Baranov under MCMC: short NUTS run (shark-like, prototype engine) with Baranov k = 3 versus Pope; divergences, Newton residuals at visited points, Newton at 2-3x catch (`decisions-overview.md`, "Baranov and MCMC").
+* (handed off 2026-12-10 to Orchestrator: opal catch-method research) Baranov under MCMC: short NUTS run (shark-like, prototype engine) with Baranov k = 3 versus Pope; divergences, Newton residuals at visited points, Newton at 2-3x catch (`decisions-overview.md`, "Baranov and MCMC").
 
 ## Log
 * 2026-12-10: brief written by the design-doc orchestrator; orchestrator session started.
@@ -71,3 +71,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: user accepted: default catch method follows the engine (harvest rate in 1a, Pope from stage 6 with biology at the pulse's time, continuous F from stage 10; blue shark sets the continuous-F prototype explicitly); fishery-term units in tables from 1a, adapter converts. Sent to the DESIGN.md worker (final edits incl. §8.1 stage 6 "mid-season biology" slip and §5.2 f = 1) and to W0 (units, default, continuous-F catch-weight biology).
 * 2026-12-10: project board handed off to `Orchestrator: opal project board` (sonnet, session_01DnfY2FC2py5pFzHnHhXQe2; brief orchestration/opal-project-board/README.md).
 * 2026-12-10: 233-design-decisions final head 5fa0fb7 (base 34e7515 checked); worker archived. Open-PR command sent to the user.
+* 2026-12-10: MCMC follow-up handed off to `Orchestrator: opal catch-method research` (opus, session_01DnfY2KGAEkcxj9tCV8cPZ7; brief orchestration/opal-catch-method-research/README.md); MCMC worker redirected to report there. 0.2.1 maintenance milestone on hold (user).

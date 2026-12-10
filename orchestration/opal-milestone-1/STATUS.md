@@ -61,3 +61,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: #232 reader's send_message was held for the user's approval (service hold on a message quoting an upstream issue body). Rule added to README: worker messages never quote external text; short pointer only.
 * 2026-12-10: user created labels, milestones 1 and 2 and issues #233-#248 (D1-D4 = #233-#236, W0-W8 = #237-#245, W10 = #246, W11 = #247, W9 = #248) and the maintenance assignments. Starting the W0 worker.
 * 2026-12-10: started `Worker: opal milestone 1; #237 config spec` (opus, session_01DnfY2HmDAm9bvusWvSvfzV; fork branch 237-config-spec; sandbox branch claude/opal-milestone-1-237-config-spec).
+* 2026-12-10: started `Worker: opal milestone 1; DESIGN.md decisions` (sonnet, session_01DnfY2GXtCY4TuB8mAFCLSD; fork branch 233-design-decisions; sandbox branch claude/opal-milestone-1-design-decisions). Told W0 not to touch DESIGN.md.

@@ -1,0 +1,71 @@
+Render the site with opal 0.2.0; update the 'opakapaka vignette (#5)
+
+## Summary
+
+First of two PRs for #5. The site's single R environment (`renv.lock`) moves
+from opal 0.0.3 (`dev` @ `5f4e10f`) to opal **0.2.0** (`v0.2.0`, `02a0ad2`),
+and the 'opakapaka vignette is brought to the 0.2.0 API with new cached
+results. The SC22 working paper and presentation stay as submitted: their
+caches are untouched and they render the same text and numbers under 0.2.0.
+The IO yellowfin case study follows in a second PR, which closes #5.
+
+## Changes
+
+* `renv.lock`: opal 0.2.0 (`RemoteRef v0.2.0`, `RemoteSha 02a0ad2f...`) and
+  the versions opal 0.2.0 locks for its RTMB stack: RTMB 1.9 -> 2.0 (opal
+  0.2.0 needs RTMB >= 2.0), TMB 1.9.21 -> 1.9.25, RTMBdist 1.0.4 -> 1.2.1,
+  Matrix 1.7-1 -> 1.7-6. Their other requirements were already in the lock;
+  nothing else changes. R stays 4.5.2; `deploy-connect.yml` is unchanged.
+* `assets/opakapaka.qmd`:
+  * fits with `opal_obj()` + `opal_fit()` (bounds from `get_bounds()`, the
+    same values the page set by hand; Newton polish for the fixed-effects
+    fit; fit checks), `opal_rtmb()` + `RTMB::sdreport()` for standard
+    errors, `opal_report()`, `opal_save()`/`opal_read()` for the fits;
+    `cpue_creep` (0, fixed) added to the parameters and map;
+  * the random-effects model starts from the fixed-effects estimates and is
+    refined with a tighter relative tolerance until its checks pass (from the
+    old starting values `opal_fit()` stops: see notes);
+  * new caches in `assets/cached/opakapaka-0.2.0/` (`paka.rds` bundle with
+    the `sdreport`s, simulated CPUE and a version record; `opal_fe_fit.rds`,
+    `opal_re_fit.rds`), made by running the page's full build-and-fit code
+    once with opal 0.2.0 (cache miss) under R 4.6.2;
+  * an "opal version" note and a table of the versions that made the cache
+    versus the versions rendering the page; convergence table from the fit
+    checks; "Next steps" links the package articles (Review an Opakapaka
+    Fit, Quickstart, projections, assessment tools) in place of the retired
+    `vignette("projections_opakapaka")`.
+* `assets/opal-sc22-wp.qmd` (two code comments and one path, no text or
+  figure changes): the cache-miss branch reads the MCMC fit from the
+  repository's `assets/cached/opakapaka/opaka_mcmc_fit.rds` instead of the
+  installed package (byte-identical to the copy in opal 0.0.3 and 0.2.0),
+  and the "pinned to commit 5f4e10fe" comment now says which opal made the
+  cached results.
+
+## Verification
+
+* Full build-and-fit code of `opakapaka.qmd` run with opal 0.2.0 (R 4.6.2,
+  RTMB 2.0, TMB 1.9.25), cache miss: both fits pass `opal_fit()`'s checks
+  (max gradient 8.8e-9 FE, 2.2e-4 RE), positive-definite Hessians, all
+  parameters estimable. Local `quarto render` of the page (cache hit) and of
+  the WP (HTML) under 0.2.0 succeed.
+* The WP's live BET objective decomposition (rebuilds `opal_model`) still
+  reproduces the cached optima within its 1e-5 check under 0.2.0.
+* Render of the whole site with this branch's `renv.lock` exactly as
+  `deploy-connect.yml` does (R 4.5.2, `setup-renv`, Quarto 1.8.27, TinyTeX),
+  without the deploy step, and the same render of `main`, on a temporary
+  fork branch (run RUN_ID): RENDER_RESULT
+* WP and presentation before/after (text of the HTML and PDF, embedded
+  figures): COMPARE_RESULT
+
+## Notes for reviewers
+
+* The opakapaka results change slightly from the 0.0.3 cache (spawning
+  biomass by up to ~2.7%; model changes between 0.0.3 and 0.2.0, contract
+  v6); the page says the SC22 documents keep their 0.0.3 results.
+* Once merged, PR #4 and the `ndd` branch also render with opal 0.2.0.
+* A merge into `main` deploys to Posit Connect; please check
+  https://connect.fisheries.noaa.gov/opal/ afterwards.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2KY1UVtvsNNQirrWfw

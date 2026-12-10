@@ -1,5 +1,19 @@
 Decision for milestone "Configuration contract and stage 1a" (dev/DESIGN.md §11, "Framework").
 
+## Decision (project lead, 2026-12-10)
+
+Event times are fractions of dt; data set the default fractions, and the `timing` table holds the fractions used (any can be overridden).
+
+1. **Resolution.** A data row with month m sits at t = year + (m - 0.5)/12 (the month's midpoint); a season row at the midpoint of its months; an annual (NA) row at mid-year. The event's fraction is f = (t - t_s)/dt within the step containing t. Fractions are exact, with no grid; a grid can be added later as a setting if benchmarks show a material cost (one biology version per distinct fraction, §5.6).
+2. **Model year.** Calendar setting `year_start_month` (default 1); a model year is named by the calendar year in which it ends (as `mfcl_to_opal()` does).
+3. **Season-only data.** Without a season-to-month table, seasons default to equal lengths from January, with a setup message.
+4. **Data coarser than dt** (annual catch in a quarterly model): split equally across the year's steps, with a setup message; editable per fishery and step in `timing`.
+5. **Data finer than dt** (monthly catch in an annual model): one catch pulse per fishery and step by default, at that step's catch-weighted month; one pulse per month with catch is an option per fishery. Setup warns when one pulse summarises widely spread catch badly (rule set in the 1a specification).
+6. **Observations** (indices, survey compositions) are point events at their own time. **Fishery compositions are evaluated at their own observation time**, which need not be a catch pulse's time: the age composition comes from the catch of the pulses the observation covers, and the length distribution from biology at the observation's time (blue shark's "catch-weighted compositions with observation-time lengths", §3). Period-averaged observations are a later option.
+7. **Ties at one fraction.** Catch pulses at the same fraction are simultaneous (harvest rates from the same numbers, as today, so fishery order does not matter). Order at one instant: settlement, then records (spawning, observations), then catch, then end-of-step transitions. Records therefore see numbers before that instant's catch, which reproduces today's opal when everything is at f = 0.
+
+This refines §5.6 ("fishery compositions come from the catch removed in the pulses they cover") to add observation-time lengths. The question and options below are kept for the record.
+
 ## Questions
 
 1. **Default event resolution**: are within-step event times held as quarters, months, or set per model?

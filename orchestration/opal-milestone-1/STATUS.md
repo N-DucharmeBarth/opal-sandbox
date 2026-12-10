@@ -10,7 +10,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26); not yet create
 |---|---|---|---|---|---|
 | D1 | - | draft | - | user decision | §7 population structure; proposal: flattened partition axis from 1b |
 | D2 | - | **decided: partitions only** (no data-table reservations) | D1 | - | §7 data types; reserve as schema entries rejected by setup |
-| D3 | - | in discussion (`d3-calendar-timing.md`) | - | user decision | §6 inv. 8, §7 time; no design-doc proposal, orchestrator suggestions given |
+| D3 | - | **decided** (7 points in the draft; composition timing to confirm) | - | - | §6 inv. 8, §7 time; no design-doc proposal, orchestrator suggestions given |
 | D4 | - | **decided: prototype by April** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
 | W0 | - | draft | D1-D3 | yes (on proposals) | the contract later items are checked against |
 | W1 | - | draft | W0 | no | inv. 8; fits |
@@ -33,3 +33,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: user decided D2 (partitions only) and D4 (continuous-F prototype by April); D3 being fleshed out (`d3-calendar-timing.md`: fractions of dt, month midpoints, season-to-month table; 7 sub-choices open); D1 open, user wants it explained. Script not yet run.
 * 2026-12-10: started `Worker: opal milestone 1; partition-axis prototype` (opus, session_01DnfY2HTnfqkGpYHFvV1oyA, branch claude/opal-milestone-1-partition-prototype): forms A/F/D and time-in-state S0/S1/S2 (brief in prototypes/partition-axis/). D1 waits for its report.
 * 2026-12-10: D3 partly answered (season table default+message; coarse data equal split); fine-data and four defaults under discussion.
+* 2026-12-10: D3 decided (one pulse default, monthly pulses optional; compositions at observation time; year_start_month, point observations, ties records-before-catch, exact fractions). Only D1 open, waiting for the prototype.

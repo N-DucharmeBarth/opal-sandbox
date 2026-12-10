@@ -70,7 +70,10 @@ at most two workers are active.
   hand-rolled code, current argument names), refit and write **new** cache
   bundles; add a short "opal version" note (rendered with 0.2.0) and a link to
   the package's `opakapaka-fit-review` article for the fit review. Keep the
-  page's scope (FE and RE fits, cross-platform comparison).
+  page's scope (FE and RE fits, cross-platform comparison). Run the page's
+  full build-and-fit code once with opal 0.2.0 (cache miss) when making the
+  new caches, so the code shown on the page is known to work, and state on
+  the page which opal and R versions made the cached results.
 * **SC22 WP and presentation stay as submitted** (default; see open
   questions): they share `assets/cached/opakapaka/opal_lf-re_fit.rds` with the
   vignette and the WP reads `opaka_mcmc_fit.rds` from the *installed* opal.
@@ -161,7 +164,7 @@ command; the user requests a Copilot review when opening.
   (the user) re-check them. Not in scope.
 * Local verification is partial (no CRAN); the tmp render is the real check.
 
-## Open questions (proposed defaults)
+## Open questions (proposed defaults; all approved by the user 2026-12-10, R stays 4.5.2)
 
 1. **SC22 WP and presentation**: keep them as submitted (separate caches,
    minimal compatibility edits, numbers unchanged)? *Default: yes.* The

@@ -78,3 +78,37 @@ Workers are autonomous: every permission or request (approvals, user
 actions, decisions) goes through the orchestrator, never a prompt left
 waiting in a worker session. Create workers with `extra_allowed_tools`
 covering what they need (ORCHESTRATION.md "Worker prompt").
+
+## Plan (user decisions 2026-12-10: milestone A; decisions as issues with
+label `decision`; labels `decision` and `stage: 1a`; one issue per PR;
+#220-#227 in a separate "0.2.1 maintenance" milestone; extra index SD and
+weight-composition parity deferred)
+
+Drafts: `milestone-draft.md`, `issue-draft-01`..`14`; created by
+`create-milestone-1.sh` (keys D1-D4, W0-W9; `{{KEY}}` placeholders are
+filled with issue numbers in a second pass).
+
+| Key | Draft | Depends on | Who |
+|---|---|---|---|
+| D1 partition axis | 01 | - | user (project lead) |
+| D2 v7 reservations | 02 | D1 | user |
+| D3 calendar defaults | 03 | - | user |
+| D4 Baranov scope | 04 | - | user (with the work-plan funder) |
+| W0 1a specification | 05 | D1-D3 (draft can start on the proposals) | worker, large model, docs PR |
+| W1 opal_data() | 06 | W0 | worker |
+| W2 calendar, opal_config() | 07 | W1 | worker |
+| W3 parameters, likelihood tables | 08 | W2 | worker |
+| W4 structure tables | 09 | W2 | worker |
+| W5 legacy preset, adapter | 10 | W3, W4 | worker |
+| W6 opal_setup() | 11 | W5 | worker |
+| W7 verbs | 12 | W3, W4 (W6 for messages) | worker |
+| W8 string option names | 13 | W0, W4 | worker |
+| W9 vignette | 14 | W5, W6, W7 | worker, smaller model |
+
+Order: D1-D4 (user) -> W0 -> W1 -> W2 -> {W3, W4} -> {W5, W8} -> {W6, W7} -> W9.
+At most two workers at a time (ORCHESTRATION.md §8). First ready: the
+decisions for the user, and W0 (can be drafted on the design document's
+proposals while D1-D3 are open, then updated).
+
+W1-W8 touch new files mostly; W3/W4/W8 overlap in the table schemas, so
+merge in the order above. No contract bump in 1a (engine unchanged).

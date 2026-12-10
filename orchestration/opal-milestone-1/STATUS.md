@@ -8,7 +8,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26); not yet create
 
 | Key | Issue | State | Depends on | Ready for a worker | Design note |
 |---|---|---|---|---|---|
-| D1 | - | draft | - | user decision | §7 population structure; proposal: flattened partition axis from 1b |
+| D1 | - | **decided: flat axis from 1b, state only** | - | - | §7 population structure; proposal: flattened partition axis from 1b |
 | D2 | - | **decided: partitions only** (no data-table reservations) | D1 | - | §7 data types; reserve as schema entries rejected by setup |
 | D3 | - | **decided** (7 points in the draft) | - | - | §6 inv. 8, §7 time; no design-doc proposal, orchestrator suggestions given |
 | D4 | - | **decided: prototype by April** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
@@ -38,3 +38,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: form H (flat groups x separate area, SS3 layout) added to the prototype by message; user adopts H only for a clear computational benefit. decisions-overview.md written (SS3 comparison; 3 SS3 points to verify against the manual).
 * 2026-12-10: computational implications listed (decisions-overview.md): proposed P2 (biology versions by fraction) and P3 (pulses, Newton); not started, user wants to discuss first. SS3 comparison not yet in the plan, issue drafts or DESIGN.md PR plan.
 * 2026-12-10: partition-axis prototype reported (head 53066b9, files copied here; worker archived, ~$2.6): identical tapes for A/F/D and S0/S1/S2; axis free at run time; flat F + state-only S0 recommended. Form H not run (worker restarted after my message; the H message was lost). Evidence added to D1 draft.
+* 2026-12-10: D1 decided (flat axis). SS3 comparison: not added (user). W0 on hold until prototyping is done. Prototype 2 (movement, ALK atomic products, P2 fractions, P3 catch) briefed in prototypes/timing-catch/.

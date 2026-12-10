@@ -1,5 +1,9 @@
 Decision for milestone "Configuration contract and stage 1a" (dev/DESIGN.md §11, "Sequencing and contract").
 
+## Decision (project lead, 2026-12-10)
+
+**Option 1, form (a): a flat partition axis from stage 1b**, `N[age, p]` over the rows of a partition table, length one in current models. The state carries only the current step; history is built on request after the fit. Transitions use index sets built in R (no dense partition-by-partition products on the scalar tape). The options below are kept for the record.
+
 ## Evidence (sandbox prototype, 2026-12-10)
 
 A minimal RTMB event-walk engine in three layouts (age only; flat `N[age, p]`; separate `N[age, sex, area]`) on a shark-like and a tuna-like model with 1-8 partitions: identical tapes and bit-identical objective and gradient in every layout. Run-time cost the same within timer noise; the axis costs nothing at run time for one-partition models (tape x1.000), only +1-21% in one-off tape build. Keeping time out of the state (state only, history built after the fit on request) is no slower at run time than today's `number_ysa` layout and builds faster. Recommendation of the prototype: flat axis, from stage 1b, with transitions on index sets (a dense partition-by-partition movement matrix would add real operations).

@@ -25,6 +25,10 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26); not yet create
 
 Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked here).
 
+## Follow-ups (not started)
+
+* Baranov under MCMC: short NUTS run (shark-like, prototype engine) with Baranov k = 3 versus Pope; divergences, Newton residuals at visited points, Newton at 2-3x catch (`decisions-overview.md`, "Baranov and MCMC").
+
 ## Log
 * 2026-12-10: brief written by the design-doc orchestrator; orchestrator session started.
 * 2026-12-10: orchestrator read CLAUDE.md, devlog, ORCHESTRATION.md, DESIGN.md (§2-8, 11) and the brief. Started reader `Worker: opal milestone 1; upstream inventory` (haiku, session_01DnfY2JNibhpumGoEpNWPEC, source_url upstream).
@@ -42,3 +46,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: started `Worker: opal milestone 1; timing and catch prototype` (opus, session_01DnfY2FH5wF4m6yG5vVAE5o, branch claude/opal-milestone-1-timing-prototype).
 * 2026-12-10: part U (sdreport cost by ADREPORT set; history from MVN draws) added to prototype 2 by message (check the worker received it: the first prototype lost a message on restart).
 * 2026-12-10: preliminary read of prototype 2 (branch head 247b34b, accuracy and equality only, no timings yet): 68 equality checks pass; P2 exact fractions with year-varying catch months give 280 (shark) / 967 (tuna) biology versions; interpolation from a 1/24 grid gives 7 with SSB error <= 3e-5; snapping gives 6 with SSB error ~1%. P3 Newton k = 3 reaches machine precision (k = 2 ~1e-11, 6e-9 at 1.5x catch). One Pope pulse per step vs Baranov: SSB 2-3% off (10% at 1.5x catch); 4 pulses 0.01-0.6%. Snapshot vs catch-weighted under Baranov: small (comps 1e-5 to 1e-4).
+* 2026-12-10: Baranov-under-MCMC test kept as a separate follow-up (user).

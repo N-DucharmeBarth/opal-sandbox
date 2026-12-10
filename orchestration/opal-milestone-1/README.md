@@ -72,3 +72,9 @@ document.
 Keep turns and messages few; write to the user only when they have
 something to do or decide. Session titles follow ORCHESTRATION.md §1
 (`Orchestrator: opal milestone 1`, `Worker: opal milestone 1; <task>`).
+
+## User rule (2026-12-10)
+Workers are autonomous: every permission or request (approvals, user
+actions, decisions) goes through the orchestrator, never a prompt left
+waiting in a worker session. Create workers with `extra_allowed_tools`
+covering what they need (ORCHESTRATION.md "Worker prompt").

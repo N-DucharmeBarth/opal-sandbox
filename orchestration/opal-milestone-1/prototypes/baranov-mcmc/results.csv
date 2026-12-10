@@ -1,0 +1,1087 @@
+"test","case","method","metric","value"
+"1-stress","F x1","baranov_k2","true_max_fleetF",0.0119926685333059
+"1-stress","F x1","baranov_k3","true_max_fleetF",0.0119926685333059
+"1-stress","F x1","baranov_k6","true_max_fleetF",0.0119926685333059
+"1-stress","F x1","baranov_k25","true_max_fleetF",0.0119926685333059
+"1-stress","F x1","pope_1","true_max_fleetF",0.0119926685333059
+"1-stress","F x1","pope_4","true_max_fleetF",0.0119926685333059
+"1-stress","F x1","pope_1_nocap","true_max_fleetF",0.0119926685333059
+"1-stress","F x1","estf05_c","true_max_fleetF",0.0119926685333059
+"1-stress","F x1.5","baranov_k2","true_max_fleetF",0.0179890027999589
+"1-stress","F x1.5","baranov_k3","true_max_fleetF",0.0179890027999589
+"1-stress","F x1.5","baranov_k6","true_max_fleetF",0.0179890027999589
+"1-stress","F x1.5","baranov_k25","true_max_fleetF",0.0179890027999589
+"1-stress","F x1.5","pope_1","true_max_fleetF",0.0179890027999589
+"1-stress","F x1.5","pope_4","true_max_fleetF",0.0179890027999589
+"1-stress","F x1.5","pope_1_nocap","true_max_fleetF",0.0179890027999589
+"1-stress","F x1.5","estf05_c","true_max_fleetF",0.0179890027999589
+"1-stress","F x2","baranov_k2","true_max_fleetF",0.0239853370666118
+"1-stress","F x2","baranov_k3","true_max_fleetF",0.0239853370666118
+"1-stress","F x2","baranov_k6","true_max_fleetF",0.0239853370666118
+"1-stress","F x2","baranov_k25","true_max_fleetF",0.0239853370666118
+"1-stress","F x2","pope_1","true_max_fleetF",0.0239853370666118
+"1-stress","F x2","pope_4","true_max_fleetF",0.0239853370666118
+"1-stress","F x2","pope_1_nocap","true_max_fleetF",0.0239853370666118
+"1-stress","F x2","estf05_c","true_max_fleetF",0.0239853370666118
+"1-stress","F x3","baranov_k2","true_max_fleetF",0.0359780055999178
+"1-stress","F x3","baranov_k3","true_max_fleetF",0.0359780055999178
+"1-stress","F x3","baranov_k6","true_max_fleetF",0.0359780055999178
+"1-stress","F x3","baranov_k25","true_max_fleetF",0.0359780055999178
+"1-stress","F x3","pope_1","true_max_fleetF",0.0359780055999178
+"1-stress","F x3","pope_4","true_max_fleetF",0.0359780055999178
+"1-stress","F x3","pope_1_nocap","true_max_fleetF",0.0359780055999178
+"1-stress","F x3","estf05_c","true_max_fleetF",0.0359780055999178
+"1-stress","F x6","baranov_k2","true_max_fleetF",0.0719560111998355
+"1-stress","F x6","baranov_k3","true_max_fleetF",0.0719560111998355
+"1-stress","F x6","baranov_k6","true_max_fleetF",0.0719560111998355
+"1-stress","F x6","baranov_k25","true_max_fleetF",0.0719560111998355
+"1-stress","F x6","pope_1","true_max_fleetF",0.0719560111998355
+"1-stress","F x6","pope_4","true_max_fleetF",0.0719560111998355
+"1-stress","F x6","pope_1_nocap","true_max_fleetF",0.0719560111998355
+"1-stress","F x6","estf05_c","true_max_fleetF",0.0719560111998355
+"1-stress","F x15","baranov_k2","true_max_fleetF",0.179890027999589
+"1-stress","F x15","baranov_k3","true_max_fleetF",0.179890027999589
+"1-stress","F x15","baranov_k6","true_max_fleetF",0.179890027999589
+"1-stress","F x15","baranov_k25","true_max_fleetF",0.179890027999589
+"1-stress","F x15","pope_1","true_max_fleetF",0.179890027999589
+"1-stress","F x15","pope_4","true_max_fleetF",0.179890027999589
+"1-stress","F x15","pope_1_nocap","true_max_fleetF",0.179890027999589
+"1-stress","F x15","estf05_c","true_max_fleetF",0.179890027999589
+"1-stress","F x30","baranov_k2","true_max_fleetF",0.359780055999178
+"1-stress","F x30","baranov_k3","true_max_fleetF",0.359780055999178
+"1-stress","F x30","baranov_k6","true_max_fleetF",0.359780055999178
+"1-stress","F x30","baranov_k25","true_max_fleetF",0.359780055999178
+"1-stress","F x30","pope_1","true_max_fleetF",0.359780055999178
+"1-stress","F x30","pope_4","true_max_fleetF",0.359780055999178
+"1-stress","F x30","pope_1_nocap","true_max_fleetF",0.359780055999178
+"1-stress","F x30","estf05_c","true_max_fleetF",0.359780055999178
+"1-stress","F x50","baranov_k2","true_max_fleetF",0.599633426665296
+"1-stress","F x50","baranov_k3","true_max_fleetF",0.599633426665296
+"1-stress","F x50","baranov_k6","true_max_fleetF",0.599633426665296
+"1-stress","F x50","baranov_k25","true_max_fleetF",0.599633426665296
+"1-stress","F x50","pope_1","true_max_fleetF",0.599633426665296
+"1-stress","F x50","pope_4","true_max_fleetF",0.599633426665296
+"1-stress","F x50","pope_1_nocap","true_max_fleetF",0.599633426665296
+"1-stress","F x50","estf05_c","true_max_fleetF",0.599633426665296
+"1-stress","F x1","baranov_k2","true_depT",0.453512168550235
+"1-stress","F x1","baranov_k3","true_depT",0.453512168550235
+"1-stress","F x1","baranov_k6","true_depT",0.453512168550235
+"1-stress","F x1","baranov_k25","true_depT",0.453512168550235
+"1-stress","F x1","pope_1","true_depT",0.453512168550235
+"1-stress","F x1","pope_4","true_depT",0.453512168550235
+"1-stress","F x1","pope_1_nocap","true_depT",0.453512168550235
+"1-stress","F x1","estf05_c","true_depT",0.453512168550235
+"1-stress","F x1.5","baranov_k2","true_depT",0.339169476445346
+"1-stress","F x1.5","baranov_k3","true_depT",0.339169476445346
+"1-stress","F x1.5","baranov_k6","true_depT",0.339169476445346
+"1-stress","F x1.5","baranov_k25","true_depT",0.339169476445346
+"1-stress","F x1.5","pope_1","true_depT",0.339169476445346
+"1-stress","F x1.5","pope_4","true_depT",0.339169476445346
+"1-stress","F x1.5","pope_1_nocap","true_depT",0.339169476445346
+"1-stress","F x1.5","estf05_c","true_depT",0.339169476445346
+"1-stress","F x2","baranov_k2","true_depT",0.25926042842075
+"1-stress","F x2","baranov_k3","true_depT",0.25926042842075
+"1-stress","F x2","baranov_k6","true_depT",0.25926042842075
+"1-stress","F x2","baranov_k25","true_depT",0.25926042842075
+"1-stress","F x2","pope_1","true_depT",0.25926042842075
+"1-stress","F x2","pope_4","true_depT",0.25926042842075
+"1-stress","F x2","pope_1_nocap","true_depT",0.25926042842075
+"1-stress","F x2","estf05_c","true_depT",0.25926042842075
+"1-stress","F x3","baranov_k2","true_depT",0.159854188861937
+"1-stress","F x3","baranov_k3","true_depT",0.159854188861937
+"1-stress","F x3","baranov_k6","true_depT",0.159854188861937
+"1-stress","F x3","baranov_k25","true_depT",0.159854188861937
+"1-stress","F x3","pope_1","true_depT",0.159854188861937
+"1-stress","F x3","pope_4","true_depT",0.159854188861937
+"1-stress","F x3","pope_1_nocap","true_depT",0.159854188861937
+"1-stress","F x3","estf05_c","true_depT",0.159854188861937
+"1-stress","F x6","baranov_k2","true_depT",0.0486351618083235
+"1-stress","F x6","baranov_k3","true_depT",0.0486351618083235
+"1-stress","F x6","baranov_k6","true_depT",0.0486351618083235
+"1-stress","F x6","baranov_k25","true_depT",0.0486351618083235
+"1-stress","F x6","pope_1","true_depT",0.0486351618083235
+"1-stress","F x6","pope_4","true_depT",0.0486351618083235
+"1-stress","F x6","pope_1_nocap","true_depT",0.0486351618083235
+"1-stress","F x6","estf05_c","true_depT",0.0486351618083235
+"1-stress","F x15","baranov_k2","true_depT",0.00242412247426919
+"1-stress","F x15","baranov_k3","true_depT",0.00242412247426919
+"1-stress","F x15","baranov_k6","true_depT",0.00242412247426919
+"1-stress","F x15","baranov_k25","true_depT",0.00242412247426919
+"1-stress","F x15","pope_1","true_depT",0.00242412247426919
+"1-stress","F x15","pope_4","true_depT",0.00242412247426919
+"1-stress","F x15","pope_1_nocap","true_depT",0.00242412247426919
+"1-stress","F x15","estf05_c","true_depT",0.00242412247426919
+"1-stress","F x30","baranov_k2","true_depT",2.03276713548024e-05
+"1-stress","F x30","baranov_k3","true_depT",2.03276713548024e-05
+"1-stress","F x30","baranov_k6","true_depT",2.03276713548024e-05
+"1-stress","F x30","baranov_k25","true_depT",2.03276713548024e-05
+"1-stress","F x30","pope_1","true_depT",2.03276713548024e-05
+"1-stress","F x30","pope_4","true_depT",2.03276713548024e-05
+"1-stress","F x30","pope_1_nocap","true_depT",2.03276713548024e-05
+"1-stress","F x30","estf05_c","true_depT",2.03276713548024e-05
+"1-stress","F x50","baranov_k2","true_depT",8.01576104695798e-08
+"1-stress","F x50","baranov_k3","true_depT",8.01576104695798e-08
+"1-stress","F x50","baranov_k6","true_depT",8.01576104695798e-08
+"1-stress","F x50","baranov_k25","true_depT",8.01576104695798e-08
+"1-stress","F x50","pope_1","true_depT",8.01576104695798e-08
+"1-stress","F x50","pope_4","true_depT",8.01576104695798e-08
+"1-stress","F x50","pope_1_nocap","true_depT",8.01576104695798e-08
+"1-stress","F x50","estf05_c","true_depT",8.01576104695798e-08
+"1-stress","F x1","baranov_k2","max_cres",3.16746628925557e-12
+"1-stress","F x1","baranov_k3","max_cres",1.11022302462516e-15
+"1-stress","F x1","baranov_k6","max_cres",1.11022302462516e-15
+"1-stress","F x1","baranov_k25","max_cres",9.99200722162641e-16
+"1-stress","F x1","pope_1","max_cres",1.65406932591816e-05
+"1-stress","F x1","pope_4","max_cres",7.59269828121134e-08
+"1-stress","F x1","pope_1_nocap","max_cres",0
+"1-stress","F x1","estf05_c","max_cres",3.33066907387547e-16
+"1-stress","F x1.5","baranov_k2","max_cres",4.79053463564583e-11
+"1-stress","F x1.5","baranov_k3","max_cres",9.99200722162641e-16
+"1-stress","F x1.5","baranov_k6","max_cres",8.88178419700125e-16
+"1-stress","F x1.5","baranov_k25","max_cres",8.88178419700125e-16
+"1-stress","F x1.5","pope_1","max_cres",7.24650559814632e-05
+"1-stress","F x1.5","pope_4","max_cres",3.58400783162516e-07
+"1-stress","F x1.5","pope_1_nocap","max_cres",0
+"1-stress","F x1.5","estf05_c","max_cres",4.44089209850063e-16
+"1-stress","F x2","baranov_k2","max_cres",3.13652881445137e-10
+"1-stress","F x2","baranov_k3","max_cres",1.11022302462516e-15
+"1-stress","F x2","baranov_k6","max_cres",9.99200722162641e-16
+"1-stress","F x2","baranov_k25","max_cres",8.88178419700125e-16
+"1-stress","F x2","pope_1","max_cres",0.000198913858145855
+"1-stress","F x2","pope_4","max_cres",1.05682121198658e-06
+"1-stress","F x2","pope_1_nocap","max_cres",0
+"1-stress","F x2","estf05_c","max_cres",4.44089209850063e-16
+"1-stress","F x3","baranov_k2","max_cres",4.03404221138715e-09
+"1-stress","F x3","baranov_k3","max_cres",8.88178419700125e-16
+"1-stress","F x3","baranov_k6","max_cres",7.7715611723761e-16
+"1-stress","F x3","baranov_k25","max_cres",6.66133814775094e-16
+"1-stress","F x3","pope_1","max_cres",0.000775773175787586
+"1-stress","F x3","pope_4","max_cres",4.70645035410833e-06
+"1-stress","F x3","pope_1_nocap","max_cres",0
+"1-stress","F x3","estf05_c","max_cres",8.88178419700125e-16
+"1-stress","F x6","baranov_k2","max_cres",2.23995365811192e-07
+"1-stress","F x6","baranov_k3","max_cres",4.21884749357559e-15
+"1-stress","F x6","baranov_k6","max_cres",6.66133814775094e-16
+"1-stress","F x6","baranov_k25","max_cres",7.7715611723761e-16
+"1-stress","F x6","pope_1","max_cres",0.00890471989031649
+"1-stress","F x6","pope_4","max_cres",7.32534362964943e-05
+"1-stress","F x6","pope_1_nocap","max_cres",0
+"1-stress","F x6","estf05_c","max_cres",6.66133814775094e-16
+"1-stress","F x15","baranov_k2","max_cres",2.00863676077523e-05
+"1-stress","F x15","baranov_k3","max_cres",7.12997438867546e-11
+"1-stress","F x15","baranov_k6","max_cres",6.66133814775094e-16
+"1-stress","F x15","baranov_k25","max_cres",6.66133814775094e-16
+"1-stress","F x15","pope_1","max_cres",0.999999999973511
+"1-stress","F x15","pope_4","max_cres",1
+"1-stress","F x15","pope_1_nocap","max_cres",0
+"1-stress","F x15","estf05_c","max_cres",5.55111512312578e-16
+"1-stress","F x30","baranov_k2","max_cres",9.33890411842775e-05
+"1-stress","F x30","baranov_k3","max_cres",2.60604074986404e-08
+"1-stress","F x30","baranov_k6","max_cres",7.7715611723761e-16
+"1-stress","F x30","baranov_k25","max_cres",1.11022302462516e-15
+"1-stress","F x30","pope_1","max_cres",1
+"1-stress","F x30","pope_4","max_cres",NA
+"1-stress","F x30","pope_1_nocap","max_cres",0
+"1-stress","F x30","estf05_c","max_cres",6.66133814775094e-16
+"1-stress","F x50","baranov_k2","max_cres",0.000124697933619355
+"1-stress","F x50","baranov_k3","max_cres",6.59387658363819e-07
+"1-stress","F x50","baranov_k6","max_cres",1.99840144432528e-15
+"1-stress","F x50","baranov_k25","max_cres",2.22044604925031e-15
+"1-stress","F x50","pope_1","max_cres",1
+"1-stress","F x50","pope_4","max_cres",NA
+"1-stress","F x50","pope_1_nocap","max_cres",0
+"1-stress","F x50","estf05_c","max_cres",6.66133814775094e-16
+"1-stress","catch x2 (infeasible)","baranov_k2","max_cres",NA
+"1-stress","catch x2 (infeasible)","baranov_k3","max_cres",NA
+"1-stress","catch x2 (infeasible)","baranov_k6","max_cres",NA
+"1-stress","catch x2 (infeasible)","baranov_k25","max_cres",NA
+"1-stress","catch x2 (infeasible)","pope_1","max_cres",0.9113547856348
+"1-stress","catch x2 (infeasible)","pope_4","max_cres",0.99999498082193
+"1-stress","catch x2 (infeasible)","pope_1_nocap","max_cres",0
+"1-stress","catch x2 (infeasible)","estf05_c","max_cres",0.5
+"1-stress","F x1","baranov_k2","max_Fage",0.0679273201196147
+"1-stress","F x1","baranov_k3","max_Fage",0.0679273201198644
+"1-stress","F x1","baranov_k6","max_Fage",0.0679273201198645
+"1-stress","F x1","baranov_k25","max_Fage",0.0679273201198644
+"1-stress","F x1","pope_1","max_Fage",0
+"1-stress","F x1","pope_4","max_Fage",0
+"1-stress","F x1","pope_1_nocap","max_Fage",0
+"1-stress","F x1","estf05_c","max_Fage",0.0679273201198644
+"1-stress","F x1.5","baranov_k2","max_Fage",0.101890980173596
+"1-stress","F x1.5","baranov_k3","max_Fage",0.101890980179797
+"1-stress","F x1.5","baranov_k6","max_Fage",0.101890980179797
+"1-stress","F x1.5","baranov_k25","max_Fage",0.101890980179797
+"1-stress","F x1.5","pope_1","max_Fage",0
+"1-stress","F x1.5","pope_4","max_Fage",0
+"1-stress","F x1.5","pope_1_nocap","max_Fage",0
+"1-stress","F x1.5","estf05_c","max_Fage",0.101890980179797
+"1-stress","F x2","baranov_k2","max_Fage",0.135854640180416
+"1-stress","F x2","baranov_k3","max_Fage",0.135854640239729
+"1-stress","F x2","baranov_k6","max_Fage",0.135854640239729
+"1-stress","F x2","baranov_k25","max_Fage",0.135854640239729
+"1-stress","F x2","pope_1","max_Fage",0
+"1-stress","F x2","pope_4","max_Fage",0
+"1-stress","F x2","pope_1_nocap","max_Fage",0
+"1-stress","F x2","estf05_c","max_Fage",0.135854640239729
+"1-stress","F x3","baranov_k2","max_Fage",0.203781958980496
+"1-stress","F x3","baranov_k3","max_Fage",0.203781960359593
+"1-stress","F x3","baranov_k6","max_Fage",0.203781960359593
+"1-stress","F x3","baranov_k25","max_Fage",0.203781960359593
+"1-stress","F x3","pope_1","max_Fage",0
+"1-stress","F x3","pope_4","max_Fage",0
+"1-stress","F x3","pope_1_nocap","max_Fage",0
+"1-stress","F x3","estf05_c","max_Fage",0.203781960359593
+"1-stress","F x6","baranov_k2","max_Fage",0.407563639999664
+"1-stress","F x6","baranov_k3","max_Fage",0.407563920719183
+"1-stress","F x6","baranov_k6","max_Fage",0.407563920719186
+"1-stress","F x6","baranov_k25","max_Fage",0.407563920719187
+"1-stress","F x6","pope_1","max_Fage",0
+"1-stress","F x6","pope_4","max_Fage",0
+"1-stress","F x6","pope_1_nocap","max_Fage",0
+"1-stress","F x6","estf05_c","max_Fage",0.407563920719187
+"1-stress","F x15","baranov_k2","max_Fage",1.01812321064278
+"1-stress","F x15","baranov_k3","max_Fage",1.01890980142793
+"1-stress","F x15","baranov_k6","max_Fage",1.01890980179832
+"1-stress","F x15","baranov_k25","max_Fage",1.01890980179767
+"1-stress","F x15","pope_1","max_Fage",0
+"1-stress","F x15","pope_4","max_Fage",0
+"1-stress","F x15","pope_1_nocap","max_Fage",0
+"1-stress","F x15","estf05_c","max_Fage",1.01890980179797
+"1-stress","F x30","baranov_k2","max_Fage",1.49100884595438
+"1-stress","F x30","baranov_k3","max_Fage",2.03781374607051
+"1-stress","F x30","baranov_k6","max_Fage",2.0378196041284
+"1-stress","F x30","baranov_k25","max_Fage",2.03781960257988
+"1-stress","F x30","pope_1","max_Fage",0
+"1-stress","F x30","pope_4","max_Fage",0
+"1-stress","F x30","pope_1_nocap","max_Fage",0
+"1-stress","F x30","estf05_c","max_Fage",2.03781960359593
+"1-stress","F x50","baranov_k2","max_Fage",1.60407320732162
+"1-stress","F x50","baranov_k3","max_Fage",3.35048630302475
+"1-stress","F x50","baranov_k6","max_Fage",3.39636777254613
+"1-stress","F x50","baranov_k25","max_Fage",3.39636727625203
+"1-stress","F x50","pope_1","max_Fage",0
+"1-stress","F x50","pope_4","max_Fage",0
+"1-stress","F x50","pope_1_nocap","max_Fage",0
+"1-stress","F x50","estf05_c","max_Fage",3.39636600599322
+"1-stress","catch x2 (infeasible)","pope_1","max_Fage",0
+"1-stress","catch x2 (infeasible)","pope_4","max_Fage",0
+"1-stress","catch x2 (infeasible)","pope_1_nocap","max_Fage",0
+"1-stress","catch x2 (infeasible)","estf05_c","max_Fage",0.0679273201198644
+"1-stress","F x1","baranov_k2","dep",0.453512168550491
+"1-stress","F x1","baranov_k3","dep",0.453512168550235
+"1-stress","F x1","baranov_k6","dep",0.453512168550235
+"1-stress","F x1","baranov_k25","dep",0.453512168550235
+"1-stress","F x1","pope_1","dep",0.452919576091481
+"1-stress","F x1","pope_4","dep",0.452970473911902
+"1-stress","F x1","pope_1_nocap","dep",0.453448980298443
+"1-stress","F x1","estf05_c","dep",0.453512168550235
+"1-stress","F x1.5","baranov_k2","dep",0.33916947644997
+"1-stress","F x1.5","baranov_k3","dep",0.339169476445346
+"1-stress","F x1.5","baranov_k6","dep",0.339169476445346
+"1-stress","F x1.5","baranov_k25","dep",0.339169476445346
+"1-stress","F x1.5","pope_1","dep",0.338093712724046
+"1-stress","F x1.5","pope_4","dep",0.338307567202221
+"1-stress","F x1.5","pope_1_nocap","dep",0.339187709684664
+"1-stress","F x1.5","estf05_c","dep",0.339169476445346
+"1-stress","F x2","baranov_k2","dep",0.25926042845361
+"1-stress","F x2","baranov_k3","dep",0.25926042842075
+"1-stress","F x2","baranov_k6","dep",0.25926042842075
+"1-stress","F x2","baranov_k25","dep",0.25926042842075
+"1-stress","F x2","pope_1","dep",0.257622566669458
+"1-stress","F x2","pope_4","dep",0.258050042122013
+"1-stress","F x2","pope_1_nocap","dep",0.259418912579905
+"1-stress","F x2","estf05_c","dep",0.25926042842075
+"1-stress","F x3","baranov_k2","dep",0.159854189304853
+"1-stress","F x3","baranov_k3","dep",0.159854188861937
+"1-stress","F x3","baranov_k6","dep",0.159854188861937
+"1-stress","F x3","baranov_k25","dep",0.159854188861937
+"1-stress","F x3","pope_1","dep",0.156898837276965
+"1-stress","F x3","pope_4","dep",0.157839708188023
+"1-stress","F x3","pope_1_nocap","dep",0.160433443249294
+"1-stress","F x3","estf05_c","dep",0.159854188861937
+"1-stress","F x6","baranov_k2","dep",0.0486351841810705
+"1-stress","F x6","baranov_k3","dep",0.0486351618083237
+"1-stress","F x6","baranov_k6","dep",0.0486351618083235
+"1-stress","F x6","baranov_k25","dep",0.0486351618083235
+"1-stress","F x6","pope_1","dep",0.0395967031195881
+"1-stress","F x6","pope_4","dep",0.0424918613696372
+"1-stress","F x6","pope_1_nocap","dep",0.0515697056779302
+"1-stress","F x6","estf05_c","dep",0.0486351618083235
+"1-stress","F x15","baranov_k2","dep",0.00242578515296799
+"1-stress","F x15","baranov_k3","dep",0.00242412247490478
+"1-stress","F x15","baranov_k6","dep",0.00242412247426843
+"1-stress","F x15","baranov_k25","dep",0.00242412247426983
+"1-stress","F x15","pope_1","dep",1.55137992569526e-14
+"1-stress","F x15","pope_4","dep",4.57847682551143e-48
+"1-stress","F x15","pope_1_nocap","dep",0.0372651403215296
+"1-stress","F x15","estf05_c","dep",0.00242412247426919
+"1-stress","F x30","baranov_k2","dep",5.95849140183333e-05
+"1-stress","F x30","baranov_k3","dep",2.03277184458277e-05
+"1-stress","F x30","baranov_k6","dep",2.03276713504744e-05
+"1-stress","F x30","baranov_k25","dep",2.03276713630613e-05
+"1-stress","F x30","pope_1","dep",3.36477270946064e-27
+"1-stress","F x30","pope_1_nocap","dep",0.146473661803304
+"1-stress","F x30","estf05_c","dep",2.03276713548024e-05
+"1-stress","F x50","baranov_k2","dep",0.000487661868897692
+"1-stress","F x50","baranov_k3","dep",8.09364916067752e-08
+"1-stress","F x50","baranov_k6","dep",8.0157580902544e-08
+"1-stress","F x50","baranov_k25","dep",8.01575892090825e-08
+"1-stress","F x50","pope_1","dep",3.31109751638996e-31
+"1-stress","F x50","pope_1_nocap","dep",0.251587576134302
+"1-stress","F x50","estf05_c","dep",8.01576104695798e-08
+"1-stress","catch x2 (infeasible)","baranov_k2","dep",2.63350362346138e-12
+"1-stress","catch x2 (infeasible)","pope_1","dep",0.000220214229113318
+"1-stress","catch x2 (infeasible)","pope_4","dep",2.73364621139367e-10
+"1-stress","catch x2 (infeasible)","pope_1_nocap","dep",-0.0662439208934077
+"1-stress","catch x2 (infeasible)","estf05_c","dep",0.453512168550235
+"1-stress","F x1","baranov_k2","nll",68818.1763861535
+"1-stress","F x1","baranov_k3","nll",68818.1763861535
+"1-stress","F x1","baranov_k6","nll",68818.1763861535
+"1-stress","F x1","baranov_k25","nll",68818.1763861535
+"1-stress","F x1","pope_1","nll",68819.3627406185
+"1-stress","F x1","pope_4","nll",68818.1395088004
+"1-stress","F x1","pope_1_nocap","nll",68819.7308538714
+"1-stress","F x1","estf05_c","nll",68547.5668592189
+"1-stress","F x1.5","baranov_k2","nll",68948.1089659174
+"1-stress","F x1.5","baranov_k3","nll",68948.1089659208
+"1-stress","F x1.5","baranov_k6","nll",68948.1089659208
+"1-stress","F x1.5","baranov_k25","nll",68948.1089659208
+"1-stress","F x1.5","pope_1","nll",68932.7058647739
+"1-stress","F x1.5","pope_4","nll",68950.2288857352
+"1-stress","F x1.5","pope_1_nocap","nll",68919.8291486868
+"1-stress","F x1.5","estf05_c","nll",68677.4994389863
+"1-stress","F x2","baranov_k2","nll",69320.537144021
+"1-stress","F x2","baranov_k3","nll",69320.5371440833
+"1-stress","F x2","baranov_k6","nll",69320.5371440833
+"1-stress","F x2","baranov_k25","nll",69320.5371440833
+"1-stress","F x2","pope_1","nll",69280.2904277112
+"1-stress","F x2","pope_4","nll",69326.8971878933
+"1-stress","F x2","pope_1_nocap","nll",69245.1134201408
+"1-stress","F x2","estf05_c","nll",69049.9276171487
+"1-stress","F x3","baranov_k2","nll",70650.1751948039
+"1-stress","F x3","baranov_k3","nll",70650.1751974083
+"1-stress","F x3","baranov_k6","nll",70650.1751974083
+"1-stress","F x3","baranov_k25","nll",70650.1751974083
+"1-stress","F x3","pope_1","nll",70546.5369168927
+"1-stress","F x3","pope_4","nll",70675.3513386955
+"1-stress","F x3","pope_1_nocap","nll",70435.2015685841
+"1-stress","F x3","estf05_c","nll",70379.5656704737
+"1-stress","F x6","baranov_k2","nll",77680.376035362
+"1-stress","F x6","baranov_k3","nll",77680.3769871849
+"1-stress","F x6","baranov_k6","nll",77680.376987185
+"1-stress","F x6","baranov_k25","nll",77680.376987185
+"1-stress","F x6","pope_1","nll",77637.9426642233
+"1-stress","F x6","pope_4","nll",78070.9162749042
+"1-stress","F x6","pope_1_nocap","nll",76700.5925834167
+"1-stress","F x6","estf05_c","nll",77409.7674602504
+"1-stress","F x15","baranov_k2","nll",112020.791813807
+"1-stress","F x15","baranov_k3","nll",112023.516763047
+"1-stress","F x15","baranov_k6","nll",112023.516763935
+"1-stress","F x15","baranov_k25","nll",112023.516763933
+"1-stress","F x15","pope_1","nll",434929.173669857
+"1-stress","F x15","pope_4","nll",4170489.10634097
+"1-stress","F x15","pope_1_nocap","nll",95964.7669281548
+"1-stress","F x15","estf05_c","nll",111752.907236998
+"1-stress","F x30","baranov_k2","nll",192044.677881553
+"1-stress","F x30","baranov_k3","nll",198288.948438678
+"1-stress","F x30","baranov_k6","nll",198288.961879037
+"1-stress","F x30","baranov_k25","nll",198288.961876635
+"1-stress","F x30","pope_1","nll",2348323.97589788
+"1-stress","F x30","pope_4","nll",NA
+"1-stress","F x30","pope_1_nocap","nll",104191.252576878
+"1-stress","F x30","estf05_c","nll",198018.352352276
+"1-stress","F x50","baranov_k2","nll",234608.694585208
+"1-stress","F x50","baranov_k3","nll",353466.937513021
+"1-stress","F x50","baranov_k6","nll",353548.824823891
+"1-stress","F x50","baranov_k25","nll",353548.826004934
+"1-stress","F x50","pope_1","nll",3529574.15144664
+"1-stress","F x50","pope_4","nll",NA
+"1-stress","F x50","pope_1_nocap","nll",108252.388062822
+"1-stress","F x50","estf05_c","nll",353278.216167763
+"1-stress","catch x2 (infeasible)","baranov_k2","nll",NA
+"1-stress","catch x2 (infeasible)","baranov_k3","nll",NA
+"1-stress","catch x2 (infeasible)","baranov_k6","nll",NA
+"1-stress","catch x2 (infeasible)","baranov_k25","nll",NA
+"1-stress","catch x2 (infeasible)","pope_1","nll",84827.4983077944
+"1-stress","catch x2 (infeasible)","pope_4","nll",162411.128166234
+"1-stress","catch x2 (infeasible)","pope_1_nocap","nll",NA
+"1-stress","catch x2 (infeasible)","estf05_c","nll",97410.7666749367
+"1-stress","F x1","baranov_k2","nonfinite",0
+"1-stress","F x1","baranov_k3","nonfinite",0
+"1-stress","F x1","baranov_k6","nonfinite",0
+"1-stress","F x1","baranov_k25","nonfinite",0
+"1-stress","F x1","pope_1","nonfinite",0
+"1-stress","F x1","pope_4","nonfinite",0
+"1-stress","F x1","pope_1_nocap","nonfinite",0
+"1-stress","F x1","estf05_c","nonfinite",0
+"1-stress","F x1.5","baranov_k2","nonfinite",0
+"1-stress","F x1.5","baranov_k3","nonfinite",0
+"1-stress","F x1.5","baranov_k6","nonfinite",0
+"1-stress","F x1.5","baranov_k25","nonfinite",0
+"1-stress","F x1.5","pope_1","nonfinite",0
+"1-stress","F x1.5","pope_4","nonfinite",0
+"1-stress","F x1.5","pope_1_nocap","nonfinite",0
+"1-stress","F x1.5","estf05_c","nonfinite",0
+"1-stress","F x2","baranov_k2","nonfinite",0
+"1-stress","F x2","baranov_k3","nonfinite",0
+"1-stress","F x2","baranov_k6","nonfinite",0
+"1-stress","F x2","baranov_k25","nonfinite",0
+"1-stress","F x2","pope_1","nonfinite",0
+"1-stress","F x2","pope_4","nonfinite",0
+"1-stress","F x2","pope_1_nocap","nonfinite",0
+"1-stress","F x2","estf05_c","nonfinite",0
+"1-stress","F x3","baranov_k2","nonfinite",0
+"1-stress","F x3","baranov_k3","nonfinite",0
+"1-stress","F x3","baranov_k6","nonfinite",0
+"1-stress","F x3","baranov_k25","nonfinite",0
+"1-stress","F x3","pope_1","nonfinite",0
+"1-stress","F x3","pope_4","nonfinite",0
+"1-stress","F x3","pope_1_nocap","nonfinite",0
+"1-stress","F x3","estf05_c","nonfinite",0
+"1-stress","F x6","baranov_k2","nonfinite",0
+"1-stress","F x6","baranov_k3","nonfinite",0
+"1-stress","F x6","baranov_k6","nonfinite",0
+"1-stress","F x6","baranov_k25","nonfinite",0
+"1-stress","F x6","pope_1","nonfinite",0
+"1-stress","F x6","pope_4","nonfinite",0
+"1-stress","F x6","pope_1_nocap","nonfinite",0
+"1-stress","F x6","estf05_c","nonfinite",0
+"1-stress","F x15","baranov_k2","nonfinite",0
+"1-stress","F x15","baranov_k3","nonfinite",0
+"1-stress","F x15","baranov_k6","nonfinite",0
+"1-stress","F x15","baranov_k25","nonfinite",0
+"1-stress","F x15","pope_1","nonfinite",0
+"1-stress","F x15","pope_4","nonfinite",0
+"1-stress","F x15","pope_1_nocap","nonfinite",0
+"1-stress","F x15","estf05_c","nonfinite",0
+"1-stress","F x30","baranov_k2","nonfinite",0
+"1-stress","F x30","baranov_k3","nonfinite",0
+"1-stress","F x30","baranov_k6","nonfinite",0
+"1-stress","F x30","baranov_k25","nonfinite",0
+"1-stress","F x30","pope_1","nonfinite",0
+"1-stress","F x30","pope_4","nonfinite",1
+"1-stress","F x30","pope_1_nocap","nonfinite",0
+"1-stress","F x30","estf05_c","nonfinite",0
+"1-stress","F x50","baranov_k2","nonfinite",0
+"1-stress","F x50","baranov_k3","nonfinite",0
+"1-stress","F x50","baranov_k6","nonfinite",0
+"1-stress","F x50","baranov_k25","nonfinite",0
+"1-stress","F x50","pope_1","nonfinite",0
+"1-stress","F x50","pope_4","nonfinite",1
+"1-stress","F x50","pope_1_nocap","nonfinite",0
+"1-stress","F x50","estf05_c","nonfinite",0
+"1-stress","catch x2 (infeasible)","baranov_k2","nonfinite",1
+"1-stress","catch x2 (infeasible)","baranov_k3","nonfinite",1
+"1-stress","catch x2 (infeasible)","baranov_k6","nonfinite",1
+"1-stress","catch x2 (infeasible)","baranov_k25","nonfinite",1
+"1-stress","catch x2 (infeasible)","pope_1","nonfinite",0
+"1-stress","catch x2 (infeasible)","pope_4","nonfinite",0
+"1-stress","catch x2 (infeasible)","pope_1_nocap","nonfinite",1
+"1-stress","catch x2 (infeasible)","estf05_c","nonfinite",0
+"1-stress","F x1","baranov_k2","grad_reldiff_vs_k25",2.09990319962008e-11
+"1-stress","F x1","baranov_k3","grad_reldiff_vs_k25",3.16862423830052e-15
+"1-stress","F x1","baranov_k6","grad_reldiff_vs_k25",4.28696220475953e-15
+"1-stress","F x1","baranov_k25","grad_reldiff_vs_k25",0
+"1-stress","F x1","pope_1","grad_reldiff_vs_k25",3.48065402122918
+"1-stress","F x1","pope_4","grad_reldiff_vs_k25",0.0817372810351142
+"1-stress","F x1","pope_1_nocap","grad_reldiff_vs_k25",4.2145629763861
+"1-stress","F x1.5","baranov_k2","grad_reldiff_vs_k25",3.94562182717284e-11
+"1-stress","F x1.5","baranov_k3","grad_reldiff_vs_k25",3.76496380400163e-17
+"1-stress","F x1.5","baranov_k6","grad_reldiff_vs_k25",2.50997586933442e-17
+"1-stress","F x1.5","baranov_k25","grad_reldiff_vs_k25",0
+"1-stress","F x1.5","pope_1","grad_reldiff_vs_k25",0.114277713594139
+"1-stress","F x1.5","pope_4","grad_reldiff_vs_k25",0.00697412455412863
+"1-stress","F x1.5","pope_1_nocap","grad_reldiff_vs_k25",0.159794910099552
+"1-stress","F x2","baranov_k2","grad_reldiff_vs_k25",3.1431401135266e-10
+"1-stress","F x2","baranov_k3","grad_reldiff_vs_k25",1.58970541615075e-16
+"1-stress","F x2","baranov_k6","grad_reldiff_vs_k25",9.93565885094218e-18
+"1-stress","F x2","baranov_k25","grad_reldiff_vs_k25",0
+"1-stress","F x2","pope_1","grad_reldiff_vs_k25",0.0768735238790046
+"1-stress","F x2","pope_4","grad_reldiff_vs_k25",0.00835416522622673
+"1-stress","F x2","pope_1_nocap","grad_reldiff_vs_k25",0.121928236009486
+"1-stress","F x3","baranov_k2","grad_reldiff_vs_k25",6.22746848483302e-09
+"1-stress","F x3","baranov_k3","grad_reldiff_vs_k25",4.02010838036778e-16
+"1-stress","F x3","baranov_k6","grad_reldiff_vs_k25",1.57035483608116e-17
+"1-stress","F x3","baranov_k25","grad_reldiff_vs_k25",0
+"1-stress","F x3","pope_1","grad_reldiff_vs_k25",0.0542787681534559
+"1-stress","F x3","pope_4","grad_reldiff_vs_k25",0.0153364349983355
+"1-stress","F x3","pope_1_nocap","grad_reldiff_vs_k25",0.113452831032623
+"1-stress","F x6","baranov_k2","grad_reldiff_vs_k25",9.24887198430516e-07
+"1-stress","F x6","baranov_k3","grad_reldiff_vs_k25",1.07943598438208e-14
+"1-stress","F x6","baranov_k6","grad_reldiff_vs_k25",4.98201223560958e-16
+"1-stress","F x6","baranov_k25","grad_reldiff_vs_k25",0
+"1-stress","F x6","pope_1","grad_reldiff_vs_k25",0.0640168373026906
+"1-stress","F x6","pope_4","grad_reldiff_vs_k25",0.123671401160934
+"1-stress","F x6","pope_1_nocap","grad_reldiff_vs_k25",0.167054761652418
+"1-stress","F x15","baranov_k2","grad_reldiff_vs_k25",0.000706064549570314
+"1-stress","F x15","baranov_k3","grad_reldiff_vs_k25",7.44267329701108e-10
+"1-stress","F x15","baranov_k6","grad_reldiff_vs_k25",2.94753522271738e-13
+"1-stress","F x15","baranov_k25","grad_reldiff_vs_k25",0
+"1-stress","F x15","pope_1","grad_reldiff_vs_k25",1.07698983245339
+"1-stress","F x15","pope_4","grad_reldiff_vs_k25",34.10417811406
+"1-stress","F x15","pope_1_nocap","grad_reldiff_vs_k25",0.910604646324124
+"1-stress","F x30","baranov_k2","grad_reldiff_vs_k25",0.544994786225091
+"1-stress","F x30","baranov_k3","grad_reldiff_vs_k25",2.38407662412504e-06
+"1-stress","F x30","baranov_k6","grad_reldiff_vs_k25",3.39180364467227e-10
+"1-stress","F x30","baranov_k25","grad_reldiff_vs_k25",0
+"1-stress","F x30","pope_1","grad_reldiff_vs_k25",0.993456110454807
+"1-stress","F x30","pope_1_nocap","grad_reldiff_vs_k25",0.999852163992605
+"1-stress","F x50","baranov_k2","grad_reldiff_vs_k25",0.999444022912599
+"1-stress","F x50","baranov_k3","grad_reldiff_vs_k25",0.00920803365534345
+"1-stress","F x50","baranov_k6","grad_reldiff_vs_k25",1.3329169113122e-07
+"1-stress","F x50","baranov_k25","grad_reldiff_vs_k25",0
+"1-stress","F x50","pope_1","grad_reldiff_vs_k25",0.999977640347699
+"1-stress","F x50","pope_1_nocap","grad_reldiff_vs_k25",0.99999981394394
+"1-stress","F x1","baranov_k2","grad_maxabs_diff",8.00511656962044e-10
+"1-stress","F x1","baranov_k3","grad_maxabs_diff",1.20792265079217e-13
+"1-stress","F x1","baranov_k6","grad_maxabs_diff",1.63424829224823e-13
+"1-stress","F x1","baranov_k25","grad_maxabs_diff",0
+"1-stress","F x1","pope_1","grad_maxabs_diff",132.687264743912
+"1-stress","F x1","pope_4","grad_maxabs_diff",3.11593631024657
+"1-stress","F x1","pope_1_nocap","grad_maxabs_diff",160.664872181161
+"1-stress","F x1.5","baranov_k2","grad_maxabs_diff",8.93564902071375e-08
+"1-stress","F x1.5","baranov_k3","grad_maxabs_diff",8.5265128291212e-14
+"1-stress","F x1.5","baranov_k6","grad_maxabs_diff",5.6843418860808e-14
+"1-stress","F x1.5","baranov_k25","grad_maxabs_diff",0
+"1-stress","F x1.5","pope_1","grad_maxabs_diff",258.804716796328
+"1-stress","F x1.5","pope_4","grad_maxabs_diff",15.7942985851455
+"1-stress","F x1.5","pope_1_nocap","grad_maxabs_diff",361.887503285944
+"1-stress","F x2","baranov_k2","grad_maxabs_diff",1.79823837243021e-06
+"1-stress","F x2","baranov_k3","grad_maxabs_diff",9.09494701772928e-13
+"1-stress","F x2","baranov_k6","grad_maxabs_diff",5.6843418860808e-14
+"1-stress","F x2","baranov_k25","grad_maxabs_diff",0
+"1-stress","F x2","pope_1","grad_maxabs_diff",439.805148578165
+"1-stress","F x2","pope_4","grad_maxabs_diff",47.7954527536713
+"1-stress","F x2","pope_1_nocap","grad_maxabs_diff",697.570024738663
+"1-stress","F x3","baranov_k2","grad_maxabs_diff",0.000112710386019899
+"1-stress","F x3","baranov_k3","grad_maxabs_diff",7.27595761418343e-12
+"1-stress","F x3","baranov_k6","grad_maxabs_diff",2.8421709430404e-13
+"1-stress","F x3","baranov_k25","grad_maxabs_diff",0
+"1-stress","F x3","pope_1","grad_maxabs_diff",982.386490780391
+"1-stress","F x3","pope_4","grad_maxabs_diff",277.57274292779
+"1-stress","F x3","pope_1_nocap","grad_maxabs_diff",2053.37247581112
+"1-stress","F x6","baranov_k2","grad_maxabs_diff",0.162089687510161
+"1-stress","F x6","baranov_k3","grad_maxabs_diff",1.89174897968769e-09
+"1-stress","F x6","baranov_k6","grad_maxabs_diff",8.73114913702011e-11
+"1-stress","F x6","baranov_k25","grad_maxabs_diff",0
+"1-stress","F x6","pope_1","grad_maxabs_diff",11219.1726422317
+"1-stress","F x6","pope_4","grad_maxabs_diff",21673.8417421457
+"1-stress","F x6","pope_1_nocap","grad_maxabs_diff",29276.9260503059
+"1-stress","F x15","baranov_k2","grad_maxabs_diff",25432.5779707059
+"1-stress","F x15","baranov_k3","grad_maxabs_diff",0.0268086493015289
+"1-stress","F x15","baranov_k6","grad_maxabs_diff",1.06170773506165e-05
+"1-stress","F x15","baranov_k25","grad_maxabs_diff",0
+"1-stress","F x15","pope_1","grad_maxabs_diff",38793376.4755606
+"1-stress","F x15","pope_4","grad_maxabs_diff",1228438914.74302
+"1-stress","F x15","pope_1_nocap","grad_maxabs_diff",32800150.7542322
+"1-stress","F x30","baranov_k2","grad_maxabs_diff",19064879154.0383
+"1-stress","F x30","baranov_k3","grad_maxabs_diff",83399.20652771
+"1-stress","F x30","baranov_k6","grad_maxabs_diff",11.8651275634766
+"1-stress","F x30","baranov_k25","grad_maxabs_diff",0
+"1-stress","F x30","pope_1","grad_maxabs_diff",34752847493.9194
+"1-stress","F x30","pope_1_nocap","grad_maxabs_diff",34976592731.2005
+"1-stress","F x50","baranov_k2","grad_maxabs_diff",33403244514408.5
+"1-stress","F x50","baranov_k3","grad_maxabs_diff",307749301246.496
+"1-stress","F x50","baranov_k6","grad_maxabs_diff",4454851.74609375
+"1-stress","F x50","baranov_k25","grad_maxabs_diff",0
+"1-stress","F x50","pope_1","grad_maxabs_diff",33421078983626.5
+"1-stress","F x50","pope_1_nocap","grad_maxabs_diff",33421820065708.2
+"2-map","mvn_x1","baranov_k2","n",500
+"2-map","mvn_x1","baranov_k3","n",500
+"2-map","mvn_x1","baranov_k6","n",500
+"2-map","mvn_x1","baranov_k25","n",500
+"2-map","mvn_x1","pope_1","n",500
+"2-map","mvn_x3","baranov_k2","n",500
+"2-map","mvn_x3","baranov_k3","n",500
+"2-map","mvn_x3","baranov_k6","n",500
+"2-map","mvn_x3","baranov_k25","n",500
+"2-map","mvn_x3","pope_1","n",500
+"2-map","uniform","baranov_k2","n",500
+"2-map","uniform","baranov_k3","n",500
+"2-map","uniform","baranov_k6","n",500
+"2-map","uniform","baranov_k25","n",500
+"2-map","uniform","pope_1","n",500
+"2-map","mvn_x1","baranov_k2","frac_cres_gt_1e6",0
+"2-map","mvn_x1","baranov_k3","frac_cres_gt_1e6",0
+"2-map","mvn_x1","baranov_k6","frac_cres_gt_1e6",0
+"2-map","mvn_x1","baranov_k25","frac_cres_gt_1e6",0
+"2-map","mvn_x1","pope_1","frac_cres_gt_1e6",1
+"2-map","mvn_x3","baranov_k2","frac_cres_gt_1e6",0
+"2-map","mvn_x3","baranov_k3","frac_cres_gt_1e6",0
+"2-map","mvn_x3","baranov_k6","frac_cres_gt_1e6",0
+"2-map","mvn_x3","baranov_k25","frac_cres_gt_1e6",0
+"2-map","mvn_x3","pope_1","frac_cres_gt_1e6",0.54
+"2-map","uniform","baranov_k2","frac_cres_gt_1e6",0.268
+"2-map","uniform","baranov_k3","frac_cres_gt_1e6",0.228
+"2-map","uniform","baranov_k6","frac_cres_gt_1e6",0.216
+"2-map","uniform","baranov_k25","frac_cres_gt_1e6",0.216
+"2-map","uniform","pope_1","frac_cres_gt_1e6",0.538
+"2-map","mvn_x1","baranov_k2","frac_cres_gt_1e3",0
+"2-map","mvn_x1","baranov_k3","frac_cres_gt_1e3",0
+"2-map","mvn_x1","baranov_k6","frac_cres_gt_1e3",0
+"2-map","mvn_x1","baranov_k25","frac_cres_gt_1e3",0
+"2-map","mvn_x1","pope_1","frac_cres_gt_1e3",0
+"2-map","mvn_x3","baranov_k2","frac_cres_gt_1e3",0
+"2-map","mvn_x3","baranov_k3","frac_cres_gt_1e3",0
+"2-map","mvn_x3","baranov_k6","frac_cres_gt_1e3",0
+"2-map","mvn_x3","baranov_k25","frac_cres_gt_1e3",0
+"2-map","mvn_x3","pope_1","frac_cres_gt_1e3",0
+"2-map","uniform","baranov_k2","frac_cres_gt_1e3",0.228
+"2-map","uniform","baranov_k3","frac_cres_gt_1e3",0.224
+"2-map","uniform","baranov_k6","frac_cres_gt_1e3",0.216
+"2-map","uniform","baranov_k25","frac_cres_gt_1e3",0.216
+"2-map","uniform","pope_1","frac_cres_gt_1e3",0.308
+"2-map","mvn_x1","baranov_k2","frac_cres_gt_1e1",0
+"2-map","mvn_x1","baranov_k3","frac_cres_gt_1e1",0
+"2-map","mvn_x1","baranov_k6","frac_cres_gt_1e1",0
+"2-map","mvn_x1","baranov_k25","frac_cres_gt_1e1",0
+"2-map","mvn_x1","pope_1","frac_cres_gt_1e1",0
+"2-map","mvn_x3","baranov_k2","frac_cres_gt_1e1",0
+"2-map","mvn_x3","baranov_k3","frac_cres_gt_1e1",0
+"2-map","mvn_x3","baranov_k6","frac_cres_gt_1e1",0
+"2-map","mvn_x3","baranov_k25","frac_cres_gt_1e1",0
+"2-map","mvn_x3","pope_1","frac_cres_gt_1e1",0
+"2-map","uniform","baranov_k2","frac_cres_gt_1e1",0.22
+"2-map","uniform","baranov_k3","frac_cres_gt_1e1",0.216
+"2-map","uniform","baranov_k6","frac_cres_gt_1e1",0.216
+"2-map","uniform","baranov_k25","frac_cres_gt_1e1",0.216
+"2-map","uniform","pope_1","frac_cres_gt_1e1",0.228
+"2-map","mvn_x1","baranov_k2","frac_nonfinite",0
+"2-map","mvn_x1","baranov_k3","frac_nonfinite",0
+"2-map","mvn_x1","baranov_k6","frac_nonfinite",0
+"2-map","mvn_x1","baranov_k25","frac_nonfinite",0
+"2-map","mvn_x1","pope_1","frac_nonfinite",0
+"2-map","mvn_x3","baranov_k2","frac_nonfinite",0
+"2-map","mvn_x3","baranov_k3","frac_nonfinite",0
+"2-map","mvn_x3","baranov_k6","frac_nonfinite",0
+"2-map","mvn_x3","baranov_k25","frac_nonfinite",0
+"2-map","mvn_x3","pope_1","frac_nonfinite",0
+"2-map","uniform","baranov_k2","frac_nonfinite",0.216
+"2-map","uniform","baranov_k3","frac_nonfinite",0.216
+"2-map","uniform","baranov_k6","frac_nonfinite",0.216
+"2-map","uniform","baranov_k25","frac_nonfinite",0.216
+"2-map","uniform","pope_1","frac_nonfinite",0
+"2-map","mvn_x1","baranov_k2","median_cres",2.5567881145605e-12
+"2-map","mvn_x1","baranov_k3","median_cres",9.99200722162641e-16
+"2-map","mvn_x1","baranov_k6","median_cres",8.88178419700125e-16
+"2-map","mvn_x1","baranov_k25","median_cres",8.88178419700125e-16
+"2-map","mvn_x1","pope_1","median_cres",1.47017238951164e-05
+"2-map","mvn_x3","baranov_k2","median_cres",2.32036612146658e-14
+"2-map","mvn_x3","baranov_k3","median_cres",9.99200722162641e-16
+"2-map","mvn_x3","baranov_k6","median_cres",8.88178419700125e-16
+"2-map","mvn_x3","baranov_k25","median_cres",8.88178419700125e-16
+"2-map","mvn_x3","pope_1","median_cres",1.10410173381759e-06
+"2-map","uniform","baranov_k2","median_cres",5.95634652711396e-14
+"2-map","uniform","baranov_k3","median_cres",1.11022302462516e-15
+"2-map","uniform","baranov_k6","median_cres",1.11022302462516e-15
+"2-map","uniform","baranov_k25","median_cres",1.11022302462516e-15
+"2-map","uniform","pope_1","median_cres",1.87424409475723e-06
+"2-map","mvn_x1","baranov_k2","max_F_q99",0.078721074552162
+"2-map","mvn_x1","baranov_k3","max_F_q99",0.0787210745529925
+"2-map","mvn_x1","baranov_k6","max_F_q99",0.0787210745529925
+"2-map","mvn_x1","baranov_k25","max_F_q99",0.0787210745529925
+"2-map","mvn_x1","pope_1","max_F_q99",0
+"2-map","mvn_x3","baranov_k2","max_F_q99",0.0598087071512105
+"2-map","mvn_x3","baranov_k3","max_F_q99",0.059808707151304
+"2-map","mvn_x3","baranov_k6","max_F_q99",0.059808707151304
+"2-map","mvn_x3","baranov_k25","max_F_q99",0.059808707151304
+"2-map","mvn_x3","pope_1","max_F_q99",0
+"2-map","uniform","baranov_k2","max_F_q99",42236811602.2678
+"2-map","uniform","baranov_k3","max_F_q99",8582.6953048638
+"2-map","uniform","baranov_k6","max_F_q99",475.591400959064
+"2-map","uniform","baranov_k25","max_F_q99",475.591400959067
+"2-map","uniform","pope_1","max_F_q99",0
+"2-map","mvn_x1","baranov_k2","frac_dep_lt_0.1",0
+"2-map","mvn_x1","baranov_k3","frac_dep_lt_0.1",0
+"2-map","mvn_x1","baranov_k6","frac_dep_lt_0.1",0
+"2-map","mvn_x1","baranov_k25","frac_dep_lt_0.1",0
+"2-map","mvn_x1","pope_1","frac_dep_lt_0.1",0
+"2-map","mvn_x3","baranov_k2","frac_dep_lt_0.1",0
+"2-map","mvn_x3","baranov_k3","frac_dep_lt_0.1",0
+"2-map","mvn_x3","baranov_k6","frac_dep_lt_0.1",0
+"2-map","mvn_x3","baranov_k25","frac_dep_lt_0.1",0
+"2-map","mvn_x3","pope_1","frac_dep_lt_0.1",0
+"2-map","uniform","baranov_k2","frac_dep_lt_0.1",0.0276381909547739
+"2-map","uniform","baranov_k3","frac_dep_lt_0.1",0.0251889168765743
+"2-map","uniform","baranov_k6","frac_dep_lt_0.1",0.0227272727272727
+"2-map","uniform","baranov_k25","frac_dep_lt_0.1",0.020253164556962
+"2-map","uniform","pope_1","frac_dep_lt_0.1",0.226
+"2-map","mvn_x1","pope_1_nocap","n",500
+"2-map","mvn_x3","pope_1_nocap","n",500
+"2-map","uniform","pope_1_nocap","n",500
+"2-map","mvn_x1","estf05_c","n",500
+"2-map","mvn_x3","estf05_c","n",500
+"2-map","uniform","estf05_c","n",500
+"2-map","mvn_x1","pope_1_nocap","frac_cres_gt_1e6",0
+"2-map","mvn_x3","pope_1_nocap","frac_cres_gt_1e6",0
+"2-map","uniform","pope_1_nocap","frac_cres_gt_1e6",0
+"2-map","mvn_x1","estf05_c","frac_cres_gt_1e6",1
+"2-map","mvn_x3","estf05_c","frac_cres_gt_1e6",1
+"2-map","uniform","estf05_c","frac_cres_gt_1e6",1
+"2-map","mvn_x1","pope_1_nocap","frac_cres_gt_1e3",0
+"2-map","mvn_x3","pope_1_nocap","frac_cres_gt_1e3",0
+"2-map","uniform","pope_1_nocap","frac_cres_gt_1e3",0
+"2-map","mvn_x1","estf05_c","frac_cres_gt_1e3",1
+"2-map","mvn_x3","estf05_c","frac_cres_gt_1e3",1
+"2-map","uniform","estf05_c","frac_cres_gt_1e3",1
+"2-map","mvn_x1","pope_1_nocap","frac_cres_gt_1e1",0
+"2-map","mvn_x3","pope_1_nocap","frac_cres_gt_1e1",0
+"2-map","uniform","pope_1_nocap","frac_cres_gt_1e1",0
+"2-map","mvn_x1","estf05_c","frac_cres_gt_1e1",1
+"2-map","mvn_x3","estf05_c","frac_cres_gt_1e1",1
+"2-map","uniform","estf05_c","frac_cres_gt_1e1",1
+"2-map","mvn_x1","pope_1_nocap","frac_nonfinite",0
+"2-map","mvn_x3","pope_1_nocap","frac_nonfinite",0
+"2-map","uniform","pope_1_nocap","frac_nonfinite",0.24
+"2-map","mvn_x1","estf05_c","frac_nonfinite",0
+"2-map","mvn_x3","estf05_c","frac_nonfinite",0
+"2-map","uniform","estf05_c","frac_nonfinite",0
+"2-map","mvn_x1","pope_1_nocap","median_cres",0
+"2-map","mvn_x3","pope_1_nocap","median_cres",0
+"2-map","uniform","pope_1_nocap","median_cres",0
+"2-map","mvn_x1","estf05_c","median_cres",0.211873268017772
+"2-map","mvn_x3","estf05_c","median_cres",1.58306611657096
+"2-map","uniform","estf05_c","median_cres",528.61388346169
+"2-map","mvn_x1","pope_1_nocap","max_F_q99",0
+"2-map","mvn_x3","pope_1_nocap","max_F_q99",0
+"2-map","uniform","pope_1_nocap","max_F_q99",0
+"2-map","mvn_x1","estf05_c","max_F_q99",0.0747408938659856
+"2-map","mvn_x3","estf05_c","max_F_q99",0.124265397482369
+"2-map","uniform","estf05_c","max_F_q99",8.08627736561203
+"2-map","mvn_x1","pope_1_nocap","frac_dep_lt_0.1",0
+"2-map","mvn_x3","pope_1_nocap","frac_dep_lt_0.1",0
+"2-map","uniform","pope_1_nocap","frac_dep_lt_0.1",0.166
+"2-map","mvn_x1","estf05_c","frac_dep_lt_0.1",0
+"2-map","mvn_x3","estf05_c","frac_dep_lt_0.1",0
+"2-map","uniform","estf05_c","frac_dep_lt_0.1",0.988
+"4-mitigation","mvn_x1","baranov_k3_cap2","n",500
+"4-mitigation","mvn_x3","baranov_k3_cap2","n",500
+"4-mitigation","uniform","baranov_k3_cap2","n",500
+"4-mitigation","mvn_x1","baranov_k6_cap2","n",500
+"4-mitigation","mvn_x3","baranov_k6_cap2","n",500
+"4-mitigation","uniform","baranov_k6_cap2","n",500
+"4-mitigation","mvn_x1","baranov_k3_cap2","frac_cres_gt_1e6",0
+"4-mitigation","mvn_x3","baranov_k3_cap2","frac_cres_gt_1e6",0
+"4-mitigation","uniform","baranov_k3_cap2","frac_cres_gt_1e6",0.282
+"4-mitigation","mvn_x1","baranov_k6_cap2","frac_cres_gt_1e6",0
+"4-mitigation","mvn_x3","baranov_k6_cap2","frac_cres_gt_1e6",0
+"4-mitigation","uniform","baranov_k6_cap2","frac_cres_gt_1e6",0.282
+"4-mitigation","mvn_x1","baranov_k3_cap2","frac_cres_gt_1e3",0
+"4-mitigation","mvn_x3","baranov_k3_cap2","frac_cres_gt_1e3",0
+"4-mitigation","uniform","baranov_k3_cap2","frac_cres_gt_1e3",0.272
+"4-mitigation","mvn_x1","baranov_k6_cap2","frac_cres_gt_1e3",0
+"4-mitigation","mvn_x3","baranov_k6_cap2","frac_cres_gt_1e3",0
+"4-mitigation","uniform","baranov_k6_cap2","frac_cres_gt_1e3",0.272
+"4-mitigation","mvn_x1","baranov_k3_cap2","frac_cres_gt_1e1",0
+"4-mitigation","mvn_x3","baranov_k3_cap2","frac_cres_gt_1e1",0
+"4-mitigation","uniform","baranov_k3_cap2","frac_cres_gt_1e1",0.256
+"4-mitigation","mvn_x1","baranov_k6_cap2","frac_cres_gt_1e1",0
+"4-mitigation","mvn_x3","baranov_k6_cap2","frac_cres_gt_1e1",0
+"4-mitigation","uniform","baranov_k6_cap2","frac_cres_gt_1e1",0.256
+"4-mitigation","mvn_x1","baranov_k3_cap2","frac_nonfinite",0
+"4-mitigation","mvn_x3","baranov_k3_cap2","frac_nonfinite",0
+"4-mitigation","uniform","baranov_k3_cap2","frac_nonfinite",0
+"4-mitigation","mvn_x1","baranov_k6_cap2","frac_nonfinite",0
+"4-mitigation","mvn_x3","baranov_k6_cap2","frac_nonfinite",0
+"4-mitigation","uniform","baranov_k6_cap2","frac_nonfinite",0
+"4-mitigation","uniform","baranov_k3_cap2","frac_grad_finite",1
+"4-mitigation","uniform","baranov_k6_cap2","frac_grad_finite",1
+"4-mitigation","mvn_x1","baranov_k3_cap2","median_cres",1.77635683940025e-15
+"4-mitigation","mvn_x3","baranov_k3_cap2","median_cres",1.77635683940025e-15
+"4-mitigation","uniform","baranov_k3_cap2","median_cres",1.77635683940025e-15
+"4-mitigation","mvn_x1","baranov_k6_cap2","median_cres",1.66533453693773e-15
+"4-mitigation","mvn_x3","baranov_k6_cap2","median_cres",1.77635683940025e-15
+"4-mitigation","uniform","baranov_k6_cap2","median_cres",1.77635683940025e-15
+"4-mitigation","mvn_x1","baranov_k3_cap2","max_F_q99",0.0787210745529925
+"4-mitigation","mvn_x3","baranov_k3_cap2","max_F_q99",0.059808707151304
+"4-mitigation","uniform","baranov_k3_cap2","max_F_q99",11.8966938725258
+"4-mitigation","mvn_x1","baranov_k6_cap2","max_F_q99",0.0787210745529925
+"4-mitigation","mvn_x3","baranov_k6_cap2","max_F_q99",0.059808707151304
+"4-mitigation","uniform","baranov_k6_cap2","max_F_q99",11.8966938725258
+"4-mitigation","mvn_x1","baranov_k3_cap2","nll_shift_at_mode",-4.77484718430787e-12
+"4-mitigation","mvn_x3","baranov_k3_cap2","nll_shift_at_mode",-4.77484718430787e-12
+"4-mitigation","uniform","baranov_k3_cap2","nll_shift_at_mode",-4.77484718430787e-12
+"4-mitigation","mvn_x1","baranov_k6_cap2","nll_shift_at_mode",-4.77484718430787e-12
+"4-mitigation","mvn_x3","baranov_k6_cap2","nll_shift_at_mode",-4.77484718430787e-12
+"4-mitigation","uniform","baranov_k6_cap2","nll_shift_at_mode",-4.77484718430787e-12
+"4-mitigation","mvn_x1","baranov_k3_cap2","maxgrad_at_mode",4.19143067235861e-12
+"4-mitigation","mvn_x3","baranov_k3_cap2","maxgrad_at_mode",4.19143067235861e-12
+"4-mitigation","uniform","baranov_k3_cap2","maxgrad_at_mode",4.19143067235861e-12
+"4-mitigation","mvn_x1","baranov_k6_cap2","maxgrad_at_mode",4.98210257857255e-12
+"4-mitigation","mvn_x3","baranov_k6_cap2","maxgrad_at_mode",4.98210257857255e-12
+"4-mitigation","uniform","baranov_k6_cap2","maxgrad_at_mode",4.98210257857255e-12
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","npar",69
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","divergent_samp",9
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","divergent_warm",45
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","treedepth_hits",173
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","mean_leapfrog",488.845
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","stepsize",0.032980404325
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","rhat_max_all",1.97828668385787
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","ess_bulk_min_all",5.82987821728497
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","rhat_ssbT",1.03322935130677
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","ess_ssbT",126.97162291178
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","rhat_dep",1.00835479840214
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","ess_dep",369.543487888092
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","rhat_logR0",1.054839011269
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","ess_logR0",73.0162770948225
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","rhat_sel",0.998840565396769
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","ess_sel",257.626683230533
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","time_sampler_s",11680.452
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","wall_s",5599.788
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","n_grad",397305
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","s_per_ess_min",2003.54991385047
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","s_per_ess_dep",31.6077873994012
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","ms_per_grad",29.3992071582286
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","samp_gt1e6",0
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","samp_gt1e3",0
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","samp_max",1.33226762955019e-15
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","samp_nonfinite",0
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","warm_gt1e6",0
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","warm_gt1e3",0
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","warm_max",1.33226762955019e-15
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","warm_nonfinite",0
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","leap_gt1e6",1
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","leap_gt1e3",1
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","leap_max",-Inf
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","leap_nonfinite",1
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","dep_mean",0.434704654411916
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","dep_q05",0.403060111441002
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","dep_q95",0.468262667638886
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","ssbT_mean",103.872176542835
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","ssbT_q05",90.5702718072812
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","ssbT_q95",117.724585131505
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","ms_per_grad_quiet",10.5499999999999
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","s_per_ess_dep_quiet",11.3425561195907
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","s_per_ess_ssbT_quiet",33.0118466935897
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","s_per_ess_min_quiet",718.980327508799
+"3-nuts","4x(150+150) stan-150","baranov_k3_scaled","grad_per_ess_dep",1075.12380280481
+"3-nuts","4x(500+500) dense","baranov_k3","npar",69
+"3-nuts","4x(500+500) dense","baranov_k3","divergent_samp",69
+"3-nuts","4x(500+500) dense","baranov_k3","divergent_warm",53
+"3-nuts","4x(500+500) dense","baranov_k3","treedepth_hits",0
+"3-nuts","4x(500+500) dense","baranov_k3","mean_leapfrog",16.604
+"3-nuts","4x(500+500) dense","baranov_k3","stepsize",0.255048935
+"3-nuts","4x(500+500) dense","baranov_k3","rhat_max_all",1.38057598822568
+"3-nuts","4x(500+500) dense","baranov_k3","ess_bulk_min_all",9.24692311947034
+"3-nuts","4x(500+500) dense","baranov_k3","rhat_ssbT",1.00184479253083
+"3-nuts","4x(500+500) dense","baranov_k3","ess_ssbT",1241.991112342
+"3-nuts","4x(500+500) dense","baranov_k3","rhat_dep",0.999675588901081
+"3-nuts","4x(500+500) dense","baranov_k3","ess_dep",2019.32219881276
+"3-nuts","4x(500+500) dense","baranov_k3","rhat_logR0",1.00417691495176
+"3-nuts","4x(500+500) dense","baranov_k3","ess_logR0",728.713083318193
+"3-nuts","4x(500+500) dense","baranov_k3","rhat_sel",1.00455678990361
+"3-nuts","4x(500+500) dense","baranov_k3","ess_sel",727.219565170749
+"3-nuts","4x(500+500) dense","baranov_k3","time_sampler_s",3143.217
+"3-nuts","4x(500+500) dense","baranov_k3","wall_s",3154.292
+"3-nuts","4x(500+500) dense","baranov_k3","n_grad",93664
+"3-nuts","4x(500+500) dense","baranov_k3","s_per_ess_min",339.92031288566
+"3-nuts","4x(500+500) dense","baranov_k3","s_per_ess_dep",1.55657031941115
+"3-nuts","4x(500+500) dense","baranov_k3","ms_per_grad",33.5584322685343
+"3-nuts","4x(500+500) dense","baranov_k3","samp_gt1e6",0
+"3-nuts","4x(500+500) dense","baranov_k3","samp_gt1e3",0
+"3-nuts","4x(500+500) dense","baranov_k3","samp_max",1.33226762955019e-15
+"3-nuts","4x(500+500) dense","baranov_k3","samp_nonfinite",0
+"3-nuts","4x(500+500) dense","baranov_k3","warm_gt1e6",0
+"3-nuts","4x(500+500) dense","baranov_k3","warm_gt1e3",0
+"3-nuts","4x(500+500) dense","baranov_k3","warm_max",1.33226762955019e-15
+"3-nuts","4x(500+500) dense","baranov_k3","warm_nonfinite",0
+"3-nuts","4x(500+500) dense","baranov_k3","leap_gt1e6",0
+"3-nuts","4x(500+500) dense","baranov_k3","leap_gt1e3",0
+"3-nuts","4x(500+500) dense","baranov_k3","leap_max",1.33226762955019e-15
+"3-nuts","4x(500+500) dense","baranov_k3","leap_nonfinite",0
+"3-nuts","4x(500+500) dense","baranov_k3","dep_mean",0.4343819296196
+"3-nuts","4x(500+500) dense","baranov_k3","dep_q05",0.404427188711091
+"3-nuts","4x(500+500) dense","baranov_k3","dep_q95",0.465716422432319
+"3-nuts","4x(500+500) dense","baranov_k3","ssbT_mean",103.67849716504
+"3-nuts","4x(500+500) dense","baranov_k3","ssbT_q05",91.5161430485349
+"3-nuts","4x(500+500) dense","baranov_k3","ssbT_q95",117.301592198054
+"3-nuts","4x(500+500) dense","baranov_k3","Fmax_leap_q99",0.0871260744485284
+"3-nuts","4x(500+500) dense","baranov_k3","ms_per_grad_quiet",9.50000000000006
+"3-nuts","4x(500+500) dense","baranov_k3","s_per_ess_dep_quiet",0.440646866816578
+"3-nuts","4x(500+500) dense","baranov_k3","s_per_ess_ssbT_quiet",0.716436688763506
+"3-nuts","4x(500+500) dense","baranov_k3","s_per_ess_min_quiet",96.227468153858
+"3-nuts","4x(500+500) dense","baranov_k3","grad_per_ess_dep",46.3838807175342
+"3-nuts","4x(500+500) dense","estf01_c","npar",376
+"3-nuts","4x(500+500) dense","estf01_c","divergent_samp",279
+"3-nuts","4x(500+500) dense","estf01_c","divergent_warm",233
+"3-nuts","4x(500+500) dense","estf01_c","treedepth_hits",0
+"3-nuts","4x(500+500) dense","estf01_c","mean_leapfrog",117.155
+"3-nuts","4x(500+500) dense","estf01_c","stepsize",0.0383505785
+"3-nuts","4x(500+500) dense","estf01_c","rhat_max_all",1.4033306451967
+"3-nuts","4x(500+500) dense","estf01_c","ess_bulk_min_all",8.50872293389112
+"3-nuts","4x(500+500) dense","estf01_c","rhat_ssbT",1.02302457765547
+"3-nuts","4x(500+500) dense","estf01_c","ess_ssbT",147.552582408392
+"3-nuts","4x(500+500) dense","estf01_c","rhat_dep",1.0072342208525
+"3-nuts","4x(500+500) dense","estf01_c","ess_dep",1389.15445986274
+"3-nuts","4x(500+500) dense","estf01_c","rhat_logR0",1.03624162489962
+"3-nuts","4x(500+500) dense","estf01_c","ess_logR0",79.5424683005239
+"3-nuts","4x(500+500) dense","estf01_c","rhat_sel",1.01244077008266
+"3-nuts","4x(500+500) dense","estf01_c","ess_sel",545.086433906032
+"3-nuts","4x(500+500) dense","estf01_c","time_sampler_s",19542.328
+"3-nuts","4x(500+500) dense","estf01_c","wall_s",19563.803
+"3-nuts","4x(500+500) dense","estf01_c","n_grad",486134
+"3-nuts","4x(500+500) dense","estf01_c","s_per_ess_min",2296.74043353332
+"3-nuts","4x(500+500) dense","estf01_c","s_per_ess_dep",14.0677862431014
+"3-nuts","4x(500+500) dense","estf01_c","ms_per_grad",40.1994676364953
+"3-nuts","4x(500+500) dense","estf01_c","samp_gt1e6",1
+"3-nuts","4x(500+500) dense","estf01_c","samp_gt1e3",1
+"3-nuts","4x(500+500) dense","estf01_c","samp_max",0.0485386005280024
+"3-nuts","4x(500+500) dense","estf01_c","samp_nonfinite",0
+"3-nuts","4x(500+500) dense","estf01_c","warm_gt1e6",1
+"3-nuts","4x(500+500) dense","estf01_c","warm_gt1e3",1
+"3-nuts","4x(500+500) dense","estf01_c","warm_max",0.0856592767175721
+"3-nuts","4x(500+500) dense","estf01_c","warm_nonfinite",0
+"3-nuts","4x(500+500) dense","estf01_c","leap_gt1e6",1
+"3-nuts","4x(500+500) dense","estf01_c","leap_gt1e3",1
+"3-nuts","4x(500+500) dense","estf01_c","leap_max",0.16803782300193
+"3-nuts","4x(500+500) dense","estf01_c","leap_nonfinite",0
+"3-nuts","4x(500+500) dense","estf01_c","dep_mean",0.520674841846371
+"3-nuts","4x(500+500) dense","estf01_c","dep_q05",0.484416766836717
+"3-nuts","4x(500+500) dense","estf01_c","dep_q95",0.560921577237539
+"3-nuts","4x(500+500) dense","estf01_c","ssbT_mean",128.957499008938
+"3-nuts","4x(500+500) dense","estf01_c","ssbT_q05",112.641049158608
+"3-nuts","4x(500+500) dense","estf01_c","ssbT_q95",149.292587775088
+"3-nuts","4x(500+500) dense","estf01_c","Fmax_leap_q99",0.0704705416272312
+"3-nuts","4x(500+500) dense","estf01_c","ms_per_grad_quiet",4.10000000000039
+"3-nuts","4x(500+500) dense","estf01_c","s_per_ess_dep_quiet",1.43479321960866
+"3-nuts","4x(500+500) dense","estf01_c","s_per_ess_ssbT_quiet",13.5080617869744
+"3-nuts","4x(500+500) dense","estf01_c","s_per_ess_min_quiet",234.247773195349
+"3-nuts","4x(500+500) dense","estf01_c","grad_per_ess_dep",349.949565758176
+"3-nuts","4x(500+500) dense","estf05_c","npar",376
+"3-nuts","4x(500+500) dense","estf05_c","divergent_samp",100
+"3-nuts","4x(500+500) dense","estf05_c","divergent_warm",105
+"3-nuts","4x(500+500) dense","estf05_c","treedepth_hits",0
+"3-nuts","4x(500+500) dense","estf05_c","mean_leapfrog",38.2025
+"3-nuts","4x(500+500) dense","estf05_c","stepsize",0.128418887
+"3-nuts","4x(500+500) dense","estf05_c","rhat_max_all",1.71733285637009
+"3-nuts","4x(500+500) dense","estf05_c","ess_bulk_min_all",6.39405116214929
+"3-nuts","4x(500+500) dense","estf05_c","rhat_ssbT",1.00905302703092
+"3-nuts","4x(500+500) dense","estf05_c","ess_ssbT",419.250548314469
+"3-nuts","4x(500+500) dense","estf05_c","rhat_dep",1.00092166907266
+"3-nuts","4x(500+500) dense","estf05_c","ess_dep",1760.38733290549
+"3-nuts","4x(500+500) dense","estf05_c","rhat_logR0",1.01552309147448
+"3-nuts","4x(500+500) dense","estf05_c","ess_logR0",249.63488332331
+"3-nuts","4x(500+500) dense","estf05_c","rhat_sel",1.00552777822735
+"3-nuts","4x(500+500) dense","estf05_c","ess_sel",1104.34799332981
+"3-nuts","4x(500+500) dense","estf05_c","time_sampler_s",3238.701
+"3-nuts","4x(500+500) dense","estf05_c","wall_s",3301.789
+"3-nuts","4x(500+500) dense","estf05_c","n_grad",167473
+"3-nuts","4x(500+500) dense","estf05_c","s_per_ess_min",506.517842580312
+"3-nuts","4x(500+500) dense","estf05_c","s_per_ess_dep",1.83976613524853
+"3-nuts","4x(500+500) dense","estf05_c","ms_per_grad",19.3386456324303
+"3-nuts","4x(500+500) dense","estf05_c","samp_gt1e6",1
+"3-nuts","4x(500+500) dense","estf05_c","samp_gt1e3",1
+"3-nuts","4x(500+500) dense","estf05_c","samp_max",0.257507590361633
+"3-nuts","4x(500+500) dense","estf05_c","samp_nonfinite",0
+"3-nuts","4x(500+500) dense","estf05_c","warm_gt1e6",1
+"3-nuts","4x(500+500) dense","estf05_c","warm_gt1e3",1
+"3-nuts","4x(500+500) dense","estf05_c","warm_max",0.268864241867869
+"3-nuts","4x(500+500) dense","estf05_c","warm_nonfinite",0
+"3-nuts","4x(500+500) dense","estf05_c","leap_gt1e6",1
+"3-nuts","4x(500+500) dense","estf05_c","leap_gt1e3",1
+"3-nuts","4x(500+500) dense","estf05_c","leap_max",0.406502102512532
+"3-nuts","4x(500+500) dense","estf05_c","leap_nonfinite",0
+"3-nuts","4x(500+500) dense","estf05_c","dep_mean",0.521485935676137
+"3-nuts","4x(500+500) dense","estf05_c","dep_q05",0.485416395547534
+"3-nuts","4x(500+500) dense","estf05_c","dep_q95",0.557205117368825
+"3-nuts","4x(500+500) dense","estf05_c","ssbT_mean",130.184036013146
+"3-nuts","4x(500+500) dense","estf05_c","ssbT_q05",112.940325158074
+"3-nuts","4x(500+500) dense","estf05_c","ssbT_q95",149.397345087852
+"3-nuts","4x(500+500) dense","estf05_c","Fmax_leap_q99",0.0721614833449492
+"3-nuts","4x(500+500) dense","estf05_c","ms_per_grad_quiet",4.20000000000016
+"3-nuts","4x(500+500) dense","estf05_c","s_per_ess_dep_quiet",0.399563543120422
+"3-nuts","4x(500+500) dense","estf05_c","s_per_ess_ssbT_quiet",1.67772374497274
+"3-nuts","4x(500+500) dense","estf05_c","s_per_ess_min_quiet",110.006407856704
+"3-nuts","4x(500+500) dense","estf05_c","grad_per_ess_dep",95.1341769334301
+"3-nuts","4x(500+500) dense","pope_1_nocap","npar",69
+"3-nuts","4x(500+500) dense","pope_1_nocap","divergent_samp",47
+"3-nuts","4x(500+500) dense","pope_1_nocap","divergent_warm",80
+"3-nuts","4x(500+500) dense","pope_1_nocap","treedepth_hits",3
+"3-nuts","4x(500+500) dense","pope_1_nocap","mean_leapfrog",86.5835
+"3-nuts","4x(500+500) dense","pope_1_nocap","stepsize",0.17214761925
+"3-nuts","4x(500+500) dense","pope_1_nocap","rhat_max_all",1.8480997800285
+"3-nuts","4x(500+500) dense","pope_1_nocap","ess_bulk_min_all",5.84216155016558
+"3-nuts","4x(500+500) dense","pope_1_nocap","rhat_ssbT",1.00755670933262
+"3-nuts","4x(500+500) dense","pope_1_nocap","ess_ssbT",953.165964121122
+"3-nuts","4x(500+500) dense","pope_1_nocap","rhat_dep",1.00315081950919
+"3-nuts","4x(500+500) dense","pope_1_nocap","ess_dep",1881.56574789275
+"3-nuts","4x(500+500) dense","pope_1_nocap","rhat_logR0",1.01518608326393
+"3-nuts","4x(500+500) dense","pope_1_nocap","ess_logR0",539.998082113487
+"3-nuts","4x(500+500) dense","pope_1_nocap","rhat_sel",1.00774844994159
+"3-nuts","4x(500+500) dense","pope_1_nocap","ess_sel",865.289825172469
+"3-nuts","4x(500+500) dense","pope_1_nocap","time_sampler_s",7572.972
+"3-nuts","4x(500+500) dense","pope_1_nocap","wall_s",7589.046
+"3-nuts","4x(500+500) dense","pope_1_nocap","n_grad",368851
+"3-nuts","4x(500+500) dense","pope_1_nocap","s_per_ess_min",1296.26199737413
+"3-nuts","4x(500+500) dense","pope_1_nocap","s_per_ess_dep",4.02482454226291
+"3-nuts","4x(500+500) dense","pope_1_nocap","ms_per_grad",20.5312497458323
+"3-nuts","4x(500+500) dense","pope_1_nocap","samp_gt1e6",0
+"3-nuts","4x(500+500) dense","pope_1_nocap","samp_gt1e3",0
+"3-nuts","4x(500+500) dense","pope_1_nocap","samp_max",0
+"3-nuts","4x(500+500) dense","pope_1_nocap","samp_nonfinite",0
+"3-nuts","4x(500+500) dense","pope_1_nocap","warm_gt1e6",0
+"3-nuts","4x(500+500) dense","pope_1_nocap","warm_gt1e3",0
+"3-nuts","4x(500+500) dense","pope_1_nocap","warm_max",0
+"3-nuts","4x(500+500) dense","pope_1_nocap","warm_nonfinite",0
+"3-nuts","4x(500+500) dense","pope_1_nocap","leap_gt1e6",0
+"3-nuts","4x(500+500) dense","pope_1_nocap","leap_gt1e3",0
+"3-nuts","4x(500+500) dense","pope_1_nocap","leap_max",0
+"3-nuts","4x(500+500) dense","pope_1_nocap","leap_nonfinite",0
+"3-nuts","4x(500+500) dense","pope_1_nocap","dep_mean",0.420819571715497
+"3-nuts","4x(500+500) dense","pope_1_nocap","dep_q05",0.392065932743776
+"3-nuts","4x(500+500) dense","pope_1_nocap","dep_q95",0.450620587551023
+"3-nuts","4x(500+500) dense","pope_1_nocap","ssbT_mean",99.1519019658204
+"3-nuts","4x(500+500) dense","pope_1_nocap","ssbT_q05",87.1438038274872
+"3-nuts","4x(500+500) dense","pope_1_nocap","ssbT_q95",112.214098676913
+"3-nuts","4x(500+500) dense","pope_1_nocap","Fmax_leap_q99",0
+"3-nuts","4x(500+500) dense","pope_1_nocap","ms_per_grad_quiet",3.70000000000061
+"3-nuts","4x(500+500) dense","pope_1_nocap","s_per_ess_dep_quiet",0.725326075651977
+"3-nuts","4x(500+500) dense","pope_1_nocap","s_per_ess_ssbT_quiet",1.43180595129475
+"3-nuts","4x(500+500) dense","pope_1_nocap","s_per_ess_min_quiet",233.603382631818
+"3-nuts","4x(500+500) dense","pope_1_nocap","grad_per_ess_dep",196.034074500502
+"3-nuts","4x(500+500) dense","pope_1","npar",69
+"3-nuts","4x(500+500) dense","pope_1","divergent_samp",55
+"3-nuts","4x(500+500) dense","pope_1","divergent_warm",72
+"3-nuts","4x(500+500) dense","pope_1","treedepth_hits",90
+"3-nuts","4x(500+500) dense","pope_1","mean_leapfrog",185.567
+"3-nuts","4x(500+500) dense","pope_1","stepsize",0.19298910985
+"3-nuts","4x(500+500) dense","pope_1","rhat_max_all",1.64676764122158
+"3-nuts","4x(500+500) dense","pope_1","ess_bulk_min_all",6.64993263599414
+"3-nuts","4x(500+500) dense","pope_1","rhat_ssbT",1.00072126926288
+"3-nuts","4x(500+500) dense","pope_1","ess_ssbT",1195.41031509807
+"3-nuts","4x(500+500) dense","pope_1","rhat_dep",1.00126531763428
+"3-nuts","4x(500+500) dense","pope_1","ess_dep",1879.29537451733
+"3-nuts","4x(500+500) dense","pope_1","rhat_logR0",1.00857532817754
+"3-nuts","4x(500+500) dense","pope_1","ess_logR0",810.059861917948
+"3-nuts","4x(500+500) dense","pope_1","rhat_sel",1.00573128725078
+"3-nuts","4x(500+500) dense","pope_1","ess_sel",761.371637075917
+"3-nuts","4x(500+500) dense","pope_1","time_sampler_s",21251.708
+"3-nuts","4x(500+500) dense","pope_1","wall_s",21257.975
+"3-nuts","4x(500+500) dense","pope_1","n_grad",563675
+"3-nuts","4x(500+500) dense","pope_1","s_per_ess_min",3195.77793690281
+"3-nuts","4x(500+500) dense","pope_1","s_per_ess_dep",11.308338374141
+"3-nuts","4x(500+500) dense","pope_1","ms_per_grad",37.7020588104848
+"3-nuts","4x(500+500) dense","pope_1","samp_gt1e6",1
+"3-nuts","4x(500+500) dense","pope_1","samp_gt1e3",0
+"3-nuts","4x(500+500) dense","pope_1","samp_max",6.4175849811221e-05
+"3-nuts","4x(500+500) dense","pope_1","samp_nonfinite",0
+"3-nuts","4x(500+500) dense","pope_1","warm_gt1e6",1
+"3-nuts","4x(500+500) dense","pope_1","warm_gt1e3",0
+"3-nuts","4x(500+500) dense","pope_1","warm_max",6.20432292114392e-05
+"3-nuts","4x(500+500) dense","pope_1","warm_nonfinite",0
+"3-nuts","4x(500+500) dense","pope_1","leap_gt1e6",1
+"3-nuts","4x(500+500) dense","pope_1","leap_gt1e3",0
+"3-nuts","4x(500+500) dense","pope_1","leap_max",0.000102586425109519
+"3-nuts","4x(500+500) dense","pope_1","leap_nonfinite",0
+"3-nuts","4x(500+500) dense","pope_1","dep_mean",0.422743187507143
+"3-nuts","4x(500+500) dense","pope_1","dep_q05",0.392566361241034
+"3-nuts","4x(500+500) dense","pope_1","dep_q95",0.453416750886161
+"3-nuts","4x(500+500) dense","pope_1","ssbT_mean",100.225470519819
+"3-nuts","4x(500+500) dense","pope_1","ssbT_q05",88.4461827409059
+"3-nuts","4x(500+500) dense","pope_1","ssbT_q95",113.759386726698
+"3-nuts","4x(500+500) dense","pope_1","Fmax_leap_q99",0
+"3-nuts","4x(500+500) dense","pope_1","ms_per_grad_quiet",5.00000000000114
+"3-nuts","4x(500+500) dense","pope_1","s_per_ess_dep_quiet",1.49969772618873
+"3-nuts","4x(500+500) dense","pope_1","s_per_ess_ssbT_quiet",2.35766327628637
+"3-nuts","4x(500+500) dense","pope_1","s_per_ess_min_quiet",423.820082739726
+"3-nuts","4x(500+500) dense","pope_1","grad_per_ess_dep",299.939545237678

@@ -5,7 +5,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | Item | State | Branch @ head | PR | Notes |
 | --- | --- | --- | --- | --- |
 | D1 renv -> opal 0.2.0, opakapaka vignette | open | `5-opal-0.2.0` @ `fc95d22` (base `3f9bca5`) | #6 | reviewed + fixed; worker archived |
-| D2 IO YFT vignette + About/home text | in progress (from D1 head) | `5-io-yft-vignette` | | Sonnet worker session_01DnfY2Gn3F4EHUW4No7XsDu |
+| D2 IO YFT vignette + About/home text | ready to open (after #6 merges) | `5-io-yft-vignette` @ `138eb6a` (on `fc95d22`) | | reviewed + fixed; worker archived |
 
 ## Log
 
@@ -23,3 +23,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-10 19:57: user opened D1 as upstream PR #6. Sent the user the gh command for the opal issue draft.
 * 2026-12-10 20:00: D2 worker reported: `5-io-yft-vignette` @ `8f1953f` (1 commit on D1's `fc95d22`; checked; 4 files: new io-yft.qmd, _quarto.yml, index.qmd, about.qmd; also fixed About's broken WP link). Tmp render run 48632223168 OK. `tmp-5-render-d2` needs deleting by the user. Notes merged. Pre-PR reviewer started (Sonnet).
 * 2026-12-10 20:03: D2 reviewer (Sonnet, archived; ~$0.86, ~2 min) : 0 blocking, 3 should-fix (io-yft callout says stored results made with 0.2.0 but cache records 0.1.5; About claims simulation-based model checking, not in 0.2.0; homepage 'Case studies use opal 0.2.0' wrong for SC22/IO YFT caches), 3 nits (none needed; sandbox repo is public). Could not read the tmp render run (fork not attached for API); the worker's artifact check stands. Fixes sent to the D2 worker.
+* 2026-12-10 20:05: D2 fixer pushed `138eb6a` (ff on `8f1953f`; checked: 3 files, no 'simulation-based' or 'Case studies use' left). Worker archived. Checklist sent to the user: merge #6, open D2 (after #6), delete both tmp branches.

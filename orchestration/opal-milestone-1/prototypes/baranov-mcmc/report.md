@@ -251,4 +251,51 @@ metric, since the dense metric is invariant to it. Stan metric, 4 × (150 +
 
 ## Conclusions
 
-PENDING (written after the last runs).
+*Interim conclusions.* Four runs are still running: Pope 4 pulses under
+the dense metric, and three under Stan's metric (Baranov k = 3 raw, and
+estimated F centred and non-centred). A container restart at 18:40 UTC
+killed two of them, which were restarted. These conclusions will be
+revised when the runs finish.
+
+1. **Baranov with k = 3 Newton steps is a sound default under MCMC.**
+   * **Accuracy:** the catch is exact to rounding (≤ 1.3e-15) at every
+     draw and every sampled leapfrog point. It stays exact up to a total F
+     at age of about 1, with a gradient error ≤ 1% at F = 3.4.
+   * **Speed:** it was the fastest per effective sample of the posterior
+     quantities with the dense metric (0.44 s/ESS for depletion). It had
+     no treedepth hits and 17 leapfrog steps per iteration.
+   * **Other k:** k = 2 is too few at high F (gradient wrong at F ≥ 2).
+     k = 6 costs about twice as much and gains only at F ≥ 2.
+2. **Baranov's real failure is infeasible catch (NaN), whatever k is.**
+   NUTS never came near it here. Test 4's smooth cap on the Newton
+   iterates, with a catch penalty, removes it: finite objective and
+   gradient everywhere, and an unchanged mode (5e-12). It is worth
+   adopting for robustness (starting values, multistart, warm-up); more
+   Newton steps do not help.
+3. **Pope pulses give the same posterior spread.** The location is about
+   2.5% lower in depletion: Pope's catch bias is about 1e-5 near the
+   truth and 1% at F × 6. Pope also hides infeasible catch behind its
+   smooth cap. Without the cap, abundance can go negative.
+   * Pope's runs were slower in total, but only because one chain per
+     run adapted a tiny step. Otherwise its cheaper gradient made it about
+     twice as fast as Baranov per ESS. That is one seed, so it is not a
+     robust ranking.
+4. **Estimated F (F_method 2 style) is not a drop-in replacement.**
+   * **The model changes:** the hierarchical prior on log F informs stock
+     size. Depletion goes from 0.43 to 0.52, at catch CV 0.05 and 0.01
+     alike.
+   * **Sampling is worse:** 100 to 279 divergences, a smaller step and
+     lower ESS for SSB.
+   * **Non-centring:** the non-centred form has a degenerate joint mode,
+     so it cannot use SNUTS's Hessian-based metric at all.
+   * **Recommendation:** if opal offers it, treat it as a separate model
+     with its own priors, not as a solver option.
+5. **MCMC guidance.**
+   * **Divergences and the worst R-hat** came from a weakly identified
+     selectivity slope, in every method. Bound or put a prior on
+     logistic slopes before blaming the catch method.
+   * **Metric:** SNUTS's dense metric is affine invariant, so rescaling
+     (B2) and non-centring with fixed σ (σR) cannot help under it.
+   * **Stan's diagonal metric:** the rescaled Baranov run still needed
+     489 leapfrog steps per iteration, at 26× the dense metric's cost per
+     ESS for depletion.

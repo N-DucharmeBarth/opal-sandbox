@@ -74,3 +74,29 @@ point_diag <- function(x, cfg, dat) {
   c(nll = r$nll, cres = max(abs(r$cerr)), fmax = max(r$fmax),
     ssbT = r$ssb[cfg$nT], dep = r$ssb[cfg$nT] / S0)
 }
+
+# Stress catches (test 1): feasible catches from scaled fishing mortality.
+# The true F path F[t, f] is that of converged Baranov at the data's catch;
+# the stressed catch is the Baranov catch taken by mult * F[t, f] from the
+# population that F path produces (so it can always be taken).
+f_path_catch <- function(par, cfg, dat, mult = 1, Fmat = NULL) {
+  bio <- biology(par, cfg); ops <- ops_F(bio, cfg)
+  nA <- cfg$nA; nF <- cfg$nF; sx <- cfg$ptab$sex
+  Mv <- rep(bio$M[sx], each = nA)
+  S <- lapply(seq_len(nF), function(f) as.vector(bio$sel[[1]][[f]][, sx, drop = FALSE]))
+  SW <- lapply(seq_len(nF), function(f) as.vector(bio$selw[[1]][[f]][, sx, drop = FALSE]))
+  N <- ops$init(); S_prev <- bio$S0
+  Fo <- C <- matrix(0, cfg$nT, nF); ssb <- numeric(cfg$nT)
+  for (t in seq_len(cfg$nT)) {
+    N <- ops$settle(N, recruits(bio, cfg, S_prev, par$rec_dev[t]))
+    S_prev <- ops$spawn(N); ssb[t] <- S_prev
+    Fv <- if (is.null(Fmat)) baranov_solve(N, bio, cfg, dat$catch[t, ], 25L)$F else mult * Fmat[t, ]
+    n0 <- as.vector(N)
+    Z <- Mv + Reduce(`+`, Map(`*`, S, Fv))
+    Gz <- (1 - exp(-Z)) / Z
+    C[t, ] <- vapply(seq_len(nF), function(f) Fv[f] * sum(SW[[f]] * n0 * Gz), 0)
+    Fo[t, ] <- Fv
+    N <- ops$age(N * exp(-Z))
+  }
+  list(F = Fo, catch = C, dep = ssb / bio$S0)
+}

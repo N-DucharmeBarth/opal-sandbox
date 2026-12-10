@@ -48,9 +48,9 @@ draws <- data.frame(method = meth, chain = sp_all$chain, iter = sp_all$iteration
                     divergent = sp_all$divergent__, treedepth = sp_all$treedepth__,
                     n_leapfrog = sp_all$n_leapfrog__, stepsize = sp_all$stepsize__,
                     D, log_R0 = X[, "log_R0"], sel_a50_1 = X[, which(startsWith(nm, "sel_a50"))[1]])
-# leapfrog points: thin to at most 6000
+# leapfrog points: thin to at most 3000
 G <- do.call(rbind, lg$buf)
-set.seed(1); keep <- sort(sample(nrow(G), min(nrow(G), 6000)))
+set.seed(1); keep <- sort(sample(nrow(G), min(nrow(G), 3000)))
 DG <- t(apply(G[keep, , drop = FALSE], 1, point_diag, cfg = cfg, dat = dat))
 
 samp <- draws[!draws$warmup, ]

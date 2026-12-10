@@ -17,7 +17,7 @@ gh label create "stage: 1a" --repo "$R" --color 1d76db \
   --description "Roadmap stage 1a: interface and configuration (dev/DESIGN.md 8.1)"
 
 gh api "repos/$R/milestones" -f title="$M1" -f due_on=2027-02-26T08:00:00Z \
-  -f description="Settle the configuration contract (dev/DESIGN.md §11: partition axis, v7 reservations, calendar defaults, Baranov scope) and build stage 1a (§8.1): opal_data(), opal_config(), the calendar and configuration tables, the verbs, opal_setup() validation and the legacy preset on today's engine. Done when the golden tests match exactly and the adapter reproduces every bundled model's data list." \
+  -f description="Settle the configuration contract (dev/DESIGN.md §11: partition axis, v7 reservations, calendar defaults, Baranov scope) and build stage 1a (§8.1): opal_data(), opal_config(), the calendar and configuration tables, the verbs, opal_setup() validation and the legacy preset on today's engine. Done when the golden tests match exactly, the adapter reproduces every bundled model's data list, and a vignette builds the IO yellowfin model from data with the new interface (data-driven defaults, then configured to reproduce the stored fit)." \
   --jq '.html_url'
 gh api "repos/$R/milestones" -f title="$M2" \
   -f description="Bug fixes and maintenance on the 0.2.x line, independent of the stage 1a refactor." \

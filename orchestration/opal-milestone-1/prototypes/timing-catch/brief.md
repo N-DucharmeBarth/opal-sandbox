@@ -68,3 +68,11 @@ where; movement form; Pope pulses vs Baranov accuracy; Newton steps needed;
 1-2 pages plus tables). Push to branch
 `claude/opal-milestone-1-timing-prototype`. One message to the orchestrator
 when done or blocked.
+
+## Part U: sdreport cost (added 2026-12-10 by message)
+
+Tuna-like, F, S0, P = 1, 2, 4, 8; sdreport() time, value counts and memory
+with ADREPORT sets (a) opal 0.2.0's four series; (b) + recruitment by
+partition; (c) + numbers by partition summed over age; (d) full
+N[step, age, p] (stress, stop past ~10 min). SEs of (a) identical across
+(a)-(c). Also: plain-R history for 100 multivariate-normal draws.

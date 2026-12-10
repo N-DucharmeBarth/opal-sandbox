@@ -40,3 +40,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: partition-axis prototype reported (head 53066b9, files copied here; worker archived, ~$2.6): identical tapes for A/F/D and S0/S1/S2; axis free at run time; flat F + state-only S0 recommended. Form H not run (worker restarted after my message; the H message was lost). Evidence added to D1 draft.
 * 2026-12-10: D1 decided (flat axis). SS3 comparison: not added (user). W0 on hold until prototyping is done. Prototype 2 (movement, ALK atomic products, P2 fractions, P3 catch) briefed in prototypes/timing-catch/.
 * 2026-12-10: started `Worker: opal milestone 1; timing and catch prototype` (opus, session_01DnfY2FH5wF4m6yG5vVAE5o, branch claude/opal-milestone-1-timing-prototype).
+* 2026-12-10: part U (sdreport cost by ADREPORT set; history from MVN draws) added to prototype 2 by message (check the worker received it: the first prototype lost a message on restart).

@@ -1,0 +1,69 @@
+"check","base","alt","point","objective","rel_obj","rel_grad","finite"
+"K scalar=atomic","K shark 2 fixed1 exact scalar","kprod=atomic","start",68830.4503131797,0,3.74433061177899e-15,TRUE
+"K scalar=atomic","K shark 2 fixed1 exact scalar","kprod=atomic","perturbed",68853.4405024188,0,6.40498025742175e-16,TRUE
+"K scalar=atomic","K shark 2 fixed4 exact scalar","kprod=atomic","start",68827.8909043247,0,2.19083638509175e-15,TRUE
+"K scalar=atomic","K shark 2 fixed4 exact scalar","kprod=atomic","perturbed",68851.6951990001,0,1.56784960899304e-16,TRUE
+"K scalar=atomic","K shark 2 fixed12 exact scalar","kprod=atomic","start",68838.8930453764,0,2.64774020375395e-15,TRUE
+"K scalar=atomic","K shark 2 fixed12 exact scalar","kprod=atomic","perturbed",68861.7469000634,0,1.6353947842925e-16,TRUE
+"P2 scalar=atomic","P2 shark 2 jitter exact scalar","kprod=atomic","start",68814.1545133616,0,1.62711150133632e-15,TRUE
+"P2 scalar=atomic","P2 shark 2 jitter exact scalar","kprod=atomic","perturbed",68838.2926257072,0,3.08488477926549e-16,TRUE
+"P2 scalar=atomic","P2 shark 2 jitter grid scalar","kprod=atomic","start",68813.9913938482,0,5.17393318919201e-15,TRUE
+"P2 scalar=atomic","P2 shark 2 jitter grid scalar","kprod=atomic","perturbed",68838.1736890142,0,1.54083259217706e-16,TRUE
+"P2 scalar=atomic","P2 shark 2 jitter interp scalar","kprod=atomic","start",68814.1465322534,0,1.62599484282448e-15,TRUE
+"P2 scalar=atomic","P2 shark 2 jitter interp scalar","kprod=atomic","perturbed",68838.2849815342,0,7.7120893518941e-17,TRUE
+"P2 on-grid = exact","P2 shark 2 fixed1 exact","frac_method=grid","start",68830.4503131797,0,0,TRUE
+"P2 on-grid = exact","P2 shark 2 fixed1 exact","frac_method=grid","perturbed",68853.4405024188,0,0,TRUE
+"P2 on-grid = exact","P2 shark 2 fixed1 exact","frac_method=interp","start",68830.4503131797,0,0,TRUE
+"P2 on-grid = exact","P2 shark 2 fixed1 exact","frac_method=interp","perturbed",68853.4405024188,0,0,TRUE
+"K scalar=atomic","K tuna 2 fixed1 exact scalar","kprod=atomic","start",168900.300913046,0,1.01933041325417e-15,TRUE
+"K scalar=atomic","K tuna 2 fixed1 exact scalar","kprod=atomic","perturbed",168949.640930455,0,8.05232301478303e-17,TRUE
+"K scalar=atomic","K tuna 2 fixed4 exact scalar","kprod=atomic","start",168867.591702858,0,2.87400373740789e-16,TRUE
+"K scalar=atomic","K tuna 2 fixed4 exact scalar","kprod=atomic","perturbed",168917.138978537,0,3.16768518711284e-16,TRUE
+"K scalar=atomic","K tuna 2 fixed12 exact scalar","kprod=atomic","start",168873.300478879,0,2.21041886406295e-15,TRUE
+"K scalar=atomic","K tuna 2 fixed12 exact scalar","kprod=atomic","perturbed",168923.2548977,0,1.59061817613842e-16,TRUE
+"P2 scalar=atomic","P2 tuna 2 jitter exact scalar","kprod=atomic","start",168858.990561329,0,7.1127714102669e-16,TRUE
+"P2 scalar=atomic","P2 tuna 2 jitter exact scalar","kprod=atomic","perturbed",168909.387908316,0,3.94951772844388e-16,TRUE
+"P2 scalar=atomic","P2 tuna 2 jitter grid scalar","kprod=atomic","start",168859.998110805,0,2.46145616224042e-15,TRUE
+"P2 scalar=atomic","P2 tuna 2 jitter grid scalar","kprod=atomic","perturbed",168914.695130908,0,1.49961376146562e-16,TRUE
+"P2 scalar=atomic","P2 tuna 2 jitter interp scalar","kprod=atomic","start",168859.013182806,0,3.88721946839775e-16,TRUE
+"P2 scalar=atomic","P2 tuna 2 jitter interp scalar","kprod=atomic","perturbed",168909.408127753,0,1.57795391380433e-16,TRUE
+"P2 on-grid = exact","P2 tuna 2 fixed1 exact","frac_method=grid","start",168900.300913046,0,0,TRUE
+"P2 on-grid = exact","P2 tuna 2 fixed1 exact","frac_method=grid","perturbed",168949.640930455,0,0,TRUE
+"P2 on-grid = exact","P2 tuna 2 fixed1 exact","frac_method=interp","start",168900.300913046,0,0,TRUE
+"P2 on-grid = exact","P2 tuna 2 fixed1 exact","frac_method=interp","perturbed",168949.640930455,0,0,TRUE
+"P2 on-grid = exact","P2 shark 2 fixed12 exact","frac_method=grid","start",68838.8930453764,0,0,TRUE
+"P2 on-grid = exact","P2 shark 2 fixed12 exact","frac_method=grid","perturbed",68861.7469000634,0,0,TRUE
+"P2 on-grid = exact","P2 shark 2 fixed12 exact","frac_method=interp","start",68838.8930453764,0,0,TRUE
+"P2 on-grid = exact","P2 shark 2 fixed12 exact","frac_method=interp","perturbed",68861.7469000634,0,0,TRUE
+"M forms agree","M tuna 4 scalar","move=atomic","start",168869.160608276,0,1.01242378034452e-15,TRUE
+"M forms agree","M tuna 4 scalar","move=atomic","perturbed",168916.368626107,0,2.05445889287551e-15,TRUE
+"M forms agree","M tuna 4 scalar","move=dense","start",168869.160608276,0,1.01242378034452e-15,TRUE
+"M forms agree","M tuna 4 scalar","move=dense","perturbed",168916.368626107,0,2.05445889287551e-15,TRUE
+"M forms agree","M tuna 4 scalar","move=dense_scalar","start",168869.160608276,0,5.45126749953176e-16,TRUE
+"M forms agree","M tuna 4 scalar","move=dense_scalar","perturbed",168916.368626107,0,1.95658450855028e-16,TRUE
+"M age (slope 0) = invariant","M tuna 4 scalar","move=age_scalar","start",168869.160608276,0,1.28415850146827e-15,TRUE
+"M age (slope 0) = invariant","M tuna 4 scalar","move=age_scalar","perturbed",168916.368626107,0,1.56914123673354e-15,TRUE
+"M age scalar=atomic","M tuna 4 age_scalar","move=age_atomic","start",168869.160608276,0,1.18306273142317e-16,TRUE
+"M age scalar=atomic","M tuna 4 age_scalar","move=age_atomic","perturbed",168916.385443242,0,2.66551559739654e-17,TRUE
+"M forms agree","M tuna 8 scalar","move=atomic","start",168869.499670728,0,1.71012763333753e-15,TRUE
+"M forms agree","M tuna 8 scalar","move=atomic","perturbed",168917.072007991,0,1.06511901775906e-15,TRUE
+"M forms agree","M tuna 8 scalar","move=dense","start",168869.499670728,0,1.75052037342227e-15,TRUE
+"M forms agree","M tuna 8 scalar","move=dense","perturbed",168917.072007991,0,1.06511901775906e-15,TRUE
+"M forms agree","M tuna 8 scalar","move=dense_scalar","start",168869.499670728,0,1.08555488977729e-16,TRUE
+"M forms agree","M tuna 8 scalar","move=dense_scalar","perturbed",168917.072007991,0,2.92454730301492e-16,TRUE
+"M age (slope 0) = invariant","M tuna 8 scalar","move=age_scalar","start",168869.499670728,0,1.50917375141597e-15,TRUE
+"M age (slope 0) = invariant","M tuna 8 scalar","move=age_scalar","perturbed",168917.072007991,0,1.3252387778795e-15,TRUE
+"M age scalar=atomic","M tuna 8 age_scalar","move=age_atomic","start",168869.499670728,0,3.8777030481347e-16,TRUE
+"M age scalar=atomic","M tuna 8 age_scalar","move=age_atomic","perturbed",168917.11778302,0,3.02005969857414e-16,TRUE
+"plain R = tape","shark jitter interp","plain R","perturbed",68838.2849815342,2.11392762505202e-16,NA,TRUE
+"plain R = tape","shark baranov k3","plain R","perturbed",68841.501964694,2.11382884060693e-16,NA,TRUE
+"plain R = tape","tuna jitter interp","plain R","perturbed",168909.408127753,1.72304377709507e-16,NA,TRUE
+"plain R = tape","tuna baranov k3","plain R","perturbed",168914.831537752,0,NA,TRUE
+"P3 scalar=atomic","P3 shark 2 baranov 3 4 scalar","kprod=atomic","start",68818.1763861535,0,2.62183734823029e-15,TRUE
+"P3 scalar=atomic","P3 shark 2 baranov 3 4 scalar","kprod=atomic","perturbed",68841.501964694,0,3.14691454956497e-16,TRUE
+"P3 scalar=atomic","P3 shark 2 pope 3 4 scalar","kprod=atomic","start",68818.1395088004,0,3.53515792656757e-15,TRUE
+"P3 scalar=atomic","P3 shark 2 pope 3 4 scalar","kprod=atomic","perturbed",68840.9894966572,0,1.58457565431758e-16,TRUE
+"P3 scalar=atomic","P3 tuna 2 baranov 3 4 scalar","kprod=atomic","start",168867.049802635,0,4.76277210319455e-16,TRUE
+"P3 scalar=atomic","P3 tuna 2 baranov 3 4 scalar","kprod=atomic","perturbed",168914.831537752,0,2.43647146977305e-16,TRUE
+"P3 scalar=atomic","P3 tuna 2 pope 3 4 scalar","kprod=atomic","start",168867.425075452,0,1.88189869550677e-15,TRUE
+"P3 scalar=atomic","P3 tuna 2 pope 3 4 scalar","kprod=atomic","perturbed",168913.612951601,0,3.30136037203571e-16,TRUE

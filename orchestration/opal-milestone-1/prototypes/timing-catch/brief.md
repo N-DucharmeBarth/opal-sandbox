@@ -52,6 +52,20 @@ fractions per step (one biology version per fraction).
 * Compositions under each method: snapshot at observation time versus
   catch-weighted over several pulses / under Baranov (D3 point 6); cost.
 
+## Part U: sdreport cost (added by the orchestrator at the user's request)
+
+On the tuna-like configuration (flat F, state-only S0, P = 1, 2, 4, 8) time
+`RTMB::sdreport()` (after fixing parameters at the start values or a short
+fit; same Hessian for all cases) with these ADREPORT sets: (a) today's opal
+set: spawning biomass, unfished SSB, static and dynamic depletion by step;
+(b) (a) plus recruitment by partition; (c) (b) plus numbers by partition
+summed over age, by step; (d) full N[step, age, p] (as a stress case; stop
+it if it exceeds ~10 min and report that). Report sdreport time, number of
+ADREPORTed values, and peak memory; check that SEs in (a) are identical
+across (a)-(c). Also time rebuilding the full history in plain R for 100
+multivariate-normal draws from the same Hessian. Include part U in
+report.md and in the final message.
+
 ## Checks
 
 Equality where forms should agree (scalar vs atomic objective and gradient
@@ -68,11 +82,3 @@ where; movement form; Pope pulses vs Baranov accuracy; Newton steps needed;
 1-2 pages plus tables). Push to branch
 `claude/opal-milestone-1-timing-prototype`. One message to the orchestrator
 when done or blocked.
-
-## Part U: sdreport cost (added 2026-12-10 by message)
-
-Tuna-like, F, S0, P = 1, 2, 4, 8; sdreport() time, value counts and memory
-with ADREPORT sets (a) opal 0.2.0's four series; (b) + recruitment by
-partition; (c) + numbers by partition summed over age; (d) full
-N[step, age, p] (stress, stop past ~10 min). SEs of (a) identical across
-(a)-(c). Also: plain-R history for 100 multivariate-normal draws.

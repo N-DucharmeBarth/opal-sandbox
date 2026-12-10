@@ -101,3 +101,22 @@ dominate; does not apply to age-varying movement. Bigger expected gains:
 age-length-key products per biology version (P2) and catch-weighted
 compositions. Proposed: measure in P2/P3 (movement scalar vs atomic per
 sex vs atomic dense; age-varying movement; ALK products atomic vs scalar).
+
+## History on request and uncertainty (discussion 2026-12-10)
+
+* Point estimates: history rebuilt after the fit in plain R (S0) is exact.
+* Draws (MCMC via opal_mcmc(), or multivariate-normal draws from the
+  Hessian): rebuild history per draw in plain R; full uncertainty for any
+  derived quantity. Cost per draw ~ one plain-R pass (0.05-0.44 s in the
+  prototype).
+* Delta method (sdreport): needs the quantity on the tape and ADREPORTed.
+  0.2.0 ADREPORTs spawning biomass, unfished SSB and both depletions
+  (`R/dynamics.R:329-332`); number_ysa is REPORT only (no SE today).
+  New engine: Record events accumulate the chosen derived series (by
+  partition, aggregated over age) during the walk and ADREPORT them; the
+  full N[step, age, p] stays off the tape. A configuration list of
+  ADREPORTed quantities (default: today's four plus recruitment, by
+  partition where partitions exist). sdreport cost grows with the number
+  of ADREPORTed values.
+* Proposed for the timing-catch prototype or the 1a specification:
+  measure sdreport cost with by-partition series ADREPORTed.

@@ -8,12 +8,12 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 
 | Key | Issue | State | Depends on | Ready for a worker | Design note |
 |---|---|---|---|---|---|
-| D1 | #233 | **decided: flat axis from 1b, state only** | - | - | §7 population structure; proposal: flattened partition axis from 1b |
-| D2 | #234 | **decided: partitions only** (no data-table reservations) | D1 | - | §7 data types; reserve as schema entries rejected by setup |
-| D3 | #235 | **decided** (7 points in the draft) | - | - | §6 inv. 8, §7 time; no design-doc proposal, orchestrator suggestions given |
-| D4 | #236 | **decided: prototype by April** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
-| W0 | #237 | open; worker starting | D1-D3 | yes (on proposals) | the contract later items are checked against |
-| W1 | #238 | draft | W0 | no | inv. 8; fits |
+| D1 | #233 | **closed by #250** | - | - | §7 population structure; proposal: flattened partition axis from 1b |
+| D2 | #234 | **closed by #250** | D1 | - | §7 data types; reserve as schema entries rejected by setup |
+| D3 | #235 | **closed by #250** | - | - | §6 inv. 8, §7 time; no design-doc proposal, orchestrator suggestions given |
+| D4 | #236 | **closed by #250** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
+| W0 | #237 | **closed by #251** | D1-D3 | yes (on proposals) | the contract later items are checked against |
+| W1 | #238 | open | W0 | **yes (next)** | inv. 8; fits |
 | W2 | #239 | draft | W1 | no | §7 time (dt a setting); fits |
 | W3 | #240 | draft | W2 | no | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | draft | W2 | no | §5.5/§7 versions plus a map from the start |
@@ -77,3 +77,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: #237 fixes applied: 237-config-spec @ 1bf604c (base 34e7515 checked); selectivity kept in engine slots in 1a (SS3-term conversion not injective; open question for stage 5). Open-PR command sent. Worker kept until PR opened.
 * 2026-12-10: user opened PRs #250 and #251 (DESIGN.md decisions and config spec; which is which to confirm). Unknown external PR #249 appeared; reader started (haiku, session_01DnfY2KNppkoYQwA5RvMyHc) to inspect #249 (files, workflows, CI) and #250/#251 checks; findings in its final reply, not in its message.
 * 2026-12-10: PR #250 = DESIGN.md decisions (233-design-decisions @ 5fa0fb7), PR #251 = config spec (237-config-spec @ 1bf604c); CI in progress, selftest green on both. External PR #249 (fork LeonidasZhak/opal, branch codex/numeric-elapsed-diagnostics, b19d5b5): 3 files (NEWS.md, R/opal-compare.R, test), fixes #226 with an `.opal_elapsed()` helper; no workflow/script changes; no pull_request_target or workflow_run in opal's workflows; its runs await maintainer approval. Diff read by the orchestrator: correct and harmless. Reader archived.
+* 2026-12-10: user merged #250 (DESIGN.md decisions; closes #233-#236) and #251 (dev/CONFIG-SPEC.md; closes #237); closed external #249 (unsolicited AI PR for #226) with a comment. Spec worker archived; project board orchestrator asked to give the Done commands. Next ready: #238 (opal_data()). Wave 0 (decisions, prototypes, spec) complete.

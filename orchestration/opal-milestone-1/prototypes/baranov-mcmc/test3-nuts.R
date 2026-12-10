@@ -7,6 +7,8 @@
 # gradient evaluations (the leapfrog points, warm-up included).
 # Rscript --no-init-file test3-nuts.R baranov_k3 [chains] [warmup] [samples]
 # NUTS_METRIC=stan for Stan's diagonal adaptation (section 5 B2)
+# NUTS_CORES=4 runs the chains in parallel; gradient calls are then counted
+# from the sampler's leapfrog counts and the leapfrog points are not logged.
 source(file.path(dirname(normalizePath(sub("--file=", "", grep("--file=", commandArgs(FALSE), value = TRUE)))), "setup.R"))
 suppressPackageStartupMessages({library(SparseNUTS); library(posterior)})
 
@@ -16,6 +18,7 @@ chains <- as.integer(args[2] %||% 4L); nwarm <- as.integer(args[3] %||% 500L)
 nsamp <- as.integer(args[4] %||% 500L)
 tag <- Sys.getenv("NUTS_TAG", "")
 seed <- 20261210L
+ncores <- as.integer(Sys.getenv("NUTS_CORES", "1"))
 
 dat <- shark_data()
 cfg <- method_cfgs[[meth]]()
@@ -55,7 +58,8 @@ if (metric == "stan") {
 }
 t0 <- proc.time()[["elapsed"]]
 fit <- sample_snuts(obj, num_samples = nsamp, num_warmup = nwarm, chains = chains,
-                    cores = 1, seed = seed, metric = metric, init = init,
+                    cores = ncores, seed = seed,
+                    globals = if (ncores > 1) mget(ls(globalenv()), globalenv()) else NULL, metric = metric, init = init,
                     print = FALSE, refresh = 0)
 wall <- proc.time()[["elapsed"]] - t0
 # keep the raw fit outside the repository (scratch), before any post-processing
@@ -82,9 +86,15 @@ draws$log_R0 <- vapply(mp, function(p) p$log_R0, 0)
 draws$sel_a50_1 <- vapply(mp, function(p) p$sel_a50[1], 0)
 # leapfrog points: thin to at most 3000
 G <- do.call(rbind, lg$buf)
-n_grad_opt <- NA   # gradient calls include sample_snuts' optimisation (small share)
-set.seed(1); keep <- sort(sample(nrow(G), min(nrow(G), 3000)))
-DG <- t(apply(G[keep, , drop = FALSE], 1, point_diag, cfg = cfg, dat = dat))
+# gradient calls include sample_snuts' optimisation (small share)
+if (ncores > 1 || is.null(G)) {
+  n_grad <- sum(sp_all$n_leapfrog__)
+  DG <- matrix(NA_real_, 1, 5, dimnames = list(NULL, c("nll", "cres", "fmax", "ssbT", "dep")))
+} else {
+  n_grad <- nrow(G)
+  set.seed(1); keep <- sort(sample(nrow(G), min(nrow(G), 3000)))
+  DG <- t(apply(G[keep, , drop = FALSE], 1, point_diag, cfg = cfg, dat = dat))
+}
 
 samp <- draws[!draws$warmup, ]
 arr <- function(v) matrix(v, ncol = chains)         # iterations x chains
@@ -106,10 +116,10 @@ summ <- data.frame(
   rhat_dep = mon["rhat", "dep"], ess_dep = mon["ess_bulk", "dep"],
   rhat_logR0 = mon["rhat", "log_R0"], ess_logR0 = mon["ess_bulk", "log_R0"],
   rhat_sel = mon["rhat", "sel_a50_1"], ess_sel = mon["ess_bulk", "sel_a50_1"],
-  time_sampler_s = t_total, wall_s = wall, n_grad = nrow(G),
+  time_sampler_s = t_total, wall_s = wall, n_grad = n_grad,
   s_per_ess_min = t_total / min(fit$monitor$ess_bulk, na.rm = TRUE),
   s_per_ess_dep = t_total / mon["ess_bulk", "dep"],
-  ms_per_grad = 1000 * t_total / nrow(G),
+  ms_per_grad = 1000 * t_total / n_grad,
   cres_samp = I(list(NULL)))
 summ$cres_samp <- NULL
 add <- function(prefix, v) { r <- cres_frac(v); names(r) <- paste0(prefix, "_", names(r)); r }

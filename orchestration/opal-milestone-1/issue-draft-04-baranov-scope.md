@@ -2,7 +2,7 @@ Decision for milestone "Configuration contract and stage 1a" (dev/DESIGN.md §11
 
 ## Decision (project lead, 2026-12-10)
 
-**Option 3, a prototype by April.** A continuous-F prototype on the new engine for the Task 2 validation against SS3 before the April 2027 freeze; fully supported as a catch method only at stage 10. The options below are kept for the record.
+**Option 3, a prototype by April.** A continuous-F prototype on the new engine for the Task 2 validation against SS3 before the April 2027 freeze; fully supported as a catch method only at stage 10. Continuous F is one catch method among several: an iterative F solve may behave poorly under MCMC (non-convergence at extreme parameter values during warm-up, truncated-iteration gradients), so the harvest-rate and Pope methods remain supported, and catch with error and estimated F stay planned (§5.6). The options below are kept for the record.
 
 ## Question
 

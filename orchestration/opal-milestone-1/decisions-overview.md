@@ -120,3 +120,17 @@ sex vs atomic dense; age-varying movement; ALK products atomic vs scalar).
   of ADREPORTed values.
 * Proposed for the timing-catch prototype or the 1a specification:
   measure sdreport cost with by-partition series ADREPORTed.
+
+## Baranov and MCMC (user note 2026-12-10)
+
+Continuous F solved iteratively may not behave well under MCMC, so the
+other catch methods stay (harvest rate, Pope pulses; later catch with error
+and estimated F, §5.6). Reasons: a fixed Newton count can fail to converge
+at the extreme parameter values NUTS visits in warm-up (catch then not
+matched, surface less smooth, possible non-finite values); the gradient of
+a truncated iteration is not the implicit-function gradient; cost per
+gradient. Mitigations to keep in view: bounded/capped F (as posfun now),
+convergence check reported after the fit, F as parameters with a catch
+likelihood (SS3 F_method 2), which suits MCMC. Possible test: a short NUTS
+run (shark-like) with Baranov k = 3 versus Pope, counting divergences and
+Newton residuals at the visited points.

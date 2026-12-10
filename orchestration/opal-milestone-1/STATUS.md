@@ -67,3 +67,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: DESIGN.md review: 0 blocking, 4 should-fix, 5 nits, 3 design questions (review on claude/opal-milestone-1-design-decisions-review). Fixes sent to the worker (should-fix, nits, DQ2, DQ3); DQ1 (default catch method before stage 10) asked of the user.
 * 2026-12-10: review fixes applied: 233-design-decisions @ 3e78605 (on 1fc4e4b). Waiting for the user's DQ1 answer (default catch method before stage 10).
 * 2026-12-10: W0 early questions answered: legacy record accepted (internal, temporary) plus a recompute-path test; units (engine scale in 1a vs fishery terms) to the user; f = 1 as step boundary after ageing accepted (to add to DESIGN PR §5.2); weights() as S3 method; adapter sources accepted.
+* 2026-12-10: project #1 'opal roadmap' created and linked; field 'Type' is reserved by GitHub: script made resumable with 'Kind' instead.

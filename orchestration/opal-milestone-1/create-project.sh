@@ -1,27 +1,27 @@
 #!/usr/bin/env bash
-# Creates the GitHub Project "opal roadmap" for N-DucharmeBarth-NOAA, links it
-# to the opal repository, adds fields Stage and Type, and adds milestone 1
-# (#233-#248) and 0.2.1 maintenance (#220-#222, #224-#227, #232) issues with
-# Status, Stage and Type set. Run once, after `gh auth refresh -s project`.
+# Resumes "opal roadmap" (project #1, already created and linked): adds the
+# fields Stage and Kind if missing ("Type" is reserved by GitHub), then adds
+# milestone 1 (#233-#248) and 0.2.1 maintenance (#220-#222, #224-#227, #232)
+# issues with Status, Stage and Kind set. Safe to re-run: existing fields are
+# kept and re-adding an issue returns the existing item.
 set -euo pipefail
 O=N-DucharmeBarth-NOAA
 R=N-DucharmeBarth-NOAA/opal
-
-read -r PN PID < <(gh project create --owner "$O" --title "opal roadmap" --format json --jq '"\(.number) \(.id)"')
-echo "project #$PN"
-gh project link "$PN" --owner "$O" --repo "$R"
-gh project field-create "$PN" --owner "$O" --name Stage --data-type SINGLE_SELECT \
+PN=1
+PID=$(gh project view "$PN" --owner "$O" --format json --jq .id)
+have() { gh project field-list "$PN" --owner "$O" --format json --jq ".fields[].name" | grep -qx "$1"; }
+have Stage || gh project field-create "$PN" --owner "$O" --name Stage --data-type SINGLE_SELECT \
   --single-select-options "1a,1b,2,3,4,5-8,9-10,11a,11b,maintenance" > /dev/null
-gh project field-create "$PN" --owner "$O" --name Type --data-type SINGLE_SELECT \
+have Kind || gh project field-create "$PN" --owner "$O" --name Kind --data-type SINGLE_SELECT \
   --single-select-options "decision,work,docs,bug" > /dev/null
 
 fid() { gh project field-list "$PN" --owner "$O" --format json --jq ".fields[] | select(.name==\"$1\") | .id"; }
 oid() { gh project field-list "$PN" --owner "$O" --format json --jq ".fields[] | select(.name==\"$1\") | .options[] | select(.name==\"$2\") | .id"; }
-F_STATUS=$(fid Status); F_STAGE=$(fid Stage); F_TYPE=$(fid Type)
+F_STATUS=$(fid Status); F_STAGE=$(fid Stage); F_TYPE=$(fid Kind)
 declare -A OPT
 for s in "Todo" "In Progress" "Done"; do OPT["Status:$s"]=$(oid Status "$s"); done
 for s in 1a maintenance; do OPT["Stage:$s"]=$(oid Stage "$s"); done
-for s in decision work docs bug; do OPT["Type:$s"]=$(oid Type "$s"); done
+for s in decision work docs bug; do OPT["Type:$s"]=$(oid Kind "$s"); done
 
 set_field() { gh project item-edit --id "$1" --project-id "$PID" --field-id "$2" --single-select-option-id "$3" > /dev/null; }
 

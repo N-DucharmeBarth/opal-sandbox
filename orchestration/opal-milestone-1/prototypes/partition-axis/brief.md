@@ -30,6 +30,24 @@ partitions; sex-by-length for one fleet). Sex-specific growth and M;
 female selectivity as an offset from the male curve. Fixed tape
 structure: no parameter-dependent branching (§6 invariants 1-2).
 
+## Second question: time in the state, and stored history (user request 2026-12-10)
+
+How does performance change when time is not a dimension of the
+population state? For the F form (and A with one partition), compare:
+
+* S0: state only. `N[age, p]` carried from step to step; observations and
+  spawning recorded as events happen; no history kept.
+* S1: state plus stored history. As S0, and each step's N copied into a
+  history array `[step, age, p]` (what reporting would need).
+* S2: time in the state, as today (`number_ysa`). One array
+  `N[step, age, p]` read and written in place.
+
+Same equality checks (S0, S1 and S2 give identical objective and
+gradient) and the same timings (build, fn, gr, tape size and memory).
+Also report the cost of S1 versus S0 if the history is only built on
+request after the fit (e.g. from `obj$report()`), since §5.8 says large
+arrays are reported only when asked.
+
 ## Configurations
 
 | Name | Ages | Steps | Fleets | Partitions |

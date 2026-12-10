@@ -60,3 +60,16 @@ Worked examples:
 7. **Fraction precision.** Fractions are exact rationals from months and
    dt; no rounding to a grid. (This answers §11's "default event
    resolution": fractions of dt, with month midpoints as defaults.)
+
+## User answers (2026-12-10)
+
+* Choice 2 (season-to-month table): **default + message** (equal seasons
+  from January when no table is given; setup says so).
+* Choice 3 (data coarser than dt): **equal split, editable** in `timing`.
+* Choice 4 (data finer than dt): leaning **mixed**; to discuss further:
+  an annual model where some fisheries report monthly catch should let each
+  fishery take its catch at the right time in the event loop.
+* Choices 1, 5, 6, 7: user wants each explained before agreeing.
+* New sub-question found: catch pulses of several fisheries at the same
+  fraction: simultaneous (today's opal: harvest rates from the same N,
+  summed, `R/dynamics.R:255-290`) or sequential?

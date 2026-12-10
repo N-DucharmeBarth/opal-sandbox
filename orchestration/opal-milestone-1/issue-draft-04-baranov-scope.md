@@ -1,5 +1,9 @@
 Decision for milestone "Configuration contract and stage 1a" (dev/DESIGN.md §11, "Sequencing and contract"; §8.3).
 
+## Decision (project lead, 2026-12-10)
+
+**Option 3, a prototype by April.** A continuous-F prototype on the new engine for the Task 2 validation against SS3 before the April 2027 freeze; fully supported as a catch method only at stage 10. The options below are kept for the record.
+
 ## Question
 
 Does the 2027 work plan's Task 2 deliverable ("Pope's approximation and continuous F via the Baranov catch equation") require continuous F (stage 10) on the new engine before the April 2027 freeze?

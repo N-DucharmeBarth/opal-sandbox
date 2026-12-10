@@ -1,5 +1,9 @@
 Decision for milestone "Configuration contract and stage 1a" (dev/DESIGN.md §11, "Sequencing and contract").
 
+## Decision (project lead, 2026-12-10)
+
+**Partitions only.** v7 reserves sex, any number of areas, growth morph and natal origin as partition columns. The conditional age-at-length, covariate, tagging and genetic tables are not reserved; each is added later, with a contract bump if needed. The question of a firm stage for conditional age-at-length stays open. The options below are kept for the record.
+
 ## Question
 
 What does the `opal_model_contract_v7` configuration and data schema reserve, so that adding these features later is not another contract bump?

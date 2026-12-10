@@ -9,9 +9,9 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26); not yet create
 | Key | Issue | State | Depends on | Ready for a worker | Design note |
 |---|---|---|---|---|---|
 | D1 | - | draft | - | user decision | §7 population structure; proposal: flattened partition axis from 1b |
-| D2 | - | draft | D1 | user decision | §7 data types; reserve as schema entries rejected by setup |
-| D3 | - | draft | - | user decision | §6 inv. 8, §7 time; no design-doc proposal, orchestrator suggestions given |
-| D4 | - | draft | - | user decision | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
+| D2 | - | **decided: partitions only** (no data-table reservations) | D1 | - | §7 data types; reserve as schema entries rejected by setup |
+| D3 | - | in discussion (`d3-calendar-timing.md`) | - | user decision | §6 inv. 8, §7 time; no design-doc proposal, orchestrator suggestions given |
+| D4 | - | **decided: prototype by April** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
 | W0 | - | draft | D1-D3 | yes (on proposals) | the contract later items are checked against |
 | W1 | - | draft | W0 | no | inv. 8; fits |
 | W2 | - | draft | W1 | no | §7 time (dt a setting); fits |
@@ -30,3 +30,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: orchestrator read CLAUDE.md, devlog, ORCHESTRATION.md, DESIGN.md (§2-8, 11) and the brief. Started reader `Worker: opal milestone 1; upstream inventory` (haiku, session_01DnfY2JNibhpumGoEpNWPEC, source_url upstream).
 * 2026-12-10: inventory received (`inventory.md`), reader archived. Proposal sent to the user (`proposal.md`); waiting for the milestone choice and decisions. User rule recorded in README: workers autonomous, all requests via the orchestrator.
 * 2026-12-10: user chose A, decisions as issues, labels decision + stage: 1a, one issue per PR, separate 0.2.1 maintenance milestone, §8.2 extras deferred. Drafts and `create-milestone-1.sh` written (dry-run with a fake gh: numbering and cross-reference pass OK). Waiting for the user to run it and paste the numbers.
+* 2026-12-10: user decided D2 (partitions only) and D4 (continuous-F prototype by April); D3 being fleshed out (`d3-calendar-timing.md`: fractions of dt, month midpoints, season-to-month table; 7 sub-choices open); D1 open, user wants it explained. Script not yet run.

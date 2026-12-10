@@ -21,16 +21,17 @@ in principle by the user, pending confirmation after this walk-through.
 1. Events at exact fractions of dt; data at month (or season) midpoints;
    annual data at mid-year; the timing table holds the fractions used.
    Setting: biology on a 1/24-year grid, interpolated, events exact,
-   suggested by setup above ~24 biology versions.*
+   applied by setup (with a message) when exact versions would exceed the grid's points per step (24·dt + 1: 7 quarterly, 25 annual); user can force either.*
 2. year_start_month (default 1); model year named by the year it ends in.
 3. Season-only data: equal seasons from January by default, with message.
 4. Coarser data: equal split across steps, with message, editable.
 5. Finer data: one catch pulse per fishery and step at the catch-weighted
    month; monthly pulses optional, documented as a different within-step
-   model, not a closer approximation of continuous F.*
+   model, not a closer approximation of continuous F.* Under continuous F: piecewise-constant F (Baranov per month or interval) as the option (proposed).
 6. Compositions: sel x N at the observation time, lengths then; catch-
    weighted by default where a composition covers several pulses or
-   continuous F; either per fishery.
+   continuous F; either per fishery. Lengths at the observation time by
+   default; option: each pulse's catch converted at its own time.
 7. Ties: pulses at one fraction simultaneous; settlement, then records,
    then catch, then end-of-step transitions.
 

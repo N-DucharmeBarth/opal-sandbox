@@ -72,3 +72,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: project board handed off to `Orchestrator: opal project board` (sonnet, session_01DnfY2FC2py5pFzHnHhXQe2; brief orchestration/opal-project-board/README.md).
 * 2026-12-10: 233-design-decisions final head 5fa0fb7 (base 34e7515 checked); worker archived. Open-PR command sent to the user.
 * 2026-12-10: MCMC follow-up handed off to `Orchestrator: opal catch-method research` (opus, session_01DnfY2KGAEkcxj9tCV8cPZ7; brief orchestration/opal-catch-method-research/README.md); MCMC worker redirected to report there. 0.2.1 maintenance milestone on hold (user).
+* 2026-12-10: W0 ready: 237-config-spec @ bad2a9d on 34e7515 (dev/CONFIG-SPEC.md ~1090 lines, .Rbuildignore); mapping verified with R; 5 open questions (spec §11). Started pre-PR reviewer (opus, session_01DnfY2K8WMKKXHT5D6q5Vss, branch claude/opal-milestone-1-237-review). W0 worker kept alive as fixer.

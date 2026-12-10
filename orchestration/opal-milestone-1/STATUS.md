@@ -27,7 +27,7 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 
 ## Follow-ups (not started)
 
-* Baranov under MCMC: short NUTS run (shark-like, prototype engine) with Baranov k = 3 versus Pope; divergences, Newton residuals at visited points, Newton at 2-3x catch (`decisions-overview.md`, "Baranov and MCMC").
+* (started 2026-12-10, see Log) Baranov under MCMC: short NUTS run (shark-like, prototype engine) with Baranov k = 3 versus Pope; divergences, Newton residuals at visited points, Newton at 2-3x catch (`decisions-overview.md`, "Baranov and MCMC").
 
 ## Log
 * 2026-12-10: brief written by the design-doc orchestrator; orchestrator session started.

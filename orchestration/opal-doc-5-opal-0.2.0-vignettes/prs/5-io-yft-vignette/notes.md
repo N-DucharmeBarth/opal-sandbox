@@ -1,7 +1,7 @@
 # D2 `5-io-yft-vignette`: notes (worker session_01DnfY2Gn3F4EHUW4No7XsDu)
 
 * Fork branch `5-io-yft-vignette`; PR into upstream `main`; text in `pr-draft.md`; "Closes #5".
-* Base: D1 head `fc95d22b6b7f33427541f335f8dc5bd5c03ff33a` (not merged; merges cleanly after D1 with a merge commit). Head: `8f1953f` (one commit, D1's changes not included).
+* Base: D1 head `fc95d22b6b7f33427541f335f8dc5bd5c03ff33a` (not merged; merges cleanly after D1 with a merge commit). Head: `138eb6a` (two commits: `8f1953f`, then review fixes; D1's changes not included).
 
 ## Files
 
@@ -21,6 +21,13 @@ NAMESPACE exports: `opal_phases`, `opal_jitter`, `opal_multistart`, `opal_profil
 * Local: R 4.6.2, opal 0.2.0, RTMB 2.0; the three pages render (copy without `.Rprofile`); cdnjs is blocked here, so Font Awesome could not be embedded locally (CI has it).
 * tmp render: fork branch `tmp-5-render-d2` (D2 head + `.github/workflows/tmp-render-d2.yml`), run **48632223168**, success (job 149458918996, artifact 16448684220 downloaded). R 4.5.2, opal 0.2.0 (RemoteSha 02a0ad2...), RTMB 2.0. New page: 18 figures, no errors; Versions table shows R 4.5.2 for this render. Card, nav, home line and About links present.
 * `tmp-5-render-d2` NOT deleted (ref deletes refused); the user must delete it, and `tmp-5-render` from D1.
+
+## Pre-PR review fixes (`138eb6a`)
+
+* io-yft.qmd callout: page renders with opal 0.2.0; stored results bundled with it were made with opal 0.1.5 (as the Versions table shows); no R claim.
+* about.qmd: removed "simulation-based model checking" (both mentions); removed "(opal 0.2.0)" tags from the Learn more links.
+* index.qmd: line now "The site's vignettes render with opal 0.2.0; each page states which opal version made its stored results."
+* Re-rendered the three pages locally (clean). No new tmp render.
 
 ## Decisions
 

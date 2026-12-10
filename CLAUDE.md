@@ -68,8 +68,10 @@ to upstream; a session's cannot, whatever `list_repos` reports.
 ### opal's design document
 
 `dev/DESIGN.md` in opal (goals, target architecture, invariants,
-forward-compatibility checklist, roadmap; sandbox copy until merged:
-`opal-patches/design-doc/DESIGN.md`). Plans are checked against §2, 6, 7,
+forward-compatibility checklist, roadmap; merged, so read it from opal's
+`dev`; `opal-patches/design-doc/DESIGN.md` is a snapshot, last refreshed
+2026-12-10 from `dev` 0016794). The stage 1a specification is opal's
+`dev/CONFIG-SPEC.md` (#251). Plans are checked against §2, 6, 7,
 workers read §5-7, reviewers report design questions against §2, 6, 7, 8
 (`opal-patches/ORCHESTRATION.md` §4a).
 

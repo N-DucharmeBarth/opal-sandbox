@@ -56,3 +56,29 @@ D4. SS3 hybrid is the industry default and the blue shark model uses it,
 so the April comparison will run opal with Pope pulses (or the prototype)
 against SS3 hybrid; the stage 6 key test (pulses track Baranov) measures
 that gap.
+
+## Computational implications (proposed further prototyping, not started)
+
+| Decision | Implication | Covered? |
+|---|---|---|
+| D1 partition axis | operator cost per partition layout | partition-axis prototype (F, D, H) |
+| Time not in state | history copies vs in-place array | partition-axis prototype (S0-S2) |
+| D2 | schema only | none needed |
+| D3.1 exact fractions + D3.5 catch-weighted month per year | one biology version (length-at-age, age-length key, weight, length selectivity at age) per distinct fraction; a catch-weighted month that differs each year makes distinct fractions grow with years x fisheries | **no: P2** |
+| D3.4/D3.5 pulses (equal split, monthly option) | catch solves and M gaps scale with pulses per step; tape length grows with events | **no: P3** |
+| D3.6 compositions | snapshot needs N and a key at the observation time; catch-weighted needs removals at age per pulse (memory) | P2/P3 |
+| D3.7 ties | none (simultaneous pulses as today) | - |
+| D4 continuous-F prototype | fixed Newton iterations per step, coupled across fleets | **no: P3** |
+
+P2, biology versions by fraction: 1, 4, 12 distinct fractions per step,
+and per-year catch-weighted fractions (hundreds of distinct values),
+against snapping to a grid (1/24) or interpolating between grid points.
+Decides whether exact fractions stay the default.
+
+P3, catch: Pope with 1, 4, 12 pulses per fishery per step; continuous F
+with k = 2-6 Newton steps; cost and agreement with exact Baranov
+(the stage 6/10 key test in small). Informs the monthly-pulse option and
+the D4 prototype.
+
+Both would extend the partition-axis prototype's engine, in one worker
+after its report (cheaper than a cold start).

@@ -5,7 +5,7 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 | Item | State | Branch @ head | PR | Notes |
 | --- | --- | --- | --- | --- |
 | D1 renv -> opal 0.2.0, opakapaka vignette | merged (`ac5d0d1`) | `5-opal-0.2.0` @ `fc95d22` (base `3f9bca5`) | #6 | reviewed + fixed; worker archived |
-| D2 IO YFT vignette + About/home text | open | `5-io-yft-vignette` @ `cf1a27e` (on `fc95d22`) | #7 | reviewed + fixed; worker archived |
+| D2 IO YFT vignette + About/home text | merged (`415c163`) | `5-io-yft-vignette` @ `cf1a27e` (on `fc95d22`) | #7 | reviewed + fixed; worker archived |
 
 ## Log
 
@@ -26,3 +26,4 @@ Plan: `README.md` in this folder. The orchestrator keeps this file.
 * 2026-12-10 20:05: D2 fixer pushed `138eb6a` (ff on `8f1953f`; checked: 3 files, no 'simulation-based' or 'Case studies use' left). Worker archived. Checklist sent to the user: merge #6, open D2 (after #6), delete both tmp branches.
 * 2026-12-10: user noticed the IO YFT card would show `bet.png` (card backgrounds are by position in components.css). User supplied an IO regions map; orchestrator committed it as `assets/images/io-yft.png` + CSS for card 4: `5-io-yft-vignette` @ `cf1a27e` (ff on `138eb6a`). PR draft updated; open command unchanged.
 * 2026-12-10: user had merged #6 (upstream main = `ac5d0d1`) and opened D2 as #7 before `cf1a27e` was pushed; #7 picks up the commit, its body predates the card-image line (gh pr edit command sent). Fork `main` NOT synced: a push to the fork's main would trigger its deploy-connect workflow (Actions now on), which fails without the Connect secrets.
+* 2026-12-10: user merged #7 (upstream main = `415c163`; "Closes #5") and deleted `tmp-5-render` and `tmp-5-render-d2` (checked: no tmp-* refs on the fork). **#5 done**; devlog entry `nico/2026-12-10-opal-documentation-5.md`.

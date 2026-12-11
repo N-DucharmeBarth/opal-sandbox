@@ -24,7 +24,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W10 | #246 | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
 | W11 | #247 | draft | W1 | no | inv. 8; no converter in 1a |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
-| W12 | #255 | **PR #258 open, ready to merge** (255-named-units @ 2de7e2b on ba1ff33) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
+| W12 | #255 | **PR #258 open, ready to merge** (255-named-units @ 645cdd8 on ba1ff33) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
 | W13 | #256 | **merged as PR #257** (dev ba1ff33) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
 
 Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked here).
@@ -126,3 +126,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: #255 Gemini-review fixes in: 255-named-units @ 2de7e2b (all 7; shared helpers .opal_unit_to_biomass() and .opal_biomass_unit_name() for #243, ratio-1 identity tested; spec §5.2/§5.12 updated); tests 0 failures, check as dev, pkgdown clean. Orchestrator read the helper code. PR #258 ready to merge.
 * 2026-12-11: user asked for a separate job: ISC SHARKWG working paper (opal in parallel with SS3 for the 2027 NPO blue shark assessment) for opal-documentation. Brief + example report on branch claude/isc-sharkwg-wp-orchestrator (orchestration/isc-sharkwg-working-paper/); started `Orchestrator: ISC SHARKWG working paper` (opus, session_01DnfY2J1kHTZUK7qQm6UNBq); the user talks to it directly.
 * 2026-12-11: user's Gemini review of the #258 plot commit 7b02542: 0 blocking, 2 should-fix (x label 'Length or weight' when one type mixes named/model units; panel order ignores size_units), 1 nit (tests: same-fleet named+NA sample, expect_plot, in/t/1000s). All sent to the worker; #258 merge waits for this.
+* 2026-12-11: #258 plot review fixes in: 255-named-units @ 645cdd8 (x label per type, panel order by size_units, tests incl. both mutants killed); tests 0 failures, check as dev. Ready to merge.

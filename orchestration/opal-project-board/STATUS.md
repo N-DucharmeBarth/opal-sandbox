@@ -10,3 +10,4 @@
 * 2026-12-11: milestone 1 orchestrator (now session_01DnfY2FbP2Ajsejiv7RyBBd) says #238 is In Progress (worker started). Wrote generic move-cards.sh ("<Status>" <issues...>); command given to the user. Still unconfirmed: that #233-#237 were set to Done (user's first paste had a stray character).
 * 2026-12-11: milestone 1 orchestrator: #255 (named units in observation tables) and #256 (plot() for opal_data), both Stage 1a, enhancement, to add; #238 has PR #253 open. Wrote add-card.sh; proposed Kind work, Todo, dates with W1 (2026-12-28 to 2027-01-08). Command given to the user.
 * 2026-12-11: milestone 1 orchestrator: #238 merged (upstream PR #254; #253 was the DESIGN.md catch-findings PR) -> Done; #255 and #256 In Progress. Command given to the user (move-cards.sh).
+* 2026-12-11: milestone 1 orchestrator: #256 merged (PR #257) -> Done; #255 stays In Progress (PR #258 open). Command given to the user.

@@ -13,7 +13,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | D3 | #235 | **closed by #250** | - | - | §6 inv. 8, §7 time; no design-doc proposal, orchestrator suggestions given |
 | D4 | #236 | **closed by #250** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
 | W0 | #237 | **closed by #251** | D1-D3 | yes (on proposals) | the contract later items are checked against |
-| W1 | #238 | **second review** (238-opal-data @ bd49d07) | W0 | started | inv. 8; fits |
+| W1 | #238 | **ready to open** (238-opal-data @ 8b433b7) | W0 | started | inv. 8; fits |
 | W2 | #239 | draft | W1 | no | §7 time (dt a setting); fits |
 | W3 | #240 | draft | W2 | no | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | draft | W2 | no | §5.5/§7 versions plus a map from the start |
@@ -91,3 +91,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: #238 review 2 (claude/opal-milestone-1-238-review-2): 0 blocking, 2 should-fix (S1 repeated column names silently dropped; S2 three checks untested: Inf count, Inf sd_log/cv, bin-gap tolerance), 10 nits, 8 DQs. Sent to the worker: S1 (data_extra_column), S2, nits 1-6 and 10 (new id data_season_range; data_index_mixed split into units/fleet), ages message; push held. Asked the user: DQ1 overlapping time resolutions in one fleet-year, DQ2 opal_data(<opal_data>) re-validation, DQ4 reserve indices$sex. Second reviewer archived.
 * 2026-12-11: user decisions on review-2: DQ1 error now (data_time_overlap, catch only); DQ2 yes, opal_data(<opal_data>) re-validates; DQ4 no indices$sex. Sent to the worker. Worker turn failed on the account's spend limit (status "failed", worker_epoch 5, unpushed work in its container); fixes not pushed yet. Waiting for the limit to reset, then re-send.
 * 2026-12-11: user: overlap error also for indices (per series) and compositions (per fleet, type, sex). Full fix list re-sent to the worker after the limit reset.
+* 2026-12-11: #238 review-2 fixes and user decisions in: 238-opal-data @ 8b433b7 (+ cd8c4bb, 8b433b7 on bd49d07; base 0016794); tests 0 failures, check as dev; nine spec additions. Orchestrator read the overlap check (per key and year, months covered via season table; exact duplicates stay data_duplicate). Notes at 01da241. Open-PR command sent to the user; worker kept for the Copilot round.

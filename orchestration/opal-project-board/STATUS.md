@@ -11,3 +11,4 @@
 * 2026-12-11: milestone 1 orchestrator: #255 (named units in observation tables) and #256 (plot() for opal_data), both Stage 1a, enhancement, to add; #238 has PR #253 open. Wrote add-card.sh; proposed Kind work, Todo, dates with W1 (2026-12-28 to 2027-01-08). Command given to the user.
 * 2026-12-11: milestone 1 orchestrator: #238 merged (upstream PR #254; #253 was the DESIGN.md catch-findings PR) -> Done; #255 and #256 In Progress. Command given to the user (move-cards.sh).
 * 2026-12-11: milestone 1 orchestrator: #256 merged (PR #257) -> Done; #255 stays In Progress (PR #258 open). Command given to the user.
+* 2026-12-11: milestone 1 orchestrator: #255 merged (PR #258) -> Done. Wave 1 (#238, #255, #256) complete; #239 and #247 go to the wave 2 orchestrator (messages may now come from a different session). Command given to the user.

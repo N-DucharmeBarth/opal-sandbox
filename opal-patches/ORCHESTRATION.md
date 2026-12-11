@@ -112,6 +112,22 @@ context, so cost per turn grows with the session's age. The drivers were:
 * Issue drafts in the sandbox (`orchestration/<job>/issue-draft-*.md`) so
   workers never depend on reading upstream issues.
 
+### 3a. Worker messages and approvals (lessons, 2026-12-10)
+
+* A cross-session message that quotes external text (an issue or PR body,
+  comments, CI logs) is held by the session service for the account
+  owner's approval; `extra_allowed_tools` cannot pre-approve it and the
+  orchestrator cannot answer it. Workers never quote external text in a
+  message: they put it in their final reply or a file and send a short
+  pointer; the orchestrator reads it with `list_events` or from the branch.
+* A container restart (`worker_epoch` in `get_session` goes up) kills the
+  worker's background jobs and can drop a message sent at the same moment.
+  After sending an addition to a running worker, check the epoch; re-send
+  if it changed.
+* Prototype before deciding: small sandbox prototypes (one worker each)
+  settled design decisions cheaply and changed two defaults
+  (`orchestration/opal-milestone-1/prototypes/`).
+
 ### 4a. The design document
 
 opal's `dev/DESIGN.md` (goals, target architecture, invariants,

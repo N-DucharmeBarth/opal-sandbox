@@ -174,3 +174,6 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 # orchestration plans and status (sandbox issue #17 onwards)
 !orchestration/*/*.md
 !orchestration/*/prs/*/*.md
+!orchestration/*/prototypes/*/*.md
+!orchestration/*/prototypes/*/*.[rR]
+!orchestration/*/prototypes/*/*.csv

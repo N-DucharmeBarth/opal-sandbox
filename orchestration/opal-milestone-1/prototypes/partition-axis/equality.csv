@@ -1,0 +1,55 @@
+"config","P","point","reference","compared","objective","rel_diff_fn","rel_diff_gr","n_par","finite","pass"
+"shark",1,"start","F-S0","D-S0",59217.8073615232,0,0,81,TRUE,TRUE
+"shark",1,"start","F-S0","F-S1",59217.8073615232,0,0,81,TRUE,TRUE
+"shark",1,"start","F-S0","F-S2",59217.8073615232,0,0,81,TRUE,TRUE
+"shark",1,"start","F-S0","A-S0",59217.8073615232,0,0,81,TRUE,TRUE
+"shark",1,"start","F-S0","A-S1",59217.8073615232,0,0,81,TRUE,TRUE
+"shark",1,"start","F-S0","A-S2",59217.8073615232,0,0,81,TRUE,TRUE
+"shark",1,"perturbed","F-S0","D-S0",96681.6309558107,0,0,81,TRUE,TRUE
+"shark",1,"perturbed","F-S0","F-S1",96681.6309558107,0,0,81,TRUE,TRUE
+"shark",1,"perturbed","F-S0","F-S2",96681.6309558107,0,0,81,TRUE,TRUE
+"shark",1,"perturbed","F-S0","A-S0",96681.6309558107,0,0,81,TRUE,TRUE
+"shark",1,"perturbed","F-S0","A-S1",96681.6309558107,0,0,81,TRUE,TRUE
+"shark",1,"perturbed","F-S0","A-S2",96681.6309558107,0,0,81,TRUE,TRUE
+"shark",1,"perturbed","F-S0","F-S0 plain R",96681.6309558107,1.50513754107209e-15,NA,81,TRUE,TRUE
+"shark",2,"start","F-S0","D-S0",63401.1722223335,0,0,81,TRUE,TRUE
+"shark",2,"start","F-S0","F-S1",63401.1722223335,0,0,81,TRUE,TRUE
+"shark",2,"start","F-S0","F-S2",63401.1722223335,0,0,81,TRUE,TRUE
+"shark",2,"perturbed","F-S0","D-S0",155891.95984846,0,0,81,TRUE,TRUE
+"shark",2,"perturbed","F-S0","F-S1",155891.95984846,0,0,81,TRUE,TRUE
+"shark",2,"perturbed","F-S0","F-S2",155891.95984846,0,0,81,TRUE,TRUE
+"shark",2,"perturbed","F-S0","F-S0 plain R",155891.95984846,1.86692312323387e-16,NA,81,TRUE,TRUE
+"tuna",1,"start","F-S0","D-S0",168508.802461018,0,0,338,TRUE,TRUE
+"tuna",1,"start","F-S0","F-S1",168508.802461018,0,0,338,TRUE,TRUE
+"tuna",1,"start","F-S0","F-S2",168508.802461018,0,0,338,TRUE,TRUE
+"tuna",1,"start","F-S0","A-S0",168508.802461018,0,0,338,TRUE,TRUE
+"tuna",1,"start","F-S0","A-S1",168508.802461018,0,0,338,TRUE,TRUE
+"tuna",1,"start","F-S0","A-S2",168508.802461018,0,0,338,TRUE,TRUE
+"tuna",1,"perturbed","F-S0","D-S0",168663.062503221,0,0,338,TRUE,TRUE
+"tuna",1,"perturbed","F-S0","F-S1",168663.062503221,0,0,338,TRUE,TRUE
+"tuna",1,"perturbed","F-S0","F-S2",168663.062503221,0,0,338,TRUE,TRUE
+"tuna",1,"perturbed","F-S0","A-S0",168663.062503221,0,0,338,TRUE,TRUE
+"tuna",1,"perturbed","F-S0","A-S1",168663.062503221,0,0,338,TRUE,TRUE
+"tuna",1,"perturbed","F-S0","A-S2",168663.062503221,0,0,338,TRUE,TRUE
+"tuna",1,"perturbed","F-S0","F-S0 plain R",168663.062503221,1.72556041760347e-16,NA,338,TRUE,TRUE
+"tuna",2,"start","F-S0","D-S0",168883.744356863,0,0,338,TRUE,TRUE
+"tuna",2,"start","F-S0","F-S1",168883.744356863,0,0,338,TRUE,TRUE
+"tuna",2,"start","F-S0","F-S2",168883.744356863,0,0,338,TRUE,TRUE
+"tuna",2,"perturbed","F-S0","D-S0",169467.889703678,0,0,338,TRUE,TRUE
+"tuna",2,"perturbed","F-S0","F-S1",169467.889703678,0,0,338,TRUE,TRUE
+"tuna",2,"perturbed","F-S0","F-S2",169467.889703678,0,0,338,TRUE,TRUE
+"tuna",2,"perturbed","F-S0","F-S0 plain R",169467.889703678,1.71736548484926e-16,NA,338,TRUE,TRUE
+"tuna",4,"start","F-S0","D-S0",168882.110816044,0,0,338,TRUE,TRUE
+"tuna",4,"start","F-S0","F-S1",168882.110816044,0,0,338,TRUE,TRUE
+"tuna",4,"start","F-S0","F-S2",168882.110816044,0,0,338,TRUE,TRUE
+"tuna",4,"perturbed","F-S0","D-S0",169462.72251182,0,0,338,TRUE,TRUE
+"tuna",4,"perturbed","F-S0","F-S1",169462.72251182,0,0,338,TRUE,TRUE
+"tuna",4,"perturbed","F-S0","F-S2",169462.72251182,0,0,338,TRUE,TRUE
+"tuna",4,"perturbed","F-S0","F-S0 plain R",169462.72251182,0,NA,338,TRUE,TRUE
+"tuna",8,"start","F-S0","D-S0",168870.54293281,0,0,338,TRUE,TRUE
+"tuna",8,"start","F-S0","F-S1",168870.54293281,0,0,338,TRUE,TRUE
+"tuna",8,"start","F-S0","F-S2",168870.54293281,0,0,338,TRUE,TRUE
+"tuna",8,"perturbed","F-S0","D-S0",169444.969718055,0,0,338,TRUE,TRUE
+"tuna",8,"perturbed","F-S0","F-S1",169444.969718055,0,0,338,TRUE,TRUE
+"tuna",8,"perturbed","F-S0","F-S2",169444.969718055,0,0,338,TRUE,TRUE
+"tuna",8,"perturbed","F-S0","F-S0 plain R",169444.969718055,1.7175977844111e-16,NA,338,TRUE,TRUE

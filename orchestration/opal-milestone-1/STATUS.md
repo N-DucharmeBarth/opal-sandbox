@@ -120,3 +120,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: user opened #255 as upstream PR #258 (at 5d6f9d8), to merge after #257; Gemini review prompt for #255 given to the user.
 * 2026-12-11: #256 Gemini-review fixes in: 256-plot-opal-data @ bc237e1 (one commit on e0bddc3; all 17 items; new ids plot_fleets, plot_unknown_argument); tests pass (189 expectations in the plot file), check as dev; PNGs re-rendered and looked at. PR #257 ready to merge; then #258 rebases and adds the plot unit conversion.
 * 2026-12-11: user merged #257 (#256; dev ba1ff33). #255 worker: rebase + plot unit conversion. #256 worker: fast-forward fork dev, then archive.
+* 2026-12-11: fork dev fast-forwarded to ba1ff33 (by the #256 worker); #256 worker archived.

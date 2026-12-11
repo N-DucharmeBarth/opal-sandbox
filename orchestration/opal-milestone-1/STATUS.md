@@ -25,7 +25,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W11 | #247 | draft | W1 | no | inv. 8; no converter in 1a |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
 | W12 | #255 | draft | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
-| W13 | #256 | **in progress** (worker, stacked on 238-opal-data) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
+| W13 | #256 | **in review** (256-plot-opal-data @ 3fde39e on 8b433b7) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
 
 Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked here).
 
@@ -101,3 +101,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: #256 early defaults accepted (availability rows per fleet x data type, area scaled per row; month midpoints; comps pooled with honest widths; ids plot_no_data, plot_unknown_fleet, plot_type). Season midpoint for Dec-Jan wrapping seasons: unwrap Dec as month 0, one helper, provisional pending the #239 rule.
 * 2026-12-11: user: wave 1 = #253 merged plus #255 and #256 closed; then a new orchestrator for the next portion (#239, #247 move to wave 2).
 * 2026-12-11: #238 review-3 fixes pushed: 238-opal-data @ 0b50e62 (on 8b433b7); tests 0 failures, check as dev; no ids added or dropped (texts changed: data_time_overlap, data_season_range scope, singulars; new texts under data_comp_bins, data_missing_value, data_column_type). Orchestrator read the fix diff (log1p, bin tolerance and negative edges, overlap rows, integer classes, empty area). PR #253 ready for the user to merge (CI on the new head).
+* 2026-12-11: #256 ready: 256-plot-opal-data @ 3fde39e (one commit on 238-opal-data 8b433b7); tests pass, check NOTEs as before; check_pkgdown not run (quarto R package missing; Rd topics listed by script); ids plot_no_data, plot_unknown_fleet, plot_type. PNGs on claude/opal-milestone-1-256-plot-opal-data (c39138a). Started pre-PR reviewer (opus, session_01DnfY2FgKS7k4aik9n8cdkd; branch claude/opal-milestone-1-256-review). Rebase onto 0b50e62 / dev with the fixes.

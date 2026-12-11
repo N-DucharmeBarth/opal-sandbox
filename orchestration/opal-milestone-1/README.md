@@ -145,3 +145,4 @@ stage 5) proposed to the user.
 * W12 (#255) named units (`issue-draft-17-named-units.md`): unit names in the data tables, spec §3 and §9.1 (incl. #238's added ids); depends on #238; before #240 and #247. Large model.
 * W13 (#256) `plot.opal_data()` (`issue-draft-18-plot-opal-data.md`): depends on #238. Smaller model.
 * Wave 1 order: #238 -> {#239, W12} -> {#247, W13}; at most two workers.
+* Wave 1 scope (user, 2026-12-11): wave 1 ends when #253 (#238) has merged and #255 and #256 are closed. #239 and #247 go to a new orchestrator (wave 2). End of wave 1: devlog entry, DESIGN.md §11 proposals (new-engine default spawning fraction, stage 7; fishery-term selectivity, stage 5; plus any from the #238 reviews), and a wave 2 kickoff section here with the open follow-ups (December-January seasons for #239; spec items from #238's reviews).

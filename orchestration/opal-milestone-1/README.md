@@ -142,6 +142,6 @@ text; every approval through the orchestrator; Project board card moves via
 stage 5) proposed to the user.
 
 ## Wave 1 additions (2026-12-11, user)
-* W12 named units (`issue-draft-17-named-units.md`): unit names in the data tables, spec §3 and §9.1 (incl. #238's added ids); depends on #238; before #240 and #247. Large model.
-* W13 `plot.opal_data()` (`issue-draft-18-plot-opal-data.md`): depends on #238. Smaller model.
+* W12 (#255) named units (`issue-draft-17-named-units.md`): unit names in the data tables, spec §3 and §9.1 (incl. #238's added ids); depends on #238; before #240 and #247. Large model.
+* W13 (#256) `plot.opal_data()` (`issue-draft-18-plot-opal-data.md`): depends on #238. Smaller model.
 * Wave 1 order: #238 -> {#239, W12} -> {#247, W13}; at most two workers.

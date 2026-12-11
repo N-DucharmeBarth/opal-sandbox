@@ -24,8 +24,8 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W10 | #246 | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
 | W11 | #247 | draft | W1 | no | inv. 8; no converter in 1a |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
-| W12 | (draft 17) | draft | W1 | after #253 merges (wave 1, with #239) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
-| W13 | (draft 18) | draft | W1 | after #253 merges (wave 1, with #247) | principle 3; plot.opal_data(), tables only |
+| W12 | #255 | draft | W1 | after #253 merges (wave 1, with #239) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
+| W13 | #256 | draft | W1 | after #253 merges (wave 1, with #247) | principle 3; plot.opal_data(), tables only |
 
 Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked here).
 
@@ -95,3 +95,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: user: overlap error also for indices (per series) and compositions (per fleet, type, sex). Full fix list re-sent to the worker after the limit reset.
 * 2026-12-11: #238 review-2 fixes and user decisions in: 238-opal-data @ 8b433b7 (+ cd8c4bb, 8b433b7 on bd49d07; base 0016794); tests 0 failures, check as dev; nine spec additions. Orchestrator read the overlap check (per key and year, months covered via season table; exact duplicates stay data_duplicate). Notes at 01da241. Open-PR command sent to the user; worker kept for the Copilot round.
 * 2026-12-11: user opened PR #253 (#238); no Copilot review (user reviewing with another tool). Discussed units, sexes, bins, plotting. User: named units as a separate issue before #240; keep the female/male/NA set for now (widen with partitions); plot.opal_data() as its own issue; both in this wave. Drafts issue-draft-17-named-units.md (W12) and issue-draft-18-plot-opal-data.md (W13). Wave 1 order after #253 merges: {#239, W12} then {#247, W13} (#247 after W12 so its tables carry named units).
+* 2026-12-11: user created #255 (named units, W12) and #256 (plot.opal_data(), W13) in milestone 1 (plain issues, not sub-issues: one issue per PR, milestone as umbrella).

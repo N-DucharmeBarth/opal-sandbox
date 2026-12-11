@@ -25,7 +25,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W11 | #247 | draft | W1 | no | inv. 8; no converter in 1a |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
 | W12 | #255 | **in progress** (worker) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
-| W13 | #256 | **reviewed, waits for #253** (256-plot-opal-data @ f77ae0d on 0b50e62) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
+| W13 | #256 | **ready to open** (256-plot-opal-data @ e0bddc3 on dev 6e4be08) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
 
 Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked here).
 
@@ -110,3 +110,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: #255 early questions: opal_units() catalogue (strict names; weight/numbers = model units); bin_units column only when given (keeps #238 objects identical); new ids data_units_dimension, data_comp_bin_units_mixed; two #238 tests change 'kg' (now valid) to 'kilo'; spec: model units length cm, mass kg, count 1000s (biomass in t, 0.2.0's convention); setup_units_converted reserved (§9.4), indices not converted; keep 'weight' catch default. 1-4, 6 accepted; 5 (count 1000s vs n) and 7 (keep default vs error) asked of the user. Note for #256 follow-up: catch panels by units split t and kg fleets once #255 lands (convert to a common mass unit in the plot then).
 * 2026-12-11: user: count_units default 1000s; catch units REQUIRED (error, e.g. data_units_missing, replacing data_default_units, unreleased). Sent to the #255 worker.
 * 2026-12-11: #256 style changes in (530c6d8 on 0b50e62; PNGs f89e84e; bubbles, stacked catch bars, brand palette/turbo, white theme); worker still processing the rebase onto dev and explicit-units messages. User: catch plot converts to a common weight unit: given to #255 (named units exist only there), after #256 merges and #255 rebases.
+* 2026-12-11: #256 rebased onto upstream dev 6e4be08: 256-plot-opal-data @ e0bddc3 (4 commits; +715 lines in R/plot-opal-data.R, R/plot-style.R, tests, Rd, NAMESPACE, _pkgdown.yml); tests pass, check as dev; explicit catch units. pr-draft fix asked (Title line, stale stacked note). Gemini review prompt given to the user (branch tip vs dev, intended choices listed).

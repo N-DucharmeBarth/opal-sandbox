@@ -24,7 +24,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W10 | #246 | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
 | W11 | #247 | draft | W1 | no | inv. 8; no converter in 1a |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
-| W12 | #255 | **in progress** (worker) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
+| W12 | #255 | **in review** (255-named-units @ 810adad on 6e4be08) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
 | W13 | #256 | **PR #257 open** (256-plot-opal-data @ e0bddc3) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
 
 Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked here).
@@ -113,3 +113,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: #256 rebased onto upstream dev 6e4be08: 256-plot-opal-data @ e0bddc3 (4 commits; +715 lines in R/plot-opal-data.R, R/plot-style.R, tests, Rd, NAMESPACE, _pkgdown.yml); tests pass, check as dev; explicit catch units. pr-draft fix asked (Title line, stale stacked note). Gemini review prompt given to the user (branch tip vs dev, intended choices listed).
 * 2026-12-11: user opened #256 as upstream PR #257. User asked whether 'calendar time' in the PR/issue is accurate before #239; answered (opal_data dates are calendar year + month/season per invariant 8; #239 adds the model calendar, year_start_month and the Dec-Jan season rule; example plots used the test helper's model-year dating).
 * 2026-12-11: #255 reported ready at cc67ca2 (one commit on 6e4be08; tests 0 failures, check as dev, pkgdown OK, #238-style objects identical) but before applying the required-units decision (messages crossed). Re-sent: apply required units now; review starts on the next head; catch-plot conversion after PR #257 merges.
+* 2026-12-11: #255 required units applied: 255-named-units @ 810adad (data_units_missing; data_default_units removed from code and spec); tests 0 failures, check as dev, pkgdown clean; notes 0af61a6. Started pre-PR reviewer (opus, session_01DnfY2JntPpPg5cQCicQgXD; branch claude/opal-milestone-1-255-review). Catch-plot tonnes conversion: one extra commit after PR #257 merges.

@@ -25,7 +25,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W11 | #247 | draft | W1 | no | inv. 8; no converter in 1a |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
 | W12 | #255 | **PR #258 open** (255-named-units @ 5d6f9d8; merge after #257, plot commit pending) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
-| W13 | #256 | **PR #257 open, ready to merge** (256-plot-opal-data @ bc237e1) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
+| W13 | #256 | **merged as PR #257** (dev ba1ff33) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
 
 Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked here).
 
@@ -119,3 +119,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: user's Gemini review of PR #257 (on 530c6d8): 3 'blocking' (no-data message condition inverted; catch bars span gaps; duplicate-label collision crashes), 5 should-fix, 4 nits, 5 DQs. All accepted plus readability items (index bubble size, gold contrast, alpha, comp borders, axis titles/zero baseline); list in prs/256-plot-opal-data/review-gemini-fixes.md, sent to the worker. Follow-ups: per-sex normalisation, areas, planned tables, wrapping-season year mismatch catch vs availability (#239).
 * 2026-12-11: user opened #255 as upstream PR #258 (at 5d6f9d8), to merge after #257; Gemini review prompt for #255 given to the user.
 * 2026-12-11: #256 Gemini-review fixes in: 256-plot-opal-data @ bc237e1 (one commit on e0bddc3; all 17 items; new ids plot_fleets, plot_unknown_argument); tests pass (189 expectations in the plot file), check as dev; PNGs re-rendered and looked at. PR #257 ready to merge; then #258 rebases and adds the plot unit conversion.
+* 2026-12-11: user merged #257 (#256; dev ba1ff33). #255 worker: rebase + plot unit conversion. #256 worker: fast-forward fork dev, then archive.

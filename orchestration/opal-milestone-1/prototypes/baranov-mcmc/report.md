@@ -31,7 +31,7 @@ section 5). Sandbox research only.
   * **Stan-metric runs:** cut to 4 × (150 + 150) for all four variants
     alike. A 4 × (500 + 500) run had not finished one chain after 3.7 h.
 * **Timing:** the NUTS runs shared 4 cores with up to 12 processes, and a
-  container restart killed two runs, which were rerun. Time per ESS is
+  container restarts killed runs, which were rerun. Time per ESS is
   therefore gradient calls × a quiet single-process benchmark of ms per
   gradient (`bench-gradient.csv`), divided by ESS.
 * **Ms per gradient (quiet benchmark):**
@@ -127,13 +127,21 @@ per gradient.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Baranov k = 3 | 69 / 53 | 0 | 17 | 1.38 | 9 | 1.002 / 1242 | 2019 / 729 / 727 | 94k | 0.44 | 0.72 | 0.434 (0.404–0.466) | 104 |
 | Pope 1 pulse | 55 / 72 | 90 | 186 | 1.65 | 7 | 1.001 / 1195 | 1879 / 810 / 761 | 564k | 1.50 | 2.36 | 0.423 (0.393–0.453) | 100 |
-| Pope 4 pulses | PENDING | | | | | | | | | | | |
+| Pope 4 pulses | did not finish: see below | | | | | | | | | | | |
 | Pope 1 pulse, no cap | 47 / 80 | 3 | 87 | 1.85 | 6 | 1.008 / 953 | 1882 / 540 / 865 | 369k | 0.73 | 1.43 | 0.421 (0.392–0.451) | 99 |
 | Estimated F CV 0.05, centred | 100 / 105 | 0 | 38 | 1.72 | 6 | 1.009 / 419 | 1760 / 250 / 1104 | 167k | 0.40 | 1.68 | 0.521 (0.485–0.557) | 130 |
 | Estimated F CV 0.01, centred | 279 / 233 | 0 | 117 | 1.40 | 9 | 1.023 / 148 | 1389 / 80 / 545 | 486k | 1.43 | 13.5 | 0.521 (0.484–0.561) | 129 |
 | Estimated F CV 0.05, non-centred | failed: the joint mode has σF ≈ 4 and a Hessian that is not positive definite, so no dense metric | | | | | | | | | | | |
 
 Truth: depletion 0.4535, SSB_T 108.9.
+
+**Pope 4 pulses did not finish.** It was started three times with the same
+seed, and a container restart ended each attempt. Each time, chains 1, 2
+and 4 finished in 9-25 min, which is Baranov's pace or better. Chain 3 was
+still running after 6.6 h, 6.3 h and 4.3 h. So it has no diagnostics or
+posterior here. Its stuck chain is the same pattern as the slow chain in
+each Pope 1 pulse run (below): warm-up adapting a tiny step on the
+selectivity ridge.
 
 **Catch residual at the draws (Baranov k = 3).** It is at most 1.3e-15 at
 every saved draw, every warm-up draw and 3000 sampled leapfrog points
@@ -271,10 +279,9 @@ metric, since the dense metric is invariant to it. Stan metric, 4 × (150 +
 
 ## Conclusions
 
-*Interim conclusions.* All runs are done except Pope 4 pulses under the
-dense metric. Container restarts killed it twice; on each attempt, three
-chains finished in 10-25 min and chain 3 was still in warm-up after more
-than 6 h. A third attempt is running.
+All runs finished except Pope 4 pulses under the dense metric, whose
+chain 3 did not finish on any of three attempts (4-7 h each, each ended by
+a container restart).
 
 1. **Baranov with k = 3 Newton steps is a sound default under MCMC.**
    * **Accuracy:** the catch is exact to rounding (≤ 1.3e-15) at every
@@ -295,10 +302,14 @@ than 6 h. A third attempt is running.
    2.5% lower in depletion: Pope's catch bias is about 1e-5 near the
    truth and 1% at F × 6. Pope also hides infeasible catch behind its
    smooth cap. Without the cap, abundance can go negative.
-   * Pope's runs were slower in total, but only because one chain per
-     run adapted a tiny step. Otherwise its cheaper gradient made it about
-     twice as fast as Baranov per ESS. That is one seed, so it is not a
-     robust ranking.
+   * Pope's runs were slower in total, because one chain per run adapted
+     a tiny step. Otherwise its cheaper gradient made it about twice as
+     fast as Baranov per ESS.
+   * **The stuck chain recurred in every Pope run:** 1 pulse, 1 pulse
+     without the cap, and 4 pulses, where chain 3 never finished in three
+     attempts. Baranov's chains (same seed) all adapted normally. That is
+     one seed per method, so it suggests, but does not prove, that Pope's
+     warm-up is more fragile here.
 4. **Estimated F (F_method 2 style) is not a drop-in replacement.**
    * **The model changes:** the hierarchical prior on log F informs stock
      size. Depletion goes from 0.43 to 0.52, at catch CV 0.05 and 0.01
@@ -306,7 +317,10 @@ than 6 h. A third attempt is running.
    * **Sampling is worse:** 100 to 279 divergences, a smaller step and
      lower ESS for SSB.
    * **Non-centring:** the non-centred form has a degenerate joint mode,
-     so it cannot use SNUTS's Hessian-based metric at all.
+     so it cannot use SNUTS's Hessian-based metric at all. Under Stan's
+     diagonal metric it beats the centred form 5× per ESS, but both are
+     25-130× slower than the centred form under the dense metric, and
+     both give depletion 0.52.
    * **Recommendation:** if opal offers it, treat it as a separate model
      with its own priors, not as a solver option.
 5. **MCMC guidance.**

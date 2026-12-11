@@ -88,3 +88,28 @@ devlog entry at the end.
 * Whether figures from the NPO blue shark case study should be included and
   which.
 * Where in opal-documentation it goes and whether the site lists it.
+
+## Answers from the user (2026-12-11)
+
+* Document number `ISC/27/SHARKWG-01/XX`. Title: "Parallel development of
+  an opal model for the 2027 ISC North Pacific blue shark stock assessment".
+* Authors: Nicholas D. Ducharme-Barth and Felipe Carvalho, both NOAA
+  Fisheries, Pacific Islands Fisheries Science Center (PIFSC) affiliation as
+  in the example; contact author Ducharme-Barth, email as in the example's
+  `before-body.tex`.
+* Meeting (title-page footnote): "ISC Shark Working Group Data Prep Meeting,
+  11 - 18 January 2027 (JST), Yokohama Japan". Submission deadline
+  2026-12-18.
+* Outcome documents in `sources/` (user upload): SC22 outcomes document and
+  SC22 summary report (Rev01), SSSC01 outcomes document (adopted), FAC20
+  paper (WCPFC23-2026-FAC20). The support section uses these (SC22 replaces
+  "WCPFC22" in the brief); quote only their wording.
+* Funders: voluntary funding for opal development through the WCPFC is
+  provided by the United States, Chinese Taipei and ISSF.
+* Figures: 2-4 from the NPO blue shark case study, made from the cached
+  results in this repository (`case-studies/npo-bsh/vignettes/data/`).
+* Placement: the qmd in opal-documentation `assets/` and its own page on the
+  site.
+* No detail on the 2027 SS3 model (not yet decided). State that the opal
+  model's development will adapt to closely match requirements identified
+  during the 2027 SS3 model development.

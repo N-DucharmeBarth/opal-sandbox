@@ -13,7 +13,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | D3 | #235 | **closed by #250** | - | - | §6 inv. 8, §7 time; no design-doc proposal, orchestrator suggestions given |
 | D4 | #236 | **closed by #250** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
 | W0 | #237 | **closed by #251** | D1-D3 | yes (on proposals) | the contract later items are checked against |
-| W1 | #238 | **PR #253 open** (238-opal-data @ 8b433b7) | W0 | started | inv. 8; fits |
+| W1 | #238 | **PR #253 open** (238-opal-data @ 0b50e62, ready to merge) | W0 | started | inv. 8; fits |
 | W2 | #239 | draft | W1 | no | §7 time (dt a setting); fits |
 | W3 | #240 | draft | W2 | no | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | draft | W2 | no | §5.5/§7 versions plus a map from the start |
@@ -100,3 +100,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: user: start #256 now. Started `Worker: opal milestone 1; #256 plot.opal_data()` (sonnet, session_01DnfY2KcnDhpSoF34ukjotL; fork branch 256-plot-opal-data stacked on 238-opal-data, rebase onto dev after #253 merges; sandbox branch claude/opal-milestone-1-256-plot-opal-data; PNGs of the plots with the notes). #255 and #239 wait for #253.
 * 2026-12-11: #256 early defaults accepted (availability rows per fleet x data type, area scaled per row; month midpoints; comps pooled with honest widths; ids plot_no_data, plot_unknown_fleet, plot_type). Season midpoint for Dec-Jan wrapping seasons: unwrap Dec as month 0, one helper, provisional pending the #239 rule.
 * 2026-12-11: user: wave 1 = #253 merged plus #255 and #256 closed; then a new orchestrator for the next portion (#239, #247 move to wave 2).
+* 2026-12-11: #238 review-3 fixes pushed: 238-opal-data @ 0b50e62 (on 8b433b7); tests 0 failures, check as dev; no ids added or dropped (texts changed: data_time_overlap, data_season_range scope, singulars; new texts under data_comp_bins, data_missing_value, data_column_type). Orchestrator read the fix diff (log1p, bin tolerance and negative edges, overlap rows, integer classes, empty area). PR #253 ready for the user to merge (CI on the new head).

@@ -1,16 +1,21 @@
 # isc-sharkwg-wp-2027: writer notes
 
 Working paper ISC/27/SHARKWG-01/XX, "Parallel development of an opal model
-for the 2027 ISC North Pacific blue shark stock assessment" (Ducharme-Barth
-and Carvalho), placed in opal-documentation.
+for the 2027 ISC North Pacific blue shark stock assessment" (Nicholas D.
+Ducharme-Barth (PIFSC), Philipp Neubauer (Dragonfly Data Science,
+Wellington, New Zealand), Darcy Webber (Quantifish, New Zealand), Felipe
+Carvalho (PIFSC); order and affiliations confirmed by the user via the
+orchestrator), placed in opal-documentation. Only the opal-documentation
+PR is opened; this sandbox branch is the reviewer hand-off and is never
+merged.
 
 ## Branches
 
 | Repository | Branch | Head | Base |
 |---|---|---|---|
-| fork `N-DucharmeBarth/opal-documentation` | `isc-sharkwg-wp-2027` (PR branch) | `9d40905` (one commit) | upstream `main` `415c163` |
-| fork `N-DucharmeBarth/opal-documentation` | `tmp-isc-sharkwg-wp` (throwaway) | `c4e02f5` = PR head + render-only workflow + locally rendered PDF | - |
-| sandbox | `claude/isc-sharkwg-wp-writer` | these notes, `pr-draft.md`, `case-studies/npo-bsh/scripts/04-isc-sharkwg-wp-figures.r` | `claude/isc-sharkwg-wp-orchestrator` |
+| fork `N-DucharmeBarth/opal-documentation` | `isc-sharkwg-wp-2027` (PR branch) | `3a5ad5d` (two commits) | upstream `main` `415c163` |
+| fork `N-DucharmeBarth/opal-documentation` | `tmp-isc-sharkwg-wp` (throwaway) | `69553b2` = PR head + render-only workflow + locally rendered PDF | - |
+| sandbox | `claude/isc-sharkwg-wp-writer` | these notes and `pr-draft.md` | `claude/isc-sharkwg-wp-orchestrator` `7f940ad` |
 
 The user deletes `tmp-isc-sharkwg-wp` afterwards (ref deletes are refused
 from sessions).
@@ -25,11 +30,13 @@ from sessions).
   Discussion; unnumbered Acknowledgements, References; Figures after
   `{{< pagebreak >}}`, every figure with `fig-alt`; forward slashes.
 * `assets/isc-sharkwg-wp-2027/`: `before-body.tex` (new number, title,
-  both authors with PIFSC affiliation, contact email, meeting footnote, blue
+  four authors with superscript affiliations 1 PIFSC, 2 Dragonfly, 3
+  Quantifish, contact email, meeting footnote, blue
   shark photo path `isc-sharkwg-wp-2027/static/bsh.jpg`), `before-title.tex`,
   `doc-class.tex`, `custom-reference-doc.docx`, `fisheries-research.csl`
   (copied unchanged from the example), `references.bib` (new), `static/`
-  (`bsh.jpg` from the example, three figures).
+  (`bsh.jpg` from the example, three figures), `scripts/`
+  (`04-isc-sharkwg-wp-figures.r` and the `wp-numbers.csv` it writes).
 * `assets/isc-sharkwg-2027.qmd`: site page embedding the paper's HTML and
   PDF, as `assets/sc22.qmd` does for the SC22 WP.
 * `_quarto.yml`: navbar menu "ISC docs" > "SHARKWG 2027 data prep".
@@ -40,19 +47,23 @@ from sessions).
 
 ## Figures
 
-`case-studies/npo-bsh/scripts/04-isc-sharkwg-wp-figures.r` reads only
-`npo-bsh-ss3-bridge-cache.rds` and `npo-bsh-opal-cache.rds` (no refit, no
-opal or SS3 run; packages data.table, ggplot2, patchwork, this.path, scales)
-and writes `fig-bridge.png`, `fig-o0.png`, `fig-fits.png` and
-`wp-numbers.csv` (every cache value the text quotes) to
-`case-studies/npo-bsh/isc-sharkwg-wp-figures/` (untracked; PNGs copied to
-the paper's `static/`). Caches: opal 2026-12-09 (opal 0.2.0, 02a0ad2, R
-4.6.2), bridge 2026-10-28 (SS3 3.30.22.1).
+`assets/isc-sharkwg-wp-2027/scripts/04-isc-sharkwg-wp-figures.r` (in the
+opal-documentation branch, by the user's decision; not in the sandbox) runs
+from an opal-sandbox checkout (`OPAL_SANDBOX_DIR`) and reads only
+`case-studies/npo-bsh/vignettes/data/npo-bsh-ss3-bridge-cache.rds` and
+`npo-bsh-opal-cache.rds` (no refit, no opal or SS3 run; packages
+data.table, ggplot2, patchwork, this.path, scales). It writes
+`fig-bridge.png`, `fig-o0.png`, `fig-fits.png` and `wp-numbers.csv` (every
+cache value the text quotes) to `../static` (or `WP_FIG_DIR`). Sandbox
+commit 7f940ad (caches last changed in 114cdb5): opal cache 2026-12-09
+(opal 0.2.0, 02a0ad2, R 4.6.2), bridge cache 2026-10-28 (SS3 3.30.22.1).
+Re-run from its new location: PNGs byte-identical to the committed ones.
 
 ## Verification
 
 * Local render (Quarto 1.11.9, pandoc 3.10, TeX Live 2023 from apt, lualatex)
-  of `assets/isc-sharkwg-wp-2027.qmd` to pdf (15 pages, title page and all
+  of `assets/isc-sharkwg-wp-2027.qmd` to pdf (15 pages; re-rendered after
+  the author change, title page and all
   tables and figures inspected), docx and html: no errors, no unresolved
   citations or cross-references (pdftotext checked for `??`).
   `fisheries-research.csl` is a dependent style: pandoc fetches its parent
@@ -67,7 +78,8 @@ the paper's `static/`). Caches: opal 2026-12-09 (opal 0.2.0, 02a0ad2, R
   (`.github/workflows/tmp-render-isc-sharkwg-wp.yml`: `deploy-connect.yml`
   with the trigger changed to the tmp branch, the deploy step replaced by an
   artifact upload of the paper, its page and the home page): run
-  48900593377, result in the final message to the orchestrator.
+  48900593377 on `c4e02f5` (two authors) and a second run on `69553b2`;
+  results in the final message to the orchestrator.
 
 ## Decisions
 
@@ -99,7 +111,7 @@ Sources: DESIGN = opal `dev/DESIGN.md` at upstream `dev` `ba1ff33`
 (revised 2026-12-10); README = opal `README.md` at `ba1ff33`; VIG =
 `case-studies/npo-bsh/vignettes/npo-bsh-ss3-to-opal.qmd` and its rendered
 HTML; CS-README = `case-studies/npo-bsh/README.md`; NUM =
-`wp-numbers.csv` from the caches; M1 = `orchestration/opal-milestone-1/STATUS.md`
+`assets/isc-sharkwg-wp-2027/scripts/wp-numbers.csv` from the caches; M1 = `orchestration/opal-milestone-1/STATUS.md`
 on `claude/opal-milestone-1-orchestrator`; GIT = upstream opal git history.
 
 | Claim | Source |

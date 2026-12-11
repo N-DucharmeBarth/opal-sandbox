@@ -2,22 +2,22 @@ Add the ISC SHARKWG working paper on a parallel opal model for the 2027 NPO blue
 
 ## Summary
 
-Adds working paper ISC/27/SHARKWG-01/XX, "Parallel development of an opal model for the 2027 ISC North Pacific blue shark stock assessment" (N. D. Ducharme-Barth and F. Carvalho), for the ISC Shark Working Group Data Prep Meeting (11-18 January 2027, Yokohama). It introduces opal, quotes the WCPFC outcome-document paragraphs on its support, describes opal's state of development (0.2.0, milestone 1, the design document's stages), summarises the NPO blue shark bridging case study (2022 S6_base -> single-sex SS3 B2e -> opal), lists what opal cannot yet do, and gives the development plan to the April 2027 assessment meeting. The paper follows the format of ISC/25/SHARKWG-1/05 (pdf with the title-page partials, docx with the reference document, html).
+Adds working paper ISC/27/SHARKWG-01/XX, "Parallel development of an opal model for the 2027 ISC North Pacific blue shark stock assessment" (N. D. Ducharme-Barth, P. Neubauer, D. Webber and F. Carvalho), for the ISC Shark Working Group Data Prep Meeting (11-18 January 2027, Yokohama). It introduces opal, quotes the WCPFC outcome-document paragraphs on its support, describes opal's state of development (0.2.0, milestone 1, the design document's stages), summarises the NPO blue shark bridging case study (2022 S6_base -> single-sex SS3 B2e -> opal), lists what opal cannot yet do, and gives the development plan to the April 2027 assessment meeting. The paper follows the format of ISC/25/SHARKWG-1/05 (pdf with the title-page partials, docx with the reference document, html).
 
 ## Changes
 
 * `assets/isc-sharkwg-wp-2027.qmd` (new): the paper. No code chunks; the three figures are static PNGs.
-* `assets/isc-sharkwg-wp-2027/` (new): title-page partials (`before-body.tex`, `before-title.tex`, `doc-class.tex`), `custom-reference-doc.docx`, `fisheries-research.csl`, `references.bib` and `static/` (blue shark photo, figures). Kept in their own folder so nothing collides with the SC22 working paper's `assets/before-body.tex`.
+* `assets/isc-sharkwg-wp-2027/` (new): title-page partials (`before-body.tex`, `before-title.tex`, `doc-class.tex`), `custom-reference-doc.docx`, `fisheries-research.csl`, `references.bib`, `static/` (blue shark photo, figures) and `scripts/` (the figure script and the cache values the text quotes). Kept in their own folder so nothing collides with the SC22 working paper's `assets/before-body.tex`.
 * `assets/isc-sharkwg-2027.qmd` (new): site page embedding the paper's HTML and PDF, as `assets/sc22.qmd` does.
 * `_quarto.yml`: navbar menu "ISC docs" > "SHARKWG 2027 data prep".
 * `index.qmd`: home-page card for the paper (after the IO yellowfin card); `assets/customizations/components.css` and `assets/images/isc-sharkwg-bsh.jpg`: the fifth card's background.
 
-The figures are made from the cached results of the opal-sandbox case study (`case-studies/npo-bsh/scripts/04-isc-sharkwg-wp-figures.r`, no refits).
+The figures are made by `assets/isc-sharkwg-wp-2027/scripts/04-isc-sharkwg-wp-figures.r` from the cached results of the opal-sandbox NPO blue shark case study (run from a sandbox checkout; no refits).
 
 ## Verification
 
 * Local render of the paper to PDF, DOCX and HTML (Quarto 1.11.9): no errors, citations and cross-references resolved, PDF inspected page by page.
-* Render-only copy of the deploy workflow on fork branch `tmp-isc-sharkwg-wp` (deploy step replaced by an artifact upload): run 48900593377.
+* Render-only copy of the deploy workflow on fork branch `tmp-isc-sharkwg-wp` (deploy step replaced by an artifact upload): run RUNID.
 
 Note: `fisheries-research.csl` is a dependent style; pandoc downloads its parent (`elsevier-harvard`) from www.zotero.org when rendering, as for the original working paper.
 

@@ -13,7 +13,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | D3 | #235 | **closed by #250** | - | - | §6 inv. 8, §7 time; no design-doc proposal, orchestrator suggestions given |
 | D4 | #236 | **closed by #250** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
 | W0 | #237 | **closed by #251** | D1-D3 | yes (on proposals) | the contract later items are checked against |
-| W1 | #238 | **in progress** (worker) | W0 | started | inv. 8; fits |
+| W1 | #238 | **in review** (238-opal-data @ 5269236) | W0 | started | inv. 8; fits |
 | W2 | #239 | draft | W1 | no | §7 time (dt a setting); fits |
 | W3 | #240 | draft | W2 | no | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | draft | W2 | no | §5.5/§7 versions plus a map from the start |
@@ -84,3 +84,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: wave 1 orchestrator started (session_01DnfY2FbP2Ajsejiv7RyBBd), taking over from the wave 0 orchestrator. Wave 1 plan sent to the user: #238, then #239 + #247, pre-PR review on each; waiting for the go to start #238. Sandbox PR #33 merged and the six worker branches deleted (user); later pushes to this branch need a new sandbox PR when the user asks.
 * 2026-12-11: user: go for #238. Started `Worker: opal milestone 1; #238 opal_data()` (opus, session_01DnfY2HtPGgLTWzS4eehUuv; fork branch 238-opal-data; sandbox branch claude/opal-milestone-1-238-opal-data). PR opened by the user once reviewed.
 * 2026-12-11: #238 early design questions: classed conditions `opal_<id>` in R/conditions.R; fleets$units NA allowed for fleets without catch; spec additions data_column_type, data_comp_sex; `...` raises data_table_planned; cv stored as sd_log; CONFIG-SPEC over DESIGN §5.7 wording; bundled-data test helper (not exported). Accepted; catch units default "weight" now with a classed message (opal_data_default_units).
+* 2026-12-11: #238 ready: 238-opal-data @ 5269236 on 0016794 (one commit); tests 0 failures, R CMD check NOTEs as on dev, pkgdown OK; spec additions data_column_type, data_missing_value, data_comp_sex, data_default_units. Open for #242: catch -1 (MFCL missing code) in wcpo_bet/opal_baseline fleet 12 step 265 is rejected by opal_data(); spec §8.2 to say "positive entries"; legacy record must keep it. Notes on claude/opal-milestone-1-238-opal-data (fa05baa). Started pre-PR reviewer (opus, session_01DnfY2HUnT8fJSaYFpmQR59; branch claude/opal-milestone-1-238-review). Worker kept as fixer.

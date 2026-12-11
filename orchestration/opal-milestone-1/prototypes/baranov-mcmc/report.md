@@ -216,12 +216,23 @@ A lognormal penalty (CV 0.05) applies to any catch that cannot be met.
   its Hessian is not positive definite. This is the usual problem of
   optimising a non-centred hierarchical model jointly.
 * The centred form ran, with 100 divergences.
-* With Stan's diagonal metric, 4 × (150 + 150), PENDING:
+* With Stan's diagonal metric, 4 × (150 + 150):
 
-| Variant | Divergences (sampling / warm-up) | Treedepth hits | Mean leapfrog | Max R-hat | Min ESS | ESS SSB_T / depletion | s/ESS depletion | Depletion mean |
+| Variant | Divergences (sampling / warm-up) | Treedepth hits | Mean leapfrog | Max R-hat | Min ESS | ESS SSB_T / depletion | s/ESS depletion | Depletion mean (5–95%) |
 |---|---|---|---|---|---|---|---|---|
-| Estimated F CV 0.05, centred, stan metric | PENDING | | | | | | | |
-| Estimated F CV 0.05, non-centred, stan metric | PENDING | | | | | | | |
+| Estimated F CV 0.05, centred, stan metric | 0 / 96 | 1 | 126 | 2.10 | 6 | 7 / 19 | 52 | 0.525 (0.491–0.561) |
+| Estimated F CV 0.05, non-centred, stan metric | 4 / 80 | 11 | 182 | 2.24 | 5 | 39 / 118 | 10.3 | 0.522 (0.484–0.560) |
+| (reference) Estimated F CV 0.05, centred, dense metric, 4 × (500 + 500) | 100 / 105 | 0 | 38 | 1.72 | 6 | 419 / 1760 | 0.40 | 0.521 (0.485–0.557) |
+
+* **Under the diagonal metric, non-centring helps:** ESS for depletion goes
+  from 19 to 118 and for SSB_T from 7 to 39, and cost per ESS falls five
+  times (52 to 10 s). Both are still far behind the centred form under the
+  dense metric (0.40 s/ESS), and neither converged in 150 + 150 (max R-hat
+  2.1-2.2, again at `sel_log_slope[5]`). The centred run's SSB_T R-hat is
+  1.69.
+* **The posterior does not move:** depletion 0.52 under both
+  parameterisations and both metrics, so the shift from Baranov's 0.43 is
+  the model, not a sampling artefact.
 
 **Non-centred recruitment.** σR is fixed, so rdev = σR z is a fixed
 linear rescaling. Under the dense metric, which is affine invariant, it
@@ -234,9 +245,18 @@ metric, since the dense metric is invariant to it. Stan metric, 4 × (150 +
 
 | Variant | Divergences (sampling / warm-up) | Treedepth hits | Mean leapfrog | Max R-hat | Min ESS | ESS SSB_T / depletion | s/ESS depletion | Depletion mean (5–95%) |
 |---|---|---|---|---|---|---|---|---|
-| Baranov k = 3, raw scale | PENDING | | | | | | | |
+| Baranov k = 3, raw scale | 25 / 69 | 168 | 466 | 1.86 | 6 | 58 / 443 | 12.5 | 0.436 (0.407–0.465) |
 | Baranov k = 3, rescaled | 9 / 45 | 173 | 489 | 1.98 | 6 | 127 / 370 | 11.3 | 0.435 (0.403–0.468) |
 | (reference) Baranov k = 3, dense metric, 4 × (500 + 500) | 69 / 53 | 0 | 17 | 1.38 | 9 | 1242 / 2019 | 0.44 | 0.434 |
+
+* **Rescaling helps little:** against the raw scale, treedepth hits are
+  unchanged (173 against 168); it raises ESS for SSB_T from 58 to 127 but
+  lowers it for depletion (443 to 370), and leaves cost per ESS about the
+  same (12.5 against 11.3 s). Both are about 28 times the dense metric's
+  cost and unconverged at `sel_log_slope[5]` (R-hat 1.9-2.0). The
+  posteriors agree (depletion 0.436 / 0.435 / 0.434).
+* **Why:** the poor mixing is the correlated slope ridge, which a diagonal
+  metric cannot fix by rescaling; the dense metric's correlations do.
 
 **B3, no hard caps.**
 * **Baranov has no cap.** It returns NaN at infeasible catch (test 2).
@@ -251,11 +271,10 @@ metric, since the dense metric is invariant to it. Stan metric, 4 × (150 +
 
 ## Conclusions
 
-*Interim conclusions.* Four runs are still running: Pope 4 pulses under
-the dense metric, and three under Stan's metric (Baranov k = 3 raw, and
-estimated F centred and non-centred). A container restart at 18:40 UTC
-killed two of them, which were restarted. These conclusions will be
-revised when the runs finish.
+*Interim conclusions.* All runs are done except Pope 4 pulses under the
+dense metric. Container restarts killed it twice; on each attempt, three
+chains finished in 10-25 min and chain 3 was still in warm-up after more
+than 6 h. A third attempt is running.
 
 1. **Baranov with k = 3 Newton steps is a sound default under MCMC.**
    * **Accuracy:** the catch is exact to rounding (≤ 1.3e-15) at every
@@ -296,6 +315,10 @@ revised when the runs finish.
      logistic slopes before blaming the catch method.
    * **Metric:** SNUTS's dense metric is affine invariant, so rescaling
      (B2) and non-centring with fixed σ (σR) cannot help under it.
-   * **Stan's diagonal metric:** the rescaled Baranov run still needed
-     489 leapfrog steps per iteration, at 26× the dense metric's cost per
-     ESS for depletion.
+   * **Stan's diagonal metric** is the wrong tool for this model: raw or
+     rescaled (B2), Baranov needed 466-489 leapfrog steps per iteration, at
+     about 28× the dense metric's cost per ESS for depletion, and did not
+     converge in 150 + 150. Non-centring F (B1) helps under it (5× cheaper
+     per ESS) but stays 25× behind the centred form under the dense metric.
+     The dense metric needs a positive-definite Hessian at the mode, which
+     rules out the non-centred estimated-F form.

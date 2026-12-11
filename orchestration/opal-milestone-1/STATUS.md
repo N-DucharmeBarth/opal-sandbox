@@ -24,7 +24,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W10 | #246 | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
 | W11 | #247 | draft | W1 | no | inv. 8; no converter in 1a |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
-| W12 | #255 | **in review** (255-named-units @ 810adad on 6e4be08) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
+| W12 | #255 | **PR #258 open** (255-named-units @ 5d6f9d8; merge after #257, plot commit pending) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
 | W13 | #256 | **PR #257 open** (256-plot-opal-data @ e0bddc3) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
 
 Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked here).
@@ -117,3 +117,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: #255 review (claude/opal-milestone-1-255-review @ 0b23dc9): 0 blocking, 1 should-fix (S1: #256's composition plot pools mm and cm samples on one axis: convert bins too in the post-#257 plot commit), 5 nits (fix now), 4 DQs (DESIGN.md §9 says lengths in cm but length_units is now a setting -> end-of-wave DESIGN proposal; 0.1 factors not bit-exact; tag/close-kin counts are individuals; model units global across partitions). ids/texts match spec §9.1 (scripted), 13/13 mutants caught, #238 objects identical, #256 tests pass on a local merge (trivial _pkgdown.yml conflict). Reviewer archived.
 * 2026-12-11: #255 nits fixed: 255-named-units @ 5d6f9d8 on 6e4be08 (new id units_argument; NA index units take the series' unit; summary() bin_units; singular row messages (6 #238 test strings, text only); .opal_unit_convert() bit-exact mm->cm); tests 0 failures, check as dev; notes 7d2a116. Waiting for PR #257 to merge, then rebase + plot unit conversion commit.
 * 2026-12-11: user's Gemini review of PR #257 (on 530c6d8): 3 'blocking' (no-data message condition inverted; catch bars span gaps; duplicate-label collision crashes), 5 should-fix, 4 nits, 5 DQs. All accepted plus readability items (index bubble size, gold contrast, alpha, comp borders, axis titles/zero baseline); list in prs/256-plot-opal-data/review-gemini-fixes.md, sent to the worker. Follow-ups: per-sex normalisation, areas, planned tables, wrapping-season year mismatch catch vs availability (#239).
+* 2026-12-11: user opened #255 as upstream PR #258 (at 5d6f9d8), to merge after #257; Gemini review prompt for #255 given to the user.

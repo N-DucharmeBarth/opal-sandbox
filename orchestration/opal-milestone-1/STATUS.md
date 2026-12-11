@@ -25,7 +25,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W11 | #247 | draft | W1 | no | inv. 8; no converter in 1a |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
 | W12 | #255 | **in progress** (worker) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
-| W13 | #256 | **ready to open** (256-plot-opal-data @ e0bddc3 on dev 6e4be08) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
+| W13 | #256 | **PR #257 open** (256-plot-opal-data @ e0bddc3) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
 
 Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked here).
 
@@ -111,3 +111,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: user: count_units default 1000s; catch units REQUIRED (error, e.g. data_units_missing, replacing data_default_units, unreleased). Sent to the #255 worker.
 * 2026-12-11: #256 style changes in (530c6d8 on 0b50e62; PNGs f89e84e; bubbles, stacked catch bars, brand palette/turbo, white theme); worker still processing the rebase onto dev and explicit-units messages. User: catch plot converts to a common weight unit: given to #255 (named units exist only there), after #256 merges and #255 rebases.
 * 2026-12-11: #256 rebased onto upstream dev 6e4be08: 256-plot-opal-data @ e0bddc3 (4 commits; +715 lines in R/plot-opal-data.R, R/plot-style.R, tests, Rd, NAMESPACE, _pkgdown.yml); tests pass, check as dev; explicit catch units. pr-draft fix asked (Title line, stale stacked note). Gemini review prompt given to the user (branch tip vs dev, intended choices listed).
+* 2026-12-11: user opened #256 as upstream PR #257. User asked whether 'calendar time' in the PR/issue is accurate before #239; answered (opal_data dates are calendar year + month/season per invariant 8; #239 adds the model calendar, year_start_month and the Dec-Jan season rule; example plots used the test helper's model-year dating).

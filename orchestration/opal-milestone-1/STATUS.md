@@ -13,7 +13,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | D3 | #235 | **closed by #250** | - | - | §6 inv. 8, §7 time; no design-doc proposal, orchestrator suggestions given |
 | D4 | #236 | **closed by #250** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
 | W0 | #237 | **closed by #251** | D1-D3 | yes (on proposals) | the contract later items are checked against |
-| W1 | #238 | **ready to open** (238-opal-data @ 8b433b7) | W0 | started | inv. 8; fits |
+| W1 | #238 | **PR #253 open** (238-opal-data @ 8b433b7) | W0 | started | inv. 8; fits |
 | W2 | #239 | draft | W1 | no | §7 time (dt a setting); fits |
 | W3 | #240 | draft | W2 | no | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | draft | W2 | no | §5.5/§7 versions plus a map from the start |
@@ -24,6 +24,8 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W10 | #246 | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
 | W11 | #247 | draft | W1 | no | inv. 8; no converter in 1a |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
+| W12 | (draft 17) | draft | W1 | after #253 merges (wave 1, with #239) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
+| W13 | (draft 18) | draft | W1 | after #253 merges (wave 1, with #247) | principle 3; plot.opal_data(), tables only |
 
 Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked here).
 
@@ -92,3 +94,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: user decisions on review-2: DQ1 error now (data_time_overlap, catch only); DQ2 yes, opal_data(<opal_data>) re-validates; DQ4 no indices$sex. Sent to the worker. Worker turn failed on the account's spend limit (status "failed", worker_epoch 5, unpushed work in its container); fixes not pushed yet. Waiting for the limit to reset, then re-send.
 * 2026-12-11: user: overlap error also for indices (per series) and compositions (per fleet, type, sex). Full fix list re-sent to the worker after the limit reset.
 * 2026-12-11: #238 review-2 fixes and user decisions in: 238-opal-data @ 8b433b7 (+ cd8c4bb, 8b433b7 on bd49d07; base 0016794); tests 0 failures, check as dev; nine spec additions. Orchestrator read the overlap check (per key and year, months covered via season table; exact duplicates stay data_duplicate). Notes at 01da241. Open-PR command sent to the user; worker kept for the Copilot round.
+* 2026-12-11: user opened PR #253 (#238); no Copilot review (user reviewing with another tool). Discussed units, sexes, bins, plotting. User: named units as a separate issue before #240; keep the female/male/NA set for now (widen with partitions); plot.opal_data() as its own issue; both in this wave. Drafts issue-draft-17-named-units.md (W12) and issue-draft-18-plot-opal-data.md (W13). Wave 1 order after #253 merges: {#239, W12} then {#247, W13} (#247 after W12 so its tables carry named units).

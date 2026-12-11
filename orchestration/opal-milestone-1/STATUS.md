@@ -129,3 +129,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: #258 plot review fixes in: 255-named-units @ 645cdd8 (x label per type, panel order by size_units, tests incl. both mutants killed); tests 0 failures, check as dev. Ready to merge.
 * 2026-12-11: user merged #258 (#255; dev 323ad5f). Wave 1 complete (#254, #257, #258). #255 worker: fast-forward fork dev, then archive. Wave 2 kickoff written in README; #239 and #247 ready.
 * 2026-12-11: wave 1 records (notes, drafts, reviews, PNGs) copied here from the seven worker/reviewer sandbox branches, so those branches can be deleted. Devlog entry pushed to main (e0ee9e1). DESIGN.md proposals and branch-deletion command sent to the user.
+* 2026-12-11: fork dev fast-forwarded to 323ad5f (by the #255 worker); #255 worker archived. No workers running.

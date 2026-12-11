@@ -177,3 +177,4 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 !orchestration/*/prototypes/*/*.md
 !orchestration/*/prototypes/*/*.[rR]
 !orchestration/*/prototypes/*/*.csv
+!orchestration/*/example-report/**

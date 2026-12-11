@@ -1,0 +1,127 @@
+---
+bibliography: assets/references.bib
+csl: assets/fisheries-research.csl
+format:
+  pdf:
+    toc: true
+    number-sections: true
+    colorlinks: true
+    template-partials:
+      - assets/doc-class.tex
+      - assets/before-title.tex
+      - assets/before-body.tex
+  docx:
+    reference-doc: assets/custom-reference-doc.docx
+    title: Updated blue shark CPUE from US Hawai'i longline fisheries; 2002-2023
+    subtitle: ISC/25/SHARKWG-1/05
+    author: Nicholas D. Ducharme-Barth
+    toc: true
+    number-sections: true
+    colorlinks: true
+  html:
+    toc: true
+    number-sections: true
+    colorlinks: true
+    embed-resources: true
+---
+
+{{< pagebreak >}}
+
+# Abstract {.unnumbered}
+
+Standardized catch-per-unit-of-effort (CPUE) of blue shark *Prionace glauca* from the Hawai'i based longline fleet was updated through 2023 using the previous generalized linear modeling (GLM) approach. Standardized CPUE has declined for both the deep-set and shallow-set sectors of the fishery over the last 3 years. However, changes in the deep-set sector of the fishery, notably a switch in leader material and bait type, as well as limitations in the standardization approach used make it difficult to discern whether this decline is representative of the underlying spawning stock.
+
+# Introduction {#sec-introduction}
+
+Blue shark *Prionace glauca* are a pelagic shark globally distributed in sub-tropical and temperate waters [@nakano_biology_2008]. They are most often associated with the epipelagic layer (e.g., <200m depth) and are frequently encountered as a part of commercial longline fishing operations [@campana_transboundary_2016].
+
+There are two main commercial longline fishing sectors operating around the main Hawaiian Islands, deep-set and shallow-set, both of which commonly encounter blue shark as a non-retained bycatch species. The deep-set fishery targets tropical tunas (e.g., bigeye tuna *Thunnus obesus*) via deep-setting ($\sim200$m) of the fishing gear during the day. The shallow-set fishery targets swordfish *Xiphias gladius* via shallow-setting ($\sim60$m) of fishing gear at night.
+
+Both sectors have undergone changes to operations over the years. High interactions with protected turtle species forced a two-year closure of the shallow-set fishery (2003-2004) re-opening as transformed fishery with restrictions on hook type, bait type, and setting behavior. The deep-set fishery preempted a 2023 wire leader ban put in place to reduce shark bycatch by voluntarily switching to monofilament leaders beginning in 2021 (@fig-gear-summary-leader). Also in 2021, the deep-set sector switched predominantly from using saury to milkfish as bait (@fig-gear-summary-bait), likely due to economic conditions (e.g., increased cost of Pacific saury *Cololabis saira* given declines in the stock status).
+
+This document provides an update of blue shark standardized catch-per-unit-of-effort (CPUE) using the previously used generalized linear modeling (GLM) approach [@walsh_catch_2013;@kohin_catch_2016] and longline observer data through 2023. However, the previously described changes to the fishery prevent the analysis of a single uninterrupted time series of fisheries data for either sector. For the deep-set sector, analysis was considered in two periods, 2002-2020 & 2021-2023, while the shallow-set only analyzed the post-closure period 2005-2023. 
+
+# Methods {#sec-methods}
+
+A strict update of blue shark standardized CPUE from both sectors in the Hawai'i longline was calculated following the approach taken by Walsh et al. [-@walsh_catch_2013] as this was the approach used to standardize CPUE for blue shark in the two previous stock assessments [@isc_stock_2017;@isc_stock_2022]. This approach is briefly described here, however readers seeking additional detail should reference the previous reports [@walsh_catch_2013;@kohin_catch_2016].
+
+Blue shark CPUE was standardized using a delta-lognormal GLM approach where the standardized CPUE was calculated as the product ($\pi\mu$) of the two sub-models, noting that $\mu$ was corrected for log-transformation bias:
+$$
+\begin{split}
+  z \sim Bernoulli(\pi)& \\
+  logit(\pi) = &\alpha_1 + \beta_{1,YEAR}+\beta_{1,QTR}+\beta_{1,REGION}+\beta_{1,SST}+ \\
+  &\beta_{1,BAIT}+\beta_{1,YEAR:QTR}+\beta_{1,QTR:REGION}
+\end{split}
+$$
+
+$$
+\begin{split}
+	Y \sim Normal(\mu)&;\quad Y>0 \\
+	log(\mu) = &\alpha_2 + \beta_{2,YEAR}+\beta_{2,QTR}+\beta_{2,REGION}+\beta_{2,VESSEL\;LENGTH}+ \\
+  &\beta_{2,BAIT}+\beta_{2,YEAR:QTR}+\beta_{2,QTR:REGION} \\
+  \mu = &exp(Y+\mathbb{V}(Y)/2)
+\end{split}
+$$
+
+The standardized index is calculated as the annual means of the standardized CPUE predictions for each observation. The variance around the estimate of standardized CPUE was calculated as the variance of the two sub-models, assuming independence.
+
+$$
+\mathbb{V}(\pi\mu) =\mathbb{V}(\pi)*\mathbb{V}(\mu)+\mathbb{V}(\pi)*(\mu)^2+\mathbb{V}(\mu)*(\pi)^2
+$$
+
+As noted in the Introduction, analysis was considered in two separate periods, 2002-2020 & 2021-2023, for the deep-set while the shallow-set only analyzed the post-closure period 2005-2023. 
+
+# Results {#sec-results}
+
+The updated standardized CPUE was consistent with the standardized CPUE used in the previous assessment through the common period of analysis, 2020 (@fig-std-cpue). However, in more recent years since 2021 both sectors show a declining trend. Model diagnostics for each component of the delta-GLM models are shown in Figures [-@fig-encounter-s-diag-a] - [-@fig-pos-d-late-diag-b].
+
+# Discussion {#sec-discussion}
+
+In both sectors, the standardized CPUE appears to decline in the recent period 2021 - 2023. However, changes in the deep-set sector of the fishery, notably a switch in leader material and bait type, as well as limitations in the standardization approach used make it difficult to discern whether this decline is representative of the underlying spawning stock.
+
+As it relates to the standardization approach used, the approach taken by Walsh et al. [-@walsh_catch_2013] does not apply best practices for standardizing CPUE data [@hoyle_catch_2024], especially as it relates to dealing with spatiotemporal variability in catch rates. While there is nothing inherently incorrect with using a delta-GLM approach, it is inappropriate to construct an index as the annual means of the standardized CPUE predictions made for each observation. This implicitly weights the index in proportion to the fishing effort which may not result in an index that is representative of the underlying stock dynamics. A more appropriate approach using delta-GLMs would follow Campbell [-@campbell_constructing_2015] where the index is constructed as a spatially weighted average of predicted standardized CPUE from each spatiotemporal strata defined within a "Walter's Table" [@walters_folly_2003]. However, even in this case, the current analysis only defined 8 spatial regions which may still be overly broad to properly capture spatial variation in catch rates. Defining smaller spatial strata, or moving to an explicit spatiotemporal modelling approach [@thorson_geostatistical_2015] is recommended. Furthermore, explicitly modelling the spatiotemporal correlation structure can allow for more appropriate interpolation of predicted spatial catch-rates in the event that the fishing effort has shifted over time. Lastly, the approach taken by Walsh et al. [-@walsh_catch_2013] should seek to account for the effects of possible catchability changes related to additional recorded covariates such as: vessel random effects, leader type, number of hooks fished, and/or hooks between floats.
+
+Future analysis of this data in support of the upcoming 2027 stock assessment of blue shark should revisit the CPUE standardization in light of these concerns, and build on the spatiotemporal analytic approach described in Ducharme-Barth et al. [-@ducharme-barth_catch_2024].
+
+# Acknowledgements {.unnumbered}
+
+Thank you to the onboard observers and vessel operators for collecting the data that made the current analysis possible.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< pagebreak >}}
+
+# Figures {.unnumbered}
+
+![Distribution of sets relative to observed leader type for both sectors of the fishery over time. Sets missing a leader type are shown in dark blue.](static\gear_summary.bar.yr.leader_type.png){#fig-gear-summary-leader fig-alt="The majority of sets in the deep-set sector used wire leader before switching to monofilament in 2021. The shallow-set sector always used monofilament."}
+
+![Distribution of sets relative to observed bait type for both sectors of the fishery over time.](static\gear_summary.bar.yr.bait_type.png){#fig-gear-summary-bait fig-alt="The majority of sets in the deep-set sector used saury as bait before switching to milkfish in 2021. The shallow-set sector has used mackerel since re-opening in 2005."}
+
+![Standardized catch-per-unit-of-effort (CPUE) of blue shark for both sectors, deep-set and shallow-set, of the US Hawai'i based longline fishery.](static\std-cpue.png){#fig-std-cpue fig-alt="The updated standardized CPUE was consistent with the standardized CPUE used in the previous assessment through the common period of analysis, 2020. However, in more recent years since 2021 both sectors show a declining trend."}
+
+![Diagnostics: encounter probability, shallow-set.](static\encounter.s.diag.a.png){#fig-encounter-s-diag-a}
+
+![Diagnostics: encounter probability, shallow-set.](static\encounter.s.diag.b.png){#fig-encounter-s-diag-b}
+
+![Diagnostics: encounter probability, deep-set 2002-2020](static\encounter.d.early.diag.a.png){#fig-encounter-d-early-diag-a}
+
+![Diagnostics: encounter probability, deep-set 2002-2020](static\encounter.d.early.diag.b.png){#fig-encounter-d-early-diag-b}
+
+![Diagnostics: encounter probability, deep-set 2021-2023](static\encounter.d.late.diag.a.png){#fig-encounter-d-late-diag-a}
+
+![Diagnostics: encounter probability, deep-set 2021-2023](static\encounter.d.late.diag.b.png){#fig-encounter-d-late-diag-b}
+
+![Diagnostics: positive catch, shallow-set.](static\pos.s.diag.a.png){#fig-pos-s-diag-a}
+
+![Diagnostics: positive catch, shallow-set.](static\pos.s.diag.b.png){#fig-pos-s-diag-b}
+
+![Diagnostics: positive catch, deep-set 2002-2020](static\pos.d.early.diag.a.png){#fig-pos-d-early-diag-a}
+
+![Diagnostics: positive catch, deep-set 2002-2020](static\pos.d.early.diag.b.png){#fig-pos-d-early-diag-b}
+
+![Diagnostics: positive catch, deep-set 2021-2023](static\pos.d.late.diag.a.png){#fig-pos-d-late-diag-a}
+
+![Diagnostics: positive catch, deep-set 2021-2023](static\pos.d.late.diag.b.png){#fig-pos-d-late-diag-b}

@@ -25,7 +25,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W11 | #247 | draft | W1 | no | inv. 8; no converter in 1a |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
 | W12 | #255 | draft | W1 | after #253 merges (wave 1, with #239) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
-| W13 | #256 | draft | W1 | after #253 merges (wave 1, with #247) | principle 3; plot.opal_data(), tables only |
+| W13 | #256 | **in progress** (worker, stacked on 238-opal-data) | W1 | after #253 merges (wave 1, with #247) | principle 3; plot.opal_data(), tables only |
 
 Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked here).
 
@@ -97,3 +97,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: user opened PR #253 (#238); no Copilot review (user reviewing with another tool). Discussed units, sexes, bins, plotting. User: named units as a separate issue before #240; keep the female/male/NA set for now (widen with partitions); plot.opal_data() as its own issue; both in this wave. Drafts issue-draft-17-named-units.md (W12) and issue-draft-18-plot-opal-data.md (W13). Wave 1 order after #253 merges: {#239, W12} then {#247, W13} (#247 after W12 so its tables carry named units).
 * 2026-12-11: user created #255 (named units, W12) and #256 (plot.opal_data(), W13) in milestone 1 (plain issues, not sub-issues: one issue per PR, milestone as umbrella).
 * 2026-12-11: user's Gemini review of PR #253 (8b433b7): 2 'blocking' (cv->sd_log precision at extreme cv; negative bin edges and small-bin tolerance), 7 should-fix, 4 nits, 4 DQs. Orchestrator accepted all but N1; fix list in prs/238-opal-data/review-3-fixes.md, sent to the worker. Follow-ups: DQ1 December-January seasons (calendar year, midpoint) for #239; DQ4 default catch units under suppressed messages for #255.
+* 2026-12-11: user: start #256 now. Started `Worker: opal milestone 1; #256 plot.opal_data()` (sonnet, session_01DnfY2KcnDhpSoF34ukjotL; fork branch 256-plot-opal-data stacked on 238-opal-data, rebase onto dev after #253 merges; sandbox branch claude/opal-milestone-1-256-plot-opal-data; PNGs of the plots with the notes). #255 and #239 wait for #253.

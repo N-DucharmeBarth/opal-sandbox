@@ -8,7 +8,7 @@ Orchestrator: this branch (`claude/opal-catch-method-research-orchestrator`).
 | Final report check | done: all tables filled; Pope 4 pulses dense never finished (chain 3 stuck, 3 attempts) |
 | Message to user (findings, DESIGN.md §5.6/§8.2/§11 proposals, follow-ups) | sent 2026-12-11; user: docs PR only, no follow-ups |
 | Docs PR | fork branch `design-catch-mcmc` (99f5943 on upstream/dev 0016794); draft in `prs/design-catch-mcmc/`; waiting for the user to open it |
-| Devlog entry | at the end |
+| Devlog entry | pushed to main (c039f4d) |
 
 ## Log
 * 2026-12-10: brief written by the milestone 1 orchestrator; MCMC worker still running.

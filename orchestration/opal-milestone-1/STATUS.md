@@ -13,7 +13,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | D3 | #235 | **closed by #250** | - | - | §6 inv. 8, §7 time; no design-doc proposal, orchestrator suggestions given |
 | D4 | #236 | **closed by #250** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
 | W0 | #237 | **closed by #251** | D1-D3 | yes (on proposals) | the contract later items are checked against |
-| W1 | #238 | open | W0 | **yes (next)** | inv. 8; fits |
+| W1 | #238 | **in progress** (worker) | W0 | started | inv. 8; fits |
 | W2 | #239 | draft | W1 | no | §7 time (dt a setting); fits |
 | W3 | #240 | draft | W2 | no | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | draft | W2 | no | §5.5/§7 versions plus a map from the start |
@@ -82,3 +82,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-10: #252 (CONTRIBUTING introductions) merged. Clean-up: fork dev fast-forwarded to upstream dev 0016794 (by the orchestrator); fork branches 233-design-decisions, 237-config-spec, contributing-introductions merged but deletion refused (403: needs the N-DucharmeBarth account; user). PR notes, drafts and reviews copied here from worker branches; sandbox DESIGN.md snapshot refreshed from dev; CLAUDE.md pointer and ORCHESTRATION.md §3a lessons updated.
 * 2026-12-11: sandbox PR #33 (this branch into main) opened at the user's request. Deleting the six finished worker branches was refused for sessions (git push --delete and the refs API both 403); command given to the user.
 * 2026-12-11: wave 1 orchestrator started (session_01DnfY2FbP2Ajsejiv7RyBBd), taking over from the wave 0 orchestrator. Wave 1 plan sent to the user: #238, then #239 + #247, pre-PR review on each; waiting for the go to start #238. Sandbox PR #33 merged and the six worker branches deleted (user); later pushes to this branch need a new sandbox PR when the user asks.
+* 2026-12-11: user: go for #238. Started `Worker: opal milestone 1; #238 opal_data()` (opus, session_01DnfY2HtPGgLTWzS4eehUuv; fork branch 238-opal-data; sandbox branch claude/opal-milestone-1-238-opal-data). PR opened by the user once reviewed.

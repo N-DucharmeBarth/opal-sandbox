@@ -10,6 +10,7 @@ Brief: `README.md`. Branch `claude/isc-sharkwg-wp-orchestrator`.
 * 2026-12-11: user: only PR is opal-documentation; no sandbox PR into main. Figure script moved into the opal-documentation branch (assets/isc-sharkwg-wp-2027/scripts/); sandbox branches (this one, writer/reviewer hand-off files) are working branches, never merged. Sent to W1.
 * 2026-12-11: user: no devlog entry for this job (explicit permission to skip).
 * 2026-12-11: user: add Phil and Darcy as co-authors (Philipp Neubauer, Darcy Webber per opal DESCRIPTION). Sent to W1 with default order and provisional affiliations (Dragonfly Data Science; Quantifish); order and affiliations asked of the user.
+* 2026-12-11: user: author order Ducharme-Barth, Neubauer, Webber, Carvalho; provisional affiliations accepted as final. Sent to W1.
 
 ## Plan
 Sections (example structure): unnumbered Abstract; 1 Introduction (purpose, 2027 SS3 assessment, opal in brief, support and funding); 2 Methods (opal's state: 0.2.0, milestone 1, roadmap stages; bridging approach S6 -> B2e -> opal O0-O2); 3 Results (bridge, how far opal reproduces B2e, simplifications); 4 Discussion (gaps, plan to the April 2027 assessment meeting, what is shown there, what the WG decides); unnumbered Acknowledgements, References, Figures.

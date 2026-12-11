@@ -146,3 +146,39 @@ stage 5) proposed to the user.
 * W13 (#256) `plot.opal_data()` (`issue-draft-18-plot-opal-data.md`): depends on #238. Smaller model.
 * Wave 1 order: #238 -> {#239, W12} -> {#247, W13}; at most two workers.
 * Wave 1 scope (user, 2026-12-11): wave 1 ends when #253 (#238) has merged and #255 and #256 are closed. #239 and #247 go to a new orchestrator (wave 2). End of wave 1: devlog entry, DESIGN.md §11 proposals (new-engine default spawning fraction, stage 7; fishery-term selectivity, stage 5; plus any from the #238 reviews), and a wave 2 kickoff section here with the open follow-ups (December-January seasons for #239; spec items from #238's reviews).
+
+## Kickoff for the next orchestrator (wave 2)
+Wave 1 merged #254 (#238 `opal_data()`), #257 (#256 `plot.opal_data()`) and
+#258 (#255 named units, `opal_units()`, CONFIG-SPEC sync); upstream `dev`
+323ad5f. Read `CLAUDE.md`, `opal-patches/ORCHESTRATION.md` (§3a), this
+README, `STATUS.md`, `decisions-summary.md`, opal's `dev/CONFIG-SPEC.md`
+and `dev/DESIGN.md` §5-8, and the wave 1 devlog entry
+(`devlog/nico/2026-12-11-opal-milestone-1-wave-1.md`). First check the
+fork's `dev` equals upstream `dev`. Next ready: #239 (calendar and
+`opal_config()`, large model) and #247 (IO yellowfin long tables, smaller
+model), together (at most two workers). Then #240 and #241.
+
+Carry into the #239 / #247 worker prompts:
+* Model units (#255): `length_units` "cm", `mass_units` "kg",
+  `count_units` "1000s" are global settings taking named units only
+  (CONFIG-SPEC §5.2); #239 holds them; conversion helpers
+  `.opal_unit_to_biomass()` / `.opal_biomass_unit_name()` exist for #243.
+* Catch units are required in `opal_data()` (`data_units_missing`).
+* Open rule for #239: seasons whose months cross the year end (e.g. 12, 1,
+  2): which calendar/model year they belong to, and their midpoint, with
+  `year_start_month`. `plot.opal_data()` uses a provisional rule (December
+  as month 0 of the row's year, only for one circular run) and the catch
+  plot sums by the row's year: align both with #239's rule.
+* Data bins versus model bins: samples carry their own bins (generalised
+  size compositions); how setup maps them onto the model's length
+  structure (opal's rebin and composition-scheme code) needs planning for
+  #241/#243.
+* #247: give `io_yft_obs` named units (catch in t or 1000s as the case
+  study has them; `bin_units` "cm"), and check `plot()` on it.
+* Follow-ups from wave 1 reviews (STATUS.md log, 2026-12-11): fleets kept
+  with no data after empty samples are dropped (does #239 warn?), setup
+  validation collecting messages (#243), comp `sex` closed set until
+  partitions, per-sex normalisation and area facets in plots, a per-table
+  registry for future data kinds, tag counts in individuals.
+* Users review PRs with an outside model as well (the user pastes the
+  review); keep the pre-PR review; route fixes through the worker.

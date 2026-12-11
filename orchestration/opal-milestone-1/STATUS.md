@@ -14,7 +14,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | D4 | #236 | **closed by #250** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
 | W0 | #237 | **closed by #251** | D1-D3 | yes (on proposals) | the contract later items are checked against |
 | W1 | #238 | **merged as PR #254** (dev 6e4be08) | W0 | started | inv. 8; fits |
-| W2 | #239 | draft | W1 | no | §7 time (dt a setting); fits |
+| W2 | #239 | open | W1 | **yes (wave 2)** | §7 time (dt a setting); fits |
 | W3 | #240 | draft | W2 | no | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | draft | W2 | no | §5.5/§7 versions plus a map from the start |
 | W5 | #242 | draft | W3, W4 | no | inv. 4, 5; no contract bump |
@@ -22,9 +22,9 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W7 | #244 | draft | W3, W4 | no | inv. 10; §11 verb naming question |
 | W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
 | W10 | #246 | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
-| W11 | #247 | draft | W1 | no | inv. 8; no converter in 1a |
+| W11 | #247 | open | W1 | **yes (wave 2)** | inv. 8; no converter in 1a |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
-| W12 | #255 | **PR #258 open, ready to merge** (255-named-units @ 645cdd8 on ba1ff33) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
+| W12 | #255 | **merged as PR #258** (dev 323ad5f) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
 | W13 | #256 | **merged as PR #257** (dev ba1ff33) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
 
 Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked here).
@@ -127,3 +127,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: user asked for a separate job: ISC SHARKWG working paper (opal in parallel with SS3 for the 2027 NPO blue shark assessment) for opal-documentation. Brief + example report on branch claude/isc-sharkwg-wp-orchestrator (orchestration/isc-sharkwg-working-paper/); started `Orchestrator: ISC SHARKWG working paper` (opus, session_01DnfY2J1kHTZUK7qQm6UNBq); the user talks to it directly.
 * 2026-12-11: user's Gemini review of the #258 plot commit 7b02542: 0 blocking, 2 should-fix (x label 'Length or weight' when one type mixes named/model units; panel order ignores size_units), 1 nit (tests: same-fleet named+NA sample, expect_plot, in/t/1000s). All sent to the worker; #258 merge waits for this.
 * 2026-12-11: #258 plot review fixes in: 255-named-units @ 645cdd8 (x label per type, panel order by size_units, tests incl. both mutants killed); tests 0 failures, check as dev. Ready to merge.
+* 2026-12-11: user merged #258 (#255; dev 323ad5f). Wave 1 complete (#254, #257, #258). #255 worker: fast-forward fork dev, then archive. Wave 2 kickoff written in README; #239 and #247 ready.

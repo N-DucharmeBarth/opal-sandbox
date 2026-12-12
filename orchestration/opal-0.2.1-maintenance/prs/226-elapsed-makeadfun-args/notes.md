@@ -27,4 +27,4 @@ Commits: 1385505 (#226), 8990429 (makeadfun_args). Cherry-picks onto upstream `m
 * Both new test files pass on a cherry-pick onto upstream/main 34e7515.
 
 ## Open
-* #MAKEADFUN number needed in pr-draft.md (placeholder used).
+* none (#265 filled in).

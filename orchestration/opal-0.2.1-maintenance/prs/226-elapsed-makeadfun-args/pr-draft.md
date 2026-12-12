@@ -1,7 +1,7 @@
-Read a numeric `elapsed` safely; reserve unsupported makeadfun_args (#226, #MAKEADFUN)
+Read a numeric `elapsed` safely; reserve unsupported makeadfun_args (#226, #265)
 
 Closes #226.
-Closes #MAKEADFUN.
+Closes #265.
 
 ## #226: numeric `elapsed`
 
@@ -21,7 +21,7 @@ Fits from `opal_fit()` store `list(build, passes, total)` and were unaffected.
 * Test: a hand-built fit with a numeric `elapsed` (and the other shapes);
   it fails with `$ operator is invalid for atomic vectors` without the fix.
 
-## #MAKEADFUN: unsupported `makeadfun_args`
+## #265: unsupported `makeadfun_args`
 
 `intern`, `integrate`, `profile` and `ADreport` are now rejected with
 "`makeadfun_args` cannot set <names>: opal does not support it/them (...)",
@@ -53,7 +53,7 @@ next to the already reserved `func`, `parameters`, `map`, `random`, `silent`.
   time, other shapes read as `NA` (#226).
 * `opal_obj()`/`opal_fit()` now reject `intern`, `integrate`, `profile` and
   `ADreport` in `makeadfun_args` with an error saying opal does not support
-  them (#MAKEADFUN).
+  them (#265).
 
 ## Verification
 

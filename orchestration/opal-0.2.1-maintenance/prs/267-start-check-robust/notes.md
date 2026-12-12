@@ -1,6 +1,6 @@
 # #267 random-effect start check: worker notes
 
-Branch `267-start-check-robust` on the fork: f37b20b, then 9b4600d (review round), on `upstream/dev`
+Branch `267-start-check-robust` on the fork: f37b20b, 9b4600d (review round), 2403bf3 (Copilot comment), on `upstream/dev`
 8dd3186 (#260 merged). Files: `R/opal-object.R`,
 `tests/testthat/test-random-effect-validation.R`.
 
@@ -203,6 +203,26 @@ Verification on 9b4600d:
 * R CMD check: tests OK, the same 2 pre-existing NOTEs.
 * `phased-estimation.qmd` renders: `random` chunk 2168.93 / 1863.91,
   sigma_R 0.304, no retry message in the page.
+
+## Copilot comment on PR #271 (gradient-side errors)
+
+Valid. In TMB 1.9.25, `gr` -> `ff(x, order = 1)` replaces the error with
+the generic "inner newton optimization failed during gradient calculation"
+only when the inner Newton fails. Any other error after a successful Newton
+(the gradient's AD tape, `solveCholesky`, an allocation failure) reaches
+`gr`'s `try()` with its own message. 9b4600d dropped that message and gave
+the starting-value advice.
+
+Commit 2403bf3: the marker is set again before `gr`. On a gradient failure,
+the caught error is kept unless it is TMB's generic one (new helper
+`.opal_caught_error()`). The message reads "(the gradient evaluation
+failed: <error>)". The starting-value hint is given only when both attempts
+were inner-optimisation failures (an objective-side failure, or a gradient
+failure with the generic error). New test: a mocked `env$ff` that fails at
+`order = 1`, with a specific error (kept, no hint) and then the generic
+error (inner wording plus hint). It errors on 9b4600d.
+
+Verification on 2403bf3: RE test file 13/13, full suite RESULT_SUITE.
 
 ## User command (open the PR)
 

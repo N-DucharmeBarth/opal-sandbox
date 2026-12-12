@@ -51,9 +51,11 @@ finite".
   1. tapes the random-effect Hessian itself, outside TMB's `try()`, so an
      error there (e.g. `bad_alloc`) is caught and kept;
   2. evaluates the objective and gradient at the start and, on failure,
-     keeps the inner error TMB caught (for a failure of the gradient alone,
-     TMB keeps only a generic error, so the message says that the gradient's
-     inner optimisation failed);
+     keeps the error TMB caught. If only the gradient fails, a specific error
+     there (e.g. in the gradient's own tape or solve) is kept as it is.
+     TMB's generic "inner newton optimization failed during gradient
+     calculation" becomes "the inner optimisation of the gradient evaluation
+     failed";
   3. on failure, runs `gc()`, resets the inner start to the configured
      random effects (#232's reset), and tries once more;
   4. if the retry succeeds, emits a `message()`: "The start evaluation of
@@ -68,8 +70,8 @@ finite".
      session), use a machine with more memory, or estimate fewer random
      effects.", or "Initial objective or gradient is not finite: the start
      evaluation of the random effects (rdev_y) failed, even when retried
-     (Newton dropout because ...)." followed by a hint about better starting
-     values.
+     (Newton dropout because ...)." The hint about better starting values
+     is added only when both attempts were inner-optimisation failures.
 * While the Hessian is taped, only R's "restarting interrupted promise
   evaluation" warning (from a retry after a failed taping) is muffled.
 
@@ -92,7 +94,10 @@ before it stops. Successful builds do the same work as before.
   * A Hessian-taping failure is reported as such, with the remedies.
   * Two attempts that fail differently (taping, then the inner Newton) are
     both reported.
-* Full test suite (`NOT_CRAN=true`): 0 failures, 0 errors, 3 skips, 8752 passes.
+  * A specific gradient-side error (mocked in TMB's `ff(order = 1)`) is
+    reported as it is, without the starting-value hint. TMB's generic
+    gradient error gets the inner-optimisation wording and the hint.
+* Full test suite (`NOT_CRAN=true`): RESULT_SUITE.
 * `R CMD check --no-manual --ignore-vignettes`: tests OK; 2 NOTEs, both
   already present on `dev` (hidden `.renvignore`; `head`/`tail` without
   `utils::` in the composition helpers).

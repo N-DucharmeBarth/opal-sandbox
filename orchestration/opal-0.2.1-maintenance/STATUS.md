@@ -17,7 +17,7 @@ posted bodies verbatim (checked against the reader's copy); #232 is in
 |---|---|---|---|---|---|
 | 1 | `232-random-effects-reevaluation` (PR #260, merged 8dd3186) | #232 | R/opal-object.R, R/opal-fit.R | Opus | fits; runtime must not depend on evaluation history (stage 1b random effects) |
 | 2 | `222-224-cessation-growth` (PR #266, merged a856731) | #222, #224 | R/parameters.R, tests | Opus | numeric default change for cessation+SD-linear: NEWS, check EPO bigeye case study |
-| 3 | `221-pooled-composition-bins` | #221 | R/opal-posterior.R, R/opal-residuals.R | Opus | plots only; likelihood unaffected (to confirm) |
+| 3 | `221-pooled-composition-bins` (worker running) | #221 | R/opal-posterior.R, R/opal-residuals.R | Opus | plots only; likelihood unaffected (to confirm) |
 | 4 | `226-elapsed-shape` | #226 | R/opal-compare.R, R/opal-phases.R | Sonnet | fits |
 | 5 | `220-225-227-ci-dev-article` | #220, #225, #227 | render-rmarkdown.yaml, data-raw/, vignettes/opakapaka-fit-review.qmd | Sonnet | fits (no package code) |
 
@@ -76,3 +76,4 @@ User tasks, in order:
 * 2026-12-12 16:54: fork dev fast-forwarded to 8dd3186 by the #232 worker; #232 worker archived.
 * 2026-12-12: user merged PR #266 (dev a856731). Cherry-picks for 0.2.1 so far: 8dd3186 (#260), a856731 (#266), each -m 1. #222/#224 worker asked to fast-forward the fork's dev, then archive. Next per plan: #221 (Opus); #267 investigation running.
 * 2026-12-12 16:59: fork dev fast-forwarded to a856731 by the #222/#224 worker; worker archived.
+* 2026-12-12 17:07: user: start #221 in parallel with #267 if it branches cleanly (checked: #221 files R/opal-residuals.R, R/opal-posterior.R untouched by milestone 1 merges and by #267's R/opal-object.R); orchestrator manages any conflict. Started `Worker: opal 0.2.1 maintenance; #221 implement` (opus, session_01DnfY2GBeXszpCnDgwyduJs; fork branch 221-pooled-composition-bins from dev a856731+; sandbox branch claude/opal-0.2.1-maintenance-221). Close commands for #222/#224 given to the user.

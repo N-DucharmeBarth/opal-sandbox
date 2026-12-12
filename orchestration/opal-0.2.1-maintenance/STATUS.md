@@ -19,7 +19,7 @@ posted bodies verbatim (checked against the reader's copy); #232 is in
 | 2 | `222-224-cessation-growth` (PR #266, merged a856731) | #222, #224 | R/parameters.R, tests | Opus | numeric default change for cessation+SD-linear: NEWS, check EPO bigeye case study |
 | 3 | `221-pooled-composition-bins` (PR #269, merged 1201b09) | #221 | R/opal-posterior.R, R/opal-residuals.R | Opus | plots only; likelihood unaffected (to confirm) |
 | 4 | `226-elapsed-makeadfun-args` (PR #272, merged d2b0b30) | #226 + #265 (makeadfun_args) | R/opal-compare.R, R/opal-phases.R | Sonnet | fits |
-| 5 | `220-225-227-ci-dev-article` (worker running) | #220, #225, #227 | render-rmarkdown.yaml, data-raw/, vignettes/opakapaka-fit-review.qmd | Sonnet | fits (no package code) |
+| 5 | `220-225-227-ci-dev-article` (PR #275) | #220, #225, #227 | render-rmarkdown.yaml, data-raw/, vignettes/opakapaka-fit-review.qmd | Sonnet | fits (no package code) |
 
 Reviewers: Opus for 1-3, Sonnet for 4-5.
 
@@ -109,3 +109,4 @@ User tasks, in order:
 * 2026-12-12: user: when #261 is ready to open, also give a self-contained Gemini review prompt (as for #260).
 * 2026-12-12 22:33: #220/#225/#227 pre-PR review (sonnet, archived): 0 blocking. S1 phased-estimation wording overclaims (only the fixed-effect start changes; failure not reproducible): state what is done. S2 minima_text ignores non-converged starts. S3 NA in check_passed aborts render. 4 nits. Workflow cases, renders (incl. forced one-minimum), cherry-picks clean. Sent to the worker.
 * 2026-12-12 22:37: #220/#225/#227 review round applied: head dff374f (908d59e + 1); diff checked (neutral phased-estimation wording; unconverged starts counted; NA-safe checks; generator installs the validated copy via file.copy). Both articles re-render; mocks of 1/2/3 minima OK. Merges into dev. Ready to open.
+* 2026-12-12: user opened PR #275 (#220/#225/#227 + phased-estimation start) and requested Copilot. Monitor watches it.

@@ -1,11 +1,13 @@
 You are an independent code reviewer for the R package opal (fisheries stock assessment, RTMB). Review one pull request branch. Report only; do not change the branch.
 
 Setup (in a terminal):
-  git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-241 && cd opal-review-241
-  git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 240-parameters-likelihood 241-structure-tables
-  git diff fork/240-parameters-likelihood...fork/241-structure-tables   # the change (4 commits, head 4901acc), stacked on #240 (8f95028), which is on dev 64f8e09
+  git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-268 && cd opal-review-268
+  git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 241-structure-tables
+  git diff origin/dev...fork/241-structure-tables     # PR #268: #241's commits on dev 0d4fc8a (head 11f3303, or later if a fix commit has landed)
   git checkout fork/241-structure-tables
-Review only the #241 commits (the #240 commits are reviewed separately). Read that diff in full, plus dev/CONFIG-SPEC.md §3.4, §5.2-5.8, §5.11, §6.1, §9.2, §9.4, §10, §11 and dev/DESIGN.md §5-7, §11 as changed on the branch. If R is available, run devtools::test(filter = "opal-config|structure|bins|composition") and reproduce any claim you make.
+Read the diff in full, plus dev/CONFIG-SPEC.md §3.4, §5.2-5.8, §5.11, §6.1, §9.2, §9.4, §10, §11 and dev/DESIGN.md §5-7, §11 as changed on the branch. If R is available, run devtools::test(filter = "opal-config|opal-structure") and reproduce any claim you make.
+
+Already reported by Copilot and being fixed (do not repeat; do check related code for siblings of these bugs): the per-sample modal width is counted before the edge tolerance is applied; the no-common-width fallback takes its phase from a different sample than the one it names; spawning timing rows are not checked against the calendar or for full coverage; required versioned quantities are not checked when they have no versions rows at all.
 
 What the PR does: issue #241. opal_config() now writes the structure tables (partitions, partition_groups, timing spawning rows, versions, version_map, recruitment, spawning, outputs) with defaults that describe today's engine, the model length grid (settings length_bin_start/width/count) and an internal mapping of each composition sample's bins onto that grid for setup (#243); plus internal checks of the structure tables and a version lookup.
 

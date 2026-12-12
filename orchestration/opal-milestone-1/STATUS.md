@@ -186,3 +186,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-12: user merged #240 as PR #264 (dev 0d4fc8a; pkgdown re-run). Fork dev fast-forwarded to 0d4fc8a (orchestrator). #240 worker archived; notes, draft and review copied here. #241 worker told to rebase onto 0d4fc8a.
 * 2026-12-12: #241 rebased onto 0d4fc8a: 241-structure-tables @ 11f3303 (4 commits; base checked); full tests pass, check as dev, pkgdown clean. Notes 25dfd0b. Open-PR command sent to the user.
 * 2026-12-12: user opened #241 as PR #268 with a Copilot review requested.
+* 2026-12-12: maintenance: #260 and #266 merged into dev (8dd3186, a856731); #267 (start-check flake, R/opal-object.R) and #221 (pooled tail bins in fit plots; composition-scheme files) in progress there. No clash with #268 (checked: opal-config.R, opal-structure.R, spec, DESIGN); asked #221 to keep rebin_matrix() unchanged; sequence #243 with the maintenance job before it starts.

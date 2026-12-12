@@ -1,0 +1,56 @@
+# Temporary (#267 investigation): never merge.
+on:
+  push:
+    branches: [tmp-267-start-check-probe]
+name: tmp-267-probe
+permissions: read-all
+jobs:
+  pkgdown-mem:
+    runs-on: ubuntu-22.04
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-opal-env
+      - name: Install packages
+        run: |
+          lock <- renv::lockfile_read("renv.lock")
+          if (!is.null(lock$Packages$quarto)) renv::restore(packages = "quarto") else renv::install("quarto@1.5.1")
+          if (!requireNamespace("testthat", quietly = TRUE)) renv::restore(packages = "testthat", prompt = FALSE)
+          renv::install(".")
+        shell: Rscript {0}
+      - name: Start memory sampler
+        run: bash tmp267/sampler.sh > /tmp/mem.log 2>&1 &
+      - name: Build site
+        continue-on-error: true
+        run: |
+          pkg <- pkgdown::as_pkgdown(".", override = list(development = list(mode = "devel")))
+          pkgdown::build_site_github_pages(pkg, new_process = FALSE, install = FALSE, quiet = FALSE)
+        shell: Rscript {0}
+      - name: Memory report
+        if: always()
+        run: bash tmp267/report.sh /tmp/mem.log
+  check-mem:
+    runs-on: ubuntu-22.04
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-opal-env
+        with:
+          r-version: release
+      - name: Install rcmdcheck
+        run: |
+          if (!requireNamespace("rcmdcheck", quietly = TRUE)) renv::restore(packages = "rcmdcheck", prompt = FALSE)
+        shell: Rscript {0}
+      - name: Start memory sampler
+        run: bash tmp267/sampler.sh > /tmp/mem.log 2>&1 &
+      - uses: r-lib/actions/check-r-package@v2
+        continue-on-error: true
+        with:
+          build_args: 'c("--no-manual", "--no-build-vignettes")'
+          args: 'c("--no-manual", "--ignore-vignettes")'
+          error-on: '"error"'
+      - name: Memory report
+        if: always()
+        run: bash tmp267/report.sh /tmp/mem.log

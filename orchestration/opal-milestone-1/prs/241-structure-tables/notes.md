@@ -72,3 +72,40 @@
   biology versions need `version_map` rows (target NA).
 * #242: the legacy adapter writes 0.2.0's `len_bin_*` from these settings
   and the `weight_bin_*` settings for weight compositions.
+
+## Review fixes (review.md, sandbox branch claude/opal-milestone-1-241-review a7fb3a3)
+
+Commit `cbd3874` on `241-structure-tables` (on top of `a55e508`).
+
+* S1: for each candidate width, the grid's phase comes from the samples'
+  modal bins (taken from the first sample whose modal width is a multiple
+  of it). The start is the grid point at or below the smallest lower edge,
+  or the smallest lower edge if that point would be negative. The fallback
+  is the narrowest width on the phase of the first sample with that width.
+  `config_bins_no_common_width` has two texts: different widths, or one
+  width on different offsets. Tests: the 8-10 minus bin gives a grid from
+  5 by 5 with only `ll` rebinned and `ps` the identity; offsets 10/12 give
+  the offsets message; and a negative start. Spec §5.2 and the
+  `config_default_derived` text were updated.
+* N1: a negative or missing share is its own `setup_pool_share` text.
+* N2: spawning `timing` rows are keyed on (process, target, step);
+  duplicates give `setup_duplicate`.
+* N3: `.opal_version_lookup()` checks the map's steps (`setup_reference`).
+* N4: `setup_bins_rebinned` says "(first: length bins of ...)".
+* N5: one tolerance in the grid search and the setting, 1e-8 x the
+  candidate width.
+* D1, D3: spec §5.6 says the table stays one row per step and verbs
+  (#244) expand patterns to rows, and that an index uses its fleet's
+  selectivity (its own curve needs its own fleet).
+* D2: a `spawning` pool without a `recruitment` row is `setup_reference`
+  in stage 1a (spec §5.7, §9.4), with a test.
+* D4: `print()` shows "Length bins: 10-205 cm by 5 (39)" when the grid is
+  set, with a test.
+
+Verification: `test-opal-structure.R` and `test-opal-config.R` pass.
+`R CMD check --no-manual --ignore-vignettes` (full suite, no failures)
+gives 2 NOTEs, the same as `dev`.
+
+Pending: rebase onto `upstream/dev` once #240 has merged (the review's
+resolution of the four conflicts; muffle the length-grid messages in
+#240's tests).

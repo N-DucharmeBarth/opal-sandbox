@@ -32,14 +32,17 @@ once.
   * the settings `length_bin_start`, `length_bin_width`,
     `length_bin_count` and `length_edge_tol` (1e-8 x width);
   * by default derived from the length compositions, with edges converted
-    to `length_units` and message `config_default_derived`. The start is the
-    smallest lower edge. The width is the largest of the samples' most
-    common bin widths on which every sample's bins of its most common
-    width fall. The count reaches the largest upper edge.
+    to `length_units` and message `config_default_derived`. The width is
+    the largest of the samples' most common bin widths whose bins, in
+    every sample, fall on one grid (their phase sets the grid's). The start
+    is the grid point at or below the smallest lower edge, and the count
+    reaches the largest upper edge. An odd first or last bin shifts
+    neither width nor phase.
   * `io_yft_obs` gives 10-205 cm by 5 cm. Its 195-198 and 198-205 cm bins
     are rebinned in setup; they do not set a 1 cm grid.
-  * Samples with no common width (cm and inch) get the narrowest width
-    (`config_bins_no_common_width`).
+  * Samples with no common grid (cm and inch, or one width on different
+    offsets) get the narrowest width (`config_bins_no_common_width`).
+  * `print()` shows the grid ("Length bins: 10-205 cm by 5 (39)").
   * The new argument `opal_config(length_bins = c(start = , width = , count = ))`
     sets the grid instead.
   * Without length compositions no grid is written (#246 derives one from
@@ -61,7 +64,8 @@ Internal helpers for `opal_setup()` (#243), tested here:
   their own weight edges. One mapping is built per distinct edge set
   (io_yft_obs: 2 for 1241 samples).
 * `.opal_check_structure(cfg)`: references, options, keys, fractions and
-  shares of the structure tables (§9.4 ids). Rows the engine cannot run yet
+  shares of the structure tables (§9.4 ids). In stage 1a every spawning
+  pool needs a recruitment row. Rows the engine cannot run yet
   are valid content; rejecting them with their stage (§9.5) stays with #243.
 * `.opal_version_lookup(cfg, quantity, target)`: the version at every step
   and partition. Time-invariant, mirror, block, season (io_yft's quarterly
@@ -74,7 +78,8 @@ Internal helpers for `opal_setup()` (#243), tested here:
   0.2.0 tape can run non-uniform edges (with the selectivity-scaling
   caveat), but the grid stays uniform in 1a.
 * §5.3-5.8 and §5.11: the defaults; version-map resolution; the io_yft
-  season example.
+  season example. The map stays one row per step (verbs expand patterns
+  into rows), and an index uses its fleet's selectivity.
 * §6.1: `length_bins`.
 * §9.2 and §9.4: new ids and texts.
 * §10: open question 5 (plus group of the model length grid).

@@ -129,3 +129,8 @@ S2 by reading the code).
 * DQ1 and DQ3: added as open questions 3 and 4 in spec §10.
 * Spec: §5.4 (resolution errors, zero catch, ordering), §9.1
   `data_season_range`, §9.2 `config_calendar` and `config_year_start`.
+
+The outside review fixes are commit `f13f81d` on `239-calendar-config` (on top
+of `a172abd`). Verification: `test-opal-config.R` (225 expectations),
+`test-opal-data.R` (227) and `test-plot-opal-data.R` (219) pass, and
+`R CMD check` (which runs the full suite) gives 2 NOTEs, the same as `dev`.

@@ -24,7 +24,7 @@ Closes #227
   the log says why. Normal pushes and new branches with changes behave as
   before (checkout already has `fetch-depth: 0`).
 * `data-raw/generate-opaka-quickstart-fit.R`: saves to a tempfile, reads it
-  back and runs `opal_check()` on it, then copies that validated file over the bundled one.
+  back and runs `opal_check()` on it, then copies that validated file over the bundled one (stopping if the copy fails).
 * `vignettes/opakapaka-fit-review.qmd`: the prose on the number of minima,
   starts per minimum, `opal_check()` outcomes and the bundled fit's minimum
   is generated from the result; `minimum_2` and `opal_compare()` are used

@@ -244,3 +244,117 @@ check; local pdf (15 pages, no `??`), docx and html re-rendered, exit 0.
   unchanged.
 * Local render pdf (now 16 pages, no `??`), docx, html: exit 0. No CI
   render check: only the paper's text and title-page partial changed.
+
+## Round 2: index, composition and selectivity comparisons (W3)
+
+User decisions 2026-12-12: side-by-side fits of SS3 B2e and O1-mid to the
+indices and the length compositions, and selectivity by fleet (new fit
+O2-mid; fallback the cached O2, labelled not converged).
+
+Push route: `add_repo` with push for the fork was refused to this session,
+so the commit goes to the orchestrator as a patch
+(`patches/0001-*.patch`, `git format-patch --binary 9c7b900..HEAD`),
+applied with `git am` onto `9c7b900`. One patch; expected tree of the
+resulting commit `37b74c71cffedcb2c2da6694fcf94e1aec8a5566` (checked by
+applying it to a clean clone at `9c7b900`). CI render check on
+`tmp-isc-sharkwg-wp` left to the orchestrator.
+
+### Files (fork, `assets/isc-sharkwg-wp-2027/`)
+
+* `scripts/05-isc-sharkwg-wp-fits.r` (new): runs from an opal-sandbox
+  checkout (`OPAL_SANDBOX_DIR`). Parses the case study's script 03 and
+  evaluates its top-level statements up to `fit_o1_mid = fit_opal(o1_mid)`,
+  with `proj_dir` set to the sandbox root, O1-noLF skipped and nothing
+  written (O1, O2 from the stored fits; `NPO_BSH_REFIT=false`). Script 03
+  is not edited; each statement it relies on is matched exactly once or the
+  script stops. Then: O1-mid reproduction check, O2-mid fit, diagnostics
+  and multistart, and the CSVs. About 2.5 min.
+* CSVs beside it: `wp-fits-index.csv`, `wp-fits-comps.csv`,
+  `wp-fits-selex.csv` (estimated fleets only), `wp-fits-numbers.csv`
+  (run record, reproduction check, O2-mid diagnostics, every number the
+  text quotes), `wp-fits-o2mid-multistart.csv`.
+* `scripts/04-isc-sharkwg-wp-figures.r` (extended): `fig-index.png`,
+  `fig-comps.png`, `fig-selex.png` from the CSVs only (selectivity label
+  from `selectivity_model_shown`). Six figures in total.
+* `assets/isc-sharkwg-wp-2027.qmd`: abstract (one sentence), Methods
+  (paragraph after the model list: why O1-mid, workaround, aggregation,
+  O2-mid and its convergence criteria, selectivity at length, scripts
+  reproduce the cache), Results (new subsection "Fits to the data and
+  selectivity"), three figures with captions and `fig-alt`.
+
+### Run record
+
+Sandbox `219dce9` (clean tree), opal 0.2.0 `02a0ad2` (`OPAL_SHA`), R 4.6.2,
+r4ss 1.56.0; SS3 values from the committed
+`model-files/ss3/02e-no-f-ballpark/` output (Report.sso, CompReport.sso via
+`converted$ss3$rep`); no SS3 rerun.
+
+* O1-mid reproduction: objective 1554.9903, B0 319,521.6, depletion 2020
+  0.549410; relative differences to the cached O1-mid all exactly 0.
+* Reruns: script 05 twice, all five CSVs byte-identical; script 04 twice,
+  all six PNGs and `wp-numbers.csv` byte-identical, and the three earlier
+  PNGs and `wp-numbers.csv` unchanged from `9c7b900`.
+* Checks inside script 05: observed index values and SEs identical in SS3
+  and opal (< 1e-6); aggregated observed compositions identical to SS3's
+  (max difference 4e-7, bins aligned, no unmatched bins); the Pearson
+  residuals computed for SS3 match SS3's own `Pearson` column.
+
+### O2-mid diagnostics
+
+O2's set-up (seeded double normals, `sel_map`, `sel_bounds`, `base_map`)
+plus `ss3_use_external_length_at_age()` with B2e's mid-year length-at-age,
+started from O1-mid's estimates, `fit_opal()` as script 03.
+
+| Criterion | O2-mid |
+|---|---|
+| nlminb convergence code | 0 |
+| Max gradient after Newton polish | 1.45 |
+| Positive-definite Hessian | no |
+| `opal_check()` passes | no |
+| Parameters within 1e-4 (relative to range) of a bound | 8 |
+| Multistart (start + 8 jittered, scale 0.1, seed 1, 3 passes) | objectives 1416.253-1416.314 (range 0.06; one value to the nearest unit), none verified |
+| Converged (all of the above, multistart within 0.01) | no |
+
+Not converged, so `fig-selex` shows the cached O2 (not converged either).
+O2-mid's objective 1416.31, B0 228,664 and depletion 0.142 are in
+`wp-fits-numbers.csv` but not quoted (not estimates).
+
+### Claim-to-source (round 2)
+
+F05 = `wp-fits-numbers.csv`; FIX = `wp-fits-index.csv`; FC = `wp-fits-comps.csv`;
+FS = `wp-fits-selex.csv`; MS = `wp-fits-o2mid-multistart.csv`.
+
+| Claim | Source |
+|---|---|
+| O1-mid used because O1's scale is at its bound | existing claim (NUM; VIG §5) |
+| O1-mid's mid-year length-at-age a workaround, not an opal feature | script 03 comments; `ss3_patch_opal_external_laa()` (`shared/ss3-to-opal/ss3-opal-obj.R`) |
+| 14 fleets with compositions; weights = likelihood sample sizes | FC (14 fisheries); script 05 (`n` = `lf_n_fi` / SS3 `Nsamp_adj`) |
+| O2-mid set-up, start from O1-mid | script 05 |
+| Convergence criteria (code, gradient < 1e-4, PD Hessian, bounds, 9 starts) | script 03 `fit_opal()` (`gradient_tolerance = 1e-4`), VIG §5; script 05 |
+| Selectivity defined at length in both models | config `npo-bsh-b2e.yaml` (all SS3 fleets pattern 24 or mirror 5); opal double normal at length |
+| Scripts reproduce cached objective, B0, depletion exactly | F05 "O1-mid reproduction" (rel_diff 0) |
+| RMSE log residual 0.080/0.116 (S5), 0.086/0.095 (S6) | F05 index fit |
+| O1-mid vs SS3 predicted index up to 23% (S5, 1990, 1991) and 12% (S6, 2020) | F05 `max_abs_rel_diff_pred_*`; FIX (years) |
+| SS3 aggregated mean length within 3.6 cm of observed; SD 0.88-1.09 x observed | F05 "range over fleets" |
+| O1-mid SD 1.18-2.07 x observed; mean 1.5-10.3 cm below observed in all 14 fleets | F05 "range over fleets" (max of differences -1.46) |
+| opal 0.2.0 composition = catch-at-age x length-at-age distribution, selectivity by age; SS3 length selectivity within age | opal `R/likelihoods.R` `get_length_like()` at v0.2.0 (`catch_pred_fya %*% t(pla)`); SS3 size selectivity (Methot and Wetzel 2013) |
+| O2-mid: code 0, max gradient 1.4, Hessian not PD, 8 at bound; 9 fits within 0.06, none verified | F05 "O2-mid diagnostics"; MS |
+| O2 narrower than SS3 for most fleets | FS; `fig-selex` |
+| Mirrors in fig-selex caption | config `selectivity$mirror` |
+
+### Verification
+
+Local render (Quarto 1.11.9, TeX Live from apt, lualatex; scratch copy
+with the parent CSL as before): pdf 19 pages (figures 4-6 on pages 17-19
+checked), docx, html all exit 0; no `??` in the PDF text.
+
+### Points for the reviewer or the user
+
+* The composition comparison shows O1-mid's predictions much wider than
+  SS3's and the data. The text gives the code-level difference (opal 0.2.0
+  applies selectivity by age only when predicting compositions) as a
+  possible contributor, "not tested separately". If confirmed, it may
+  deserve a row in the gap table (not added: no test here).
+* Pearson-residual RMSEs per fleet are in `wp-fits-numbers.csv` but not
+  quoted: with SS3's heavy down-weighting of the compositions they are all
+  well below 1 and hard to read.

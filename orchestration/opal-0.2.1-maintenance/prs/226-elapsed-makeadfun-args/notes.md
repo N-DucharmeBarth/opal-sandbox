@@ -1,6 +1,6 @@
 # 226-elapsed-makeadfun-args: worker notes
 
-Fork branch `226-elapsed-makeadfun-args` @ 8990429 (2 commits) on upstream `dev` a856731.
+Fork branch `226-elapsed-makeadfun-args` @ 0de34a1 (3 commits; review round: 8990429 + 0de34a1) on upstream `dev` a856731.
 Commits: 1385505 (#226), 8990429 (makeadfun_args). Cherry-picks onto upstream `main` 34e7515 cleanly.
 
 ## Design questions and defaults (no early message sent; none blocking)
@@ -28,3 +28,17 @@ Commits: 1385505 (#226), 8990429 (makeadfun_args). Cherry-picks onto upstream `m
 
 ## Open
 * none (#265 filled in).
+
+## Review round 1 (S1, S2, nits 1-3)
+* S1: names resolved against MakeADFun's formals before `...` (exact, else
+  unique abbreviation; ambiguous = error); tests for prof, integ, ADrep, par,
+  sil, ambiguous `int`.
+* S2: unsupported names rejected only for non-default values; test that an
+  object with the defaults validates, builds, saves and reads.
+* Nit 1 (core test names the argument), 2 (`.opal_elapsed()` reads only
+  numeric elements; tests for list(total = TRUE/"3")), 3 (message says to
+  rebuild without it).
+* Verification: new tests pass; full suite 0 failures (8613 passed, 14
+  skipped); R CMD check 2 NOTEs (blocked hosts); cherry-pick of the 3 commits
+  onto upstream/main 34e7515 clean, both test files pass; merge-tree with fork
+  267-start-check-robust (#271) clean.

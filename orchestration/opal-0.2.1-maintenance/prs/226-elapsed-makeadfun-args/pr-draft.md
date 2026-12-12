@@ -23,7 +23,9 @@ Fits from `opal_fit()` store `list(build, passes, total)` and were unaffected.
 
 ## #265: unsupported `makeadfun_args`
 
-`intern`, `integrate`, `profile` and `ADreport` are now rejected with
+`intern`, `integrate`, `profile` and `ADreport` set to a non-default value
+(`intern = TRUE`, `ADreport = TRUE`, non-`NULL` `integrate`/`profile`) are
+now rejected with
 "`makeadfun_args` cannot set <names>: opal does not support it/them (...)",
 next to the already reserved `func`, `parameters`, `map`, `random`, `silent`.
 `intern = TRUE`, for example, builds a small model and then fails in
@@ -36,6 +38,16 @@ next to the already reserved `func`, `parameters`, `map`, `random`, `silent`.
   R/opal-object.R is that check, so it merges cleanly with #267's change to
   `.opal_obj_make_runtime()` (`git merge-tree` against `267-start-check-robust`
   is clean).
+* Names are resolved as `do.call()` resolves them against
+  `RTMB::MakeADFun()`'s formals, so abbreviations (`prof`, `integ`, `ADrep`,
+  and for the core names `par`, `ran`, `sil`) are checked too; an ambiguous
+  abbreviation (`int`) is an error. Pre-existing gap for the core names,
+  closed here.
+* Behaviour change: the check runs in `validate_opal_obj()`, so saved objects
+  that carry a harmless default (`intern = FALSE`, `ADreport = FALSE`,
+  `integrate = NULL`, `profile = NULL`) stay valid and readable; only
+  non-default values are rejected, and the message says to rebuild the object
+  without them.
 * The message for the core names from `opal_obj()` validation changes from
   "Core MakeADFun arguments cannot be overridden." to the `opal_fit()` wording
   ("`makeadfun_args` must not contain: ...").
@@ -51,8 +63,9 @@ next to the already reserved `func`, `parameters`, `map`, `random`, `silent`.
   `diagnostics$optimisation$elapsed` is a plain number (hand-built fits
   attached with `opal_attach_fit()`): a number counts as the total elapsed
   time, other shapes read as `NA` (#226).
-* `opal_obj()`/`opal_fit()` now reject `intern`, `integrate`, `profile` and
-  `ADreport` in `makeadfun_args` with an error saying opal does not support
+* `opal_obj()`/`opal_fit()` now reject `intern = TRUE`, `ADreport = TRUE` and
+  non-`NULL` `integrate`/`profile` in `makeadfun_args` (also under abbreviated
+  names; the defaults stay accepted) with an error saying opal does not support
   them (#265).
 
 ## Verification

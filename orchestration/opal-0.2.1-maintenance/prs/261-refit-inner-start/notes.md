@@ -119,7 +119,20 @@ platform-sensitive (#260's CI), so it is a reproduction here, not a test.
 
 ## Verification (e14595d)
 
-VERIFICATION_PLACEHOLDER
+Run once on e14595d, R 4.6.2, `NOT_CRAN=true`:
+
+* Full suite (`test_dir`, installed package): 0 failures, 0 errors,
+  3 skips, 9115 passes (32 warnings, as on dff254a).
+* `R CMD build --no-build-vignettes --no-manual` and `R CMD check
+  --no-manual --ignore-vignettes`: 2 NOTEs, both already there
+  (`.renvignore`; `head`/`tail` in the composition helpers).
+* #232's `repro.R`: objective 1868.41, convergence 0, fit check passes,
+  `opal_check()` passes, `opal_read(rebuild = TRUE)` 1868.41,
+  `fresh$fn(opt$par)` 1868.41 (fit 136 s).
+* `repro-refit.R`: refit attaches, 1868.41. `repro-attach.R`: attach of the
+  good optimum 1868.41; `opal_fit(old, start = good)` 1868.41 with the fit
+  check passing (63 s).
+* `roxygen2::roxygenise()` changed only `man/opal_fit.Rd`.
 
 ## Merges and cherry-pick
 
@@ -127,7 +140,8 @@ VERIFICATION_PLACEHOLDER
   (`226-elapsed-makeadfun-args`, 85f1be9): clean.
 * Cherry-pick onto `upstream/main` 34e7515 after 8dd3186 (#260) and
   dff254a (#271), each `-m 1`: all three apply cleanly.
-  MAIN_PLACEHOLDER
+  Installed; full suite there: 0 failures, 0 errors, 3 skips, 5021
+  passes.
 
 ## Open questions
 
@@ -136,3 +150,9 @@ VERIFICATION_PLACEHOLDER
   for large models, the alternative is to skip the start check and only
   reset the inner start on a stored-fit runtime, which the stored-fit
   branch's final `last.par.best` assignment makes awkward (#232 notes).
+
+## User command (open the PR)
+
+```bash
+cd /home/user/opal-sandbox && git fetch origin claude/opal-0.2.1-maintenance-261 && git show origin/claude/opal-0.2.1-maintenance-261:orchestration/opal-0.2.1-maintenance/prs/261-refit-inner-start/pr-draft.md | tail -n +3 > /tmp/pr-261.md && gh pr create --repo N-DucharmeBarth-NOAA/opal --base dev --head N-DucharmeBarth:261-refit-inner-start --no-maintainer-edit --title "Refits of fitted random-effect objects no longer start inner optimisations from the old fit (#261)" --body-file /tmp/pr-261.md
+```

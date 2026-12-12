@@ -72,7 +72,13 @@ fit would.
   expectations fail (the attached state). The end-to-end Opakapaka cases
   take minutes and are platform-sensitive, so they are reproductions, not
   tests.
-VERIFICATION_PLACEHOLDER
+* Full test suite: 0 failures, 9115 passes. `R CMD check --no-manual
+  --ignore-vignettes`: 0 errors, 0 warnings, 2 notes, both there before
+  this change (`.renvignore`; `head`/`tail` in the composition code).
+* #232's reproduction still passes (objective 1868.41, `opal_check()` and
+  `opal_read(rebuild = TRUE)` reproduce it).
+* Cherry-picks cleanly onto `main` (34e7515) after #260 and #271; the
+  full suite passes there (0 failures, 5021 passes).
 
 Timing: no tape change; benchmark smoke models have fixed effects.
 

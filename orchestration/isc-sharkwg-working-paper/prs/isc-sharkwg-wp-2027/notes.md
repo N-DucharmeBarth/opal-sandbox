@@ -78,8 +78,20 @@ Re-run from its new location: PNGs byte-identical to the committed ones.
   (`.github/workflows/tmp-render-isc-sharkwg-wp.yml`: `deploy-connect.yml`
   with the trigger changed to the tmp branch, the deploy step replaced by an
   artifact upload of the paper, its page and the home page): run
-  48900593377 on `c4e02f5` (two authors) and a second run on `69553b2`;
-  results in the final message to the orchestrator.
+  48900593377 on `c4e02f5` (two authors): success; run 48901018599 on
+  `69553b2` (= PR head `3a5ad5d` + workflow): success (job 150391768434,
+  artifact 16584764020 downloaded and checked: PDF 15 pages with the four
+  authors, references formatted by the dependent CSL fetched from zotero.org,
+  DOCX and HTML present; `index.html` has the "ISC docs" menu and the card
+  linking `assets/isc-sharkwg-wp-2027.html`).
+  One render warning: "Could not fetch resource isc-sharkwg-wp-2027.html"
+  while rendering `assets/isc-sharkwg-2027.qmd`. The site renders files in
+  alphabetical order, so the page is rendered before the paper and
+  `embed-resources` cannot inline the iframe target. The rendered page keeps
+  the relative iframe `src="isc-sharkwg-wp-2027.html"` and the PDF
+  `<object>`, so the embeds work on the deployed site; the SC22 page avoids
+  the warning only because `opal-sc22-wp` sorts before `sc22`. Renaming the
+  page (e.g. `assets/sharkwg-2027.qmd`) would remove the warning; not done.
 
 ## Decisions
 

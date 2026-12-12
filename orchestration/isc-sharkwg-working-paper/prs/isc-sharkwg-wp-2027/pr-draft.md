@@ -17,7 +17,7 @@ The figures are made by `assets/isc-sharkwg-wp-2027/scripts/04-isc-sharkwg-wp-fi
 ## Verification
 
 * Local render of the paper to PDF, DOCX and HTML (Quarto 1.11.9): no errors, citations and cross-references resolved, PDF inspected page by page.
-* Render-only copy of the deploy workflow on fork branch `tmp-isc-sharkwg-wp` (deploy step replaced by an artifact upload): run RUNID.
+* Render-only copy of the deploy workflow on fork branch `tmp-isc-sharkwg-wp` (deploy step replaced by an artifact upload): run 48901018599 on the branch head, success; the paper (PDF, DOCX, HTML), its page and the home page were checked in the run's artifact.
 
 Note: `fisheries-research.csl` is a dependent style; pandoc downloads its parent (`elsevier-harvard`) from www.zotero.org when rendering, as for the original working paper.
 

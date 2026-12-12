@@ -75,3 +75,4 @@ User tasks, in order:
 * 2026-12-12: user updated #266 body and merged PR #260 (dev 8dd3186, after #264 0d4fc8a). Cherry-pick for 0.2.1: the #260 merge (8dd3186, -m 1). #232 worker asked to fast-forward the fork's dev, then archive. #267 worker told to base on 8dd3186+. #266 needs no rebase (different files).
 * 2026-12-12 16:54: fork dev fast-forwarded to 8dd3186 by the #232 worker; #232 worker archived.
 * 2026-12-12: user merged PR #266 (dev a856731). Cherry-picks for 0.2.1 so far: 8dd3186 (#260), a856731 (#266), each -m 1. #222/#224 worker asked to fast-forward the fork's dev, then archive. Next per plan: #221 (Opus); #267 investigation running.
+* 2026-12-12 16:59: fork dev fast-forwarded to a856731 by the #222/#224 worker; worker archived.

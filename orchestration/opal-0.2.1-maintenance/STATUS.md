@@ -29,6 +29,24 @@ only for PRs into dev/main); at the end a `release-0.2.1` branch from `main`
 with the fix merges cherry-picked plus version and NEWS, PR into `main`, tag
 v0.2.1, then `main` merged into `dev`.
 
+## Morning recap (2026-12-12, for the user)
+
+Done overnight: PR #260 (#232) final at 8fbe487, all 9 checks green, no
+Copilot review on it. #222/#224 implemented, pre-PR reviewed (0 blocking),
+fixed: `222-224-cessation-growth` @ cefc118 on dev 64f8e09, ready to open.
+
+User tasks, in order:
+1. #260: update the PR body (command in the chat, 2026-12-12 ~03:35), then
+   merge with a merge commit (CI green on 8fbe487).
+2. Post the makeadfun_args issue (`issue-draft-makeadfun-args-reserved.md`;
+   not posted yet).
+3. Open the #222/#224 PR (command in the chat) and request Copilot; then
+   the Gemini review if wanted.
+4. Decide: #222/#224 design questions D1/D3 (per-partition SD defaults; a
+   better default cessation start) go to milestone 1 #246? D2 (fixed SDs
+   depend on the starting curve under cessation) as a doc note later?
+5. Tell the orchestrator what merged; next worker: #221 (Opus), then #261.
+
 ## Log
 * 2026-12-12: brief written by the milestone 1 wave 2 orchestrator at the user's request.
 * 2026-12-12: orchestrator started; reader (haiku) read #220-#232 and milestone 2, archived (~$0.03). Plan proposed to the user.
@@ -45,3 +63,4 @@ v0.2.1, then `main` merged into `dev`.
 * 2026-12-12 08:47: #222/#224 ready: 222-224-cessation-growth @ f3a3ff8 (one commit) on dev 64f8e09 (tip; checked); R/parameters.R, man/get_parameters.Rd, test-growth.R. Default SDs under cessation+sd = log_CV + log of the starting cessation curve at A1/A2 (same get_growth() call as opal_model()); #224 stops on non-finite/non-positive slope. 4 tests, all 6 new expectations fail on old code; suite 0 failures (8073); check 0 errors (pre-existing warning/notes); cherry-picks onto main, test-growth 208/208 there. Impact: starting values only (SD at A2 -38..45%, A1 +10..24% with offset 0); nothing bundled/stored uses cessation; EPO bigeye unaffected. Open: contract bump (worker proposes none). Started `Worker: opal 0.2.1 maintenance; #222 #224 pre-PR review` (opus, session_01DnfY2KQBS9K8m1GgwHbLYu; sandbox branch claude/opal-0.2.1-maintenance-222-224-review). Worker kept as fixer.
 * 2026-12-12 09:24: #222/#224 pre-PR review (archived, ~$2.40): 0 blocking; fix verified inside the tape (same A1/A2 curve lengths at offset 0 and -1). S1: #222 test only runs offset -1 (SD1 half untested; 6 of 9 new expectations fail on old code, not all). Nits: initialise->initialize; L2<=L1 error suggests A1/A2; NEWS on unbuilt objects saved with parameters = NULL. Contract: no bump/regeneration (reviewer agrees). All sent to the worker in one round. Review copied to prs/222-224-cessation-growth/review.md.
 * 2026-12-12 09:33: #222/#224 review round applied: head cefc118 (f3a3ff8 + 1), dev 64f8e09; diff checked (error names the failing condition and the right fix; initialize). test-growth 211/211; suite 0 failures (8076); both commits cherry-pick onto main, test-growth passes there. Notes/draft/scripts copied here. Ready to open. Design questions D1-D3 (review.md): D1 per-partition SD defaults and D3 better default cessation start belong to milestone 1 #246; D2 (fixed SDs depend on the starting curve under cessation) a doc note: for the user's end-of-wave decision. Started `Worker: opal 0.2.1 maintenance; #260 CI read 2` (haiku, session_01DnfY2FRcPheD12h1YTeMr4) for the morning recap.
+* 2026-12-12 09:33: #260 CI on 8fbe487: all 9 checks pass (release R CMD check fixed); no reviews; makeadfun_args issue not posted. Reader archived (~$0.03). Morning recap written above.

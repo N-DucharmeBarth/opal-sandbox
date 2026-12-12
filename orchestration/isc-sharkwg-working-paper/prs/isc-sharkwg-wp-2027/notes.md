@@ -13,8 +13,8 @@ merged.
 
 | Repository | Branch | Head | Base |
 |---|---|---|---|
-| fork `N-DucharmeBarth/opal-documentation` | `isc-sharkwg-wp-2027` (PR branch) | `3a5ad5d` (two commits) | upstream `main` `415c163` |
-| fork `N-DucharmeBarth/opal-documentation` | `tmp-isc-sharkwg-wp` (throwaway) | `69553b2` = PR head + render-only workflow + locally rendered PDF | - |
+| fork `N-DucharmeBarth/opal-documentation` | `isc-sharkwg-wp-2027` (PR branch) | `79f26bd` (three commits; review fixes in the third) | upstream `main` `415c163` |
+| fork `N-DucharmeBarth/opal-documentation` | `tmp-isc-sharkwg-wp` (throwaway) | `3d0ddf1` = PR head + render-only workflow + locally rendered PDF | - |
 | sandbox | `claude/isc-sharkwg-wp-writer` | these notes and `pr-draft.md` | `claude/isc-sharkwg-wp-orchestrator` `7f940ad` |
 
 The user deletes `tmp-isc-sharkwg-wp` afterwards (ref deletes are refused
@@ -37,7 +37,7 @@ from sessions).
   (copied unchanged from the example), `references.bib` (new), `static/`
   (`bsh.jpg` from the example, three figures), `scripts/`
   (`04-isc-sharkwg-wp-figures.r` and the `wp-numbers.csv` it writes).
-* `assets/isc-sharkwg-2027.qmd`: site page embedding the paper's HTML and
+* `assets/sharkwg-2027.qmd` (renamed from `isc-sharkwg-2027.qmd` in the review fixes, so it renders after the paper): site page embedding the paper's HTML and
   PDF, as `assets/sc22.qmd` does for the SC22 WP.
 * `_quarto.yml`: navbar menu "ISC docs" > "SHARKWG 2027 data prep".
 * `index.qmd`: home listing card (display-order 5), consistent with the SC22
@@ -111,16 +111,19 @@ Re-run from its new location: PNGs byte-identical to the committed ones.
   adapt to its requirements as identified.
 * 2027 work plan tasks, stages and schedule cited to opal's DESIGN.md, not
   as an adopted WCPFC document.
-* Named units (#258) described as in review: not on upstream `dev`
-  (`ba1ff33`) at writing. Update the sentence if it merges first.
+* Named units (#258): merged to `dev` as `323ad5f` (review B1); the paper
+  now lists them as merged. Re-check `dev` before submission.
 * "For the working group" lists three requests to the WG (presentation at
   the assessment meeting, access to 2027 SS3 inputs and decisions, priority
   of features); these are proposals, not claims.
 
 ## Claim-to-source table
 
-Sources: DESIGN = opal `dev/DESIGN.md` at upstream `dev` `ba1ff33`
-(revised 2026-12-10); README = opal `README.md` at `ba1ff33`; VIG =
+Sources: DESIGN = opal `dev/DESIGN.md` at upstream `dev` `1295532`
+(revised 2026-12-11; all DESIGN-based statements, section and stage numbers
+re-checked against it: the 12-10 -> 12-11 diff adds the §8.1 progress line,
+§9 unit and validation rows and §11 questions, and changes nothing the
+paper cites); README = opal `README.md` at `ba1ff33`; VIG =
 `case-studies/npo-bsh/vignettes/npo-bsh-ss3-to-opal.qmd` and its rendered
 HTML; CS-README = `case-studies/npo-bsh/README.md`; NUM =
 `assets/isc-sharkwg-wp-2027/scripts/wp-numbers.csv` from the caches; M1 = `orchestration/opal-milestone-1/STATUS.md`
@@ -145,7 +148,7 @@ on `claude/opal-milestone-1-orchestrator`; GIT = upstream opal git history.
 | Structural limits: fixed time step, single F approach, no sex/spatial partitions | DESIGN §4 |
 | Milestone 1 "Configuration contract and stage 1a", due 2027-02-26 | M1 tracker header; devlog 2026-12-10 milestone-1 |
 | Milestone contents (opal_data, opal_config, tables, setup validation, legacy preset) | DESIGN §2 2027 work plan; §8.1 stage 1a |
-| Merged: contract decisions (#250) and spec (#251), opal_data() (#254), plot.opal_data() (#257); named units in review (#258) | GIT `dev` merges 02a0ad2..ba1ff33; M1 tracker |
+| Merged: contract decisions (#250) and spec (#251), opal_data() (#254), plot.opal_data() (#257), named units (#258) | GIT `dev` merges 02a0ad2..1295532; DESIGN §8.1 progress line; M1 tracker |
 | Remaining milestone items planned | M1 tracker (W2-W11 "draft") |
 | Stage table contents | DESIGN §8.1 |
 | Task 4 wording; Tasks 1-3 frozen before last week of April 2027; regional partition may finish after April | DESIGN §2 2027 work plan; §8.3 |
@@ -180,3 +183,31 @@ on `claude/opal-milestone-1-orchestrator`; GIT = upstream opal git history.
 * Whether the opal-sandbox repository (public) should be cited by URL in an
   ISC paper (default: cited, as the case study's source).
 * Whether the WG requests in "For the working group" are wanted.
+
+## Pre-PR review fixes (review.md on `claude/isc-sharkwg-wp-review` @ 475b30e)
+
+Applied in `79f26bd`. "For the working group" and the opal-sandbox citation
+left unchanged (user deciding).
+
+| Finding | Fix |
+|---|---|
+| B1 named units merged | Milestone paragraph: "as have `opal_data()`, its plotting method `plot.opal_data()` and named units for the input data"; cites DESIGN (progress line) |
+| S1 proposed sequencing | Plan section now states the work plan's commitment (time step, F formulations, sex partition frozen before the last week of April) and introduces the bullets as the design document's proposed sequence (only the December contract agreement settled); gap-table caption "proposes"; abstract "The development plan proposed in opal's design document adds these, with continuous catch as a prototype, before a frozen release" |
+| S2 stage 7 L | "The spawning-to-settlement link (L), the deviation map and `get_survivorship()`"; relevance "Spawning and settlement in different months (settlement in month 7)" |
+| S3 B1 largest change | "changes the terminal depletion most"; gap table "the largest change in depletion in the bridge" |
+| S4 DESIGN revision | Bib entry "revised 2026-12-11, commit 1295532", URL pinned to 1295532; statements re-checked (above) |
+| S5 base model | "a single-sex version of S6_base, the most heavily weighted 2022 model"; fig-bridge caption "from S6 (S6_base of the 2022 assessment)" |
+| N1 stage 4 | Stage 4 row added to the stage table (contract v7, converters writing the new data and configuration tables; relevance: converter for the SS3 inputs) |
+| N2 fig-alt, panel labels | O1 "between about 0.85 and 1.1 from the 1980s onward"; fig-fits panel now "SSB / SSB0" as in fig-bridge (PNG regenerated) |
+| N3 quote numbering | SSSC01 paragraphs 23 and 24 quoted as two block quotes, each introduced with its number, no numbers inside the quotes |
+| N4 ISC 2022 entry | Aligned with the case study's entry (ISC Shark Working Group, institution, type, URL, "blue sharks ... North Pacific"); title not checked against the report cover (not fetchable here) |
+| N5 sbt URL | Skipped: same entry as the site's `assets/opal.bib` and the SC22 WP; the repository's visibility is the owners' matter |
+| N6 script outputs | `wp-numbers.csv` written beside the script; usage example uses `OPAL_SANDBOX_DIR=../opal-sandbox` (sibling checkout), no placeholder; re-run: CSV unchanged, only fig-fits.png changed (label) |
+| N7 "to be held" | Site page wording |
+| N8 render warning | Page renamed `assets/sharkwg-2027.qmd` (navbar href, tmp workflow artifact path updated); it now sorts after the paper |
+| N9 number and "author's" | Skipped: document number as given by the user (XX until assigned); footnote kept as the example's template wording; for the user |
+
+Verification after the fixes: local render pdf (15 pages, no `??`), docx,
+html all exit 0 (scratch copy with the parent CSL, as before); render check
+run 48903878598 on `tmp-isc-sharkwg-wp` `3d0ddf1`: result in the message to
+the orchestrator.

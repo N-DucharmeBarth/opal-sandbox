@@ -8,7 +8,7 @@ Adds working paper ISC/27/SHARKWG-01/XX, "Parallel development of an opal model 
 
 * `assets/isc-sharkwg-wp-2027.qmd` (new): the paper. No code chunks; the three figures are static PNGs.
 * `assets/isc-sharkwg-wp-2027/` (new): title-page partials (`before-body.tex`, `before-title.tex`, `doc-class.tex`), `custom-reference-doc.docx`, `fisheries-research.csl`, `references.bib`, `static/` (blue shark photo, figures) and `scripts/` (the figure script and the cache values the text quotes). Kept in their own folder so nothing collides with the SC22 working paper's `assets/before-body.tex`.
-* `assets/isc-sharkwg-2027.qmd` (new): site page embedding the paper's HTML and PDF, as `assets/sc22.qmd` does.
+* `assets/sharkwg-2027.qmd` (new): site page embedding the paper's HTML and PDF, as `assets/sc22.qmd` does.
 * `_quarto.yml`: navbar menu "ISC docs" > "SHARKWG 2027 data prep".
 * `index.qmd`: home-page card for the paper (after the IO yellowfin card); `assets/customizations/components.css` and `assets/images/isc-sharkwg-bsh.jpg`: the fifth card's background.
 
@@ -17,7 +17,7 @@ The figures are made by `assets/isc-sharkwg-wp-2027/scripts/04-isc-sharkwg-wp-fi
 ## Verification
 
 * Local render of the paper to PDF, DOCX and HTML (Quarto 1.11.9): no errors, citations and cross-references resolved, PDF inspected page by page.
-* Render-only copy of the deploy workflow on fork branch `tmp-isc-sharkwg-wp` (deploy step replaced by an artifact upload): run 48901018599 on the branch head, success; the paper (PDF, DOCX, HTML), its page and the home page were checked in the run's artifact.
+* Render-only copy of the deploy workflow on fork branch `tmp-isc-sharkwg-wp` (deploy step replaced by an artifact upload): run 48903878598 on the branch head (result to be confirmed); the paper (PDF, DOCX, HTML), its page and the home page were checked in the run's artifact.
 
 Note: `fisheries-research.csl` is a dependent style; pandoc downloads its parent (`elsevier-harvard`) from www.zotero.org when rendering, as for the original working paper.
 

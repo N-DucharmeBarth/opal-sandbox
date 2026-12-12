@@ -82,3 +82,12 @@
   covers it: split rows win for their data row, fleet-and-step rows apply
   to the other rows, step NA is the fallback, and a spanning row without
   split rows is `setup_timing_missing`.
+
+Review fixes are commit `a172abd` on `239-calendar-config` (on top of
+`b2c3aa5`).
+
+Verification:
+* `test-opal-config.R`, `test-opal-data.R` and `test-plot-opal-data.R` pass
+  (181, 227 and 219 expectations).
+* `R CMD check --no-manual --ignore-vignettes` (which runs the full test
+  suite): OK, with the same 2 NOTEs that `dev` has.

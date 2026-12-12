@@ -16,7 +16,7 @@ posted bodies verbatim (checked against the reader's copy); #232 is in
 | Order | PR (branch) | Issues | Files | Worker | Design note (DESIGN §2/6/7) |
 |---|---|---|---|---|---|
 | 1 | `232-random-effects-reevaluation` (PR #260, merged 8dd3186) | #232 | R/opal-object.R, R/opal-fit.R | Opus | fits; runtime must not depend on evaluation history (stage 1b random effects) |
-| 2 | `222-224-cessation-growth` (PR #266) | #222, #224 | R/parameters.R, tests | Opus | numeric default change for cessation+SD-linear: NEWS, check EPO bigeye case study |
+| 2 | `222-224-cessation-growth` (PR #266, merged a856731) | #222, #224 | R/parameters.R, tests | Opus | numeric default change for cessation+SD-linear: NEWS, check EPO bigeye case study |
 | 3 | `221-pooled-composition-bins` | #221 | R/opal-posterior.R, R/opal-residuals.R | Opus | plots only; likelihood unaffected (to confirm) |
 | 4 | `226-elapsed-shape` | #226 | R/opal-compare.R, R/opal-phases.R | Sonnet | fits |
 | 5 | `220-225-227-ci-dev-article` | #220, #225, #227 | render-rmarkdown.yaml, data-raw/, vignettes/opakapaka-fit-review.qmd | Sonnet | fits (no package code) |
@@ -74,3 +74,4 @@ User tasks, in order:
 * 2026-12-12: #266 NEWS entry in the PR draft: added that fits using the default SDs change because get_map() fixes them (Copilot's reasoning). PR body update command re-sent to the user.
 * 2026-12-12: user updated #266 body and merged PR #260 (dev 8dd3186, after #264 0d4fc8a). Cherry-pick for 0.2.1: the #260 merge (8dd3186, -m 1). #232 worker asked to fast-forward the fork's dev, then archive. #267 worker told to base on 8dd3186+. #266 needs no rebase (different files).
 * 2026-12-12 16:54: fork dev fast-forwarded to 8dd3186 by the #232 worker; #232 worker archived.
+* 2026-12-12: user merged PR #266 (dev a856731). Cherry-picks for 0.2.1 so far: 8dd3186 (#260), a856731 (#266), each -m 1. #222/#224 worker asked to fast-forward the fork's dev, then archive. Next per plan: #221 (Opus); #267 investigation running.

@@ -1,6 +1,34 @@
 # opal 0.2.1 maintenance: status
 
 Brief: `README.md`. Branch `claude/opal-0.2.1-maintenance-orchestrator`.
+Orchestrator: session_01DnfY2JCC64RvWvCwhH8Yjq (Opus).
+
+Upstream heads (2026-12-12): `main` 34e7515 (v0.2.0 02a0ad2 + docs #229-#231),
+`dev` 1295532 (main + 34 commits of milestone 1: opal_data, units,
+plot.opal_data, CONFIG-SPEC, DESIGN; no overlap with the files below).
+
+Issue texts: the seven `opal-patches/release-0.2.0/issue-draft-*.md` are the
+posted bodies verbatim (checked against the reader's copy); #232 is in
+`issue-draft-232-random-effects-reevaluation.md`. All eight open, no comments.
+
+## Proposed PRs (awaiting the user's go-ahead)
+
+| Order | PR (branch) | Issues | Files | Worker | Design note (DESIGN §2/6/7) |
+|---|---|---|---|---|---|
+| 1 | `232-random-effects-reevaluation` | #232 | R/opal-object.R, R/opal-fit.R | Opus | fits; runtime must not depend on evaluation history (stage 1b random effects) |
+| 2 | `222-224-cessation-growth` | #222, #224 | R/parameters.R, tests | Opus | numeric default change for cessation+SD-linear: NEWS, check EPO bigeye case study |
+| 3 | `221-pooled-composition-bins` | #221 | R/opal-posterior.R, R/opal-residuals.R | Opus | plots only; likelihood unaffected (to confirm) |
+| 4 | `226-elapsed-shape` | #226 | R/opal-compare.R, R/opal-phases.R | Sonnet | fits |
+| 5 | `220-225-227-ci-dev-article` | #220, #225, #227 | render-rmarkdown.yaml, data-raw/, vignettes/opakapaka-fit-review.qmd | Sonnet | fits (no package code) |
+
+Reviewers: Opus for 1-3, Sonnet for 4-5.
+
+## Release (to decide)
+Recommended: PRs into `dev` (full CI, including benchmark/selftest, which run
+only for PRs into dev/main); at the end a `release-0.2.1` branch from `main`
+with the fix merges cherry-picked plus version and NEWS, PR into `main`, tag
+v0.2.1, then `main` merged into `dev`.
 
 ## Log
 * 2026-12-12: brief written by the milestone 1 wave 2 orchestrator at the user's request.
+* 2026-12-12: orchestrator started; reader (haiku) read #220-#232 and milestone 2, archived (~$0.03). Plan proposed to the user.

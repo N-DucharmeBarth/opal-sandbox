@@ -64,8 +64,10 @@ are identical on base and branch.
   With the change reverted, 24 expectations in 3 tests fail (14 of 28 in
   the new test).
 * Full test suite: 0 failures, 8649 passes.
-* `R CMD check --no-manual --ignore-vignettes`: CHECK_RESULT.
-* Both commits cherry-pick cleanly onto `main` (34e7515);
+* `R CMD check --no-manual --ignore-vignettes`: 0 errors, 0 warnings, 2 notes,
+  both there before this change (`.renvignore`; `head`/`tail` in the
+  composition code).
+* All three commits cherry-pick cleanly onto `main` (34e7515);
   `test-composition-schemes-reporting.R` passes there (170 expectations).
 
 Timing: no tape change; plotting and OSA only.

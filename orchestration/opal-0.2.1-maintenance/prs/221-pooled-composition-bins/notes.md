@@ -1,7 +1,7 @@
 # #221 pooled composition bins: worker notes
 
-Fork branch `221-pooled-composition-bins`, head d35f1a1 (938dbfa fix + tests,
-d35f1a1 docs), base upstream `dev` a856731. PR text: `pr-draft.md`.
+Fork branch `221-pooled-composition-bins`, head 260652d (938dbfa fix + tests,
+d35f1a1 docs, 260652d `tail()` -> indexing in the new helper), base upstream `dev` a856731. PR text: `pr-draft.md`.
 
 ## Where the edges were lost
 
@@ -65,8 +65,11 @@ Not rendered for that reason.
   updated tests fail 6 and 4 (they had encoded the unpooled edges).
 * Full suite on 938dbfa: 0 failures, 0 errors, 8649 passes (d35f1a1 adds only
   roxygen text).
-* `R CMD check --no-manual --ignore-vignettes` on d35f1a1: CHECK_RESULT.
-* Cherry-pick onto upstream `main` 34e7515: clean; reporting tests 170/170.
+* `R CMD check --no-manual --ignore-vignettes` on d35f1a1: Status 2 NOTEs
+  (`.renvignore`; undeclared `head`/`tail`), both pre-existing; the new
+  helper added one `tail` entry, removed in 260652d (findGlobals clean;
+  reporting tests 170/170).
+* Cherry-pick of all three commits onto upstream `main` 34e7515: clean; reporting tests 170/170.
 * Timing: no tape or model change.
 * EPO bigeye: its generalised size compositions are custom schemes (not
   pooled by minbin/maxbin) and its config sets no minbin/maxbin:

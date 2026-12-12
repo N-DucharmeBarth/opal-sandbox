@@ -17,8 +17,9 @@ this folder: `mapping.R` (the rule against the bundled data's 0.2.0 arrays,
    `composition_allow_misaligned = TRUE`). Recommended: yes.
 3. **Tail pooling for every sample**: `min_size` / `max_size` (likelihood
    table) pool the observed bins of *every* sample of the fleet, not only
-   samples on the model grid as 0.2.0 does. Recommended: yes (no bundled
-   model changes; see Q2).
+   samples on the model grid as 0.2.0 does. Recommended: yes (no bundled or
+   sandbox model changes: none pools tails on a fleet with off-grid samples;
+   see Q2).
 4. **Open plus groups in data**: keep finite edges (`bin_upper = Inf` stays
    an error); plus-group behaviour is the likelihood's `tails`. Recommended:
    keep finite.
@@ -85,12 +86,34 @@ The difference from 0.2.0 is tail pooling (Decision 3): `min_size` and
 `max_size` apply to every sample of the fleet. For a sample on the model
 grid this is exactly 0.2.0's `minbin`/`maxbin`. For a coarser sample,
 observed bins wholly below `min_size` join the next bin and bins wholly above
-`max_size` join the previous one. 0.2.0 ignored `minbin`/`maxbin` for
-non-native samples, so the legacy adapter must write `min_size`/`max_size`
-as NA (the grid ends) for a fleet whose samples are not all on the grid,
-or keep the 0.2.0 rule in the legacy record. Prototype result: RESULT_MAPPING
+`max_size` join the previous one. 0.2.0 ignores `minbin`/`maxbin` for
+off-grid samples. That only matters for a fleet with both pooled tails and
+off-grid samples, and no bundled or sandbox model has one (epo-bet's seven
+fleets with 10 cm samples use the full grid, `minbin` 1, `maxbin` 90). The
+legacy adapter therefore needs no special case; if such a source appears,
+it keeps 0.2.0's arrays in the legacy record (spec §8.4).
 
-Reproduction of 0.2.0: RESULT_REPRO
+**Prototype (`mapping.R`, `mapping.csv`).** The single rule (snap within
+tolerance, pool observed tails at `min_size`/`max_size`, stretch the outer
+prediction edges under `"accumulate"`, `rebin_matrix()`), applied to
+long-table edges, against 0.2.0's `prep_lf_data()` output:
+
+| Case | Samples | 0.2.0 schemes | Rule's matrices | Max matrix / edge difference |
+|---|---|---|---|---|
+| `opal_baseline` (re-prepared) | 210 | 1 | 1 | 0 / 0 |
+| same, `minbin` 3, `maxbin` n-4, accumulate and truncate | 210 | 1 | 1 | 0 / 0 |
+| `io_yft` (re-prepared; same three variants) | 1114 | 1 | 1 | 0 / 0 |
+| epo-bet O1 as fitted (2 cm lengths plus 10 cm size compositions) | 1159 | 2 | 2 | 0 / 0 |
+
+So the long tables plus the rule reproduce 0.2.0 exactly, including the
+second bin scheme. The bundled data lists predate the scheme arrays
+(`lf_rebin_s` is absent; the likelihood takes its `minbin`/`maxbin` path),
+so the adapter writes the scheme arrays or keeps that path for them (spec
+§8.3 "as present"). The io_yft index's generalised size compositions are not
+in the bundled model (only in `io_yft_reference`), so #247/#248 add them as a
+second mapping exactly as epo-bet does. `wcpo_bet_data` and `opaka_data` carry no
+prepared compositions (their samples are separate wide tables) and add
+nothing to the test.
 
 ## Q3. Plus and minus groups, tail pooling
 
@@ -149,21 +172,38 @@ Reproduction of 0.2.0: RESULT_REPRO
   every sample on its own edges, the one-stage matrix is the natural rule; the
   intermediate weight grid only reproduces `opal_baseline`'s native weight
   samples (tails differ: the two-stage form drops predicted mass outside the
-  finite weight grid). Keep `weight_bin_*` as legacy-preset settings.
+  finite weight grid). Prototype on `opal_baseline`'s weight grid (1-201 kg;
+converted lengths 0.04-163 kg): the inner rows agree to 3e-15; the first
+row differs by up to 1, since fish under 1 kg are dropped in two stages and
+put in the first bin in one. Keep `weight_bin_*` as legacy-preset settings.
 
 ## Q5. Cost
 
 The number of distinct matrices is the number of distinct (type, converted
-pooled edges, tails) keys, independent of fleet and sample: RESULT_COUNTS.
+pooled edges, tails) keys, independent of fleet and sample: 1 for `opal_baseline` and `io_yft`, 2 for
+epo-bet (Q2 table); a key per (fleet, mapping) would give 2, 15 and 12.
 Building them in R is negligible.
 
-Tape: RESULT_COST
+Tape (`cost.R`, `cost.csv`; multinomial on a predicted length matrix of
+1540 samples × 50 bins and 1730 × 100, three mappings each, one split;
+gradient time over 200 evaluations):
 
-Recommendation for the engine (stage 1b, Appendix A of the spec): group the
-samples of a fleet by mapping and apply one atomic product per group
-(`P_g %*% t(R)`), as for the age-length key; aligned mappings may use index
-sets instead. Stage 1a keeps the 0.2.0 likelihood unchanged (the adapter
-writes `lf_rebin_s` / `lf_scheme`).
+| Form | io_yft-like gr (ms) | epo-bet-like gr (ms) | Build (s) |
+|---|---|---|---|
+| A. 0.2.0: one `R %*% p` per sample | 1.99 | 4.29 | 0.55 / 1.11 |
+| B. one atomic product per mapping group | 3.20 | 7.64 | 0.20 / 0.35 |
+| C. index sets (sums over model bins), plain product where split | 1.47 | 3.41 | 0.16 / 0.50 |
+| D. one plain product per mapping group | 1.71 | 3.07 | 0.28 / 0.62 |
+
+All four give the same objective (to 3e-9). The mapping costs a few
+milliseconds per gradient in every form, so it does not decide the design.
+Unlike the age-length key (prototype 2), an atomic product is the *slowest*
+form here: the mapping matrices are mostly zeros and ones, and the atomic
+product works on all of them. Recommendation for the engine (stage 1b, spec
+Appendix A): index sets for aligned mappings and one plain product per
+mapping group where bins are split; no atomic product for the mapping.
+Stage 1a keeps the 0.2.0 likelihood unchanged (the adapter writes
+`lf_rebin_s` / `lf_scheme`).
 
 ## Q6. Rows, messages, forward compatibility
 

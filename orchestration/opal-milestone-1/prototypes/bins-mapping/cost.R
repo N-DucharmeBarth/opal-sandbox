@@ -94,7 +94,7 @@ run <- function(name, lay) {
     t0 <- Sys.time()
     obj <- MakeADFun(function(p) forms[[nm]](p$theta), list(theta = theta), silent = TRUE)
     build <- as.numeric(Sys.time() - t0, units = "secs")
-    gr <- system.time(for (r in 1:20) obj$gr(theta))[["elapsed"]] / 20
+    gr <- system.time(for (r in 1:200) obj$gr(theta))[["elapsed"]] / 200
     data.frame(layout = name, form = nm, n_obs = n_obs,
                n_matrices = length(unique(lapply(lay$groups, `[[`, "R"))),
                objective_diff = vals[[nm]] - vals[["A"]],

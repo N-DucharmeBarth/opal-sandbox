@@ -91,3 +91,41 @@ Verification:
   (181, 227 and 219 expectations).
 * `R CMD check --no-manual --ignore-vignettes` (which runs the full test
   suite): OK, with the same 2 NOTEs that `dev` has.
+
+## Outside review fixes (the user's review of a172abd, as the orchestrator summarised it)
+
+Each problem was reproduced before the fix (B1, B2 three ways, B3, S4;
+S2 by reading the code).
+
+* B1: `data_time_overlap` picks the first clashing calendar month and lists
+  only the rows that cover it.
+* B2: a given first/last year is checked before the defaults are derived.
+  Default years from the data outside 1-9999 (a year-1 Dec-Feb row; year
+  9999 with year_start_month > 1) raise `config_calendar` ("the data reach
+  model year 0/10000"), and `config_years_extended` is not raised before the
+  error.
+* B3: seasons above `.Machine$integer.max` are `data_season_range`, so a
+  season is always integer. #238's test that expected `seasons_uneven` for
+  3e9 now expects `season_range`.
+* S1: the names must be exactly the tables, optionally followed by
+  `legacy`.
+* S2: split rows outside 1..n_step are dropped in `.opal_catch_steps()`;
+  a split row with step NA is `setup_timing_missing`.
+* S3: `config_year_start` counts rows whose model year differs from the one
+  they have with January years.
+* S4: `.opal_row_timing()` and `.opal_catch_pulses()` return typed 0-row
+  frames for 0-row input.
+* S5: the `?opal_data` Time and seasons paragraphs now cover consecutive
+  months, year-end naming and calendar-month overlap.
+* N1: singular and plural forms in `print()`. N2: timing rows are in time
+  order within a step. N4: the settings type messages are reworded.
+* N3: new tests for the single-step `setup_timing_missing` branch and for
+  `opal_config()` end to end with dt 1/6 and 1/12. The `total == 0` pulse
+  fallback is removed instead of tested: under DQ2 a pulse always has
+  positive catch.
+* DQ2: catch rows with value 0 set no year, split, timing row or pulse
+  (`.opal_config_years()`, `.opal_config_timing()`, `.opal_catch_steps()`,
+  `.opal_catch_pulses()`), with a test.
+* DQ1 and DQ3: added as open questions 3 and 4 in spec §10.
+* Spec: §5.4 (resolution errors, zero catch, ordering), §9.1
+  `data_season_range`, §9.2 `config_calendar` and `config_year_start`.

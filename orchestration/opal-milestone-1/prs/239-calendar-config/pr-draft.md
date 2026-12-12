@@ -40,6 +40,9 @@ Closes #239 (milestone "Configuration contract and stage 1a").
   year, give `first_year`: a December part is then dropped, with
   `config_outside_calendar`.
 
+  Catch rows with value 0 mean no catch: they set no model year, split or
+  timing row.
+
   On this engine every fraction in `timing` is 0 (§5.13). The data-driven
   fractions and the catch-weighted pulse are computed by internal helpers,
   tested here, for stage 6.
@@ -58,6 +61,8 @@ Closes #239 (milestone "Configuration contract and stage 1a").
 
 * A season must be one run of consecutive months, circularly
   (`data_seasons_noncontiguous`). Dec-Jan-Feb is consecutive.
+* Seasons above the integer range are `data_season_range` (they were
+  `data_seasons_uneven`).
 * Overlapping times are now checked on calendar months: a Dec-Feb row of
   2001 covers December 2000. `data_time_overlap` names the clashing
   calendar month.

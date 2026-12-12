@@ -12,12 +12,12 @@ Adds working paper ISC/27/SHARKWG-01/XX, "Parallel development of an opal model 
 * `_quarto.yml`: navbar menu "ISC docs" > "SHARKWG 2027 data prep".
 * `index.qmd`: home-page card for the paper (after the IO yellowfin card); `assets/customizations/components.css` and `assets/images/isc-sharkwg-bsh.jpg`: the fifth card's background.
 
-The figures are made by `assets/isc-sharkwg-wp-2027/scripts/04-isc-sharkwg-wp-figures.r` from the cached results of the opal-sandbox NPO blue shark case study and from the CSV tables written by `05-isc-sharkwg-wp-fits.r`. Script 05 runs from a sandbox checkout: it rebuilds the conversion and O1-mid with the case study's own script (reproducing the cached O1-mid exactly), fits O2-mid (O2 with SS3's mid-year lengths; it did not converge, so the selectivity figure shows the cached O2, labelled not converged), and reads SS3 B2e's expected values from the committed SS3 output. Both scripts give byte-identical outputs on rerun.
+The figures are made by `assets/isc-sharkwg-wp-2027/scripts/04-isc-sharkwg-wp-figures.r` from the cached results of the opal-sandbox NPO blue shark case study and from the CSV tables written by `05-isc-sharkwg-wp-fits.r`. Script 05 runs from a sandbox checkout: it rebuilds the conversion and O1-mid with the case study's own script (reproducing the cached O1-mid exactly), fits O2-mid (O2 with SS3's mid-year lengths; it did not converge, so the selectivity figure shows the cached O2, labelled not converged), and reads SS3 B2e's expected values from the committed SS3 output. It also checks, after the fit and without refitting, how far applying SS3's length selectivity within each age to O1-mid's catch-at-age narrows its predicted compositions (it accounts for most of the difference); fleet-years without catch are left out of the composition comparison. Both scripts give byte-identical outputs on rerun.
 
 ## Verification
 
 * Local render of the paper to PDF, DOCX and HTML (Quarto 1.11.9): no errors, citations and cross-references resolved, PDF inspected page by page (19 pages after the fit and selectivity figures).
-* Render-only copy of the deploy workflow on fork branch `tmp-isc-sharkwg-wp` (deploy step replaced by an artifact upload): run 48903878598 on the branch head (the review-fix head; success; the last commit changes only the paper's text and was re-rendered locally); the paper (PDF, DOCX, HTML), its page and the home page were checked in the run's artifact.
+* Render-only copy of the deploy workflow on fork branch `tmp-isc-sharkwg-wp` (deploy step replaced by an artifact upload): run 48922067832 on `680c401` (the fit and selectivity figures; success). The review fixes since then (within-age selectivity check, compositions without no-catch years) were rendered locally to PDF, DOCX and HTML.
 
 Note: `fisheries-research.csl` is a dependent style; pandoc downloads its parent (`elsevier-harvard`) from www.zotero.org when rendering, as for the original working paper.
 

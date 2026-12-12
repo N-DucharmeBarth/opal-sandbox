@@ -358,3 +358,79 @@ checked), docx, html all exit 0; no `??` in the PDF text.
 * Pearson-residual RMSEs per fleet are in `wp-fits-numbers.csv` but not
   quoted: with SS3's heavy down-weighting of the compositions they are all
   well below 1 and hard to read.
+
+## Round 2 review fixes (W5; review-round-2.md on `claude/isc-sharkwg-wp-review` @ 48bf48c)
+
+One patch, `patches-round-2/0001-*.patch` (`git format-patch --binary
+6e3ee48..HEAD`), for `git am` onto `6e3ee48`. Resulting commit's tree:
+`a24de6d1202cb08027ab418a7edc4c2db6d6d95f` (checked by applying the patch to
+a clean clone at `6e3ee48`). CI render check left to the orchestrator.
+
+### Changes
+
+| Finding | Fix (orchestrator's decision) |
+|---|---|
+| S1 (a) | Script 05: post-hoc check, no refit. O1-mid's fitted `catch_pred_fya` x mid-year `get_pla()` (`eg_mid`) with SS3 B2e's `sizeselex` Lsel 2020 of the fleet applied within each age (rows renormalised), tails pooled and `lf_addtocomp` added as in `get_length_like()`, aggregated as the other series. Per-fleet results in `wp-fits-lensel-check.csv`; ranges in `wp-fits-numbers.csv`. Text: the hedge replaced by the numbers and "accounts for most of O1-mid's wider predictions. O1-mid was not refitted with such predictions, so their effect on the fit and on the estimated stock scale is not known." Abstract: "... mainly because opal 0.2.0 applies selectivity by age only when predicting them." Gap-table row added (wording below). Issue draft `orchestration/isc-sharkwg-working-paper/issue-draft-opal-length-selectivity-within-age.md`. |
+| S2 | Fleet-years without catch (observed catch 0; script asserts opal's predicted catch is 0 there too) left out for observed, SS3 and O1-mid (and the check) in the aggregation and all statistics: F3 1993-2000, F14 1994, F15 2019 (10 fleet-years, listed in `wp-fits-numbers.csv`). Methods paragraph and fig-comps caption say so. fig-comps regenerated (F3's flat floor gone). |
+| S3 | "... so O2's estimates are not reported as estimates; its selectivity curves are shown only for comparison (@fig-selex)." |
+| S4 | "Convergence was judged as in the case study: ..." |
+| S5 | Abstract: "opal fits the two abundance indices with somewhat larger residuals than SS3 (root-mean-square log residuals 0.116 and 0.095 against 0.080 and 0.086)". Results paragraph unchanged (the review found it acceptable with its numbers). |
+| N1 | "(around 1990-1991)" |
+| N2 | fig-selex alt: "peak at similar lengths in most fleets" |
+| N3 | Script 05 header: "a few minutes"; multistart CSV described as the refit from O1-mid's estimates plus eight jittered starts (nine rows) |
+| N4 | Comment in script 05 on the checksum warnings (several, not two: reports and fits after the patch also print it) |
+| N5 | Means and SDs computed at bin centres in script 05 (differences and ratios unchanged); fig-comps drawn at bin centres; CSV `bin` still the lower edge (commented) |
+| N6 | pr-draft.md verification bullet updated (round-2 run 48922067832 on `680c401`; this patch's run to be added by the orchestrator) |
+| N7 | "14 fleets with length compositions" in Methods and the fig-comps caption |
+
+No nits skipped.
+
+Gap-table row: "Length compositions predicted with length-based selectivity
+applied within each age | Selectivity applied by age only: O1-mid's
+predicted compositions wider than SS3's and the data's | Not a roadmap item;
+the design document's target architecture computes predicted catch on the
+age-by-length grid, with length and age selectivity multiplied as in SS3".
+Basis (DESIGN.md at `1295532`): §3's blue shark row, §4 and §8 (stages,
+§8.2, schedule) say nothing about within-age length selectivity in
+compositions; §5.5 ("When both are active they multiply, as in SS3, and
+predicted catch is computed on the age-by-length grid"), §5.6 Biology and
+the §9 decision row say what the row's second clause says. §8.2's
+"Age-based and combined age and length selectivity" (stage 5) is for other
+case studies and is not cited for this row.
+
+### New numbers (`wp-fits-numbers.csv`, `wp-fits-lensel-check.csv`)
+
+| | SD / observed SD | mean - observed (cm) |
+|---|---|---|
+| SS3 B2e | 0.876-1.091 | max abs 3.63 (F18) |
+| O1-mid | 1.175-2.065 | -10.33 (F19) to -1.48 (F15); below in 14 of 14 |
+| O1-mid, length selectivity within age | 0.835-1.068 | -5.17 (F18) to +2.55 (F17); 13 of 14 within 2.6 |
+
+The quoted ranges for SS3 and O1-mid do not change with the exclusion
+(F15's minimum moves from -1.46 to -1.48, still "1.5"). Changed per fleet:
+F3 n_years 26 -> 18, F14 19 -> 18, F15 31 -> 30 and their Pearson RMSEs
+(not quoted). The reviewer's informal check gave 0.83-1.06 for the SD
+ratio; this script adds `lf_addtocomp` (1e-4 per bin in these data) as
+opal's own prediction does, which gives 0.84-1.07. Index numbers unchanged.
+
+### Run record and verification
+
+* Sandbox `219dce9` (clean worktree, as the round-2 run), opal 0.2.0
+  (`OPAL_SHA=02a0ad2ffcbdee4dafcd811474ed40319cb2b430`, as recorded before),
+  R 4.6.2, r4ss 1.56.0 from `install-r-opal.sh`. O1-mid reproduction
+  rel_diff 0; O2-mid diagnostics unchanged.
+* Script 05 run twice: all six CSVs byte-identical. `wp-fits-index.csv`,
+  `wp-fits-selex.csv`, `wp-fits-o2mid-multistart.csv` unchanged from
+  `6e3ee48`.
+* Script 04 run twice: all six PNGs and `wp-numbers.csv` byte-identical;
+  only `fig-comps.png` changes from `6e3ee48`. Fonts: after installing TeX
+  Live from apt (`texlive-fonts-extra` etc.), fontconfig's "sans" no
+  longer resolves to DejaVu Sans, which the committed PNGs use, so every
+  PNG differed. Running with a fontconfig file limited to
+  `/usr/share/fonts/truetype/dejavu` reproduces the five unchanged PNGs
+  byte for byte; fig-comps was made the same way. Anyone regenerating the
+  figures in an environment with other fonts gets different (equivalent)
+  PNGs.
+* Local render (Quarto 1.11.9, TeX Live from apt, lualatex; scratch copy
+  with the parent CSL `elsevier-harvard` as before): pdf 19 pages, docx,
+  html exit 0; no `??`; gap table (page 12) and figures 5-6 checked.

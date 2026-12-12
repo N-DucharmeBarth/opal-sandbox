@@ -111,3 +111,12 @@ dropout since that did not reproduce.
   workflow has no `workflow_dispatch`, now said in the PR draft.
 * Both articles re-rendered: opakapaka text unchanged, phased-estimation
   Laplace objective 1863.9 as before.
+
+## Copilot round (f81b690)
+
+* Generator: `file.copy()` result is checked; on failure the script stops and
+  names the kept candidate; `unlink(candidate)` only after a successful copy.
+* Article: `bundled_at` matches with `ms$settings$tolerance` (the grouping
+  tolerance, default 1e-4) instead of 1e-3.
+* Re-rendered the opakapaka article (text unchanged) and re-ran the generator
+  (passes `opal_check()`).

@@ -13,7 +13,7 @@ merged.
 
 | Repository | Branch | Head | Base |
 |---|---|---|---|
-| fork `N-DucharmeBarth/opal-documentation` | `isc-sharkwg-wp-2027` (PR branch) | `18372f4` (four commits: paper, authors, review fixes, working-group feedback) | upstream `main` `415c163` |
+| fork `N-DucharmeBarth/opal-documentation` | `isc-sharkwg-wp-2027` (PR branch) | `9c7b900` (five commits: paper, authors, review fixes, working-group feedback, management-advice framing) | upstream `main` `415c163` |
 | fork `N-DucharmeBarth/opal-documentation` | `tmp-isc-sharkwg-wp` (throwaway) | `3d0ddf1` = PR head + render-only workflow + locally rendered PDF | - |
 | sandbox | `claude/isc-sharkwg-wp-writer` | these notes and `pr-draft.md` | `claude/isc-sharkwg-wp-orchestrator` `7f940ad` |
 
@@ -225,3 +225,22 @@ Run 48903878598 on `3d0ddf1` (= `79f26bd` + workflow): success. The
 working-group commit changes only the paper's text, so no new render
 check; local pdf (15 pages, no `??`), docx and html re-rendered, exit 0.
 `render-check/` on the tmp branch holds the `79f26bd` PDF.
+
+## Last text round (`9c7b900`)
+
+* Footnote: "without authors' permission" (plural).
+* Management advice (user's clarification): the "software evaluation only,
+  not intended to inform management advice" statement now applies to the
+  case studies, cited to opal-sandbox (its README: preliminary explorations,
+  not to be used as is for management advice), and, cited to DESIGN.md as
+  DESIGN.md says it, to the work plan's blue shark comparison. A new
+  paragraph in "What opal is" presents the parallel 2027 opal model as
+  distinct from the case studies and developed with the potential end goal
+  of use for management advice. It states the decision chain: the SHARKWG
+  evaluates it alongside SS3 and may put it forward to the ISC plenary,
+  then the ISC plenary and SC23 decide. The paragraph ends with "Nothing
+  in this paper presumes that outcome." The work-plan comparison section
+  and the abstract say the same, and "Feedback from the working group" is
+  unchanged.
+* Local render pdf (now 16 pages, no `??`), docx, html: exit 0. No CI
+  render check: only the paper's text and title-page partial changed.

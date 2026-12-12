@@ -33,8 +33,14 @@ Only one mechanism produced the exact message: memory. Taping the sparse
 Hessian of the random effects fails with `std::bad_alloc` under a 3 GB
 virtual-memory cap, and TMB turns that into NaN. The hosted pkgdown and
 R CMD check jobs peak at 4.2 GB and 2.6 GB of 16 GB, so measured memory
-does not explain the CI failures. The cause on the runner is still
-unknown. This PR makes the check report what failed, and retry once.
+does not explain the CI failures.
+
+**The cause of the CI failures is not established.** This PR does not claim
+to fix it. It adds one retry (which helps only if the cause is transient)
+and an error message that surfaces the inner error RTMB's evaluation
+caught. If the failure happens again, the message will say what failed
+(Hessian taping, or the inner Newton and why) instead of only "not
+finite".
 
 ## Change
 

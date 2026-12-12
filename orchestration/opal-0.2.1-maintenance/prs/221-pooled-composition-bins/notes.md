@@ -1,8 +1,8 @@
 # #221 pooled composition bins: worker notes
 
-Fork branch `221-pooled-composition-bins`, head 1f80f58 (938dbfa fix + tests,
+Fork branch `221-pooled-composition-bins`, head e351723 (938dbfa fix + tests,
 d35f1a1 docs, 260652d `tail()` -> indexing in the new helper, 1f80f58
-review round), base upstream `dev` a856731. PR text: `pr-draft.md`.
+review round, e351723 Copilot doc fix), base upstream `dev` a856731. PR text: `pr-draft.md`.
 
 ## Where the edges were lost
 
@@ -87,3 +87,19 @@ prefix/start/width, no `tail()` there). N2: `opal_osa` roxygen re-wrapped,
 man regenerated. Reporting tests 176/176; OSA/composition test files 444
 expectations, 0 failures; full suite 0 failures (8655 passes). All four
 commits cherry-pick onto main 34e7515, reporting tests 176/176 there.
+
+## Copilot round (PR #269)
+
+e351723: roxygen of `plot_composition()` corrected. (1) `"auto"` depends on
+whether a row's bin widths differ, not on pooling as such: reworded. (2)
+Copilot was right: under `"truncate"`, `get_length_like()`/`get_weight_like()`
+compute `pred <- rebin %*% pred; pred <- pred + addtocomp; pred / sum(pred)`
+(R/likelihoods.R:213-214, 358-359), so fitted probabilities are renormalised
+over the kept bins; the native truncate matrix keeps rows `lo:hi` without
+accumulating the tails (R/composition-schemes.R:183-190). Our sentence ("the
+kept bin's mass only ... understates") was wrong in its claim of
+understatement: now says fitted probabilities exclude the tail mass and are
+renormalised over the kept bins, while observed end bins include the tail
+counts, so they cover different extents. (3) man/plot_composition.Rd
+regenerated. Reporting tests 176/176 (docs-only change; full suite not
+rerun).

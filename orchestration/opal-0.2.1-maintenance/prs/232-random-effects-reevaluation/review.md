@@ -202,4 +202,7 @@ Either is outside 0.2.1's scope.
   passes, `opal_read(rebuild = TRUE)` 1868.41, `fresh$fn(opt$par)` 1868.41;
   `opal_fit()` took 148 s here. The `nlminb` NA/NaN warning remains, as the
   worker says.
-* **Full suite on the fix (`test_dir`, NOT_CRAN=true):** RESULT_FULL
+* **Full suite on the fix (`test_dir`, NOT_CRAN=true, installed package):**
+  0 failures, 0 errors, 3 skips, 5548 passes, 32 warnings (the worker's
+  R CMD check run counted 6 skips/5527 passes; the difference is the test
+  runner, not the code).

@@ -13,7 +13,7 @@ merged.
 
 | Repository | Branch | Head | Base |
 |---|---|---|---|
-| fork `N-DucharmeBarth/opal-documentation` | `isc-sharkwg-wp-2027` (PR branch) | `79f26bd` (three commits; review fixes in the third) | upstream `main` `415c163` |
+| fork `N-DucharmeBarth/opal-documentation` | `isc-sharkwg-wp-2027` (PR branch) | `18372f4` (four commits: paper, authors, review fixes, working-group feedback) | upstream `main` `415c163` |
 | fork `N-DucharmeBarth/opal-documentation` | `tmp-isc-sharkwg-wp` (throwaway) | `3d0ddf1` = PR head + render-only workflow + locally rendered PDF | - |
 | sandbox | `claude/isc-sharkwg-wp-writer` | these notes and `pr-draft.md` | `claude/isc-sharkwg-wp-orchestrator` `7f940ad` |
 
@@ -186,8 +186,18 @@ on `claude/opal-milestone-1-orchestrator`; GIT = upstream opal git history.
 
 ## Pre-PR review fixes (review.md on `claude/isc-sharkwg-wp-review` @ 475b30e)
 
-Applied in `79f26bd`. "For the working group" and the opal-sandbox citation
-left unchanged (user deciding).
+Applied in `79f26bd`. User decisions applied in `18372f4`: "For the working
+group" replaced by "Feedback from the working group" (the authors welcome
+views on (1) the model features opal should have and (2) the criteria for
+evaluating or validating an opal model, i.e. what it would need to
+demonstrate to be considered a candidate for management advice in 2027; no
+requests); "What would be shown at the assessment meeting" became "The
+comparison in the 2027 work plan" (Task 4 described without "at the
+assessment meeting", also in the Methods roadmap paragraph); abstract and
+introduction say the authors invite the WG's views; the "for software
+evaluation, not management advice" sentence is now "Under the 2027 work
+plan, ..." so it does not contradict the invitation. opal-sandbox citation
+kept (public).
 
 | Finding | Fix |
 |---|---|
@@ -211,3 +221,7 @@ Verification after the fixes: local render pdf (15 pages, no `??`), docx,
 html all exit 0 (scratch copy with the parent CSL, as before); render check
 run 48903878598 on `tmp-isc-sharkwg-wp` `3d0ddf1`: result in the message to
 the orchestrator.
+Run 48903878598 on `3d0ddf1` (= `79f26bd` + workflow): success. The
+working-group commit changes only the paper's text, so no new render
+check; local pdf (15 pages, no `??`), docx and html re-rendered, exit 0.
+`render-check/` on the tmp branch holds the `79f26bd` PDF.

@@ -11,7 +11,7 @@ Issue texts: the seven `opal-patches/release-0.2.0/issue-draft-*.md` are the
 posted bodies verbatim (checked against the reader's copy); #232 is in
 `issue-draft-232-random-effects-reevaluation.md`. All eight open, no comments.
 
-## Proposed PRs (awaiting the user's go-ahead)
+## PRs (grouping approved by the user 2026-12-12)
 
 | Order | PR (branch) | Issues | Files | Worker | Design note (DESIGN §2/6/7) |
 |---|---|---|---|---|---|
@@ -23,8 +23,8 @@ posted bodies verbatim (checked against the reader's copy); #232 is in
 
 Reviewers: Opus for 1-3, Sonnet for 4-5.
 
-## Release (to decide)
-Recommended: PRs into `dev` (full CI, including benchmark/selftest, which run
+## Release (decided by the user 2026-12-12)
+ PRs into `dev` (full CI, including benchmark/selftest, which run
 only for PRs into dev/main); at the end a `release-0.2.1` branch from `main`
 with the fix merges cherry-picked plus version and NEWS, PR into `main`, tag
 v0.2.1, then `main` merged into `dev`.
@@ -32,3 +32,4 @@ v0.2.1, then `main` merged into `dev`.
 ## Log
 * 2026-12-12: brief written by the milestone 1 wave 2 orchestrator at the user's request.
 * 2026-12-12: orchestrator started; reader (haiku) read #220-#232 and milestone 2, archived (~$0.03). Plan proposed to the user.
+* 2026-12-12: user approved the five-PR grouping and the release plan (PRs into dev; release-0.2.1 from main with cherry-picks). Started `Worker: opal 0.2.1 maintenance; #232 implement` (opus, session_01DnfY2JTqvKz4wZWykp3uv2; fork branch 232-random-effects-reevaluation; sandbox branch claude/opal-0.2.1-maintenance-232).

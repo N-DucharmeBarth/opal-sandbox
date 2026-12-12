@@ -19,7 +19,7 @@ posted bodies verbatim (checked against the reader's copy); #232 is in
 | 2 | `222-224-cessation-growth` (PR #266, merged a856731) | #222, #224 | R/parameters.R, tests | Opus | numeric default change for cessation+SD-linear: NEWS, check EPO bigeye case study |
 | 3 | `221-pooled-composition-bins` (PR #269, merged 1201b09) | #221 | R/opal-posterior.R, R/opal-residuals.R | Opus | plots only; likelihood unaffected (to confirm) |
 | 4 | `226-elapsed-makeadfun-args` (PR #272) | #226 + #265 (makeadfun_args) | R/opal-compare.R, R/opal-phases.R | Sonnet | fits |
-| 5 | `220-225-227-ci-dev-article` | #220, #225, #227 | render-rmarkdown.yaml, data-raw/, vignettes/opakapaka-fit-review.qmd | Sonnet | fits (no package code) |
+| 5 | `220-225-227-ci-dev-article` (worker running) | #220, #225, #227 | render-rmarkdown.yaml, data-raw/, vignettes/opakapaka-fit-review.qmd | Sonnet | fits (no package code) |
 
 Reviewers: Opus for 1-3, Sonnet for 4-5.
 
@@ -99,3 +99,4 @@ User tasks, in order:
 * 2026-12-12 21:30: monitor check 4: PR #272 (#226/#265) open @ 0de34a1, CI green; Copilot comment 4900703468 (R/opal-fit.R:1477): the abbreviation resolver ignores formals consumed by exact supplied/injected args (int with integrate given -> intern; r -> ridge.correct; p -> profile), wrongly rejecting harmless configs. Checked, valid; sent to the #226 worker. #269/#271 still open (green). Milestone 1: PR #268 merged (3467c8d, R/opal-config.R, R/opal-structure.R: no overlap), PR #273 (design-wave-2) open.
 * 2026-12-12 21:3x: user merged PR #269 (dev 1201b09) and PR #271 (#267, dff254a); dev was 3467c8d (#268) before. Cherry-picks for 0.2.1 (-m 1, in order): 8dd3186 (#260), a856731 (#266), 1201b09 (#269), dff254a (#271, after #260). #267 worker archived; #221 worker asked to fast-forward the fork's dev, then archive. #272 open (Copilot fix in progress).
 * 2026-12-12 21:31: fork dev fast-forwarded to dff254a by the #221 worker; worker archived.
+* 2026-12-12 21:32: user: start #261 and #220/#225/#227 now. Started `Worker: opal 0.2.1 maintenance; #261 implement` (opus, session_01DnfY2G21rRdWXK6uz5DwFb; fork branch 261-refit-inner-start; sandbox claude/opal-0.2.1-maintenance-261) and `Worker: opal 0.2.1 maintenance; #220 #225 #227 implement` (sonnet, session_01DnfY2JfHVh7jdKTLJEaqu3; fork branch 220-225-227-ci-dev-article; sandbox claude/opal-0.2.1-maintenance-220-225-227). Both from dev dff254a+. #261 must merge cleanly with #272 (R/opal-fit.R, R/opal-object.R). Three maintenance workers active (#226/#265 fixer, #261, #220/#225/#227) by the user's decision.

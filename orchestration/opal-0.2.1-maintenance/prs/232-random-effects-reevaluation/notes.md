@@ -159,3 +159,63 @@ Commit ab5e948 on top of c0cab64. The changes, by review item:
 
 Verification on ab5e948: `test-random-effect-validation.R` gives 7 tests and
 0 failures (the Opakapaka test took 49 s). Full suite (`test_dir`, NOT_CRAN=true, installed package): 0 failures, 0 errors, 3 skips, 5548 passes, the same as the review's run.
+
+## Round 2 (PR #260 CI and the user's outside review)
+
+Commit 8fbe487 on top of ab5e948.
+
+**A. CI failure (`ubuntu-22.04 (release)`).** The Opakapaka test stopped in
+`opal_build()` with "Initial objective or gradient is not finite". That
+check is in `.opal_obj_make_runtime()` and runs before any code this PR
+changes: the reset comes after it. The same check is in 0.2.0 at the same
+place. So the failure was not caused by the fix. The issue's model
+(`log_sigma_r` estimated) at the quickstart start (objective ~67,371, with
+the inner solve at extreme deviations) is non-finite in the objective or
+the gradient on that runner, but finite here (R 4.6.2, conda-forge
+OpenBLAS). Users on such a platform can hit the start-check failure for
+this model from this start, as in 0.2.0. It needs a better start (e.g. the
+fixed-effect estimates, as the opal-documentation vignette now does). This
+platform dependence at extreme starts is outside this PR. A NaN-based
+regression test at that start can't be made platform-robust, so I dropped
+it.
+
+The replacement test uses the small fixture and needs no NaN. An unfitted
+random-effect object gets the fitted point through `opal_attach_fit(x,
+list(par, objective, convergence = 0L), check = FALSE)`, and the test
+requires the attached `last_par_best` and the fresh runtime's objective to
+be *identical* to those of a newly constructed `RTMB::MakeADFun()` object
+with the same runtime data. With the fix, both run the same inner Newton
+from the same start, so they match bitwise. Reverted, the inner start is
+the start check's inner optimum (about 0.002 away), and the results differ
+in the last bits. Checked: it fails on the reverted build and passes with
+the fix. It takes 0.2 s and has no `skip_on_cran`.
+
+**B. Outside review.**
+
+1. `opal_build()` now takes the start objective from
+   `.opal_obj_make_runtime()`'s check (an `opal_start_objective`
+   attribute, removed before the runtime is cached or returned), with a
+   fallback evaluation if it is absent. There is no second evaluation and
+   no second reset.
+2. Test 1 also checks `last.par` and the build objective. There is a new
+   all-mapped `rdev_y` test: the reset is a no-op, `value.best` stays
+   finite, and a NaN at attach gives "does not reproduce". The regression
+   test goes through `opal_attach_fit()`.
+3. The reset also sets `last.par1` and `last.par2` to `par` and
+   `last.par.ok` to `NULL` (each only if present).
+4. Not applicable: the Opakapaka test that read the bundled fit is gone.
+5. The message names `unique(names(obj$env$par[obj$env$random]))`.
+6. The PR text covers jittered/multistart starts and the last phase of a
+   phased fit.
+
+Verification on 8fbe487:
+
+* `test-random-effect-validation.R`: 8 tests, 0 failures, each under 1 s.
+  With the R changes reverted, tests 1 and 2 fail (state, then the bitwise
+  attach comparison) and the message test fails.
+* Full suite (`test_dir`, NOT_CRAN=true): 0 failures, 0 errors, 3 skips,
+  5557 passes.
+* `repro.R`: objective 1868.41, fit check passes, `opal_check()` passes,
+  `opal_read(rebuild = TRUE)` gives 1868.41. The fit took 127 s, against
+  138 s in round 1: one fewer start Laplace solve per build, plus run-to-run
+  noise.

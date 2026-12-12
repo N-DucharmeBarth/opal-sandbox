@@ -35,7 +35,7 @@ Workers (max two):
 | User answers | received 2026-12-11 (README "Answers") |
 | W1 writer | done, archived; final PR head 9c7b900 (fork isc-sharkwg-wp-2027, 5 commits on upstream main 415c163); notes/pr-draft on claude/isc-sharkwg-wp-writer @ 219dce9 |
 | W2 review | done, archived; review.md on claude/isc-sharkwg-wp-review @ 475b30e; all blocking/should-fix fixed (checked by orchestrator) |
-| PR | open; head 86dfb40 (a0feb7a = W5 fixes, 86dfb40 = orchestrator gap-row correction); render check on tmp 056152d running |
+| PR | open; head 86dfb40 (a0feb7a = W5 fixes, 86dfb40 = orchestrator gap-row correction); render check run 48929227285 on tmp 056152d: success. Final unless the user asks for more; document number XX pending |
 | W3 fits/selectivity figures | done, archived; 1 patch on claude/isc-sharkwg-wp-writer @ 546510c |
 | W4 review of round 2 | done, archived: 0 blocking, 5 should-fix, 7 nits; review-round-2.md on claude/isc-sharkwg-wp-review @ 48bf48c |
 | W5 round 2 fixes | done, archived; patch on claude/isc-sharkwg-wp-writer @ bf6e4a5 (tree a24de6d matched) |

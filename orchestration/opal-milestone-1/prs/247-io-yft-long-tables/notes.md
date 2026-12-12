@@ -24,3 +24,10 @@ Full tests pass; R CMD check no errors/warnings (2 NOTEs pre-existing: .renvigno
 * Nits: sd_log tolerance 1e-12; season-column check and abs() comment in the script; sandbox commit 389d0e37 in the script header and @source; test comment on the duplicated calendar.
 * Docs: index is relative (numbers, q estimated); absent catch rows mean no catch; quarterly rows put the survey at mid-quarter (SS3 timing 0.5); legacy fit scales each quarter's CPUE by its mean; plus-bin edge noted as a model choice. Data unchanged (rda identical).
 * Re-run: new test 30 pass; R CMD check no errors or warnings (same 2 NOTEs).
+
+## Second review fixes (8638927)
+* S1: index test fixes the four raw quarterly means and compares raw values with `d$value * mean` (1e-12), so cross-quarter ratios are tested.
+* S2: docs and script say SS3's data length bins (population grid is 2 cm), not population bins.
+* S3/N1: tests for the seasons table, NA months, catch > 0, every length sample's lower edges c(len_lower[1:37], 195, 198) and upper 205, size-sample plus bins (160, upper 205); comment on the 195-198/198+ to columns 38-39 mapping.
+* N2: script checks part == 0 (length) and gender/part == 0 (size). N3: row counts in @format; header says how to run (Rscript --no-init-file from the root). DQ3: one sentence on f = 0 in stage 1a.
+* Perturbations each fail the new expectations: quarter-scaled index, seasons table, month set, zero catch, a length bin edge, a plus upper edge, a size plus upper edge. Test file 2267 expectations pass; R CMD check no errors/warnings (same 2 NOTEs). Data rda unchanged.

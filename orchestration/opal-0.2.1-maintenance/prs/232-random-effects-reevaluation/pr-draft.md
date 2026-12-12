@@ -105,11 +105,10 @@ skips the repeated start evaluation.
   now reported as a likely inner-optimisation failure (#232).
 ```
 
-Follow-up issue to be posted: refitting an already-fitted random-effect
-object (e.g. a multistart from a jittered start) attaches through the
-stored-fit path. That path's inner start is the old fit's random effects,
-which could fail if a start converges to a distant mode. It is left out of
-this PR.
+Follow-up: #261. Refitting an already-fitted random-effect object (e.g. a
+multistart from a jittered start) attaches through the stored-fit path,
+whose inner start is the old fit's random effects; that could fail if a
+start converges to a distant mode. It is left out of this PR.
 
 This fix is self-contained and cherry-picks cleanly onto `main` (v0.2.0)
 for 0.2.1.

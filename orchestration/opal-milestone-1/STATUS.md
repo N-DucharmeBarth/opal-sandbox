@@ -22,7 +22,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W7 | #244 | draft | W3, W4 | no | inv. 10; §11 verb naming question |
 | W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
 | W10 | #246 | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
-| W11 | #247 | **worker started** | W1 | wave 2 | inv. 8; no converter in 1a |
+| W11 | #247 | **PR opened** (head 8638927) | W1 | wave 2 | inv. 8; no converter in 1a |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
 | W12 | #255 | **merged as PR #258** (dev 323ad5f) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
 | W13 | #256 | **merged as PR #257** (dev ba1ff33) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
@@ -157,3 +157,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-12: user: #247 keeps SS3's true edges; #248 vignette relabels them to reproduce C2 exactly and adds a section showing rebinning on the unchanged data (README carry-overs). #247 Gemini fixes (S1-S3, N1-N3, DQ3 sentence) sent to the worker. #241 brief: default grid width = width most edges fall on.
 * 2026-12-12: #247 Gemini fixes in: 247-io-yft-long-tables @ 8638927 (one commit on 0967545; base 1295532; rda unchanged; each new expectation checked against its perturbation); check as dev. Notes 1bf1895. Open-PR command re-sent (head 8638927).
 * 2026-12-12: user's Gemini review of #239 (a172abd): 3 'blocking' (B1 overlap message lists rows of other clashes; B2 year-1/9999 boundary: derived years outside 1-9999 blame first_year after a years_extended message; B3 season > integer max crashes), 5 should-fix (S1 config check accepts duplicate/reordered tables; S2 .opal_catch_steps() split rows not filtered to the calendar; S3 config_year_start miscounts year-end seasons; S4 0-row inputs; S5 ?opal_data stale), 4 nits, 3 DQs. All accepted and sent to the worker; DQ2 now (zero catch = no catch: excluded from years, splits, timing, pulses); DQ1 (stage-6 pulse combining) and DQ3 (#243 re-check of split-row steps) as spec §10 open questions. Outstanding for the user: open #247 (command sent), #239 after fixes, the maintenance orchestrator's question (start #222/#224 worker or wait for #260), sandbox PR #34, archiving the wave 1 orchestrator.
+* 2026-12-12: user opened the #247 PR (number to record at merge); sandbox PR #34 and the wave 1 orchestrator's archive done (user); user handles the maintenance orchestrator's question. #247 worker kept until merge.

@@ -54,3 +54,31 @@
   "from stage 6" and are not raised yet.
 * `config_year_start` counts the data rows whose midpoint moves (composition
   rows are counted per bin row).
+
+## Review fixes (review.md, sandbox branch claude/opal-milestone-1-239-review 6a9f030)
+
+* S1: `data_time_overlap` now names the first clashing calendar month and
+  says "give each calendar month once per {key}" (the text no longer
+  mentions the year). Tests and spec §9.1 updated; there is a new test
+  across years (annual 2001 against Dec-Feb 2002 gives December 2001).
+* S2: spec §5.4 column texts for `step` and `year`/`month`/`season` now
+  cover split catch rows and the `step = NA` catch row.
+* S3: the settings spec has a `global` flag (preset, dt, year_start_month,
+  first/last_year, first_catch_step, catch_method, the three units). A
+  target on one of them is `setup_setting` ("is a global setting; its
+  target must be NA"), with a test.
+* N1: `config_years_extended` now says "rows of {year}"; there is an
+  index-only test.
+* N2: `config_year_start` counts composition samples once, with a test.
+* N3: `.opal_season_period()` and `.opal_season_midpoint()` are removed;
+  the plot test uses `.opal_plot_period()`.
+* N4: the duplicate ifelse in `print()` is gone.
+* N5: the §9.1 intro clause order is fixed.
+* D1: a sentence in spec §4.3 and the PR draft: give `first_year` to keep
+  the data's first year.
+* D2: `preset` is now a global settings row (written by `opal_config()`).
+* D3: both catch-row forms coexist. Spec §5.4 gives the resolution order.
+  `.opal_catch_steps(cfg)` (internal, for #243) implements it, and a test
+  covers it: split rows win for their data row, fleet-and-step rows apply
+  to the other rows, step NA is the fallback, and a spanning row without
+  split rows is `setup_timing_missing`.

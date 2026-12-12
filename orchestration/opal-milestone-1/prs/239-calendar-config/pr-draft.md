@@ -13,7 +13,8 @@ Closes #239 (milestone "Configuration contract and stage 1a").
   `last_year`, `dt` and `year_start_month`. A model year starts in
   `year_start_month` and is named by the calendar year it ends in.
   `first_year` and `last_year` default to the model years of the data.
-* **Settings** (`cfg$settings`, §5.2): one row per setting, with the
+* **Settings** (`cfg$settings`, §5.2): one row per setting, including
+  `preset`; global settings take no target. The settings include the
   model's units (`length_units` "cm", `mass_units` "kg", `count_units`
   "1000s"; named units only). `n_age` (#246) and the bin settings
   (#241/#243) are added by their PRs.
@@ -31,6 +32,13 @@ Closes #239 (milestone "Configuration contract and stage 1a").
     month share (`config_catch_split`), and the shares are `timing` rows
     that can be edited;
   * indices and compositions go to the step that contains their midpoint.
+
+  Split rows apply to their data row only and win over rows without a
+  year. The internal `.opal_catch_steps()` resolves the catch per fleet and
+  step, for #243. The default calendar starts in the model year of the
+  earliest catch month (`config_years_extended`). To keep the data's first
+  year, give `first_year`: a December part is then dropped, with
+  `config_outside_calendar`.
 
   On this engine every fraction in `timing` is 0 (§5.13). The data-driven
   fractions and the catch-weighted pulse are computed by internal helpers,
@@ -51,7 +59,8 @@ Closes #239 (milestone "Configuration contract and stage 1a").
 * A season must be one run of consecutive months, circularly
   (`data_seasons_noncontiguous`). Dec-Jan-Feb is consecutive.
 * Overlapping times are now checked on calendar months: a Dec-Feb row of
-  2001 covers December 2000.
+  2001 covers December 2000. `data_time_overlap` names the clashing
+  calendar month.
 
 `plot.opal_data()` (#256) places rows with the same helper as the
 configuration. Its December rule is unchanged, now as the rule rather than

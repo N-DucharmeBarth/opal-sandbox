@@ -16,7 +16,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W1 | #238 | **merged as PR #254** (dev 6e4be08) | W0 | started | inv. 8; fits |
 | W2 | #239 | **merged as PR #263** (dev 64f8e09) | W1 | wave 2 | §7 time (dt a setting); fits |
 | W3 | #240 | **merged as PR #264** (dev 0d4fc8a) | W2 | wave 2 | §9 weights/lambdas; partition-group rows |
-| W4 | #241 | **worker started** | W2 | wave 2 | §5.5/§7 versions plus a map from the start |
+| W4 | #241 | **PR #268 opened** (head 11f3303) | W2 | wave 2 | §5.5/§7 versions plus a map from the start |
 | W5 | #242 | draft | W3, W4 | no | inv. 4, 5; no contract bump |
 | W6 | #243 | draft | W5 | no | principle 3; inv. 2, 9 |
 | W7 | #244 | draft | W3, W4 | no | inv. 10; §11 verb naming question |
@@ -185,3 +185,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-12: PR #264 CI on d828422: only pkgdown failed: phased-estimation.qmd [random] chunk, opal_build(random = 'rdev_y') 'Initial objective or gradient is not finite' (the intermittent start-finiteness failure from #260; 8f95028 and dev passed pkgdown). Not caused by #240. User told to re-run the failed job; maintenance orchestrator informed (root cause belongs to #260/#261). Reader archived.
 * 2026-12-12: user merged #240 as PR #264 (dev 0d4fc8a; pkgdown re-run). Fork dev fast-forwarded to 0d4fc8a (orchestrator). #240 worker archived; notes, draft and review copied here. #241 worker told to rebase onto 0d4fc8a.
 * 2026-12-12: #241 rebased onto 0d4fc8a: 241-structure-tables @ 11f3303 (4 commits; base checked); full tests pass, check as dev, pkgdown clean. Notes 25dfd0b. Open-PR command sent to the user.
+* 2026-12-12: user opened #241 as PR #268 with a Copilot review requested.

@@ -222,7 +222,7 @@ failure with the generic error). New test: a mocked `env$ff` that fails at
 `order = 1`, with a specific error (kept, no hint) and then the generic
 error (inner wording plus hint). It errors on 9b4600d.
 
-Verification on 2403bf3: RE test file 13/13, full suite RESULT_SUITE.
+Verification on 2403bf3: RE test file 13/13, full suite 0 failures, 0 errors, 3 skips, 8755 passes.
 
 ## User command (open the PR)
 

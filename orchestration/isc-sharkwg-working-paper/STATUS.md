@@ -16,6 +16,7 @@ Brief: `README.md`. Branch `claude/isc-sharkwg-wp-orchestrator`.
 * 2026-12-12: user: "For the working group" reframed: notify, respect SHARKWG autonomy; invite feedback on important features and on evaluation/validation criteria for opal to be considered a candidate for management advice in 2027; drop the three requests. opal-sandbox citation kept (public repo; user did not object). Sent to W1. (User is lead opal developer and lead SHARKWG assessment modeller.)
 * 2026-12-12: W1 fix round done: PR head 18372f4 (on upstream main 415c163; checked: B1, S1, abstract, WG section), tmp 3d0ddf1 render ok (run 48903878598), notes c32f2e2. Page renamed assets/sharkwg-2027.qmd. Open for the user: (a) tension between the work-plan sentence "for software evaluation, not intended to inform management advice" (lines 49, 176, cited to DESIGN.md) and the invitation on criteria for a candidate for management advice in 2027; (b) title-page footnote "author's permission" with four authors.
 * 2026-12-12: user: footnote -> "authors' permission". Management advice: case studies are software evaluation only; the parallel 2027 opal model has the potential end goal of management advice, decided by SHARKWG (evaluates alongside SS3, may put forward to ISC plenary), then ISC plenary, then WCPFC SC23. Sent to W1 (last text round).
+* 2026-12-12: final text round 9c7b900 checked (management-advice statements match DESIGN.md "Status of outputs" and the sandbox README; footnote plural). Writer archived. PR command sent to the user. Possible follow-up for the user: DESIGN.md "Status of outputs" still says the blue shark comparison is not intended to inform advice.
 
 ## Plan
 Sections (example structure): unnumbered Abstract; 1 Introduction (purpose, 2027 SS3 assessment, opal in brief, support and funding); 2 Methods (opal's state: 0.2.0, milestone 1, roadmap stages; bridging approach S6 -> B2e -> opal O0-O2); 3 Results (bridge, how far opal reproduces B2e, simplifications); 4 Discussion (gaps, plan to the April 2027 assessment meeting, what is shown there, what the WG decides); unnumbered Acknowledgements, References, Figures.
@@ -27,6 +28,6 @@ Workers (max two):
 | Item | State |
 | --- | --- |
 | User answers | received 2026-12-11 (README "Answers") |
-| W1 writer | done (kept alive as fixer): session_01DnfY2H8u7wJzFdi4tmqrt7; fork isc-sharkwg-wp-2027 @ 3a5ad5d on upstream main 415c163; render branch tmp-isc-sharkwg-wp @ 69553b2 (CI run 48901018599 ok); notes on claude/isc-sharkwg-wp-writer @ c9670f7 |
-| W2 review | done: 1 blocking, 5 should-fix, 9 nits; review.md on claude/isc-sharkwg-wp-review @ 475b30e; B1 verified by orchestrator (#258 merged 323ad5f) |
-| PR | not opened |
+| W1 writer | done, archived; final PR head 9c7b900 (fork isc-sharkwg-wp-2027, 5 commits on upstream main 415c163); notes/pr-draft on claude/isc-sharkwg-wp-writer @ 219dce9 |
+| W2 review | done, archived; review.md on claude/isc-sharkwg-wp-review @ 475b30e; all blocking/should-fix fixed (checked by orchestrator) |
+| PR | command sent to user 2026-12-12; tmp-isc-sharkwg-wp to delete after |

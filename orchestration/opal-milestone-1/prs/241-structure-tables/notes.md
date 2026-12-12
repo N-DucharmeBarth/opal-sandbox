@@ -1,7 +1,8 @@
 # #241 structure tables: worker notes
 
-* Fork branch `241-structure-tables`, head `ca1e83d` (PR #268; five
-  commits, the fifth `ca1e83d` the Copilot fixes; before it, four: `3faefea`
+* Fork branch `241-structure-tables`, head `3d161d7` (PR #268; six
+  commits: `3d161d7` the Gemini fixes, `ca1e83d` the Copilot fixes, and
+  before them four: `3faefea`
   main, `0b47c5e` review fixes, `f18fcaa` origin column, `11f3303` muffled
   test messages), base upstream `dev` `0d4fc8a` (#240 merged as PR #264).
   Earlier heads: `a55e508` (on `64f8e09`), then `4901acc` stacked on #240's
@@ -174,3 +175,62 @@ Spec §9.4: the conditions of `setup_no_version` and `setup_timing_missing`
 were updated. Verification: `test-opal-structure.R` and
 `test-opal-config.R` pass, and `R CMD check` (full suite) gives 2 NOTEs,
 as on `dev`.
+
+## Gemini review fixes (PR #268, review of 11f3303; items the orchestrator accepted)
+
+Commit `3d161d7` on top of `ca1e83d`. Every item was reproduced on
+`ca1e83d` first: none was already covered by the Copilot fixes. Copilot 1
+changed how the mode is counted, but the modal width was still the first
+modal bin's raw width, so B2 still applied.
+
+* B1: a phase-derived start within the tolerance of 0 is 0. Test: edges
+  0.1, 0.6, 0.8, ... by 0.2 used to start at 0.1; they now start at 0.
+* B2: a sample's width is the median of its modal bins, and candidates are
+  de-duplicated within 1e-8 x width. Test: a 5 cm sample with one bin off
+  by 4e-9 gave the no-common-width fallback; it now gives 5 cm.
+* S1: when the grid point below the smallest edge is negative, the grid
+  starts at 0 with the same width. The samples are then off phase and
+  rebinned, and `config_default_derived` says "from 0 ... would be
+  negative". The end reads "to X, the grid point above the largest upper
+  edge, Y" when it overshoots, and start and end are compared within the
+  tolerance. Spec §9.2 text.
+* B3: `.opal_comps_in_calendar()` keeps only composition rows whose time
+  falls in a calendar step (as `.opal_config_timing()` does). It feeds both
+  the default grid and `.opal_composition_mapping()`.
+  `.opal_structure_tables()` now takes `years`, `dt` and
+  `year_start_month` (one call from `opal_config()`, which passes them).
+* B4:
+  1. `global = TRUE` for `length_bin_*`, `weight_bin_*`, the two edge
+     tolerances and `composition_require_aligned`.
+  2. `.opal_check_settings()`: the three settings of a grid come together;
+     start >= 0, width > 0, count >= 1, and 0 <= tolerance < width / 2
+     (`setup_setting`). `.opal_grid_edges()` names the missing setting, and
+     `print()` shows the grid only when all three are present.
+  3. A bin of no width after snapping is `setup_bins`, not a base R error.
+* B5: `setup_reference` for NA or "" in `partition_groups$group`,
+  `spawning$pool`, `recruitment$pool` or `versions$version`, and for no
+  `spawning` rows. `setup_option` for "" in partitions area, morph or
+  natal_origin, and for NA in `outputs` adreport or by_partition. (The
+  "all" group lookup is now NA-safe.)
+* S2: `.opal_check_fraction()` says "[0, 1)" when f = 1 is not allowed.
+* S3: new test on `opaka_quickstart_inputs()$data`: 5-90 by 5 (17 bins),
+  one identity mapping. Tests for the surviving mutants: modal tie-break,
+  versions basis and effect options, version_map quantity option, the
+  population target (NA) in `.opal_version_lookup()`, and weight
+  `bin_units` conversion (t and kg give one mapping).
+* N1: `.opal_enumerate(conjunction = "or")` (R/conditions.R, a
+  backward-compatible argument) for option lists; "Settlement of ..." in
+  the delay message; "gives target 'x' for growth, a population quantity;
+  its target must be NA".
+* N2.2: a test checks that `names(.opal_quantities)` equals #240's
+  `.opal_versioned_quantities`.
+* Not done (orchestrator): N2.1 and the four design questions.
+
+Tests are now one block per item. Run against `ca1e83d`'s R code, every
+fix block fails (B1, B2, B3, B4, B5, S2, S3/N1), as do the updated S1 and
+"or" expectations in two earlier tests. The mutant, opakapaka and N2.2
+tests pass there too; they guard behaviour, not a fix.
+
+Verification at `3d161d7`: full `devtools::test()` 0 failures, with no
+grid messages printed; `R CMD check` 2 NOTEs, as on `dev`;
+`pkgdown::check_pkgdown()` no problems.

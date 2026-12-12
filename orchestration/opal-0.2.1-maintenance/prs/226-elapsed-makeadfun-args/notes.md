@@ -1,6 +1,6 @@
 # 226-elapsed-makeadfun-args: worker notes
 
-Fork branch `226-elapsed-makeadfun-args` @ 0de34a1 (3 commits; review round: 8990429 + 0de34a1) on upstream `dev` a856731.
+Fork branch `226-elapsed-makeadfun-args` @ 85f1be9 (4 commits) on upstream `dev` a856731.
 Commits: 1385505 (#226), 8990429 (makeadfun_args). Cherry-picks onto upstream `main` 34e7515 cleanly.
 
 ## Design questions and defaults (no early message sent; none blocking)
@@ -42,3 +42,16 @@ Commits: 1385505 (#226), 8990429 (makeadfun_args). Cherry-picks onto upstream `m
   skipped); R CMD check 2 NOTEs (blocked hosts); cherry-pick of the 3 commits
   onto upstream/main 34e7515 clean, both test files pass; merge-tree with fork
   267-start-check-robust (#271) clean.
+
+## Copilot round (resolver)
+* `.opal_makeadfun_resolve_names()` now abbreviates only against formals not
+  already taken (other supplied exact names and opal's injected core names), as
+  R does. Consequence: abbreviated core names (`par`, `ran`, `sil`) match no
+  open formal, so they go to `...` and are no longer rejected (built and
+  checked: harmless); their rejection tests were replaced. Full core names
+  are still rejected. Tests: three harmless combinations validate; `int` with
+  `integrate = NULL, int = TRUE` and `r` with `random` still fail.
+* Verification: new file 29 expectations pass; full suite 0 failures (8618
+  passed, 14 skipped); R CMD check 2 NOTEs; 4 commits cherry-pick onto
+  upstream/main 34e7515 and both test files pass; merge-tree with fork
+  267-start-check-robust clean.

@@ -197,5 +197,9 @@ Either is outside 0.2.1's scope.
 * **Cherry-pick onto `upstream/main` 34e7515:** applies cleanly (39a4d88 in a
   throwaway worktree); installed, and `test-random-effect-validation.R`
   passes there (all 7 tests, including the `skip_on_cran` one).
-* **Issue reproduction on the fix:** RESULT_REPRO
+* **Issue reproduction on the fix:** the worker's `repro.R` against the fix build gives
+  objective 1868.41, convergence 0, fit check passes, `opal_check()`
+  passes, `opal_read(rebuild = TRUE)` 1868.41, `fresh$fn(opt$par)` 1868.41;
+  `opal_fit()` took 148 s here. The `nlminb` NA/NaN warning remains, as the
+  worker says.
 * **Full suite on the fix (`test_dir`, NOT_CRAN=true):** RESULT_FULL

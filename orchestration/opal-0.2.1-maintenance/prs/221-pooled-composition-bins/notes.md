@@ -1,7 +1,8 @@
 # #221 pooled composition bins: worker notes
 
-Fork branch `221-pooled-composition-bins`, head 260652d (938dbfa fix + tests,
-d35f1a1 docs, 260652d `tail()` -> indexing in the new helper), base upstream `dev` a856731. PR text: `pr-draft.md`.
+Fork branch `221-pooled-composition-bins`, head 1f80f58 (938dbfa fix + tests,
+d35f1a1 docs, 260652d `tail()` -> indexing in the new helper, 1f80f58
+review round), base upstream `dev` a856731. PR text: `pr-draft.md`.
 
 ## Where the edges were lost
 
@@ -74,3 +75,15 @@ Not rendered for that reason.
 * EPO bigeye: its generalised size compositions are custom schemes (not
   pooled by minbin/maxbin) and its config sets no minbin/maxbin:
   unaffected.
+
+## Review round (review.md on claude/opal-0.2.1-maintenance-221-review)
+
+1f80f58: S1 `"auto"` switches to density with pooled tails: stated in PR
+text and NEWS, test expectations (Proportion for equal pooled widths,
+Density for [0,4],[4,6],[6,8]). D1: kept; one sentence in
+`?plot_composition` on `"truncate"` end bins. N1: legacy fallback now calls
+`.opal_composition_native_edges(data, type, n = last bin)` (no duplicated
+prefix/start/width, no `tail()` there). N2: `opal_osa` roxygen re-wrapped,
+man regenerated. Reporting tests 176/176; OSA/composition test files 444
+expectations, 0 failures; full suite 0 failures (8655 passes). All four
+commits cherry-pick onto main 34e7515, reporting tests 176/176 there.

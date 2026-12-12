@@ -33,7 +33,14 @@ pooled proportion by the unpooled width, and the residual table's
   equal a native pooled row's (the test covers this).
 * New internal helper `.opal_composition_native_edges()`.
 * `?plot_composition` and `?opal_osa` say that pooled end bins extend to the
-  ends of the native grid.
+  ends of the native grid. `?plot_composition` adds that under
+  `lf_tails`/`wf_tails = "truncate"` the fitted value of a pooled end bin
+  is the kept bin's mass only (observations pool the tail either way, as
+  documented), so its fitted density over the pooled extent understates
+  the prediction.
+* Because pooled end bins are now wider than the inner bins,
+  `plot_composition(scale = "auto")` picks density instead of proportion
+  for such rows (it uses density whenever a row's bin widths differ).
 
 Prepared data (`*_scheme_edges`, `*_rebin_s`, observations) are unchanged,
 so stored fits and data objects plot correctly without re-preparation, and
@@ -47,7 +54,8 @@ it. On the Opakapaka quickstart model with LF tails pooled (`lf_minbin = 5`,
 `lf_maxbin = 12`), base and branch give identical objective, `lf_nll`,
 `lf_scheme_edges` and OSA residuals; only the end bins' `bin_lower`/
 `bin_upper` in the plot and residual tables change (25-30 -> 5-30 and
-60-65 -> 60-90).
+60-65 -> 60-90). With the default `scale = "auto"`, plots of fits with
+pooled tails now show densities where they showed proportions.
 
 No bundled data set pools tails (all have `minbin = 1`, `maxbin = n`), so
 no article plot changes: the plot data of the `assessment-tools` examples
@@ -59,16 +67,20 @@ are identical on base and branch.
   example, for LF and WF: prepared with `prep_lf_data()`/`prep_wf_data()`
   (one native pooled row and one custom row with the same displayed edges),
   checked through `.opal_composition_rows()`, `plot_composition()` (density
-  midpoints and widths) and the same rows as legacy row metadata. Two
+  midpoints and widths; `"auto"` keeps proportions for equal pooled widths
+  and switches to density for an unequal pooled end bin) and the same rows
+  as legacy row metadata. Two
   existing tests that encoded the unpooled edges were updated.
-  With the change reverted, 24 expectations in 3 tests fail (14 of 28 in
-  the new test).
-* Full test suite: 0 failures, 8649 passes.
+  With the change reverted, the new test and both updated tests fail
+  (14 of 28 expectations in the new test at 260652d; the density switch
+  expectations added since also fail there, since the unpooled bins have
+  equal widths).
+* Full test suite (1f80f58): 0 failures, 8655 passes.
 * `R CMD check --no-manual --ignore-vignettes`: 0 errors, 0 warnings, 2 notes,
   both there before this change (`.renvignore`; `head`/`tail` in the
   composition code).
-* All three commits cherry-pick cleanly onto `main` (34e7515);
-  `test-composition-schemes-reporting.R` passes there (170 expectations).
+* All four commits cherry-pick cleanly onto `main` (34e7515);
+  `test-composition-schemes-reporting.R` passes there (176 expectations).
 
 Timing: no tape change; plotting and OSA only.
 
@@ -81,8 +93,9 @@ Timing: no tape change; plotting and OSA only.
   composition end bins that pool native tails with `minbin`/`maxbin` with
   their pooled boundaries, out to the ends of the native grid. Before,
   they used the unpooled bin edges, so midpoints, bin extents and
-  densities of those bins were wrong. Fits and likelihoods are unchanged
-  (#221).
+  densities of those bins were wrong. With `scale = "auto"`, such plots
+  now use densities, since the pooled end bins are wider. Fits and
+  likelihoods are unchanged (#221).
 ```
 
 This fix is self-contained and cherry-picks cleanly onto `main` (v0.2.0)

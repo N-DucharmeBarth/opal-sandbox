@@ -195,3 +195,37 @@ Carry into the #239 / #247 worker prompts:
   160-205 has a 45 cm width in plots.
 * In stage 1a quarterly observations are evaluated at f = 0 (stage 6 moves
   them to the quarter midpoint); say so where timing is discussed.
+
+## Kickoff for the next orchestrator (wave 3)
+Wave 2 merged #262 (#247 `io_yft_obs`), #263 (#239 calendar and
+`opal_config()`), #264 (#240 parameters and likelihood tables) and #268 (#241
+structure tables, model length grid, composition mapping); upstream `dev`
+3467c8d. Read `CLAUDE.md`, `opal-patches/ORCHESTRATION.md` (§3a), this README
+(wave 2 carry-overs above), `STATUS.md`, `decisions-summary.md`,
+`gap-routing.md` (accepted gap-review items by issue), the wave 2 devlog entry,
+and opal's `dev/CONFIG-SPEC.md` and `dev/DESIGN.md` §5-8, 11. First check the
+fork's `dev` equals upstream `dev`.
+
+Next ready (all depend on #240 and #241, merged): #242 legacy preset and
+adapter (large model), #244 verbs (large model; scope extended by the user's
+comment on #244: `form()`, a parameter-values verb, a settings verb and getter,
+`weights()`/`priors()` additions, `summary()`), #246 data-driven defaults
+(large model; gap-routing items A2, A15, M1, M2). Then #243 (setup; after
+#242) and #245 (string names), then #248 (vignette). At most two workers.
+
+Carry into the worker prompts:
+* Each item of `gap-routing.md` for that issue, and the hand-offs recorded in
+  STATUS.md (2026-12-12 #241 lines: #243 wires `.opal_composition_mapping()`,
+  tail pooling, `.opal_check_structure()`, `setup_bins_grid_short`; #246 writes
+  the grid from growth and biology `version_map` rows with target NA; #242
+  writes `len_bin_*`/`weight_bin_*` and decides the origin of #239/#240 rows
+  under `preset = "legacy"`).
+* Coordinate with the 0.2.1 maintenance orchestrator before #243 starts
+  (composition-scheme files, #221) and on `R/opal-object.R` (#267).
+* This session's `gh api` cannot read upstream: use a haiku reader started
+  with upstream as `source_url` for PR reviews and CI; the CCR
+  `review_threads` REST route shows whether review threads are resolved.
+* pkgdown CI can fail intermittently on the phased-estimation article's
+  random-effects chunk until maintenance PR #271 (#267) merges: re-run.
+* The user reviews PRs with Copilot (on GitHub) and Gemini (local, with the
+  prompt files in `prs/<branch>/gemini-review-prompt.md`).

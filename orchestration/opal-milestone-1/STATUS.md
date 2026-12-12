@@ -16,7 +16,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W1 | #238 | **merged as PR #254** (dev 6e4be08) | W0 | started | inv. 8; fits |
 | W2 | #239 | **merged as PR #263** (dev 64f8e09) | W1 | wave 2 | §7 time (dt a setting); fits |
 | W3 | #240 | **merged as PR #264** (dev 0d4fc8a) | W2 | wave 2 | §9 weights/lambdas; partition-group rows |
-| W4 | #241 | **PR #268 opened** (head 11f3303) | W2 | wave 2 | §5.5/§7 versions plus a map from the start |
+| W4 | #241 | **merged as PR #268** (dev 3467c8d) | W2 | wave 2 | §5.5/§7 versions plus a map from the start |
 | W5 | #242 | draft | W3, W4 | no | inv. 4, 5; no contract bump |
 | W6 | #243 | draft | W5 | no | principle 3; inv. 2, 9 |
 | W7 | #244 | draft | W3, W4 | no | inv. 10; §11 verb naming question |
@@ -194,3 +194,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-12: user's Gemini review of PR #268 (on 11f3303): 5 'blocking' (B1 IEEE zero start; B2 modal width from first bin, candidate dedup; B3 out-of-calendar comps set the grid and enter the mapping; B4 bin settings not global, unvalidated ranges, zero-width after snapping; B5 NA/empty names, no spawning pool, NA outputs), 2 should-fix (S1 grid message false claims and silent off-phase start at 0 clamp; S2 fraction message), S3 tests (opakapaka from quickstart, 6 surviving mutants), nits. All accepted except N2.1 (to #242); start < 0 rule: grid from 0, honest message. DQs to follow-ups. Sent to the #241 worker.
 * 2026-12-12: #241 Gemini fixes in: 241-structure-tables @ 3d161d7 (one commit on ca1e83d): B1-B5, S1-S3, N1, N2.2 (all reproduced first; every fix test fails on ca1e83d); full tests pass, check as dev, pkgdown clean. Notes d41dd0b. Reader for the upstream state started (session_01DnfY2EvUwmbssKr19TQKFM).
 * 2026-12-12: upstream state (haiku reader, archived): milestone 1 15 closed / 7 open (#241-#246, #248); PR #268 at 3d161d7, mergeable, all 4 Copilot threads resolved, CI running; #244 scope comment posted by the user; dev a856731 (#266, #260 merged; maintenance PRs #269, #271 open). Fork dev fast-forwarded to a856731.
+* 2026-12-12: user merged #241 as PR #268 (dev 3467c8d). Fork dev fast-forwarded to 3467c8d. #241 worker archived (~$25: three review rounds); records copied here. Wave 2 complete (#262, #263, #264, #268). End-of-wave: devlog entry, DESIGN.md proposals and wave 3 kickoff.

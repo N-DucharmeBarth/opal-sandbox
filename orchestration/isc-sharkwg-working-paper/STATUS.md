@@ -11,6 +11,7 @@ Brief: `README.md`. Branch `claude/isc-sharkwg-wp-orchestrator`.
 * 2026-12-11: user: no devlog entry for this job (explicit permission to skip).
 * 2026-12-11: user: add Phil and Darcy as co-authors (Philipp Neubauer, Darcy Webber per opal DESCRIPTION). Sent to W1 with default order and provisional affiliations (Dragonfly Data Science; Quantifish); order and affiliations asked of the user.
 * 2026-12-11: user: author order Ducharme-Barth, Neubauer, Webber, Carvalho; provisional affiliations accepted as final. Sent to W1.
+* 2026-12-12: W1 final: branch ready (3a5ad5d). Open questions for the user (ask with the PR command): the three requests in "For the working group"; citing the public opal-sandbox repo; CI warning (page renders before paper, iframe not inlined; harmless). #258 described as "in review". Para numbering of SC22/SSSC01 sent to the reviewer to verify. Reviewer W2 started.
 
 ## Plan
 Sections (example structure): unnumbered Abstract; 1 Introduction (purpose, 2027 SS3 assessment, opal in brief, support and funding); 2 Methods (opal's state: 0.2.0, milestone 1, roadmap stages; bridging approach S6 -> B2e -> opal O0-O2); 3 Results (bridge, how far opal reproduces B2e, simplifications); 4 Discussion (gaps, plan to the April 2027 assessment meeting, what is shown there, what the WG decides); unnumbered Acknowledgements, References, Figures.
@@ -22,6 +23,6 @@ Workers (max two):
 | Item | State |
 | --- | --- |
 | User answers | received 2026-12-11 (README "Answers") |
-| W1 writer | running: session_01DnfY2H8u7wJzFdi4tmqrt7, fork branch isc-sharkwg-wp-2027, notes on claude/isc-sharkwg-wp-writer |
-| W2 review | not started |
+| W1 writer | done (kept alive as fixer): session_01DnfY2H8u7wJzFdi4tmqrt7; fork isc-sharkwg-wp-2027 @ 3a5ad5d on upstream main 415c163; render branch tmp-isc-sharkwg-wp @ 69553b2 (CI run 48901018599 ok); notes on claude/isc-sharkwg-wp-writer @ c9670f7 |
+| W2 review | running: session_01DnfY2FnwYJqiDoQjPmAAPu (Opus), review.md to claude/isc-sharkwg-wp-review |
 | PR | not opened |

@@ -14,9 +14,9 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | D4 | #236 | **closed by #250** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
 | W0 | #237 | **closed by #251** | D1-D3 | yes (on proposals) | the contract later items are checked against |
 | W1 | #238 | **merged as PR #254** (dev 6e4be08) | W0 | started | inv. 8; fits |
-| W2 | #239 | **PR opened** (head f13f81d) | W1 | wave 2 | §7 time (dt a setting); fits |
-| W3 | #240 | draft | W2 | no | §9 weights/lambdas; partition-group rows |
-| W4 | #241 | draft | W2 | no | §5.5/§7 versions plus a map from the start |
+| W2 | #239 | **merged as PR #263** (dev 64f8e09) | W1 | wave 2 | §7 time (dt a setting); fits |
+| W3 | #240 | **worker started** | W2 | wave 2 | §9 weights/lambdas; partition-group rows |
+| W4 | #241 | **worker started** | W2 | wave 2 | §5.5/§7 versions plus a map from the start |
 | W5 | #242 | draft | W3, W4 | no | inv. 4, 5; no contract bump |
 | W6 | #243 | draft | W5 | no | principle 3; inv. 2, 9 |
 | W7 | #244 | draft | W3, W4 | no | inv. 10; §11 verb naming question |
@@ -163,3 +163,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-12: user merged #247 as upstream PR #262 (dev 42ea2f4) and opened the #239 PR (head f13f81d; merges cleanly onto 42ea2f4, checked). Fork dev fast-forwarded to 42ea2f4 (orchestrator). #247 worker archived; its notes, PNGs and review copied here. #239 worker kept until merge.
 * 2026-12-12: user asked why selectivity/growth options are not in opal_config(): answered (versions/parameters tables via #240/#241/#246, verbs #244, names #245). Gap found: no verb sets a form; user: add form() to #244. issue-draft-12-verbs.md updated; comment for upstream #244 in issue-comment-244-form-verb.md (user posts).
 * 2026-12-12: user asked for a review of other configuration gaps. Brief prototypes/config-gaps/brief.md; started `Worker: opal milestone 1; configuration gap review` (opus, session_01DnfY2GgzPZTtiDoLwaQx1x; sandbox branch claude/opal-milestone-1-config-gaps; report only).
+* 2026-12-12: user merged #239 as upstream PR #263 (dev 64f8e09). Fork dev fast-forwarded to 64f8e09 (orchestrator). #239 worker archived (~$13; get_session showed unpushed_work, its notes were pushed at a515afc); notes, draft and review copied here. Started `Worker: opal milestone 1; #240 parameters and likelihood tables` (opus, session_01DnfY2H1mVFcm4A9XHmfJXX; fork branch 240-parameters-likelihood; sandbox branch claude/opal-milestone-1-240-parameters-likelihood) and `Worker: opal milestone 1; #241 structure tables` (opus, session_01DnfY2FcHLkQT6qQe5NgNYL; fork branch 241-structure-tables; sandbox branch claude/opal-milestone-1-241-structure-tables). Gap review still running (third session).

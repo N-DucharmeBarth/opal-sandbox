@@ -1,0 +1,138 @@
+# #261 refit inner start: worker notes
+
+Branch `261-refit-inner-start` on the fork, one commit (e14595d) on
+`upstream/dev` dff254a (#260 and #271 merged). Files: `R/opal-lifecycle.R`,
+`R/opal-multistart.R`, `R/opal-fit.R` (one doc sentence),
+`man/opal_fit.Rd`, `tests/testthat/test-random-effect-validation.R`.
+
+## Reproduction
+
+Model: the #232 model (Opakapaka quickstart, `log_sigma_r` estimated,
+`init_rdev_a` and `rdev_y` random). Scripts here; each case runs in its own
+R process (a Laplace runtime of this model holds ~1.7 GB of tape, and the
+runtime cache is never evicted: one process running all cases was killed at
+12 GB).
+
+| Case (script) | dff254a | this branch |
+|---|---|---|
+| Early-stopped fit (3 iterations, objective 2932.86, max abs rdev_y 1.31), then `opal_fit()` on it with the default start (`repro-refit.R`) | optimiser reaches 1868.41, attach stops: "`obj` returned a non-finite objective at `opt$par`; with random effects (...) this usually means the inner optimisation failed there." | 1868.41 attached |
+| A fit stored at the start (objective 67,371, max abs rdev_y 1.11), `opal_attach_fit()` of the good optimum on it (`repro-attach.R`) | same error | 1868.41 |
+| Same stored fit, `opal_fit(old, start = good optimum)` (`repro-attach.R`, `optimiser-distant-start-1.R`) | `nlminb()` stops: NA/NaN gradient evaluation (the optimiser runtime starts its inner solves from the old fit's random effects) | 1868.41, convergence 0, 1 iteration |
+| Converged fit (1868.41), refit from the configured start values (`optimiser-distant-start-2.R`) | 1868.41, convergence 1, max gradient 7.2e-4 (56/6 iterations) | 1868.41, convergence 0, max gradient 7.4e-5 (52/1) |
+
+The first row is the realistic one: continuing a fit that stopped early (or
+a multistart around a poor fit) loses the result at attach. The refit's
+fit check in that row fails on the branch (convergence 1, max gradient
+1.5e-3), which is the optimiser's result, not the attach's; on dff254a it
+never gets that far.
+
+## Approach
+
+Attach on an unfitted copy (the second option in the issue), and, after the
+orchestrator's go-ahead on my early question, build the refit's optimiser
+runtime the same way. New `.opal_refit_runtime(x)` in `R/opal-lifecycle.R`:
+
+* fitted object with `random` set: `.opal_obj_make_runtime()` on
+  `.opal_obj_unfitted(x)` (new helper, also used by `.opal_jitter_centre()`,
+  which had the same code inline), `object$par` set to the fitted optimum
+  so the default start is unchanged;
+* otherwise (unfitted, or fixed effects): `opal_rtmb(x, fresh = TRUE)`, as
+  before.
+
+It replaces `opal_rtmb(x, fresh = TRUE)` in `opal_attach_fit()` and
+`.opal_optimise()`. This covers `opal_fit(x, start = )`, `opal_fit(x)`,
+`opal_multistart()` (which calls `opal_fit(x, start = )`) and
+`opal_attach_fit()` on a fitted object.
+
+Why not pass the optimiser's `env$last.par.best[env$random]` to the attach:
+
+* it exists only inside `.opal_optimise()`; `opal_attach_fit()` called by a
+  user on a fitted object would keep the old fit's random effects;
+* it depends on the optimiser's path (the last improving evaluation, which
+  need not be `opt$par`, and inner starts chained from evaluation to
+  evaluation), which is the history dependence #232 removed;
+* with the unfitted copy, the attached state is bitwise that of a newly
+  constructed `MakeADFun` object evaluated at the new optimum, the same
+  invariant #232 set for first fits, and the stored fit is then rebuilt
+  from its own random effects (`opal_check()`, `opal_read(rebuild = TRUE)`)
+  as before.
+
+Why the optimiser runtime too: rows 3 and 4 above. A refit's optimisation is
+now a first fit's from the same start (the test checks that `opt` is
+identical), so `opal_multistart()` around a fit and around the unfitted
+object give the same fits.
+
+Default-start refits are unchanged (`optimiser-default-start.R`, both
+builds): converged fit refit, 1868.41023242298, 1 iteration, 3 evaluations,
+max gradient 7.37e-5; early-stopped fit refit, 1868.41023242275, 55/5
+iterations, 133/25 evaluations, max gradient 1.52e-3; identical digits on
+both builds.
+
+Fixed-effect objects never reach the new branch (`!length(x$random)`), so
+fixed-effect fits, refits and attaches are unchanged. An all-mapped random
+block (`random` set, no active random effects) takes the new branch; its
+evaluations are those of a fixed-effect model, so the values are the same,
+only the runtime is built from the configured start.
+
+No change to stored fits, the stored-fit branch of
+`.opal_obj_make_runtime()`, objectives at any point, or the contract.
+
+## Cost
+
+For a refit of a fitted random-effect object only: each of the two runtimes
+is built at the configured start (the start check: Hessian tape, one
+Laplace evaluation and one gradient) instead of at the stored optimum (one
+Laplace evaluation and its comparison with the stored fit). Measured on the
+Opakapaka model, default-start refit of a converged fit: 33.7 s on dff254a,
+48.6 s on the branch (both measured while the test suite ran alongside, so
+noisy). First fits, fixed-effect models and the benchmark smoke models
+(fixed effects) are unchanged.
+
+One behavioural edge: a refit of a fitted random-effect object now runs the
+start check at the configured start, so if that start fails the check on
+some platform (#267's CI case), the refit stops there, as a first fit
+would; before, it used the stored optimum and did not evaluate the start.
+The stored-fit checks of the old fit (objective and state reproduce) no
+longer run on the refit path; `opal_build(x)` at the top of both functions
+still builds the cached runtime of `x` through the stored-fit branch.
+
+## Tests (`test-random-effect-validation.R`, two new, small fixture, < 2 s)
+
+1. "a refit optimises and attaches independently of the earlier fit
+   (#261)": an earlier "fit" at a point shifted in `log_B0` (its stored
+   random effects differ from the optimum's), then `opal_attach_fit()` of
+   the optimum on it, `opal_fit(old, start = )` and `opal_fit(old)`.
+   Requires the attached `last_par_best` and the attach runtime's value to
+   be identical to a plain `RTMB::MakeADFun()` object's at the new point,
+   the refit's `opt` to be identical to a first fit's from the same start,
+   the default start to be the fitted optimum, and `opal_check()` to pass.
+2. "a fixed-effect refit attaches on the fitted runtime as before (#261)".
+
+On dff254a test 1 gives 4 failures (attached `last_par_best` and value,
+for both the attach and the refit; the inner start differs by the old
+fit's random effects, so the last bits differ). The `opt` identities pass
+on dff254a too: on this fixture the random effects are ~1e-4 and the old
+inner start does not change the optimiser's path; rows 3 and 4 of the
+reproduction are the evidence for the optimiser change. A failing
+end-to-end test would need the ~2 min Opakapaka random-effect fit and is
+platform-sensitive (#260's CI), so it is a reproduction here, not a test.
+
+## Verification (e14595d)
+
+VERIFICATION_PLACEHOLDER
+
+## Merges and cherry-pick
+
+* `git merge-tree` of e14595d with #272's branch
+  (`226-elapsed-makeadfun-args`, 85f1be9): clean.
+* Cherry-pick onto `upstream/main` 34e7515 after 8dd3186 (#260) and
+  dff254a (#271), each `-m 1`: all three apply cleanly.
+  MAIN_PLACEHOLDER
+
+## Open questions
+
+* None blocking. The refit's start check at the configured start (see Cost)
+  is the price of making a refit equal to a first fit; if that is unwanted
+  for large models, the alternative is to skip the start check and only
+  reset the inner start on a stored-fit runtime, which the stored-fit
+  branch's final `last.par.best` assignment makes awkward (#232 notes).

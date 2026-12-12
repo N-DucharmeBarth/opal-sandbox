@@ -33,6 +33,6 @@ Workers (max two):
 | User answers | received 2026-12-11 (README "Answers") |
 | W1 writer | done, archived; final PR head 9c7b900 (fork isc-sharkwg-wp-2027, 5 commits on upstream main 415c163); notes/pr-draft on claude/isc-sharkwg-wp-writer @ 219dce9 |
 | W2 review | done, archived; review.md on claude/isc-sharkwg-wp-review @ 475b30e; all blocking/should-fix fixed (checked by orchestrator) |
-| PR | opened by the user 2026-12-12; round 2 pushed by orchestrator: head 6e3ee48 (tree 37b74c7 as W3 expected); render check run 48922067832 on tmp 680c401 |
+| PR | opened by the user 2026-12-12; round 2 pushed by orchestrator: head 6e3ee48 (tree 37b74c7 as W3 expected); render check run 48922067832 on tmp 680c401: success |
 | W3 fits/selectivity figures | done, archived; 1 patch on claude/isc-sharkwg-wp-writer @ 546510c |
 | W4 review of round 2 | running: session_01DnfY2HZgstVyeAtTMsesPF, review-round-2.md to claude/isc-sharkwg-wp-review |

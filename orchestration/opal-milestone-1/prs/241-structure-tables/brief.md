@@ -43,16 +43,27 @@ All six recommendations accepted, with these refinements:
    rule 2). Check whether the 0.2.0 engine can run a non-uniform grid
    (explicit edges); say what you find in your early message (with your
    proposed default: uniform only in 1a, explicit edges as a later table).
-2. Sample edges must fall on the model grid (`setup_bins` error);
-   fractional overlap only with `composition_allow_misaligned = TRUE`.
+2. (Revised by the user, 2026-12-12.) A sample whose edges do not fall on
+   the model grid is rebinned by default (fractional overlap, as weight
+   compositions always are), with a classed message listing the split
+   samples and shares (e.g. `setup_bins_rebinned`). A strict setting (e.g.
+   `composition_require_aligned = TRUE`, replacing
+   `composition_allow_misaligned`) turns it into the `setup_bins` error.
+   Samples on the grid are unaffected (identity mapping).
 3. `min_size`/`max_size` (likelihood table, sizes not bin numbers) pool every
    sample of the fleet.
 4. Data bin edges stay finite; plus-group behaviour is the likelihood's
    `tails`.
 5. Weight compositions map model length bins straight onto each sample's
    weight edges; `weight_bin_*` settings only for the legacy preset.
-6. Samples sharing no common bin width: message plus `setup_bins` error until
-   the user sets the grid.
+6. (Revised.) Samples sharing no common bin width (e.g. cm and inch): the
+   derived default grid uses the narrowest sample width, with a message;
+   the misaligned samples are rebinned as in 2 (no error).
+Performance: the design note's Q5 already timed rebinning (a few ms per
+gradient; one plain product per distinct mapping, not per sample; stage 1a
+keeps 0.2.0's likelihood path). No new benchmark; report the number of
+distinct mappings in the setup message so a data set with many distinct edge
+sets is visible.
 Plus group of the model length grid: 0.2.0 renormalises length-at-age over
 the grid (no plus group). Add it as an open question in spec §10 and
 DESIGN.md §11 (numerical change, revisit at a later stage, 1b or later) and

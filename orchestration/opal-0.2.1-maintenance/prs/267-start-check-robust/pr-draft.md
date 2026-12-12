@@ -51,16 +51,27 @@ finite".
   1. tapes the random-effect Hessian itself, outside TMB's `try()`, so an
      error there (e.g. `bad_alloc`) is caught and kept;
   2. evaluates the objective and gradient at the start and, on failure,
-     keeps the inner error TMB caught;
+     keeps the inner error TMB caught (for a failure of the gradient alone,
+     TMB keeps only a generic error, so the message says that the gradient's
+     inner optimisation failed);
   3. on failure, runs `gc()`, resets the inner start to the configured
      random effects (#232's reset), and tries once more;
-  4. if that also fails, stops with a message that names the random effects
-     and gives the inner error. Either "Taping the Hessian of the random
-     effects (rdev_y) failed, twice: ... This is usually a lack of memory.",
-     or "Initial objective or gradient is not finite: the inner
-     optimisation over the random effects (rdev_y) failed at the starting
-     values, twice (Newton dropout because ...)." followed by a hint about
-     better starting values.
+  4. if the retry succeeds, emits a `message()`: "The start evaluation of
+     the random effects (rdev_y) failed once (...) and succeeded when
+     retried." A transient failure therefore still leaves a trace in CI
+     logs (`suppressMessages()` silences it);
+  5. if the retry also fails, stops with a message that names the random
+     effects and gives the inner error, or both errors when the two
+     attempts failed differently. That is either "Taping the Hessian of
+     the random effects (rdev_y) failed at the start, even when retried:
+     ... This is usually a lack of memory: free memory (e.g. start a new R
+     session), use a machine with more memory, or estimate fewer random
+     effects.", or "Initial objective or gradient is not finite: the start
+     evaluation of the random effects (rdev_y) failed, even when retried
+     (Newton dropout because ...)." followed by a hint about better starting
+     values.
+* While the Hessian is taped, only R's "restarting interrupted promise
+  evaluation" warning (from a retry after a failed taping) is muffled.
 
 There is no numerical change: the Hessian tape is the one TMB would build
 at the same point, and the evaluation is the same. There is no contract
@@ -71,19 +82,21 @@ before it stops. Successful builds do the same work as before.
 ## Verification
 
 * New tests in `test-random-effect-validation.R` (small fixture, each under
-  0.5 s). All three fail on `dev` 8dd3186.
+  0.5 s). The three from the first round fail on `dev` 8dd3186.
   * An inner Newton dropout at the start (via `inner.control`) is reported
     with the random effects and TMB's message. A fixed-effect NaN keeps the
     old message.
-  * A failed first attempt is retried once from the configured random
-    effects, and the build objective is unchanged.
-  * A Hessian-taping failure is reported as such.
-* Full test suite (`NOT_CRAN=true`): 0 failures, 0 errors, 3 skips, 8751 passes.
-* `R CMD check --no-manual --ignore-vignettes`: tests OK; 2 NOTEs, both
-  already present on `dev` (hidden `.renvignore`; `head`/`tail` without
-  `utils::` in the composition helpers).
+  * A real failed first attempt (every inner Newton drops out) is retried
+    once from the configured random effects. The retry emits the message,
+    and the build objective is identical to a clean build's.
+  * A Hessian-taping failure is reported as such, with the remedies.
+  * Two attempts that fail differently (taping, then the inner Newton) are
+    both reported.
+* Full test suite (`NOT_CRAN=true`): RESULT_SUITE.
+* `R CMD check --no-manual --ignore-vignettes`: RESULT_CHECK.
 * `vignettes/phased-estimation.qmd` renders. In the `random` chunk the
-  phase objectives are 2168.93 and 1863.91, and sigma_R is 0.304.
+  phase objectives are 2168.93 and 1863.91, and sigma_R is 0.304, with no
+  retry message.
 * The commit cherry-picks cleanly onto `main` after #260's merge, and the
   random-effect tests pass there. It needs #260 first, because it uses
   `.opal_runtime_reset_random()`.
@@ -99,10 +112,10 @@ for successful random-effect builds.
 * `opal_build()` (and everything that builds a runtime) now reports a
   failed start evaluation of a random-effect model as such: the error names
   the random effects and gives the inner optimiser's message, or says that
-  taping the random-effect Hessian failed (usually a lack of memory),
-  instead of only "Initial objective or gradient is not finite". A failed
-  start evaluation is retried once from the configured random effects
-  first (#267).
+  taping the random-effect Hessian failed (usually a lack of memory, with
+  remedies), instead of only "Initial objective or gradient is not finite".
+  A failed start evaluation is retried once from the configured random
+  effects first, and a retry that succeeds is reported in a message (#267).
 ```
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

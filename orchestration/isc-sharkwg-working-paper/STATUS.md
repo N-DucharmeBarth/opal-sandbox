@@ -17,6 +17,7 @@ Brief: `README.md`. Branch `claude/isc-sharkwg-wp-orchestrator`.
 * 2026-12-12: W1 fix round done: PR head 18372f4 (on upstream main 415c163; checked: B1, S1, abstract, WG section), tmp 3d0ddf1 render ok (run 48903878598), notes c32f2e2. Page renamed assets/sharkwg-2027.qmd. Open for the user: (a) tension between the work-plan sentence "for software evaluation, not intended to inform management advice" (lines 49, 176, cited to DESIGN.md) and the invitation on criteria for a candidate for management advice in 2027; (b) title-page footnote "author's permission" with four authors.
 * 2026-12-12: user: footnote -> "authors' permission". Management advice: case studies are software evaluation only; the parallel 2027 opal model has the potential end goal of management advice, decided by SHARKWG (evaluates alongside SS3, may put forward to ISC plenary), then ISC plenary, then WCPFC SC23. Sent to W1 (last text round).
 * 2026-12-12: final text round 9c7b900 checked (management-advice statements match DESIGN.md "Status of outputs" and the sandbox README; footnote plural). Writer archived. PR command sent to the user. Possible follow-up for the user: DESIGN.md "Status of outputs" still says the blue shark comparison is not intended to inform advice.
+* 2026-12-12: user opened the PR. Round 2 (user): add index fits and length-composition fits (SS3 B2e vs O1-mid) and selectivity by fleet (new O2-mid fit: O2 setup with mid-year lengths; fallback cached O2 labelled not converged). O0 stays for the conversion figure. Worker W3 started.
 
 ## Plan
 Sections (example structure): unnumbered Abstract; 1 Introduction (purpose, 2027 SS3 assessment, opal in brief, support and funding); 2 Methods (opal's state: 0.2.0, milestone 1, roadmap stages; bridging approach S6 -> B2e -> opal O0-O2); 3 Results (bridge, how far opal reproduces B2e, simplifications); 4 Discussion (gaps, plan to the April 2027 assessment meeting, what is shown there, what the WG decides); unnumbered Acknowledgements, References, Figures.
@@ -30,4 +31,6 @@ Workers (max two):
 | User answers | received 2026-12-11 (README "Answers") |
 | W1 writer | done, archived; final PR head 9c7b900 (fork isc-sharkwg-wp-2027, 5 commits on upstream main 415c163); notes/pr-draft on claude/isc-sharkwg-wp-writer @ 219dce9 |
 | W2 review | done, archived; review.md on claude/isc-sharkwg-wp-review @ 475b30e; all blocking/should-fix fixed (checked by orchestrator) |
-| PR | command sent to user 2026-12-12; tmp-isc-sharkwg-wp to delete after |
+| PR | opened by the user 2026-12-12 (head 9c7b900); round 2 in progress |
+| W3 fits/selectivity figures | running: session_01DnfY2GSWkYo2cFHzMUf3Lf (Opus); scripts 05 + CSVs in fork assets/isc-sharkwg-wp-2027/scripts/ |
+| W4 review of round 2 | not started |

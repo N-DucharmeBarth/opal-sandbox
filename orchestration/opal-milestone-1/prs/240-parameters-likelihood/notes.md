@@ -114,3 +114,9 @@ gives 2 NOTEs, as `dev`; tests FAIL 0, WARN 32, SKIP 16, PASS 8516.
 
 Verification of `8f95028`: `R CMD check` 2 NOTEs, as `dev`; tests [ FAIL 0 | WARN 32 | SKIP 16 | PASS 8524 ].
 `pkgdown::check_pkgdown()`: no problems.
+
+## Copilot comment on #264 (commit `d828422`)
+
+Docs and spec §5.10: `min_size`/`max_size` pool observed counts into the end
+bins always; `tails` accumulates or drops the predicted mass beyond them
+(checked in `R/composition-schemes.R`). Text only; CI covers it.

@@ -14,7 +14,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | D4 | #236 | **closed by #250** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
 | W0 | #237 | **closed by #251** | D1-D3 | yes (on proposals) | the contract later items are checked against |
 | W1 | #238 | **merged as PR #254** (dev 6e4be08) | W0 | started | inv. 8; fits |
-| W2 | #239 | open | W1 | **yes (wave 2)** | §7 time (dt a setting); fits |
+| W2 | #239 | **worker started** | W1 | wave 2 | §7 time (dt a setting); fits |
 | W3 | #240 | draft | W2 | no | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | draft | W2 | no | §5.5/§7 versions plus a map from the start |
 | W5 | #242 | draft | W3, W4 | no | inv. 4, 5; no contract bump |
@@ -22,7 +22,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W7 | #244 | draft | W3, W4 | no | inv. 10; §11 verb naming question |
 | W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
 | W10 | #246 | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
-| W11 | #247 | open | W1 | **yes (wave 2)** | inv. 8; no converter in 1a |
+| W11 | #247 | **worker started** | W1 | wave 2 | inv. 8; no converter in 1a |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
 | W12 | #255 | **merged as PR #258** (dev 323ad5f) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
 | W13 | #256 | **merged as PR #257** (dev ba1ff33) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
@@ -137,3 +137,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-11: hand-over from the wave 1 orchestrator: DESIGN.md wave 1 updates merged as upstream PR #259 (dev 1295532; §11 now lists the year-end seasons question for #239 and data vs model bins for #241/#243). Fork dev fast-forwarded to 1295532 (by this orchestrator). Wave 1 session has no workers; it stops.
 * 2026-12-11: wave 1 orchestrator opened sandbox PR #34 (this branch into main) at the user's request; later commits join it until it merges. User decisions for #239/#247: (1) a season crossing the year end is named by the calendar year it ends in (DJF of year Y = Dec Y-1 to Feb Y), midpoint with Dec as month 0; (2) seasons must group consecutive (circular) months, error otherwise; (3) rows spanning a step boundary: explanation asked; (4) io_yft_obs years 1952-2015 (256 quarters).
 * 2026-12-11: decision 3 (user): catch rows spanning steps or model years are split by month share (config_catch_split, shares editable); each part's catch fraction is the midpoint of the row's months inside that step (Dec part of a DJF row: f = 0.833 in Q4; Jan-Feb part: f = 1/3 in Q1), combined catch-weighted with other rows of the same fleet and step; indices and compositions go to the step containing their midpoint. All #239 decisions made; waiting for the go.
+* 2026-12-12: user: go. Briefs prs/239-calendar-config/brief.md and prs/247-io-yft-long-tables/brief.md (d4f266f). Started `Worker: opal milestone 1; #239 calendar and opal_config()` (opus, session_01DnfY2F5r1XVXnyUTaXGn3o; fork branch 239-calendar-config; sandbox branch claude/opal-milestone-1-239-calendar-config) and `Worker: opal milestone 1; #247 IO yellowfin long tables` (sonnet, session_01DnfY2FR8d6QKEQVwjFBcth; fork branch 247-io-yft-long-tables; sandbox branch claude/opal-milestone-1-247-io-yft-long-tables). Both on upstream dev 1295532.

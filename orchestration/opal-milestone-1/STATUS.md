@@ -31,6 +31,8 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 
 ## Follow-ups (not started)
 
+* Length-grid plus group: 0.2.0 renormalises length-at-age over the grid; SS3 accumulates in the end bins. Numerical change for a later stage (1b or later); open question added by #241.
+
 * (handed off 2026-12-10 to Orchestrator: opal catch-method research) Baranov under MCMC: short NUTS run (shark-like, prototype engine) with Baranov k = 3 versus Pope; divergences, Newton residuals at visited points, Newton at 2-3x catch (`decisions-overview.md`, "Baranov and MCMC").
 
 ## Log
@@ -149,3 +151,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-12: #247 review (claude/opal-milestone-1-247-review): 0 blocking, 1 should-fix (catch units '1000s' not stated by data.ss_new: document as SS3's convention, units 2 = numbers in 1000s), 4 nits, 4 DQs; script reproduces the .rda identically, test exact (10/11 perturbations caught; sd_log tolerance nit). All sent to the worker; DQ docs: relative index, absent catch = zero (also for #242's adapter), survey at quarter midpoint. Reviewer archived.
 * 2026-12-12: #247 fixes in: 247-io-yft-long-tables @ 0967545 (one commit on b0473bf; base 1295532; data unchanged, rda identical; docs/test/script only, diff read). Notes bb9981d. Open-PR command sent to the user; worker kept for the user's outside review.
 * 2026-12-12: #239 fixes in: 239-calendar-config @ a172abd (one commit on b2c3aa5; base 1295532; 8 files +220/-50): S1-S3, N1-N5, D1 sentence, D2 preset setting row, D3 precedence via internal .opal_catch_steps() (for #243; spanning row without split rows = existing setup_timing_missing). Affected tests pass; R CMD check with full tests OK, 2 NOTEs as dev. Notes fb98db8. Open-PR command sent; worker kept for the user's outside review.
+* 2026-12-12: user accepted the six bins recommendations, refining 1: the data-derived grid is the default, and the user can set their own model length grid (opal_config() argument / settings rows); #241 worker checks whether the engine can run non-uniform edges. Length-grid plus group (0.2.0 renormalises over the grid) flagged for a later stage: #241 adds it to spec §10 and DESIGN §11 open questions, no numerical change. Recorded in prs/241-structure-tables/brief.md. User started Gemini reviews of #239 and #247 and will paste them before opening the PRs.

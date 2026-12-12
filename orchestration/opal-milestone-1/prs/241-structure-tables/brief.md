@@ -30,3 +30,31 @@ Start when #239 (`opal_config()`) has merged and the bins design note
 ## Acceptance
 As the issue draft; tests 0 failures, `R CMD check` as dev, pkgdown clean;
 NEWS entry in `pr-draft.md`.
+
+## Bins decisions (user, 2026-12-12; design note `../../prototypes/bins-mapping/report.md`)
+All six recommendations accepted, with these refinements:
+1. Model length bins are global settings rows `length_bin_start`,
+   `length_bin_width`, `length_bin_count`. The default comes from the data
+   (smallest lower edge; the largest width every sample edge falls on;
+   enough bins to reach the largest upper edge; without length compositions
+   from growth), with message `config_default_derived`. **The user can set
+   their own grid** (an `opal_config()` argument and the settings rows; a
+   user grid replaces the default and is then checked against the data by
+   rule 2). Check whether the 0.2.0 engine can run a non-uniform grid
+   (explicit edges); say what you find in your early message (with your
+   proposed default: uniform only in 1a, explicit edges as a later table).
+2. Sample edges must fall on the model grid (`setup_bins` error);
+   fractional overlap only with `composition_allow_misaligned = TRUE`.
+3. `min_size`/`max_size` (likelihood table, sizes not bin numbers) pool every
+   sample of the fleet.
+4. Data bin edges stay finite; plus-group behaviour is the likelihood's
+   `tails`.
+5. Weight compositions map model length bins straight onto each sample's
+   weight edges; `weight_bin_*` settings only for the legacy preset.
+6. Samples sharing no common bin width: message plus `setup_bins` error until
+   the user sets the grid.
+Plus group of the model length grid: 0.2.0 renormalises length-at-age over
+the grid (no plus group). Add it as an open question in spec §10 and
+DESIGN.md §11 (numerical change, revisit at a later stage, 1b or later) and
+the `setup_bins_grid_short` message (grid top below the largest fish) to the
+spec catalogue; do not change the numerics.

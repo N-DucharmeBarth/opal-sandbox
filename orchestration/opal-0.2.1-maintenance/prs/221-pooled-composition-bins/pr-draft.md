@@ -33,11 +33,12 @@ pooled proportion by the unpooled width, and the residual table's
   equal a native pooled row's (the test covers this).
 * New internal helper `.opal_composition_native_edges()`.
 * `?plot_composition` and `?opal_osa` say that pooled end bins extend to the
-  ends of the native grid. `?plot_composition` adds that under
-  `lf_tails`/`wf_tails = "truncate"` the fitted value of a pooled end bin
-  is the kept bin's mass only (observations pool the tail either way, as
-  documented), so its fitted density over the pooled extent understates
-  the prediction.
+  ends of the native grid. `?plot_composition` adds that `"auto"` uses
+  density when pooling makes a row's bin widths differ, and that under
+  `lf_tails`/`wf_tails = "truncate"` the fitted probabilities exclude the
+  tail mass and are renormalised over the kept bins, while the observed end
+  bins include the tail counts (observations pool the tails either way, as
+  documented), so fitted and observed end bins cover different extents.
 * Because pooled end bins are now wider than the inner bins,
   `plot_composition(scale = "auto")` picks density instead of proportion
   for such rows (it uses density whenever a row's bin widths differ).
@@ -79,7 +80,7 @@ are identical on base and branch.
 * `R CMD check --no-manual --ignore-vignettes`: 0 errors, 0 warnings, 2 notes,
   both there before this change (`.renvignore`; `head`/`tail` in the
   composition code).
-* All four commits cherry-pick cleanly onto `main` (34e7515);
+* All five commits cherry-pick cleanly onto `main` (34e7515);
   `test-composition-schemes-reporting.R` passes there (176 expectations).
 
 Timing: no tape change; plotting and OSA only.

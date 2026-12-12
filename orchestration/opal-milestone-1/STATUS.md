@@ -15,7 +15,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W0 | #237 | **closed by #251** | D1-D3 | yes (on proposals) | the contract later items are checked against |
 | W1 | #238 | **merged as PR #254** (dev 6e4be08) | W0 | started | inv. 8; fits |
 | W2 | #239 | **merged as PR #263** (dev 64f8e09) | W1 | wave 2 | §7 time (dt a setting); fits |
-| W3 | #240 | **worker started** | W2 | wave 2 | §9 weights/lambdas; partition-group rows |
+| W3 | #240 | **PR #264 opened** (head 8f95028) | W2 | wave 2 | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | **worker started** | W2 | wave 2 | §5.5/§7 versions plus a map from the start |
 | W5 | #242 | draft | W3, W4 | no | inv. 4, 5; no contract bump |
 | W6 | #243 | draft | W5 | no | principle 3; inv. 2, 9 |
@@ -178,3 +178,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-12: user accepted U1-U8 (U1 confirmed: one series with seasonal q equals four series with own q while the index observation terms are fixed and lambdas equal). U4 and U7 sent to #240; origin on versions and stacking on #240 sent to #241. Routing of all accepted gaps in gap-routing.md; #244 comment extended (form(), parameter-values verb, settings verb, weights(), priors(), summary()). User is away overnight: morning update and task list due.
 * 2026-12-12: #240 U4/U7/U8 in: 240-parameters-likelihood @ 8f95028 (3 commits on 64f8e09); tests 8524 pass, check as dev, pkgdown clean. Notes 5602e68. #241 told to stack on 8f95028. Gemini prompt for #240 written (prs/240-parameters-likelihood/gemini-review-prompt.md).
 * 2026-12-12: #241 restacked: 241-structure-tables @ 4901acc (4 commits) on 240-parameters-likelihood 8f95028; origin column on all user-editable structure tables; full tests pass, check as dev, pkgdown clean. Notes a316e00. Gemini prompt written (prs/241-structure-tables/gemini-review-prompt.md). Morning update for the user prepared.
+* 2026-12-12: user opened #240 as upstream PR #264 and requested a Copilot review (user reviews #240/#241 with Copilot, not Gemini). #241 PR to be opened after #264 merges and #241 rebases onto dev.

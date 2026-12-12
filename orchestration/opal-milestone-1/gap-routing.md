@@ -7,7 +7,7 @@ Report: `prototypes/config-gaps/report.md`. Workers of the issues below read thi
 | U1 | #242/#243, #248 | Adapter writes per-step catchability versions of one index as separate 0.2.0 indices (`cpue_data$index`); vignette uses `vary("catchability", "llcpue", by = seasons())`. Identical objective to four series while index_observation terms are fixed and lambdas equal. |
 | U2, U3, A4-A7, A13 (summary) | #244 | See `issue-comment-244-form-verb.md`. |
 | U4 | #240, #241 | `origin` column on parameters, likelihood, versions (done in those PRs). |
-| U5 | #246, #244 | No default priors in the default preset; legacy keeps `get_priors()`; `priors(par1 = "init")`. |
+| U5 (revised by the user 2026-12-12) | #246, #244 | The default preset writes default priors and bounds: 0.2.0's rules (`get_bounds()`, `get_priors()`: normal priors centred on the start values, B0 SD 1, q SD 1.5, selectivity SD 2, growth), centred on #246's data-derived start values, `origin = "default"`, listed by a setup/config message. Changed with `priors()` (incl. `prior = "none"`, `par1 = "init"`) and the parameter-values verb for bounds (#244). The legacy preset keeps 0.2.0's values exactly. Spec §5.9 default for `prior` changes from "none" to these rules (#246). |
 | U6 | #243, #244 | Calendar, age, grid settings read-only after creation; setup rejects stale row counts. |
 | U7 | #240 | `newton_steps` setting renamed `catch_newton_steps`. |
 | U8 | #240 / spec | Ids that cannot fire in 1a marked "from stage 5/6", exempt from the message test. |

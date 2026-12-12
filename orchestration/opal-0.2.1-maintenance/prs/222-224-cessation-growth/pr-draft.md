@@ -98,7 +98,9 @@ the benchmark models do not use cessation.
   the SDs implied by `log_CV1` and `log_CV2` at the starting cessation
   curve's lengths at `A1` and `A2`, the reference lengths the model uses.
   Before, they used the unused `log_L1` and `log_L2`. On the bundled
-  parameter sets, the default SD at `A2` falls by about 40%. Models that
+  parameter sets, the default SD at `A2` falls by about 40%. Because
+  `get_map()` fixes `log_SD1` and `log_SD2` by default, fits that use the
+  default SDs change. Models that
   set these parameters themselves, and saved fits, are unchanged. An
   unbuilt object saved without parameters takes the new defaults when it
   is built (#222).

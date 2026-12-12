@@ -182,3 +182,16 @@ Carry into the #239 / #247 worker prompts:
   registry for future data kinds, tag counts in individuals.
 * Users review PRs with an outside model as well (the user pastes the
   review); keep the pre-PR review; route fixes through the worker.
+
+## Wave 2 carry-overs for #248 (IO yellowfin vignette; user, 2026-12-12)
+* `io_yft_obs` keeps SS3's true last length bins (195-198, 198+). The
+  vignette's main path relabels them in one visible data-preparation line to
+  195-200 and 200-205 (how the C2 fit read them, explained in a sentence) and
+  reproduces C2 exactly. A second, short section uses the data unchanged: the
+  default 5 cm grid, the rebinning message for the 198 edge, and a comparison
+  with C2 (close, not identical; the difference shown and explained).
+* The llcpue size compositions' first bin is SS3's -30 (accumulate below
+  30 cm): the vignette uses `tails = "accumulate"` and says why; its plus bin
+  160-205 has a 45 cm width in plots.
+* In stage 1a quarterly observations are evaluated at f = 0 (stage 6 moves
+  them to the quarter midpoint); say so where timing is discussed.

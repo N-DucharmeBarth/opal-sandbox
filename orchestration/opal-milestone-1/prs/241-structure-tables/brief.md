@@ -69,3 +69,8 @@ the grid (no plus group). Add it as an open question in spec §10 and
 DESIGN.md §11 (numerical change, revisit at a later stage, 1b or later) and
 the `setup_bins_grid_short` message (grid top below the largest fish) to the
 spec catalogue; do not change the numerics.
+Default grid width (orchestrator, after the #247 outside review): with
+rebinning the default, the derived width is the width most sample edges fall
+on (io_yft_obs: 5 cm), not the largest width every edge falls on (1 cm,
+195 bins, because of SS3's 198 edge); the off-grid samples are rebinned with
+the message.

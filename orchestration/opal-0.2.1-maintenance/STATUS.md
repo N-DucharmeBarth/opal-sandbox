@@ -17,8 +17,8 @@ posted bodies verbatim (checked against the reader's copy); #232 is in
 |---|---|---|---|---|---|
 | 1 | `232-random-effects-reevaluation` (PR #260, merged 8dd3186) | #232 | R/opal-object.R, R/opal-fit.R | Opus | fits; runtime must not depend on evaluation history (stage 1b random effects) |
 | 2 | `222-224-cessation-growth` (PR #266, merged a856731) | #222, #224 | R/parameters.R, tests | Opus | numeric default change for cessation+SD-linear: NEWS, check EPO bigeye case study |
-| 3 | `221-pooled-composition-bins` (worker running) | #221 | R/opal-posterior.R, R/opal-residuals.R | Opus | plots only; likelihood unaffected (to confirm) |
-| 4 | `226-elapsed-makeadfun-args` (worker running) | #226 + makeadfun_args issue | R/opal-compare.R, R/opal-phases.R | Sonnet | fits |
+| 3 | `221-pooled-composition-bins` (PR #269) | #221 | R/opal-posterior.R, R/opal-residuals.R | Opus | plots only; likelihood unaffected (to confirm) |
+| 4 | `226-elapsed-makeadfun-args` (worker running) | #226 + #265 (makeadfun_args) | R/opal-compare.R, R/opal-phases.R | Sonnet | fits |
 | 5 | `220-225-227-ci-dev-article` | #220, #225, #227 | render-rmarkdown.yaml, data-raw/, vignettes/opakapaka-fit-review.qmd | Sonnet | fits (no package code) |
 
 Reviewers: Opus for 1-3, Sonnet for 4-5.
@@ -87,3 +87,4 @@ User tasks, in order:
 * 2026-12-12 18:44: #267 review round applied: head 9b4600d (f37b20b + 1), dev 8dd3186 (merges cleanly into a856731); diff checked (retry message; both attempts reported; gr-only failure explained; narrow warning muffling; memory remedy; real retry test). RE tests 12/12, suite 0 failures (8752), check 2 pre-existing NOTEs, phased-estimation renders without a retry message. Ready to open; files copied here. Release order: #260 before #267. User still to delete fork branch tmp-267-start-check-probe.
 * 2026-12-12: user opened the #221 and #267 PRs (numbers not yet given) and requested Copilot reviews. #221 and #267 workers kept for review fixes.
 * 2026-12-12 19:25: user: start #226 + makeadfun_args now. Started `Worker: opal 0.2.1 maintenance; #226 + makeadfun_args implement` (sonnet, session_01DnfY2KSbYYah5LD5jByGLr; fork branch 226-elapsed-makeadfun-args from dev a856731+; sandbox branch claude/opal-0.2.1-maintenance-226). Its reserved-name edit in R/opal-object.R must merge cleanly with #267 (worker checks with merge-tree). makeadfun_args issue number still to get from the user (placeholder #MAKEADFUN).
+* 2026-12-12: user: PRs #269 (#221) and #271 (#267, start check) opened in that order (mapping assumed from order); makeadfun_args issue is #265. #226 worker told #265 and #271.

@@ -78,6 +78,8 @@ New condition ids:
 * `config_structure` (E)
 * `config_catch_method_stage` (M)
 * `config_fleet_no_data` (M)
+* `config_years_extended` (M): the calendar starts before the data's first
+  `year` because a catch row reaches into the previous model year
 
 Implemented from the spec:
 

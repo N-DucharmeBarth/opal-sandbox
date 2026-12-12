@@ -78,8 +78,10 @@ before it stops. Successful builds do the same work as before.
   * A failed first attempt is retried once from the configured random
     effects, and the build objective is unchanged.
   * A Hessian-taping failure is reported as such.
-* Full test suite: RESULT_SUITE.
-* `R CMD check --no-manual --ignore-vignettes`: RESULT_CHECK.
+* Full test suite (`NOT_CRAN=true`): 0 failures, 0 errors, 3 skips, 8751 passes.
+* `R CMD check --no-manual --ignore-vignettes`: tests OK; 2 NOTEs, both
+  already present on `dev` (hidden `.renvignore`; `head`/`tail` without
+  `utils::` in the composition helpers).
 * `vignettes/phased-estimation.qmd` renders. In the `random` chunk the
   phase objectives are 2168.93 and 1863.91, and sigma_R is 0.304.
 * The commit cherry-picks cleanly onto `main` after #260's merge, and the

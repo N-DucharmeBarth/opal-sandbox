@@ -1,6 +1,6 @@
 # #267 random-effect start check: worker notes
 
-Branch `267-start-check-robust` on the fork, one commit on `upstream/dev`
+Branch `267-start-check-robust` on the fork, one commit (f37b20b) on `upstream/dev`
 8dd3186 (#260 merged). Files: `R/opal-object.R`,
 `tests/testthat/test-random-effect-validation.R`.
 
@@ -146,7 +146,15 @@ worktree). With the fix, the file passes (11 tests).
 
 ## Results
 
-(filled in below)
+On f37b20b, R 4.6.2, installed package:
+
+* Full suite (`test_dir`, `NOT_CRAN=true`): 0 failures, 0 errors, 3 skips,
+  8751 passes.
+* `R CMD build --no-build-vignettes --no-manual` and `R CMD check
+  --no-manual --ignore-vignettes` (`_R_CHECK_FORCE_SUGGESTS_=false`, because
+  the quarto R package isn't installed here): tests OK, 2 NOTEs, both already
+  present (hidden `.renvignore`; `head`/`tail` without `utils::` in the
+  composition helpers).
 
 ## Open questions
 
@@ -158,3 +166,9 @@ worktree). With the fix, the file passes (11 tests).
 * Not done: opal's runtime cache is never evicted, so long sessions keep
   every built runtime's tapes. That is not the cause here, but it's a
   candidate issue if memory ever is.
+
+## User command (open the PR)
+
+```bash
+cd /home/user/opal-sandbox && git fetch origin claude/opal-0.2.1-maintenance-start-check && git show origin/claude/opal-0.2.1-maintenance-start-check:orchestration/opal-0.2.1-maintenance/prs/267-start-check-robust/pr-draft.md | tail -n +3 > /tmp/pr-267.md && gh pr create --repo N-DucharmeBarth-NOAA/opal --base dev --head N-DucharmeBarth:267-start-check-robust --no-maintainer-edit --title "Report and retry a failed random-effect start check in opal_build() (#267)" --body-file /tmp/pr-267.md
+```

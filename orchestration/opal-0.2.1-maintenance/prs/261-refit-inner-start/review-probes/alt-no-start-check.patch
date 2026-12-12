@@ -1,0 +1,40 @@
+diff --git a/R/opal-lifecycle.R b/R/opal-lifecycle.R
+index e93ee27..71efcfe 100644
+--- a/R/opal-lifecycle.R
++++ b/R/opal-lifecycle.R
+@@ -147,8 +147,7 @@ opal_attach_fit <- function(x, opt, check = TRUE, check_args = list(),
+ # depend on it.
+ .opal_refit_runtime <- function(x) {
+   if (is.null(x$fit$opt) || !length(x$random)) return(opal_rtmb(x, fresh = TRUE))
+-  object <- .opal_obj_make_runtime(.opal_obj_unfitted(x))
+-  attr(object, "opal_start_objective") <- NULL
++  object <- .opal_obj_make_runtime(.opal_obj_unfitted(x), check = FALSE)
+   object$par <- x$fit$opt$par
+   object
+ }
+diff --git a/R/opal-object.R b/R/opal-object.R
+index 68a15b3..50be786 100644
+--- a/R/opal-object.R
++++ b/R/opal-object.R
+@@ -391,7 +391,7 @@ opal_obj <- function(data, parameters = NULL, map = NULL, random = character(),
+   .opal_obj_seal(x)
+ }
+ 
+-.opal_obj_make_runtime <- function(x, silent = TRUE) {
++.opal_obj_make_runtime <- function(x, silent = TRUE, check = TRUE) {
+   .opal_obj_compatible(x)
+   if (is.null(x$parameters) || is.null(x$map)) {
+     stop("Build the configuration with opal_build() first.", call. = FALSE)
+@@ -428,6 +428,12 @@ opal_obj <- function(data, parameters = NULL, map = NULL, random = character(),
+           .opal_expand_parameter_names(names(object$par)))) {
+       stop("Rebuilt active parameter layout differs.", call. = FALSE)
+     }
++    if (!check) {
++      # A refit's runtime (#261): tape the random-effect Hessian, so that a
++      # taping failure is reported as such, but do not evaluate the start.
++      if (length(object$env$random)) .opal_runtime_tape_hessian(object)
++      return(object)
++    }
+     value <- .opal_runtime_start_check(object)
+     if (!is.null(x$build) &&
+         !isTRUE(all.equal(as.numeric(value), x$build$objective, tolerance = 1e-6))) {

@@ -52,7 +52,7 @@ should not depend on anything but `start`.
   the refit, is **verified** by reading the code. The head's start-check stop
   is `.opal_runtime_start_check()` -> `stop()`, called from
   `.opal_refit_runtime()` before `.opal_optimise_start()`.
-* Fix (**tested**, `review-probes/alt-no-start-check.diff`): give
+* Fix (**tested**, `review-probes/alt-no-start-check.patch`): give
   `.opal_obj_make_runtime()` a `check = TRUE` argument. With
   `check = FALSE`, the unfitted branch keeps the layout check, tapes the
   random-effect Hessian (`.opal_runtime_tape_hessian()`, so a taping or

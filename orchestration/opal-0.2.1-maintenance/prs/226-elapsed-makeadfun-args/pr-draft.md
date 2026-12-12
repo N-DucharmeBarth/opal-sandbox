@@ -38,11 +38,15 @@ next to the already reserved `func`, `parameters`, `map`, `random`, `silent`.
   R/opal-object.R is that check, so it merges cleanly with #267's change to
   `.opal_obj_make_runtime()` (`git merge-tree` against `267-start-check-robust`
   is clean).
-* Names are resolved as `do.call()` resolves them against
-  `RTMB::MakeADFun()`'s formals, so abbreviations (`prof`, `integ`, `ADrep`,
-  and for the core names `par`, `ran`, `sil`) are checked too; an ambiguous
-  abbreviation (`int`) is an error. Pre-existing gap for the core names,
-  closed here.
+* Names are resolved as R matches them against `RTMB::MakeADFun()`'s
+  formals: exact names first (the other supplied names and the arguments
+  opal injects itself: `func`, `parameters`, `map`, `random`, `silent`), then
+  a unique abbreviation among the formals still open. So `prof`, `integ` and
+  `ADrep` are checked as `profile`, `integrate` and `ADreport`, while
+  `list(integrate = NULL, int = FALSE)` (`int` is `intern`), `list(r = FALSE)`
+  (`ridge.correct`, since `random` is injected) and `list(p = NULL)`
+  (`profile`) stay valid. An ambiguous abbreviation (`i`, `int` with
+  `integrate` open) is an error. Core names are rejected when given in full.
 * Behaviour change: the check runs in `validate_opal_obj()`, so saved objects
   that carry a harmless default (`intern = FALSE`, `ADreport = FALSE`,
   `integrate = NULL`, `profile = NULL`) stay valid and readable; only

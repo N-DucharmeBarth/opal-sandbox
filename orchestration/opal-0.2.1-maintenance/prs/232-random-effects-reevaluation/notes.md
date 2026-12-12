@@ -83,7 +83,7 @@ stored-fit and Hessian tests pass in the full suite (below).
 1. A fresh and a cached runtime of `small_opal_object(TRUE)` have
    `last.par.best == par` and `value.best == Inf`. A fixed-effect runtime
    keeps `value.best` at the build objective. This is fast.
-2. `skip_on_cran()`, about 45 s. The Opakapaka random-effect object from the
+2. `skip_on_cran()`, about 50-57 s (49 s here after the review round, 57 s in the review). The Opakapaka random-effect object from the
    issue is built, a fresh runtime is evaluated at the bundled fixed-effect
    fit's estimates (near the random-effect optimum), and the result must
    equal a plain `RTMB::MakeADFun` object's value (1869.46). It gave NaN
@@ -138,3 +138,24 @@ change is expected. The PR's benchmark A/B will confirm this.
 ```bash
 cd /home/user/opal-sandbox && git fetch origin claude/opal-0.2.1-maintenance-232 && git show origin/claude/opal-0.2.1-maintenance-232:orchestration/opal-0.2.1-maintenance/prs/232-random-effects-reevaluation/pr-draft.md | tail -n +3 > /tmp/pr-232.md && gh pr create --repo N-DucharmeBarth-NOAA/opal --base dev --head N-DucharmeBarth:232-random-effects-reevaluation --no-maintainer-edit --title "Fix random-effect fits failing with \"does not reproduce opt\$objective\" (#232)" --body-file /tmp/pr-232.md
 ```
+
+## Review round 1 (review.md on claude/opal-0.2.1-maintenance-232-review)
+
+Commit ab5e948 on top of c0cab64. The changes, by review item:
+
+* **S1:** the PR text and NEWS now say that, for an unfitted random-effect
+  object, reports, diagnostics, plots and the MCMC joint-sampling start are
+  at the configured random effects. The "no objective value changes" line
+  is replaced by "the objective at any given point is unchanged".
+* **N1:** the message is keyed on `length(obj$env$random)` (active random
+  effects) and reworded to "...; with random effects (...) this usually
+  means the inner optimisation failed there." The test is updated and
+  passes.
+* **N2:** reworded the comment in `R/opal-phases.R` (`.opal_phase_parameters()`).
+* **N3/N4:** the test timing is updated. The PR now says the end-to-end path
+  is verified by `repro.R`, not by a test.
+* **Open question:** left out; the PR text says "follow-up issue to be
+  posted".
+
+Verification on ab5e948: `test-random-effect-validation.R` gives 7 tests and
+0 failures (the Opakapaka test took 49 s). Full suite (`test_dir`, NOT_CRAN=true, installed package): 0 failures, 0 errors, 3 skips, 5548 passes, the same as the review's run.

@@ -22,12 +22,22 @@ the runtime's evaluation history.
   `.opal_runtime_reset_random()`). A fresh runtime's next evaluation is now
   the same as that of a newly constructed `RTMB::MakeADFun()` object.
   Fixed-effect runtimes and the stored-fit path are unchanged.
-* When the objective at `opt$par` is not finite on a random-effect object,
-  attaching now says the inner optimisation over the random effects failed,
-  instead of "does not reproduce".
+* One visible consequence: for an **unfitted** random-effect object,
+  reports, diagnostics, residuals and plots, and the start of MCMC joint
+  sampling (`init = "last.par.best"`), are now at the configured random
+  effects. Before, they were at the random effects' inner optimum for the
+  starting values. This matches `opal_report()`'s documentation ("the
+  configured point if the object is unfitted"). For a model with a poor
+  start, the difference can be large.
+* When the objective at `opt$par` is not finite on an object with active
+  random effects, attaching now says this usually means the inner
+  optimisation failed there, instead of "does not reproduce".
+* A comment in `R/opal-phases.R` that described the old runtime state is
+  reworded.
 
-No objective value changes, and there is no contract bump. The bundled
-fits have no random effects.
+The objective at any given point is unchanged, so there is no contract
+bump. Fitted objects are unchanged, and the bundled fits have no random
+effects.
 
 ## Verification
 
@@ -39,10 +49,13 @@ fits have no random effects.
   * The fresh-runtime inner state is the configured start (fast).
   * The Opakapaka random-effect runtime evaluated near the optimum equals a
     plain `MakeADFun` object, where it was NaN before (`skip_on_cran`,
-    ~45 s).
+    ~50-57 s).
   * The new error message.
 
-  All three fail with the R changes reverted.
+  All three fail with the R changes reverted. They check the mechanism. The
+  end-to-end path in the issue (`opal_fit()` -> attach, `opal_check()`,
+  `opal_read(rebuild = TRUE)` on a random-effect model with a poor start,
+  ~2.5 min) is verified by the issue's reproduction above, not by a test.
 * `R CMD check --no-manual --ignore-vignettes`: 2 NOTEs, both already
   present before this change (the hidden file `.renvignore`; `head`/`tail`
   not imported in the composition helpers). Tests: 0 failures, 5527
@@ -62,9 +75,18 @@ smoke models are fixed-effect.
   optimum. A fresh runtime's check-time evaluation at the start no longer
   leaves the Laplace inner optimisation starting from that point's random
   effects, so re-evaluating a fit no longer depends on the runtime's
-  evaluation history. A failed inner optimisation is now reported as such
-  (#232).
+  evaluation history. As a result, for an unfitted random-effect object,
+  reports, diagnostics, plots and the MCMC joint-sampling start are at the
+  configured random effects rather than at their inner optimum for the
+  starting values. A non-finite objective with random effects at attach is
+  now reported as a likely inner-optimisation failure (#232).
 ```
+
+Follow-up issue to be posted: refitting an already-fitted random-effect
+object (e.g. a multistart from a jittered start) attaches through the
+stored-fit path. That path's inner start is the old fit's random effects,
+which could fail if a start converges to a distant mode. It is left out of
+this PR.
 
 This fix is self-contained and cherry-picks cleanly onto `main` (v0.2.0)
 for 0.2.1.

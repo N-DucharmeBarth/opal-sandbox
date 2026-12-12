@@ -26,8 +26,9 @@ Closes #222. Closes #224.
   for this, so an invalid `A1` now stops in `get_parameters()` with
   `get_growth()`'s message instead of in `opal_obj()`.
 * `get_parameters()`, cessation: stops when `(L2 - L1) / (A2 - A1)` is not
-  finite and positive. The error gives `A1`, `A2`, `L1` and `L2`, and says
-  to correct `A1`/`A2` or to supply the parameter list with `log_rmax` set.
+  finite and positive. The error gives `A1`, `A2`, `L1` and `L2`, names
+  the condition that fails, and says to correct `A1`/`A2` (or `log_L1`/
+  `log_L2`) or to supply the parameter list with `log_rmax` set.
 * `?get_parameters` documents both.
 
 ## Numerical impact
@@ -60,18 +61,23 @@ golden Opakapaka model (von Bertalanffy, `"cv"`) is unaffected.
 * New tests in `test-growth.R`:
   * the cessation + `"sd"` defaults reproduce the CV-implied SDs at `A1`
     and `A2` through `get_sd_at_age()` as `opal_model()` calls it, and
-    match `"cv"` there;
+    match `"cv"` there, for `growth_age_offset = 0` (both reference lengths
+    differ from L1/L2) and `-1` (only the one at `A2` differs);
   * one test for each #224 case: `A2 == A1`, `A2 < A1`, and `L2 <= L1`
     (through mocked bundled parameters, since L1 and L2 come from the
     bundled set).
 
-  All six new expectations fail with the change reverted.
-* Full test suite (f3a3ff8): 0 failures, 0 errors, 8073 passes, 4 skips.
-  `R CMD check --no-manual --ignore-vignettes`: 0 errors. The 1 warning and
+  With the change reverted, 9 of the 12 new expectations fail: every
+  check of a changed value. The 3 that pass are the two guards that the
+  reference lengths differ from L1/L2, and SD1 at offset -1, which does
+  not change.
+* Full test suite (cefc118): 0 failures, 0 errors, 8076 passes, 4 skips
+  (f3a3ff8: 8073).
+  `R CMD check --no-manual --ignore-vignettes` (f3a3ff8): 0 errors. The 1 warning and
   4 notes were all there before this change: offline repository indexes,
   undeclared `data.table`/`pkgload`/`tibble` in tests, `.renvignore`,
   `dev/` and `codecov.yml`, and `head`/`tail` in the composition code.
-* The commit cherry-picks cleanly onto `main` (34e7515). `test-growth.R`
+* Both commits cherry-pick cleanly onto `main` (34e7515). `test-growth.R`
   passes there too.
 
 Timing: no tape change. `get_parameters()` runs outside the objective, and
@@ -88,7 +94,9 @@ the benchmark models do not use cessation.
   curve's lengths at `A1` and `A2`, the reference lengths the model uses.
   Before, they used the unused `log_L1` and `log_L2`. On the bundled
   parameter sets, the default SD at `A2` falls by about 40%. Models that
-  set these parameters themselves, and saved fits, are unchanged (#222).
+  set these parameters themselves, and saved fits, are unchanged. An
+  unbuilt object saved without parameters takes the new defaults when it
+  is built (#222).
 * `get_parameters()` with `growth_model = "cessation"` now stops with an
   informative error when `A2 <= A1` or `L2 <= L1`, instead of returning a
   non-finite `log_rmax` start (#224).

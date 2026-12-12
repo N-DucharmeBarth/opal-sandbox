@@ -1,7 +1,7 @@
 # #222 + #224 cessation growth defaults: worker notes
 
 Branch `222-224-cessation-growth` on the fork, from `upstream/dev` 64f8e09.
-One commit (f3a3ff8). It cherry-picks cleanly onto `upstream/main` 34e7515
+Two commits: f3a3ff8 (fix) and cefc118 (review round 1). It cherry-picks cleanly onto `upstream/main` 34e7515
 (throwaway worktree; `test-growth.R` passes there, 208/208) and uses nothing
 from milestone 1. Files: `R/parameters.R`, `man/get_parameters.Rd`,
 `tests/testthat/test-growth.R`.
@@ -33,8 +33,8 @@ parameter values, so they follow the new defaults.
 ## #224
 
 `(L2 - L1) / (A2 - A1)` must be length 1, finite and positive, or
-`get_parameters()` stops naming A1, A2, L1, L2 and the fix (correct A1/A2,
-or supply the parameter list with `log_rmax`, e.g. `opal_obj(data,
+`get_parameters()` stops naming A1, A2, L1, L2, the failing condition and
+its fix (correct A1/A2, or log_L1/log_L2 when the ages are fine; or supply the parameter list with `log_rmax`, e.g. `opal_obj(data,
 parameters)`). L1/L2 come from the bundled parameter set, so the L2 <= L1
 test mocks `.load_bundled_parameters()` (`local_mocked_bindings`).
 
@@ -42,10 +42,12 @@ test mocks `.load_bundled_parameters()` (`local_mocked_bindings`).
 
 * cessation + "sd" defaults: at A1 and A2 the SD from `get_sd_at_age()`
   (as in `opal_model()`) equals `CV * mu_a[A]`, equals the `"cv"` SD there,
-  and the reference lengths differ from L1/L2 (so the test is not vacuous);
-  prior mean follows.
+  for offsets 0 (both reference lengths differ from L1/L2) and -1 (only
+  A2's differs; guards check which).
 * #224: A2 == A1; A2 < A1; L2 == L1 and L2 < L1.
-* All 6 new expectations fail with `R/parameters.R` reverted.
+* With `R/parameters.R` reverted, 9 of 12 new expectations fail; the 3
+  that pass are the two guards and SD1 at offset -1 (unchanged there).
+  (f3a3ff8 tested only offset -1, so SD1 was untested; review S1.)
 
 ## Numerical impact
 
@@ -100,3 +102,27 @@ explicitly and why no bump; the orchestrator was told in the early message.
 * Timing: no tape change (get_parameters() is outside the objective); the
   benchmark smoke models (Opakapaka, IO YFT) do not use cessation. The PR's
   timing-ab will confirm.
+
+## Review round 1 (cefc118)
+
+Review: `review.md` on sandbox branch
+`claude/opal-0.2.1-maintenance-222-224-review` (0 blocking; reviewer agrees:
+no contract bump, no regeneration). Applied:
+
+* S1: the #222 test loops over `growth_age_offset` 0 and -1; per-length
+  guards (`expect_identical(differs, c(offset == 0, TRUE))`); dropped the
+  tautological prior-mean line. Revert count: 9 of 12 fail (above).
+* N1: "initialise" -> "initialize".
+* N3: the error names the failing condition: `A2 > A1` (fix A1/A2) or,
+  when the ages are fine, `L2 > L1` (fix log_L1/log_L2); both offer
+  supplying `log_rmax`. Tests match the fix wording.
+* N2: NEWS says an unbuilt object saved without parameters takes the new
+  defaults when built.
+
+Verification (cefc118): `test-growth.R` 211/211; full suite 0 failures,
+0 errors, 8076 passes, 4 skips; f3a3ff8 + cefc118 cherry-pick cleanly onto
+main 34e7515, `test-growth.R` 211/211 there. `R CMD check` not rerun (test
+and message wording only).
+
+Design questions D1-D3 (review.md) left for the orchestrator; D3 (a better
+default cessation start) belongs with #246, not here.

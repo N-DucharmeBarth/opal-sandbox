@@ -12,17 +12,19 @@ built in their own files, from one call in `opal_config()`.
 
 * **`parameters` defaults** (`R/config-parameters.R`), all for partition
   group `"all"`:
-  * per index series (version = the index name): `catchability` 1,
-    estimated, bounds 0.001-10 (0.2.0's `get_bounds()` in table units);
+  * per index series: `catchability` 1, estimated, bounds 0.001-10
+    (0.2.0's `get_bounds()` in table units), with the index name as
+    `version`; the index observation terms (quantity `index_observation`)
     `index_creep` 0, `index_extra_sd` 0 and `index_hyperstability` 1,
-    fixed (the values that switch each term off, as in 0.2.0);
-  * per fleet with length (weight) compositions: `length_comp_theta`
-    (`weight_comp_theta`) 1, fixed (used only by the Dirichlet
-    likelihoods);
+    fixed (the values that switch each term off, as in 0.2.0), with the
+    index name as `target`, so varying catchability (e.g. by season) does
+    not multiply them;
   * per step: `recruitment_deviation` 0, estimated, bounds -5 to 5, and
     `recruitment_bias_adjustment` 1, fixed.
 
-  Stock-recruitment, biology, growth and selectivity rows come with
+  Composition dispersion rows (`length_comp_theta`, `weight_comp_theta`)
+  exist only where a fleet's distribution uses them (Dirichlet): none by
+  default; `weights()` (#244) adds or removes them. Stock-recruitment, biology, growth and selectivity rows come with
   `biology()` and the data-derived starting values (#246);
   `initial_f`/`initial_deviation` with `initial_state()` (#244).
 * **`likelihood` defaults** (`R/config-likelihood.R`): one row per index
@@ -52,7 +54,11 @@ built in their own files, from one call in `opal_config()`.
   states that an unbounded log-transformed parameter has table bounds 0 and
   Inf; §5.10 that `min_size`/`max_size` NA are the grid ends; §6.1 who
   writes the parameters defaults (#240's structure rows, #246's values);
-  §8.3 the recompute rule for map levels (numeric order when every label is
+  §5.9 and §5.12 the `index_observation` quantity (keyed by index), when
+  dispersion rows exist, student and beta prior parameters, and
+  `index_extra_sd`'s start at `-Inf`; §6.2 `weights()` takes `group` and
+  adds or removes dispersion rows; §7.2 `index_observation`; §10 a question
+  on `index_creep`'s unit (per index row, as 0.2.0); §8.3 the recompute rule for map levels (numeric order when every label is
   a whole number, as in 0.2.0's maps: first-appearance order would reorder
   `par_sel`'s levels in `opakapaka` and `io_yft`, and with them `obj$par`).
 
@@ -61,10 +67,14 @@ built in their own files, from one call in `opal_config()`.
 every parameter, fixed data field (M, maturity, fecundity, sex ratio,
 weight, spawning potential, length-weight, A1/A2, bias adjustments), map
 entry, prior and default bound converts to table units and back bit for
-bit, map levels rebuild, and the lambdas, switches, `var_adjust` and
-removal switches are held by likelihood rows. `io_yft`'s quarterly
+bit, map levels rebuild, and the likelihood rows hold the lambdas, switches,
+`var_adjust`, removal switches, `lf_addtocomp`, `lf_tails`, minimum and
+maximum bins and `wf_var_adjust`. The registry's bounds are tested against
+`get_bounds()`, and every time-scaled parameter and prior type against
+values from spec §5.12. `io_yft`'s quarterly
 catchability is four catchability versions of the one series `llcpue`
-(versions and the version map are #241's), and sex-specific rows fit by
+(versions and the version map are #241's) with one set of observation
+terms, and sex-specific rows fit by
 partition group with no new columns. The helper is test-only; #242 can move
 it into `opal_from_legacy()`.
 
@@ -90,8 +100,8 @@ Verification: see the worker notes (sandbox
 ## NEWS entry
 
 * `opal_config()` fills the `parameters` and `likelihood` tables with
-  defaults from the data (#240): catchability per index series, composition
-  dispersion per fleet, recruitment deviations per step, and one likelihood
+  defaults from the data (#240): catchability and index observation terms
+  per index series, recruitment deviations per step, and one likelihood
   row per index series, per fleet's length and weight compositions and per
   recruitment, prior and penalty term. See `?opal_config_parameters` and
   `?opal_config_likelihood`.

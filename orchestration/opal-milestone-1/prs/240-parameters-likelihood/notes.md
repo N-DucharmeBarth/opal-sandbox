@@ -1,7 +1,7 @@
 # #240 parameters and likelihood tables: worker notes
 
-* Fork branch `240-parameters-likelihood`, head `fcbedff`, base upstream `dev`
-  `64f8e09` (one commit).
+* Fork branch `240-parameters-likelihood`, head `df63ea9`, base upstream `dev`
+  `64f8e09` (two commits: `fcbedff`, then the review fixes `df63ea9`).
 * Brief: `brief.md`. The early design note (7 points) was accepted, with
   one change: `likelihood` gets a `group` key column now (default "all").
   `opal_config()` makes one call for the three tables, as #241 asked.
@@ -14,7 +14,7 @@
 | `R/config-likelihood.R` (new) | `.opal_likelihood_components`, `.opal_likelihood_options`, `.opal_likelihood_rows()`, `.opal_config_likelihood()`; help topic `opal_config_likelihood` |
 | `R/opal-config.R` | schema: `group` in `likelihood`; one line `tables[c("parameters", "likelihood", "phases")] <- .opal_config_parameter_tables(data, calendar)`; doc paragraph on the filled tables; header comment; @seealso |
 | `tests/testthat/helper-config-parameters.R` (new) | test-only import of 0.2.0 lists to rows (`legacy_parameter_rows()`, `legacy_likelihood_rows()`, `legacy_engine_value()`); #242 can promote it |
-| `tests/testthat/test-config-parameters.R` (new) | defaults; conversions; priors; bundled models' representability; io_yft quarterly q as 4 catchability versions; partition groups in parameters and likelihood; phases (both forms) |
+| `tests/testthat/test-config-parameters.R` (new) | defaults; conversions; registry bounds against get_bounds(); time scales from the spec; priors by type and scale; bundled models' representability; io_yft quarterly q as 4 catchability versions; partition groups in parameters and likelihood; phases (both forms) |
 | `tests/testthat/test-opal-config.R` | parameters, likelihood removed from the zero-row list |
 | `dev/CONFIG-SPEC.md` | §5.9 default bounds and default rows; §5.10 `group` key column, NA grid-end sizes, default rows; §6.1 who writes the parameters defaults; §8.3 map-level order |
 | `_pkgdown.yml`, `man/` | two topics in "Configuration"; roxygen output |
@@ -22,9 +22,10 @@
 ## Decisions and defaults
 
 * opal_config() writes only the rows the data's structure determines:
-  * per index series: catchability 1 (estimated); creep 0, extra SD 0 and
-    hyperstability 1 (fixed);
-  * per fleet with compositions: dispersion 1 (fixed);
+  * per index series: catchability 1 (estimated, version = index);
+    creep 0, extra SD 0 and hyperstability 1 (fixed, quantity
+    index_observation, target = index; after review DQ1);
+  * no dispersion rows (after review DQ2);
   * per step: recruitment deviation 0 (estimated) and bias adjustment 1.
 
   Biology, stock-recruit and selectivity are #246's (version names "stock",
@@ -61,3 +62,40 @@
   branch.
 * Version names in the default rows: catchability version = index name,
   matching #241.
+
+## Review fixes (review.md on claude/opal-milestone-1-240-review, 4449946)
+
+Commit `df63ea9`, applied as the orchestrator decided:
+
+* S1: a test compares the registry's bounds with `get_bounds()` on an obj
+  holding every engine parameter name. It also checks the absolute value of
+  every time-scaled parameter, written from spec §5.12; the set of scaled
+  rows must equal the spec's list. The reviewer's mutants (B0 upper,
+  sigma_r lower, initial_f upper, the rmax, k_cessation and age_offset
+  scales) all fail it.
+* S2: every accepted prior type (normal, student, lognormal, beta) is
+  tested table to engine with `identical()` on parameters with no scaling,
+  an age scale and a rate scale, plus a log-transformed rate. The inverse is
+  checked to 1e-15: exp(log(x)) can differ in the last bit, though the
+  bundled priors round-trip exactly.
+* N1: the likelihood check asserts `lf_addtocomp`, `lf_tails`, min/max
+  bins (as the sizes of the bins' lower edges) and `wf_var_adjust` /
+  `wf_switch`, and that the models set the fields read.
+* N2: the prior converters take one type per call (`stopifnot`).
+* N3: student and beta prior parameters are documented (Rd, spec §5.9).
+* N4: spec §6.2 `weights()` takes `group`.
+* N5: spec §5.9 notes that `index_extra_sd` starts at -Inf and that
+  #243 rejects it.
+* N6: bounds of the wrong length are an error in `.opal_parameter_rows()`.
+* N7: map levels are asserted for every field.
+* DQ1: `index_creep`, `index_extra_sd` and `index_hyperstability` are
+  quantity `index_observation`, unversioned, target = index (spec §5.9,
+  §5.12, §7.2, §8.3).
+* DQ2: no default dispersion rows; `weights(distribution = )` adds or
+  removes them (#244; spec §5.9, §6.2). The legacy helper still writes the
+  0.2.0 models' `log_lf_tau`/`log_wf_tau`.
+* DQ4: spec §10 question 5 on `index_creep`'s unit. DQ3 and DQ5: no change.
+
+Verification of `df63ea9`: `R CMD check --no-manual --ignore-vignettes`
+gives 2 NOTEs, as `dev`; tests FAIL 0, WARN 32, SKIP 16, PASS 8516.
+`pkgdown::check_pkgdown()`: no problems.

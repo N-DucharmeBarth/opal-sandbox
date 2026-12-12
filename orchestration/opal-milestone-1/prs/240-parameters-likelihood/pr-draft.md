@@ -37,6 +37,13 @@ built in their own files, from one call in `opal_config()`.
   per-sex composition weights need no layout change later.
   `min_size`/`max_size` `NA` mean the ends of the model's grid, so the rows
   hold when the grid changes.
+* **`origin` column** on both tables (`"default"`, `"data"`, `"preset"`,
+  `"user"`, as in `timing`; informational): `opal_config()`'s rows are
+  `"default"`.
+* **Setting renamed**: `newton_steps` (the continuous-F catch solver's
+  Newton steps, stage 10) is now `catch_newton_steps`. It was added by
+  #239, which is unreleased, so there is no deprecation.
+  `opal_fit(newton_steps = )` is unchanged.
 * **Conversions for setup and import** (internal, for #242 and #243): the
   CONFIG-SPEC §5.12 registry of every parameter (0.2.0 name, estimation
   transform, `dt` scaling, 0.2.0 bounds), conversion of values and bounds
@@ -58,7 +65,10 @@ built in their own files, from one call in `opal_config()`.
   dispersion rows exist, student and beta prior parameters, and
   `index_extra_sd`'s start at `-Inf`; §6.2 `weights()` takes `group` and
   adds or removes dispersion rows; §7.2 `index_observation`; §10 a question
-  on `index_creep`'s unit (per index row, as 0.2.0); §8.3 the recompute rule for map levels (numeric order when every label is
+  on `index_creep`'s unit (per index row, as 0.2.0); §5.2
+  `catch_newton_steps`; §5.9 and §5.10 the `origin` column; §9 ids that
+  cannot fire on the 1a engine marked with their stage and exempt from the
+  every-message-tested rule; §8.3 the recompute rule for map levels (numeric order when every label is
   a whole number, as in 0.2.0's maps: first-appearance order would reorder
   `par_sel`'s levels in `opakapaka` and `io_yft`, and with them `obj$par`).
 

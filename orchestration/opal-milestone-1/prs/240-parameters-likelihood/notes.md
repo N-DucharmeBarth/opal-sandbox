@@ -1,7 +1,7 @@
 # #240 parameters and likelihood tables: worker notes
 
-* Fork branch `240-parameters-likelihood`, head `df63ea9`, base upstream `dev`
-  `64f8e09` (two commits: `fcbedff`, then the review fixes `df63ea9`).
+* Fork branch `240-parameters-likelihood`, head `8f95028`, base upstream `dev`
+  `64f8e09` (three commits: `fcbedff`; review fixes `df63ea9`; user items `8f95028`).
 * Brief: `brief.md`. The early design note (7 points) was accepted, with
   one change: `likelihood` gets a `group` key column now (default "all").
   `opal_config()` makes one call for the three tables, as #241 asked.
@@ -98,4 +98,19 @@ Commit `df63ea9`, applied as the orchestrator decided:
 
 Verification of `df63ea9`: `R CMD check --no-manual --ignore-vignettes`
 gives 2 NOTEs, as `dev`; tests FAIL 0, WARN 32, SKIP 16, PASS 8516.
+`pkgdown::check_pkgdown()`: no problems.
+
+## User items U4, U7, U8 (commit `8f95028`)
+
+* U4: an `origin` column (chr, not NA) at the end of `parameters` and
+  `likelihood`, with the same values as `timing`. opal_config() writes
+  "default"; the legacy test helper writes "preset". Spec §5.9 and §5.10.
+* U7: the setting `newton_steps` is now `catch_newton_steps` (settings
+  spec, opal_config(), spec §5.2, a test). opal_fit(newton_steps = ) is a
+  different, released argument and is unchanged.
+* U8: spec §9's intro exempts the ids marked "from stage n"
+  (config_catch_pulse_month and config_catch_spread from stage 6,
+  setup_biology_interpolated now marked from stage 5).
+
+Verification of `8f95028`: `R CMD check` 2 NOTEs, as `dev`; tests [ FAIL 0 | WARN 32 | SKIP 16 | PASS 8524 ].
 `pkgdown::check_pkgdown()`: no problems.

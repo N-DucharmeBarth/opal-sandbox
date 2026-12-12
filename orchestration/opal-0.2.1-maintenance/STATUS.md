@@ -18,7 +18,7 @@ posted bodies verbatim (checked against the reader's copy); #232 is in
 | 1 | `232-random-effects-reevaluation` (PR #260, merged 8dd3186) | #232 | R/opal-object.R, R/opal-fit.R | Opus | fits; runtime must not depend on evaluation history (stage 1b random effects) |
 | 2 | `222-224-cessation-growth` (PR #266, merged a856731) | #222, #224 | R/parameters.R, tests | Opus | numeric default change for cessation+SD-linear: NEWS, check EPO bigeye case study |
 | 3 | `221-pooled-composition-bins` (PR #269) | #221 | R/opal-posterior.R, R/opal-residuals.R | Opus | plots only; likelihood unaffected (to confirm) |
-| 4 | `226-elapsed-makeadfun-args` (worker running) | #226 + #265 (makeadfun_args) | R/opal-compare.R, R/opal-phases.R | Sonnet | fits |
+| 4 | `226-elapsed-makeadfun-args` (PR #272) | #226 + #265 (makeadfun_args) | R/opal-compare.R, R/opal-phases.R | Sonnet | fits |
 | 5 | `220-225-227-ci-dev-article` | #220, #225, #227 | render-rmarkdown.yaml, data-raw/, vignettes/opakapaka-fit-review.qmd | Sonnet | fits (no package code) |
 
 Reviewers: Opus for 1-3, Sonnet for 4-5.
@@ -96,3 +96,4 @@ User tasks, in order:
 * 2026-12-12 20:22: monitor check 2: #271 @ 2403bf3 and #269 @ e351723 all checks green (incl. timing-ab); Copilot comments now outdated; no new reviews. Both ready to merge once the user has posted the Copilot replies/resolved threads (and any Gemini review).
 * 2026-12-12 20:35: #226/#265 pre-PR review (sonnet, archived): 0 blocking. S1 partial matching via do.call lets abbreviations (prof, integ, int, ADrep; par, ran, sil) past the exact-name check. S2 rejecting by name breaks reading saved objects with harmless defaults (intern = FALSE etc.). Sent to the worker: resolve names against MakeADFun formals; reject only non-default values; tests and docs. New tests fail reverted; cherry-pick and merge-tree clean.
 * 2026-12-12 20:51: #226/#265 review round applied: head 0de34a1 (8990429 + 1), dev a856731; diff checked (names resolved like do.call against MakeADFun formals before ...; ambiguous abbreviation errors; reject only non-default values; elapsed reads numeric only). Suite 0 failures, check 0/0/2 NOTEs, cherry-picks onto main, merge-tree clean vs #271. Ready to open.
+* 2026-12-12 21:30: monitor check 4: PR #272 (#226/#265) open @ 0de34a1, CI green; Copilot comment 4900703468 (R/opal-fit.R:1477): the abbreviation resolver ignores formals consumed by exact supplied/injected args (int with integrate given -> intern; r -> ridge.correct; p -> profile), wrongly rejecting harmless configs. Checked, valid; sent to the #226 worker. #269/#271 still open (green). Milestone 1: PR #268 merged (3467c8d, R/opal-config.R, R/opal-structure.R: no overlap), PR #273 (design-wave-2) open.

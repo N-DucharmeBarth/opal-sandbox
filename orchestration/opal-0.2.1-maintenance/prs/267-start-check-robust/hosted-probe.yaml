@@ -1,0 +1,35 @@
+# Temporary (#267 investigation): never merge.
+on:
+  push:
+    branches: [tmp-267-start-check-probe]
+name: tmp-267-probe
+permissions: read-all
+jobs:
+  probe:
+    runs-on: ubuntu-22.04
+    name: probe ${{ matrix.r }} rep ${{ matrix.rep }}
+    strategy:
+      fail-fast: false
+      matrix:
+        r: [renv, release]
+        rep: [1, 2, 3, 4, 5, 6]
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-opal-env
+        with:
+          r-version: ${{ matrix.r }}
+      - name: Install opal
+        run: R CMD INSTALL .
+      - name: Runner
+        run: |
+          lscpu | grep -E "Model name|Flags" | cut -c1-400
+          nproc
+          Rscript -e 'sessionInfo(); print(extSoftVersion()); print(La_library())'
+      - name: Probe vignette (default threads)
+        run: Rscript tmp267/probe.R vignette 12
+      - name: Probe repro232 (default threads)
+        run: Rscript tmp267/probe.R repro232 6
+      - name: Probe vignette (1 thread)
+        run: OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 Rscript tmp267/probe.R vignette 6

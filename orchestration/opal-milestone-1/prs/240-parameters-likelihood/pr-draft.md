@@ -7,8 +7,8 @@ Closes #240 (milestone "Configuration contract and stage 1a").
 `opal_config()` now fills two of the configuration tables #239 created
 empty: `cfg$parameters` (every estimated or fixed numeric input, one row per
 element, in fishery-term units) and `cfg$likelihood` (the weight and options
-of each data set). `cfg$phases` stays empty by default. Both tables are
-built in their own files, with one call each from `opal_config()`.
+of each data set). `cfg$phases` stays empty by default. The tables are
+built in their own files, from one call in `opal_config()`.
 
 * **`parameters` defaults** (`R/config-parameters.R`), all for partition
   group `"all"`:
@@ -30,7 +30,9 @@ built in their own files, with one call each from `opal_config()`.
   fleet with weight compositions (multinomial, `var_adjust` 1, no cap,
   `add_to_comp` 1e-8, accumulated tails, form `"auto"`, lengths at the
   observation time), and one row each for the recruitment,
-  initial-recruitment, prior and penalty terms; all used, weight 1.
+  initial-recruitment, prior and penalty terms; all used, weight 1. The
+  table gains a key column `group` (partition group, default `"all"`), so
+  per-sex composition weights need no layout change later.
   `min_size`/`max_size` `NA` mean the ends of the model's grid, so the rows
   hold when the grid changes.
 * **Conversions for setup and import** (internal, for #242 and #243): the
@@ -45,7 +47,8 @@ built in their own files, with one call each from `opal_config()`.
   `?opal_config_likelihood` (columns, units, defaults, the planned verbs
   `priors()` and `weights()`), linked from `?opal_config`; both in the
   pkgdown "Configuration" section.
-* **`dev/CONFIG-SPEC.md`**: §5.9 and §5.10 gain the default rows; §5.9
+* **`dev/CONFIG-SPEC.md`**: §5.9 and §5.10 gain the default rows; §5.10
+  the `group` key column; §5.9
   states that an unbounded log-transformed parameter has table bounds 0 and
   Inf; §5.10 that `min_size`/`max_size` NA are the grid ends; §6.1 who
   writes the parameters defaults (#240's structure rows, #246's values);

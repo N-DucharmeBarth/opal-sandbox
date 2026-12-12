@@ -1,0 +1,24 @@
+--- normal push (before=e16b089d3a61fa4d388a9922050822d08f5a2a78)
+selected: vignettes/a.qmd 
+--- normal push, no docs changed (before=6026dda081e8d259739ce393601e6525aabd1317)
+selected: 
+--- force push, unreachable before (before=1111111111111111111111111111111111111111)
+Rendering all eligible documents: the comparison base '1111111111111111111111111111111111111111' cannot be resolved.
+selected: README.Rmd vignettes/a.qmd vignettes/b.qmd 
+--- force push, old tip pruned (before=b9295324cd329f68799982c3c7c344b55a6715b8)
+Rendering all eligible documents: the comparison base 'b9295324cd329f68799982c3c7c344b55a6715b8' cannot be resolved.
+selected: README.Rmd vignettes/a.qmd vignettes/b.qmd 
+--- new branch, changes vs dev (before=0000000000000000000000000000000000000000)
+selected: vignettes/a.qmd vignettes/b.qmd 
+--- new branch at dev tip (before=0000000000000000000000000000000000000000)
+Rendering all eligible documents: the comparison base equals the pushed commit.
+selected: README.Rmd vignettes/a.qmd vignettes/b.qmd 
+--- new branch, no origin/dev (before=0000000000000000000000000000000000000000)
+Rendering all eligible documents: the comparison base '<none>' cannot be resolved.
+selected: README.Rmd vignettes/a.qmd vignettes/b.qmd 
+--- before equals pushed commit (before=6026dda081e8d259739ce393601e6525aabd1317)
+Rendering all eligible documents: the comparison base equals the pushed commit.
+selected: README.Rmd vignettes/a.qmd vignettes/b.qmd 
+--- empty before (before=<empty>)
+Rendering all eligible documents: the comparison base '<none>' cannot be resolved.
+selected: README.Rmd vignettes/a.qmd vignettes/b.qmd 

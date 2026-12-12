@@ -1,7 +1,7 @@
 # #220 / #225 / #227 (+ #267 article): worker notes
 
-Fork branch `220-225-227-ci-dev-article`, head 908d59e, four commits on
-upstream `dev` dff254a. PR text: `pr-draft.md`. Not touched: NEWS.md, package code.
+Fork branch `220-225-227-ci-dev-article`, head dff374f, five commits on
+upstream `dev` dff254a (dff374f is the review round). PR text: `pr-draft.md`. Not touched: NEWS.md, package code.
 
 | Commit | Change |
 |---|---|
@@ -9,6 +9,7 @@ upstream `dev` dff254a. PR text: `pr-draft.md`. Not touched: NEWS.md, package co
 | 257979f | #225 `data-raw/generate-opaka-quickstart-fit.R` |
 | 1cff88a | #227 `vignettes/opakapaka-fit-review.qmd` |
 | 908d59e | `vignettes/phased-estimation.qmd` random chunk (#267 context) |
+| dff374f | review round (S1-S3, N2, N3) |
 
 ## #220
 
@@ -41,8 +42,8 @@ costs the full set of seven articles + README.
 ## #225
 
 Saves to `tempfile()`, `read_opal_fit(strict = TRUE)` and `opal_check()` on
-that copy, `stopifnot` as before, then `save_opal_fit(fit, output,
-overwrite = TRUE)`; the temp copy is removed at the end. The file has CRLF
+that copy, `stopifnot` as before, then `file.copy(candidate, output, overwrite = TRUE)` (the validated bytes
+are installed, review N2); the temp copy is removed at the end. The file has CRLF
 line endings, kept. Ran the script (7 s) in a scratch copy of the repo: the
 regenerated fit differs from the bundled one byte-wise, but only in
 `model$package_version`, `provenance$created_at` and `runtime_id`;
@@ -91,3 +92,22 @@ dropout since that did not reproduce.
   warnings, 2 NOTEs (the same two as in the #221 notes). Package code is not
   changed; the test suite was not rerun.
 * All four commits cherry-pick cleanly onto `main` 34e7515.
+
+## Review round (dff374f)
+
+* S1: the phased-estimation prose now only says what is done (other
+  parameters start at the one-phase estimates, deviations at 0) and that
+  this is the recommended start for a Laplace fit; no claim about a platform
+  failure. The change is context for #267, not a fix.
+* S2: `minima_text` compares `sum(ms$minima$n_starts)` with the number of
+  starts and says "(k did not converge)"; the one-minimum case says "All of
+  them" only when all converged. Stray comma (N3) removed.
+* S3: `passed <- check_passed %in% TRUE`; one-minimum failure wording.
+  Mock of 1/2/3 minima with NA and failed starts rendered the expected text.
+* N1: `test-select-documents.out` was git-ignored; added with `git add -f`.
+* N2: `file.copy(candidate, output)`; the generator re-ran (identical `opt$par`,
+  passes `opal_check()`).
+* N4: session URL is the attribution line given to this session; kept. The
+  workflow has no `workflow_dispatch`, now said in the PR draft.
+* Both articles re-rendered: opakapaka text unchanged, phased-estimation
+  Laplace objective 1863.9 as before.

@@ -24,28 +24,32 @@ Closes #227
   the log says why. Normal pushes and new branches with changes behave as
   before (checkout already has `fetch-depth: 0`).
 * `data-raw/generate-opaka-quickstart-fit.R`: saves to a tempfile, reads it
-  back and runs `opal_check()` on it, then `save_opal_fit(fit, output,
-  overwrite = TRUE)`.
+  back and runs `opal_check()` on it, then copies that validated file over the bundled one.
 * `vignettes/opakapaka-fit-review.qmd`: the prose on the number of minima,
   starts per minimum, `opal_check()` outcomes and the bundled fit's minimum
   is generated from the result; `minimum_2` and `opal_compare()` are used
-  only when two or more minima exist. The rendered text is unchanged here.
+  only when two or more minima exist. Starts that did not converge and
+  unchecked fits (`NA`) are reported rather than aborting. The rendered text is
+  unchanged here.
 * Also: `vignettes/phased-estimation.qmd`: the random-effect fit starts from
   the estimates of the fixed-effect fit above (deviations at 0), with two
-  sentences on why that is the robust start for a Laplace fit. Context: the
-  start check of this chunk failed on some hosted runners (#267). The
-  numbers are unchanged here (Laplace objective 1863.91, sigma_R 0.304).
+  sentence on this being the recommended start for a Laplace fit. Context for
+  #267, not a fix: the start check of this chunk failed on some hosted
+  runners and could not be reproduced. The change is expected to make the
+  start evaluation more robust; the numbers are unchanged here (Laplace
+  objective 1863.91, sigma_R 0.304).
 
 ## Verification
 
 * Workflow selection logic: tested on a scratch git repo for a normal push,
   a force-push with an unreachable before SHA, a new branch, a new branch at
-  the dev tip and other edge cases (notes). The workflow itself was not run.
+  the dev tip and other edge cases (notes). The workflow itself was not run; it triggers on `push` only (no
+  `workflow_dispatch`), so the render-all branch can be exercised only by a push.
 * Generator run: the regenerated fit equals the bundled one except the
   package version, creation time and runtime id; not committed.
 * Both articles render; `R CMD check --no-manual --ignore-vignettes` has no
   errors or warnings (same two notes as before). No package code changed.
-* The four commits cherry-pick cleanly onto `main` (34e7515).
+* The commits cherry-pick cleanly onto `main` (34e7515).
 
 ## NEWS
 

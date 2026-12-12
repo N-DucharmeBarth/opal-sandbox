@@ -15,7 +15,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W0 | #237 | **closed by #251** | D1-D3 | yes (on proposals) | the contract later items are checked against |
 | W1 | #238 | **merged as PR #254** (dev 6e4be08) | W0 | started | inv. 8; fits |
 | W2 | #239 | **merged as PR #263** (dev 64f8e09) | W1 | wave 2 | §7 time (dt a setting); fits |
-| W3 | #240 | **PR #264 opened** (head 8f95028) | W2 | wave 2 | §9 weights/lambdas; partition-group rows |
+| W3 | #240 | **merged as PR #264** (dev 0d4fc8a) | W2 | wave 2 | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | **worker started** | W2 | wave 2 | §5.5/§7 versions plus a map from the start |
 | W5 | #242 | draft | W3, W4 | no | inv. 4, 5; no contract bump |
 | W6 | #243 | draft | W5 | no | principle 3; inv. 2, 9 |
@@ -183,3 +183,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-12: #240 Copilot fix in: 240-parameters-likelihood @ d828422 (text-only on 8f95028). PR #264 ready to merge once CI re-runs green.
 * 2026-12-12: maintenance orchestrator handed two #246 items (growth-SD defaults under 'sd'; data-driven cessation start) from the PR #266 review; recorded in gap-routing.md for the #246 brief.
 * 2026-12-12: PR #264 CI on d828422: only pkgdown failed: phased-estimation.qmd [random] chunk, opal_build(random = 'rdev_y') 'Initial objective or gradient is not finite' (the intermittent start-finiteness failure from #260; 8f95028 and dev passed pkgdown). Not caused by #240. User told to re-run the failed job; maintenance orchestrator informed (root cause belongs to #260/#261). Reader archived.
+* 2026-12-12: user merged #240 as PR #264 (dev 0d4fc8a; pkgdown re-run). Fork dev fast-forwarded to 0d4fc8a (orchestrator). #240 worker archived; notes, draft and review copied here. #241 worker told to rebase onto 0d4fc8a.

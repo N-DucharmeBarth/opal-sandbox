@@ -1,6 +1,7 @@
 # #241 structure tables: worker notes
 
-* Fork branch `241-structure-tables`, head `11f3303` (four commits: `3faefea`
+* Fork branch `241-structure-tables`, head `ca1e83d` (PR #268; five
+  commits, the fifth `ca1e83d` the Copilot fixes; before it, four: `3faefea`
   main, `0b47c5e` review fixes, `f18fcaa` origin column, `11f3303` muffled
   test messages), base upstream `dev` `0d4fc8a` (#240 merged as PR #264).
   Earlier heads: `a55e508` (on `64f8e09`), then `4901acc` stacked on #240's
@@ -149,3 +150,27 @@ no conflicts; it now holds only #241's four commits. Verification at
 
 Articles were not rendered, so the intermittent pkgdown CI failure in the
 phased-estimation article was not seen locally.
+
+## Copilot review fixes (PR #268; orchestrator accepted all four)
+
+Commit `ca1e83d` on top of `11f3303`. Each fix has a test, and each test
+fails on `11f3303` (checked by running the new test against the old
+`R/opal-structure.R`).
+1. The default grid counts each sample's most common width within 1e-8 x
+   width, not after `signif(, 12)`, so rounding noise cannot split a width
+   and let tail bins be the mode.
+2. The no-common-width fallback takes its phase from the sample the message
+   names. For 10 cm bins from 12 and 5 cm bins from 10 the grid starts at
+   10, not 7.
+3. A spawning `timing` row with a step outside the calendar gives
+   `setup_reference`. A pool needs a `step = NA` row or rows for every
+   step; otherwise `setup_timing_missing` names the uncovered years.
+4. `selectivity_length` and `selectivity_age` per fleet, `catchability` per
+   index and `stock_recruit` per pool are required even with no `versions`
+   rows (`setup_no_version`). Biology quantities are checked once they have
+   versions.
+
+Spec §9.4: the conditions of `setup_no_version` and `setup_timing_missing`
+were updated. Verification: `test-opal-structure.R` and
+`test-opal-config.R` pass, and `R CMD check` (full suite) gives 2 NOTEs,
+as on `dev`.

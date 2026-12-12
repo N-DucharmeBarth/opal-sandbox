@@ -52,6 +52,10 @@ once.
   rebinned by fractional overlap by default; set it to TRUE to make that
   an error.
 
+* **Origin**: each row of these tables carries `origin` ("default", or
+  "preset" under the legacy preset; "data" and "user" for other writers),
+  as `timing` does.
+
 Internal helpers for `opal_setup()` (#243), tested here:
 
 * `.opal_composition_mapping(cfg, length_weight)`: each sample's bins onto
@@ -77,12 +81,12 @@ Internal helpers for `opal_setup()` (#243), tested here:
 * §5.2: the grid settings, the default rule and the mapping rule. The
   0.2.0 tape can run non-uniform edges (with the selectivity-scaling
   caveat), but the grid stays uniform in 1a.
-* §5.3-5.8 and §5.11: the defaults; version-map resolution; the io_yft
+* §5.3-5.8 and §5.11: the defaults and the `origin` column; version-map resolution; the io_yft
   season example. The map stays one row per step (verbs expand patterns
   into rows), and an index uses its fleet's selectivity.
 * §6.1: `length_bins`.
 * §9.2 and §9.4: new ids and texts.
-* §10: open question 5 (plus group of the model length grid).
+* §10: open question 6 (plus group of the model length grid).
 * §11: #241's scope.
 
 `dev/DESIGN.md` §11: the composition-bins question now points to the spec;

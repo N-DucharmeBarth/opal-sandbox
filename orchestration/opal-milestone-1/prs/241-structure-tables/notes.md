@@ -1,7 +1,9 @@
 # #241 structure tables: worker notes
 
-* Fork branch `241-structure-tables`, head `a55e508`, base upstream `dev`
-  `64f8e09` (one commit).
+* Fork branch `241-structure-tables`, head `4901acc` (four commits),
+  **stacked on #240's** `240-parameters-likelihood` at `8f95028` (itself on
+  upstream `dev` `64f8e09`). Once #240 merges, rebase onto `upstream/dev`.
+  The first version was `a55e508` on `64f8e09`.
 * Brief: `brief.md`. The early design message (7 points) was accepted in
   full by the orchestrator: a uniform grid only in 1a, and `"logistic"` as
   the default length selectivity form.
@@ -106,6 +108,29 @@ Verification: `test-opal-structure.R` and `test-opal-config.R` pass.
 `R CMD check --no-manual --ignore-vignettes` (full suite, no failures)
 gives 2 NOTEs, the same as `dev`.
 
-Pending: rebase onto `upstream/dev` once #240 has merged (the review's
-resolution of the four conflicts; muffle the length-grid messages in
-#240's tests).
+## Origin column and stacking on #240 (orchestrator, user decision)
+
+* Commit `a246509`: `origin` (chr, not NA; "data", "default", "preset",
+  "user") on `partitions`, `partition_groups`, `versions`, `version_map`,
+  `recruitment`, `spawning` and `outputs`. Rows get "default", or
+  "preset" under the legacy preset. `.opal_check_structure()` checks the
+  names (with `timing`'s) and gives `setup_option`. Spec tables §5.3-5.8
+  and §5.11 have the column, plus one paragraph in §5.3. Tested.
+* Rebased onto `240-parameters-likelihood` `8f95028`, with the review's
+  resolution of the conflicts:
+  * `R/opal-config.R`: both header notes; roxygen is #240's "Parameters
+    and likelihood" paragraph plus #241's "Structure" and "Length bins"
+    paragraphs, with both "no rows" sentences dropped; code is both
+    lines; schema is #240's `origin` on parameters/likelihood plus
+    #241's.
+  * `test-opal-config.R`: the zero-row list is `phases` only.
+  * Spec §6.1: both sentences. §10: #240's question 5 (index_creep)
+    stays; the plus group is now question 6 (DESIGN §11 cites §10 with
+    no number).
+  * `man/` re-documented.
+* #240's tests print no grid messages. Two #239 tests in
+  `test-opal-config.R` did; commit `4901acc` muffles
+  `config_default_derived` there (`quiet_grid()`).
+* Verification at `4901acc`: full `devtools::test()` with 0 failures;
+  `R CMD check --no-manual --ignore-vignettes` gives 2 NOTEs, as on `dev`;
+  `pkgdown::check_pkgdown()` found no problems.

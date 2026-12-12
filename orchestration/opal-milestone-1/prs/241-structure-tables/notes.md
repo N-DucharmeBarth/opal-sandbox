@@ -1,9 +1,10 @@
 # #241 structure tables: worker notes
 
-* Fork branch `241-structure-tables`, head `4901acc` (four commits),
-  **stacked on #240's** `240-parameters-likelihood` at `8f95028` (itself on
-  upstream `dev` `64f8e09`). Once #240 merges, rebase onto `upstream/dev`.
-  The first version was `a55e508` on `64f8e09`.
+* Fork branch `241-structure-tables`, head `11f3303` (four commits: `3faefea`
+  main, `0b47c5e` review fixes, `f18fcaa` origin column, `11f3303` muffled
+  test messages), base upstream `dev` `0d4fc8a` (#240 merged as PR #264).
+  Earlier heads: `a55e508` (on `64f8e09`), then `4901acc` stacked on #240's
+  `8f95028`.
 * Brief: `brief.md`. The early design message (7 points) was accepted in
   full by the orchestrator: a uniform grid only in 1a, and `"logistic"` as
   the default length selectivity form.
@@ -134,3 +135,17 @@ gives 2 NOTEs, the same as `dev`.
 * Verification at `4901acc`: full `devtools::test()` with 0 failures;
   `R CMD check --no-manual --ignore-vignettes` gives 2 NOTEs, as on `dev`;
   `pkgdown::check_pkgdown()` found no problems.
+
+## Rebase onto upstream dev after #240 merged
+
+The branch was rebased from `8f95028` onto `upstream/dev` `0d4fc8a` with
+no conflicts; it now holds only #241's four commits. Verification at
+`11f3303`:
+* full `devtools::test()`: 0 failures, 2 skips (benchmark and
+  installed-package load, both gated), and no length-grid messages
+  printed;
+* `R CMD check --no-manual --ignore-vignettes`: 2 NOTEs, as on `dev`;
+* `pkgdown::check_pkgdown()`: no problems.
+
+Articles were not rendered, so the intermittent pkgdown CI failure in the
+phased-estimation article was not seen locally.

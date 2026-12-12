@@ -14,7 +14,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | D4 | #236 | **closed by #250** | - | - | §6 inv. 7; schedule only, 1a schema accepts all catch methods |
 | W0 | #237 | **closed by #251** | D1-D3 | yes (on proposals) | the contract later items are checked against |
 | W1 | #238 | **merged as PR #254** (dev 6e4be08) | W0 | started | inv. 8; fits |
-| W2 | #239 | **worker started** | W1 | wave 2 | §7 time (dt a setting); fits |
+| W2 | #239 | **PR opened** (head f13f81d) | W1 | wave 2 | §7 time (dt a setting); fits |
 | W3 | #240 | draft | W2 | no | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | draft | W2 | no | §5.5/§7 versions plus a map from the start |
 | W5 | #242 | draft | W3, W4 | no | inv. 4, 5; no contract bump |
@@ -22,7 +22,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W7 | #244 | draft | W3, W4 | no | inv. 10; §11 verb naming question |
 | W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
 | W10 | #246 | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
-| W11 | #247 | **PR opened** (head 8638927) | W1 | wave 2 | inv. 8; no converter in 1a |
+| W11 | #247 | **merged as PR #262** (dev 42ea2f4) | W1 | wave 2 | inv. 8; no converter in 1a |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
 | W12 | #255 | **merged as PR #258** (dev 323ad5f) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
 | W13 | #256 | **merged as PR #257** (dev ba1ff33) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
@@ -160,3 +160,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-12: user opened the #247 PR (number to record at merge); sandbox PR #34 and the wave 1 orchestrator's archive done (user); user handles the maintenance orchestrator's question. #247 worker kept until merge.
 * 2026-12-12: project board orchestrator asked for card moves; answered: #239, #247 In Progress; #240-#246, #248 Todo; no new issues; maintenance cards via its orchestrator.
 * 2026-12-12: #239 Gemini fixes in: 239-calendar-config @ f13f81d (one commit on a172abd; base 1295532); all B/S/N, DQ2; DQ1/DQ3 spec §10 open questions 3-4; one #238 test now expects data_season_range for a 3e9 season; pulse total == 0 fallback removed (zero catch excluded). Follow-up for stage 6: a user share of 0 could still give a zero-catch pulse. Check as dev. Notes a515afc. Open-PR command sent.
+* 2026-12-12: user merged #247 as upstream PR #262 (dev 42ea2f4) and opened the #239 PR (head f13f81d; merges cleanly onto 42ea2f4, checked). Fork dev fast-forwarded to 42ea2f4 (orchestrator). #247 worker archived; its notes, PNGs and review copied here. #239 worker kept until merge.

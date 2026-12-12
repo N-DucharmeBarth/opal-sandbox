@@ -30,6 +30,11 @@ Closes #222. Closes #224.
   the condition that fails, and says to correct `A1`/`A2` (or `log_L1`/
   `log_L2`) or to supply the parameter list with `log_rmax` set.
 * `?get_parameters` documents both.
+* `?get_parameters` and `?get_sd_at_age` add a note on cessation + `"sd"`:
+  `log_SD1`/`log_SD2` are absolute SDs, fixed by default while the curve is
+  estimated, so the implied CV drifts as the fitted curve moves (as SS3's
+  `CV_Growth_Pattern = 2`). Use `"cv"` or estimate the SDs to keep the CV
+  relative to the fitted curve.
 
 ## Numerical impact
 
@@ -77,7 +82,7 @@ golden Opakapaka model (von Bertalanffy, `"cv"`) is unaffected.
   4 notes were all there before this change: offline repository indexes,
   undeclared `data.table`/`pkgload`/`tibble` in tests, `.renvignore`,
   `dev/` and `codecov.yml`, and `head`/`tail` in the composition code.
-* Both commits cherry-pick cleanly onto `main` (34e7515). `test-growth.R`
+* All three commits cherry-pick cleanly onto `main` (34e7515). `test-growth.R`
   passes there too.
 
 Timing: no tape change. `get_parameters()` runs outside the objective, and

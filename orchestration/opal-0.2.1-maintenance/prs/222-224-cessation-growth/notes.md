@@ -1,7 +1,7 @@
 # #222 + #224 cessation growth defaults: worker notes
 
 Branch `222-224-cessation-growth` on the fork, from `upstream/dev` 64f8e09.
-Two commits: f3a3ff8 (fix) and cefc118 (review round 1). It cherry-picks cleanly onto `upstream/main` 34e7515
+Three commits: f3a3ff8 (fix), cefc118 (review round 1), a3256d7 (docs note, review D2). It cherry-picks cleanly onto `upstream/main` 34e7515
 (throwaway worktree; `test-growth.R` passes there, 208/208) and uses nothing
 from milestone 1. Files: `R/parameters.R`, `man/get_parameters.Rd`,
 `tests/testthat/test-growth.R`.
@@ -126,3 +126,15 @@ and message wording only).
 
 Design questions D1-D3 (review.md) left for the orchestrator; D3 (a better
 default cessation start) belongs with #246, not here.
+
+## Docs note (a3256d7, review D2; the user's decision, PR #266 open)
+
+Roxygen paragraph in `get_parameters()` and `get_sd_at_age()`: under
+cessation + "sd", `log_SD1/2` are absolute SDs at the curve's lengths at
+A1/A2, fixed by `get_map()` while the curve is estimated, so the defaults
+are CV-implied at the starting curve and the implied CV drifts as the
+fitted curve moves (as SS3's CV_Growth_Pattern 2); use "cv" or estimate
+the SDs to keep the CV relative to the fitted curve. No code change.
+Verified: `devtools::document()` (get_parameters.Rd, get_sd_at_age.Rd),
+`devtools::check_man()` no issues, `test-growth.R` 211/211; the three
+commits cherry-pick cleanly onto main 34e7515.

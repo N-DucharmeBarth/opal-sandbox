@@ -1,6 +1,6 @@
 # #247 IO yellowfin long tables: worker notes
 
-* Fork branch `247-io-yft-long-tables`, head b0473bf, base upstream `dev` 1295532.
+* Fork branch `247-io-yft-long-tables`, head 0967545 (review fixes on b0473bf), base upstream `dev` 1295532.
 * Object: `io_yft_obs`, a validated `opal_data` (fleets 17, catch, indices 176 rows, compositions, seasons). 54 KB rda.
 * Source copy: `data-raw/io-yft-ss3-data.ss` = lines 1-1775 of the case study's `data.ss_new` (observed part only).
 
@@ -18,3 +18,9 @@
 
 ## Verification
 Full tests pass; R CMD check no errors/warnings (2 NOTEs pre-existing: .renvignore, utils head/tail); pkgdown check not runnable (no quarto R package), index entry added by hand. Plots: `io-yft-obs-{availability,catch,indices,compositions,mean_size}.png` in this folder.
+
+## Review fixes (0967545)
+* S1: catch units "1000s" documented as the package's convention (SS3 numbers, thousands by convention; file states no scale); decision comment in the script.
+* Nits: sd_log tolerance 1e-12; season-column check and abs() comment in the script; sandbox commit 389d0e37 in the script header and @source; test comment on the duplicated calendar.
+* Docs: index is relative (numbers, q estimated); absent catch rows mean no catch; quarterly rows put the survey at mid-quarter (SS3 timing 0.5); legacy fit scales each quarter's CPUE by its mean; plus-bin edge noted as a model choice. Data unchanged (rda identical).
+* Re-run: new test 30 pass; R CMD check no errors or warnings (same 2 NOTEs).

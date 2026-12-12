@@ -21,6 +21,7 @@ Brief: `README.md`. Branch `claude/isc-sharkwg-wp-orchestrator`.
 * 2026-12-12: W3 early message: SS3 B2e Report/CompReport committed (no rerun). W3 could not get push to the fork (add_repo denied); orchestrator attached the fork with push (clone /home/user/opal-documentation) and will git am W3's format-patch series from claude/isc-sharkwg-wp-writer onto 9c7b900, push, and run the render check. Defaults accepted: 6 figures (index, comps aggregated per fleet, selectivity at length for estimated fleets).
 * 2026-12-12: W3 final: O1-mid refit identical to cache; O2-mid not converged (max grad 1.45, Hessian not PD, 8 pars at bounds; 9 starts 1416.253-1416.314) so fig-selex shows cached O2 labelled not converged. 6 figures, PDF 19 pages. Orchestrator applied the patch (tree matched), viewed the three new PNGs, pushed 6e3ee48, pushed tmp-isc-sharkwg-wp 680c401 (head + render workflow, force), started reviewer W4, archived W3.
 * 2026-12-12: W4 review: reruns byte-identical, SS3 numbers match. S1: applying SS3 length selectivity within age to O1-mid catch-at-age (post hoc) brings comp SD ratios 1.18-2.07 -> 0.83-1.06. Orchestrator decisions: S1 (a) add check + text + gap-table row + opal issue draft; S2 exclude zero-catch fleet-years (F3 1993-2000) from comp aggregation; S3-S5 and nits as suggested. Fixer W5 started (patch route).
+* 2026-12-12: W5 fixes applied (S1 check in script 05 + wp-fits-lensel-check.csv: SD ratio 0.84-1.07 with within-age length selectivity; S2 10 no-catch fleet-years excluded; S3-S5; nits). Orchestrator corrected the new gap row: DESIGN.md 8.2 lists "Age-based and combined age and length selectivity" with stage 5 (two-component design, 5.5), so "Not a roadmap item" was wrong; now "With stage 5 (...); not listed as a blue shark requirement". Issue draft issue-draft-opal-length-selectivity-within-age.md on claude/isc-sharkwg-wp-writer.
 
 ## Plan
 Sections (example structure): unnumbered Abstract; 1 Introduction (purpose, 2027 SS3 assessment, opal in brief, support and funding); 2 Methods (opal's state: 0.2.0, milestone 1, roadmap stages; bridging approach S6 -> B2e -> opal O0-O2); 3 Results (bridge, how far opal reproduces B2e, simplifications); 4 Discussion (gaps, plan to the April 2027 assessment meeting, what is shown there, what the WG decides); unnumbered Acknowledgements, References, Figures.
@@ -34,7 +35,7 @@ Workers (max two):
 | User answers | received 2026-12-11 (README "Answers") |
 | W1 writer | done, archived; final PR head 9c7b900 (fork isc-sharkwg-wp-2027, 5 commits on upstream main 415c163); notes/pr-draft on claude/isc-sharkwg-wp-writer @ 219dce9 |
 | W2 review | done, archived; review.md on claude/isc-sharkwg-wp-review @ 475b30e; all blocking/should-fix fixed (checked by orchestrator) |
-| PR | opened by the user 2026-12-12; round 2 pushed by orchestrator: head 6e3ee48 (tree 37b74c7 as W3 expected); render check run 48922067832 on tmp 680c401: success |
+| PR | open; head 86dfb40 (a0feb7a = W5 fixes, 86dfb40 = orchestrator gap-row correction); render check on tmp 056152d running |
 | W3 fits/selectivity figures | done, archived; 1 patch on claude/isc-sharkwg-wp-writer @ 546510c |
 | W4 review of round 2 | done, archived: 0 blocking, 5 should-fix, 7 nits; review-round-2.md on claude/isc-sharkwg-wp-review @ 48bf48c |
-| W5 round 2 fixes | running: session_01DnfY2KNB8MJ6EhQxNANaW8; patches-round-2 on claude/isc-sharkwg-wp-writer |
+| W5 round 2 fixes | done, archived; patch on claude/isc-sharkwg-wp-writer @ bf6e4a5 (tree a24de6d matched) |

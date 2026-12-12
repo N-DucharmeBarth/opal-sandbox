@@ -1,6 +1,6 @@
 # #267 random-effect start check: worker notes
 
-Branch `267-start-check-robust` on the fork, one commit (f37b20b) on `upstream/dev`
+Branch `267-start-check-robust` on the fork: f37b20b, then 9b4600d (review round), on `upstream/dev`
 8dd3186 (#260 merged). Files: `R/opal-object.R`,
 `tests/testthat/test-random-effect-validation.R`.
 
@@ -166,6 +166,43 @@ On f37b20b, R 4.6.2, installed package:
 * Not done: opal's runtime cache is never evicted, so long sessions keep
   every built runtime's tapes. That is not the cause here, but it's a
   candidate issue if memory ever is.
+
+## Review round (review.md on claude/opal-0.2.1-maintenance-267-review)
+
+Commit 9b4600d on top of f37b20b. The changes, by review item:
+
+* **S1:** a retry that succeeds emits a `message()` with the first
+  attempt's failure ("The start evaluation of the random effects (rdev_y)
+  failed once (...) and succeeded when retried.").
+* **N1:** the Newton error behind a gradient-only failure can't be
+  reached, because TMB's `ff(order = 1)` replaces it with a generic
+  `stop()` inside `gr`'s `try()`. The attempt therefore records stage
+  "gradient", and the message says "the inner optimisation of the gradient
+  evaluation failed". A comment explains why.
+* **N2:** when the two attempts fail differently, the error gives both
+  ("(first: ...; retry: ...)"). "twice" became "even when retried".
+* **N3:** `withCallingHandlers()` muffles only "restarting interrupted
+  promise" while the Hessian is taped.
+* **N4:** the gc() comment now says cached runtimes stay. My lines are under
+  100 characters (the three longer lines in these files are older).
+* **N5:** the retry test's first attempt is now real (`mgcmax = 1e-12` set
+  and restored around the real attempt). The test expects the message, and
+  that the build objective is identical to a clean build's. New test: two
+  different failures (mocked taping failure, then a real Newton dropout)
+  are both reported.
+* **D3:** the memory message ends "free memory (e.g. start a new R
+  session), use a machine with more memory, or estimate fewer random
+  effects."
+* The caught error's trailing period is dropped (it gave "steep.).").
+
+Verification on 9b4600d:
+
+* `test-random-effect-validation.R`: 12 tests, 0 failures, each #267 test
+  under 0.5 s.
+* Full suite: 0 failures, 0 errors, 3 skips, 8752 passes.
+* R CMD check: tests OK, the same 2 pre-existing NOTEs.
+* `phased-estimation.qmd` renders: `random` chunk 2168.93 / 1863.91,
+  sigma_R 0.304, no retry message in the page.
 
 ## User command (open the PR)
 

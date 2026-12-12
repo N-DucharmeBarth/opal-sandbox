@@ -24,3 +24,9 @@ Report: `prototypes/config-gaps/report.md`. Workers of the issues below read thi
 | A16 | #248 | SS3 bias-adjustment ramp as a direct edit with `get_bias_adj_vector()` (default all 1 is in #240). |
 | B1-B8 | later stages | STATUS follow-ups. |
 | C1-C3 | DESIGN.md | End-of-wave proposals (§8.2 rows for discards/retention and age compositions with ageing error; §11 priors on derived quantities). |
+
+## From the 0.2.1 maintenance job (user, 2026-12-12; PR #266 review, #222/#224)
+| Item | Issue | What |
+|---|---|---|
+| M1 | #246 | Growth-SD defaults under `growth_sd_model = "sd"`: CV x the curve's length at A1/A2, per growth curve once partitions exist. |
+| M2 | #246 | A usable data-driven start for cessation growth (the current default fits no bundled data set); consider it for #246's acceptance. Comment text: `orchestration/opal-0.2.1-maintenance/comment-draft-246-cessation-defaults.md` on branch `claude/opal-0.2.1-maintenance-orchestrator`. |

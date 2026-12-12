@@ -181,3 +181,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-12: user opened #240 as upstream PR #264 and requested a Copilot review (user reviews #240/#241 with Copilot, not Gemini). #241 PR to be opened after #264 merges and #241 rebases onto dev.
 * 2026-12-12: PR #264 read by a haiku reader (session_01DnfY2Fc8unEEFMLvwGTnxy, archived; this session's gh api cannot read upstream): CI 8 passed, 1 skipped; Copilot 1 low-severity comment (docs conflate observed pooling at min/max_size with prediction tails; verified in composition-schemes.R) sent to the #240 worker with the spec §5.10 text.
 * 2026-12-12: #240 Copilot fix in: 240-parameters-likelihood @ d828422 (text-only on 8f95028). PR #264 ready to merge once CI re-runs green.
+* 2026-12-12: maintenance orchestrator handed two #246 items (growth-SD defaults under 'sd'; data-driven cessation start) from the PR #266 review; recorded in gap-routing.md for the #246 brief.

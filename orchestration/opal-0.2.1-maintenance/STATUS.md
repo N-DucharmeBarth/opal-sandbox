@@ -126,3 +126,4 @@ User tasks, in order:
 * 2026-12-13 04:50: fork dev fast-forwarded to f322e38 by the #261 worker; worker archived.
 * 2026-12-13: user: run an independent Opus review of release-0.2.1 before it goes into main; fixes via the release worker.
 * 2026-12-13: user: the release review must also review the code changes themselves (correctness, new problems, interactions between the seven PRs on top of v0.2.0), not only the release mechanics.
+* 2026-12-13: user: two rounds of independent (Opus) release review; round 2 is a fresh reviewer started after round 1's fixes are applied, on the fixed head.

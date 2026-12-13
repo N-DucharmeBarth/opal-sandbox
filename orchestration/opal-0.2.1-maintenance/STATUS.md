@@ -136,3 +136,5 @@ User tasks, in order:
 * 2026-12-13 13:12: monitor check 12: 0.2.1 milestone 11/11 closed (220, 221, 222, 224, 225, 226, 227, 232, 261, 265, 267). #277 closed not_planned (duplicate of #274); open outside the milestone: #270, #274, #279. #246 comment matches the draft verbatim. #243 has no comment: drafted comment-draft-243-observed-extent.md (from the #269 review D2/D3) for the user.
 * 2026-12-13: user posted the #243 comment. Proposed a '0.2.2 maintenance' milestone for #270, #274, #279 (random-effect runtime follow-ups; release when something user-facing lands or milestone 1 needs a stable main; check overlap with stage 1b). Command given.
 * 2026-12-13: user created milestone '0.2.2 maintenance' and assigned #270, #274, #279.
+
+- 2026-12-13 13:22: Copilot review 6320002114 on #278 (NEWS #221 overstated "auto" density) was valid. The release worker fixed it in 4cdf64b (NEWS only) and in pr-draft-main.md and release-notes.md; the reply draft is release/copilot-reply-4904237829.md. These were copied here from the claude/opal-0.2.1-maintenance-release branch. The user is to post the reply and edit two PR-body sentences. CI re-runs on 4cdf64b.

@@ -30,7 +30,8 @@ unchanged.
   themselves, and saved fits, are unchanged.
 - For an unfitted random-effect object, reports, diagnostics, plots and the
   MCMC start are at the configured random effects.
-- `plot_composition(scale = "auto")` uses densities when end bins are pooled.
+- `plot_composition(scale = "auto")` uses densities when pooled end bins make a
+  row's bin widths differ.
 - `opal_obj()` and `opal_fit()` reject `intern = TRUE`, `ADreport = TRUE` and
   non-`NULL` `integrate` or `profile` in `makeadfun_args` (also under
   abbreviated names; the defaults stay accepted) (#265). Reading, saving or

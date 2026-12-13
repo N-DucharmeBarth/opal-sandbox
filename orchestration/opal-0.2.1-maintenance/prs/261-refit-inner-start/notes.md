@@ -156,3 +156,57 @@ Run once on e14595d, R 4.6.2, `NOT_CRAN=true`:
 ```bash
 cd /home/user/opal-sandbox && git fetch origin claude/opal-0.2.1-maintenance-261 && git show origin/claude/opal-0.2.1-maintenance-261:orchestration/opal-0.2.1-maintenance/prs/261-refit-inner-start/pr-draft.md | tail -n +3 > /tmp/pr-261.md && gh pr create --repo N-DucharmeBarth-NOAA/opal --base dev --head N-DucharmeBarth:261-refit-inner-start --no-maintainer-edit --title "Refits of fitted random-effect objects no longer start inner optimisations from the old fit (#261)" --body-file /tmp/pr-261.md
 ```
+
+## Review round 1 (review.md on claude/opal-0.2.1-maintenance-261-review)
+
+Rebased onto `upstream/dev` 874e8d9 (#272 and #275 merged; clean). Head
+431253d = 8980073 (the rebased e14595d) + 431253d (review round).
+
+* **S1:** `.opal_obj_make_runtime(x, silent, check = TRUE)`. With
+  `check = FALSE` (unfitted branch only) it keeps the layout check, tapes the
+  random-effect Hessian (`.opal_runtime_tape_hessian()`) and returns before
+  any evaluation: no start check, no build-objective comparison, no reset
+  needed (the runtime is a newly constructed one). `.opal_refit_runtime()`
+  uses it and no longer strips `opal_start_objective`. A comment above
+  `.opal_obj_make_runtime()` lists its three modes (D2). The reviewer's
+  patch, as given.
+* **S2:** `?opal_fit`, the PR text and NEWS now say that with `phases` the
+  phases before the last still hold the random effects at the stored fit's
+  values; the "same as a first fit" claim is limited to objects without
+  phases. Phase code unchanged (D1 for the orchestrator).
+* **S3:** the reviewer's mock test added as "a refit's optimiser starts inner
+  solves from the configured random effects (#261)", extended: the start
+  check is mocked to fail and must not run on a refit (this also fails on
+  e14595d), and the captured inner start must differ from the old fit's.
+  The non-discriminating `opt` identities are kept (cheap, and they state
+  the no-phases invariant).
+* **N1:** the PR's Cost paragraph now says no measurable change (the
+  reviewer's 43.7 s vs 43.3 s, same peak memory) and that, with S1, nothing
+  is evaluated at the configured start. My earlier 34 s/49 s figure was taken
+  with the suite running alongside and is withdrawn.
+* **N2:** `.opal_fit_empty()` (R/opal-object.R) used by `opal_obj()`,
+  `opal_update()` and `.opal_obj_unfitted()`; same list, existing tests pass
+  unchanged.
+* **N3:** one paragraph in `?opal_attach_fit` (description): on a fitted
+  random-effect object the inner start is the configured random effects, so
+  reattaching a stored optimum can change `last_par_best` in the last digits.
+* **N4:** comment reworded ("... keep the fitted runtime: without random
+  effects an evaluation does not depend on earlier ones").
+
+Verification on 431253d (R 4.6.2, `NOT_CRAN=true`, once):
+
+* `test-random-effect-validation.R`: 67 passes, 0 failures. On dff254a: 6
+  failures (the 4 attached-state expectations and the 2 inner-start ones).
+* Full suite: 0 failures, 0 errors, 3 skips, 9163 passes.
+* R CMD check: 2 NOTEs, both pre-existing.
+* Opakapaka, one process per case, identical to e14595d to all printed
+  digits: default refit of the converged fit 1868.41023242298, 1 iteration,
+  3 evaluations (= dff254a); default refit of the early-stopped fit
+  1868.41023242275, 55/5 iterations, attached (dff254a: error at attach);
+  refit of a fit stored at the start from the optimum 1868.41023242298,
+  conv 0, check passes; refit of the converged fit from the start values
+  1868.41023242288, conv 0, max gradient 7.4e-5; attach of the optimum on
+  the start-fit 1868.41023242288.
+* #232 `repro.R`: passes (1868.41; check, `opal_check()`, rebuild, fresh fn).
+* Cherry-pick onto `main` 34e7515 after 8dd3186 and dff254a (`-m 1`), then
+  8980073 and 431253d: all apply; full suite there 0 failures, 5024 passes.

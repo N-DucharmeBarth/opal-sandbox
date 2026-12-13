@@ -25,18 +25,28 @@ trailers stay as they are).
 
 ## (b) After the merge: tag v0.2.1 and create the GitHub release
 
-Run right after merging, before anything else lands on `main`. First check
-that `main`'s tip is the PR's merge commit:
+Run right after merging. The tag goes on the PR's merge commit (read from
+the GitHub API once and used for both the check and the release), not on
+`main`'s tip: a bot commit ("Update documentation" or "Re-build changed
+documents", from `document.yaml` / `render-rmarkdown.yaml`) may land on
+`main` after the merge, and that is harmless. First, check the commit:
 
 ```bash
-gh api repos/N-DucharmeBarth-NOAA/opal/commits/main --jq '.sha + "  " + (.commit.message | split("\n")[0])'
+sha=$(gh api "repos/N-DucharmeBarth-NOAA/opal/pulls?state=closed&base=main&head=N-DucharmeBarth:release-0.2.1" --jq '.[0].merge_commit_sha') && gh api "repos/N-DucharmeBarth-NOAA/opal/commits/$sha" --jq '.sha + "  " + (.commit.message | split("\n")[0])'
 ```
 
 It should print a "Merge pull request #<n> from N-DucharmeBarth/release-0.2.1"
-line. Then create the tag and release on exactly that commit:
+line. Then, in the same terminal (so `$sha` is still set), create the tag and
+release on that commit:
 
 ```bash
-gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/orchestration/opal-0.2.1-maintenance/release/release-notes.md?ref=claude/opal-0.2.1-maintenance-release" > /tmp/opal-0.2.1-release-notes.md && gh release create v0.2.1 --repo N-DucharmeBarth-NOAA/opal --target "$(gh api repos/N-DucharmeBarth-NOAA/opal/commits/main --jq .sha)" --title "opal 0.2.1" --notes-file /tmp/opal-0.2.1-release-notes.md
+gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/orchestration/opal-0.2.1-maintenance/release/release-notes.md?ref=claude/opal-0.2.1-maintenance-release" > /tmp/opal-0.2.1-release-notes.md && gh release create v0.2.1 --repo N-DucharmeBarth-NOAA/opal --target "$sha" --title "opal 0.2.1" --notes-file /tmp/opal-0.2.1-release-notes.md
+```
+
+Or both steps in one chain, to be safe against a new terminal:
+
+```bash
+sha=$(gh api "repos/N-DucharmeBarth-NOAA/opal/pulls?state=closed&base=main&head=N-DucharmeBarth:release-0.2.1" --jq '.[0].merge_commit_sha') && gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/orchestration/opal-0.2.1-maintenance/release/release-notes.md?ref=claude/opal-0.2.1-maintenance-release" > /tmp/opal-0.2.1-release-notes.md && gh release create v0.2.1 --repo N-DucharmeBarth-NOAA/opal --target "$sha" --title "opal 0.2.1" --notes-file /tmp/opal-0.2.1-release-notes.md
 ```
 
 Then check that the release pkgdown site rebuilt from `main` and that
@@ -45,17 +55,17 @@ Then check that the release pkgdown site rebuilt from `main` and that
 ## (c) Bring `main` back into `dev`
 
 The merge commit exists only on `main`, and `dev` must contain it so that
-the next release PR is clean. The orchestrator prepares the fork branch
-`main-into-dev-0.2.1` after the release PR is merged (only when told). The
-commands, for reference or to do it by hand in a clone of the fork with
-`upstream` as a remote:
+the next release PR is clean. **Orchestrator only** (it runs in a Claude session's clone at
+`/home/user/opal` and pushes to the fork, which the user's login cannot do):
+the orchestrator prepares the fork branch `main-into-dev-0.2.1` after the
+release PR is merged (only when told). For reference, the commands:
 
 ```bash
 cd /home/user/opal && git fetch upstream main dev && git checkout -b main-into-dev-0.2.1 upstream/dev && git merge --no-ff upstream/main -m "Merge main (opal 0.2.1) into dev" && git push origin main-into-dev-0.2.1
 ```
 
-Then open a PR `N-DucharmeBarth:main-into-dev-0.2.1` into `dev` and merge it
-with a merge commit:
+**User**: once the orchestrator reports the branch is pushed, open the PR
+into `dev` and merge it with a merge commit:
 
 ```bash
 gh pr create --repo N-DucharmeBarth-NOAA/opal --base dev --head N-DucharmeBarth:main-into-dev-0.2.1 --no-maintainer-edit --title "Merge main (opal 0.2.1) into dev" --body "Brings the 0.2.1 release commit (version 0.2.1 and the 0.2.1 NEWS section) from main into dev. Merge with a merge commit."

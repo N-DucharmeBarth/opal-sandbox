@@ -210,3 +210,26 @@ Verification on 431253d (R 4.6.2, `NOT_CRAN=true`, once):
 * #232 `repro.R`: passes (1868.41; check, `opal_check()`, rebuild, fresh fn).
 * Cherry-pick onto `main` 34e7515 after 8dd3186 and dff254a (`-m 1`), then
   8980073 and 431253d: all apply; full suite there 0 failures, 5024 passes.
+
+## Round 2 (PR #276, Copilot comment via the orchestrator)
+
+Commit ddb1f83 on 431253d. The refit path (`check = FALSE`) called
+`.opal_runtime_tape_hessian()` directly, so a taping failure escaped as TMB's
+bare error. Now `.opal_runtime_tape_hessian_checked()` (R/opal-object.R):
+tape; on failure `gc()` and one retry; a message if the retry succeeds
+("Taping the Hessian of the random effects (...) failed once (...) and
+succeeded when retried."); otherwise `.opal_stop_hessian()`, the start
+check's error text (random effects named, memory remedy), now shared with
+`.opal_runtime_start_check()` (its message unchanged, " at the start").
+Still no objective or gradient evaluation.
+
+Tests (two new): taping mocked to fail always on a refit -> the contextual
+error from `opal_fit(x, start = )` and `opal_attach_fit()`, 2 taping
+attempts; mocked to fail once -> the retry message and a refit at the same
+objective (tolerance 1e-10; a refit moves the last digits). On 431253d both
+error with the bare TMB message.
+
+Verification on ddb1f83: RE test file 72 passes, 0 failures; full suite
+0 failures, 0 errors, 3 skips, 9168 passes. Cherry-picked onto the main
+worktree after the earlier picks: applies; RE test file there 72 passes.
+R CMD check not rerun (no Rd or NAMESPACE change; internal functions only).

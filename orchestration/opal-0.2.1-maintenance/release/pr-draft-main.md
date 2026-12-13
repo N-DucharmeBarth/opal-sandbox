@@ -1,12 +1,13 @@
 opal 0.2.1: maintenance release
 
-## Summary
+## What this changes
 
 Bug-fix release on top of 0.2.0 (`main` = v0.2.0 + docs #229-#231). The
 scientific model contract stays `opal_model_contract_v6`: **fits saved with
 0.2.0 read unchanged.** The branch is `main` plus the seven merged fix PRs
-below, cherry-picked from `dev` with `git cherry-pick -m 1 -x`, and one
-release commit (version 0.2.1 and NEWS). Milestone: "0.2.1 maintenance".
+below, cherry-picked from `dev` with `git cherry-pick -m 1 -x`, and two
+release commits (`aa35cc0`: version 0.2.1 and NEWS; then review fixes: README to
+0.2.1, NEWS details, the article's jitter count, NEWS wording). Milestone: "0.2.1 maintenance".
 
 ## Included PRs and issues
 
@@ -24,7 +25,10 @@ Behaviour changes to know about: default `log_SD1`/`log_SD2` for cessation
 growth with SD-linear variability (#222); reports, plots and the MCMC start of
 an unfitted random-effect object are at the configured random effects (#232);
 `plot_composition(scale = "auto")` uses densities with pooled end bins (#221);
-`makeadfun_args` restrictions (#265).
+`makeadfun_args` restrictions (#265), which also apply when an object is read,
+saved or updated: an unfitted object saved by 0.2.0 with `intern = TRUE` (or
+`integrate`, `profile`, `ADreport` set) no longer reads (recover with
+`readRDS()`, drop the entry, rebuild with `opal_obj()`).
 
 ## NEWS
 
@@ -58,13 +62,15 @@ an unfitted random-effect object are at the configured random effects (#232);
   same result as fitting the unfitted object from the same start. With
   `phases`, the phases before the last still hold the random effects at the
   stored fit's values (#261).
-- `opal_build()` (and everything that builds a runtime) now reports a failed
-  start evaluation of a random-effect model as such: the error names the
-  random effects and gives the inner optimiser's message, or says that taping
-  the random-effect Hessian failed (usually a lack of memory, with remedies),
-  instead of only "Initial objective or gradient is not finite". A failed
-  start evaluation is retried once from the configured random effects first,
-  and a retry that succeeds is reported in a message (#267).
+- `opal_build()` (and everything that builds the runtime of an unfitted
+  object) now reports a failed start evaluation of a random-effect model as
+  such: the error names the random effects and gives the inner optimiser's
+  message, or says that taping the random-effect Hessian failed (usually a
+  lack of memory, with remedies), instead of only "Initial objective or
+  gradient is not finite". A failed start evaluation is retried once, after a
+  garbage collection, from the configured random effects; a retry that
+  succeeds is reported in a message. Rebuilds of stored fits and refits do
+  not run the start check (#267).
 - `get_parameters()` with `growth_model = "cessation"` and
   `growth_sd_model = "sd"` now sets the default `log_SD1` and `log_SD2` to the
   SDs implied by `log_CV1` and `log_CV2` at the starting cessation curve's
@@ -121,11 +127,11 @@ an unfitted random-effect object are at the configured random effects (#232);
 ## Verification
 
 - Full test suite (inside `R CMD check`): FAIL 0, WARN 32, SKIP 16, PASS 4950 (R 4.6.2; simulation self-tests skipped, they run in CI).
-- `R CMD check --no-manual --ignore-vignettes` on the built tarball: 0 errors, 0 warnings, 2 NOTEs (hidden file `.renvignore`; `head`/`tail` without a visible global function definition). Neither NOTE comes from the 0.2.1 changes (`.renvignore` and the composition code are on `upstream/main` already).
-- Vignettes were not built (the quarto articles need long fits; CI skips them in the check too). README.Rmd/README.md updated to 0.2.1 (README.md rendered as the render workflow does); the two vignettes are unchanged. Re-run after review round 1: 0 errors, 0 warnings, 2 NOTEs; tests FAIL 0, PASS 4950.
-- `git diff upstream/main..release-0.2.1 --stat`: 28 files, only the seven PRs' files plus `DESCRIPTION` and `NEWS.md`.
-- Every `R/`, `man/`, `tests/`, `.github/`, `data-raw/`, `vignettes/` file the PRs touch is identical on `release-0.2.1` and `upstream/dev` (f322e38): no differences.
-- Dry-run merge of `release-0.2.1` into `upstream/dev`: clean, no conflicts.
+- `R CMD check --no-manual --ignore-vignettes` on the built tarball: 0 errors, 0 warnings, 2 NOTEs (hidden file `.renvignore`; `head`/`tail` without a visible global function definition), both already on `upstream/main`.
+- Articles `phased-estimation` and `opakapaka-fit-review` render; the vignettes are not built in the check. `README.md` is rendered from `README.Rmd` with `rmarkdown::render()`, as the render workflow does (no further diff).
+- `git diff upstream/main...release-0.2.1 --stat`: 30 files: the seven PRs' files (26) plus `DESCRIPTION`, `NEWS.md`, `README.Rmd`, `README.md`.
+- The 26 PR files are identical to `upstream/dev` (f322e38) except one line: `vignettes/opakapaka-fit-review.qmd` differs in the jitter count (generated from the starts object; release only).
+- Dry-run merge of `release-0.2.1` into `upstream/dev`: one conflict, in `vignettes/opakapaka-fit-review.qmd` (the same hunk, edited by #275 on both sides and again here); resolved with main's version (`git checkout --theirs`). `DESCRIPTION`, `NEWS.md`, `README.Rmd` and `README.md` merge cleanly.
 
 ## Follow-up steps
 
@@ -137,5 +143,15 @@ an unfitted random-effect object are at the configured random effects (#232);
 ## Numerical impact
 
 - [ ] No change to model output
-- [x] Changes model output (default SDs for cessation growth with SD-linear
-  variability, #222; described above)
+- [x] Changes model output: the default `log_SD1`/`log_SD2` for cessation growth
+  with SD-linear variability (#222) and the configured-random-effects start of
+  unfitted random-effect objects (#232) change results in the cases described
+  above. No bundled preset, golden reference or stored fit changes; the
+  scientific model contract stays v6.
+
+## Checklist
+
+- [x] `devtools::check()` passes locally (`R CMD check --no-manual --ignore-vignettes`: 0 errors, 0 warnings, 2 NOTEs already on `main`)
+- [x] Regression / golden-output tests unchanged (no bundled preset or reference changes), new tests for each fix
+- [x] Backward compatibility considered and documented in NEWS (Behaviour changes)
+- [x] Roxygen documentation regenerated (no `man/` change beyond the PRs')

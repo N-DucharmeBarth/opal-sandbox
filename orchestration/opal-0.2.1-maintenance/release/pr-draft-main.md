@@ -122,7 +122,7 @@ an unfitted random-effect object are at the configured random effects (#232);
 
 - Full test suite (inside `R CMD check`): FAIL 0, WARN 32, SKIP 16, PASS 4950 (R 4.6.2; simulation self-tests skipped, they run in CI).
 - `R CMD check --no-manual --ignore-vignettes` on the built tarball: 0 errors, 0 warnings, 2 NOTEs (hidden file `.renvignore`; `head`/`tail` without a visible global function definition). Neither NOTE comes from the 0.2.1 changes (`.renvignore` and the composition code are on `upstream/main` already).
-- Vignettes were not built (the quarto articles need long fits; CI skips them in the check too). README is unchanged (`README.Rmd`, `README.md` still say "current release 0.2.0", see notes).
+- Vignettes were not built (the quarto articles need long fits; CI skips them in the check too). README.Rmd/README.md updated to 0.2.1 (README.md rendered as the render workflow does); the two vignettes are unchanged. Re-run after review round 1: 0 errors, 0 warnings, 2 NOTEs; tests FAIL 0, PASS 4950.
 - `git diff upstream/main..release-0.2.1 --stat`: 28 files, only the seven PRs' files plus `DESCRIPTION` and `NEWS.md`.
 - Every `R/`, `man/`, `tests/`, `.github/`, `data-raw/`, `vignettes/` file the PRs touch is identical on `release-0.2.1` and `upstream/dev` (f322e38): no differences.
 - Dry-run merge of `release-0.2.1` into `upstream/dev`: clean, no conflicts.

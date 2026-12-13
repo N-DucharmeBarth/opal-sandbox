@@ -5,9 +5,10 @@ opal 0.2.1: maintenance release
 Bug-fix release on top of 0.2.0 (`main` = v0.2.0 + docs #229-#231). The
 scientific model contract stays `opal_model_contract_v6`: **fits saved with
 0.2.0 read unchanged.** The branch is `main` plus the seven merged fix PRs
-below, cherry-picked from `dev` with `git cherry-pick -m 1 -x`, and two
+below, cherry-picked from `dev` with `git cherry-pick -m 1 -x`, and the
 release commits (`aa35cc0`: version 0.2.1 and NEWS; then review fixes: README to
-0.2.1, NEWS details, the article's jitter count, NEWS wording). Milestone: "0.2.1 maintenance".
+0.2.1, NEWS details, the article's jitter count, NEWS wording, and `4cdf64b`:
+the #221 NEWS entry qualified after Copilot's review). Milestone: "0.2.1 maintenance".
 
 ## Included PRs and issues
 
@@ -156,3 +157,7 @@ saved or updated: an unfitted object saved by 0.2.0 with `intern = TRUE` (or
 - [x] Regression / golden-output tests unchanged (no bundled preset or reference changes), new tests for each fix
 - [x] Backward compatibility considered and documented in NEWS (Behaviour changes)
 - [x] Roxygen documentation regenerated (no `man/` change beyond the PRs')
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2JCC64RvWvCwhH8Yjq

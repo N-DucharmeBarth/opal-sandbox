@@ -30,3 +30,8 @@ Report: `prototypes/config-gaps/report.md`. Workers of the issues below read thi
 |---|---|---|
 | M1 | #246 | Growth-SD defaults under `growth_sd_model = "sd"`: CV x the curve's length at A1/A2, per growth curve once partitions exist. |
 | M2 | #246 | A usable data-driven start for cessation growth (the current default fits no bundled data set); consider it for #246's acceptance. Comment text: `orchestration/opal-0.2.1-maintenance/comment-draft-246-cessation-defaults.md` on branch `claude/opal-0.2.1-maintenance-orchestrator`. |
+
+## From the 0.2.1 job: #281 (milestone "Stage 1b: new engine"), reservation in 1a
+| Item | Issue | What |
+|---|---|---|
+| R1 | #243 (spec text in its PR) | The 1a format already holds #281's option 1: `parameters.random` and `parameters.phase` per row. Spec §5.9 says: a `random = TRUE` row with a phase earlier than the last is free there as a penalised fixed effect and integrated out in the last phase; its hyperparameter rows (e.g. `log_sigma_r`) must not be free in a phase where it is a fixed effect (`setup_phase`-type error). On the 0.2.0 engine, setup rejects a random row free before the last phase with a stage message naming stage 1b (#281), not a format error. No new columns. |

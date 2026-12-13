@@ -8,7 +8,7 @@ time (the same session for all three if its context stays small). All three
 merged before milestone 1's #243 starts (overlap: `R/opal-object.R`,
 `R/opal-fit.R`).
 
-Issue texts: `issue-274.md`, `issue-279.md`, `issue-270.md` here (copied by the
+Issue texts: `issues.md` here (copied by the
 orchestrator from a haiku reader). Background:
 `../opal-0.2.1-maintenance/handoff-milestone-1.md` (0.2.1 behaviour to keep)
 and branch `claude/opal-0.2.1-maintenance-orchestrator` (that job's STATUS.md,

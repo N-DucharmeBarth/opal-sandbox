@@ -135,3 +135,4 @@ User tasks, in order:
 * 2026-12-13: user opened the release PR as #278 (release-0.2.1 @ e433a95 -> main) and requested Copilot. PR monitor redirected to #278 (re-armed every 45 min).
 * 2026-12-13 13:12: monitor check 12: 0.2.1 milestone 11/11 closed (220, 221, 222, 224, 225, 226, 227, 232, 261, 265, 267). #277 closed not_planned (duplicate of #274); open outside the milestone: #270, #274, #279. #246 comment matches the draft verbatim. #243 has no comment: drafted comment-draft-243-observed-extent.md (from the #269 review D2/D3) for the user.
 * 2026-12-13: user posted the #243 comment. Proposed a '0.2.2 maintenance' milestone for #270, #274, #279 (random-effect runtime follow-ups; release when something user-facing lands or milestone 1 needs a stable main; check overlap with stage 1b). Command given.
+* 2026-12-13: user created milestone '0.2.2 maintenance' and assigned #270, #274, #279.

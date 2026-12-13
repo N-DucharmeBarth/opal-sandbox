@@ -205,3 +205,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-13: phased random-effects issue posted as #281 and added to milestone 1 (user); tracker row W14.
 * 2026-12-13: correction: #281 is in a new milestone 'Stage 1b: new engine', not milestone 1. Checked CONFIG-SPEC: parameters.random and parameters.phase per row already hold option 1; #243 adds the spec sentence and a stage message (gap-routing R1). No format change needed.
 * 2026-12-13: 0.2.1 maintenance job closed; full hand-off file copied (orchestration/opal-0.2.1-maintenance/handoff-milestone-1.md) and pointed to from the wave 3 kickoff. 0.2.2 maintenance milestone (#270, #274, #279) open, no worker.
+* 2026-12-13: user: start a wave 3 orchestrator in a fresh session (#242 + #244 on Opus) that also runs one 0.2.2 maintenance worker (#274, #279, #270, before #243). Plan in README 'Wave 3 plan'.

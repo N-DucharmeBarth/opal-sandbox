@@ -251,3 +251,14 @@ Carry into the worker prompts:
   makeadfun_args restrictions; cessation SD defaults; pooled end-bin edges;
   `rebin_matrix()` unchanged). Milestone "0.2.2 maintenance" (#270, #274,
   #279) overlaps R/opal-object.R and opal-fit.R: sequence with wave 3.
+
+## Wave 3 plan (user, 2026-12-13)
+* Start #242 (legacy preset and adapter) and #244 (verbs, with the user's scope
+  comment on #244) at once, both Opus, from upstream `dev` 3efc6f8 or later.
+* One extra maintenance worker run by this orchestrator for milestone
+  "0.2.2 maintenance": #274 first (runner-dependent Newton dropout in the
+  start check; flaky CI), then #279, then #270, one PR each, sequentially; all
+  merged before #243 starts (both touch R/opal-object.R / R/opal-fit.R). Read
+  the issues with a haiku reader first. Opus for code. Up to three PRs open at
+  once (user accepted).
+* Then #246, #243, #245, #248 as in the kickoff above.

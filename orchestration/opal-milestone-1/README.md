@@ -229,3 +229,18 @@ Carry into the worker prompts:
   random-effects chunk until maintenance PR #271 (#267) merges: re-run.
 * The user reviews PRs with Copilot (on GitHub) and Gemini (local, with the
   prompt files in `prs/<branch>/gemini-review-prompt.md`).
+* From the 0.2.1 job (2026-12-13; 0.2.1 released, tag v0.2.1 on main e02006d, dev 3efc6f8):
+  phased fits with random effects, the user's option 1 (issue draft
+  `orchestration/opal-0.2.1-maintenance/issue-draft-phased-random-effects.md`
+  on branch `claude/opal-0.2.1-maintenance-orchestrator`; the user posts it):
+  random effects free in earlier phases as penalised fixed effects with their
+  hyperparameters held, random effects (Laplace) in the last phase with the
+  inner start from phase K-1; refits start from the configured random effects.
+  Option 2 (Laplace in every phase) is the recorded alternative. Touches
+  R/opal-phases.R and the phased-estimation article; plan before stage 5 (or in
+  1b). Check that #240's `phases` table and #243's phase validation allow
+  random-effect parameters in earlier phases under this rule.
+* DESIGN.md proposals for the end of wave 3: a §9 row for the phased
+  random-effects rule above (§6/§7 phases), and a note that refits skip the
+  random-effect start check (#267), which runs only when an unfitted object is
+  first built.

@@ -298,4 +298,4 @@ gave 65 expectations and 0 failures.
 
 ### Full suite with alt2 (S1's proposal)
 
-Running at the time of the first push; the result is added in a follow-up commit.
+Installed package, `NOT_CRAN=true`. alt2 gave 0 failures, 6 skips and 9128 passes; head gave 0 failures, 6 skips and 9127 passes (alt2's test directory also held the discriminating test). Both gave 1 error: `test-performance-gates.R` ("A/B can reuse an idle reference") stops with "Set OPAL_BENCHMARK_ROOT". It is the same on both builds and comes from running the copied test directory outside an opal checkout, not from either change.

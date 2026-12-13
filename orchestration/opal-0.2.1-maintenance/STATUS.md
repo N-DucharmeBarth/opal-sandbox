@@ -143,3 +143,4 @@ User tasks, in order:
 - 19:52: The user merged #280 (dev 3efc6f8, contains main e02006d; tag v0.2.1 on e02006d confirmed). Fork dev fast-forwarded to 3efc6f8. PR monitor archived. Devlog entry devlog/nico/2026-12-13-opal-0.2.1-maintenance-release.md pushed to main. Remaining: the user's decisions on #261 D1 (phased refits) and DESIGN.md, plus optional fork branch cleanup.
 - 22:42: The user chose option 1 (penalised fixed effects in earlier phases, random effects in the last) for phased random-effect fits, with option 2 (Laplace from phase 1) as the alternative. Issue draft: issue-draft-phased-random-effects.md; the milestone 1 orchestrator was told.
 - 22:44: The user posted the phased random-effects issue as #281 (assigned to milestone 1).
+- 22:47: The user created the milestone "Stage 1b: new engine" and moved #281 there (not milestone 1).

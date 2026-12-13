@@ -229,7 +229,7 @@ Carry into the worker prompts:
   random-effects chunk until maintenance PR #271 (#267) merges: re-run.
 * The user reviews PRs with Copilot (on GitHub) and Gemini (local, with the
   prompt files in `prs/<branch>/gemini-review-prompt.md`).
-* From the 0.2.1 job (2026-12-13; 0.2.1 released, tag v0.2.1 on main e02006d, dev 3efc6f8):
+* From the 0.2.1 job (2026-12-13; posted as #281 in milestone 1; 0.2.1 released, tag v0.2.1 on main e02006d, dev 3efc6f8):
   phased fits with random effects, the user's option 1 (issue draft
   `orchestration/opal-0.2.1-maintenance/issue-draft-phased-random-effects.md`
   on branch `claude/opal-0.2.1-maintenance-orchestrator`; the user posts it):

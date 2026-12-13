@@ -23,6 +23,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
 | W10 | #246 | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
 | W11 | #247 | **merged as PR #262** (dev 42ea2f4) | W1 | wave 2 | inv. 8; no converter in 1a |
+| W14 | #281 | open | #240, #243 | wave 3+ | §6/§7 phases: random effects as penalised fixed effects before the last phase (user option 1) |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
 | W12 | #255 | **merged as PR #258** (dev 323ad5f) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
 | W13 | #256 | **merged as PR #257** (dev ba1ff33) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
@@ -201,3 +202,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-12: user opened the DESIGN.md wave 2 PR (number to record at merge); CI running. #241 closed by #268 (or by the user's command).
 * 2026-12-12: user merged the DESIGN.md wave 2 PR; fork dev fast-forwarded. Wave 2 closed. User: keep this session (do not archive) until the 0.2.1 jobs complete.
 * 2026-12-13: maintenance orchestrator: 0.2.1 released (v0.2.1 on main e02006d; dev 3efc6f8 after #280). Handed over the phased random-effects design (user's option 1; issue draft on the maintenance branch, user posts) and a refit start-check note: recorded as wave 3 carry-overs and end-of-wave-3 DESIGN proposals in the README.
+* 2026-12-13: phased random-effects issue posted as #281 and added to milestone 1 (user); tracker row W14.

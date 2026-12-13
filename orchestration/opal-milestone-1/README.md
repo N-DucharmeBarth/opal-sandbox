@@ -244,3 +244,10 @@ Carry into the worker prompts:
   random-effects rule above (§6/§7 phases), and a note that refits skip the
   random-effect start check (#267), which runs only when an unfitted object is
   first built.
+* 0.2.1 job closed (2026-12-13): read `orchestration/opal-0.2.1-maintenance/handoff-milestone-1.md`
+  (copied to this branch) before wave 3. Branch workers from `dev` 3efc6f8 or
+  later; keep the 0.2.1 behaviours it lists (random-effect start check only
+  for unfitted objects; refits start from configured random effects;
+  makeadfun_args restrictions; cessation SD defaults; pooled end-bin edges;
+  `rebin_matrix()` unchanged). Milestone "0.2.2 maintenance" (#270, #274,
+  #279) overlaps R/opal-object.R and opal-fit.R: sequence with wave 3.

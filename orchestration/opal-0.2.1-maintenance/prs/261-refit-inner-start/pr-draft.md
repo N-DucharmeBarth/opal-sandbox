@@ -97,7 +97,7 @@ peak memory.
   optimiser's inner start). The end-to-end Opakapaka cases
   take minutes and are platform-sensitive, so they are reproductions, not
   tests.
-* Full test suite: 0 failures, 9163 passes. `R CMD check --no-manual
+* Full test suite: 0 failures, 9168 passes. `R CMD check --no-manual
   --ignore-vignettes`: 0 errors, 0 warnings, 2 notes, both there before
   this change (`.renvignore`; `head`/`tail` in the composition code).
 * #232's reproduction still passes (objective 1868.41, `opal_check()` and

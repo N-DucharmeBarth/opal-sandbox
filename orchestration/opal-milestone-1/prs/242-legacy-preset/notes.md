@@ -1,0 +1,125 @@
+# #242 legacy preset and adapter: worker notes
+
+Fork branch `242-legacy-preset` on upstream `dev` 3efc6f8. One commit.
+Brief: `brief.md` beside this file. PR text: `pr-draft.md`.
+
+## What the branch does
+
+* `R/opal-legacy.R` (new, all #242 code):
+  * `opal_from_legacy(data, calendar, parameters, map, bounds, random, phases)`
+    (exported): 0.2.0 inputs to an `opal_config` with the legacy preset.
+    Builds `opal_data()` tables (catch at the step's first month, positive
+    entries only; index rows at their month when inside the step, else the
+    first month with `legacy_month_outside_step`; composition counts
+    `obs * n * var_adjust`), calls `opal_config(preset = "legacy",
+    catch_method = "harvest_rate", length_bins = )` with its messages
+    muffled, then writes settings (first_catch_step, n_age, min_age,
+    length/weight edge tolerances, weight grid, growth_plus_group,
+    prior_mapped_only), versions (selectivity forms from `sel_type_f` /
+    `sel_basis_f`; growth, growth_variability, biology vectors with basis
+    from length, length_weight; all `"base"`, version_map target NA),
+    parameters (values, map -> estimate/share, bounds, phases, random,
+    priors), the phases table (explicit form) and likelihood rows. Every
+    row origin `"preset"`.
+  * `.opal_adapter(cfg)` (internal, temporary): configuration -> list(data,
+    parameters, map, bounds, random, phases) for `opal_obj()`. Every field
+    is derived from the tables; the record (`cfg$legacy`) then restores
+    layout, engine-unused columns and the hash-guarded values/derived/catch
+    entries (spec 8.4). Edited rows -> `setup_legacy_recomputed` message.
+    Stops with the 9.5 ids on what this engine cannot run (catch method,
+    timing, intervals, spawning/recruitment, partitions, deviations,
+    initial state, per-step versions other than catchability, analytic q,
+    sexed compositions). opal_setup() (#243) owns full validation.
+  * `init_from(cfg, fit)` (exported, gap A3): fit (opal_obj with a fit, or
+    an engine-scale parameter list) -> `parameters.init`, origin "user" on
+    changed rows. The opal_obj path re-tapes the model to call
+    `env$parList()`; only the parameter-list path is tested (no fitted
+    object in the tests; the opal_obj path is a thin wrapper).
+* Gap items: U1 (per-step catchability versions of one index -> separate
+  0.2.0 indices; creep estimated or nonzero on a split index ->
+  `stage_versions`), A1 (mirrors in version_map: copies of the version's
+  slots, shared map levels), A3 (`init_from()`), A11 (spec rows), U5
+  (legacy keeps 0.2.0 priors/bounds exactly: they are imported values),
+  U4 (origin rule below).
+* Hand-offs from wave 2: `len_bin_*` via `opal_config(length_bins = )`,
+  `weight_bin_*` settings from the legacy list; absent catch = zero (only
+  positive catch rows; -1 restored from the record); io_yft_obs is not
+  touched (the legacy path imports `io_yft_data`).
+
+## Shared-file edits (for #244 and the maintenance PRs)
+
+* `R/opal-config.R`: 7 lines at the end of `opal_config()` (legacy preset:
+  origin "default" -> "preset" in timing, parameters, likelihood) and the
+  `@param preset` / `@seealso` roxygen. No other change.
+* `_pkgdown.yml`: `opal_from_legacy`, `init_from` appended to the
+  "Configuration" reference section (#244 may add verbs in the same block).
+* `dev/CONFIG-SPEC.md`: §5.3 (origin under the legacy preset), §6.1
+  (`init_from()`), §8.1 (structure test scope before #246), §8.2 (not
+  imported: `n_season > 1`, `sel_fa_external`), §8.3 (par_sel by
+  version_map, mirrors A1, map fresh labels, bounds/random/phases rule, U1
+  paragraph, A11 rows), §8.4 (`catch` entry, hash coverage, dropped
+  default fields). Not touched: §6.2/§9.3 (verbs, #244).
+* `tests/testthat/test-golden-opaka.R`: one new test (golden model through
+  `opal_from_legacy()` and the adapter, fn and gradient identical to the
+  direct model and equal to the reference at start and MLE).
+* Not touched: `R/opal-object.R`, `R/opal-fit.R`, `NEWS.md`.
+
+## Design decisions (sent to the orchestrator as the early message)
+
+1. U4: under `preset = "legacy"` every default row is `"preset"`; data rows
+   stay `"data"`; imports are all `"preset"`.
+2. §8.1 structure test: before #246, `opal_config(preset = "legacy")` has
+   no biology versions and logistic default forms, so the test compares
+   calendar, partitions, partition_groups, timing, recruitment, spawning,
+   outputs and the versions/version_map rows opal_config writes (forms
+   aside). #246 extends it.
+3. Bounds: `opal_obj(bounds)` is per active parameter, so the adapter
+   passes NULL when every active bound equals get_bounds()'s, else a
+   data.frame(lower, upper) in active order.
+4. `n_season > 1` and `sel_fa_external`: not imported (error); no bundled
+   model uses them.
+5. Record `catch` entry for MFCL's -1 code; values hash covers versions
+   and version_map too.
+6. A field the adapter writes that the source lacked is dropped when at the
+   engine's default (n_index 1, min_age 1, default len_* grid,
+   removal_switch_f 0, cpue_data$index all 1, empty priors).
+
+## Verification
+
+* `tests/testthat/test-opal-legacy.R` (new, 18 tests): identity for B, O,
+  W, Y (`identical()` data, parameters, map; bounds NULL, random empty,
+  phases NULL; adapter silent); recompute path (record dropped) against
+  the source: every data field `all.equal` (1e-12) except the spec 8.5
+  exceptions, which are checked loosely (B lf_obs_* at 1e-5; integer
+  `lf_obs_ints`/`lf_n_int`/`lf_n_int_fi` off by at most 1), catch with -1
+  as 0, cpue_data columns, priors by name; parameter lists identical and
+  maps' codes identical; golden objective/gradient; edit -> recompute
+  message (parameters and compositions separately); bounds, random,
+  cumulative and explicit phases round trips (with and without record);
+  -1 code; preset origins and forms; opal_config(preset = "legacy")
+  structure; U1 (one series with 4 quarterly q versions gives the same
+  cpue_data, q, tau, lambdas, par and objective as 4 separate series of
+  one fleet; creep -> stage_versions); A1 mirror; init_from(); message and
+  error ids.
+* Recompute exceptions observed (spec 8.5 table holds): io_yft
+  `lf_n_int`/`lf_n_int_fi` differ by 1 in many samples (effective n at
+  x.5), not "a few"; read only by the Dirichlet-multinomial likelihood.
+* Without the record, the parameter list is in the adapter's canonical
+  order (not the source's), so prior `index` values and bounds order differ
+  from B/W/Y sources; the tests compare by name. Spec 8.5's "parameter
+  lists have no recompute exception" holds per element.
+* Full test suite, `R CMD check`: see the final message / pr-draft.md.
+* Rd pages render (`tools::Rd2HTML`) and examples run; `check_pkgdown()`
+  not run (the `quarto` R package is missing here, as for earlier workers);
+  the two new topics are listed in `_pkgdown.yml` (checked by script).
+
+## Open questions
+
+* io_yft `lf_n_int` recompute differences are frequent (x.5 effective
+  sizes); the spec 8.5 table says "a few". Text could say "where the
+  effective n is a half-integer".
+* Should `opal_from_legacy()` keep `opal_config()`'s informational messages
+  (e.g. `config_fleet_no_data`)? Muffled now: they describe the import, not
+  user choices. Warnings pass through.
+* `init_from(opal_obj)` re-tapes the model to get the full parameter list;
+  #248 may prefer a stored `parList` if the fit object keeps one.

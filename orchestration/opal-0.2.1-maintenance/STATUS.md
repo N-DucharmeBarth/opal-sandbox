@@ -144,3 +144,4 @@ User tasks, in order:
 - 22:42: The user chose option 1 (penalised fixed effects in earlier phases, random effects in the last) for phased random-effect fits, with option 2 (Laplace from phase 1) as the alternative. Issue draft: issue-draft-phased-random-effects.md; the milestone 1 orchestrator was told.
 - 22:44: The user posted the phased random-effects issue as #281 (assigned to milestone 1).
 - 22:47: The user created the milestone "Stage 1b: new engine" and moved #281 there (not milestone 1).
+- 22:48: Handoff to the milestone 1 (wave 2) orchestrator: handoff-milestone-1.md; message sent.

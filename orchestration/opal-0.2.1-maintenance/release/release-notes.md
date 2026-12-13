@@ -31,5 +31,12 @@ unchanged.
 - For an unfitted random-effect object, reports, diagnostics, plots and the
   MCMC start are at the configured random effects.
 - `plot_composition(scale = "auto")` uses densities when end bins are pooled.
+- `opal_obj()` and `opal_fit()` reject `intern = TRUE`, `ADreport = TRUE` and
+  non-`NULL` `integrate` or `profile` in `makeadfun_args` (also under
+  abbreviated names; the defaults stay accepted) (#265). Reading, saving or
+  updating an object applies the same check, so an unfitted object saved with
+  0.2.0 that carries one of these values no longer reads. To recover it,
+  `readRDS()` the file, drop the entry from `makeadfun_args`, and rebuild it
+  with `opal_obj()`. No fit with these values can exist from 0.2.0.
 
 Full details: `NEWS.md` (0.2.1).

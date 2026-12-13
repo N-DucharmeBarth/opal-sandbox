@@ -1,6 +1,6 @@
 # opal 0.2.1 release prep: notes
 
-Fork branch `release-0.2.1` (N-DucharmeBarth/opal), head `fd1f3c3` (release commit `aa35cc0` plus review round 1 fixes), base
+Fork branch `release-0.2.1` (N-DucharmeBarth/opal), head `e433a95` (release commit `aa35cc0`, review round 1 `fd1f3c3`, NEWS wording `e433a95`), base
 `upstream/main` 34e7515 (v0.2.0 + docs #229-#231). Not pushed to the fork's
 `main` or `dev`; no PR opened, nothing tagged.
 
@@ -8,7 +8,7 @@ Fork branch `release-0.2.1` (N-DucharmeBarth/opal), head `fd1f3c3` (release comm
 1. Cherry-picked, in order, with `git cherry-pick -m 1 -x`: 8dd3186 (#260),
    a856731 (#266), 1201b09 (#269), dff254a (#271), d2b0b30 (#272), 874e8d9
    (#275), f322e38 (#276). All applied cleanly, no conflicts.
-2. One release commit (`aa35cc0`): `DESCRIPTION` Version 0.2.1 (no `Date`
+2. Release commit `aa35cc0` (round 1 and 2 fixes are separate commits, below): `DESCRIPTION` Version 0.2.1 (no `Date`
    field in the file); `NEWS.md` new top section `# opal 0.2.1` (summary,
    Bug fixes, Behaviour changes, Documentation and CI). The 0.2.0 release prep
    (4046229) changed only `DESCRIPTION` and `NEWS.md`, so only those changed.
@@ -32,16 +32,23 @@ Fork branch `release-0.2.1` (N-DucharmeBarth/opal), head `fd1f3c3` (release comm
   under both Bug fixes and Behaviour changes.
 
 ## Verification
+
 - Full test suite (inside `R CMD check`): FAIL 0, WARN 32, SKIP 16, PASS 4950 (R 4.6.2; simulation self-tests skipped, they run in CI).
-- `R CMD check --no-manual --ignore-vignettes` on the built tarball: 0 errors, 0 warnings, 2 NOTEs (hidden file `.renvignore`; `head`/`tail` without a visible global function definition). Neither NOTE comes from the 0.2.1 changes (`.renvignore` and the composition code are on `upstream/main` already).
-- Vignettes were not built (the quarto articles need long fits; CI skips them in the check too). README rendered (see 3). Re-run after review round 1: check 0 errors, 0 warnings, 2 NOTEs; tests FAIL 0, PASS 4950.
-- `git diff upstream/main..release-0.2.1 --stat`: 28 files, only the seven PRs' files plus `DESCRIPTION` and `NEWS.md`.
-- Every `R/`, `man/`, `tests/`, `.github/`, `data-raw/`, `vignettes/` file the PRs touch is identical on `release-0.2.1` and `upstream/dev` (f322e38): no differences.
-- Dry-run merge of `release-0.2.1` into `upstream/dev`: clean, no conflicts.
+- `R CMD check --no-manual --ignore-vignettes` on the built tarball: 0 errors, 0 warnings, 2 NOTEs (hidden file `.renvignore`; `head`/`tail` without a visible global function definition), both already on `upstream/main`.
+- Articles `phased-estimation` and `opakapaka-fit-review` render; the vignettes are not built in the check. `README.md` is rendered from `README.Rmd` with `rmarkdown::render()`, as the render workflow does (no further diff).
+- `git diff upstream/main...release-0.2.1 --stat`: 30 files: the seven PRs' files (26) plus `DESCRIPTION`, `NEWS.md`, `README.Rmd`, `README.md`.
+- The 26 PR files are identical to `upstream/dev` (f322e38) except one line: `vignettes/opakapaka-fit-review.qmd` differs in the jitter count (generated from the starts object; release only).
+- Dry-run merge of `release-0.2.1` into `upstream/dev`: one conflict, in `vignettes/opakapaka-fit-review.qmd` (the same hunk, edited by #275 on both sides and again here); resolved with main's version (`git checkout --theirs`). `DESCRIPTION`, `NEWS.md`, `README.Rmd` and `README.md` merge cleanly.
+
+Review round 2 (`e433a95`): NEWS #267 wording only (the start check runs for
+unfitted runtimes; one retry after a garbage collection); no code change, so
+the checks above (run at `fd1f3c3`) stand.
 
 ## Environment
 R 4.6.2 from `shared/setup/install-r-opal.sh` (the first run failed once
 compiling `openssl` with a missing object file; a rerun succeeded).
 
 ## main into dev
-Clean, as above. See `after-release.md` (c).
+One conflict (not "clean"): `vignettes/opakapaka-fit-review.qmd`, resolved with
+main's version (`git checkout --theirs`). Checked by dry run: it is the only
+conflict. See `after-release.md` (c).

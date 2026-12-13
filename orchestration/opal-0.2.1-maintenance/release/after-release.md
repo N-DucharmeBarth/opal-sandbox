@@ -61,7 +61,7 @@ the orchestrator prepares the fork branch `main-into-dev-0.2.1` after the
 release PR is merged (only when told). For reference, the commands:
 
 ```bash
-cd /home/user/opal && git fetch upstream main dev && git checkout -b main-into-dev-0.2.1 upstream/dev && git merge --no-ff upstream/main -m "Merge main (opal 0.2.1) into dev" && git push origin main-into-dev-0.2.1
+cd /home/user/opal && git fetch upstream main dev && git checkout -b main-into-dev-0.2.1 upstream/dev && git merge --no-ff upstream/main -m "Merge main (opal 0.2.1) into dev"
 ```
 
 **User**: once the orchestrator reports the branch is pushed, open the PR
@@ -71,14 +71,30 @@ into `dev` and merge it with a merge commit:
 gh pr create --repo N-DucharmeBarth-NOAA/opal --base dev --head N-DucharmeBarth:main-into-dev-0.2.1 --no-maintainer-edit --title "Merge main (opal 0.2.1) into dev" --body "Brings the 0.2.1 release commit (version 0.2.1 and the 0.2.1 NEWS section) from main into dev. Merge with a merge commit."
 ```
 
-Expected result (dry run on 2026-12-13, `upstream/dev` f322e38 + `release-0.2.1`):
-**no conflicts**. `dev`'s `DESCRIPTION` is still `Version: 0.2.0` and its
-`NEWS.md` still starts at `# opal 0.2.0`, and the seven PRs' files are
-identical on both sides, so the merge changes only `DESCRIPTION` (0.2.1) and
-`NEWS.md` (the new `# opal 0.2.1` section on top). If a milestone 1 PR has
-added a version bump or a new top section in NEWS by then, `DESCRIPTION` and
-the top of `NEWS.md` will conflict: keep dev's version line if it is higher
-than 0.2.1, otherwise 0.2.1, and keep both NEWS sections, with the `# opal
-0.2.1` section directly above `# opal 0.2.0` and dev's new section above it.
-After the merge, fast-forward the fork's `dev`
-(`git push origin upstream/dev:refs/heads/dev`) (never `main`).
+Expected result (dry run on 2026-12-13, `upstream/dev` f322e38 + `release-0.2.1`
+e433a95): **one conflict**, in `vignettes/opakapaka-fit-review.qmd` (about
+line 131): #275 is on both sides, and the release changed the same hunk again
+(the jitter count generated from the starts object). It is the only
+conflict: `DESCRIPTION` (0.2.1), `NEWS.md` (the `# opal 0.2.1` section),
+`README.Rmd` and `README.md` (0.2.1 as the current release) merge cleanly.
+After the merge stops on it, resolve with main's version, verify, then push:
+
+```bash
+cd /home/user/opal && git checkout --theirs vignettes/opakapaka-fit-review.qmd && git add vignettes/opakapaka-fit-review.qmd && git diff --name-only --diff-filter=U && git commit --no-edit && git push origin main-into-dev-0.2.1
+```
+
+(The `git diff` must print nothing. If the merge reports no conflict, just `git push origin main-into-dev-0.2.1`.) If a `dev` PR has changed the article
+since, edit the hunk by hand instead: keep `"The ", n_run, " starts (the
+default and ", n_run - 1L, " jitters) end in "` and dev's other changes. If a
+milestone 1 PR has added a version bump or a new top section in NEWS by then,
+`DESCRIPTION` and the top of `NEWS.md` will also conflict: keep dev's version
+line if it is higher than 0.2.1, otherwise 0.2.1, and keep both NEWS sections,
+with `# opal 0.2.1` directly above `# opal 0.2.0` and dev's new section above
+it.
+
+After the user merges the PR into `dev`, fast-forward the fork's `dev`
+(orchestrator; never `main`):
+
+```bash
+cd /home/user/opal && git fetch upstream dev && git push origin upstream/dev:refs/heads/dev
+```

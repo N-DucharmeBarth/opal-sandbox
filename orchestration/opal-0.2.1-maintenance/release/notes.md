@@ -1,6 +1,6 @@
 # opal 0.2.1 release prep: notes
 
-Fork branch `release-0.2.1` (N-DucharmeBarth/opal), head `aa35cc0`, base
+Fork branch `release-0.2.1` (N-DucharmeBarth/opal), head  (release commit aa35cc0 + review fixes fd1f3c3)`aa35cc0`, base
 `upstream/main` 34e7515 (v0.2.0 + docs #229-#231). Not pushed to the fork's
 `main` or `dev`; no PR opened, nothing tagged.
 
@@ -12,14 +12,15 @@ Fork branch `release-0.2.1` (N-DucharmeBarth/opal), head `aa35cc0`, base
    field in the file); `NEWS.md` new top section `# opal 0.2.1` (summary,
    Bug fixes, Behaviour changes, Documentation and CI). The 0.2.0 release prep
    (4046229) changed only `DESCRIPTION` and `NEWS.md`, so only those changed.
-3. Version text elsewhere, left as in 0.2.0's release prep (not changed): `README.Rmd`/`README.md`
-   say "current release 0.2.0", `install_github(...@v0.2.0)`, and the release
-   documentation row; `vignettes/quickstart.qmd` and `seasonal-cpue-impact.qmd`
-   say "0.2.0" in the contract text. These went stale on `main` until
-   updated; 0.2.0's own release updated them in a separate docs PR (#229),
-   not in the prep commit. **Decision for the user**: update README to 0.2.1
-   in a follow-up docs PR after the tag (the install line points at a tag
-   that must exist first).
+3. Review round 1 (fd1f3c3, head  (release commit aa35cc0 + review fixes fd1f3c3)fd1f3c3): README.Rmd and README.md updated to
+   0.2.1 (current release, tag `v0.2.1`, install line, release-docs row,
+   citation example), with README.md rendered by `rmarkdown::render()` as
+   the workflow does (no other diff). The two vignettes (`quickstart.qmd`,
+   `seasonal-cpue-impact.qmd`) stay: their 0.2.0 statements remain true.
+   Also: NEWS #222 (SD at A1 rises 10-24% at `growth_age_offset = 0`) and
+   #265 (check also on read/save/update); `opakapaka-fit-review.qmd` jitter
+   count from `n_run - 1L` (article renders). after-release (b) tags the
+   PR's merge commit; (c) marks the dev merge as orchestrator-only.
    No `CITATION`, `codemeta.json` or pkgdown version fields exist.
 
 ## NEWS notes

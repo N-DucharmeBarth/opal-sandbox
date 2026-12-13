@@ -30,9 +30,19 @@ new point's, the inner solve can fail:
   is the configured random effects, as for a first fit, and sets the default
   start to the fitted optimum, as before. Unfitted and fixed-effect objects
   are unchanged.
-* As a result, a refit's optimisation is a first fit's from the same start,
-  and the attached state is that of a newly constructed object evaluated at
-  the new optimum (the invariant #232 set for first fits). The stored fit is
+* That runtime evaluates nothing at the configured start: new
+  `check = FALSE` mode of `.opal_obj_make_runtime()`, which tapes the
+  random-effect Hessian (so a taping failure is still reported as such,
+  #267) and skips the start check and the build-objective comparison. A
+  refit of a good fit therefore cannot stop because the configured start
+  fails the start check on the machine doing the refit. A comment on
+  `.opal_obj_make_runtime()` lists its three modes.
+* As a result, for an object without phases, a refit's optimisation is a
+  first fit's from the same start, and the attached state is that of a newly
+  constructed object evaluated at the new optimum (the invariant #232 set
+  for first fits). With `phases`, the phases before the last still hold the
+  random effects at the stored fit's values (#187, unchanged), so a phased
+  refit still depends on the fit it replaces there. The stored fit is
   rebuilt from its own random effects, as before.
 * Why not pass the optimiser's `env$last.par.best[env$random]` to the
   attach: it exists only inside `opal_fit()` (not for a user's
@@ -40,7 +50,11 @@ new point's, the inner solve can fail:
   history dependence #232 removed.
 * `.opal_jitter_centre()` uses the same new unfitted-copy helper.
 * `?opal_fit` says that a refit with random effects starts its inner
-  optimisations from the configured random effects.
+  optimisations from the configured random effects, and that earlier phases
+  still hold them at the stored fit's values; `?opal_attach_fit` says that
+  attaching on a fitted random-effect object uses the configured inner start.
+* New internal `.opal_fit_empty()` replaces the three copies of an empty
+  `$fit` (`opal_obj()`, `opal_update()`, the unfitted copy).
 
 With the change, the three Opakapaka cases above end at 1868.41 with
 convergence 0. Refits with the default start are unchanged (same objective
@@ -54,11 +68,12 @@ point; no contract change. Refits of fitted random-effect objects can end
 at a different point in the last digits (a different inner start), or
 succeed where they failed.
 
-Cost, for refits of fitted random-effect objects only: both runtimes run the
-start check at the configured start (Hessian tape, one Laplace evaluation,
-one gradient) instead of one evaluation at the stored optimum. A refit
-therefore also stops if the configured start fails that check, as a first
-fit would.
+Cost: none measurable. For a refit of a fitted random-effect object both
+runtimes are built (and their random-effect Hessians taped) as before; they
+no longer evaluate the stored optimum, and nothing is evaluated at the
+configured start. The pre-PR review measured a default Opakapaka refit at
+43.7 s before and 43.3 s after (the Hessian tape dominates), with the same
+peak memory.
 
 ## Verification
 
@@ -68,8 +83,11 @@ fit would.
   attached state must be identical to a plain `RTMB::MakeADFun()` object's
   at the new point, the refit's optimum identical to a first fit's from the
   same start, the default start the fitted optimum, and `opal_check()` must
-  pass. A fixed-effect refit attaches as before. Before the change, 4
-  expectations fail (the attached state). The end-to-end Opakapaka cases
+  pass. A second test captures the optimiser runtime's inner start on a
+  refit (it must be the configured random effects) with the start check
+  mocked to fail (it must not run). A fixed-effect refit attaches as before.
+  Before the change, 6 expectations fail (the attached state, and the
+  optimiser's inner start). The end-to-end Opakapaka cases
   take minutes and are platform-sensitive, so they are reproductions, not
   tests.
 * Full test suite: 0 failures, 9115 passes. `R CMD check --no-manual
@@ -92,8 +110,10 @@ Timing: no tape change; benchmark smoke models have fixed effects.
   `opal_attach_fit()` on one no longer start the Laplace inner optimisations
   from the old fit's random effects, which could make the inner optimisation
   fail far from them and lose the new fit. They start from the configured
-  random effects, as a first fit does, so a refit gives the same result as
-  fitting the unfitted object from the same start (#261).
+  random effects, as a first fit does; without `phases`, a refit gives the
+  same result as fitting the unfitted object from the same start. With
+  `phases`, the phases before the last still hold the random effects at the
+  stored fit's values (#261).
 ```
 
 This fix is self-contained and cherry-picks cleanly onto `main` (v0.2.0)

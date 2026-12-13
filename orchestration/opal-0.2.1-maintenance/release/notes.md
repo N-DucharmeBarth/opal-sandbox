@@ -1,6 +1,6 @@
 # opal 0.2.1 release prep: notes
 
-Fork branch `release-0.2.1` (N-DucharmeBarth/opal), head `aa35cc0`, base
+Fork branch `release-0.2.1` (N-DucharmeBarth/opal), head `fd1f3c3` (release commit `aa35cc0` plus review round 1 fixes), base
 `upstream/main` 34e7515 (v0.2.0 + docs #229-#231). Not pushed to the fork's
 `main` or `dev`; no PR opened, nothing tagged.
 
@@ -12,14 +12,15 @@ Fork branch `release-0.2.1` (N-DucharmeBarth/opal), head `aa35cc0`, base
    field in the file); `NEWS.md` new top section `# opal 0.2.1` (summary,
    Bug fixes, Behaviour changes, Documentation and CI). The 0.2.0 release prep
    (4046229) changed only `DESCRIPTION` and `NEWS.md`, so only those changed.
-3. Version text elsewhere, left as in 0.2.0's release prep (not changed): `README.Rmd`/`README.md`
-   say "current release 0.2.0", `install_github(...@v0.2.0)`, and the release
-   documentation row; `vignettes/quickstart.qmd` and `seasonal-cpue-impact.qmd`
-   say "0.2.0" in the contract text. These went stale on `main` until
-   updated; 0.2.0's own release updated them in a separate docs PR (#229),
-   not in the prep commit. **Decision for the user**: update README to 0.2.1
-   in a follow-up docs PR after the tag (the install line points at a tag
-   that must exist first).
+3. Review round 1 (commit `fd1f3c3`): `README.Rmd` and `README.md` updated to
+   0.2.1 (current release, tag `v0.2.1`, install line, release-docs row,
+   citation example), with `README.md` rendered by `rmarkdown::render()` as
+   the workflow does (no other diff). The two vignettes (`quickstart.qmd`,
+   `seasonal-cpue-impact.qmd`) stay: their 0.2.0 statements remain true.
+   Also: NEWS #222 (SD at A1 rises 10-24% at `growth_age_offset = 0`) and
+   #265 (check also on read/save/update); `opakapaka-fit-review.qmd` jitter
+   count from `n_run - 1L` (article renders). `after-release.md` (b) tags the
+   PR's merge commit; (c) marks the dev merge as orchestrator-only.
    No `CITATION`, `codemeta.json` or pkgdown version fields exist.
 
 ## NEWS notes
@@ -33,7 +34,7 @@ Fork branch `release-0.2.1` (N-DucharmeBarth/opal), head `aa35cc0`, base
 ## Verification
 - Full test suite (inside `R CMD check`): FAIL 0, WARN 32, SKIP 16, PASS 4950 (R 4.6.2; simulation self-tests skipped, they run in CI).
 - `R CMD check --no-manual --ignore-vignettes` on the built tarball: 0 errors, 0 warnings, 2 NOTEs (hidden file `.renvignore`; `head`/`tail` without a visible global function definition). Neither NOTE comes from the 0.2.1 changes (`.renvignore` and the composition code are on `upstream/main` already).
-- Vignettes were not built (the quarto articles need long fits; CI skips them in the check too). README is unchanged (`README.Rmd`, `README.md` still say "current release 0.2.0", see notes).
+- Vignettes were not built (the quarto articles need long fits; CI skips them in the check too). README rendered (see 3). Re-run after review round 1: check 0 errors, 0 warnings, 2 NOTEs; tests FAIL 0, PASS 4950.
 - `git diff upstream/main..release-0.2.1 --stat`: 28 files, only the seven PRs' files plus `DESCRIPTION` and `NEWS.md`.
 - Every `R/`, `man/`, `tests/`, `.github/`, `data-raw/`, `vignettes/` file the PRs touch is identical on `release-0.2.1` and `upstream/dev` (f322e38): no differences.
 - Dry-run merge of `release-0.2.1` into `upstream/dev`: clean, no conflicts.

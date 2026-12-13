@@ -25,8 +25,8 @@ unchanged.
 ### Behaviour changes to know about
 
 - Default `log_SD1`/`log_SD2` for cessation growth with SD-linear variability
-  change (the default SD at `A2` falls by about 40% on the bundled parameter
-  sets); fits that use the default SDs change. Models that set them
+  change (on the bundled parameter sets the default SD at `A2` falls by about
+  40%, and with `growth_age_offset = 0` the SD at `A1` rises by 10-24%); fits that use the default SDs change. Models that set them
   themselves, and saved fits, are unchanged.
 - For an unfitted random-effect object, reports, diagnostics, plots and the
   MCMC start are at the configured random effects.

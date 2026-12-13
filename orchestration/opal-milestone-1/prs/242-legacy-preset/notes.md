@@ -108,7 +108,13 @@ Brief: `brief.md` beside this file. PR text: `pr-draft.md`.
   order (not the source's), so prior `index` values and bounds order differ
   from B/W/Y sources; the tests compare by name. Spec 8.5's "parameter
   lists have no recompute exception" holds per element.
-* Full test suite, `R CMD check`: see the final message / pr-draft.md.
+* `R CMD check --no-manual --ignore-vignettes` with NOT_CRAN=true on
+  83b386f's content (tarball built before the last test addition, the
+  init_from(opal_obj) case, which was then run on its own and passes):
+  Status 2 NOTEs, both as on dev (.renvignore; head/tail globals in
+  composition-schemes.R); tests FAIL 0 | WARN 32 | SKIP 6 | PASS 9890.
+* Golden test file with NOT_CRAN=true: all pass, including the new test.
+* Branch head 83b386f (one commit on upstream dev 3efc6f8).
 * Rd pages render (`tools::Rd2HTML`) and examples run; `check_pkgdown()`
   not run (the `quarto` R package is missing here, as for earlier workers);
   the two new topics are listed in `_pkgdown.yml` (checked by script).

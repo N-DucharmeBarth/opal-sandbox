@@ -24,7 +24,8 @@ release commits (`aa35cc0`: version 0.2.1 and NEWS; then review fixes: README to
 Behaviour changes to know about: default `log_SD1`/`log_SD2` for cessation
 growth with SD-linear variability (#222); reports, plots and the MCMC start of
 an unfitted random-effect object are at the configured random effects (#232);
-`plot_composition(scale = "auto")` uses densities with pooled end bins (#221);
+`plot_composition(scale = "auto")` uses densities when pooled end bins make a
+row's bin widths differ (#221);
 `makeadfun_args` restrictions (#265), which also apply when an object is read,
 saved or updated: an unfitted object saved by 0.2.0 with `intern = TRUE` (or
 `integrate`, `profile`, `ADreport` set) no longer reads (recover with
@@ -100,8 +101,8 @@ saved or updated: an unfitted object saved by 0.2.0 with `intern = TRUE` (or
 - For an unfitted random-effect object, reports, diagnostics, plots and the
   MCMC joint-sampling start are now at the configured random effects rather
   than at their inner optimum for the starting values (#232).
-- `plot_composition()` with `scale = "auto"` now uses densities for plots
-  with pooled end bins, since those bins are wider (#221).
+- `plot_composition()` with `scale = "auto"` now uses densities when pooled
+  end bins make a row's bin widths differ (#221).
 - `opal_obj()` and `opal_fit()` reject `intern = TRUE`, `ADreport = TRUE` and
   non-`NULL` `integrate` or `profile` in `makeadfun_args` (also under
   abbreviated names; the defaults stay accepted) with an error saying opal

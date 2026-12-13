@@ -1,6 +1,6 @@
 # opal 0.2.1 release prep: notes
 
-Fork branch `release-0.2.1` (N-DucharmeBarth/opal), head `e433a95` (release commit `aa35cc0`, review round 1 `fd1f3c3`, NEWS wording `e433a95`), base
+Fork branch `release-0.2.1` (N-DucharmeBarth/opal), head `4cdf64b` (release commit `aa35cc0`, review round 1 `fd1f3c3`, NEWS wording `e433a95`, #221 wording `4cdf64b`), base
 `upstream/main` 34e7515 (v0.2.0 + docs #229-#231). Not pushed to the fork's
 `main` or `dev`; no PR opened, nothing tagged.
 

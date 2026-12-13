@@ -117,3 +117,4 @@ User tasks, in order:
 * 2026-12-12 23:54: fork dev fast-forwarded to 874e8d9 by the #220 worker; worker archived.
 * 2026-12-12: user: for #261 give a Copilot review prompt instead of a Gemini one.
 * 2026-12-13 00:05: #261 pre-PR review (opus, archived, ~$5.10): 0 blocking. S1 refit runtimes run the start check at the configured start (robustness regression, no benefit; cost not reproduced: 43.7/43.3/44.5 s): add check = FALSE mode (Hessian taping only) for the refit runtime. S2 wording: refit != first fit when phases are used (.opal_phase_parameters() holds old fit's random effects). S3 discriminating mock test. All sent to the #261 worker. D1 (refit definition with phases) for the end-of-wave design questions. Review copied.
+* 2026-12-13: user asked about the #261 nits; all four (N1 cost wording, N2 .opal_fit_empty() helper against drift, N3 ?opal_attach_fit sentence, N4 comment) explicitly added to the worker's round.

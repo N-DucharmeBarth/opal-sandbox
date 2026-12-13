@@ -32,8 +32,12 @@ new point's, the inner solve can fail:
   are unchanged.
 * That runtime evaluates nothing at the configured start: new
   `check = FALSE` mode of `.opal_obj_make_runtime()`, which tapes the
-  random-effect Hessian (so a taping failure is still reported as such,
-  #267) and skips the start check and the build-objective comparison. A
+  random-effect Hessian and skips the start check and the build-objective
+  comparison. A taping failure is handled as in the start check (#267): one
+  retry after a garbage collection, a message if it then succeeds, otherwise
+  the start check's error naming the random effects and the memory remedy
+  (new internal `.opal_runtime_tape_hessian_checked()`, `.opal_stop_hessian()`
+  shared with the start check). A
   refit of a good fit therefore cannot stop because the configured start
   fails the start check on the machine doing the refit. A comment on
   `.opal_obj_make_runtime()` lists its three modes.
@@ -85,7 +89,10 @@ peak memory.
   same start, the default start the fitted optimum, and `opal_check()` must
   pass. A second test captures the optimiser runtime's inner start on a
   refit (it must be the configured random effects) with the start check
-  mocked to fail (it must not run). A fixed-effect refit attaches as before.
+  mocked to fail (it must not run). Two tests mock the Hessian taping on a
+  refit: failing twice gives the contextual error (for `opal_fit()` and
+  `opal_attach_fit()`), failing once gives the retry message and the refit.
+  A fixed-effect refit attaches as before.
   Before the change, 6 expectations fail (the attached state, and the
   optimiser's inner start). The end-to-end Opakapaka cases
   take minutes and are platform-sensitive, so they are reproductions, not

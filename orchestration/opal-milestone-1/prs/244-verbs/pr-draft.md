@@ -1,0 +1,137 @@
+Title: Configuration verbs (timing(), vary(), form(), weights(), priors(), parameter_values(), setting(), ...)
+
+## What this changes
+
+Closes #244 (milestone "Configuration contract and stage 1a").
+
+The configuration verbs of `dev/CONFIG-SPEC.md` §6.2, with the scope the
+project lead added on #244. Each verb takes an `opal_config` first and
+returns it, holds no state, and only writes configuration-table rows
+(DESIGN.md principle 1, invariant 10). For every verb a test shows that the
+verb and the equivalent direct table edit give `identical()`
+configurations. Each verb's help page lists the rows it writes and has an
+example. Options today's engine cannot run are written as rows;
+`opal_setup()` (#243) rejects them with the stage that adds them.
+
+Rows a verb writes or changes get `origin = "user"`. So that a direct edit
+can reproduce a verb exactly, rows are placed by one rule (§6.2): replaced
+rows give way to the new rows at the first replaced row's position; new
+rows go after the last row of the same kind; row names are reset.
+
+**Verbs** (new files `R/opal-verbs.R`, `R/opal-verbs-form.R`,
+`R/opal-verbs-vary.R`):
+
+* `timing(cfg, process, target, fraction, steps, fraction_end, share)`:
+  catch pulses and intervals, observation, spawning and movement fractions
+  (`timing`). Catch split rows (data rows spanning several steps) keep
+  their shares.
+* `recruitment(cfg, pool, delay, fraction, group, share, deviations)`: the
+  spawning-to-settlement link (`recruitment`); a new deviation map rewrites
+  the recruitment deviation and bias-adjustment rows.
+* `spawning(cfg, pool, group, fraction, output, share)`: `spawning` rows,
+  the pool's spawning fraction, and a new pool's stock-recruit version.
+* `form(cfg, quantity, target, form, basis)` (new in the spec): the form
+  of the versions a target uses, and the form's default parameter rows.
+  Selectivity: slots 1-6 at 0 (double normal slots 5-6 at -9), estimated
+  logistic 1-2, double normal 1-4, double Richards 1, 2, 4, 5; a form on one
+  selectivity component sets the fleet's other component to `"none"` (one
+  active component in stage 1a). Catchability `"estimated"`/`"analytic"`.
+  Growth and growth variability keep shared rows and add the new form's
+  with opal 0.2.0's `get_parameters()` starting rules. Mirrored or varied
+  targets change every version they use, with a message.
+* `vary(cfg, quantity, target, by)` with `blocks()`, `seasons()`, `devs()`,
+  `mirror()` and `partitions()`: versions and `version_map` patterns
+  (e.g. `vary(cfg, "catchability", "llcpue", by = seasons())`, four
+  quarterly versions).
+* `process_error(cfg, quantity, type, effect, sigma)`: deviations on every
+  version of a quantity, or survival deviations.
+* `initial_state(cfg, method, initial_f, deviations, depletion)`: the
+  setting and the initial F, deviation and depletion rows.
+* `partition(cfg, sex, areas, morphs)` and `move(cfg, from, to, fraction,
+  by)`: partitions, their groups, and movement rows.
+* `weights(cfg, component, target, group, ...)`: the S3 method
+  `weights.opal_config()` of `stats::weights()` (masks nothing). Writes
+  `lambda`, `use`, `distribution`, `var_adjust`, `n_cap` and (new in the
+  spec) `add_to_comp`, `min_size`, `max_size`, `tails`, `form` and
+  `length_time`; a Dirichlet distribution adds the fleet's
+  `composition_dispersion` row, multinomial removes it.
+* `priors(cfg, parameter, ..., prior, par1, par2, lambda, index, quantity,
+  group)`: prior columns of matched parameter rows; `par1 = "init"`
+  centres each prior on its start value, and vectors give one value per
+  matched row; `quantity` tells the two selectivity components apart.
+* `parameter_values(cfg, parameter, ..., init, lower, upper, estimate,
+  phase, index, quantity, group)` (new in the spec): start values, bounds,
+  estimation and phases of matched parameter rows.
+* `setting(cfg, name, value, target)` and `setting(cfg, name)` (new in the
+  spec): change or read a setting. The calendar, age and grid settings and
+  `preset` are read-only once the configuration exists (rebuild with
+  `opal_config()`); other values are checked as setup checks them.
+
+**`summary.opal_config()`** (`R/opal-config-summary.R`): per fleet the
+selectivity component, form and versions and the fleets sharing them, and
+the composition likelihood use and weights; per index its catchability and
+likelihood; the number of estimated parameters; non-default settings; the
+calendar and the length grid.
+
+`dev/CONFIG-SPEC.md`: §6.2 (the rows each verb writes, the new verbs, row
+placement) and §9.3 (texts as implemented; new ids `verb_value`,
+`verb_unknown_setting`, `verb_no_rows`, `verb_setting_read_only`,
+`verb_form_shared`, `verb_form_values`). The pkgdown reference has a new
+"Configuration verbs" section.
+
+No numbers change: the engine, the scientific contract (v6) and every
+bundled fit are unchanged; no existing function changes behaviour.
+
+## Design questions (DESIGN.md §11, §2, §6, §7)
+
+* **Verb names** (§11, "are `timing()`, `recruitment()` and `vary()` clear
+  to users coming from SS3 and MULTIFAN-CL?"). `timing()` and `form()` are
+  generic words, easy to read in a pipeline but easy to mistake for
+  getters; `partitions()` (a `vary()` pattern), `partition()` (a verb) and
+  the `partitions` table differ by one letter; `seasons()` (a pattern) and
+  the `seasons` data table; `setting()` and the `settings` table. A
+  possible rename before release: `by_blocks()`, `by_seasons()`,
+  `by_partitions()` for the `vary()` patterns, which would remove both
+  near-collisions. `form()` stays one verb for every quantity.
+* **`form()` estimate defaults.** opal 0.2.0's `get_map()` fixes every
+  selectivity slot; the per-slot defaults above follow the scope comment.
+  #246 replaces the start values through one hook (`.opal_form_defaults()`).
+* **Fixed selectivity at length.** §7.2 allows form `"fixed"` for
+  `selectivity_length`, but §5.12 names only `selectivity_at_age`. `form()`
+  writes the version and says values are needed; a parameter name
+  (`selectivity_at_length`) would complete it.
+* **DESIGN.md §5.7** lists the verbs without `form()`,
+  `parameter_values()`, `setting()` and `summary()`: an end-of-wave update.
+* Movement rates (`move()`) are keyed by `group` (area moved from) and
+  `index` (area moved to); stage 11b may prefer a `to` column.
+
+## Verification
+
+* `R CMD check --no-manual --ignore-vignettes` (R 4.6.2): 0 errors, 0
+  warnings, 2 NOTEs already on `dev` (the hidden `.renvignore`; `head`/`tail`
+  in the composition files). Tests in the check: FAIL 0, PASS 9133, SKIP 16
+  (on-CRAN, benchmark and self-test skips); the 7 files skipped on CRAN run
+  separately with `NOT_CRAN=true`: FAIL 0 (golden Opakapaka 97 passed).
+* New tests: `tests/testthat/test-opal-verbs.R` (verb = direct edit for
+  every verb; messages; pipeline round trip through `opal_config()`;
+  summary).
+* Examples of every new help page run.
+
+## NEWS
+
+```
+* Configuration verbs (#244): `timing()`, `recruitment()`, `spawning()`,
+  `form()`, `vary()` with `blocks()`, `seasons()`, `devs()`, `mirror()` and
+  `partitions()`, `process_error()`, `initial_state()`, `partition()`,
+  `move()`, `weights()` (an `opal_config` method of `stats::weights()`),
+  `priors()`, `parameter_values()` and `setting()`. Each takes and returns
+  an `opal_config`, writes only rows of its tables, and equals a direct
+  edit of them (`dev/CONFIG-SPEC.md` section 6.2). `summary()` of an
+  `opal_config` shows each fleet's selectivity, mirrors and weights, each
+  index's catchability, the number of estimated parameters and the
+  settings changed from the defaults.
+```
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2F4jnTx2XRUrRXj4Dh

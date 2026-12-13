@@ -1,0 +1,86 @@
+# #244 verbs: worker notes
+
+Branch `244-verbs` on the fork (N-DucharmeBarth/opal), from upstream `dev`
+3efc6f8. Head, verification and open questions: end of this file.
+
+## Files
+
+New (owned by #244):
+* `R/opal-verbs.R`: helpers, `timing()`, `recruitment()`, `spawning()`,
+  `weights.opal_config()`, `priors()`, `parameter_values()`, `setting()`,
+  `initial_state()`, `partition()`, `move()`, `process_error()`.
+* `R/opal-verbs-form.R`: `form()` and `.opal_form_defaults()` (the hook for
+  #246's data-derived starts).
+* `R/opal-verbs-vary.R`: `vary()`, `blocks()`, `seasons()`, `devs()`,
+  `mirror()`, `partitions()`, `print.opal_by()`.
+* `R/opal-config-summary.R`: `summary.opal_config()` and its print method.
+* `tests/testthat/test-opal-verbs.R`.
+* Generated: `man/*.Rd` for the above, `NAMESPACE`.
+
+Small edits to shared files (for #242's merge):
+* `dev/CONFIG-SPEC.md`: §6.2 (whole section rewritten: rows each verb
+  writes, the new verbs `form()`, `parameter_values()`, `setting()`,
+  `summary()`, row placement) and §9.3 (whole section: texts as
+  implemented, new ids). Nothing in §8.
+* `R/config-parameters.R`, `R/config-likelihood.R`: one roxygen paragraph
+  each, pointing at the verbs instead of "planned verbs".
+* `_pkgdown.yml`: `summary.opal_config` under Configuration and a new
+  "Configuration verbs" section.
+* `R/opal-config.R`: not edited.
+
+## Decisions (defaults, sent to the orchestrator as the early message)
+
+1. Parameter-values verb: `parameter_values()`. Signatures of `priors()` and
+   `parameter_values()` keep the spec's positional order; `quantity` and
+   `group` are appended.
+2. `form()` selectivity defaults: init 0 in slots 1-6 (double normal 5-6 at
+   -9, SS3's -999 convention); estimated logistic 1-2, double normal 1-4,
+   double Richards 1, 2, 4, 5. 0.2.0's `get_map()` fixes every `par_sel`
+   slot, so these follow the lead's scope comment, not `get_map()`.
+3. `form("selectivity_length", form = "fixed")`: no parameter name exists
+   in §5.12 for fixed selectivity at length; the verb writes the version
+   and a `verb_form_values` message. `selectivity_age` "fixed" writes
+   `selectivity_at_age` rows when `n_age` is set.
+4. `timing("catch", steps = NULL)` keeps the data's split rows (sets their
+   fraction; one split row per pulse, share x pulse share).
+5. `vary()` names: blocks `<base>_<first year>`, seasons `<base>_s<k>`,
+   partitions `<base>_<group>`; per-step `version_map` rows for blocks and
+   seasons; unused versions are removed with their rows.
+6. Deviations: one per version and step, no slot dimension;
+   `<quantity>_deviation_sd` init 0.2.
+7. `spawning()` for a new pool writes its stock-recruit version and map row.
+8. `setting()`: read-only `preset`, `dt`, `first_year`, `last_year`,
+   `year_start_month`, `min_age`, `n_age`, `length_bin_*`, `weight_bin_*`.
+9. Growth forms in `form()`: shared rows kept; 0.2.0's
+   `get_parameters()` starts where derivable (richards_b 1; cessation L0 =
+   L1, rmax = (L2 - L1)/(A2 - A1), k_cessation 1 per step, t50 the age
+   midpoint with `n_age`; SD = CV x L1/L2 except under cessation).
+10. Row placement rule (§6.2) so direct edits reproduce verbs exactly.
+
+## Open questions (for the PR text / lead)
+
+* Q1 `selectivity_at_length` (fixed length selectivity) parameter name.
+* Q2 `form()` estimate slots vs 0.2.0's `get_map()` (all fixed).
+* Q3 Verb names (DESIGN.md §11): `timing()` and `form()` are generic
+  words; `partitions()`/`partition()` and the `partitions` table;
+  `seasons()` and the `seasons` data table; `setting()` vs the `settings`
+  table. Alternatives in the PR text.
+* Q4 DESIGN.md §5.7 lists the verbs without `form()`,
+  `parameter_values()`, `setting()` and `summary()` (end-of-wave proposal).
+* Q5 `move()` keys movement rates by `group` (area moved from) and `index`
+  (area moved to); stage 11b may want a `to` column.
+
+## Verification (2026-12-13)
+
+* Fork branch `244-verbs`, head d81c6cf, base upstream `dev` 3efc6f8.
+* `tests/testthat/test-opal-verbs.R`: 137 expectations pass.
+* `R CMD check --no-manual --ignore-vignettes` (R 4.6.2, this container):
+  Status 2 NOTEs, both pre-existing (`.renvignore`; `head`/`tail` without
+  `utils` import in the composition-scheme files). Tests FAIL 0, PASS 9133.
+* On-CRAN-skipped files rerun with `NOT_CRAN=true` against the checked
+  install: golden Opakapaka, fit-start jitter, Hessian, multistart, Newton
+  polish, opal object, selectivity helpers: FAIL 0.
+* Examples of every new Rd run (also in the check); pkgdown reference index
+  covers every exported topic (checked by script; `pkgdown::check_pkgdown()`
+  needs the quarto R package, not installed here). No vignette touched.
+* roxygen2 8.1.1 (as DESCRIPTION).

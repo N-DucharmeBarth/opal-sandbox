@@ -238,3 +238,20 @@ against `dev` without `performance-accepted`.
 * Articles: see the render section below.
 
 ## Article renders
+
+Both changed articles render on `release-0.2.1` with `quarto render
+--to html` (R 4.6.2, this container), no errors or warnings:
+
+* `phased-estimation.qmd` (1 min 39 s): the random-effect fit from the
+  fixed-effect estimates runs in two phases; objectives 2168.93 (phase 1,
+  joint at zero deviations) and 1863.91 (phase 2, Laplace),
+  `exp(log_sigma_r)` 0.304. The multistart prose (8 starts, 2 reach the
+  better minimum in one phase, 0 with selectivity held) is unchanged.
+* `opakapaka-fit-review.qmd` (28 s): the generated prose reads "The 8 starts
+  (the default and seven jitters) end in 2 minima. The better one, with
+  objective 1831.669, is reached from 2 of them (jitter_1 and jitter_2); the
+  other 6, including the default start, end at 1832.412. Both pass
+  `opal_check()`. The bundled fit is at the second ... worse by 0.743 ...",
+  followed by the `par_sel[1, 2]` comparison. That is the same text as the
+  0.2.0 article on this platform; the one-, three- and failed-start branches
+  were not exercised here (they cannot be without changing the seeds).

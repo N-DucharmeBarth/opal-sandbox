@@ -22,3 +22,8 @@ Base: upstream `dev` 6e7878b or later (contains #240, #241, #244 verbs, #274). F
 * #242 (legacy preset) is being rebased and reviewed; avoid `R/opal-legacy.R`. #243 (setup) starts after the 0.2.2 PRs: setup messages listing defaults are #243's; #246 writes the rows and the config-time message.
 * 0.2.2 maintenance (#279, #270) touches `R/opal-object.R`, `R/opal-fit.R`, `R/opal-lifecycle.R`, `R/opal-cache.R`: avoid.
 * Fix commits after any review go to a `tmp-*` fork branch first and reach `246-data-driven-defaults` only after an independent review (user rule, 2026-12-14).
+
+## Reservation decisions (user, 2026-12-14; `../../gap-routing.md`, reservation section)
+* R11: parameter values, bounds and priors always in table units; a prior's density applies on the estimation scale of the row's `transform` (0.2.0 behaviour, no Jacobian). The default priors (U5) follow this rule; state it where the defaults are documented.
+* R6/form registry: keep per-form defaults in one place (they will move into the registry); do not assume 6 selectivity slots in new code.
+* D5: stored catchability is uncentred q (follow-up issue 19 changes the existing rows and the adapter); write any catchability start in that unit.

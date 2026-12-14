@@ -35,3 +35,28 @@ Report: `prototypes/config-gaps/report.md`. Workers of the issues below read thi
 | Item | Issue | What |
 |---|---|---|
 | R1 | #243 (spec text in its PR) | The 1a format already holds #281's option 1: `parameters.random` and `parameters.phase` per row. Spec §5.9 says: a `random = TRUE` row with a phase earlier than the last is free there as a penalised fixed effect and integrated out in the last phase; its hyperparameter rows (e.g. `log_sigma_r`) must not be free in a phase where it is a fixed effect (`setup_phase`-type error). On the 0.2.0 engine, setup rejects a random row free before the last phase with a stage message naming stage 1b (#281), not a format error. No new columns. |
+
+## From the 1a reservation review (user accepted 2026-12-14; report `prototypes/reservations/report.md`)
+Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choices: R4 keyed by `month`; R11 priors on the estimation scale (0.2.0 behaviour, no Jacobian); D5 the stored catchability is uncentred q from now on (adapter centres it).
+
+| Item | Issue | What |
+|---|---|---|
+| R1 | follow-up issue (draft 19) + #243 | `config_format` setting (int, global, 1; read-only); setup check `setup_config_format`; spec §5.2 bump rule |
+| R2 | follow-up + #243 | `move()`: `target` = destination area name, `index` = age class; form `matrix_at_age` reserved (stage 11b) |
+| R3 | #243 | recruitment deviation rows: target NA shared / pool / settlement group; `stage_recruitment` (7) |
+| R4 | follow-up + #243 | `version_map$month` (NA in 1a); `stage_versions` for non-NA |
+| R5 | #243, #245 | `recruitment_distribution` versioned quantity (`recruitment_share` rows, logit); `recruitment.share` NA when present; `stage_area` |
+| R6 | #243, #245 | form options as fixed parameter rows (spline knots/values/gradients, zero below/above, constant above); forms `cubic_spline`, `cubic_spline_monotone`; slots from the registry; `stage_selectivity_form` |
+| R7 | #243 | group rows within a version are additive offsets on the estimation scale; `stage_sex` |
+| R8 | follow-up + #243 | `outputs$target`, `age_lower`, `age_upper`; names `fishing_mortality_*`, `vulnerable_biomass`; `stage_outputs` |
+| R9 | #243 | joint sex x length composition rule (spec §5.10); `stage_sex` |
+| R10 | #243, #245 | `ageing_error` versioned quantity; likelihood components `age_composition`, `conditional_age_at_length` (configuration only) |
+| R11 | #243 (spec §5.9), #246 | table units always; priors on the estimation scale; `logit` reserved (`setup_transform`) |
+| R12 | #243, #245 | `initial_catch`, `initial_recruitment_offset`, component `initial_catch`, `version_map` `step = 0`; `stage_initial_state` |
+| R13 | #243, #245 | `retention`, `discard_mortality`; components `discard`, `retained_composition`; catch rows = retained catch (§3.2) |
+| R15 | #243, #245 | `catch_sd` (quantity `catch_observation`, target fleet) |
+| D5 | follow-up (after #242) | stored catchability = uncentred q; adapter centres for the 0.2.0 engine; spec §5.12 |
+| D6 | #243 | restate the §5.9 `target` keying rule |
+| C1 | #243 | §5.5 sentence: covariate effects as `<quantity>_covariate` rows, target = covariate name (later) |
+| C2 | #242 | `?init_from` sentence (already done) |
+| C10 | #243 | spec Q5 sentence: per-year creep would be a new name |

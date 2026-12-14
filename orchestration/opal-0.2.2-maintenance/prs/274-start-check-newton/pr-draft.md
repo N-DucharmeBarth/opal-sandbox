@@ -84,15 +84,21 @@ now uses correct BLAS kernels, where before random-effect fits failed.
 - [x] Backward compatibility considered, and any breaking change documented (only the error text of a twice-failed start check changes)
 - [x] Roxygen documentation regenerated if signatures changed (no signature changes)
 
-Verification (3b2c370; the review fixes in 6bef8fc rerun with the test
-file and the script): `test-random-effect-validation.R` 19 tests, 0 failures (the
-new test fails on `dev`); full suite 0 failures, 0 errors, 3 skips, 9171
-passes; R CMD check: tests OK, the 2 NOTEs already on `dev`;
-`phased-estimation.qmd` renders (`random` chunk 2168.93 / 1863.91, sigma_R
-0.304). On a 6973P-C runner with 3b2c370, the setup step flagged the
-runner and set Haswell, and the article's `random` chunk gave 2168.93 /
-1863.91 and sigma_R 0.304; with the variable unset, `opal_build()` failed
-with the new message.
+Verification: on 3b2c370, the full suite (0 failures, 0 errors, 3 skips,
+9171 passes), R CMD check (tests OK, the 2 NOTEs already on `dev`) and the
+`phased-estimation.qmd` render (`random` chunk 2168.93 / 1863.91, sigma_R
+0.304). The later commits change only the BLAS check, its message and their
+tests, and were checked with `test-random-effect-validation.R` (21 tests, 0
+failures at e7749a2), `test-benchmark-models.R` and `check-blas.R` (one
+line, exit 0; exit 2 with an injected NaN). Review fixes (6bef8fc): wording,
+exit status 2 for a fault, no empty library name in the message. Copilot's
+comment (ef58f0c, e7749a2): a NaN or NA result no longer makes the check
+itself error (which would have replaced the start check's message, or
+skipped CI's Haswell fallback); it counts as a fault, and an error inside
+the opal check never replaces the start check's error. On a 6973P-C runner
+with 3b2c370, the setup step flagged the runner and set Haswell, and the
+article's `random` chunk gave 2168.93 / 1863.91 and sigma_R 0.304; with the
+variable unset, `opal_build()` failed with the new message.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

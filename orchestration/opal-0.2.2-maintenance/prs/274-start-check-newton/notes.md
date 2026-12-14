@@ -177,3 +177,26 @@ Commit ef58f0c on 6bef8fc:
 The #279 and #270 branches are restacked on ef58f0c: 279 is ddd7bff (the
 test file's appended blocks conflicted; both kept), and 270 is e299be0. The
 four affected test files pass on e299be0.
+
+## Review 2 (review-copilot-fix.md on claude/opal-0.2.2-maintenance-274-review2, cdd1a2f)
+
+Commit e7749a2 on ef58f0c. It is on fork branch `tmp-274-review2-fixes`
+only; `274-start-check-newton` stays at ef58f0c until the review.
+
+* S1: the message test's BLAS part is optional (`(; .*)?`), so it passes
+  when R cannot name the BLAS library (Windows). Checked against both forms
+  of the message.
+* N1: `pr-draft.md`'s verification paragraph is refreshed and mentions the
+  Copilot fix.
+* N2: the NaN path through `opal_build()`: with `.opal_blas_results()`
+  mocked to NaN and a Newton dropout, the error names the dropout and the
+  BLAS remedy.
+* N3: `tryCatch()` around `.opal_blas_faulty()` in the error path. Test: a
+  mocked error inside the check leaves the start check's error and advice.
+* N4: `helper-benchmark.R` records `OPENBLAS_CORETYPE` with the thread
+  variables (`source_md5` is metadata only, never compared); the line break
+  in `check-blas.R`'s comment is fixed.
+
+Verification on e7749a2: `test-random-effect-validation.R` 21 tests, 0
+failures; `test-benchmark-models.R` 16 tests, 0 failures, 1 skip;
+`check-blas.R` passes (one line, exit 0).

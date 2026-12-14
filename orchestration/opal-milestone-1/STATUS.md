@@ -19,7 +19,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W4 | #241 | **merged as PR #268** (dev 3467c8d) | W2 | wave 2 | §5.5/§7 versions plus a map from the start |
 | W5 | #242 | draft | W3, W4 | no | inv. 4, 5; no contract bump |
 | W6 | #243 | draft | W5 | no | principle 3; inv. 2, 9 |
-| W7 | #244 | draft | W3, W4 | no | inv. 10; §11 verb naming question |
+| W7 | #244 | **merged as PR #282** (dev a63d9f1) | W3, W4 | no | inv. 10; §11 verb naming question |
 | W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
 | W10 | #246 | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
 | W11 | #247 | **merged as PR #262** (dev 42ea2f4) | W1 | wave 2 | inv. 8; no converter in 1a |
@@ -260,3 +260,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-14: user: add the form registry to the end-of-wave DESIGN proposals, and do not limit selectivity to 6 parameters (splines with any number of nodes). Both recorded in README 'End-of-wave 3 DESIGN.md proposals'; item (2) (where spline knots live) to settle before #243/#246 so 1a reserves it.
 * 2026-12-14: user decided: reserve spline knot positions (form options that are not parameters) in stage 1a. Goes into #243's brief (spec + setup stage message); asked about other cheap 1a reservations.
 * 2026-12-14: user approved the 1a reservation review (incl. existing features used by the SS3 case studies io-yft, epo-bet, npo-swo and the MFCL swpo-alb case study, plus design-doc future features). Started `Worker: opal milestone 1; 1a reservation review` (opus, report only; sandbox branch claude/opal-milestone-1-reservations). Its decisions go to the user before #243 starts.
+* 2026-12-14: user merged PR 283 (#274) and PR 282 (#244); upstream dev 6e7878b; fork dev fast-forwarded (orchestrator). #244 worker archived (~$25: pre-PR review, lead decisions, Copilot, two independent fix reviews); notes and draft copied here, also #274's. Held for a later cleanup PR: the 4 nits of #244 review 3 (prs/244-verbs/review-3.md on claude/opal-milestone-1-244-review3). Sent: maintenance worker to rebase 279 onto dev (--onto from e7749a2) then 270 (conflicts -> tmp-* first); #242 worker to rebase onto dev, check verbs vs the legacy record (hash coverage, cfg$legacy carried), push to tmp-242-rebase only for review.

@@ -201,3 +201,44 @@ Fork branch `tmp-242-rebase` (for review; `242-legacy-preset` unchanged at
 * Verification on dd71442: test-opal-legacy.R passes; R CMD check
   (NOT_CRAN, --no-manual --ignore-vignettes): 2 NOTEs as on dev; tests
   FAIL 0 | WARN 32 | SKIP 6 | PASS 10173.
+
+## Second review fixes (review-rebase.md on claude/opal-milestone-1-242-review2 @ fd30ac2)
+
+Fork branch `tmp-242-review3-fixes` @ ae6861b: one commit on dd71442
+(`242-legacy-preset` and `tmp-242-rebase` not pushed). Every new test was
+run against dd71442's `R/opal-legacy.R`/`R/opal-verbs.R` and failed (6
+tests: B1, B2, S1, S2, N3, D1), and passes now.
+
+* B1: `.opal_legacy_apply_shape()` restores list elements by name only;
+  when the element set changed it shapes each surviving element by name
+  and keeps the current names/attributes; unnamed lists only by position
+  when the lengths agree. Tests: the reviewer's sequence (priors and
+  lambdas swap fields: all other fields identical to the source, finite
+  objective) and the prior swap (each prior's index names its parameter).
+* B2: after the record's `first_yr` is restored, `first_yr_catch` =
+  `first_catch_step + first_yr - 1`. Test: opakapaka with first_yr 1949,
+  first_yr_catch 1953, B0 edited by 1e-12: first_yr_catch 1953 and the
+  objective identical to the source data's at the same parameters.
+* S1: the adapter reads a parameter table in which fleets without a
+  `length_comp_theta`/`weight_comp_theta` row (when compositions of that
+  type exist) get 1 (0 on the log scale), fixed. Test: after
+  `weights(distribution = "multinomial")` the model runs; log_lf_tau is
+  fixed for all fleets. The objective is the source's less the prior terms
+  of the removed elements: 0.2.0 counts priors on fixed parameters, and
+  removing the rows removes their priors (lambda-0 placeholder). Checked to
+  1e-12 against the explicit dnorm terms. Not identical to the source, as
+  the review suggested: the difference is the removed priors.
+* S2: `cpue_data` year/month/metric restored only under a hash of the
+  index rows, fleets, index timing and catchability version_map (new
+  `columns$cpue_hash`), else from the tables. Test: baseline after
+  `vary(catchability, by_seasons())`: year from ts, (ts, month) pairs as the
+  source.
+* Sweep of positional restores: map levels (only when setequal), map order
+  (setequal), the catch cells (hash), first_yr (one scalar, now consistent
+  with first_yr_catch). No other.
+* N1: spec §8.3 priors row sentence (opal_mcmc() tempering warning).
+  N2: §8.4 sentence (form/length_time/biology_timing equivalent at
+  fraction 0). N3: some random flags -> `stage_random_effects` (test).
+  N4: ?init_from: call it before adding versions. D1: `verb_phase_table`
+  message in `parameter_values()` (R/opal-verbs.R, #244's file, 8 lines;
+  spec §9.3 row; test).

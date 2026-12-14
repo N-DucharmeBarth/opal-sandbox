@@ -242,3 +242,6 @@ tests: B1, B2, S1, S2, N3, D1), and passes now.
   N4: ?init_from: call it before adding versions. D1: `verb_phase_table`
   message in `parameter_values()` (R/opal-verbs.R, #244's file, 8 lines;
   spec §9.3 row; test).
+* Verification on ae6861b: R CMD check (NOT_CRAN, --no-manual
+  --ignore-vignettes): 2 NOTEs as on dev; tests FAIL 0 | WARN 32 | SKIP 6 |
+  PASS 10205.

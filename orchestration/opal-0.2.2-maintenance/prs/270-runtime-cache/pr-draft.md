@@ -19,20 +19,28 @@ clearing the caches brought it back to 0.7 GB.
 
 * Both caches share one least-recently-used limit,
   `getOption("opal.runtime_cache_size", 4)`. `0` keeps none, `Inf` keeps
-  all, and any other non-whole or negative value is an error. The same
-  session now peaks at 2.3 GB (3.6 GB with a limit of 8), with the same
-  step times within run-to-run noise. A dropped runtime is rebuilt when it
-  is needed: a stored fit's is rebuilt and checked against the fit, and an
-  unfitted object's start is checked again.
-* New exported `opal_clear_cache()` drops every cached runtime and runs
-  `gc()`.
+  all, and any other non-whole or negative value is an error, raised before
+  any optimisation. The same session now peaks at 2.3 GB (3.6 GB with a
+  limit of 8). Using an object whose runtime was dropped costs one rebuild,
+  about the build time: a stored fit's runtime is rebuilt and checked
+  against the fit. In this session that is about 30 s over ten minutes
+  (+16 s in the multistart, which rebuilt the evicted fit's runtime, and
+  +7 to +10 s in the profile and the refits).
+* A start checked in this session is not checked again: a short record of
+  checked identities (no tapes, never evicted) lets `opal_build()` skip the
+  rebuild of a built object and lets an evicted random-effect runtime be
+  rebuilt without a new start check. A first fit checks the start once and a
+  refit none, at any limit (as #279 intended).
+* A lowered limit applies at the next cache access.
+* New exported `opal_clear_cache()` drops every cached runtime (and the
+  record of checked starts) and runs `gc()`.
 
 | Step | RSS before (MB) | after, limit 4 | after, limit 8 |
 | --- | --- | --- | --- |
 | RE fit | 1532 | 1541 | 1534 |
-| RE profile x3 | 5479 | 2306 | 3388 |
-| RE multistart x3 | 6985 | 2038 | 2666 |
-| RE refits x3 | 8444 | 2097 | 3609 |
+| RE profile x3 | 5479 | 2283 | 3388 |
+| RE multistart x3 | 6985 | 2074 | 2666 |
+| RE refits x3 | 8444 | 2054 | 3609 |
 
 Stacked on the #274 and #279 branches; rebased onto `dev` once they merge.
 
@@ -60,11 +68,13 @@ checked against the fit.
 - [x] Backward compatibility considered, and any breaking change documented (new option and export; no change to existing signatures)
 - [x] Roxygen documentation regenerated if signatures changed (`opal_clear_cache.Rd`, `NAMESPACE`)
 
-Verification: full suite 0 failures, 0 errors, 3 skips, 9202 passes; R CMD
+Verification: full suite 0 failures, 0 errors, 3 skips, 9230 passes; R CMD
 check: tests OK, the 2 NOTEs already on `dev`; `phased-estimation.qmd`
 renders with unchanged values (2168.93 / 1863.91, sigma_R 0.3037869). New
 tests: `test-runtime-cache.R` (limit and recency, a fit after its runtime was
-dropped, limit 0 / invalid / `Inf`).
+dropped, limit 0 / invalid / `Inf`, an invalid option before the
+optimisation, no extra start checks at limits 0, 1 and 4, a lowered limit,
+the order shared by both caches).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

@@ -1,6 +1,6 @@
 # #270 runtime cache eviction: worker notes
 
-Fork branch `270-runtime-cache`, one commit (8d33945, first 4d94533) stacked on
+Fork branch `270-runtime-cache`, two commits (8d33945, first 4d94533; review fixes f3d8eb5) stacked on
 `279-start-check-once` c8901b7 (itself on `274-start-check-newton`); to be
 rebased onto `upstream/dev` after #274 and #279 merge. Files: `R/opal-cache.R`
 (new), `R/opal-fit.R`, `R/opal-io.R`, `R/opal-lifecycle.R`,
@@ -20,25 +20,34 @@ values), `opal_multistart()` (start plus 2 jitters), 3 refits; then the
 results are dropped and the caches cleared. Resident memory (VmRSS, after
 `gc()`), cached runtimes in both caches, and the step's seconds:
 
-| Step | before: RSS MB / runtimes / s | limit 4 (default) | limit 8 |
-| --- | --- | --- | --- |
-| start | 370 / 0 / 0 | 370 / 0 / 0 | 370 / 0 / 0 |
-| fixed fit | 424 / 3 / 2 | 429 / 3 / 1 | 430 / 3 / 2 |
-| RE build | 1020 / 4 / 9 | 1019 / 4 / 9 | 1020 / 4 / 10 |
-| RE fit | 1532 / 6 / 46 | 1541 / 4 / 40 | 1534 / 6 / 42 |
-| RE phased fit | 2042 / 8 / 40 | 2036 / 4 / 36 | 2048 / 8 / 36 |
-| RE profile x3 | 5479 / 17 / 163 | 2306 / 4 / 162 | 3388 / 8 / 168 |
-| RE multistart x3 | 6985 / 22 / 208 | 2038 / 4 / 236 | 2666 / 8 / 221 |
-| RE refits x3 | 8444 / 25 / 122 | 2097 / 4 / 138 | 3609 / 8 / 136 |
-| drop results | 8444 / 25 / 0 | 2097 / 4 / 0 | 3609 / 8 / 0 |
-| clear caches | 660 / 0 / 1 | 590 / 0 / 0 | 586 / 0 / 1 |
+| Step | before: RSS MB / runtimes / s | limit 4, 8d33945 | limit 8, 8d33945 | limit 4, review fixes |
+| --- | --- | --- | --- | --- |
+| start | 370 / 0 / 0 | 370 / 0 / 0 | 370 / 0 / 0 | 370 / 0 / 0 |
+| fixed fit | 424 / 3 / 2 | 429 / 3 / 1 | 430 / 3 / 2 | 426 / 3 / 1 |
+| RE build | 1020 / 4 / 9 | 1019 / 4 / 9 | 1020 / 4 / 10 | 1016 / 4 / 9 |
+| RE fit | 1532 / 6 / 46 | 1541 / 4 / 40 | 1534 / 6 / 42 | 1539 / 4 / 43 |
+| RE phased fit | 2042 / 8 / 40 | 2036 / 4 / 36 | 2048 / 8 / 36 | 1491 / 4 / 37 |
+| RE profile x3 | 5479 / 17 / 163 | 2306 / 4 / 162 | 3388 / 8 / 168 | 2283 / 4 / 170 |
+| RE multistart x3 | 6985 / 22 / 208 | 2038 / 4 / 236 | 2666 / 8 / 221 | 2074 / 4 / 224 |
+| RE refits x3 | 8444 / 25 / 122 | 2097 / 4 / 138 | 3609 / 8 / 136 | 2054 / 4 / 132 |
+| drop results | 8444 / 25 / 0 | 2097 / 4 / 0 | 3609 / 8 / 0 | 2054 / 4 / 0 |
+| clear caches | 660 / 0 / 1 | 590 / 0 / 0 | 586 / 0 / 1 | 617 / 0 / 0 |
 
 "before" is f7ad258 (no limit; its caches were cleared by hand at the end).
 Each random-effect runtime is about 0.5 GB. Dropping the results frees
-nothing: the cache holds the runtimes. The step times vary by about 10%
-between runs. Limits 4 and 8 give the same times, so the differences from
-"before" are noise rather than rebuilds (a rebuild costs about 10 s, like the
-RE build).
+nothing: the cache holds the runtimes.
+
+Time cost (corrected after review S3; the first version called the
+differences noise, which the table does not support). Using an object whose
+runtime was evicted costs one rebuild, about the build time (~10 s for this
+model). At 8d33945 an unfitted object's rebuild also re-ran the start check;
+since the review fixes it does not (the checked-identity record), so the
+remaining cost is the rebuild itself: a fitted object's runtime is rebuilt
+and checked against the stored fit. In this session that is about +16 s in
+the multistart (rebuilding `fit_random`'s runtime, evicted by the profile)
+and +7 to +10 s in the profile and the refit loop, about 30 s over ~10
+minutes, against 6.4 GB less memory. Step times also vary by a few seconds
+between runs.
 
 Refits of the same object add a cache entry each, because the identity
 includes the fit's diagnostics (timings); with the limit this no longer
@@ -95,3 +104,44 @@ Restacked onto #279's review fixes (c8901b7) as 8d33945: no conflicts;
   in turn rebuilds more often; the option raises the limit.
 * `check_pkgdown()` could not run here (the quarto R package is not
   installed; same on the base); CI's pkgdown job checks the reference index.
+
+## Review round (review.md on claude/opal-0.2.2-maintenance-270-review, de1647b)
+
+Commit f3d8eb5 on 8d33945:
+
+* S1: `.opal_cache_limit()` is called in `opal_build()` and in both cache
+  helpers (before `assign()`), so an invalid option errors before a fit's
+  optimisation. Test: a bad option after `opal_build()`; `opal_fit()` errors
+  with 0 calls of `.opal_optimise_passes()` (1 on 8d33945).
+* S2: `.opal_cache_state$checked`, the identities of unfitted objects whose
+  start was checked in this session (hashes only, never evicted, cleared by
+  `opal_clear_cache()`). `opal_build()` of a built object with a recorded
+  identity skips the warm-up rebuild; `opal_rtmb()` rebuilds an unfitted
+  object with estimated random effects and a recorded identity with
+  `check = FALSE` (a newly constructed runtime, as after the check's reset).
+  `.opal_obj_has_random()` keeps objects whose random blocks are all mapped
+  on the fixed-effect check (the full suite caught that case). Test: at
+  limits 0, 1 and 4, a first random-effect fit runs 1 check, a refit of the
+  built object after two other builds 0, `opal_rtmb()` 0, and after
+  `opal_clear_cache()` a build checks again (fails on 8d33945).
+* S3: re-measured (table above, last column) and the cost stated in notes
+  and PR text.
+* N1: `.opal_cache_get()` also evicts, so a lowered limit applies at the next
+  access. Test (fails on 8d33945).
+* N2: test of the order shared by both caches (pins existing behaviour, so it
+  passes on 8d33945 too).
+* N3: one runtime can take two slots on the legacy `opal_fit` paths
+  (`update_opal_fit()` and `opal_from_fit()` store it under two ids); that
+  only lowers the effective limit there. Comment in `R/opal-cache.R`.
+* N4: `opal_obj()` ("cached within the current session, a bounded number"),
+  `opal_build()`/`opal_rtmb()` (`fresh`, `@seealso`) and `opal_read()`
+  (`@seealso`) link `opal_clear_cache()`; Rd regenerated (`opal_obj.Rd`,
+  `opal_build.Rd`, `opal_io.Rd`, `opal_clear_cache.Rd`).
+* D2: the example sets the option and restores it. D1 is recorded by the
+  orchestrator for the end-of-wave DESIGN proposals.
+
+Verification on f3d8eb5: full suite 0 failures, 0 errors, 3 skips, 9230
+passes; R CMD check tests OK, the 2 NOTEs already on `dev` (new Rd and
+example check cleanly); `phased-estimation.qmd` rendered on the first
+version of this commit (before `.opal_obj_has_random()`, which does not
+touch that model): 2168.93 / 1863.91, sigma_R 0.3037869, unchanged.

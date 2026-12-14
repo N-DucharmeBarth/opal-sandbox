@@ -42,7 +42,7 @@ clearing the caches brought it back to 0.7 GB.
 | RE multistart x3 | 6985 | 2074 | 2666 |
 | RE refits x3 | 8444 | 2054 | 3609 |
 
-Stacked on the #274 and #279 branches; rebased onto `dev` once they merge.
+Stacked on #279's branch (`dev` 6e7878b has #274); rebased onto `dev` once #279 merges.
 
 **NEWS** (for the 0.2.2 section):
 

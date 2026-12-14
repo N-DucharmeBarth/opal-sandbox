@@ -36,8 +36,7 @@ Closes #279.
    stored model configuration and metadata; the test runs it verbatim). Elsewhere the
    message is unchanged.
 
-Stacked on #274's branch (both edit the start check's file); rebased onto
-`dev` once #274 merges.
+Based on `dev` 6e7878b (with #274, PR 283, merged).
 
 **NEWS** (for the 0.2.2 section):
 
@@ -65,11 +64,11 @@ Identical fits (objective and `last_par_best`); fewer evaluations.
 - [x] Backward compatibility considered, and any breaking change documented (no API change; one error message extended)
 - [x] Roxygen documentation regenerated if signatures changed (no signature changes)
 
-Verification: both changed test files pass, and the four new tests fail on
-the base; full suite 0 failures, 0 errors, 3 skips, 9187 passes; R CMD check:
-tests OK, the 2 NOTEs already on `dev`; `phased-estimation.qmd` renders with
-the same values as before (`random` chunk 2168.93 / 1863.91, sigma_R
-0.3037869).
+Verification: on 574dcf8 (`dev` 6e7878b): full suite 0 failures, 0 errors,
+3 skips, 9412 passes; R CMD check: tests OK, the 2 NOTEs already on `dev`.
+The four new tests fail on the base. Before the rebase (on #274's branch),
+`phased-estimation.qmd` rendered with the same values as before (`random`
+chunk 2168.93 / 1863.91, sigma_R 0.3037869).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

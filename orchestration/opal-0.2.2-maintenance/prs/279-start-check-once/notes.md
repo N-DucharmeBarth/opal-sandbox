@@ -1,6 +1,6 @@
 # #279 start check once per fit; jitter and read-time recovery: worker notes
 
-Fork branch `279-start-check-once`, now dae48ae + 119e33d (were f7ad258 + c8901b7, then e57a1d3 + ddd7bff; restacked on 274 e7749a2), stacked on
+Fork branch `279-start-check-once`, now 405e698 + 574dcf8 on `upstream/dev` 6e7878b (#274 merged as PR 283; earlier f7ad258 + c8901b7, e57a1d3 + ddd7bff, dae48ae + 119e33d), stacked on
 `274-start-check-newton` 6bef8fc (both edit the start check's file); to be
 rebased onto `upstream/dev` once #274 merges. Files: `R/opal-lifecycle.R`,
 `R/opal-multistart.R`, `R/opal-object.R` (comment only), `R/opal-fit.R`,
@@ -105,3 +105,10 @@ Commit c8901b7 on f7ad258:
 Verification on c8901b7: `test-makeadfun-args-reserved.R` and
 `test-random-effect-validation.R` pass. The #270 branch is restacked on
 c8901b7.
+
+## Rebase onto dev 6e7878b (#274 merged)
+
+`git rebase --onto upstream/dev e7749a2`, no conflicts: 405e698 + 574dcf8.
+Full suite 0 failures, 0 errors, 3 skips, 9412 passes (dev now has PR 282's
+verbs); R CMD check tests OK, the 2 NOTEs already on `dev`. Pushed with
+lease (was 119e33d).

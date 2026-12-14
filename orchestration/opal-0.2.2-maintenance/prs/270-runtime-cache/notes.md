@@ -1,6 +1,6 @@
 # #270 runtime cache eviction: worker notes
 
-Fork branch `270-runtime-cache`, two commits, now e2cec9e + 98d1fe3 (were 8d33945 and f3d8eb5, then d550f7f + e299be0; restacked on 279 119e33d) stacked on
+Fork branch `270-runtime-cache`, two commits, now a3ce5a7 + 4a57132 on 279 574dcf8 (earlier 8d33945 + f3d8eb5, d550f7f + e299be0, e2cec9e + 98d1fe3) stacked on
 `279-start-check-once` c8901b7 (itself on `274-start-check-newton`); to be
 rebased onto `upstream/dev` after #274 and #279 merge. Files: `R/opal-cache.R`
 (new), `R/opal-fit.R`, `R/opal-io.R`, `R/opal-lifecycle.R`,
@@ -145,3 +145,11 @@ passes; R CMD check tests OK, the 2 NOTEs already on `dev` (new Rd and
 example check cleanly); `phased-estimation.qmd` rendered on the first
 version of this commit (before `.opal_obj_has_random()`, which does not
 touch that model): 2168.93 / 1863.91, sigma_R 0.3037869, unchanged.
+
+## Restack on 279 574dcf8 (dev 6e7878b)
+
+`git rebase --onto 574dcf8 119e33d`, no conflicts: a3ce5a7 + 4a57132.
+Roxygen 8.1.1 writes nothing (docs in sync with the new base). On 4a57132:
+`test-random-effect-validation.R` 24, `test-makeadfun-args-reserved.R` 10,
+`test-runtime-cache.R` 7, `test-opal-object.R` 21, `test-benchmark-models.R`
+16 (1 skip) tests, 0 failures. Pushed with lease (was 98d1fe3).

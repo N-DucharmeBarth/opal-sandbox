@@ -24,6 +24,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W10 | #246 | draft | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
 | W11 | #247 | **merged as PR #262** (dev 42ea2f4) | W1 | wave 2 | inv. 8; no converter in 1a |
 | W14 | #281 | open (milestone "Stage 1b: new engine") | - | not milestone 1; 1a reserves via #243 spec text (gap-routing R1) | §6/§7 phases: random effects as penalised fixed effects before the last phase (user option 1) |
+| W15 | #285 | open (format reservations R1, R2, R4, R8, D5) | #242 | after #242 merges; before #243 | spec §1, §7; inv. 4, 5 |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
 | W12 | #255 | **merged as PR #258** (dev 323ad5f) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
 | W13 | #256 | **merged as PR #257** (dev ba1ff33) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
@@ -267,3 +268,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-14: 279-start-check-once rebased clean @ 574dcf8 on 6e7878b (full suite 9412 pass, check as dev); 270-runtime-cache @ 4a57132 on it. Notes 1d8fcad. Started final independent review of #279 (opus; its review-fix commit was never independently reviewed; branch claude/opal-0.2.2-maintenance-279-review2) before the open-PR command.
 * 2026-12-14: user accepted the reservation recommendations (R1-R13, R15; R14 deferred; R4 by month; R11 priors on the estimation scale; D5 stored catchability uncentred). Routing in gap-routing.md; follow-up issue draft 19 (R1, R2, R4, R8, D5; after #242, before #243); post command sent. #246 brief gets R11; #246 start now (review landed).
 * 2026-12-14: started `Worker: opal milestone 1; #246 data-driven defaults` (opus; fork 246-data-driven-defaults; sandbox claude/opal-milestone-1-246-data-driven-defaults).
+* 2026-12-14: user posted issue draft 19 as #285 (milestone 1). Order: #242 -> #285 -> #243.

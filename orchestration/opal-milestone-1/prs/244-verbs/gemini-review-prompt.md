@@ -3,9 +3,11 @@ You are an independent code reviewer for the R package opal (fisheries stock ass
 Setup (in a terminal):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-244 && cd opal-review-244
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 244-verbs
-  git diff origin/dev...fork/244-verbs     # issue #244: two commits on dev 3efc6f8 (head 2ee7308, or later if a fix commit has landed)
+  git diff origin/dev...fork/244-verbs     # issue #244, PR 282: five commits on dev 3efc6f8 (head cf7ae9d, or later)
   git checkout fork/244-verbs
 Read the diff in full, plus dev/CONFIG-SPEC.md §5 (tables), §6.2 (verbs) and §9.3 (messages) and dev/DESIGN.md §2, §5-7, §11 as changed on the branch. If R is available, run devtools::test(filter = "opal-verbs|opal-config") and reproduce any claim you make.
+
+Also already fixed (do not repeat): five Copilot comments (form() on a mirrored age version leaving the other fleet with two active components; double-normal slots 5-6 starting outside their bounds; same-form reset keeping form-specific rows; version-blind input lookup for derived starts; partition() name collisions) and two further review rounds (by_mirror() one-component rule; same-form reset keeping rows without a derivable default; CONFIG-SPEC §9.5 stage row for fixed length selectivity). Since 87abef3 the vary() patterns are named by_blocks()/by_seasons()/by_devs()/by_mirror()/by_partitions() and selectivity_at_length exists (project lead's decisions).
 
 Already found by a pre-PR review and fixed in 2ee7308 (do not repeat; do check sibling code for the same kind of bug): timing() on catch duplicating split rows when called twice; form() on one selectivity component switching off the other component of a version shared with a mirrored fleet; fixed-effect deviation SDs estimated; missing verb-equals-direct-edit tests (blocks, partitions, devs, process_error, double Richards, growth, initial_state deviations, index timing steps); setting() refusing an unset n_age; move() after vary() on movement; dispersion-row placement; vary() over an existing pattern; summary() counting random effects.
 
@@ -19,7 +21,7 @@ Intended design decisions (made by the project lead; do not report them as bugs,
 5. Deviations (devs(), process_error()): one deviation per version and step; SD row init 0.2, estimated only for random effects.
 6. Calendar, age and grid settings (dt, first_year, last_year, year_start_month, n_age, min_age, length_bin_*, weight_bin_*) and preset are read-only once set; setting() refuses them with a message to rebuild.
 7. weights() with a Dirichlet distribution adds the composition_dispersion row (theta fixed at 1, as 0.2.0); multinomial removes it.
-8. Known follow-ups, not in this PR: recruitment deviation rows keyed by pool; move() keyed by area name rather than position; a selectivity_at_length parameter for fixed length selectivity; verb names (a by_*() rename of the vary() patterns is under discussion).
+8. Known follow-ups, not in this PR: recruitment deviation rows keyed by pool; move() keyed by area name rather than position.
 
 Review areas (examples, not a checklist):
 1. Bugs: verbs applied twice or in different orders; mirrored, varied and multi-version targets; NA and empty inputs; vectors per matched row in priors()/parameter_values(); unknown names; one fleet, one season, no indices or compositions.

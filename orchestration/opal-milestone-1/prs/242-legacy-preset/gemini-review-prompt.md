@@ -3,7 +3,7 @@ You are an independent code reviewer for the R package opal (fisheries stock ass
 Setup (in a terminal):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-242 && cd opal-review-242
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 242-legacy-preset
-  git diff origin/dev...fork/242-legacy-preset     # issue #242, rebased on dev after the #244 verbs PR
+  git diff origin/dev...fork/242-legacy-preset     # issue #242: four commits on dev 6e7878b (head ae6861b, or later)
   git checkout fork/242-legacy-preset
 Read the diff in full (R/opal-legacy.R, tests/testthat/test-opal-legacy.R, the opal_config() change in R/opal-config.R, test-golden-opaka.R), plus dev/CONFIG-SPEC.md §5.3, §6.1, §8 and §9 and dev/DESIGN.md §5-7 (invariants 4 and 5) as changed on the branch. If R is available, run devtools::test(filter = "opal-legacy|golden-opaka") with NOT_CRAN=true and reproduce any claim you make.
 
@@ -18,7 +18,7 @@ Intended design decisions (made by the project lead; do not report them as bugs,
 6. Until #243 (opal_setup) there is no opal_obj(cfg) entry point; tests use the internal adapter. Until #246 the legacy preset's opal_config() writes default logistic forms and no biology versions.
 7. Recomputed io_yft integer sample sizes differ by 1 where the effective n is a half-integer (15 of 1114 samples), as spec §8.5 says.
 
-Already found by a pre-PR review and fixed (do not repeat): edited likelihood lambdas dropped by the record; init_from() on a fitted object re-taping the model; four untested adapter behaviours; error ids and message wording.
+Already found and fixed (do not repeat): edited likelihood lambdas dropped by the record; init_from() on a fitted object re-taping the model; four untested adapter behaviours; error ids and message wording; mixed prior types across fleets after form() (now lambda 0); list names restored by position after verb edits; first_yr_catch in step units vs a calendar first_yr; weights(multinomial) leaving an import unrunnable (the objective then differs from the source only by the constant priors on the removed fixed dispersion elements); index year/month/metric restored by position. The verbs (#244, merged) must carry cfg$legacy unchanged and every verb edit must reach the 0.2.0 inputs or be rejected: look hard for any edit the adapter silently ignores.
 
 Review areas (examples, not a checklist):
 1. Bugs: edits that the record's hashes do not cover (an edited table whose change is silently ignored is the worst case); partial edits; one fleet, one index, no compositions, weight compositions, random effects, phases, mapped-off parameters; rlang hash stability.

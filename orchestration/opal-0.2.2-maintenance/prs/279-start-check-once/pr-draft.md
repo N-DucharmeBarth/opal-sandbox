@@ -32,7 +32,8 @@ Closes #279.
    file saved with an unsupported value (`intern = TRUE`, or `integrate`,
    `profile`, `ADreport` set), `opal_read()` now says to recover the
    configuration with `readRDS()`, drop the entry and rebuild with
-   `opal_obj()`, with an example naming the file's entries. Elsewhere the
+   `opal_obj()`, with an example naming the file's entries (it keeps the
+   stored model configuration and metadata; the test runs it verbatim). Elsewhere the
    message is unchanged.
 
 Stacked on #274's branch (both edit the start check's file); rebased onto

@@ -84,3 +84,24 @@ On f7ad258 (R 4.6.2, installed package):
 * The read-time check runs before `validate_opal_obj()` on a list that
   passed the checksum; a non-list `makeadfun_args` falls through to
   `validate_opal_obj()`'s own error.
+
+## Review round (review.md on claude/opal-0.2.2-maintenance-279-review, 815eda3)
+
+Commit c8901b7 on f7ad258:
+
+* S1: the `opal_read()` example also passes `model = y$configuration$model`
+  and `metadata = y$provenance$metadata`. New test case: an unbuilt object
+  configured by the bundled "baseline" model, with metadata, saved with
+  `intern = TRUE`; the message's example code is extracted and evaluated
+  verbatim; the result keeps model and metadata and builds.
+* N1: the read test's file is resealed (`.opal_obj_identity()`), as
+  `opal_save()` would have written it.
+* N2: comment only (the jitter centre still tapes the random-effect Hessian;
+  avoiding it would need another runtime mode). No follow-up proposed: the
+  taping is the same one the fit itself needs next.
+* N3: `.opal_refit_runtime()`'s comment states the precondition (called
+  after `opal_build(x)`).
+
+Verification on c8901b7: `test-makeadfun-args-reserved.R` and
+`test-random-effect-validation.R` pass. The #270 branch is restacked on
+c8901b7.

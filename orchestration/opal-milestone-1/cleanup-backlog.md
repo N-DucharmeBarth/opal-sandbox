@@ -1,0 +1,30 @@
+# Milestone 1 cleanup backlog (one small PR, before the milestone closes)
+
+Items held from reviews or raised by the project lead; each goes through the
+usual pre-PR and independent review. Keep this list current; strike items as
+they land.
+
+## Docs
+* **`opal_data()` time columns (user, 2026-12-14, after a development meeting).**
+  The `form()` reference example shows a catch table with `year`, and readers
+  asked whether `year` should be a generic time step or a fractional year.
+  State plainly in `?opal_data` (and the catch/indices/compositions argument
+  docs, and the examples of `form()` and the other verbs that build data):
+  `year` is the integer calendar year; within-year timing is `month` (1-12) or
+  `season` (a `seasons` row), NA for annual data; never a model step or a
+  fractional year (1992.25); `opal_config(dt, year_start_month)` maps calendar
+  time to steps and fractions (CONFIG-SPEC §3.2, §4; DESIGN invariant 8).
+  Consider a short "Time in opal" paragraph or article section with one
+  example (quarterly catch, annual and quarterly `dt`).
+
+## Held review nits
+* #244 review 3 (prs/244-verbs/review-3.md): test gaps (one-component
+  helper's "none" guard, growth reset guard, partial overlap), third
+  `verb_form_reset` text missing from §9.3, `?form` "fixed length
+  selectivity" wording.
+* #242 review 3 (prs/242-legacy-preset/review-3.md): N1 spec sentence on the
+  constant prior offset after `weights(multinomial)`; N2 cpue hash covers
+  index values (a value-only edit replaces io_yft's source year column); N3
+  stage message for a random flag on a fixed row; N4 spec §8.4 "never by
+  position" wording.
+* #279 final review N2: comment reflow in `R/opal-lifecycle.R`.

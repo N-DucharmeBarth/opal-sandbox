@@ -87,8 +87,9 @@ now uses correct BLAS kernels, where before random-effect fits failed.
 Verification: on 3b2c370, the full suite (0 failures, 0 errors, 3 skips,
 9171 passes), R CMD check (tests OK, the 2 NOTEs already on `dev`) and the
 `phased-estimation.qmd` render (`random` chunk 2168.93 / 1863.91, sigma_R
-0.304). The later commits change only the BLAS check, its message and their
-tests, and were checked with `test-random-effect-validation.R` (21 tests, 0
+0.304). The later commits change only the BLAS check, its message, their tests
+and the benchmark records (`helper-benchmark.R` also records
+`OPENBLAS_CORETYPE`), and were checked with `test-random-effect-validation.R` (21 tests, 0
 failures at e7749a2), `test-benchmark-models.R` and `check-blas.R` (one
 line, exit 0; exit 2 with an injected NaN). Review fixes (6bef8fc): wording,
 exit status 2 for a fault, no empty library name in the message. Copilot's

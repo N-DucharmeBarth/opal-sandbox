@@ -200,3 +200,10 @@ only; `274-start-check-newton` stays at ef58f0c until the review.
 Verification on e7749a2: `test-random-effect-validation.R` 21 tests, 0
 failures; `test-benchmark-models.R` 16 tests, 0 failures, 1 skip;
 `check-blas.R` passes (one line, exit 0).
+
+Review 3 (claude/opal-0.2.2-maintenance-274-review3): clean. Then
+`274-start-check-newton` was fast-forwarded to e7749a2, and 279 (dae48ae +
+119e33d) and 270 (e2cec9e + 98d1fe3) were restacked on it. On 98d1fe3:
+`test-random-effect-validation.R` 24, `test-makeadfun-args-reserved.R` 10,
+`test-runtime-cache.R` 7, `test-opal-object.R` 21 and
+`test-benchmark-models.R` 16 (1 skip) tests, 0 failures.

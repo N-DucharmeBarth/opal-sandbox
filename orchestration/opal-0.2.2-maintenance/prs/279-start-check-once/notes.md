@@ -1,6 +1,6 @@
 # #279 start check once per fit; jitter and read-time recovery: worker notes
 
-Fork branch `279-start-check-once`, now e57a1d3 + ddd7bff (were f7ad258 + c8901b7; restacked on ef58f0c), stacked on
+Fork branch `279-start-check-once`, now dae48ae + 119e33d (were f7ad258 + c8901b7, then e57a1d3 + ddd7bff; restacked on 274 e7749a2), stacked on
 `274-start-check-newton` 6bef8fc (both edit the start check's file); to be
 rebased onto `upstream/dev` once #274 merges. Files: `R/opal-lifecycle.R`,
 `R/opal-multistart.R`, `R/opal-object.R` (comment only), `R/opal-fit.R`,

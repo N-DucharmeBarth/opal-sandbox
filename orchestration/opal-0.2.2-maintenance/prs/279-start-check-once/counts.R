@@ -1,19 +1,16 @@
-suppressMessages({library(testthat); library(opal)})
-src <- Sys.getenv("OPAL_SRC")
-for (f in list.files(file.path(src, "tests/testthat"), "^helper", full.names = TRUE)) sys.source(f, envir = globalenv())
-n <- 0L; real <- opal:::.opal_runtime_start_check
-local_mocked_bindings(.opal_runtime_start_check = function(object) { n <<- n + 1L; real(object) }, .package = "opal")
-cnt <- function(label, expr) { n <<- 0L; force(expr); cat(sprintf("%-45s %d\n", label, n)) }
-x <- small_opal_object(TRUE)
-cnt("fit(unbuilt)", f1 <- opal_fit(x, check = FALSE))
-cnt("fit(unbuilt, check=TRUE)", opal_fit(x))
-b <- opal_build(x)
-cnt("fit(built)", opal_fit(b, check = FALSE))
-cnt("attach_fit(built, opt)", opal_attach_fit(b, f1$fit$opt, check = FALSE))
-cnt("jitter(fit,2)", opal_jitter(f1, 2, seed = 1))
-cnt("multistart(fit, 2 jitters)", opal_multistart(f1, opal_jitter(f1, 2, seed = 1)))
-cnt("profile(fit, log_sigma_r? first par, 2)", try(opal_profile(f1, names(f1$fit$opt$par)[1], f1$fit$opt$par[[1]] + c(-0.05, 0.05))))
-y <- small_opal_object(FALSE)
-cnt("FE fit(unbuilt)", fy <- opal_fit(y, check = FALSE))
-cnt("FE jitter(fit,2)", opal_jitter(fy, 2, seed = 1))
-cat("objective", format(f1$fit$opt$objective, digits = 17), "\n")
+suppressPackageStartupMessages({library(opal); library(testthat)})
+cat("opal from", find.package("opal"), "\n")
+source(file.path(Sys.getenv("TESTS"), "helper-opal-fit.R"))
+source(file.path(Sys.getenv("TESTS"), "helper-opal-object.R"))
+n <- 0L
+real <- opal:::.opal_runtime_start_check
+assignInNamespace(".opal_runtime_start_check", function(object) { n <<- n + 1L; real(object) }, "opal")
+count <- function(label, expr) { n <<- 0L; force(expr); cat(sprintf("%-40s %d\n", label, n)) }
+count("first fit (unbuilt)", fit <- opal_fit(small_opal_object(TRUE), check = FALSE))
+count("fit of built object", { b <- opal_build(small_opal_object(TRUE)); opal_fit(b, check = FALSE) })
+count("two-phase fit from unbuilt", {
+  x <- opal_build(small_opal_object(TRUE))
+  opal_fit(opal_update(x, phases = opal_phases(x, rdev_y = 2)), check = FALSE) })
+count("opal_profile, 2 values", opal_profile(fit, "log_B0", c(14.9, 15.1)))
+count("opal_jitter(fit, 2)", opal_jitter(fit, 2, seed = 1))
+cat("objective", sprintf("%.15g", fit$fit$opt$objective), "\n")

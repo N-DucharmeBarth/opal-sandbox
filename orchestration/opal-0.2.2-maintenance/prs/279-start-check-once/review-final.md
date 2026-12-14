@@ -4,8 +4,8 @@ Independent review of 574dcf8 (405e698 the change, 574dcf8 the fixes from the
 pre-PR review), diff `upstream/dev...574dcf8`, base `dev` 6e7878b (with #274,
 PR 283, and the #244 verbs). R 4.6.2; base (6e7878b), head (574dcf8) and
 "nofix" (574dcf8 with `R/opal-io.R` from 405e698) installed in separate
-libraries. Scripts: `blas.R`, `counts.R`, `legacy.R` (session scratchpad;
-their content is described below).
+libraries. Scripts in this folder: `review-final-blas.R`,
+`review-final-counts.R`, `review-final-legacy.R` (named `blas.R` etc. below).
 
 **Counts:** blocking 0, should-fix 0, nit 3, design questions 0.
 

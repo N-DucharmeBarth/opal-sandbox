@@ -84,3 +84,48 @@ Small edits to shared files (for #242's merge):
   covers every exported topic (checked by script; `pkgdown::check_pkgdown()`
   needs the quarto R package, not installed here). No vignette touched.
 * roxygen2 8.1.1 (as DESCRIPTION).
+
+## Pre-PR review fixes (review on claude/opal-milestone-1-244-review, bb88b8a)
+
+Commit 2ee7308 on d81c6cf (one commit). Each fix has a test; the new test
+file run against d81c6cf fails in every new test except the S4
+blocks/partitions coverage test (pure coverage: blocks and partitions were
+correct, only untested):
+
+* S1 `timing()` catch: split rows collapsed per (year, month, season, step),
+  shares summed, then expanded by the new pulses (two calls = one call;
+  key unique).
+* S2 `form()`: a shared, active other selectivity component is not
+  switched off; the target gets its own version (named after it, else
+  `<target>_none`), form "none", in its `version_map` rows, with
+  `verb_form_shared` (`.opal_switch_off()`).
+* S3 deviation SD estimated only for `effect = "random"` (`devs()` and
+  `process_error()`); spec rows aligned.
+* S4 full `identical()` tests: `devs()` (fixed with years, random),
+  `process_error()`, `blocks()`, `partitions()` (with parameter rows), double
+  Richards, growth cessation (t50 with `n_age`) and SD forms,
+  `initial_state(deviations = TRUE)`, `timing("index", steps = )`.
+  Surviving-mutant table rerun (9 mutants, script in the session
+  scratchpad): all 9 killed (partitions step, partitions copy, deviations
+  random, SD init, double Richards slots, initial bias adjustment, t50, SD
+  reference length, index steps).
+* S5 `setting()`: a read-only setting without a row may be set once;
+  remedies reworded (`n_age` "written by biology() (from #246)", `min_age`
+  "follows dt", weight grid "legacy preset (opal_from_legacy(), from
+  #242)").
+* N1 `move()` writes the rate into every movement version in use (no stray
+  "base"). N2 dispersion rows after the last `composition_dispersion` row.
+  N3 `blocks()`/`seasons()`/`partitions()` refuse a target with several or
+  shared versions (`verb_value`) and name versions after the target. N4
+  `summary()`: `n_estimated` (fixed effects) and `n_random`. N5 sentence in
+  `?initial_state`. N6 `spawning()` writes a new pool's timing row
+  (fraction 1); help says `recruitment()` is needed. N7 messages and help
+  name `biology()` "from #246". N8 `form()` with an unchanged form: message
+  `verb_form_reset` (new §9.3 id), documented as the way back to defaults.
+* DQ5 sentence in `?weights.opal_config` (theta fixed at 1 as 0.2.0;
+  `parameter_values(..., estimate = TRUE)`). DQ6 sentence in `?move`
+  (index is the position among the areas; reordering changes meaning).
+  DQ2, DQ6 layout: follow-ups, not here. DQ1/DQ7 go to the user with the PR.
+* Verification at 2ee7308: `test-opal-verbs.R` 181 expectations pass;
+  `R CMD check --no-manual --ignore-vignettes`: Status 2 NOTEs (the same
+  pre-existing ones), tests OK.

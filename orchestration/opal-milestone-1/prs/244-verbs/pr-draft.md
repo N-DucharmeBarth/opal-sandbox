@@ -31,11 +31,13 @@ rows go after the last row of the same kind; row names are reset.
 * `spawning(cfg, pool, group, fraction, output, share)`: `spawning` rows,
   the pool's spawning fraction, and a new pool's stock-recruit version.
 * `form(cfg, quantity, target, form, basis)` (new in the spec): the form
-  of the versions a target uses, and the form's default parameter rows.
+  of the versions a target uses, and the form's default parameter rows
+  (a form the version already has resets them, with a message).
   Selectivity: slots 1-6 at 0 (double normal slots 5-6 at -9), estimated
   logistic 1-2, double normal 1-4, double Richards 1, 2, 4, 5; a form on one
   selectivity component sets the fleet's other component to `"none"` (one
-  active component in stage 1a). Catchability `"estimated"`/`"analytic"`.
+  active component in stage 1a; a fleet whose other component is shared
+  through a mirror gets its own "none" version instead). Catchability `"estimated"`/`"analytic"`.
   Growth and growth variability keep shared rows and add the new form's
   with opal 0.2.0's `get_parameters()` starting rules. Mirrored or varied
   targets change every version they use, with a message.
@@ -76,7 +78,7 @@ calendar and the length grid.
 `dev/CONFIG-SPEC.md`: §6.2 (the rows each verb writes, the new verbs, row
 placement) and §9.3 (texts as implemented; new ids `verb_value`,
 `verb_unknown_setting`, `verb_no_rows`, `verb_setting_read_only`,
-`verb_form_shared`, `verb_form_values`). The pkgdown reference has a new
+`verb_form_shared`, `verb_form_reset`, `verb_form_values`). The pkgdown reference has a new
 "Configuration verbs" section.
 
 No numbers change: the engine, the scientific contract (v6) and every
@@ -103,7 +105,12 @@ bundled fit are unchanged; no existing function changes behaviour.
 * **DESIGN.md §5.7** lists the verbs without `form()`,
   `parameter_values()`, `setting()` and `summary()`: an end-of-wave update.
 * Movement rates (`move()`) are keyed by `group` (area moved from) and
-  `index` (area moved to); stage 11b may prefer a `to` column.
+  `index` (position of the area moved to among the areas of
+  `partitions`); reordering the areas changes what a rate means. A `to`
+  column (stage 11b) would be more robust (follow-up).
+* Recruitment deviations are global rows; with several pools on different
+  deviation maps, `recruitment()` for one pool rewrites them for all.
+  Keying them by pool is a follow-up before stage 7.
 
 ## Verification
 

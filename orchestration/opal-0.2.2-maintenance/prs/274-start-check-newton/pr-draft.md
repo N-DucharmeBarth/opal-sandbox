@@ -7,8 +7,8 @@ Closes #274.
 **Cause.** The intermittent failure of the `phased-estimation` article's
 `random` chunk on CI ("Newton drop out: Too many failed attempts") happens
 on hosted `ubuntu-22.04` runners with an Intel Xeon 6973P-C CPU, and there
-it happens every time. On that CPU, Ubuntu 22.04's OpenBLAS 0.3.20 selects its
-Cooperlake kernels, which give wrong results. R's own `chol()` fails on a
+it happens every time. On that CPU, the kernels Ubuntu 22.04's OpenBLAS
+0.3.20 selects (Cooperlake) give wrong results. R's own `chol()` fails on a
 40 x 40 positive definite matrix, and threaded matrix products are wrong.
 TMB's inner Newton factorises with CHOLMOD's supernodal Cholesky, which uses
 these kernels. It finds the Hessian "not positive definite" even at the
@@ -25,9 +25,9 @@ throwaway fork branch, 21 of them on a 6973P-C.
   second) after setting up R. It compares a matrix product, a cross product
   and a Cholesky factorisation (n = 40 and 120) with calculations that do
   not use BLAS. On a healthy runner it prints one line and changes nothing.
-  On a faulty one it warns (naming the CPU), re-checks with
-  `OPENBLAS_CORETYPE=Haswell`, and sets that variable for the rest of the
-  job.
+  On a faulty one (the script exits with status 2) it warns (naming the
+  CPU), re-checks with `OPENBLAS_CORETYPE=Haswell`, and sets that variable
+  for the rest of the job; any other error of the script fails the step.
 * opal: when the random-effect start check fails twice in the inner
   optimisation, it now runs the same checks (`.opal_blas_faulty()`, internal,
   only on that failure path). If BLAS is faulty, the error says so, lists the
@@ -49,15 +49,18 @@ own checkout. Variables written to `GITHUB_ENV` apply to all later steps of
 that job, so `timing-ab`'s BASE and HEAD children always get the same
 setting (both unset on a healthy runner, both Haswell on a faulty one), and
 the comparison stays like for like. On a 6973P-C runner, `instructions`
-would count Haswell kernels rather than the baseline's; before this change,
-random-effect work in such a job failed anyway. `OPENBLAS_NUM_THREADS=1`
+might count other BLAS kernels than the baseline's, though under valgrind
+OpenBLAS probably selects Haswell-class kernels on any AVX-512 runner
+already (cachegrind's synthetic CPUID has no AVX-512; not checked); before
+this change, random-effect work in such a job failed anyway. `OPENBLAS_NUM_THREADS=1`
 does not avoid the fault (the one-thread Cholesky also fails).
 
 **NEWS** (for the 0.2.2 section):
 
 ```
 * On some CPUs, notably the Intel Xeon 6973P-C of some GitHub-hosted
-  runners, Ubuntu 22.04's OpenBLAS 0.3.20 gives wrong results, which made
+  runners, the kernels Ubuntu 22.04's OpenBLAS 0.3.20 selects give wrong
+  results, which made
   the random-effect start check fail with a Newton dropout (#274). When the
   start check fails in the inner optimisation, opal now checks the BLAS
   library and, if it is faulty, says so and names the remedy (e.g.
@@ -81,10 +84,12 @@ now uses correct BLAS kernels, where before random-effect fits failed.
 - [x] Backward compatibility considered, and any breaking change documented (only the error text of a twice-failed start check changes)
 - [x] Roxygen documentation regenerated if signatures changed (no signature changes)
 
-Verification: `test-random-effect-validation.R` 19 tests, 0 failures (the
+Verification (3b2c370; the review fixes in 6bef8fc rerun with the test
+file and the script): `test-random-effect-validation.R` 19 tests, 0 failures (the
 new test fails on `dev`); full suite 0 failures, 0 errors, 3 skips, 9171
-passes; R CMD check: tests OK, the 2 NOTEs already on `dev`; `phased-estimation.qmd` renders
-(`random` chunk 2168.93 / 1863.91, sigma_R 0.304). On a 6973P-C runner with this commit, the setup step flagged the
+passes; R CMD check: tests OK, the 2 NOTEs already on `dev`;
+`phased-estimation.qmd` renders (`random` chunk 2168.93 / 1863.91, sigma_R
+0.304). On a 6973P-C runner with 3b2c370, the setup step flagged the
 runner and set Haswell, and the article's `random` chunk gave 2168.93 /
 1863.91 and sigma_R 0.304; with the variable unset, `opal_build()` failed
 with the new message.

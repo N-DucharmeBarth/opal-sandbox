@@ -9,10 +9,13 @@ Files: `.github/actions/setup-opal-env/action.yml`,
 ## Cause (reproduced)
 
 The dropout happens only on hosted runners with an **Intel Xeon 6973P-C**
-(Granite Rapids). There, Ubuntu 22.04's OpenBLAS 0.3.20 (installed on the
-runner and used by R from `r-lib/actions/setup-r`) selects its Cooperlake
-kernels (`OPENBLAS_VERBOSE=2`: "Core: Cooperlake"), and they give wrong
-results:
+(Granite Rapids). There, the kernels that Ubuntu 22.04's OpenBLAS 0.3.20
+(installed on the runner and used by R from `r-lib/actions/setup-r`)
+selects (`OPENBLAS_VERBOSE=2`: "Core: Cooperlake") give wrong results. This
+is not a claim about the Cooperlake kernels in general: the core OpenBLAS
+selects on the healthy Xeon 8573C was not logged (review S1).
+
+The faults:
 
 * R's own `chol()` fails on a 40 x 40 positive definite matrix, both
   threaded and with one thread;
@@ -75,7 +78,8 @@ add about a minute to every failing build. 0.2.1's retry is unchanged.
    Cholesky factorisation (n = 40 and 120, deterministic matrices) with
    calculations that do not use BLAS. On a healthy runner it prints one line
    ("BLAS check passed (BLAS ..., LAPACK ...)") and sets nothing. On a failure
-   the step prints a `::warning::` with the CPU, re-checks with
+   (exit status 2; any other error fails the step) the step prints a
+   `::warning::` with the CPU, re-checks with
    `OPENBLAS_CORETYPE=Haswell` (the step fails if that check fails too) and
    writes `OPENBLAS_CORETYPE=Haswell` to `GITHUB_ENV`, so every later step of
    the job uses those kernels.
@@ -95,9 +99,11 @@ add about a minute to every failing build. 0.2.1's retry is unchanged.
 job, from the job's checkout (for a PR, the merge commit). `GITHUB_ENV`
 applies to every later step of the job, so in `timing-ab` the BASE and HEAD
 children get the same `OPENBLAS_CORETYPE` (both set or both unset): the
-comparison stays like for like. On a 6973P-C runner, `instructions` counts
-would come from Haswell kernels rather than the baseline's; without this
-change such a job's random-effect work would fail anyway. The benchmark
+comparison stays like for like. On a 6973P-C runner, `instructions` might
+count other kernels than the baseline's, though under valgrind OpenBLAS
+probably selects Haswell-class kernels on any AVX-512 runner already
+(cachegrind's synthetic CPUID has no AVX-512; review N5, not checked);
+without this change such a job's random-effect work would fail anyway. The benchmark
 environment's `OPENBLAS_NUM_THREADS=1` does not avoid the fault (the
 one-thread Cholesky also fails).
 
@@ -125,3 +131,23 @@ one-thread Cholesky also fails).
 ```bash
 gh api -X DELETE repos/N-DucharmeBarth/opal/git/refs/heads/tmp-274-newton-probe
 ```
+
+## Review round (review.md on claude/opal-0.2.2-maintenance-274-review, 2d1de3d)
+
+Commit 6bef8fc on 3b2c370:
+
+* S1: wording in the code comments, PR text, notes and NEWS: "the kernels
+  OpenBLAS 0.3.20 selects (Cooperlake) on this CPU give wrong results".
+* N2: `check-blas.R` exits with status 2 on a fault; the step sets
+  `OPENBLAS_CORETYPE` only for status 2 and fails on any other status
+  (checked with stub scripts exiting 0, 1 and 2).
+* N4: the BLAS library is left out of the message when
+  `extSoftVersion()[["BLAS"]]` is empty.
+* N5: the instructions caveat is softened (PR text, notes).
+* N6: a comment on the strict `.opal_blas_faulty()` expectation.
+* N1 (confirm "BLAS check passed" in the PR's CI logs) and N3 (keep the
+  script and `.opal_blas_faulty()` in step): no change. D1: follow-up issue
+  draft `../../issue-draft-blas-check-wider.md`.
+
+Verification on 6bef8fc: `test-random-effect-validation.R` 19 tests, 0
+failures; `check-blas.R` passes here (one line, exit 0).

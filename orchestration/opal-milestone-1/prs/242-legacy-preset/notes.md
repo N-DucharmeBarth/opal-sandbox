@@ -129,3 +129,37 @@ Brief: `brief.md` beside this file. PR text: `pr-draft.md`.
   user choices. Warnings pass through.
 * `init_from(opal_obj)` re-tapes the model to get the full parameter list;
   #248 may prefer a stored `parList` if the fit object keeps one.
+
+## Review fixes (review.md on claude/opal-milestone-1-242-review @ d8ba499)
+
+Fork head 7a1e288: one commit on 83b386f.
+
+* B1: `lambdas` left the `values` entry; new record entry `weights`
+  (source `lambdas`, hash of `likelihood`, `prior_mapped_only`, the
+  catchability `version_map` rows, fleet and index names). Edited weights
+  recompute (message "Weights changed ..."). Test: opakapaka with
+  `lambdas = list(rec = 0.5, lf = 1)`: identity; edited recruitment/index
+  lambdas reach `lambdas$rec`/`$cpue`; edited composition lambda reaches
+  `lambdas$lf` ("Compositions and weights changed"). Failed on 83b386f.
+* S1: `init_from(opal_obj)` reads `x$fit$parameters` (no re-tape, no
+  `fit$par` fallback); "no fit" error otherwise. The test with a set
+  `fit$parameters` failed on 83b386f; the old fake `fit$opt` test was removed.
+* S2: four tests (removal_switch_f 1 for a fleet with all compositions
+  unused; prior_lambda 0.5 -> prior `lambda`; index month 2 kept inside a
+  quarter, in the table and in the recomputed cpue_data; an edited catch
+  table gives 0 at wcpo_bet [265, 1, 12]). Reviewer's surviving mutants
+  rerun against test-opal-legacy.R: removal KILLED, prior_lambda KILLED,
+  index_month KILLED, catch_hash KILLED.
+* N1/N2: every user-facing error is `.opal_abort()`: `legacy_argument`
+  (argument errors, including the calendar's wrong type and init_from's),
+  `legacy_not_imported` (n_season > 1, sel_fa_external, a prior the table
+  cannot hold); `legacy_calendar` keeps the step count and table-mismatch
+  texts; spec §9.6 lists them all. N3: §8.4 `values` row aligned. N4: §8.5
+  uses the measured wording (15 of 1114 io_yft samples). N5 normal
+  assignment. N6 catch pieces accumulate (defensive; no test, unreachable
+  while timing is at 0). N7 message: "{What} changed since import: their
+  engine inputs are recomputed from the tables." (spec text updated).
+* D1: ?init_from says the list form is 0.2.0's and a table-keyed form
+  follows with stage 1b. D2: §8.4 sentence on rlang hash stability. D4:
+  ?opal_from_legacy says the import is silent apart from
+  `legacy_month_outside_step` and warnings.

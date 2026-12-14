@@ -198,3 +198,6 @@ Fork branch `tmp-242-rebase` (for review; `242-legacy-preset` unchanged at
   sel_type), timing() fraction 0.5 / by_blocks() / by_devs() rejected,
   setting(first_catch_step) -> first_yr_catch; each checks the record is
   carried unchanged.
+* Verification on dd71442: test-opal-legacy.R passes; R CMD check
+  (NOT_CRAN, --no-manual --ignore-vignettes): 2 NOTEs as on dev; tests
+  FAIL 0 | WARN 32 | SKIP 6 | PASS 10173.

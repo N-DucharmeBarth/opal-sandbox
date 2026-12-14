@@ -262,3 +262,6 @@ Carry into the worker prompts:
   the issues with a haiku reader first. Opus for code. Up to three PRs open at
   once (user accepted).
 * Then #246, #243, #245, #248 as in the kickoff above.
+
+## After milestone 1: case-study replication (user, 2026-12-14)
+Once milestone 1 has merged (#242-#248), check the new interface on every opal case study in this sandbox (case-studies/io-yft, epo-bet, npo-swo, swpo-alb, and the simulations that fit opal models): rebuild each stored fit through the new interface (opal_from_legacy() and the legacy preset, and where practical a configuration written with the verbs) and show it replicates the previous runs (objective, gradient, estimates and derived series identical, or within stated tolerance with the reason). One worker per case study; plan written at the end of milestone 1.

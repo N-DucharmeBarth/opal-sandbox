@@ -254,3 +254,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * For the #243 brief: setup rejects selectivity_at_length rows / form "fixed" on selectivity_length with §9.5 stage_selectivity_form (stage 5).
 * 2026-12-14: 244-verbs fast-forwarded to cf7ae9d (PR 282). CI running on both PRs; monitor pass at 09:10.
 * 2026-12-14: monitor pass 4 (09:11): PR 282 @ cf7ae9d and PR 283 @ e7749a2 all CI green incl. timing-ab, mergeable clean, no Copilot re-review; threads outdated/unresolved. Copilot reply script orchestration/opal-milestone-1/copilot-replies-282-283.sh written. Morning summary sent.
+* 2026-12-14: user asked for performance impact from CI (monitor asked for timing-ab/memory numbers on 282/283) and planned a post-milestone case-study replication job (README section).

@@ -166,3 +166,35 @@ Fork head 7a1e288: one commit on 83b386f.
 * Verification on 7a1e288: test-opal-legacy.R all pass; R CMD check
   (NOT_CRAN, --no-manual --ignore-vignettes): 2 NOTEs as on dev; tests
   FAIL 0 | WARN 32 | SKIP 6 | PASS 9913.
+
+## Rebase onto dev 6e7878b (#244 verbs, #274) and the verb interaction
+
+Fork branch `tmp-242-rebase` (for review; `242-legacy-preset` unchanged at
+7a1e288): the two commits rebased (e02a4df, 4221011) plus one commit
+(dd71442).
+
+* Conflicts: NAMESPACE (both exports; regenerated with roxygen),
+  `_pkgdown.yml` (both: `opal_from_legacy`, `init_from` after
+  `summary.opal_config` in "Configuration"; the verbs' section kept).
+  CONFIG-SPEC merged without conflict.
+* Verbs keep `cfg$legacy` (they edit tables and return the object). Hash
+  coverage: form/vary/priors/parameter_values/initial_state ->
+  `values`; weights -> `derived` + `weights`; catch timing -> `catch`;
+  settings -> every record entry depending on them; the rest are read from
+  the tables. Rows the engine cannot run are rejected (stage ids). Spec
+  §8.4 paragraph added.
+* Found by the tests: `form()` resets a fleet's selectivity rows with prior
+  "none" while other fleets keep 0.2.0's normal prior, which the adapter
+  rejected (one prior type per 0.2.0 parameter). Fix: elements without a
+  prior take the type with lambda 0 (0.2.0's per-element prior lambda),
+  placeholder parameters from the first prior element. Test checks the
+  par_sel prior equals the sum over the other fleets. Spec §8.3 priors row.
+* Test added (one test_that, 38 expectations): form() (new form, default
+  slots and map, rest unchanged, finite objective; "fixed" rejected),
+  priors() (par1/par2/lambda on the engine scale), parameter_values()
+  (q init, rdev fixed -> map NA, B0 upper -> bounds), weights()
+  (dirichlet + var_adjust -> lf_switch 2, lf_var_adjust; index lambda ->
+  lambdas$cpue), vary(by_mirror()) (copied slots, shared levels, same
+  sel_type), timing() fraction 0.5 / by_blocks() / by_devs() rejected,
+  setting(first_catch_step) -> first_yr_catch; each checks the record is
+  carried unchanged.

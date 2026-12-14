@@ -29,6 +29,10 @@ dev/CONFIG-SPEC.md section 8).
   into `parameters.init`.
 * `opal_config(preset = "legacy")`: rows written as defaults have origin
   `"preset"` (rows set by the data keep `"data"`).
+* The configuration verbs (#244) work on imported configurations: they
+  keep the record, and what they change (forms, mirrors, priors, values,
+  weights, settings) is recomputed by the adapter, or rejected with the
+  stage that adds it (other timing, blocks, deviations, fixed selectivity).
 * `dev/CONFIG-SPEC.md` section 8 updated: element placement under
   versions and mirrors, map labels, the bounds/random/phases rule, the U1
   rule, rows for `wf_addtocomp`, `wf_tails`, `wf_edge_tol`, the composition
@@ -51,6 +55,10 @@ has the identical objective and gradient.
 * Golden Opakapaka test (`test-golden-opaka.R`): the model built through
   the legacy path gives the identical objective and gradient at the
   reference start and MLE.
+* The verbs on an imported model: `form()`, `priors()`,
+  `parameter_values()`, `weights()`, `vary(by_mirror())` and `setting()`
+  reach the 0.2.0 inputs; `timing()`, `by_blocks()` and `by_devs()` are
+  rejected with their stage ids.
 * Edits recompute with a message; bounds, random effects and both phase
   forms round-trip; the -1 missing-catch code; one series with quarterly
   catchability equals four series; mirrors; `init_from()`; message ids.

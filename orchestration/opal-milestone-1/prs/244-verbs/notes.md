@@ -140,3 +140,44 @@ correct, only untested):
   writes one row per model length bin; identical()-to-direct-edit test.
 * Fork head after this commit: see the commit "Verbs: by_*() patterns and
   selectivity_at_length". R CMD check: same 2 pre-existing NOTEs, tests OK.
+
+## Copilot review of PR #282 (on 87abef3)
+
+Each comment reproduced on 87abef3 before fixing; each fix has a test in
+`test-opal-verbs.R` ("Copilot review of PR #282" section) that fails on
+87abef3. None rejected.
+
+* 4909420395 (form() on a mirrored version leaves the other fleet with two
+  active components): reproduced (ps mirrors ll's age version; form(age,
+  ps, logistic) left ll's length component logistic). Fixed: `form()` now
+  switches off the other selectivity component for every fleet that uses a
+  changed version (the target first, then the fleets sharing it), each
+  through `.opal_switch_off()` (own "none" version where that component is
+  itself shared). Docs and CONFIG-SPEC §6.2 updated.
+* 4909420438 (double normal slots 5-6 start at -9 outside the registry's
+  -7 lower bound): reproduced. Fixed: double normal slots 5-6 get bounds
+  -10 to 7 (start inside); estimated slots keep -7 to 7. Direct-edit
+  expectation, docs and §6.2 updated.
+* 4909420456 (form() with the current form keeps form-specific growth
+  rows): reproduced (growth_richards_b 2 with a prior survived a richards
+  reset). Fixed: growth and growth-variability forms rewrite every
+  form-specific row (shared rows kept); the reset message is issued only
+  for quantities whose rows are reset (selectivity, catchability, growth,
+  growth variability). Docs and §6.2 say which rows reset.
+* 4909420484 (input lookup ignores version): reproduced (seasonal
+  growth-variability versions with CV1 0.1 and 0.2 both got SD1 from 0.1).
+  Fixed: inputs of the same quantity come from the version's own rows;
+  growth inputs of a growth-variability version come from the growth
+  version of the same name, else the only growth version in use
+  (`.opal_matching_version()`); with none, the start is not derived and
+  `verb_form_values` names it. The cessation check uses that growth
+  version only.
+* 4909420526 (partition() name collisions): reproduced (areas north_east,
+  north with morphs small, east_small both give north_east_small). Fixed:
+  `partition()` stops with `verb_value` naming the colliding name before
+  writing anything.
+
+Commit 1027fe3 on 87abef3. Test file passes (all new tests fail on 87abef3);
+R CMD check --no-manual --ignore-vignettes: same 2 pre-existing NOTEs,
+tests OK (run before a doc-only follow-up in the same commit: one
+sentence in ?partition and the CONFIG-SPEC verb_value condition).

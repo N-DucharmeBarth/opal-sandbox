@@ -25,9 +25,9 @@ Closes #279.
    discard a finished optimisation, and a retried check's message appears
    once per fit. Fixed-effect objects are unchanged (their check is one
    evaluation).
-2. **`opal_jitter()` on a fitted random-effect object** derives the
-   fixed-effect start without evaluating it. A configured start that fails
-   the start check no longer stops `opal_jitter(fit, n)`.
+2. **`opal_jitter()` on a fitted object** (random-effect or fixed-effect)
+   derives the fixed-effect start without evaluating it. A configured start
+   that fails the start check no longer stops `opal_jitter(fit, n)`.
 3. **The read-time `makeadfun_args` error (#265) names a way out.** For a
    file saved with an unsupported value (`intern = TRUE`, or `integrate`,
    `profile`, `ADreport` set), `opal_read()` now says to recover the
@@ -41,12 +41,11 @@ Based on `dev` 6e7878b (with #274, PR 283, merged).
 **NEWS** (for the 0.2.2 section):
 
 ```
-* A random-effect fit runs the start check once: `opal_fit()` no longer
+- A random-effect fit runs the start check once: `opal_fit()` no longer
   repeats it on the optimiser and attach runtimes (3 checks per fit before,
   `opal_profile()` with two values 4 before, now 2), and `opal_jitter()` on
-  a fitted random-effect object no longer evaluates the start (#279). Fits
-  are unchanged.
-* `opal_read()` of a file with an unsupported `makeadfun_args` value names
+  a fitted object no longer evaluates the start (#279). Fits are unchanged.
+- `opal_read()` of a file with an unsupported `makeadfun_args` value names
   how to recover its configuration (#279).
 ```
 

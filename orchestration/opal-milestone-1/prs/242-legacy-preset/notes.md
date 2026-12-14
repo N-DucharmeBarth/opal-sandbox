@@ -163,3 +163,6 @@ Fork head 7a1e288: one commit on 83b386f.
   follows with stage 1b. D2: §8.4 sentence on rlang hash stability. D4:
   ?opal_from_legacy says the import is silent apart from
   `legacy_month_outside_step` and warnings.
+* Verification on 7a1e288: test-opal-legacy.R all pass; R CMD check
+  (NOT_CRAN, --no-manual --ignore-vignettes): 2 NOTEs as on dev; tests
+  FAIL 0 | WARN 32 | SKIP 6 | PASS 9913.

@@ -151,3 +151,29 @@ Commit 6bef8fc on 3b2c370:
 
 Verification on 6bef8fc: `test-random-effect-validation.R` 19 tests, 0
 failures; `check-blas.R` passes here (one line, exit 0).
+
+## Copilot comment 4909395175 on PR 283 (non-finite BLAS results)
+
+Valid. A NaN or NA result made the comparisons inside `if()` error ("missing
+value where TRUE/FALSE needed"). In opal, that error would have replaced the
+start check's message and remedy. In `check-blas.R`, the script exited with
+status 1, so the setup step failed instead of falling back to Haswell.
+
+Commit ef58f0c on 6bef8fc:
+
+* Both `.opal_blas_faulty()` and `check-blas.R` now compare with
+  `bad <- function(error, tol) !isTRUE(error <= tol)`, so a non-finite result
+  is a fault.
+* `.opal_blas_results()` (new, internal) computes the checked BLAS results, so
+  a test can mock them.
+* New test: with NaN results mocked, `.opal_blas_faulty()` reports all six
+  faults without an error. It fails on 6bef8fc, where the helper does not
+  exist.
+* The script was checked with an injected NaN product: it reports
+  "gemm n=40, gemm n=120" and exits 2. With the old comparison it errors with
+  "missing value where TRUE/FALSE needed".
+* `test-random-effect-validation.R`: 20 tests, 0 failures.
+
+The #279 and #270 branches are restacked on ef58f0c: 279 is ddd7bff (the
+test file's appended blocks conflicted; both kept), and 270 is e299be0. The
+four affected test files pass on e299be0.

@@ -1,6 +1,6 @@
 # #270 runtime cache eviction: worker notes
 
-Fork branch `270-runtime-cache`, two commits (8d33945, first 4d94533; review fixes f3d8eb5) stacked on
+Fork branch `270-runtime-cache`, two commits, now d550f7f + e299be0 (were 8d33945 and f3d8eb5; restacked on 279 ddd7bff) stacked on
 `279-start-check-once` c8901b7 (itself on `274-start-check-newton`); to be
 rebased onto `upstream/dev` after #274 and #279 merge. Files: `R/opal-cache.R`
 (new), `R/opal-fit.R`, `R/opal-io.R`, `R/opal-lifecycle.R`,

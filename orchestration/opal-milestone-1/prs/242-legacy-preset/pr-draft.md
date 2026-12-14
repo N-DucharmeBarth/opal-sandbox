@@ -2,7 +2,8 @@ Legacy preset: import opal 0.2.0 models as configurations, and the temporary ada
 
 Closes #242. Part of milestone "Configuration contract and stage 1a"
 (dev/DESIGN.md §5.7, §6 invariants 4 and 5, §8.1 stage 1a;
-dev/CONFIG-SPEC.md section 8).
+dev/CONFIG-SPEC.md section 8). Branch `242-legacy-preset` (head ae6861b)
+on `dev` 6e7878b, after the configuration verbs (#244, PR 282).
 
 ## What changes
 
@@ -33,6 +34,9 @@ dev/CONFIG-SPEC.md section 8).
   keep the record, and what they change (forms, mirrors, priors, values,
   weights, settings) is recomputed by the adapter, or rejected with the
   stage that adds it (other timing, blocks, deviations, fixed selectivity).
+* `parameter_values(phase = )` now says (message `verb_phase_table`) when
+  `cfg$phases` has rows and so replaces the `phase` column, as after
+  importing explicit 0.2.0 phases.
 * `dev/CONFIG-SPEC.md` section 8 updated: element placement under
   versions and mirrors, map labels, the bounds/random/phases rule, the U1
   rule, rows for `wf_addtocomp`, `wf_tails`, `wf_edge_tol`, the composition
@@ -63,6 +67,11 @@ has the identical objective and gradient.
   forms round-trip; the -1 missing-catch code; one series with quarterly
   catchability equals four series; mirrors; `init_from()`; message ids.
 
+Verification on ae6861b: `R CMD check --no-manual --ignore-vignettes`
+(NOT_CRAN): 2 NOTEs, as on `dev`; tests 0 failures (10205 passed).
+`check_pkgdown()` not run here (the `quarto` R package is missing); both
+new topics are in `_pkgdown.yml`.
+
 ## NEWS entry
 
 ```
@@ -72,6 +81,8 @@ has the identical objective and gradient.
   from a configuration, identical for the bundled models (#242).
   `init_from()` writes a fit's estimates into the parameters table. Under
   `opal_config(preset = "legacy")`, default rows have origin `"preset"`.
+* `parameter_values()` says when its `phase` is replaced by the rows of
+  `cfg$phases`.
 ```
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -31,26 +31,36 @@ rows go after the last row of the same kind; row names are reset.
 * `spawning(cfg, pool, group, fraction, output, share)`: `spawning` rows,
   the pool's spawning fraction, and a new pool's stock-recruit version.
 * `form(cfg, quantity, target, form, basis)` (new in the spec): the form
-  of the versions a target uses, and the form's default parameter rows
-  (a form the version already has resets them, with a message).
-  Selectivity: slots 1-6 at 0 (double normal slots 5-6 at -9), estimated
-  logistic 1-2, double normal 1-4, double Richards 1, 2, 4, 5; a form on one
-  selectivity component sets the fleet's other component to `"none"` (one
-  active component in stage 1a; a fleet whose other component is shared
-  through a mirror gets its own "none" version instead). Catchability `"estimated"`/`"analytic"`.
-  Growth and growth variability keep shared rows and add the new form's
-  with opal 0.2.0's `get_parameters()` starting rules. Mirrored or varied
-  targets change every version they use, with a message.
-* `vary(cfg, quantity, target, by)` with `by_blocks()`, `by_seasons()`, `by_devs()`,
-  `by_mirror()` and `by_partitions()`: versions and `version_map` patterns
-  (e.g. `vary(cfg, "catchability", "llcpue", by = by_seasons())`, four
-  quarterly versions).
+  of the versions a target uses, and the form's default parameter rows.
+  Selectivity: slots 1-6 at 0, estimated logistic 1-2, double normal 1-4,
+  double Richards 1, 2, 4, 5; the double normal's fixed slots 5-6 start at
+  -9 with bounds -10 to 7 (the estimated slots keep -7 to 7). `"fixed"`
+  writes `selectivity_at_age` (per age class) or the new
+  `selectivity_at_length` (per model length bin) rows. A form on one
+  selectivity component switches the other, when active, to `"none"` for
+  the target and every fleet sharing the changed version (one active
+  component in stage 1a; a fleet whose other component is itself shared
+  gets its own `"none"` version). Catchability `"estimated"`/`"analytic"`.
+  Growth and growth variability keep the rows every form shares and write
+  the new form's own rows with opal 0.2.0's `get_parameters()` starting
+  rules, from the version's own rows (growth inputs of a growth-variability
+  version from the growth version of the same name). A form the version
+  already has resets the form's rows (selectivity and catchability: all
+  rows; growth and growth variability: the form's own rows that have a
+  default), with a message when there is something to reset. Mirrored or
+  varied targets change every version they use, with a message.
+* `vary(cfg, quantity, target, by)` with `by_blocks()`, `by_seasons()`,
+  `by_devs()`, `by_mirror()` and `by_partitions()`: versions and
+  `version_map` patterns (e.g. `vary(cfg, "catchability", "llcpue", by =
+  by_seasons())`, four quarterly versions). A selectivity mirror keeps one
+  active component per fleet, as `form()` does.
 * `process_error(cfg, quantity, type, effect, sigma)`: deviations on every
   version of a quantity, or survival deviations.
 * `initial_state(cfg, method, initial_f, deviations, depletion)`: the
   setting and the initial F, deviation and depletion rows.
 * `partition(cfg, sex, areas, morphs)` and `move(cfg, from, to, fraction,
-  by)`: partitions, their groups, and movement rows.
+  by)`: partitions, their groups, and movement rows. `partition()` refuses
+  levels whose names, joined with `"_"`, give the same partition twice.
 * `weights(cfg, component, target, group, ...)`: the S3 method
   `weights.opal_config()` of `stats::weights()` (masks nothing). Writes
   `lambda`, `use`, `distribution`, `var_adjust`, `n_cap` and (new in the
@@ -66,19 +76,21 @@ rows go after the last row of the same kind; row names are reset.
   estimation and phases of matched parameter rows.
 * `setting(cfg, name, value, target)` and `setting(cfg, name)` (new in the
   spec): change or read a setting. The calendar, age and grid settings and
-  `preset` are read-only once the configuration exists (rebuild with
-  `opal_config()`); other values are checked as setup checks them.
+  `preset` are read-only once set (rebuild with `opal_config()`); one with
+  no row yet (e.g. `n_age`) may be set once. Other values are checked as
+  setup checks them.
 
 **`summary.opal_config()`** (`R/opal-config-summary.R`): per fleet the
 selectivity component, form and versions and the fleets sharing them, and
 the composition likelihood use and weights; per index its catchability and
-likelihood; the number of estimated parameters; non-default settings; the
-calendar and the length grid.
+likelihood; the number of estimated parameters (fixed and random effects
+separately); non-default settings; the calendar and the length grid.
 
 `dev/CONFIG-SPEC.md`: §6.2 (the rows each verb writes, the new verbs, row
 placement) and §9.3 (texts as implemented; new ids `verb_value`,
 `verb_unknown_setting`, `verb_no_rows`, `verb_setting_read_only`,
-`verb_form_shared`, `verb_form_reset`, `verb_form_values`). The pkgdown reference has a new
+`verb_form_shared`, `verb_form_reset`, `verb_form_values`), §5.12
+(`selectivity_at_length`) and §9.5 (`stage_selectivity_form`, stage 5). The pkgdown reference has a new
 "Configuration verbs" section.
 
 No numbers change: the engine, the scientific contract (v6) and every
@@ -113,14 +125,18 @@ bundled fit are unchanged; no existing function changes behaviour.
 
 ## Verification
 
-* `R CMD check --no-manual --ignore-vignettes` (R 4.6.2): 0 errors, 0
-  warnings, 2 NOTEs already on `dev` (the hidden `.renvignore`; `head`/`tail`
-  in the composition files). Tests in the check: FAIL 0, PASS 9133, SKIP 16
-  (on-CRAN, benchmark and self-test skips); the 7 files skipped on CRAN run
-  separately with `NOT_CRAN=true`: FAIL 0 (golden Opakapaka 97 passed).
-* New tests: `tests/testthat/test-opal-verbs.R` (verb = direct edit for
-  every verb; messages; pipeline round trip through `opal_config()`;
-  summary).
+* `R CMD check --no-manual --ignore-vignettes` (R 4.6.2) at each commit,
+  last at the head: 0 errors, 0 warnings, 2 NOTEs already on `dev` (the
+  hidden `.renvignore`; `head`/`tail` in the composition files); tests OK.
+  At the first commit: FAIL 0, PASS 9133, SKIP 16 (on-CRAN, benchmark and
+  self-test skips), and the 7 files skipped on CRAN, run with
+  `NOT_CRAN=true`: FAIL 0 (golden Opakapaka 97 passed).
+* `tests/testthat/test-opal-verbs.R`: 41 tests, 210 expectations, 0
+  failures: verb = direct edit (`identical()`) for every verb and pattern;
+  messages; pipeline round trip through `opal_config()`; summary. Each
+  review fix has a test that fails on the commit before it; single-line
+  mutants of the verb code that the tests at first missed (12 in two
+  reviews) are now killed.
 * Examples of every new help page run.
 
 ## NEWS

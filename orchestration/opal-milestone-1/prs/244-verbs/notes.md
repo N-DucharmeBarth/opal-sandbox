@@ -181,3 +181,41 @@ Commit 1027fe3 on 87abef3. Test file passes (all new tests fail on 87abef3);
 R CMD check --no-manual --ignore-vignettes: same 2 pre-existing NOTEs,
 tests OK (run before a doc-only follow-up in the same commit: one
 sentence in ?partition and the CONFIG-SPEC verb_value condition).
+
+## Review of the Copilot fixes (review-copilot-fix.md, sandbox review2 26d2a7b)
+
+Commit cf7ae9d on 1027fe3, pushed ONLY to fork branch
+`tmp-244-review2-fixes` (244-verbs stays at 1027fe3 until its review).
+New tests fail on 1027fe3 (S1, S2, N1, N2 tests and three changed
+expectations: an untouched "none" age version now keeps its origin); the
+N3 seasonal pairing test passes there (it covers behaviour already fixed).
+
+* S1 `vary(by_mirror())` on selectivity applies the one-active-component
+  rule (both orders tested, with a direct-edit `identical()` for one).
+* S2 same-form growth reset: form rows without a derivable default are
+  kept (e.g. a user `growth_t50` without `n_age`); the message lists reset
+  and kept rows.
+* S3 CONFIG-SPEC §9.5 `stage_selectivity_form`: selectivity form "fixed"
+  on the length component (`selectivity_at_length` rows), stage 5.
+  **For #243:** setup must reject these rows with this stage message (the
+  registry row has `engine = NA`; the adapter must not drop it silently).
+* N1 `form()` sets a version shared through a mirror once per call (no
+  second reset message).
+* N2 `verb_form_reset` only when rows are reset (none for
+  `von_bertalanffy`/`cv` or vector forms); §9.3 condition and texts aligned.
+* N3 the three surviving mutants (same-name branch of
+  `.opal_matching_version()`, global cessation check, reset message for
+  every quantity) are killed by the new tests (script in the session
+  scratchpad, `mutants2.py`).
+* N4 pr-draft refreshed (form() bullet with slot bounds, fixed forms and
+  reset scope; by_mirror rule; partition() error; setting() once-set rule;
+  summary random effects; spec §5.12/§9.5; verification counts).
+* N5 comment on `.opal_selectivity_forms` (only the double normal sets
+  `lower`).
+* DQ1 `?form`: to change one fleet of a mirror, end the mirror first.
+* DQ2 one helper `.opal_stage1a_one_component()` holds the rule (form() and
+  vary()); `.opal_switch_off()` now leaves versions already "none"
+  unchanged.
+* Verification: `test-opal-verbs.R` 41 tests, 210 expectations, 0
+  failures; R CMD check --no-manual --ignore-vignettes: same 2
+  pre-existing NOTEs, tests OK.

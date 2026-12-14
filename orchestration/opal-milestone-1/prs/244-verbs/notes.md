@@ -126,6 +126,6 @@ correct, only untested):
   `parameter_values(..., estimate = TRUE)`). DQ6 sentence in `?move`
   (index is the position among the areas; reordering changes meaning).
   DQ2, DQ6 layout: follow-ups, not here. DQ1/DQ7 go to the user with the PR.
-* Verification at 2ee7308: `test-opal-verbs.R` 181 expectations pass;
+* Verification at 2ee7308: `test-opal-verbs.R` all pass (30 tests);
   `R CMD check --no-manual --ignore-vignettes`: Status 2 NOTEs (the same
   pre-existing ones), tests OK.

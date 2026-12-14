@@ -41,9 +41,9 @@ rows go after the last row of the same kind; row names are reset.
   Growth and growth variability keep shared rows and add the new form's
   with opal 0.2.0's `get_parameters()` starting rules. Mirrored or varied
   targets change every version they use, with a message.
-* `vary(cfg, quantity, target, by)` with `blocks()`, `seasons()`, `devs()`,
-  `mirror()` and `partitions()`: versions and `version_map` patterns
-  (e.g. `vary(cfg, "catchability", "llcpue", by = seasons())`, four
+* `vary(cfg, quantity, target, by)` with `by_blocks()`, `by_seasons()`, `by_devs()`,
+  `by_mirror()` and `by_partitions()`: versions and `version_map` patterns
+  (e.g. `vary(cfg, "catchability", "llcpue", by = by_seasons())`, four
   quarterly versions).
 * `process_error(cfg, quantity, type, effect, sigma)`: deviations on every
   version of a quantity, or survival deviations.
@@ -87,21 +87,20 @@ bundled fit are unchanged; no existing function changes behaviour.
 ## Design questions (DESIGN.md §11, §2, §6, §7)
 
 * **Verb names** (§11, "are `timing()`, `recruitment()` and `vary()` clear
-  to users coming from SS3 and MULTIFAN-CL?"). `timing()` and `form()` are
-  generic words, easy to read in a pipeline but easy to mistake for
-  getters; `partitions()` (a `vary()` pattern), `partition()` (a verb) and
-  the `partitions` table differ by one letter; `seasons()` (a pattern) and
-  the `seasons` data table; `setting()` and the `settings` table. A
-  possible rename before release: `by_blocks()`, `by_seasons()`,
-  `by_partitions()` for the `vary()` patterns, which would remove both
-  near-collisions. `form()` stays one verb for every quantity.
+  to users coming from SS3 and MULTIFAN-CL?"). Decided by the project lead
+  in this PR: the `vary()` patterns are `by_blocks()`, `by_seasons()`,
+  `by_devs()`, `by_mirror()` and `by_partitions()`, so they no longer
+  collide with the verb `partition()`, the `partitions` table or the
+  `seasons` data table. `timing()` and `form()` are generic words, easy to
+  read in a pipeline; `setting()` reads beside the `settings` table.
 * **`form()` estimate defaults.** opal 0.2.0's `get_map()` fixes every
   selectivity slot; the per-slot defaults above follow the scope comment.
   #246 replaces the start values through one hook (`.opal_form_defaults()`).
-* **Fixed selectivity at length.** §7.2 allows form `"fixed"` for
-  `selectivity_length`, but §5.12 names only `selectivity_at_age`. `form()`
-  writes the version and says values are needed; a parameter name
-  (`selectivity_at_length`) would complete it.
+* **Fixed selectivity at length.** Decided in this PR: a new parameter
+  `selectivity_at_length` (CONFIG-SPEC §5.12, the parameter registry;
+  `index` the model length bin; no 0.2.0 field, runs from stage 5).
+  `form(cfg, "selectivity_length", fleet, "fixed")` writes one row per
+  model length bin (`init` 1, fixed), as `selectivity_at_age` per age class.
 * **DESIGN.md §5.7** lists the verbs without `form()`,
   `parameter_values()`, `setting()` and `summary()`: an end-of-wave update.
 * Movement rates (`move()`) are keyed by `group` (area moved from) and
@@ -128,8 +127,8 @@ bundled fit are unchanged; no existing function changes behaviour.
 
 ```
 * Configuration verbs (#244): `timing()`, `recruitment()`, `spawning()`,
-  `form()`, `vary()` with `blocks()`, `seasons()`, `devs()`, `mirror()` and
-  `partitions()`, `process_error()`, `initial_state()`, `partition()`,
+  `form()`, `vary()` with `by_blocks()`, `by_seasons()`, `by_devs()`, `by_mirror()` and
+  `by_partitions()`, `process_error()`, `initial_state()`, `partition()`,
   `move()`, `weights()` (an `opal_config` method of `stats::weights()`),
   `priors()`, `parameter_values()` and `setting()`. Each takes and returns
   an `opal_config`, writes only rows of its tables, and equals a direct

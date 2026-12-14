@@ -129,3 +129,14 @@ correct, only untested):
 * Verification at 2ee7308: `test-opal-verbs.R` all pass (30 tests);
   `R CMD check --no-manual --ignore-vignettes`: Status 2 NOTEs (the same
   pre-existing ones), tests OK.
+
+## Lead decisions applied (2026-12-14)
+
+* `vary()` patterns renamed `by_blocks()`, `by_seasons()`, `by_devs()`,
+  `by_mirror()`, `by_partitions()` (code, Rd, examples, tests, CONFIG-SPEC
+  §5.6/§6.2/§9.3, pr-draft); no aliases.
+* `selectivity_at_length` added (§5.12, registry in R/config-parameters.R,
+  engine NA, runs from stage 5); `form(..., "fixed")` on the length component
+  writes one row per model length bin; identical()-to-direct-edit test.
+* Fork head after this commit: see the commit "Verbs: by_*() patterns and
+  selectivity_at_length". R CMD check: same 2 pre-existing NOTEs, tests OK.

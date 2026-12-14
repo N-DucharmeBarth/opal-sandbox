@@ -1,0 +1,86 @@
+# #279 start check once per fit; jitter and read-time recovery: worker notes
+
+Fork branch `279-start-check-once`, one commit (f7ad258) stacked on
+`274-start-check-newton` 6bef8fc (both edit the start check's file); to be
+rebased onto `upstream/dev` once #274 merges. Files: `R/opal-lifecycle.R`,
+`R/opal-multistart.R`, `R/opal-object.R` (comment only), `R/opal-fit.R`,
+`R/opal-io.R`, `tests/testthat/test-random-effect-validation.R`,
+`tests/testthat/test-makeadfun-args-reserved.R`. Not touched:
+`R/opal-config*.R`, CONFIG-SPEC, `NEWS.md` (entry in `pr-draft.md`), Rd
+files (no roxygen change).
+
+## Changes
+
+1. **Start check once per fit.** `.opal_refit_runtime()` (the runtime
+   `opal_fit()`'s object path optimises on and `opal_attach_fit()` attaches
+   on) now builds a random-effect object's runtime with `check = FALSE` (tape
+   the Hessian, evaluate nothing) whether or not the object is fitted. Both
+   callers run `opal_build(x)` first, which checked the start (or found the
+   checked runtime in the cache). Fixed-effect objects keep
+   `opal_rtmb(x, fresh = TRUE)`: their check is one evaluation, and their
+   runtime's `value.best`/`last.par.best` after the check are part of the
+   #232 tests (kept as they were).
+2. **Jitter centre.** `.opal_jitter_centre()` on a fitted object builds the
+   unfitted copy's runtime with `check = FALSE`; only `$par` is read.
+3. **Read-time recovery.** `.opal_check_makeadfun_args()` takes an optional
+   `remedy` (a function of the offending names). `opal_read()` checks the
+   saved object's `makeadfun_args` before `validate_opal_obj()`, with a remedy
+   that names the route and an example with the actual entries:
+   `y <- readRDS(file)$object; args <- y$makeadfun_args; args[["intern"]] <- NULL; x <- opal_obj(y$data, y$parameters, y$map, random = y$random, bounds = y$bounds, control = y$control, phases = y$phases, makeadfun_args = args)`.
+   Elsewhere the message is unchanged.
+
+## Start checks per call (`counts.R`, small random-effect fixture)
+
+| Call | 6bef8fc (base) | f7ad258 |
+| --- | --- | --- |
+| `opal_fit()` of an unbuilt object | 3 | 1 |
+| `opal_build()` then `opal_fit()` | 3 | 1 |
+| `opal_build()`, `opal_update(phases)`, `opal_fit()` | 3 | 1 |
+| `opal_profile()`, 2 values | 4 | 2 |
+| `opal_jitter(fit, 2)` | 1 | 0 |
+
+Fit objective identical (-1.1577418595864 on both).
+
+Why the fits are identical: the check's evaluation left the runtime reset
+to its construction state (#232), apart from TMB's Cholesky factor of the
+Hessian pattern (`L.created.by.newton`), which is now made at the first
+optimiser evaluation instead. Its symbolic analysis depends only on the
+sparsity pattern, and each use updates its values. The tests compare the
+fit objective and `last_par_best` with `identical()` against a fit whose
+runtimes each ran the check.
+
+## Tests
+
+* `test-random-effect-validation.R`: a first fit runs the check once, a fit
+  of a built object none (and equals one on checked runtimes, identical
+  objective and `last_par_best`); a two-phase fit from an unbuilt object
+  once; `opal_jitter()` around a fitted object with a start check that would
+  fail (mocked) works and its centre equals the unfitted start.
+* `test-makeadfun-args-reserved.R`: a file with `intern = TRUE` (written as
+  a pre-#265 file would be) gives the recovery message; the route in the
+  message rebuilds the object; elsewhere the message ends as before.
+* All four new tests fail on 6bef8fc (installed in a separate library).
+
+## Verification
+
+On f7ad258 (R 4.6.2, installed package):
+
+* Changed test files: `test-random-effect-validation.R` and
+  `test-makeadfun-args-reserved.R`, 0 failures.
+* Full suite (`test_dir`, `NOT_CRAN=true`): 0 failures, 0 errors, 3 skips,
+  9187 passes.
+* `R CMD build --no-build-vignettes --no-manual`, `R CMD check --no-manual
+  --ignore-vignettes` (`_R_CHECK_FORCE_SUGGESTS_=false`): tests OK, 2 NOTEs,
+  both already on `dev` (hidden `.renvignore`; `head`/`tail` without
+  `utils::`).
+* `phased-estimation.qmd` rendered with Quarto: `random` chunk 2168.93 /
+  1863.91, sigma_R 0.3037869, identical to 6bef8fc.
+
+## Open questions
+
+* `opal_build()` on an already built object (`x$build` set) whose runtime is
+  not cached (e.g. read in a new session) still runs the check once, through
+  `opal_rtmb(x)`. That is the one check per fit.
+* The read-time check runs before `validate_opal_obj()` on a list that
+  passed the checksum; a non-list `makeadfun_args` falls through to
+  `validate_opal_obj()`'s own error.

@@ -112,3 +112,27 @@ c8901b7.
 Full suite 0 failures, 0 errors, 3 skips, 9412 passes (dev now has PR 282's
 verbs); R CMD check tests OK, the 2 NOTEs already on `dev`. Pushed with
 lease (was 119e33d).
+
+## Copilot comment 4921638896 on PR 286 (abbreviated names in the recovery)
+
+Reproduced on 574dcf8 (`repro-copilot-4921638896.R`). A file whose
+`makeadfun_args` is `list(intern = TRUE, int = NULL)` is rejected for `intern`.
+Here `int` resolves to `integrate` only while `intern` is present. The
+message's example drops `args[["intern"]]`, and `opal_obj()` then fails with
+"`makeadfun_args` has an ambiguous name `int` (it matches integrate,
+intern)". So the comment is valid.
+
+Commit 3f1fc4a on 574dcf8, on fork branch `tmp-279-copilot-fixes` only
+(`279-start-check-once` stays at 574dcf8):
+
+* `.opal_check_makeadfun_args()` passes the remedy the supplied names, the
+  resolved (full) names and the positions of the unsupported entries.
+* When any name was abbreviated, `opal_read()`'s example first renames the
+  entries to their full names (`names(args) <- c("intern", "integrate");`)
+  and then drops the unsupported ones by full name.
+* Test: the combination above; the message contains the rename, and its
+  example, run verbatim, gives `makeadfun_args = list(integrate = NULL)` and
+  builds. This test fails on 574dcf8.
+
+Verification on 3f1fc4a: `test-makeadfun-args-reserved.R` passes, and the
+reproduction recovers.

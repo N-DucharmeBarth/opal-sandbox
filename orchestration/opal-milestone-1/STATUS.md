@@ -326,3 +326,10 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-15: PR 291 Copilot C1 fixed in a39ab7a (spec only; orchestrator checked diff). Fork 285-format-reservations ff 4433165 -> a39ab7a. Reply script copilot-replies-291.sh.
 * 2026-12-15: PR 290 Copilot C1-C3 fixed in bf54215; scoped Sonnet check clean (0/0/0). Fork 270-runtime-cache ff 7ef9b03 -> bf54215. Reply script copilot-replies-290.sh. PR body changed (limit-8 label): user to gh pr edit 290.
 * 2026-12-15: #243 brief drafted (prs/243-setup/brief.md); starts after PR 290 merges.
+* 2026-12-15 10:06 UTC: CI green on all three heads (289 fe60e81, 290 bf54215, 291 a39ab7a); mergeable clean; no new comments.
+
+### Morning summary for the user (prepared 2026-12-15 10:06 UTC)
+* PRs 289 (#246, fe60e81), 290 (#270, bf54215), 291 (#285, a39ab7a): Copilot rounds fixed and checked (scoped), CI green, ready for the user's review and merge.
+* User commands (Codespace): reply scripts orchestration/opal-milestone-1/copilot-replies-{289,290,291}.sh (run each via gh api raw | bash); PR body refresh for 289 and 290 (pr-draft changed: B0 sentence; limit-8 label).
+* Suggested merge order: 290 first (gates #243), then 291 and 289 (both edit CONFIG-SPEC §5.9/§5.12; the second may need a rebase, done by its worker).
+* After 290 merges: fork dev fast-forward; #288 to the maintenance worker; benchmark baseline refresh command; start #243 from prs/243-setup/brief.md.

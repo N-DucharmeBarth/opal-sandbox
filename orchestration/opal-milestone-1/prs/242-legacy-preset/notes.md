@@ -245,3 +245,35 @@ tests: B1, B2, S1, S2, N3, D1), and passes now.
 * Verification on ae6861b: R CMD check (NOT_CRAN, --no-manual
   --ignore-vignettes): 2 NOTEs as on dev; tests FAIL 0 | WARN 32 | SKIP 6 |
   PASS 10205.
+
+## Copilot review of PR 287 (ae6861b)
+
+Fork branch `tmp-242-copilot-fixes` @ e945cdf: one commit on ae6861b
+(`242-legacy-preset` not pushed). Each item reproduced first; every new
+test fails against ae6861b's `R/opal-legacy.R` (checked by swapping the
+file) and passes now, except where noted.
+
+| Comment | Verdict | Fix and test |
+|---|---|---|
+| 4921743751 (index order, creep) | Reproduced: cpue_data with index 2 first and rows in reverse time gave renumbered indices (q of index 1 applied to index 2) and reordered rows. | The record keeps the source's index names in numbering order (`columns$index_order`; the adapter uses it while the current names are among them) and the source row keys (index, ts) under the cpue hash; rows are put back in source order while the hash matches. Test: unsorted opakapaka cpue_data with nonzero creep: identity, identical objective, and after a parameter edit cpue_data, q and creep unchanged. |
+| 4921743802 (import bounds with random effects) | Reproduced: bounds from an obj with random = "rdev_y" (fixed effects only, as opal_obj() takes them) were rejected (length mismatch). | Active positions exclude random parameters; their rows keep 0.2.0's default bounds. The earlier round-trip test was itself wrong (bounds over rdev too) and now uses the random-effects obj. Test: import with those bounds; identity; recompute gives one bound per obj$par element. |
+| 4921743845 (recycled scalar index values) | Reproduced: scalar log_cpue_q over two indices became two independent rows; after an edit, two estimated q and the prior counted twice. | Import: one share label for a recycled estimated scalar. Adapter: written back as one value (no map, as the source) while the rows are the same element and the record says the source had one value. Test: scalar log_cpue_q: one share; identity; after a B0 edit log_cpue_q is scalar, no map, objective identical to the source data at the same parameters. |
+| 4921743888 (spawning output) | Reproduced: spawning(output = "mature_biomass") passed. | stage_spawning for output other than spawning_potential or share other than 1 (spec 9.5 row). Test. |
+| 4921743931 (adapter bounds include random) | Reproduced with rdev random plus a changed B0 bound: bounds had obj$par + 75 values. | Bounds accumulate only for non-random parameters. Covered by the bounds tests (recompute length = obj$par). |
+| 4921743977 (phase NA for estimated rows without a share) | Reproduced: parameter_values(B0, phase = 2) gave phases$log_B0 NA. | Fixed elements identified by `estimate`. Test: phases$log_B0 2. |
+| 4921744016 (biology reads every version) | Reproduced: an unused natural_mortality version doubled data$M's length. | The version version_map selects. Test: unused M version, data$M as the source. |
+| 4921744057 (no index observations, if (NA)) | Not reproduced as stated: with no index rows the weights helper returns 1, no `if (NA)`. Two real problems on that path: cpue_switch 1 when an index likelihood row remained, and catchability rows of a removed series failing as missing slots. | cpue_switch needs index rows; per-index parameters not written without a 0.2.0 index. Test (both variants: rows left in place, rows removed): runs, cpue_switch 0, finite objective; fails on ae6861b (missing catchability). |
+| 4921744094 (scalar use = FALSE) | Reproduced: weights(recruitment, use = FALSE) left rec at 1 (also init_rec, prior, penalty). | Scalar terms with use = FALSE get lambda 0 (spec 8.3 lambdas row). Test for all four. |
+| 4921744135 (n_cap NA ignored) | Reproduced: one fleet capped at 100, the other NA: the cap applied to both. | NA counts as a value: mixed -> setup_likelihood. Test, and equal caps still apply. |
+| 4921744183 (init_from scalar) | Reproduced: a scalar log_cpue_q went to index_1 only. | Expanded with the import's rule. Test: both catchability rows exp(-1). |
+
+Sweep of the same classes: version filtering (selectivity, q, stock-recruit
+and priors already go through version slots; biology fixed above); use =
+FALSE (index rows via cpue_switch/lambda 0, compositions via
+removal_switch_f, scalar terms fixed above); random effects in bounds and
+phases (bounds fixed; cumulative phases for random parameters are allowed by
+opal_obj(), unchanged); recycled scalars (import, adapter, init_from fixed;
+priors follow the written parameter length). No other instance found.
+Spec: §8.3 (bounds over fixed effects; recycled per-index values; selected
+biology version; index numbering and row order; lambdas 0 for unused scalar
+terms; n_cap NA; cpue_switch), §9.5 stage_spawning row.

@@ -77,7 +77,7 @@ has the identical objective and gradient.
   catchability equals four series; mirrors; `init_from()`; message ids.
 
 Verification on f3335dd: `R CMD check --no-manual --ignore-vignettes`
-(NOT_CRAN): see the notes (2 NOTEs as on `dev` expected); `check_pkgdown()`
+(NOT_CRAN): 2 NOTEs, as on `dev`; tests 0 failures (10246 passed); `check_pkgdown()`
 not run here (the `quarto` R package is missing); both new topics are in
 `_pkgdown.yml`.
 

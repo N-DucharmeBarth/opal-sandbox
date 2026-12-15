@@ -306,3 +306,4 @@ ae6861b). Four new tests, each failing against e945cdf's
   excluded; pr-draft lists the user-visible e945cdf changes.
 * Nit in B.2: `.opal_legacy_recorded_length()` checks the shape before
   using it.
+* Verification on f3335dd: R CMD check 2 NOTEs as on dev; tests FAIL 0 | WARN 32 | SKIP 6 | PASS 10246.

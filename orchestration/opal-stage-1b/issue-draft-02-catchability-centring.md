@@ -1,5 +1,9 @@
 Decision for milestone "Stage 1b: new engine" (dev/CONFIG-SPEC.md §5.12 "Catchability unit"; dev/DESIGN.md invariants 4, 5, 9).
 
+## Decision (project lead, 2026-12-15)
+
+**Option 1**: the string setting `catchability_unit` (`"centred"` / `"uncentred"`), legacy `"centred"`, default `"uncentred"`, with the migration below. The options below are kept for the record.
+
 ## Question
 
 When stage 1b removes the centring of index predictions, what unit does the stored catchability have, and does the legacy preset keep centring?

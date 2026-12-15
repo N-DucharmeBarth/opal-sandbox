@@ -161,3 +161,10 @@ The drafts, not this proposal's tables, are current. Changes:
   and the sandbox contract pins.
 * Dates: E6 and E9 end after E5; V1 2027-03-10 to 03-19; milestone due
   2027-03-19 (was 03-15).
+
+## 7. Revision 2: decisions 1, 1, 3 and an end-of-February finish (project lead, 2026-12-15)
+
+* #293 option 1: the 0.2.0 engine is removed in 1b; contract v7 and rebuild of v6 fits (stage 4's contract items) move into 1b. #294 option 1 (`catchability_unit`). #295 option 3: downstream functions ported in 1b, no 0.2.0 view.
+* Six new issues: N1 reference harness against opal 0.2.1 (separate library), N2 `opal_from_legacy()` for seasonal models and `sel_fa_external`, N3 removal of the 0.2.0 engine and adapter with contract v7, N4 projections at 0.2.0 scope, N5 `get_*()` outputs and plots, N6 MSY, OSA residuals, sensitivity, validation and catchability.
+* Calibration: milestone 1 was planned for 11 weeks and is finishing in about 2; stage 1b is discounted to about a third of the original estimate (sequential critical path, exactness debugging, holidays). Plan ends 2027-02-26 (milestone due date), leaving March and April for stages 5-7, 8/11a and the continuous-F prototype.
+* Applied by `revise-stage-1b.sh`.

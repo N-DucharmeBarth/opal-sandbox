@@ -34,3 +34,27 @@ Plan: `README.md`. Branch `claude/opal-stage-1b-orchestrator`.
 | - | #281 | phased random effects | #243 | 01-04 to 01-15 |
 
 Next (user): decide #293-#295 (recommendations in the issues). Then a stage 1b implementation orchestrator (ORCHESTRATION.md kickoff) starts S0 and #281, and E1 when milestone 1's #243, #245 and cleanup PR merge. Open for later: next milestone (stages 5-7 for blue shark) scoped before 1b ends (DESIGN §8.3 schedule risk).
+* 2026-12-15: user chose #293 option 1, #294 option 1, #295 option 3; plan to finish 1b by end of February (buffer). Wrote drafts 15-20 (N1-N6), recorded decisions in B1-B3, revised S0, E3, E5, E6, V1; revise-stage-1b.sh (due 2027-02-26, new issues, bodies, dates for all incl. #281); bash -n and fake-gh dry run clean. Command given to the user; waiting for N1-N6 numbers.
+
+### Revised schedule (revise-stage-1b.sh)
+| Key | Issue | Dates | Depends on |
+|---|---|---|---|
+| B1-B3 | #293-#295 | 12-16 to 12-24 | (decided; close with S0's PR) |
+| S0 | #296 | 12-21 to 01-08 | B1-B3 |
+| - | #281 | 12-28 to 01-08 | #243 |
+| E1 | #297 | 12-28 to 01-08 | #243, #245, cleanup |
+| N1 | new | 01-04 to 01-12 | - |
+| E2 | #298 | 01-11 to 01-20 | S0, E1 |
+| E3 | #299 | 01-18 to 01-29 | E2 |
+| E4 | #300 | 01-25 to 02-03 | E3 |
+| N2 | new | 02-01 to 02-10 | E4, N1 |
+| E5 | #301 | 02-01 to 02-10 | E4, #281 |
+| E6 | #302 | 02-01 to 02-12 | E4 (E5) |
+| E8 | #304 | 02-01 to 02-05 | E4 |
+| E9 | #305 | 02-03 to 02-12 | E1, E4 (E5) |
+| N5 | new | 02-04 to 02-16 | E5, S0 |
+| N4 | new | 02-08 to 02-15 | E5, N1 |
+| E7 | #303 | 02-10 to 02-16 | E5 |
+| N6 | new | 02-12 to 02-19 | E5, N5 |
+| N3 | new | 02-17 to 02-23 | E5, N1, N2, N4, N6 |
+| V1 | #306 | 02-19 to 02-26 | E5-E9, N3-N6 |

@@ -10,7 +10,7 @@ The stored catchability can be the uncentred q (the index's prediction is q time
 * Engine: index predictions centred or not by that setting (resolved in R).
 * `config_format` 2. Migration of a format 1 configuration: legacy preset -> `"centred"`, q unchanged; default preset with every catchability row estimated and used by one index -> converted at its start values (`log q = log_cpue_q - centre`, bounds and prior parameters shifted with it) to `"uncentred"`, with a message; a fixed q, or a q shared by several indices -> stays `"centred"` with a message saying how to switch and that switching changes the model. This is a q-specific migration inside 1b; CONFIG-SPEC §5.2's stage 4 migration sentence is reworded.
 * Start rule where start values cannot be evaluated (CONFIG-SPEC §5.12): `q = exp(mean(log index)) / V`, V the unfished equilibrium vulnerable quantity at the start values; bounds 0.001 to 10 times the start; q = 1 with a message without B0 or per-recruit quantities. `opal_config()`'s data-driven q start (#246) uses it under `"uncentred"`.
-* `opal_catchability(fit)` reads q directly under `"uncentred"`; keeps the centred route otherwise and for v6 objects.
+* `opal_catchability(fit)` reads q directly under `"uncentred"`; computes it from the report under `"centred"`.
 * Messages and spec rows (CONFIG-SPEC §9); #243's `setup_catchability_centred` message reworded.
 * Regenerate vignette and article caches that show q or default-preset fits (#248's IO yellowfin vignette; #246's recorded default-preset objectives).
 

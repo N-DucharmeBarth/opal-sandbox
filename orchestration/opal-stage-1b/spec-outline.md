@@ -99,3 +99,6 @@ start values with a message (CONFIG-SPEC §5.12). Saved v6 fits: unchanged
 ## 11. Open questions carried
 Default spawning fraction (stage 7), fishery-term selectivity (stage 5),
 split catch parts (stage 6), analytic q (stage 8).
+
+## Revision (2026-12-15, decisions 1, 1, 3)
+§7 becomes the `get_*()` output tables (columns with sex and area, aggregation rules) and the projection interface at 0.2.0 scope; no 0.2.0 view. New §7a: removal of the 0.2.0 engine, contract v7, v6 rebuild, reference harness against opal 0.2.1.

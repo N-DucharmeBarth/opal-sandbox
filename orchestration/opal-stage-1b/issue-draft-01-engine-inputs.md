@@ -1,5 +1,9 @@
 Decision for milestone "Stage 1b: new engine" (dev/DESIGN.md §5.2-5.3, §5.8, §8.1; invariants 2-5).
 
+## Decision (project lead, 2026-12-15)
+
+**Part 1: option 1.** The new engine replaces `opal_model()` in stage 1b. The 0.2.0 engine is removed, the contract moves to v7, and v6 saved fits and the 0.2.0 call form `opal_obj(data, parameters, map)` are rebuilt through `opal_from_legacy()` (#{{N3}}). Equality tests run against opal 0.2.1 from a separate library (#{{N1}}); `opal_from_legacy()` learns seasonal models and fixed selectivity at age (#{{N2}}). Users who need the 0.2.0 engine stay on the 0.2.x line. **Part 2: the proposed input format** (P1 findings below). The options below are kept for the record.
+
 ## Question
 
 What does `opal_setup()` hand the stage 1b engine, and what happens to the 0.2.0 engine (`opal_model()`) during stage 1b?

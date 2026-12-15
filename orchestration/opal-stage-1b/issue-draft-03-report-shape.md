@@ -1,5 +1,9 @@
 Decision for milestone "Stage 1b: new engine" (dev/DESIGN.md §5.1, §5.7 outputs, §8.1 stages 2-3; §7 "return shapes and table layouts are a public interface"; CONFIG-SPEC Appendix A "Time").
 
+## Decision (project lead, 2026-12-15)
+
+**Option 3**: port the downstream functions to the new engine in stage 1b, with no 0.2.0 view: projections (#{{N4}}), the `get_*()` long outputs and the plots rebuilt on them (#{{N5}}), and sensitivity, validation, catchability, MSY, residuals and compare (#{{N6}}). The output table shapes are specified in #{{S0}} with the partition columns, so stages 11a/11b add rows, not a breaking change (DESIGN §7). The options below are kept for the record.
+
 ## Question
 
 When the stage 1a adapter stops feeding the engine, where do the functions downstream of a fit get the 0.2.0 data list and report they read, until stages 2 and 3 replace them?

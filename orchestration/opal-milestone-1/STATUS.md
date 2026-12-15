@@ -17,7 +17,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W2 | #239 | **merged as PR #263** (dev 64f8e09) | W1 | wave 2 | §7 time (dt a setting); fits |
 | W3 | #240 | **merged as PR #264** (dev 0d4fc8a) | W2 | wave 2 | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | **merged as PR #268** (dev 3467c8d) | W2 | wave 2 | §5.5/§7 versions plus a map from the start |
-| W5 | #242 | draft | W3, W4 | no | inv. 4, 5; no contract bump |
+| W5 | #242 | **merged as PR #287** (dev 8cdeec3) | W3, W4 | no | inv. 4, 5; no contract bump |
 | W6 | #243 | draft | W5 | no | principle 3; inv. 2, 9 |
 | W7 | #244 | **merged as PR #282** (dev a63d9f1) | W3, W4 | no | inv. 10; §11 verb naming question |
 | W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
@@ -306,3 +306,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-15: #246 third fix commit on tmp-246-review-fixes @ 806f5c8 (S1 position lookup with real-fit tests; S2 preset rule on existing dispersion rows; N1-N3); tests 9598 pass, check as dev. Notes 98d6f26. Started re-review 4 (opus; branch claude/opal-milestone-1-246-review4).
 * 2026-12-15: #246 review 4 of 806f5c8 (claude/opal-milestone-1-246-review4 @ 9f30eb1): 0 blocking, 2 should-fix (S1 weights() with an unchanged distribution resets a user's parameter_values() estimate edit; S2 opal_data_weights() on a random-effect fit stops with a raw R error from the new objective check), 3 nits, 1 DQ: one rule under the default preset (every composition dispersion row estimated with the prior, Dirichlet and DM; legacy fixed, no prior). Asked the user before sending the round. Reviewer archived.
 * 2026-12-15: monitor (04:00): PR 286 @ 86fafbb and PR 287 @ f3335dd all CI green incl. timing-ab, mergeable clean, no new Copilot comments. Merge go-ahead given to the user.
+* 2026-12-15: user merged PR 286 (#279) and PR 287 (#242); upstream dev 11d5520; fork dev fast-forwarded. User decided: under the default preset every composition dispersion row (Dirichlet and DM) estimated with the prior; legacy fixed, no prior. Sent: #246 worker to rebase onto 11d5520 and add the one-rule + review-4 fixes on tmp-246-rebase; maintenance worker to rebase #270 onto 11d5520 (final review before open). #242 worker archived (~$29); records copied. #285 brief written; #285 worker started.

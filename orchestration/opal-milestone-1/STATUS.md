@@ -18,7 +18,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W3 | #240 | **merged as PR #264** (dev 0d4fc8a) | W2 | wave 2 | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | **merged as PR #268** (dev 3467c8d) | W2 | wave 2 | §5.5/§7 versions plus a map from the start |
 | W5 | #242 | **merged as PR #287** (dev 8cdeec3) | W3, W4 | no | inv. 4, 5; no contract bump |
-| W6 | #243 | 8c5cfab in pre-PR review | W5 | no | principle 3; inv. 2, 9 |
+| W6 | #243 | 37cc2b9 ready to open | W5 | no | principle 3; inv. 2, 9 |
 | W7 | #244 | **merged as PR #282** (dev a63d9f1) | W3, W4 | no | inv. 10; §11 verb naming question |
 | W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
 | W10 | #246 | merged as PR 289 (549945f) | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
@@ -348,3 +348,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-15: #288 fixes d6496a9 scoped check clean (same reviewer). Fork 288-converged-at-bounds ff 51a3dbf -> d6496a9. Open command given.
 * 2026-12-15: #243 review (Claude, 8c5cfab): 0 blocking, 5 should-fix (S1 stage_vector_basis untested/catalogue loophole; S2 R1 check skipped with phases table; S3 cascade in references phase; S4 format/structure phases report first problem only; S5 catalogue test skips in CI), 5 nits, 4 DQs. Fix round on tmp-243-review-fixes.
 * 2026-12-15: user opened #288 as PR 292; Copilot requested. Monitor asked to verify and watch.
+* 2026-12-15: #243 fixes c9753c8 (S1-S5; S4 documented, deferred to 1b) + 37cc2b9 (F1 catalogue matcher, F2, F3; orchestrator read the matcher diff). Fork 243-setup ff 8c5cfab -> 37cc2b9. Open command given.

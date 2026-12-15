@@ -238,3 +238,15 @@ Reading the table:
 ## NEWS entry (for the release PR)
 
 * `opal_config()` writes starting values derived from the data and, with the new `biology()`, the biological inputs of a new stock (#246). Each fleet's selectivity starts from its compositions and each index's catchability from its scale. With `biology()`, B0 starts from the catch, and the growth, natural mortality, maturity, length-weight and stock-recruitment rows are written. Under the default preset, B0, catchability, selectivity and growth get opal 0.2.0's priors centred on their starts. Messages list every default and its rule. Cessation growth now starts near the von Bertalanffy curve of the inputs, in `biology()` and in `form()`.
+
+## Rebase 2 onto upstream/dev aa6b48c (after PR 291 / #285)
+
+Fork branch `tmp-246-rebase-2`, head 2168f30 (7 commits, fe60e81's rebased).
+
+Conflicts and resolutions:
+- R/opal-verbs.R `setting()` roxygen: #285's `config_format` sentence kept, plus #246's n_age wording ("e.g. `n_age` of a configuration built without [biology()]"); `verb_setting_read_only` remedy keeps #246's wording.
+- man/setting.Rd: regenerated (a fixup into the first commit restores #285's config_format sentence); roxygenise leaves the tree clean.
+- dev/CONFIG-SPEC.md: `setting()` and `verb_setting_read_only` rows merge #285's text with #246's n_age/remedy wording; §5.12 catchability row is #285's; §5.9's catchability paragraph now says the start stays centred through stage 1a and stage 1b converts it (cross-reference to §5.12, no duplicated sentences); the §5.9 bounds line names the centred unit of stage 1a.
+- Semantic (no textual conflict): #285 added `version_map$month`; `.opal_config_add_versions()` (R/config-biology.R) now writes `month = NA`, folded into the first commit. It was the only #246 writer of version_map or outputs rows.
+
+Verification: full suite 0 failed, 0 errors, 15 skipped, 10502 passed; R CMD check 0 errors, 0 warnings, 2 NOTEs (`.renvignore`; `tail` in upstream's R/composition-schemes.R), both already in upstream/dev.

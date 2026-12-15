@@ -298,6 +298,7 @@ Once milestone 1 has merged (#242-#248), check the new interface on every opal c
 
 * After every PR merge, the orchestrator pushes a NEW devlog entry `devlog/nico/YYYY-MM-DD-opal-pr-<n>-<slug>.md` to sandbox main (template in devlog/README.md, 15-40 lines). It covers what merged, the decisions taken and the lessons learned. The wave entry at the end of the wave stays, and links to these.
 * The first catch-up entry covers PRs 282, 283, 286, 287 and 290 (`2026-12-15-opal-wave-3-merges-282-to-290.md`).
+* Workflow and process decisions (review tiers, costs, tooling, GitHub settings) also get a devlog entry when made, not only at the end of the wave (user, 2026-12-15).
 
 ## PR tracking (user decision, 2026-12-15: option B)
 

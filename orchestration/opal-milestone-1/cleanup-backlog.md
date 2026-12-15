@@ -42,3 +42,7 @@ they land.
 ## From #270 fix check (7ef9b03)
 
 * opal_read(rebuild = TRUE) builds the runtime twice at opal.runtime_cache_size = 0 (R/opal-io.R:179).
+
+## From #288 review (pre-existing on dev 5a24c5c / 0.2.1)
+
+* README Quick start (also the pkgdown home page) fits the quickstart model with defaults: it stops at max gradient 5.77e-3 and fails opal_check()'s 1e-3 gradient check (with a warning). Add `newton_steps = 5L` as the quickstart vignette does, or explain the warning.

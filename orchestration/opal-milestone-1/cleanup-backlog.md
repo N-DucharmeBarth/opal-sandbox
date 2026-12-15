@@ -48,3 +48,7 @@ they land.
 * README Quick start (also the pkgdown home page) fits the quickstart model with defaults: it stops at max gradient 5.77e-3 and fails opal_check()'s 1e-3 gradient check (with a warning). Add `newton_steps = 5L` as the quickstart vignette does, or explain the warning.
 * opal_check() failure line: name the free parameters' gradient ('max free-parameter gradient') as on the passed line (#288 fix-check nit).
 * summary.opal_obj @return: name the at_bounds field (#288 Copilot-round nit).
+
+## Decision for the project lead: default `newton_steps` (from the stage 1b orchestrator, 2026-12-15)
+
+* `opal_fit(newton_steps = 0L)` by default, so a default fit can stop with a maximum gradient above `opal_check()`'s 1e-3 (the README quick start item above). The quick start vignette, the phased-estimation and fit-review articles and the `opal_compare()` examples pass `newton_steps = 5L` by hand. Question: make a value above 0 (e.g. 5) the default? For: default fits pass the gradient check; no hand-set argument in the docs. Against: fitted values change slightly (a numerical change for default fits; the legacy preset's golden test pins its own value), and each step costs one exact Hessian, cheap on the bundled models, to be timed on the large tuna models (io_yft, bet). Random-effect models ignore it until stage 1b issue "Newton steps after the fit for models with random effects". Raised by nmfs-ost/ss3-doc#131 (ADMB's `-hess_step`, the SS3 equivalent).

@@ -1,5 +1,18 @@
 # #246 data-driven defaults: worker notes
 
+## Second review fix round (2026-12-15): `tmp-246-review-fixes` @ eab549b (two commits on c5fe40b)
+
+Review: `review-2.md` on `claude/opal-milestone-1-246-review2` (a290abc).
+
+* **S1:** `opal_data_weights()` sums the seven weighted report terms (`lp_prior_w`, `lp_penalty_w`, `lp_rec_w`, `lp_init_rec_w`, `lp_cpue_w`, `lp_lf_w`, `lp_wf_w`) and has an `initial_recruitment` row. Tested with `init_rdev_a` and lambdas (rec 2, prior 0.5): `sum(nll)` equals the objective to 1e-10.
+* **S2:** under the default preset, `weights()` writes the Dirichlet-multinomial's dispersion row estimated with the default prior, as `opal_config()` does; the multinomial-and-back round trip gives the same row except origin "user". The Dirichlet's row is fixed with the prior. Under the legacy preset both are fixed with no prior. Roxygen, spec 6.2 and 5.10 updated; `test-opal-verbs.R`'s expected row is now estimated.
+* **N1:** the at-bound flag reads the fit's bounds of the active element (`log_lf_tau[k]`, through the map).
+* **N2:** the Dirichlet's effective n is n theta + 1 (docs and code).
+* **N3:** `@param preset` and the `weights()` roxygen are current.
+* **N4:** only the samples the likelihood uses are counted (removal fleets and n = 0 excluded), with the integer n under the Dirichlet-multinomial (documented).
+* Each fix has a test that fails on ba6b8ab.
+* Full tests: 0 failures, 9593 pass. R CMD check: the same 2 NOTEs as dev; examples and tests OK.
+
 ## Review fix round (2026-12-15): fork branch `tmp-246-review-fixes` @ ba6b8ab (one commit on c5fe40b)
 
 Review: `prs/246-data-driven-defaults/review.md` on `claude/opal-milestone-1-246-review` (818cd8b). The project lead's decisions came through the orchestrator. `246-data-driven-defaults` is unchanged (c5fe40b).

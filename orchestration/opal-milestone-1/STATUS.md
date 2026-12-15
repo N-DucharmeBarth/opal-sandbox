@@ -325,3 +325,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-15: Copilot on PR 290: 3 comments (cache: checked identity on conversion, double build at size 0, eviction by temporary constructor entry); PR 291: 1 comment (analytic q formula lacks lambdas). CI green on both. Routed as tmp fix rounds.
 * 2026-12-15: PR 291 Copilot C1 fixed in a39ab7a (spec only; orchestrator checked diff). Fork 285-format-reservations ff 4433165 -> a39ab7a. Reply script copilot-replies-291.sh.
 * 2026-12-15: PR 290 Copilot C1-C3 fixed in bf54215; scoped Sonnet check clean (0/0/0). Fork 270-runtime-cache ff 7ef9b03 -> bf54215. Reply script copilot-replies-290.sh. PR body changed (limit-8 label): user to gh pr edit 290.
+* 2026-12-15: #243 brief drafted (prs/243-setup/brief.md); starts after PR 290 merges.

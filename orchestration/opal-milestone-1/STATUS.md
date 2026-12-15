@@ -18,7 +18,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W3 | #240 | **merged as PR #264** (dev 0d4fc8a) | W2 | wave 2 | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | **merged as PR #268** (dev 3467c8d) | W2 | wave 2 | §5.5/§7 versions plus a map from the start |
 | W5 | #242 | **merged as PR #287** (dev 8cdeec3) | W3, W4 | no | inv. 4, 5; no contract bump |
-| W6 | #243 | worker started (design first) | W5 | no | principle 3; inv. 2, 9 |
+| W6 | #243 | 8c5cfab in pre-PR review | W5 | no | principle 3; inv. 2, 9 |
 | W7 | #244 | **merged as PR #282** (dev a63d9f1) | W3, W4 | no | inv. 10; §11 verb naming question |
 | W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
 | W10 | #246 | merged as PR 289 (549945f) | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
@@ -343,3 +343,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-15: #288 ready at 51a3dbf (on 5a24c5c; full suite 0 failures, check as dev). Pre-PR reviewer session_01DnfY2Jpz9dJADSvTyMaDnc (opus; also verifies the quickstart default fit failing the 1e-3 gradient check on dev).
 * 2026-12-15: user merged PR 289 (#246); upstream dev 549945f; fork dev ff. Devlog 147c6b0. #246 worker and fix checker archived (records copied). #243 worker told to rebase onto 549945f and edit the overlapping files.
 * 2026-12-15: #288 review (Claude, 51a3dbf): 0 blocking, 3 should-fix (S1 no gradient floor for held set in Hessian test; S2 status says converged on a failed check; S3 opal_profile() still raw gradient), 5 nits, 2 DQs. Fix round on tmp-288-review-fixes. README quickstart default fit fails gradient check (pre-existing) -> cleanup backlog.
+* 2026-12-15: #243 ready at 8c5cfab on 549945f (suite 0 fail NOT_CRAN, check as dev, catalogue test both ways; source-tree only). Pre-PR reviewer session_01DnfY2KSKvY1QDZMzzNrk8a (opus). Worker holds.

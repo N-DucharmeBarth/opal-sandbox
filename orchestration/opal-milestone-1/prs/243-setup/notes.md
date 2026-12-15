@@ -77,3 +77,26 @@ Both will have merged before code. Files they touch that #243 edits: `dev/CONFIG
 * Q4. Registry scope as point 5 [setup-facing registry in #243, consolidation at stage 1b]
 * Q5. `opal_obj(setup)` keeps the object layout unchanged (no stored configuration) [yes; storing the configuration in the object is a stage 1b / contract question]
 * Q6. Design: invariants 2, 9 (choices resolved in setup), principle 3. No conflict found with DESIGN §5-7.
+
+## Orchestrator's answer (2026-12-15)
+
+Accepted with changes: errors collected per phase into one condition (test: two independent reference errors), Q2 default, Q3-Q5 yes, `opal_obj()` 0.2.0 form unchanged (setup dispatched by class; `setup_argument` only with a setup object). Base 5a24c5c; new files first; shared files after PRs 289 and 291 merge.
+
+## Progress
+
+* 3444592 -> rebased onto aa6b48c (PR 291 merged): 300a50c new files (`R/opal-forms.R`, `R/opal-setup.R`, `R/opal-setup-stage.R`, tests), 99b245a tests, e961020 NAMESPACE/Rd (the fork's document.yaml had pushed 992cb96 "Update documentation" because NAMESPACE was not committed: same roxygen output as local; replaced), 294c645 structure check reads the registry (`R/opal-structure.R`, touched only by 291).
+* Full suite on 5a24c5c + new files: 897 results, 0 errors, 2 failures = the two catalogue tests (spec text pending, expected), 6 skips.
+* `test-opal-setup.R`: 40 tests pass; skips: wcpo_bet objective (its bundled list has no len_lower, does not run as given; input identity is the check) and stage_year_start (needs #246's biology(); helper `setup_small_config()`).
+
+## Decisions made while implementing
+
+* Bounds are checked on estimated rows only: the bundled models hold fixed double-normal slots at -9 outside -7..7, which 0.2.0 ignores.
+* Selectivity form "fixed" on the age component is `stage_selectivity_form` too (the adapter rejected it with `setup_option`; 0.2.0's `sel_fa_external` is not imported).
+* A configuration without biology (default preset before #246): `setup_no_version` naming the missing quantities, and `setup_setting` for n_age, in the references phase (the adapter would otherwise fail with an R error).
+* `setup_version_no_data` and `setup_catchability_centred` run in the engine phase, before the adapter.
+* The structure check reads quantities and forms from the registry (`.opal_structure_quantities()`); the verbs keep `.opal_quantities`, so `form()` does not accept reserved forms. Reserved quantities need not cover every target. `version_map` step 0 is valid (R12) and ignored by `.opal_version_lookup()`.
+* `stage_composition_form` and `stage_biology_timing` fire only with non-zero timing or several pulses (spec 8.4: otherwise equivalent on this engine).
+
+## After PR 289 merges
+
+Rebase; spec text (§5.2, 5.4, 5.5-5.7, 5.9, 5.10, 5.12, 6.1, 7.2, 9.4, 9.5, 10); `setup_small_config()` tests with biology(); check #246's default-preset configs through setup (dispersion rows, default priors, catchability start); `setup_defaults` against #246's origins; full suite, R CMD check, catalogue test.

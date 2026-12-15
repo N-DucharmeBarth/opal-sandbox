@@ -216,3 +216,31 @@ only; `270-runtime-cache` stays at e65534a until the review.
 Verification on 7ef9b03: full suite 0 failures, 0 errors, 3 skips, 10359
 passes; R CMD check tests OK, the 2 NOTEs already on `dev`; roxygen writes
 only `man/opal_clear_cache.Rd`.
+
+## Copilot review 6346385364 on PR 290 (copilot-290.md on claude/opal-milestone-1-orchestrator)
+
+Commit bf54215 on 7ef9b03, on fork branch `tmp-270-copilot-fixes` only.
+All three comments were reproduced on 7ef9b03 (`repro-copilot-290.R`:
+runtime builds counted with `trace()`, slots from the cache order) and are
+fixed; replies are in `copilot-replies-290.md`.
+
+| id | on 7ef9b03 | on bf54215 |
+| --- | --- | --- |
+| 4925743886 (C1): `opal_build()` of an evicted converted legacy fit | 1 runtime build | 0 |
+| 4925743941 (C2): `opal_read(rebuild = TRUE)` of a built, unchecked object at size 0 | 2 builds | 1 |
+| 4925743981 (C3): reattach a cached fit with 4 slots at limit 4 | 3 slots after | 4 (same keys) |
+
+* C1: `opal_from_fit()` records the converted identity as checked.
+* C2: `opal_read(rebuild = TRUE)` runs `opal_build()` for an unresolved
+  object and `opal_rtmb()` for a built one, not both. This also covers the
+  fix check's nit 1.
+* C3: `opal_attach_fit()` runs the legacy constructor inside
+  `.opal_cache_suspended()`, so `.opal_cache_put()` stores and evicts nothing
+  for the temporary result. `.opal_cache_drop()` is removed.
+* The fix check's nit 2: the PR draft's limit-8 column is labelled "before
+  the one-slot fix".
+* Tests: one per comment in `test-runtime-cache.R`; all three fail on
+  7ef9b03.
+
+Verification on bf54215: full suite 0 failures, 0 errors, 3 skips, 10367
+passes; R CMD check tests OK, the 2 NOTEs already on `dev`.

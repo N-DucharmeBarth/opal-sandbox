@@ -40,7 +40,7 @@ clearing the caches brought it back to 0.7 GB.
 * New exported `opal_clear_cache()` drops every cached runtime (and the
   record of checked starts) and runs `gc()`.
 
-| Step | RSS before (MB) | after, limit 4 | after, limit 8 |
+| Step | RSS before (MB) | after, limit 4 | after, limit 8 (before the one-slot fix) |
 | --- | --- | --- | --- |
 | RE fit | 1532 | 1540 | 1534 |
 | RE profile x3 | 5479 | 2816 | 3388 |
@@ -79,15 +79,17 @@ checked against the fit.
 - [x] Backward compatibility considered, and any breaking change documented (new option and export; no change to existing signatures)
 - [x] Roxygen documentation regenerated if signatures changed (`opal_clear_cache.Rd`, `NAMESPACE`)
 
-Verification: on 7ef9b03 (`dev` 11d5520): full suite 0 failures, 0 errors,
-3 skips, 10359 passes; R CMD check: tests OK, the 2 NOTEs already on `dev`.
+Verification: on bf54215 (`dev` 11d5520): full suite 0 failures, 0 errors,
+3 skips, 10367 passes; R CMD check: tests OK, the 2 NOTEs already on `dev`.
 Before the rebase, `phased-estimation.qmd` rendered with unchanged values
 (2168.93 / 1863.91, sigma_R 0.3037869). New
 tests: `test-runtime-cache.R` (limit and recency, a fit after its runtime was
 dropped, limit 0 / invalid / `Inf`, an invalid option before the
 optimisation, no extra start checks at limits 0, 1 and 4, a lowered limit,
 the order shared by both caches, one slot per fit, no rebuild by
-`opal_build()` of a fit verified in the session).
+`opal_build()` of a fit verified in the session or converted from a
+legacy fit, one build in `opal_read(rebuild = TRUE)` at a cache size of 0,
+no eviction when a cached fit is reattached at the limit).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

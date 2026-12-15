@@ -7,7 +7,7 @@ Likelihoods, priors and penalties on the new engine, indexed by observation even
 ## Scope
 
 * Index likelihood (lognormal; creep, extra SD, hyperstability; centred under `catchability_unit = "centred"`, #{{B2}}).
-* Length and weight compositions: multinomial, Dirichlet, Dirichlet-multinomial (linear), with 0.2.0's rebinning, tail pooling and sample sizes; evaluated per event or batched as #{{S0}} specifies.
+* Length and weight compositions: multinomial, Dirichlet, Dirichlet-multinomial (linear), with 0.2.0's rebinning, tail pooling and sample sizes; evaluated after the walk, batched per fleet and composition scheme (sandbox prototype P1: per-event evaluation costs 1.5-1.7 times the gradient time), each term keyed to its observation record.
 * Priors (table units converted to the estimation scale), recruitment-deviation penalty and bias adjustment, the initial-recruitment term, the harvest-rate penalty.
 * The report's likelihood components, per observation record and summed by component and fleet (the seven terms `opal_data_weights()` reads).
 * A bare optimiser fit (`nlminb` on the internal tape builder of #{{E3}}) for the golden comparison.

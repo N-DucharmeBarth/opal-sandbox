@@ -9,7 +9,7 @@ The new engine: state `N[age, p]` on one flat partition axis (length one in 1b) 
 * Operators: inflow (settlement through L at the legacy timing, f = 1), survival (M over each gap; catch removal by `"harvest_rate"`, the only catch method in 1b), record (index and composition predictions, spawning output through W), transition (ageing with the plus group at the step end).
 * Legacy initial equilibrium; one survivorship calculation for the initial state, the unfished state and reference points (invariant 11).
 * Biology versions computed once per version, selectivity per version pair used by an event (§5.5); atomic age-length-key products where 0.2.0 has them.
-* Records kept for the likelihood (#{{E4}}); no history on the tape (the 0.2.0 view replays it, #{{B3}}).
+* Observation accumulators (snapshot or catch-weighted windows, #{{B1}}) kept for the likelihood (#{{E4}}); no history on the tape (the 0.2.0 view replays it, #{{B3}}).
 * An internal tape builder (`MakeADFun` on the engine inputs) used by the tests until #{{E5}} wires `opal_obj(setup)`.
 * Fixed iteration counts, no branching on parameter values (invariant 2); `obj$fn(obj$par)` finite (invariant 1).
 

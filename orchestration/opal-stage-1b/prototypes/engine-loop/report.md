@@ -16,9 +16,10 @@ Base: opal upstream `dev` 549945f (package version 0.2.1).
   8e-11 absolute, 5e-15 of the largest gradient element, i.e. accumulation-
   order rounding only. Per-event compositions: objective within 2.5e-16
   relative, gradient within 8e-13 relative per element.
-* **Tape: identical.** Batched p1 and `opal_model()` have the *same* tape
-  (operation, value and input counts equal on all three models). opal's
-  unfished trajectory, time-indexed arrays and REPORTs leave no trace on the
+* **Tape: the same.** Batched p1 and `opal_model()` have the same tape:
+  identical counts on Opakapaka, and within 4 operations, 4 values and 8
+  inputs of ~0.9-1.0 million on io_yft and bigeye. opal's unfished
+  trajectory, time-indexed arrays and REPORTs leave no trace on the
   optimised tape.
 * **Run time: identical** (interleaved same-process A/B, `ab-runtime.csv`):
   batched/opal `fn` 0.99-1.00, `gr` 1.00-1.02.
@@ -128,17 +129,17 @@ Build: median of ≥ 5 builds with `gc()` before each; includes `p1_data()`
 
 | model | engine | build s | event list s | tape ops | tape values | tape inputs | peak RSS MB |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| opaka | opal | 0.370 (0.31-0.43) | | 74,0xx | 75,4xx | 143k | 490 |
-| opaka | p1_batched | 0.361 (0.35-0.38) | 0.10 | same | same | same | 466 |
-| opaka | p1_event | 0.386 (0.32-0.44) | 0.11 | 1.001x | 1.000x | 1.42x | 460 |
-| io_yft | opal | 16.7 (15.9-20.0) | | 911,044 | 954,475 | 1.80M | 632 |
-| io_yft | p1_batched | 3.44 (3.32-3.66) | 0.57 | same | same | same | 602 |
-| io_yft | p1_event | 2.44 (2.11-2.54) | 0.54 | 0.974x | 0.972x | 1.60x | 704 |
-| bet | opal | 19.7 (17.4-20.8) | | 947k | 990k | 1.84M | 672 |
-| bet | p1_batched | 2.30 (2.02-2.55) | 0.36 | same | same | same | 610 |
-| bet | p1_event | 2.52 (2.09-3.15) | 0.36 | 1.001x | 1.000x | 1.91x | 732 |
+| opaka | opal | 0.370 (0.31-0.43) | | 74,009 | 75,401 | 143,309 | 490 |
+| opaka | p1_batched | 0.361 (0.35-0.38) | 0.10 | 74,009 | 75,401 | 143,309 | 466 |
+| opaka | p1_event | 0.386 (0.32-0.44) | 0.11 | 74,089 | 75,401 | 203,309 (1.42x) | 460 |
+| io_yft | opal | 16.7 (15.9-20.0) | | 911,044 | 954,475 | 1,796,045 | 632 |
+| io_yft | p1_batched | 3.44 (3.32-3.66) | 0.57 | 911,040 | 954,471 | 1,796,037 | 602 |
+| io_yft | p1_event | 2.44 (2.11-2.54) | 0.54 | 887,801 | 927,511 | 2,875,385 (1.60x) | 704 |
+| bet | opal | 19.7 (17.4-20.8) | | 947,283 | 989,630 | 1,836,383 | 672 |
+| bet | p1_batched | 2.30 (2.02-2.55) | 0.36 | 947,281 | 989,628 | 1,836,383 | 610 |
+| bet | p1_event | 2.52 (2.09-3.15) | 0.36 | 947,710 | 989,738 | 3,515,421 (1.91x) | 732 |
 
-(`summary.csv` has the exact counts; "same" means equal integers.)
+Tape counts are deterministic (identical in all 5 repeats).
 
 Run time. The per-process medians in `results.csv` carry ±50% noise at the
 millisecond scale (e.g. io_yft `gr` 6.7-13 ms for opal, 6.3-15 ms for
@@ -198,7 +199,7 @@ vectorise.
    1.4-1.9x the tape inputs for no gain; the engine still *records* at
    events (the walk keeps nothing indexed by time).
 5. **No time dimension in the state, no time-replicated biology.** This
-   alone keeps the tape identical and makes the build 5-9x faster on the
+   keeps the tape the same and makes the build 5-9x faster on the
    larger bundled models.
 
 ## Caveats
@@ -208,7 +209,7 @@ vectorise.
 * p1 does not compute what only REPORT/ADREPORT use: the unfished
   trajectory (`number0_ysa`), `spawning_biomass_y` and depletion series,
   `catch_pred_ysf`, harvest-rate arrays. They do not reach the optimised
-  tape (equal counts), but `sdreport()` needs the four ADREPORTed series:
+  tape (equal tape counts), but `sdreport()` needs the four ADREPORTed series:
   the engine would record spawning output (and the unfished shadow) per year
   as records, which costs build time and the ADREPORT tape, not the main
   tape. Not measured here.

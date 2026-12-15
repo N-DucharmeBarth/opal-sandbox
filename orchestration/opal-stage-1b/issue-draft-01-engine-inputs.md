@@ -31,9 +31,17 @@ Proposed (the stage 1b specification, #{{S0}}, writes it out): plain-R tables bu
 
 ## P1 findings
 
-{{P1}}
+A minimal event-walk engine on opal's bundled Opakapaka, IO yellowfin and bigeye baseline models (and a two-season Opakapaka variant), against `opal_model()` from `dev` 549945f:
 
-P1 informs whether composition records are evaluated per event or batched at the end, and whether the loop is unrolled per step or per event.
+* **Equality.** With compositions evaluated after the walk (batched), the objective difference is exactly 0 at the start values, at a perturbed vector and at Opakapaka's optimum; gradients differ by at most about 5e-15 relative to the largest element (summation order on the tape).
+* **Tape and run time.** The same tape (Opakapaka 74,009 operations, identical; IO yellowfin and bigeye within 4 of about a million), and the same `fn` and `gr` time (ratios 0.99-1.02, interleaved runs).
+* **Build time.** `MakeADFun` 5-9 times faster on the large models (IO yellowfin 16.7 s -> 3.4 s, bigeye 19.7 s -> 2.3 s; Opakapaka unchanged): 0.2.0's build is spent copying into year-indexed arrays (`do_dynamics()` 52%, `get_selectivity()` 22%).
+* **Per-event versus batched compositions.** Evaluating each composition at its own event costs 1.5-1.7 times the gradient time and 1.4-1.9 times the tape inputs, for no gain (one atomic product per observation instead of one per fleet).
+* **Not exercised:** Dirichlet and Dirichlet-multinomial compositions, time-varying selectivity, growth variants, the report-only series (`sdreport()` cost).
+
+What it suggests the engine takes: the event list (fraction, kind, reference) in §4.4 order; side tables the events point to (catch pulses, mortality gaps, settlement, spawning, index records), with biology and selectivity versions referenced by index, never copied per year; and a table of observation **accumulators** (form snapshot or catch-weighted, opening and closing event, the observations each feeds: under 0.2.0 a fishery composition sums the catch of the year's pulses, so it is a window, not a point). The walk keeps only those accumulators and one value per index row; likelihoods are evaluated after the walk, batched per fleet and composition scheme, each term still keyed to its observation record.
+
+Proposed: the input format above, with batched likelihood evaluation.
 
 ## Acceptance
 

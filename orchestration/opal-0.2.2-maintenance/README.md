@@ -20,3 +20,4 @@ Status rows live in `../opal-milestone-1/STATUS.md` (the orchestrator's memory).
 NEWS entries go in each `pr-draft.md`, under a 0.2.2 heading; a release PR is
 the user's decision later.
 * #288 (opal_check() convergence at bounds, as SS3; draft orchestration/opal-milestone-1/issue-draft-20-converged-at-bounds.md): after #270; does not gate milestone 1's #243. #284 likewise.
+* #284 (BLAS check on more failure paths; draft issue-draft-blas-check-wider.md): added before the 0.2.2 release (user, 2026-12-15); worker on Sonnet.

@@ -357,3 +357,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-15: user opened #243 as PR 313 (Copilot requested); PR 292 linked to #288 manually.
 * 2026-12-15: stage 1b planner finished and archived by user: milestone 'Stage 1b: new engine' holds #281, #293-#314 (due 2027-02-26); devlogs on main.
 * 2026-12-15: user merged PR 292 (#288) and closed #288; upstream dev 7b0d350; fork dev ff. 0.2.2 maintenance milestone's four issues all merged (release PR is the user's call). Devlog 6443e32. PR 313 merges cleanly with new dev. Maintenance worker (~$60+) and #288 reviewer archived.
+* 2026-12-15: user: roll #284 (BLAS check beyond the start check) into 0.2.2 before the release. Fresh worker (sonnet) started; design message first; branch 284-blas-check-wider from 7b0d350.

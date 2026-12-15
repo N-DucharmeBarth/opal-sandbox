@@ -1,9 +1,114 @@
 # #246 data-driven defaults: worker notes
 
+## Review fix round (2026-12-15): fork branch `tmp-246-review-fixes` @ ba6b8ab (one commit on c5fe40b)
+
+Review: `prs/246-data-driven-defaults/review.md` on `claude/opal-milestone-1-246-review` (818cd8b). The project lead's decisions came through the orchestrator. `246-data-driven-defaults` is unchanged (c5fe40b).
+
+* **Decision 1, Dirichlet-multinomial by default (default preset).** `.opal_config_compositions()` (`R/config-defaults.R`) gives every composition row `"dirichlet_multinomial"` (0.2.0's linear form) and writes one dispersion row per fleet and type: `length_comp_theta`/`weight_comp_theta`, init 1, estimated, origin "default", and the default prior lognormal(1, 2), which is 0.2.0's normal(0, 2) on log theta (added to `.opal_default_prior_rules`). The rows go after the index observation rows. The message `config_default_likelihood` names `opal_data_weights()`. The legacy preset keeps the multinomial. `weights()` gives the dispersion rows it adds the same prior under the default preset; it leaves them fixed, as #244 does, because the decision named only the prior. Spec 5.9, 5.10 and 9.2 are updated.
+* **Decision 2, `opal_data_weights(fit, cfg = NULL)`** (new file `R/opal-data-weights.R`, exported, in `_pkgdown.yml`). Per component and target it gives n_obs, the weighted nll and its share of the objective, the distribution, the input n and effective n (medians), theta with an at-bound flag, and the index SD. It returns a data frame (class `opal_data_weights`) with a print method. The shares sum to 1 because the objective is the sum of the weighted terms. It accepts the fitted `opal_obj` that `opal_fit()` returns. Error id `weights_fit`. Example on WCPO bigeye A, the defaults under DM:
+
+```
+ component          target   n_obs nll   share distribution          input_n
+ index              index_1  268     119 0.1%  lognormal                    
+ length_composition fleet_08 122   25200 23.1% dirichlet_multinomial  2210  
+ length_composition fleet_09  88    9990 9.2%  dirichlet_multinomial   252  
+ weight_composition fleet_02 112   73300 67.3% dirichlet_multinomial 19300  
+ recruitment                   1     197 0.2%                               
+ prior                         1     161 0.1%                               
+ penalty                       1       0 0.0%                               
+ effective_n theta theta_at_bound sd_log
+                                  0.19  
+  24.0        23.3                      
+  27.2        29.3                      
+ 291.0       294.0                      
+                                        
+                                        
+                                        
+```
+
+* **Decision 3:** the PR text keeps "Closes #246" and reports the DM acceptance below. WCPO bigeye B is reported as a genuine fit problem (harvest-penalty check), and io_yft B/C under the multinomial reference #288.
+* **S1:** under the legacy preset, the rows `.opal_config_defaults()` writes as defaults now have origin "preset" (relabelled after the defaults, in `parameters` and `likelihood`). Rows set from the data keep "data", rows from `biology()` keep "user".
+* **S1, merge with #242 (`242-legacy-preset` ae6861b):**
+  * conflicts in `R/opal-config.R` (as before) and in one `dev/CONFIG-SPEC.md` row (keep #246's `verb_form_values` text and #242's new `verb_phase_table` row);
+  * three expectations in #242's `test-opal-legacy.R` are intended changes for whichever PR lands second: :226 and :229 (origins "data") and :449 (`form()` starts from the compositions);
+  * with this patch, `test-opal-legacy.R` passes on the merge (golden-opaka skipped as on CRAN):
+
+```diff
+diff --git a/tests/testthat/test-opal-legacy.R b/tests/testthat/test-opal-legacy.R
+index 36dee6f..f3ac203 100644
+--- a/tests/testthat/test-opal-legacy.R
++++ b/tests/testthat/test-opal-legacy.R
+@@ -223,10 +223,13 @@ test_that("opal_config(preset = 'legacy') writes the import's structure", {
+                                  NULL))
+   expect_identical(pre$version_map, `row.names<-`(cfg$version_map[!is.na(cfg$version_map$target), ],
+                                                   NULL))
+-  expect_true(all(pre$parameters$origin == "preset"))
++  # Rows written as defaults are the preset's; values derived from the data
++  # (catchability, selectivity starts; #246) keep "data".
++  expect_true(all(pre$parameters$origin %in% c("preset", "data")))
++  expect_false(any(pre$parameters$origin == "default"))
+   expect_true(all(pre$likelihood$origin == "preset"))
+   def <- suppressMessages(suppressWarnings(opal_config(cfg$data, dt = 0.25)))
+-  expect_true(all(def$parameters$origin == "default"))
++  expect_true(all(def$parameters$origin %in% c("default", "data")))
+ })
+ 
+ test_that("an index with seasonal catchability versions is written as separate indices (U1)", {
+@@ -446,7 +449,11 @@ test_that("verbs keep the legacy record, and their edits reach the adapter", {
+   expect_message(out <- .opal_adapter(edited), "Parameters changed",
+                  class = "opal_setup_legacy_recomputed")
+   expect_identical(out$data$sel_type_f[2], 2)
+-  expect_identical(out$parameters$par_sel[2, ], c(0, 0, 0, 0, -9, -9))
++  # The double normal starts from the fleet's compositions (#246); slots 5-6 at -9.
++  p <- edited$parameters
++  expect_identical(out$parameters$par_sel[2, ],
++                   p$init[p$quantity == "selectivity_length" & p$version %in% fleets[2]])
++  expect_identical(out$parameters$par_sel[2, 5:6], c(-9, -9))
+   m <- matrix(as.character(out$map$par_sel), length(fleets), 6)
+   expect_false(anyNA(m[2, 1:4]))
+   expect_true(all(is.na(m[2, 5:6])))
+```
+
+* **S2:** `form()` on growth applies the default priors only to the rows it creates. A kept row the user set to prior "none" stays "none".
+* **S3:** when the catch rule cannot apply (no positive catch in the model years, or spawning output or biomass per recruit not positive), B0 keeps 1 with origin "default" and no prior. The new message `config_b0_not_derived` says why and how to set it.
+* **N1, N2:** wording in spec 5.9, the roxygen and the `config_default_priors` message:
+  * "0.2.0's prior types and SDs, centred on the starts (0.2.0 centres selectivity on 0)";
+  * catchability bounds are scaled by the start under both presets.
+* **N3, not applied, with the reason recorded in the code comment.** `opal_model()` calls `get_growth()` without `min_age`, so the engine's growth ages are 1, ..., n_age for every `min_age` (`R/model.R:118,130`). `.opal_growth_curve()` reproduces that exactly. Passing `min_age` through would part it from the engine. The review's "engine's 6.00" for Opakapaka is L1 at A1 = 0, not the engine's mean length of class 1.
+* **N5:** these notes.
+* **DQ4:** the multiple 20 and its calibration, and the unfished mean weight for catch in numbers (which errs high), are documented in the code, the roxygen and spec 5.9. The derived B0 message says "a multiple calibrated on the bundled models", plus a note when catch in numbers was weighed.
+* **Tests:** each fix has a test in `test-config-biology.R` that fails on c5fe40b: S1, S2, S3, DM default and weights() prior, `opal_data_weights()`, and the no-biology rows (now with dispersion rows). Existing tests are updated for the DM default: `test-config-parameters.R`, and in `test-opal-verbs.R` the weights() tests start from the multinomial.
+* **Verification on ba6b8ab:**
+  * full tests: 0 failures, 9572 pass, 4 skipped, 32 warnings all from untouched tests;
+  * R CMD check --no-manual: 2 NOTEs, both on dev too (`.renvignore`; `head`/`tail` in the existing composition-scheme code); examples and tests OK;
+  * Rd pages rendered without warnings: `opal_data_weights`, `weights.opal_config`, `opal_config`, `opal_config_parameters`.
+
+### Acceptance under the new default (DM), local merge with ae6861b
+
+| model | run | start finite | passes | passes (KKT) | objective | max gr | max gr KKT | at bound | B0 | depl. end | lp_lf | lp_wf | s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| opakapaka | A: defaults | TRUE | TRUE | TRUE | 1782.22 | 1.3e-11 | 1.3e-11 | | 4119 | 0.773 | 1806.3 | 0 | 5 |
+| opakapaka | B: + bundled selectivity forms | TRUE | TRUE | TRUE | 1755.75 | 1.6e-12 | 1.6e-12 | | 4197 | 0.717 | 1783.7 | 0 | 4 |
+| io_yft | A: defaults | TRUE | TRUE | TRUE | 12379.86 | 1.4e-10 | 1.4e-10 | | 1.875e6 | 0.126 | 12223.5 | 0 | 103 |
+| io_yft | B: + bundled selectivity forms | TRUE | TRUE | TRUE | 12181.72 | 2.1e-10 | 2.1e-10 | | 2.731e6 | 0.287 | 12012.9 | 0 | 78 |
+| io_yft | C: B + seasonal catchability | TRUE | TRUE | TRUE | 12176.85 | 4.9e-10 | 4.9e-10 | | 2.793e6 | 0.292 | 12013.3 | 0 | 71 |
+| WCPO bigeye (opal_baseline_data) | A: defaults | TRUE | TRUE | TRUE | 108968.28 | 2.9e-07 | 2.9e-07 | | 4.053e5 | 0.076 | 35171.3 | 73320.5 | 188 |
+| WCPO bigeye (opal_baseline_data) | B: + bundled selectivity forms | TRUE | FALSE | FALSE | 105244.88 | 4.0 | 4.2e-10 | par_sel[38] par_sel[39] | 4.944e5 | 0.122 | 33209.3 | 71592.2 | 212 |
+
+These are identical to the DM experiment (`dm-experiment.md`), where the DM rows were set by hand, so the default writes the same model. Opakapaka's start objective is 3392.43 in both. WCPO bigeye B is KKT-converged with a positive Hessian and a valid population, but fails the harvest-penalty check (0.41): catch is constrained in some step, a genuine fit problem of the bundled forms under these weights. Under the multinomial, io_yft B/C failed only on a selectivity width at its bound, which is #288's at-bounds case.
+
+## Follow-ups (orchestrator records)
+
+DQ1 (B0 per pool), DQ2 (per growth version with partitions) and DQ3 (slot count from the registry) are the review's design questions.
+
+---
+
+## First round (c5fe40b)
+
 * Fork branch `246-data-driven-defaults`, head c5fe40b (one commit), base upstream `dev` 6e7878b.
 * Touches: new `R/config-biology.R`, `R/config-defaults.R`, `tests/testthat/test-config-biology.R`, `man/biology.Rd`; edits to `R/opal-config.R` (the `biology` argument; one call at the end of `opal_config()`), `R/opal-verbs-form.R` (`.opal_form_defaults()`: selectivity, catchability, cessation and growth-SD starts, priors), message texts in `R/opal-verbs.R`, `R/opal-verbs-vary.R` and `R/opal-config-summary.R`, roxygen in `R/config-parameters.R`, `_pkgdown.yml` (adds `biology`), `dev/CONFIG-SPEC.md` (5.2, 5.5, 5.9, 6.1, 6.2 `form()`, 9.2, 9.3, 11), and existing tests.
 * Not touched: `R/opal-legacy.R` (#242) and the 0.2.2 files (`R/opal-object.R`, `opal-fit.R`, `opal-lifecycle.R`, `opal-cache.R`); NEWS.md.
-* Merge with #242 (`tmp-242-rebase` dd71442): conflicts only in `R/opal-config.R`. One is roxygen text for `preset` and `biology` (keep both). The other is two adjacent code blocks at the end of `opal_config()`: keep #242's legacy origin loop, then `cfg <- structure(...)` and `.opal_config_defaults(cfg, biology)`. `_pkgdown.yml` and `NAMESPACE` merge cleanly. `dev/CONFIG-SPEC.md` merged cleanly in my local merge.
+* Merge with #242 (`tmp-242-rebase` dd71442): conflicts only in `R/opal-config.R`. One is roxygen text for `preset` and `biology` (keep both). The other is two adjacent code blocks at the end of `opal_config()`: keep #242's legacy origin loop, then `cfg <- structure(...)` and `.opal_config_defaults(cfg, biology)`. `_pkgdown.yml` and `NAMESPACE` merge cleanly. `dev/CONFIG-SPEC.md` merged cleanly with `tmp-242-rebase` dd71442; against `242-legacy-preset` ae6861b one row conflicts (see the review fix round, S1).
 
 ## Verification
 

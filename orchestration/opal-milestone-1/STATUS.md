@@ -355,3 +355,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-15: stage 1b revised by user (old engine removed in 1b, catchability_unit, downstream ported in 1b); new issues #307-#312; due 2027-02-26. Overlap with milestone 1 unchanged (#297 after #243, #245, cleanup).
 * 2026-12-15: user chose option B for PR tracking (default branch stays main; open-PR commands set PR milestone and add the PR to project 1). No backfill. All merged-wave issues already closed; #288 open until PR 292 merges.
 * 2026-12-15: user opened #243 as PR 313 (Copilot requested); PR 292 linked to #288 manually.
+* 2026-12-15: stage 1b planner finished and archived by user: milestone 'Stage 1b: new engine' holds #281, #293-#314 (due 2027-02-26); devlogs on main.

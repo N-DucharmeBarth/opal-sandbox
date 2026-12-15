@@ -153,3 +153,11 @@ Roxygen 8.1.1 writes nothing (docs in sync with the new base). On 4a57132:
 `test-random-effect-validation.R` 24, `test-makeadfun-args-reserved.R` 10,
 `test-runtime-cache.R` 7, `test-opal-object.R` 21, `test-benchmark-models.R`
 16 (1 skip) tests, 0 failures. Pushed with lease (was 98d1fe3).
+
+## Restack on 279 86fafbb (Copilot fix for PR 286)
+
+`git rebase --onto 86fafbb 574dcf8`, no conflicts: f47aaef + 5573dd2. On
+5573dd2: `test-random-effect-validation.R` 24, `test-makeadfun-args-reserved.R`
+10, `test-runtime-cache.R` 7, `test-opal-object.R` 21 and
+`test-benchmark-models.R` 16 (1 skip) tests, 0 failures. Pushed with lease
+(was 4a57132).

@@ -23,4 +23,4 @@ Follow-up to #246 (data-driven defaults acceptance) and #270 (both touch R/opal-
 
 DESIGN §2 (diagnostics visible, principle 3 messages); no change to the model or saved-fit contract.
 
-Labels: bug or enhancement; milestone: 0.2.2 maintenance (after #270), or milestone 1 if preferred.
+Labels: enhancement; milestone: 0.2.2 maintenance (after #270; does not gate milestone 1 #243).

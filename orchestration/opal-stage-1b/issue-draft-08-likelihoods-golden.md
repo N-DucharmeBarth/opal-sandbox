@@ -6,20 +6,21 @@ Likelihoods, priors and penalties on the new engine, indexed by observation even
 
 ## Scope
 
-* Index likelihood (lognormal; creep, extra SD, hyperstability; centring under the legacy setting, #{{B2}}).
+* Index likelihood (lognormal; creep, extra SD, hyperstability; centred under `catchability_unit = "centred"`, #{{B2}}).
 * Length and weight compositions: multinomial, Dirichlet, Dirichlet-multinomial (linear), with 0.2.0's rebinning, tail pooling and sample sizes; evaluated per event or batched as #{{S0}} specifies.
-* Priors (table units converted to the estimation scale), recruitment-deviation penalty and bias adjustment, the harvest-rate penalty.
-* The report's likelihood components, per observation record and summed by component and fleet (`opal_data_weights()` reads them).
+* Priors (table units converted to the estimation scale), recruitment-deviation penalty and bias adjustment, the initial-recruitment term, the harvest-rate penalty.
+* The report's likelihood components, per observation record and summed by component and fleet (the seven terms `opal_data_weights()` reads).
+* A bare optimiser fit (`nlminb` on the internal tape builder of #{{E3}}) for the golden comparison.
 
 ## Acceptance
 
-* Golden Opakapaka test and every bundled model under the legacy preset: objective, gradient and fitted estimates identical to 0.2.0 (invariant 4).
+* Golden Opakapaka test under the legacy preset: objective, gradient and fitted estimates identical to 0.2.0 (invariant 4). Other bundled models: identical, except CONFIG-SPEC §8.5's recompute exceptions (`opal_baseline` compositions about 1e-6 relative; `io_yft` integer counts read only by the Dirichlet-multinomial), with the tolerance stated.
 * Objective equals the sum of the reported weighted likelihood, prior and penalty terms within tolerance for every bundled model (invariant 6).
 * Each likelihood form tested on a configuration that switches only that form (verbs and direct edits give the same objective).
 
 ## Dependencies
 
-#{{E3}}.
+#{{E3}}. May be stacked on #{{E3}}'s branch.
 
 ## Design note
 

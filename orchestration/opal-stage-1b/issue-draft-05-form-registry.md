@@ -19,11 +19,11 @@ The same facts live today in `.opal_quantities`, `.opal_selectivity_forms`, `.op
 
 * No list of forms or slot counts outside the registry (a test greps the package).
 * Verbs, defaults and setup give identical tables and messages before and after on every bundled model and the test configurations.
-* A form registered in a test (a toy two-slot selectivity) is accepted by `form()`, defaults and setup without other code changes.
+* A form registered in a test (a toy two-slot selectivity, and a toy form whose slot count is set by option rows) is accepted by `form()`, defaults and setup without other code changes.
 
 ## Dependencies
 
-#243 and #245 merged (milestone 1); #{{S0}}.
+#243, #245 and the milestone 1 cleanup PR merged (they edit `R/opal-verbs-form.R` and `R/config-defaults.R`). Not the specification: the registry does not depend on the engine, so this runs alongside #{{S0}}. Dates assume milestone 1 finishes by mid-January; the issue starts when its dependencies merge.
 
 ## Design note
 

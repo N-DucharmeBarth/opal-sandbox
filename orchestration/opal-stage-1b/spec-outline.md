@@ -9,7 +9,7 @@ draft can start on the recommendations.
 
 Assumed recommendations (overridable in the decision issues): B1 (2) old
 engine frozen for v6 objects and the 0.2.0 call form until stage 4; B2 (1)
-legacy-only centring setting; B3 (1) 0.2.0-shaped report for one-partition
+`catchability_unit` setting (legacy `"centred"`); B3 (1) 0.2.0-shaped report for one-partition
 models; B4 plus-group setting, default preset `"accumulate"`; B5 splines in
 1b.
 
@@ -22,14 +22,16 @@ models; B4 plus-group setting, default preset `"accumulate"`; B5 splines in
   stage 4's v7; v6 objects keep running on the frozen 0.2.0 engine (B1).
 
 ## 2. Layers
-`opal_config` -> `opal_setup()` -> engine inputs (`setup$engine`) ->
+`opal_config` -> `opal_setup()` -> engine inputs (`setup$engine_inputs`;
+`setup$engine = "event_walk"`) ->
 `opal_obj(setup, ...)` -> RTMB tape. The adapter (`.opal_adapter()`) and
 `cfg$legacy` are removed; `opal_from_legacy()` writes tables only.
 
 ## 3. Engine inputs (what setup hands the engine; B1, P1)
 * `steps`: calendar rows (step, year, season, dt).
-* `events`: one row per event, ordered within a step by (fraction, kind
-  order settlement < record < catch < end-of-step; CONFIG-SPEC §4.4): step,
+* `events`: one row per event, ordered as CONFIG-SPEC §4.4 (within a
+  fraction in [0, 1): settlement, records, catch; at f = 1: movement,
+  ageing, spawning records, settlement): step,
   fraction, kind, operator (inflow / survival / record / transition), target
   (fleet, index, pool), partition set, version ids, biology version id.
 * `partitions`: index sets over `p` built from `partitions` and
@@ -76,7 +78,7 @@ the start rule, the legacy centring setting, `opal_catchability()`.
 * ADREPORT set from `outputs` rows (E7); default 0.2.0's four series.
 
 ## 8. Settings added in 1b
-`index_centring` (legacy TRUE), `length_grid_tails` (name proposed; `"renormalise"` /
+`catchability_unit` (legacy `"centred"`, default `"uncentred"`), `length_grid_tails` (name proposed; `"renormalise"` /
 `"accumulate"`), `config_format` 2; spline forms in the registry with stage
 1b. Each with default, fishery-term name, message and example (principle 3).
 

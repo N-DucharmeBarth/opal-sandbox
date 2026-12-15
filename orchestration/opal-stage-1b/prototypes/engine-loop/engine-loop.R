@@ -276,14 +276,8 @@ p1_model <- function(parameters, data) {
       cx$wf_obs <- OBS(switch(wf_switch, wf_obs_flat, wf_obs_prop, wf_obs_ints))
       if (is.null(cx$wf_rebin_s)) cx$t_rebin_pla <- t(wf_rebin_matrix %*% pla)
     }
-    lp_comp <- list(lf = numeric(n_lf), wf = numeric(n_wf))
+    lp_lf_e <- numeric(n_lf); lp_wf_e <- numeric(n_wf)
     obs_of_slot <- split(seq_len(nrow(ev$obs)), factor(ev$obs$slot, levels = seq_len(ev$n_slot)))
-  }
-  close_slot <- function(k) {
-    for (r in obs_of_slot[[k]]) {
-      ki <- p1_comp_info[[r]]
-      lp_comp[[ki$type]][ki$idx] <<- p1_comp_lp(acc[[k]], ki, cx)
-    }
   }
 
   for (t in seq_along(ev$steps)) {
@@ -298,7 +292,11 @@ p1_model <- function(parameters, data) {
       } else if (kind == "comp_snapshot") {          # record
         f <- ev$acc$fishery[ref]
         acc[[ref]] <- N * sel_fa[f, ]
-        if (mode == "event") close_slot(ref)
+        if (mode == "event") for (r in obs_of_slot[[ref]]) {
+          ki <- p1_comp_info[[r]]
+          if (ki$type == "lf") lp_lf_e[ki$idx] <- p1_comp_lp(acc[[ref]], ki, cx) else
+            lp_wf_e[ki$idx] <- p1_comp_lp(acc[[ref]], ki, cx)
+        }
       } else if (kind == "pulse") {                  # survival (Pope pulse)
         p <- ev$pulses[[ref]]
         sum_F <- 0
@@ -327,7 +325,11 @@ p1_model <- function(parameters, data) {
       } else if (kind == "mortality") {              # survival
         N <- N * S_a
       } else if (kind == "comp_close") {             # record
-        if (mode == "event") close_slot(ref)
+        if (mode == "event") for (r in obs_of_slot[[ref]]) {
+          ki <- p1_comp_info[[r]]
+          if (ki$type == "lf") lp_lf_e[ki$idx] <- p1_comp_lp(acc[[ref]], ki, cx) else
+            lp_wf_e[ki$idx] <- p1_comp_lp(acc[[ref]], ki, cx)
+        }
       } else if (kind == "ageing") {                 # transition
         Nn <- N
         Nn[1] <- 0
@@ -347,9 +349,16 @@ p1_model <- function(parameters, data) {
   # Index likelihood from the records (get_cpue_like() after its sums).
   lp_cpue <- 0
   if (cpue_switch > 0) {
+    if (!("index" %in% names(cpue_data))) cpue_data$index <- rep(1L, n_cpue)
+    if (!exists("cpue_creep", inherits = FALSE)) cpue_creep <- NULL
     n_index <- max(cpue_data$index, length(log_cpue_q), length(log_cpue_tau),
-                   length(log_cpue_omega), length(cpue_creep),
+                   length(log_cpue_omega), if (is.null(cpue_creep)) 1L else length(cpue_creep),
                    if (exists("n_index", inherits = FALSE)) n_index else 1L)
+    if (is.null(cpue_creep)) cpue_creep <- rep(0, n_index)
+    if (length(log_cpue_q) == 1L && n_index > 1L) log_cpue_q <- rep(log_cpue_q, n_index)
+    if (length(log_cpue_tau) == 1L && n_index > 1L) log_cpue_tau <- rep(log_cpue_tau, n_index)
+    if (length(log_cpue_omega) == 1L && n_index > 1L) log_cpue_omega <- rep(log_cpue_omega, n_index)
+    if (length(cpue_creep) == 1L && n_index > 1L) cpue_creep <- rep(cpue_creep, n_index)
     cpue_adjust <- numeric(n_cpue); cpue_log_pred <- numeric(n_cpue); cpue_sigma <- numeric(n_cpue)
     for (idx in seq_len(n_index)) {
       rows <- which(cpue_data$index == idx); if (!length(rows)) next
@@ -372,8 +381,8 @@ p1_model <- function(parameters, data) {
   # Compositions.
   lp_lf <- 0; lp_wf <- 0
   if (mode == "event") {
-    if (lf_switch > 0 && n_lf > 0) lp_lf <- lp_comp$lf
-    if (wf_switch > 0 && n_wf > 0) lp_wf <- lp_comp$wf
+    if (lf_switch > 0 && n_lf > 0) lp_lf <- lp_lf_e
+    if (wf_switch > 0 && n_wf > 0) lp_wf <- lp_wf_e
   } else if (ev$n_slot > 0) {
     # Batched: a [fishery, year, age] array filled only at recorded slots,
     # handed to opal's own likelihood functions.

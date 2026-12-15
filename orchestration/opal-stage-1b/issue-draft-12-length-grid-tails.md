@@ -15,7 +15,8 @@ A setting for how the length distribution at age treats fish beyond the model le
 
 ## Acceptance
 
-* Legacy unchanged (golden test); `"accumulate"` matches SS3's length-at-age matrix on a converted case-study model within the stated tolerance.
+* Legacy unchanged (golden test); `"accumulate"` matches an SS3 length-at-age matrix stored under `tests/` (from a converted sandbox case study) to 1e-8.
+* Vignette and article caches that show default-preset fits regenerated.
 * Setting documented with its default, message and example (principle 3); `setup_bins_grid_short` reworded for each value.
 
 ## Dependencies

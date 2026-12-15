@@ -30,7 +30,7 @@ configuration tables. Every option the 0.2.0 engine lacked stays rejected by
 | d | Likelihoods indexed by observation event; objective = sum of reported terms | §8.1; inv. 6 | the stage itself |
 | e | Form registry consolidation: one registry read by verbs, setup, defaults, docs and the engine | M1 end-of-wave proposal; `R/opal-forms.R` from #243 | the engine dispatches on it |
 | f | Slot counts from the registry; per-version parameter vectors of any length | M1 proposal (4), R6 | the engine's parameter layout is new anyway |
-| g | Cubic-spline selectivity, any number of knots (`cubic_spline`, `cubic_spline_monotone`) | R6; #243 stage message names 1b | see decision B5 |
+| g | Cubic-spline selectivity, any number of knots (`cubic_spline`, `cubic_spline_monotone`) | R6 (#243's registry and spec §9.5 say stage 5; DESIGN §8.2 after April) | see decision B5 |
 | h | Uncentred stored q: `config_format` 2, migration at start values, unfished-equilibrium start rule | spec §5.12 (D5 narrowed) | spec: "stage 1b, which removes centring" |
 | i | `outputs` rows drive the ADREPORT set (target, age range, `vulnerable_biomass`) | R8, `stage_outputs` (1b) | spec §9.5 |
 | j | Model years split by `year_start_month` (October-September models) | `stage_year_start` (1b) | spec §9.5 |
@@ -100,7 +100,7 @@ composition records. DESIGN §5.8 and principle 2 require the loop to be no
 slower; App. A's prototypes tested layouts, not the dispatch loop or
 per-event likelihoods. The other decisions need no prototype.
 
-## 5. Planned issues (13 new, plus #281)
+## 5. Planned issues (14 new, plus #281; first version said 13)
 
 Keys are placeholders until the issues are numbered. Kind: decision / work /
 docs.
@@ -130,3 +130,34 @@ PRs, about one a week from February.
 No overlap with milestone 1's open work: #243 (setup), #245 (string names),
 #248 (vignette), #288 and the cleanup PR stay in milestone 1; E1 starts only
 after #243 and #245 merge.
+
+## 6. Revision after the issue-set review (2026-12-15; `review.md`)
+
+The drafts, not this proposal's tables, are current. Changes:
+
+* B2/E6: string setting `catchability_unit` (`"centred"` / `"uncentred"`) in
+  place of `index_centring`; the stored q is in that unit. Migration: legacy
+  configurations stay centred with q unchanged; default-preset estimated,
+  unshared q converted; fixed or shared q stay centred with a message
+  (converting them changes the model).
+* B3/E5: the question is where downstream functions get the 0.2.0 data list
+  as well as the report. Proposed: an internal "0.2.0 view" built from the
+  engine inputs, with report fields from a plain-R replay off the tape; the
+  adapter stops feeding the engine and its builders move into the view.
+* Event order at f = 1 (movement, ageing, spawning, settlement) stated in
+  B1 and E2; setup field `setup$engine_inputs`, `setup$engine = "event_walk"`.
+* Golden acceptance: Opakapaka identical; other bundled models identical
+  except CONFIG-SPEC §8.5's recompute exceptions.
+* E2 owns `stage_year_start` and `stage_vector_basis`; S0 settles the rule for
+  annual observations in split model years and `parameters.share` across
+  versions.
+* E3/E4 get an internal tape builder and a bare fit; E6 and E9 fit-level
+  acceptance depends on E5; E3 gets the two-identical-partitions test and the
+  #232 history test.
+* E1 no longer depends on S0 (runs alongside it) but follows #243, #245 and
+  the milestone 1 cleanup PR.
+* E5 moves the benchmark harness onto the new engine and keeps the 0.2.1-0.2.2
+  behaviours; E7 covers every `outputs` column; V1 adds the baseline refresh
+  and the sandbox contract pins.
+* Dates: E6 and E9 end after E5; V1 2027-03-10 to 03-19; milestone due
+  2027-03-19 (was 03-15).

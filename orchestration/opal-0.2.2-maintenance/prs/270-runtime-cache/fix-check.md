@@ -111,3 +111,70 @@ None.
      has +9.6% (231.4 vs 211.1 s) in run 1 and -0.5% / -3.8% in runs 2 and 3.
      Consistent.
    * "10359 passes": matches the notes for 7ef9b03.
+
+---
+
+# Second check: PR 290 Copilot round, `tmp-270-copilot-fixes` bf54215
+
+Scope: diff 7ef9b03..bf54215 (4 files) against `copilot-290.md` (61c9a58)
+and the worker's replies, notes and repro (9c58939). Same set-up as above.
+
+**Counts: 0 blocking, 0 should-fix, 0 nits.**
+
+## Findings
+
+None.
+
+## What I checked
+
+1. **Each fix does what its comment says; the replies are accurate.**
+   * C1 (4925743886): `opal_from_fit()` records the converted object's
+     identity as checked right after caching the runtime
+     (`R/opal-io.R:53-55`). The runtime was rebuilt and verified by
+     `opal_fit_object()` above, and the id is the final sealed one (after the
+     MCMC attach and `derived`), the same id used by the `put`. Converting
+     with MCMC works (probe). Verified.
+   * C2 (4925743941): `opal_read(rebuild = TRUE)` calls `opal_build()` for an
+     unresolved object and `opal_rtmb()` for a built one
+     (`R/opal-io.R:179-183`). For a built object that is what `opal_build()`
+     did on dev (`x$build` non-null: `opal_rtmb()`), so the dev behaviour is
+     back; at limit 0 it makes 1 runtime. An invalid cache option still
+     errors (`opal_rtmb()` reaches the limit check; probe). Verified.
+   * C3 (4925743981): `opal_attach_fit()` runs the constructor inside
+     `.opal_cache_suspended()` (`R/opal-lifecycle.R:130`); `.opal_cache_put()`
+     returns before storing or evicting while suspended. The test reattaches
+     a cached fit with 4 slots at limit 4 and gets the same 4 keys. Verified.
+   * Replies and notes: the counts in the table (C1 1 -> 0, C2 2 -> 1, C3 3
+     -> 4 slots) match the repro and my test run; the notes' pointer to the
+     fix check's nit 1 and nit 2 (column label in the PR draft: now "before
+     the one-slot fix") is right. The full-suite figure (10367) is the
+     worker's; I did not run the full suite.
+2. **Callers.**
+   * `.opal_cache_drop()` has no remaining reference in `R/` or
+     `tests/` on bf54215 (grep); it is removed from `R/opal-cache.R`.
+   * The exported legacy `opal_fit(data =, obj =, opt =)` still caches when
+     called directly: one `fit:` entry, `suspended` FALSE afterwards (probe).
+     `suspended` is only TRUE inside `.opal_cache_suspended()`.
+   * The restore is on `on.exit(..., add = TRUE)` and sets the previous
+     value: after `stop()` inside it the flag is FALSE; nested calls restore
+     to FALSE; a failing `opal_attach_fit()` (bad `opt`) leaves it FALSE
+     (probe).
+   * `expr` is a promise forced inside the function after the flag is set,
+     so the constructor really runs suspended. The constructor's only cache
+     write is `.opal_cache_runtime_object()`; nothing inside it needs the
+     cache for correctness. `.opal_cache_get()` still works while suspended
+     (reads and recency only).
+3. **Each new test fails with its fix reverted** (own reverts, separate
+   worktrees of bf54215, `test-runtime-cache.R`):
+   * C1 (`.opal_cache_record_checked()` removed from `opal_from_fit()`):
+     "a converted legacy fit is not rebuilt" fails (1 of 1);
+   * C2 (`opal_read()` back to `opal_build(x); opal_rtmb(x)`): "builds a
+     runtime once at a cache size of 0" fails (2 of 3 expectations);
+   * C3 (constructor not suspended): "reattaching a cached fit evicts
+     nothing" fails (1 of 4) and "a fit takes one cache slot" fails too
+     (3 of 4), as expected since a `fit:` entry is stored again.
+4. **Test runs** (`NOT_CRAN=true`, bf54215): `test-runtime-cache.R` 12
+   tests, 0 failures, 0 errors; `test-opal-object.R` 21 tests (301
+   expectations, 1 skip), 0 failures; `test-lambdas.R` 19 tests (148), 0
+   failures. These are the touched test file plus the other files that call
+   `opal_from_fit()`. Not run: full suite, R CMD check.

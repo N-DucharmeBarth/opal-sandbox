@@ -46,3 +46,4 @@ they land.
 ## From #288 review (pre-existing on dev 5a24c5c / 0.2.1)
 
 * README Quick start (also the pkgdown home page) fits the quickstart model with defaults: it stops at max gradient 5.77e-3 and fails opal_check()'s 1e-3 gradient check (with a warning). Add `newton_steps = 5L` as the quickstart vignette does, or explain the warning.
+* opal_check() failure line: name the free parameters' gradient ('max free-parameter gradient') as on the passed line (#288 fix-check nit).

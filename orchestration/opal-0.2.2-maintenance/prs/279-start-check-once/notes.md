@@ -136,3 +136,15 @@ Commit 3f1fc4a on 574dcf8, on fork branch `tmp-279-copilot-fixes` only
 
 Verification on 3f1fc4a: `test-makeadfun-args-reserved.R` passes, and the
 reproduction recovers.
+
+Review of 3f1fc4a (review-copilot-fix.md on claude/opal-0.2.2-maintenance-279-review3, 90a3e1c): commit 86fafbb, on `tmp-279-copilot-fixes` only (two commits on 574dcf8).
+
+* S1: an entry that matched no `MakeADFun()` formal (it went to `...` and was
+  inert) but is a prefix of a dropped formal is dropped too: `inter` beside
+  `intern = TRUE`, `integ` beside `integrate`, `AD` beside `ADreport`.
+* N1: names are quoted with `encodeString()`.
+* N2: the rename line appears only when entries remain after the drops.
+* Test: the example runs verbatim for `intern`/`inter` (TRUE and FALSE),
+  `integrate`/`integ`, `ADreport`/`AD`, a name containing a double quote,
+  and `ADr` alone (no rename line). It fails on 3f1fc4a; on 86fafbb
+  `test-makeadfun-args-reserved.R` passes.

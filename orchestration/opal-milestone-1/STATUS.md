@@ -350,3 +350,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-15: user opened #288 as PR 292; Copilot requested. Monitor asked to verify and watch.
 * 2026-12-15: #243 fixes c9753c8 (S1-S5; S4 documented, deferred to 1b) + 37cc2b9 (F1 catalogue matcher, F2, F3; orchestrator read the matcher diff). Fork 243-setup ff 8c5cfab -> 37cc2b9. Open command given.
 * 2026-12-15: PR 292 Copilot: 5 comments (C1 warning wording on failed check; C2 at_bounds should use held not active; C3 mcmc warning without metadata; C4 opal_grid/grid_mcmc compare 'passed' string -> regression; C5 Inf gradient masked in profile). CI green. Fix round tmp-288-copilot-fixes.
+* 2026-12-15: PR 292 Copilot fixes cb57809 scoped check clean (reviewer). Fork 288-converged-at-bounds ff d6496a9 -> cb57809. Reply script copilot-replies-292.sh; PR body changed (at_bounds in summary): gh pr edit 292.

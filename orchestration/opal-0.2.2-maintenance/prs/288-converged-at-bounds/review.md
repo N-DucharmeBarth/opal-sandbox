@@ -247,3 +247,42 @@ Tests (`NOT_CRAN=true`, installed package, touched and related files only):
   wording). Each new or changed test fails without its fix.
 * Full suite and R CMD check not re-run (scope); the worker reports 0
   failures, 10420 passes and the same 2 NOTEs.
+
+## Copilot round check: cb57809 (fork `tmp-288-copilot-fixes`, one commit on d6496a9)
+
+Reviewer session, 2026-12-15. Comments: `copilot-292.md` (sandbox
+5190bac); worker's replies and notes: sandbox 6522121.
+
+Counts: **0 blocking, 0 should-fix, 1 nit (optional)**. All five fixes do what their
+comments ask, and the five replies are accurate.
+
+| Comment | Result | Evidence |
+| --- | --- | --- |
+| C1 (wording of a failed check) | fixed | `passed` argument to `.opal_at_bounds_warning()`. Verified: with `convergence = 1` the warning reads "The fit has parameters at bounds: log_B0 at its upper bound (8.36163). Its gradient points out of the bounds: ..." and does not say "converged" or "constrained optimum". Passing checks keep the old text. |
+| C2 (`at_bounds` from every held parameter) | fixed | `at_bounds` and `status` use `held`; only the Hessian reduction uses `active`. This keeps the substance of S1 (a weakly active parameter's curvature is still tested). Verified on my vertex case: 126 rows, status "converged at bounds", the full Hessian tested, the warning and print shortened to 5 names plus "and 121 more". Docs updated. |
+| C3 (`opal_mcmc()` without a current check) | fixed | `.opal_fit_at_bounds()` uses the current check's `at_bounds` if it has one. Otherwise it uses the stored final-point gradient (no runtime built), or else a gradient from `opal_rtmb(x, fresh = TRUE)`. Cache (#270), verified: on both paths the cache's `order` stays at 4 entries and `checked` at 4. A fresh runtime is never `.opal_cache_put()`, and its checked-id record is the same id that the sampler's own fresh runtime records on the next line. The caller's cached runtime is the same object with an unchanged `last.par`. The only cost is one extra tape for a fit that has no stored gradient (made with `opal_attach_fit()` or before #183), and only when MCMC is run. |
+| C4 (`summary()$checks$fit` plain) | fixed | `checks$fit` is again "passed"/"failed"/"not run"/"stale". The names are in `summary()$at_bounds` and printed by `print.summary.opal_obj()`. Consumers grepped in opal `R/`, `vignettes/`, `dev/`, `data-raw/` and `inst/`, and in the sandbox case studies and shared code: `checks$fit` is read only by `opal_grid()` (`R/opal-sensitivity.R:181`) and `opal_grid_mcmc()` (`:202`), both exact "passed" comparisons that now work. `checks$mcmc` readers (`:204`, `:225`, `R/opal-posterior.R:84`) never changed. The status strings and `at_bounds` are read only inside the #288 code. The io-yft vignette's "passed"/"failed" strings are its own. The sandbox has no consumers. The tests use `checks$fit` only in `test-biological-validation.R` ("stale"), which passes. |
+| C5 (profile with an infinite raw gradient) | fixed | `is.finite(kkt$max_gradient)` added. The test mocks `.opal_kkt_gradient()` (scoped). |
+
+Nit (optional): the `summary.opal_obj` `@return` says only "a compact
+list"; it could name the new `at_bounds` field (character, the current fit
+check's parameters at bounds).
+
+Behaviour note (as Copilot asked; not a finding): every held parameter is
+now warned about, including those with a rounding-level outward gradient,
+as SS3 does. The random-effect case from the first review (`log_B0`,
+gradient 1.9e-4) warns again.
+
+Tests (`NOT_CRAN=true`, installed package):
+
+* cb57809: `test-converged-at-bounds.R` 14 tests, 0 failures (69
+  expectations); `test-gradient-kkt.R` 3/3; `test-assessment-tools.R` 13/13;
+  `test-biological-validation.R` 3/3.
+* d6496a9 (fixes reverted): 7 of the 14 tests fail (1 also errors). C1 and C4
+  are in "fails on the other criteria", C4 in "passes with a warning" and the
+  `opal_grid()` test, C2 in "weakly active" and "small outward gradient", C3
+  in the `opal_mcmc()` test, and C5 in the profile test. Every new or changed
+  test fails without its fix. The worker's notes say 8; I count 7.
+* Roxygen regenerates the committed Rd files unchanged. The full suite and
+  R CMD check were not re-run (scope); the worker reports 10438 passes and
+  the 2 NOTEs already on dev.

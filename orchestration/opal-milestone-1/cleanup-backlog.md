@@ -47,3 +47,4 @@ they land.
 
 * README Quick start (also the pkgdown home page) fits the quickstart model with defaults: it stops at max gradient 5.77e-3 and fails opal_check()'s 1e-3 gradient check (with a warning). Add `newton_steps = 5L` as the quickstart vignette does, or explain the warning.
 * opal_check() failure line: name the free parameters' gradient ('max free-parameter gradient') as on the passed line (#288 fix-check nit).
+* summary.opal_obj @return: name the at_bounds field (#288 Copilot-round nit).

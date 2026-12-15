@@ -1,9 +1,9 @@
 # #243 opal_setup() and validation: worker brief (wave 3 orchestrator, draft 2026-12-15)
 
-Status: DRAFT. Start only after PR 290 (#270) merges, since #243 touches `R/opal-object.R` and `R/opal-fit.R`. Rebase the plan onto whatever of PR 289 (#246) and PR 291 (#285) has merged by then. If either is still open, list the overlap in the early design message.
+Status: final (2026-12-15). PR 290 (#270) merged: dev 5a24c5c. PR 289 (#246) and PR 291 (#285) are open and green and should merge soon; until both merge, send only the early design message.
 
 Issue: upstream #243, text in `../../issue-draft-11-opal-setup-validation.md`. Spec: opal `dev/CONFIG-SPEC.md` (§5, §6.1, §7 stages, §8 legacy, §9 message catalogue). DESIGN.md §2 (principle 3), §5-8 (invariants 2, 4, 5, 9, 10).
-Base: upstream `dev` after PR 290. Fork branch `243-setup`. Sandbox branch `claude/opal-milestone-1-243-setup`.
+Base: upstream `dev` 5a24c5c or later. Fork branch `243-setup`. Sandbox branch `claude/opal-milestone-1-243-setup`.
 
 ## Core scope (issue)
 * `opal_setup(cfg)`: cross-table validation in plain R, with messages in the user's terms. It then builds the 0.2.0 inputs through #242's adapter.

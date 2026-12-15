@@ -18,7 +18,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W3 | #240 | **merged as PR #264** (dev 0d4fc8a) | W2 | wave 2 | §9 weights/lambdas; partition-group rows |
 | W4 | #241 | **merged as PR #268** (dev 3467c8d) | W2 | wave 2 | §5.5/§7 versions plus a map from the start |
 | W5 | #242 | **merged as PR #287** (dev 8cdeec3) | W3, W4 | no | inv. 4, 5; no contract bump |
-| W6 | #243 | draft | W5 | no | principle 3; inv. 2, 9 |
+| W6 | #243 | worker started (design first) | W5 | no | principle 3; inv. 2, 9 |
 | W7 | #244 | **merged as PR #282** (dev a63d9f1) | W3, W4 | no | inv. 10; §11 verb naming question |
 | W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
 | W10 | #246 | PR 289 at fe60e81 (Copilot fixes checked); replies + body update pending user | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
@@ -333,3 +333,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * User commands (Codespace): reply scripts orchestration/opal-milestone-1/copilot-replies-{289,290,291}.sh (run each via gh api raw | bash); PR body refresh for 289 and 290 (pr-draft changed: B0 sentence; limit-8 label).
 * Suggested merge order: 290 first (gates #243), then 291 and 289 (both edit CONFIG-SPEC §5.9/§5.12; the second may need a rebase, done by its worker).
 * After 290 merges: fork dev fast-forward; #288 to the maintenance worker; benchmark baseline refresh command; start #243 from prs/243-setup/brief.md.
+* 2026-12-15: user merged PR 290 (#270); upstream dev 5a24c5c; fork dev fast-forwarded 11d5520 -> 5a24c5c. Starting #288 (maintenance worker) and #243 worker (design message first). Baseline refresh dispatch command given.

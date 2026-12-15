@@ -1,5 +1,26 @@
 # #246 data-driven defaults: worker notes
 
+## Rebase and fourth review round (2026-12-15): fork branch `tmp-246-rebase` @ 3335003
+
+The branch is the four commits of `tmp-246-review-fixes` (c5fe40b..806f5c8) rebased onto upstream `dev` 11d5520 (#242 and #279 merged), plus one new commit. Review: `review-4.md` on `claude/opal-milestone-1-246-review4` (9f30eb1).
+
+* **Rebase conflict resolutions:**
+  * `R/opal-config.R`, roxygen: #246's `@param biology` text. For `@param preset`, #242's text in the first commit; from the second-review commit on, #246's per-preset text plus #242's sentence "[opal_from_legacy()] imports an opal 0.2.0 model with the legacy preset".
+  * `R/opal-config.R`, end of `opal_config()`: #242's legacy origin loop, then `cfg <- structure(...)` and `.opal_config_defaults(cfg, biology)`.
+  * `dev/CONFIG-SPEC.md`: #246's `verb_form_values` row followed by #242's `verb_phase_table` row.
+  * `man/opal_config.Rd`: regenerated.
+  * The three `test-opal-legacy.R` expectations (:226, :229, :449) were patched in the rebased second-review commit (8103051).
+* **Rebased commits:** e541afc (was c5fe40b), 47fc199 (ba6b8ab), 8103051 (eab549b), c7771f1 (806f5c8).
+* **New commit 3335003:**
+  * **One-rule decision:** under the default preset every dispersion row, Dirichlet or Dirichlet-multinomial, is estimated with the prior, whether `opal_config()` or `weights()` writes it. Under the legacy preset it is fixed, with no prior. Roxygen and spec 5.10 and 6.2 updated.
+  * **S1:** `weights()` writes only the rows it adds. An existing row is kept, so a `parameter_values()` estimate edit survives `weights()` with the same distribution. Tested for the DM with `n_cap` and for the Dirichlet with `lambda`.
+  * **S2:** a fit with random effects gives a classed `weights_fit` error; so do non-finite terms.
+  * **N1:** the objective check is tested by mocking the report.
+  * **N2:** gone, since an existing row is no longer touched.
+  * **N3:** the PR draft and NEWS now describe the per-preset `weights()` behaviour.
+* **Tests that fail before the new commit:** the one-rule test, S1 and S2. The N1 test covers the existing guard and would fail without it.
+* **Verification:** full tests on 3335003: 0 failures, 10528 pass (now with #242's suite), 4 skipped. R CMD check: the same 2 NOTEs as dev; examples and tests OK.
+
 ## Third review fix round (2026-12-15): `tmp-246-review-fixes` @ 806f5c8 (three commits on c5fe40b)
 
 Review: `review-3.md` on `claude/opal-milestone-1-246-review3` (811deec).

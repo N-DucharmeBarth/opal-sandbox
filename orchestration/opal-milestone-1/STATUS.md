@@ -21,7 +21,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W6 | #243 | draft | W5 | no | principle 3; inv. 2, 9 |
 | W7 | #244 | **merged as PR #282** (dev a63d9f1) | W3, W4 | no | inv. 10; §11 verb naming question |
 | W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
-| W10 | #246 | PR 289 open (3335003); Copilot requested | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
+| W10 | #246 | PR 289 at fe60e81 (Copilot fixes checked); replies + body update pending user | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
 | W11 | #247 | **merged as PR #262** (dev 42ea2f4) | W1 | wave 2 | inv. 8; no converter in 1a |
 | W14 | #281 | open (milestone "Stage 1b: new engine") | - | not milestone 1; 1a reserves via #243 spec text (gap-routing R1) | §6/§7 phases: random effects as penalised fixed effects before the last phase (user option 1) |
 | W15 | #285 | 4433165 ready to open (D5 narrowed; analytic q reserved; opal_catchability()) | #242 | after #242 merges; before #243 | spec §1, §7; inv. 4, 5 |
@@ -321,3 +321,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-15: user opened PRs 290 and 291 (expected 290 = #270, 291 = #285; monitor verifying); Copilot requested on both. Cache default 4 decided (user). Open PRs: 289, 290, 291 (limit reached).
 * 2026-12-15: PR 289 Copilot: 9 comments (C1-C9, copilot-289.md), CI green. Monitor is read-only; read its results with list_events. PRs 290 = #270 (7ef9b03), 291 = #285 (4433165) verified; PRs carry no milestone (issues do). Fix round to #246 worker on tmp-246-copilot-fixes.
 * 2026-12-15: user to bed; no updates until they write. #246 Copilot fixes a544429 (C1-C8 fixed, C6 refused with classed error) -> scoped Sonnet fix check session_01DnfY2FQwiEUBzFyproBAzs. Keep progressing: on clean check, move 246 branch and prepare reply script; handle 290/291 Copilot when the user reports them.
+* 2026-12-15: #246 Copilot round: a544429 + fe60e81 (S1 from fix check), scoped Sonnet checks clean (1 redundant-filter nit). Fork 246-data-driven-defaults fast-forwarded 3335003 -> fe60e81. Reply script copilot-replies-289.sh (9 replies). PR body changed (N3 B0 sentence): user to run gh pr edit 289 --body-file. Findings by source on 289: Copilot 9 real edge-case bugs (all fixed but C6 refused); Claude review 5: nits only.

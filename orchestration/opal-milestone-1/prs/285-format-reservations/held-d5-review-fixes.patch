@@ -1,0 +1,492 @@
+From bbfe3e906588d6c3eaaf2ecddf13faae68a40fa4 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 15 Dec 2026 06:32:02 +0000
+Subject: [PATCH] Review fixes for #285: q conversion message, centre hash, row
+ keys, cheaper centre
+
+* S1/S2: init_from() round trip of an edited q; bounds of an edited q
+  checked at the conversion vector.
+* S3: legacy_catchability_unconverted when a non-finite centre leaves q
+  unconverted (import, adapter, init_from()).
+* S4: the record's q decision also hashes the catch and index rows the
+  centre reads; a catch edit recomputes q, an index value edit does not.
+* S5: version_map row keys in messages show the group again (month after
+  the step when it has one).
+* S6: the month-lookup test fails when the lookup reads month rows.
+* N1: the centre comes from one plain-R evaluation of opal_model() (RTMB's
+  report store), with the taped report as fallback; identical centres.
+* N2, N3, N5: season-aware prediction test; finite age limits in outputs;
+  the helper counts indices as get_cpue_like().
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01DnfY2JBJkPRpFuNacDmByv
+---
+ R/opal-catchability-unit.R           | 54 ++++++++++++++++++++----
+ R/opal-legacy.R                      | 36 ++++++++++++----
+ R/opal-structure.R                   | 16 +++++--
+ dev/CONFIG-SPEC.md                   | 25 ++++++++---
+ man/opal_from_legacy.Rd              |  6 ++-
+ tests/testthat/test-opal-legacy.R    | 62 ++++++++++++++++++++++++++--
+ tests/testthat/test-opal-structure.R | 19 ++++++---
+ 7 files changed, 184 insertions(+), 34 deletions(-)
+
+diff --git a/R/opal-catchability-unit.R b/R/opal-catchability-unit.R
+index 13b5ce7..08e8baf 100644
+--- a/R/opal-catchability-unit.R
++++ b/R/opal-catchability-unit.R
+@@ -17,16 +17,24 @@
+ # centre.
+ 
+ # The centre of each 0.2.0 index (`cpue_data$index`, 1..n_index) at
+-# `parameters`: one report of the 0.2.0 model with every element fixed.
++# `parameters`: the report of one evaluation of the 0.2.0 model.
+ # Returns a numeric vector of length n_index (NA for an index without rows,
+ # NaN where the model is not evaluable at `parameters`), or NULL when the
+ # data have no index rows.
+-.opal_catchability_centre <- function(data, parameters) {
++#
++# `method = "plain"` evaluates opal_model() once in plain R (no AD tape)
++# and reads RTMB's report store, about 100 times faster than "tape", which
++# reports a MakeADFun() object with every element fixed. "plain" falls back
++# to "tape" if RTMB's report store is not where this expects it.
++.opal_catchability_centre <- function(data, parameters, method = c("plain", "tape")) {
++  method <- match.arg(method)
+   cpue <- data$cpue_data
+   if (!is.data.frame(cpue) || !nrow(cpue)) return(NULL)
+   index <- if ("index" %in% names(cpue)) cpue$index else rep(1L, nrow(cpue))
+-  n_index <- max(c(index, data$n_index, length(parameters$log_cpue_q), 1L))
+-  map <- lapply(parameters, function(p) factor(rep(NA, length(p))))
++  # The number of indices as get_cpue_like() counts them.
++  n_index <- max(c(index, data$n_index, length(parameters$log_cpue_q),
++                   length(parameters$log_cpue_tau), length(parameters$log_cpue_omega),
++                   length(parameters$cpue_creep), 1L))
+   # The model reports what the CPUE likelihood reads. Priors do not change
+   # it (dropped); the length bins default to the uniform grid, as the
+   # adapter writes them; warnings of the objective are not this helper's.
+@@ -37,10 +45,8 @@
+     data$len_upper <- lower + data$len_bin_width
+     data$len_mid <- lower + data$len_bin_width / 2
+   }
+-  rep <- withCallingHandlers({
+-    obj <- RTMB::MakeADFun(cmb(opal_model, data), parameters, map = map, silent = TRUE)
+-    obj$report()
+-  }, warning = function(w) invokeRestart("muffleWarning"))
++  rep <- withCallingHandlers(.opal_catchability_report(data, parameters, method),
++                             warning = function(w) invokeRestart("muffleWarning"))
+   number_ysa <- rep$number_ysa
+   sel_fya <- rep$sel_fya
+   weight_fya <- rep$weight_fya_mod
+@@ -79,6 +85,25 @@
+   }, numeric(1))
+ }
+ 
++# The 0.2.0 model's report at `parameters` (number_ysa, sel_fya,
++# weight_fya_mod are read).
++.opal_catchability_report <- function(data, parameters, method) {
++  store <- environment(RTMB::REPORT)
++  plain_ok <- method == "plain" && is.function(store$clear) && exists("ans", envir = store,
++                                                                       inherits = FALSE)
++  if (plain_ok) {
++    # Outside a tape, RTMB's REPORT() stores each value in this list.
++    store$clear()
++    on.exit(store$clear(), add = TRUE)
++    opal_model(parameters, data)
++    rep <- store$ans
++    if (all(c("number_ysa", "sel_fya", "weight_fya_mod") %in% names(rep))) return(rep)
++  }
++  map <- lapply(parameters, function(p) factor(rep(NA, length(p))))
++  obj <- RTMB::MakeADFun(cmb(opal_model, data), parameters, map = map, silent = TRUE)
++  obj$report()
++}
++
+ # Rescales the `catchability` rows of a parameters table between the
+ # uncentred unit (the table's) and the centred one (0.2.0's): `direction`
+ # "centred" multiplies init, bounds and the prior median by exp(centre),
+@@ -118,3 +143,16 @@
+   }
+   pt
+ }
++
++# Says which catchability versions a non-finite centre leaves unconverted
++# (the model is not finite at `where`): their stored q is opal 0.2.0's
++# centred q. NA centres (an index without rows) are not reported.
++.opal_catchability_unconverted <- function(centre, ctx, where) {
++  if (is.null(centre) || !any(is.nan(centre))) return(invisible(NULL))
++  lay <- .opal_legacy_slots("log_cpue_q", length(centre), ctx)
++  versions <- unique(lay$version[is.nan(centre)])
++  .opal_inform("legacy_catchability_unconverted", sprintf(
++    "Catchability of %s is not converted between the uncentred and the centred q: the 0.2.0 model is not finite at %s, so the stored q is opal 0.2.0's centred q.",
++    .opal_enumerate(versions, quote = TRUE, max = 10L), where))
++  invisible(NULL)
++}
+diff --git a/R/opal-legacy.R b/R/opal-legacy.R
+index 5e75dd1..9d518c2 100644
+--- a/R/opal-legacy.R
++++ b/R/opal-legacy.R
+@@ -90,8 +90,10 @@
+ #' are reproduced bit for bit. When the tables are edited, the inputs that
+ #' depend on the edited rows are recomputed from the tables, with a message.
+ #'
+-#' The import is silent apart from the message `legacy_month_outside_step`
+-#' (an index row whose month is outside its step) and any warnings: the
++#' The import is silent apart from the messages `legacy_month_outside_step`
++#' (an index row whose month is outside its step) and
++#' `legacy_catchability_unconverted` (the model is not finite at
++#' `parameters`, so q stays opal 0.2.0's centred q), and any warnings: the
+ #' messages [opal_data()] and [opal_config()] give while it runs describe
+ #' choices the import makes, not the user's, and are not shown.
+ #'
+@@ -170,8 +172,9 @@ opal_from_legacy <- function(data, calendar, parameters = NULL, map = NULL, boun
+   cfg$versions <- .opal_legacy_versions(cfg$versions, data, ctx)
+   cfg$version_map <- .opal_legacy_version_map(cfg$versions, cfg$version_map, ctx)
+   pt <- .opal_legacy_parameters(data, parameters, map, bounds, random, phases, ctx)
+-  cfg$parameters <- .opal_catchability_rescale(
+-    pt$parameters, ctx, .opal_legacy_catchability_centre(data, parameters), "uncentred")
++  centre <- .opal_legacy_catchability_centre(data, parameters)
++  .opal_catchability_unconverted(centre, ctx, "the source's parameters")
++  cfg$parameters <- .opal_catchability_rescale(pt$parameters, ctx, centre, "uncentred")
+   cfg$phases <- pt$phases
+   cfg$likelihood <- .opal_legacy_likelihood(data, parameters, ctx)
+   for (table in c("timing", "parameters", "likelihood")) {
+@@ -762,6 +765,15 @@ opal_from_legacy <- function(data, calendar, parameters = NULL, map = NULL, boun
+                    cfg$data$fleets$fleet, unique(cfg$data$indices$index)))
+ }
+ 
++# What the catchability centre reads besides the parameters (D5): catch,
++# its timing and the calendar, and what places each index row (not its
++# value, SD or CV, which the centre does not read).
++.opal_legacy_hash_centre <- function(cfg) {
++  ind <- cfg$data$indices
++  rlang::hash(list(.opal_legacy_hash_catch(cfg), .opal_legacy_hash_cpue(cfg),
++                   ind[setdiff(names(ind), c("value", "sd_log", "cv"))]))
++}
++
+ .opal_legacy_hash_derived <- function(cfg) {
+   s <- cfg$settings
+   grid <- s[grepl("^(length|weight)_(bin|edge)", s$setting) |
+@@ -834,7 +846,8 @@ opal_from_legacy <- function(data, calendar, parameters = NULL, map = NULL, boun
+                    index_order = unique(c(.opal_legacy_index_names(
+                      max(c(data$n_index, length(parameters$log_cpue_q), 1L))),
+                      unique(cfg$data$indices$index)))),
+-    values = list(hash = .opal_legacy_hash_values(cfg), parameters = parameters,
++    values = list(hash = .opal_legacy_hash_values(cfg),
++                  centre_hash = .opal_legacy_hash_centre(cfg), parameters = parameters,
+                   data = data[value_fields], bounds = bounds, random = random,
+                   phases = phases, map = map),
+     derived = list(hash = .opal_legacy_hash_derived(cfg), data = data[derived]),
+@@ -867,11 +880,18 @@ opal_from_legacy <- function(data, calendar, parameters = NULL, map = NULL, boun
+   # Catchability rows hold the uncentred q (CONFIG-SPEC section 5.12, D5);
+   # this engine centres each index, so q is centred at the start values,
+   # unless the record's values apply.
+-  values_ok <- !is.null(record) && identical(record$values$hash, .opal_legacy_hash_values(cfg))
++  # The record's q is the centred q at the source's catch and index rows:
++  # once those change, the values are recomputed as after a parameter edit.
++  values_same <- !is.null(record) &&
++    identical(record$values$hash, .opal_legacy_hash_values(cfg))
++  centre_same <- !nrow(ctx$index_split) ||
++    identical(record$values$centre_hash, .opal_legacy_hash_centre(cfg))
++  values_ok <- values_same && centre_same
+   if (!values_ok && nrow(ctx$index_split) && "log_cpue_q" %in% names(pars$parameters)) {
+     run <- data
+     if (derived_ok) run[names(record$derived$data)] <- record$derived$data
+     ctx$catchability_centre <- .opal_catchability_centre(run, pars$parameters)
++    .opal_catchability_unconverted(ctx$catchability_centre, ctx, "the starting values")
+     pars <- .opal_adapter_parameters(cfg, ctx, record)
+     data$priors <- .opal_adapter_priors(cfg, ctx, pars)
+   }
+@@ -887,7 +907,8 @@ opal_from_legacy <- function(data, calendar, parameters = NULL, map = NULL, boun
+       pars$phases <- v$phases
+       data[names(v$data)] <- v$data
+     } else {
+-      recomputed <- c(recomputed, "parameters")
++      recomputed <- c(recomputed, if (values_same) "catch and index rows (catchability)" else
++        "parameters")
+     }
+     if (derived_ok) {
+       drop <- setdiff(.opal_legacy_derived_fields(data), names(record$derived$data))
+@@ -1723,6 +1744,7 @@ init_from <- function(cfg, fit) {
+     full <- inputs$parameters
+     full[intersect(names(values), names(full))] <- values[intersect(names(values), names(full))]
+     centre <- .opal_catchability_centre(inputs$data, full)
++    .opal_catchability_unconverted(centre, ctx, "the fit's values")
+   }
+   for (name in names(values)) {
+     spec <- .opal_legacy_spec(name)
+diff --git a/R/opal-structure.R b/R/opal-structure.R
+index f1c8863..0c07d62 100644
+--- a/R/opal-structure.R
++++ b/R/opal-structure.R
+@@ -625,11 +625,11 @@
+   if (any(bad)) reference("outputs", .opal_row_key(out, which(bad)[1]), "fleet or index",
+                           out$target[bad][1])
+   bad <- (!is.na(out$age_lower) & (!is.finite(out$age_lower) | out$age_lower < 0)) |
+-    (!is.na(out$age_upper) & out$age_upper < 0) |
++    (!is.na(out$age_upper) & (!is.finite(out$age_upper) | out$age_upper < 0)) |
+     (!is.na(out$age_lower) & !is.na(out$age_upper) & out$age_lower > out$age_upper)
+   if (any(bad)) {
+     .opal_abort("setup_option", sprintf(
+-      "`outputs` row %s has ages %s to %s; use ages in years >= 0 with age_lower <= age_upper (NA: no limit).",
++      "`outputs` row %s has ages %s to %s; use finite ages in years >= 0 with age_lower <= age_upper (NA: no limit).",
+       .opal_row_key(out, which(bad)[1]), format(out$age_lower[bad][1]),
+       format(out$age_upper[bad][1])))
+   }
+@@ -725,12 +725,22 @@
+   }
+ }
+ 
+-# A row's key for a message: "(a, b, c)" from the table's first columns.
++# A row's key for a message: "(a, b, c)" from the table's first four
++# columns. `version_map`'s `month` (R4) is left out when NA, so its keys
++# still show the group: (quantity, target, step, group), with the month
++# after the step when it has one.
+ .opal_row_key <- function(x, i) {
+   values <- vapply(x[i, , drop = FALSE], function(v) {
+     if (is.list(v)) v <- v[[1]]
+     if (is.na(v)) "NA" else format(v)
+   }, character(1))
++  month <- match("month", names(x))
++  if (!is.na(month) && identical(names(x)[seq_len(month)],
++                                 c("quantity", "target", "step", "month"))) {
++    shown <- values[c(1:3, 5L)]
++    if (values[[month]] != "NA") shown <- c(shown[1:3], values[[month]], shown[4])
++    return(sprintf("(%s)", paste(shown, collapse = ", ")))
++  }
+   sprintf("(%s)", paste(values[seq_len(min(4L, length(values)))], collapse = ", "))
+ }
+ 
+diff --git a/dev/CONFIG-SPEC.md b/dev/CONFIG-SPEC.md
+index 83d735e..adb6054 100644
+--- a/dev/CONFIG-SPEC.md
++++ b/dev/CONFIG-SPEC.md
+@@ -902,16 +902,19 @@ the engine stops centring (stage 1b); the conversion is the adapter's
+ 
+ * the adapter centres `init`, the bounds and a lognormal prior's median of
+   each `catchability` row by the centre of the first 0.2.0 index that uses
+-  its version, computed from one report of the 0.2.0 model at the adapter's
+-  own start values (every element fixed). A fixed q is therefore fixed in
++  its version, computed from one evaluation of the 0.2.0 model at the
++  adapter's own start values (in plain R, no AD tape: `opal_model()`'s
++  `REPORT()` values, about 0.1 s for the bundled models; a taped report
++  if RTMB's report store is not available). A fixed q is therefore fixed in
+   the centred unit at that conversion, and a version shared by several
+   indices is one centred q (0.2.0's mirror), converted at the first index's
+   centre;
+ * `opal_from_legacy()` stores the uncentred q: the source's `log_cpue_q`,
+   bounds and prior median shifted by each index's centre at the source's
+   parameters. The legacy record restores the source's values while the
+-  rows are unchanged (section 8.4), so the identity round trip does not
+-  depend on the conversion; the recompute path matches to `all.equal()`;
++  rows they came from and the catch and index rows the centre reads are
++  unchanged (section 8.4), so the identity round trip does not depend on
++  the conversion; the recompute path matches to `all.equal()`;
+ * `init_from()` uncentres a fit's `log_cpue_q` at the fit's parameters.
+ 
+ The bounds and the prior median are converted at the same vector as
+@@ -923,7 +926,9 @@ vector. The record path (unchanged rows) does not run the conversion.
+ 
+ Where the model cannot be evaluated at those values (a non-finite centre:
+ `wcpo_bet`'s bundled start values give negative numbers at age and a NaN
+-objective), q is not converted, in either direction.
++objective), q is not converted, in either direction, and
++`legacy_catchability_unconverted` says so (section 9.6): the stored q is
++then 0.2.0's centred q.
+ 
+ Selectivity stays in engine slots in stage 1a: its conversion to SS3-style
+ terms (`convert_ss3_selex_to_rtmb()`) is not elementwise, not injective
+@@ -1402,7 +1407,14 @@ hash-guarded; only engine-unused values are restored unconditionally.
+ The `values` hash covers the `parameters` and `phases` rows, `versions`,
+ `version_map`, the fleet and index names, and the settings the values
+ depend on (`dt`, `min_age`, `n_age`, `first_year`, `first_catch_step`, the
+-length grid, `growth_plus_group`, `prior_mapped_only`); the `derived` hash
++length grid, `growth_plus_group`, `prior_mapped_only`), and the values
++entry also holds `centre_hash`, of what the catchability centre reads
++besides the parameters (the `catch` hash's rows, the index rows' placing
++columns and their timing; not index values, SDs or CVs): when only that
++changes, the values are recomputed all the same, as the record's
++`log_cpue_q` is centred at the source's catch and index rows (#285, D5),
++and `setup_legacy_recomputed` names "catch and index rows
++(catchability)"; the `derived` hash
+ also covers the length-weight rows (the weight mapping uses them). A
+ `layout` field the tables no longer produce is not restored; a field the
+ adapter writes that the source did not have is dropped when it holds the
+@@ -1648,6 +1660,7 @@ All E, text "{what} is not available on this engine until stage {n}
+ | Id | Kind | Condition | Text |
+ |---|---|---|---|
+ | `legacy_month_outside_step` | M | index month not in its step | "{n} index rows have a month outside their step; placed at the step's first month." |
++| `legacy_catchability_unconverted` | M | the 0.2.0 model is not finite where q is converted (import, adapter, `init_from()`; #285, D5) | "Catchability of {versions} is not converted between the uncentred and the centred q: the 0.2.0 model is not finite at {the source's parameters / the starting values / the fit's values}, so the stored q is opal 0.2.0's centred q." |
+ | `legacy_sample_collision` | E | two samples of one fleet and type in one step | "Fleet '{fleet}' has {n} {type} compositions in step {step}; opal_from_legacy() cannot place them at distinct times." |
+ | `legacy_calendar` | E | `calendar` rows do not match `n_year`, or a calendar table does not match its first year, `dt` and year start | "The calendar has {n} steps but the data have {n_year} model years." / "The calendar table does not match first_year, dt and year_start_month." |
+ | `legacy_argument` | E | an argument of `opal_from_legacy()` or `init_from()` is not what it takes (#242) | "opal_from_legacy(): `{argument}` must be {what}." (data list, named parameter list, parameter names, calendar list or table, bounds per active parameter); "opal_from_legacy(): unknown parameter(s) {names}."; "opal_from_legacy(): `{field}` has length {n}, neither n_age nor n_len."; "opal_from_legacy(): {lf, wf} row {i} has {n} bins but its edges give {m}."; "init_from(): `cfg` must be an opal_config object." / "... `fit` must be an opal_obj with a fit, or a named parameter list." / "... the opal_obj has no fit; fit it first." / "... unknown parameter(s) {names}." |
+diff --git a/man/opal_from_legacy.Rd b/man/opal_from_legacy.Rd
+index 2ff20fb..9742b69 100644
+--- a/man/opal_from_legacy.Rd
++++ b/man/opal_from_legacy.Rd
+@@ -85,8 +85,10 @@ do not hold, such as the storage modes of the 0.2.0 lists, so the lists
+ are reproduced bit for bit. When the tables are edited, the inputs that
+ depend on the edited rows are recomputed from the tables, with a message.
+ 
+-The import is silent apart from the message \code{legacy_month_outside_step}
+-(an index row whose month is outside its step) and any warnings: the
++The import is silent apart from the messages \code{legacy_month_outside_step}
++(an index row whose month is outside its step) and
++\code{legacy_catchability_unconverted} (the model is not finite at
++\code{parameters}, so q stays opal 0.2.0's centred q), and any warnings: the
+ messages \code{\link[=opal_data]{opal_data()}} and \code{\link[=opal_config]{opal_config()}} give while it runs describe
+ choices the import makes, not the user's, and are not shown.
+ }
+diff --git a/tests/testthat/test-opal-legacy.R b/tests/testthat/test-opal-legacy.R
+index bc22af8..a5f15ea 100644
+--- a/tests/testthat/test-opal-legacy.R
++++ b/tests/testthat/test-opal-legacy.R
+@@ -319,6 +319,7 @@ test_that("init_from() writes estimates into parameters.init", {
+   start <- src$parameters
+   start$log_B0 <- 9.5
+   start$rdev_y[3] <- 0.25
++  start$log_cpue_q <- start$log_cpue_q + 0.3
+   cfg2 <- init_from(cfg, start)
+   b0 <- cfg2$parameters[cfg2$parameters$parameter == "B0", ]
+   expect_equal(b0$init, exp(9.5))
+@@ -332,6 +333,8 @@ test_that("init_from() writes estimates into parameters.init", {
+   out <- suppressMessages(.opal_adapter(cfg2))
+   expect_identical(out$parameters$log_B0, 9.5)
+   expect_identical(out$parameters$rdev_y, start$rdev_y)
++  # q survives the round trip: uncentred at the given values, centred back.
++  expect_equal(out$parameters$log_cpue_q, start$log_cpue_q, tolerance = 1e-12)
+   expect_identical(init_from(cfg, src$parameters)$parameters, cfg$parameters)
+   expect_error(init_from(cfg, list(log_X = 1)), "unknown parameter",
+                class = "opal_legacy_argument")
+@@ -855,12 +858,15 @@ test_that("catchability is stored as the uncentred q; the adapter centres it (D5
+     index <- if ("index" %in% names(src$data$cpue_data)) src$data$cpue_data$index else
+       rep(1L, nrow(src$data$cpue_data))
+     rep <- obj$report()
++    n_season <- dim(rep$number_ysa)[2L]
+     for (k in seq_len(n)) {
+       i <- which(index == k)[1]
+       ts <- src$data$cpue_data$ts[i]
++      y <- (ts - 1L) %/% n_season + 1L
++      s <- (ts - 1L) %% n_season + 1L
+       f <- src$data$cpue_data$fishery[i]
+-      v <- rep$number_ysa[ts, 1, ] * rep$sel_fya[f, ts, ]
+-      if (src$data$cpue_data$units[i] == 1) v <- v * rep$weight_fya_mod[f, ts, ]
++      v <- rep$number_ysa[y, s, ] * rep$sel_fya[f, y, ]
++      if (src$data$cpue_data$units[i] == 1) v <- v * rep$weight_fya_mod[f, y, ]
+       omega <- exp(rep_len(src$parameters$log_cpue_omega, n)[k])
+       expect_equal(pred[i], q$init[k] * (sum(v) + 1e-6)^omega, tolerance = 1e-10,
+                    label = paste(model, "prediction", k))
+@@ -875,10 +881,16 @@ test_that("catchability is stored as the uncentred q; the adapter centres it (D5
+   }
+   # An edited q is uncentred: the adapter adds the centre at its start values.
+   cfg <- suppressMessages(parameter_values(legacy_config("opakapaka"), "catchability",
+-                                           init = 0.5))
++                                           init = 0.5, lower = 0.01, upper = 5))
+   out <- suppressMessages(.opal_adapter(cfg))
+   centre <- .opal_catchability_centre(out$data, out$parameters)
+   expect_equal(out$parameters$log_cpue_q, log(0.5) + centre, tolerance = 1e-14)
++  # Its bounds too, at the same vector.
++  par_names <- names(legacy_objective(out)$par)
++  q_rows <- which(par_names == "log_cpue_q")
++  expect_length(q_rows, 2L)
++  expect_equal(out$bounds$lower[q_rows], log(0.01) + centre, tolerance = 1e-14)
++  expect_equal(out$bounds$upper[q_rows], log(5) + centre, tolerance = 1e-14)
+   expect_equal(unlist(out$data$priors$log_cpue_q$par1),
+                log(cfg$parameters$prior_par1[cfg$parameters$parameter == "catchability"]) + centre,
+                tolerance = 1e-14)
+@@ -931,3 +943,47 @@ test_that("a fitted q is uncentred at the fit and comes back through init_from()
+   # init_from() of that same fit changes nothing more.
+   expect_identical(init_from(cfg2, fit)$parameters, cfg2$parameters)
+ })
++
++test_that("the centre from a plain evaluation equals the taped report's (D5, N1)", {
++  src <- legacy_sources()$opakapaka
++  expect_identical(.opal_catchability_centre(src$data, src$parameters, "plain"),
++                   .opal_catchability_centre(src$data, src$parameters, "tape"))
++  # The plain evaluation leaves RTMB's report store empty.
++  expect_length(environment(RTMB::REPORT)$ans, 0L)
++})
++
++test_that("a non-finite centre leaves q unconverted, with a message (D5, S3)", {
++  src <- legacy_sources()$wcpo_bet
++  expect_message(
++    cfg <- opal_from_legacy(src$data, src$calendar, src$parameters, src$map),
++    "is not converted between the uncentred and the centred q",
++    class = "opal_legacy_catchability_unconverted")
++  q <- cfg$parameters[cfg$parameters$parameter == "catchability", ]
++  expect_identical(q$init, exp(src$parameters$log_cpue_q))
++  # The record path is silent; a recompute says so again.
++  expect_silent(.opal_adapter(cfg))
++  cfg$legacy <- NULL
++  expect_message(suppressWarnings(.opal_adapter(cfg)),
++                 class = "opal_legacy_catchability_unconverted")
++})
++
++test_that("an edit of catch or index rows recomputes q; index values do not (D5, S4)", {
++  src <- legacy_sources()$opakapaka
++  cfg <- legacy_config("opakapaka")
++  edited <- cfg
++  edited$data$catch$value <- edited$data$catch$value * 1.2
++  expect_message(out <- .opal_adapter(edited), "Catch and index rows \\(catchability\\)",
++                 class = "opal_setup_legacy_recomputed")
++  q <- cfg$parameters$init[cfg$parameters$parameter == "catchability"]
++  centre <- .opal_catchability_centre(out$data, out$parameters)
++  expect_equal(out$parameters$log_cpue_q, log(q) + centre, tolerance = 1e-14)
++  expect_false(isTRUE(all.equal(out$parameters$log_cpue_q, src$parameters$log_cpue_q)))
++  # Other parameters as the source.
++  same <- setdiff(names(src$parameters), "log_cpue_q")
++  expect_identical(out$parameters[same], src$parameters[same])
++  # An index value alone does not move the centre: the record's values apply.
++  edited <- cfg
++  edited$data$indices$value[1] <- edited$data$indices$value[1] * 1.01
++  out <- .opal_adapter(edited)
++  expect_identical(out$parameters, src$parameters)
++})
+diff --git a/tests/testthat/test-opal-structure.R b/tests/testthat/test-opal-structure.R
+index 1e25c01..7ec6cb3 100644
+--- a/tests/testthat/test-opal-structure.R
++++ b/tests/testthat/test-opal-structure.R
+@@ -366,7 +366,7 @@ test_that("the structure check names the table, row and problem", {
+   cfg <- quiet(opal_config(small_data(), dt = 1, catch_method = "harvest_rate"))
+   x <- cfg
+   x$version_map$version[1] <- "nope"
+-  expect_error(.opal_check_structure(x), "`version_map` row \\(selectivity_length, ll, NA, NA\\) refers to selectivity_length version 'nope'",
++  expect_error(.opal_check_structure(x), "`version_map` row \\(selectivity_length, ll, NA, all\\) refers to selectivity_length version 'nope'",
+                class = "opal_setup_reference")
+   x <- cfg
+   x$version_map$target[1] <- "nope"
+@@ -735,14 +735,20 @@ test_that("format reservations: version_map month and outputs columns (#285)", {
+   x$versions <- rbind(x$versions, transform(x$versions[x$versions$version == "ll" &
+                                                          x$versions$quantity == "selectivity_length", ],
+                                             version = "ll_march", origin = "user"))
++  # A month row for step 2, which would win over the plain step-NA row if
++  # the lookup read it.
+   x$version_map <- rbind(x$version_map, data.frame(
+-    quantity = "selectivity_length", target = "ll", step = NA_integer_, month = 3L,
++    quantity = "selectivity_length", target = "ll", step = 2L, month = 3L,
+     group = "all", version = "ll_march", origin = "user"))
+   expect_true(.opal_check_structure(x))
+-  expect_identical(.opal_version_lookup(x, "selectivity_length", "ll"),
+-                   .opal_version_lookup(cfg, "selectivity_length", "ll"))
++  lookup <- .opal_version_lookup(x, "selectivity_length", "ll")
++  expect_false(any(lookup$version == "ll_march"))
++  expect_identical(lookup, .opal_version_lookup(cfg, "selectivity_length", "ll"))
++  # Its key in messages shows the month after the step, then the group.
+   x$version_map$month[nrow(x$version_map)] <- 13L
+-  expect_error(.opal_check_structure(x), "refers to month '13'", class = "opal_setup_reference")
++  expect_error(.opal_check_structure(x),
++               "row \\(selectivity_length, ll, 2, 13, all\\) refers to month '13'",
++               class = "opal_setup_reference")
+   # Two rows that differ only in month are distinct keys; the same month twice is not.
+   x$version_map$month[nrow(x$version_map)] <- 3L
+   y <- x
+@@ -762,6 +768,9 @@ test_that("format reservations: version_map month and outputs columns (#285)", {
+   y$outputs$age_lower[nrow(y$outputs)] <- 12
+   expect_error(.opal_check_structure(y), "age_lower <= age_upper", class = "opal_setup_option")
+   y <- x
++  y$outputs$age_upper[nrow(y$outputs)] <- Inf
++  expect_error(.opal_check_structure(y), "finite ages", class = "opal_setup_option")
++  y <- x
+   y$outputs <- rbind(y$outputs, y$outputs[nrow(y$outputs), ])
+   expect_error(.opal_check_structure(y), class = "opal_setup_duplicate")
+   # The configuration's structure names the new columns.
+-- 
+2.43.0
+

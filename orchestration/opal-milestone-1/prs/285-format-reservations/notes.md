@@ -138,3 +138,117 @@ first, the rebase is that paragraph plus its start rule; nothing in
   adapts back `identical()` to the source.
 * Verification of e500e67: test-opal-legacy.R all pass. The change is tests
   and docs only, so the full R CMD check of f5374f0 stands for the code.
+
+## Review fixes
+
+Pushed: fork branch `tmp-285-review-fixes` = 47c4e71 on e500e67, S5 and S6
+only (the orchestrator paused D5 work, S1-S4, N1 and DQ1, while the project
+lead reconsiders D5). test-opal-structure.R and test-opal-verbs.R pass.
+
+Held, not pushed: bbfe3e9 (on e500e67) did all the items below before the
+pause. It is saved as `held-d5-review-fixes.patch` in this folder
+(`git am` onto e500e67). Its R CMD check (`--no-manual
+--ignore-vignettes`, NOT_CRAN): 2 NOTEs as on dev, tests
+`[ FAIL 0 | WARN 32 | SKIP 6 | PASS 10364 ]`. Its N3 change (finite
+`age_upper`) is not D5 but is held with it, since only S5 and S6 were
+cleared.
+
+What bbfe3e9 does, item by item:
+
+Review: `review.md` on sandbox branch `claude/opal-milestone-1-285-review`
+(c68654b), at f5374f0.
+
+* S1: the `init_from()` test now also moves q (+0.3 on the log scale);
+  the adapter gives it back to 1e-12. The real-fit round trip (golden
+  reference MLE) is e500e67's test.
+* S2: the docs on exactness are e500e67's (§5.12, `?opal_config_parameters`,
+  `?opal_from_legacy`). The edited-q test now sets bounds 0.01-5 and checks
+  `out$bounds` for `log_cpue_q` = log(bound) + centre at the adapter's
+  vector (positions from the objective's `par` names).
+* S3: new message `legacy_catchability_unconverted` (helper
+  `.opal_catchability_unconverted()`), from the import, the adapter and
+  `init_from()`, naming the versions and where the model is not finite;
+  spec §5.12 and §9.6; roxygen of `opal_from_legacy()`. Tested on
+  `wcpo_bet` (import, silent record path, recompute).
+* S4 (first option): the record's values entry also holds `centre_hash`
+  (`.opal_legacy_hash_centre()`: the catch hash's rows, the index rows'
+  placing columns and timing; not value, SD or CV). A change there
+  recomputes the values like a parameter edit, with
+  `setup_legacy_recomputed` "Catch and index rows (catchability) changed
+  since import". Identity round trips unchanged (`identical()`). Test:
+  catch x 1.2 recomputes q at the new centre, everything else identical to
+  the source; an index value edit keeps the record. Spec §5.12, §8.4.
+* S5: `.opal_row_key()` leaves out `version_map`'s `month` when NA and puts
+  it after the step otherwise: keys are (quantity, target, step, group)
+  again; the test expectation is restored.
+* S6: the month row now has step 2, so a lookup that read it would give
+  `ll_march` at step 2; the test asserts it does not. Mutation (filter
+  removed): 2 failures in test-opal-structure.R.
+* N1: `.opal_catchability_centre()` evaluates `opal_model()` once in plain
+  R and reads RTMB's report store (`environment(RTMB::REPORT)$ans`,
+  cleared before and after), falling back to the taped report if the store
+  is not there. Identical centres (difference 0) on all four bundled
+  models. Times per call, tape -> plain: opakapaka 1.05 -> 0.05 s,
+  opal_baseline 13.2 -> 0.12 s, io_yft 14.7 -> 0.10 s, wcpo_bet 14.5 ->
+  0.09 s. test-opal-legacy.R + test-opal-structure.R: 137 s together (the
+  reviewer: test-opal-legacy.R 375 s at f5374f0, 135 s on dev). Test:
+  plain equals tape, and the store is left empty.
+* N2: the prediction test uses year and season from `ts`.
+* N3: `age_upper` must be finite too (NA = no limit); tested.
+* N4: for #243's issue: movement `target` (area name) and `outputs` targets
+  on population quantities are not checked yet.
+* N5: the helper counts indices as `get_cpue_like()` (lengths of q, tau,
+  omega, creep).
+
+## Design questions (views; no code)
+
+* DQ1: design note below; waiting for the orchestrator.
+* DQ2: routed to #243 (a message when q is fixed or shared across indices).
+* DQ3: agreed; the PR text says the default-preset start changes meaning.
+  It does not run through the adapter yet.
+* DQ4: agreed; stage 5's validator should check that a row's month lies in
+  its step (and that `month` with `step` NA means that month in every
+  step). Spec text for #243 or stage 5, not this PR.
+* DQ5: answered by N1 (plain evaluation, no tape).
+
+## DQ1 design note (paused with D5): the uncentred data-derived q start
+
+Rule: for each estimated catchability version with a default row,
+
+  q = exp(mean(log index)) / V,
+
+where `mean(log index)` is #246's geometric mean of the values of the
+indices that use the version (rows inside the calendar), and V is the
+unfished equilibrium vulnerable quantity of the index's fleet at the start
+values: V = R0 * sum_a n_a * s_a * (w_a for a weight index, else 1), with
+n_a the unfished numbers per recruit at age, w_a weight at age (both from
+#246's `.opal_per_recruit()`, which returns sums today and would return the
+vectors too), R0 = B0 / spawning output per recruit (#246's B0 rule), s_a
+the fleet's selectivity at age at its start slots (`sel_logistic()` etc. in
+plain R; length selectivity through the PLA #246 already builds).
+Hyperstability 1 and creep 0 are the defaults, so V needs no other term.
+Bounds stay #246's: 0.001 to 10 times the start.
+
+Cost: a few vector operations, no model evaluation and no tape inside
+`opal_config()`. Taking the unfished level instead of the time series at
+the start values biases the start low by the mean depletion (about a
+factor of 2 for a stock at half of B0), well inside the bounds; the start
+is only a start.
+
+Rejected: the predicted vulnerable biomass over the series at the start
+values, as #246's text has it. It needs the full 0.2.0 inputs (the
+adapter) and one model evaluation inside `opal_config()`. With N1 the
+evaluation is cheap (0.1 s), but the default preset does not run through
+the adapter yet, and `opal_config()` would then depend on the adapter
+that stage 1b removes.
+
+Fallback: when B0 or the per-recruit quantities are not derived
+(`config_b0_not_derived`) or the selectivity is not started, q stays 1
+(a placeholder) and the message says so.
+
+Spec: #246's §5.9 sentence ("When the stored unit becomes uncentred q ...
+the start becomes exp(mean(log index) - mean(log predicted vulnerable
+biomass at the start values)), written by the change that moves the unit")
+is replaced by the rule above, in present tense; this PR's §5.9 sentence
+("The catchability start 1 and its bounds are structural placeholders ...;
+#246 derives the start from the data") goes. §5.12 stays.

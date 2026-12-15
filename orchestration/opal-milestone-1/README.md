@@ -281,3 +281,15 @@ Once milestone 1 has merged (#242-#248), check the new interface on every opal c
 * #248 vignette documents the choice: what DM does, effective n per fleet, the depletion shift against multinomial, how to switch with `weights()`.
 * A post-fit diagnostic of data weights per component and fleet (`opal_data_weights(fit)`, #246 unless split out).
 * Later: offer the saturating DM form (SS3 CompError 2) as a choice: reserve the distribution name `"dirichlet_multinomial_saturating"` in #243's spec (names are additive); engine work later.
+
+## Review tiers (user decision, 2026-12-15)
+
+* **Pre-PR and final reviews**: unchanged. A fresh Opus session covers all five areas (ORCHESTRATION.md reviewer prompt) and runs the full suite and R CMD check.
+* **Fix checks** (after a review, Copilot or Gemini round):
+  * Reuse the PR's last reviewer session (send_message), so there is no R reinstall or context reload. Keep reviewer sessions until their PR merges; archive them then.
+  * The scope is the fix diff plus the callers it touches; a mutation check (revert each fix, its test fails); and the touched test files only.
+  * The full suite and R CMD check are the worker's, then CI's on the PR.
+  * If the reviewer session is gone, start a fresh Sonnet session with the same scope.
+* **Doc-only or comment-only fix commits**: the orchestrator checks the diff itself; no reviewer.
+* All push holds and conditions go in the first message to a worker, never in a follow-up.
+* Record which reviewer (Claude, Copilot or Gemini) found each finding in STATUS, to judge later whether all three are needed.

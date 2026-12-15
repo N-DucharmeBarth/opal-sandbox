@@ -115,3 +115,22 @@ Files changed vs 549945f: new `R/opal-forms.R`, `R/opal-setup.R`, `R/opal-setup-
 Open for the reviewer / orchestrator:
 * wcpo_bet's bundled data list has no `len_lower` and does not run as given; its setup check is identity of inputs only.
 * Moving the verbs, #246's defaults and the adapter onto the registry: stage 1b proposal (DESIGN end-of-wave).
+
+## Review fixes (review on claude/opal-milestone-1-243-review @ 17c658c)
+
+One commit c9753c8 on 8c5cfab, fork branch `tmp-243-review-fixes` only (243-setup untouched).
+
+* S1: the `stage_vector_basis` test now reaches the check (biology at age with n_age = n_len = 10, then maturity's basis edited to length; #246's biology() refuses such vectors itself). Catalogue: new test that every listed id is asserted by name (quoted, or as class `opal_<id>`) in its test file. Mutation: dropping the id's emission fails the test; renaming the asserted id fails the catalogue.
+* S2: `.opal_setup_free_phases()` (rows x phases, from the `phases` table when it has rows, else the phase column) feeds both the R1 stage check and the sigma_r rule (`.opal_setup_check_random_hyperparameters()`, now also run in the table branch). Test with a `phases` table; mutant (ignore the table) fails it.
+* S3: new phase "counts" after "references" (row counts, split steps, catch shares, biology). Test: a selectivity row moved to version 'nowhere' gives one problem; the row count problem alone is in phase "counts", worded "needs one per slot of form \"logistic\" (6); element 1 is missing". Mutant (row counts back in references) fails it.
+* S4: documented, not collected: `.opal_config_check()` and `.opal_check_structure()` are shared with `opal_config()`'s round trip, which stops at the first problem; threading `issue` through ~40 abort sites in two merged files is not a contained change. Stated in the roxygen, spec §6.1 and §9 intro, and the PR text; collection there is left for stage 1b.
+* S5: `OPAL_SOURCE_ROOT: ${{ github.workspace }}` in R-CMD-check.yaml and test-coverage.yaml; `source_root()` in the catalogue test reads it first and errors when it is set but holds no dev/CONFIG-SPEC.md (checked: OPAL_SOURCE_ROOT=/nowhere gives errors, not skips). Local `R CMD check` with it set runs the catalogue tests (see below).
+* Nits: N1 at most five problems per (parameter, version), then "{n} more rows with problems" (test); N2 non-opal warnings recorded with id NA (print shows "engine"); N4 header; N5 "not scheduled" instead of "after April" (registry and spec). N3 not done (registry consolidation is the stage 1b task).
+
+Design questions (my view):
+* DQ1: agreed; already in the end-of-wave proposal (form registry).
+* DQ2: leave as is in 1a. The adapter writes 0.2.0's fixed ADREPORT set whatever the outputs table says, so accepting a reordered table or an ADREPORT flag turned off would be a setting the engine silently ignores; `stage_outputs` for any change is the honest 1a behaviour. Relaxing (order ignored, flags honoured) belongs with stage 1b's outputs; worth a DESIGN §11 line.
+* DQ3: a survival version with deviation "none" is a no-op; accepting it would be harmless but `process_error("survival")` always writes deviations, so the case only arises from hand edits. Leave as is.
+* DQ4: agreed; hand the mapping to the engine inputs in stage 1b (the 1b engine takes the mapping matrices directly).
+
+Verification of c9753c8: touched tests (test-opal-setup.R 44 pass, 1 skip = wcpo_bet objective; catalogue 3 pass); full suite from source with NOT_CRAN=true 945 results, 0 failures, 0 errors, 5 skips; `R CMD check --no-manual --ignore-vignettes` with OPAL_SOURCE_ROOT set: Status 2 NOTEs (pre-existing), tests FAIL 0, PASS 10892, SKIP 22 (the catalogue tests now run: 24 skips before).

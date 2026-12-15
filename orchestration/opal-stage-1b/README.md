@@ -1,0 +1,32 @@
+# opal stage 1b planning: plan
+
+Job: `Orchestrator: opal stage 1b planning` (session_01DnfY2HBpyaHLxcYgNWFW41),
+started 2026-12-15 by the milestone 1 wave 3 orchestrator at the user's
+request. Planning only: no opal code changes, no PRs, nothing written
+upstream.
+
+## Brief (user choices)
+1. Existing upstream milestone "Stage 1b: new engine" (holds #281). Scope:
+   DESIGN.md §8.1 stage 1b plus everything milestone 1 reserved for 1b.
+2. A design pass first (as milestone 1's wave 0): prototypes where a choice is
+   open, a short stage 1b spec outline, then the issues.
+3. Runs alongside milestone 1's tail.
+4. This job writes the posting and project-board script (fields by name, as
+   `orchestration/opal-project-board/*.sh` on `claude/opal-project-board-orchestrator`).
+
+## Steps
+1. Scope proposal to the user: `proposal.md` (sent 2026-12-15). Waiting for approval.
+2. After approval: prototype P1 (`prototypes/engine-loop/`), spec outline
+   (`spec-outline.md`), issue drafts `issue-draft-NN-<slug>.md`.
+3. One independent review of the issue set (coverage against DESIGN.md and
+   the 1b reservations, dependency order, no overlap with milestone 1).
+4. `post-stage-1b.sh`: posts every issue, captures numbers, sets the
+   milestone, adds to project 1 with Stage 1b and Kind, fills `{{KEY}}`
+   cross-references; checked with `bash -n` and a fake-gh dry run.
+5. Devlog entry at the end.
+
+## Constraints found
+* This session cannot read upstream issues (`gh api` 403) and cannot start
+  sessions (lineage depth limit 8). Upstream is read from a git clone; issue
+  state from milestone 1's records; prototypes and the review run as in-process
+  subagents.

@@ -169,3 +169,50 @@ Roxygen writes nothing. Full suite 0 failures, 0 errors, 3 skips, 10349
 passes; R CMD check tests OK, the 2 NOTEs already on `dev`. Pushed with
 lease (was 5573dd2). The PR draft now has the base, the verification and the
 open question on the default limit.
+
+## Final review (review-final.md on claude/opal-0.2.2-270-review-final, c017b02)
+
+Commit 7ef9b03 on e65534a. It is on fork branch `tmp-270-review-final-fixes`
+only; `270-runtime-cache` stays at e65534a until the review.
+
+* SF1: `opal_attach_fit()` drops the `fit:` entry that its legacy constructor
+  call cached (`.opal_cache_drop()`, new). The exported constructor is
+  unchanged. A fit now takes one slot, and `opal_clear_cache()` counts each
+  runtime once. The cache comment and `@return` are corrected. Test: on a
+  cleared cache, `opal_fit(opal_build(x))` leaves exactly the built and the
+  fitted `obj:` entries, `.opal_fit_runtime_cache` is empty, and
+  `opal_clear_cache()` returns 2 (it fails on e65534a).
+* N1 (done; small): a fit attached by `opal_attach_fit()`, or a stored fit
+  rebuilt and verified by `opal_rtmb()`, is recorded as checked. A later
+  `opal_build()` of it skips the warm-up rebuild. `opal_rtmb()` still
+  rebuilds it when the runtime is needed, so `opal_read(rebuild = TRUE)` now
+  calls `opal_rtmb()` after `opal_build()` to keep "rebuild". Test: with a
+  counter on `.opal_obj_make_runtime()`, an evicted fit gives 0 rebuilds in
+  `opal_build()`, 1 in `opal_rtmb()` (with the stored `last_par_best`), and
+  1 in `opal_read(rebuild = TRUE)` (fails on e65534a).
+  Timing (`multistart.R`: a multistart with 2 jitters around the
+  random-effect fit, after 4 builds evicted its runtime, default limit). One
+  rebuild fewer (11 -> 10 runtimes built); the time difference is within
+  noise:
+
+  | Run | e65534a | 7ef9b03 |
+  | --- | --- | --- |
+  | 1 | 211.1 s | 231.4 s |
+  | 2 | 217.3 s | 216.3 s |
+  | 3 | 216.9 s | 208.6 s |
+
+  Runs 2 and 3 alternated base and fix; run 1 ran alone.
+* N2: `opal_clear_cache()`'s details now say what is not checked again
+  (`opal_build()`, and `opal_rtmb()` for random-effect starts) and what is
+  (a fixed-effect start in `opal_rtmb()`, one evaluation; a stored fit's
+  runtime, rebuilt and checked against the fit).
+* Memory re-measured (`memory.R`, limit 4): fixed fit 418 MB / 2 slots, RE
+  build 1019 / 3, RE fit 1540 / 4, phased 2051 / 4, profile 2816 / 4,
+  multistart 2642 / 4, refits 2087 / 3, clear 582 / 0. The peak rises from
+  2.3 to 2.8 GB because the four slots now hold four distinct runtimes (the
+  reviewer's variant F gave about 2.9 GB). The default stays at 4, as
+  instructed; the PR draft says so.
+
+Verification on 7ef9b03: full suite 0 failures, 0 errors, 3 skips, 10359
+passes; R CMD check tests OK, the 2 NOTEs already on `dev`; roxygen writes
+only `man/opal_clear_cache.Rd`.

@@ -43,18 +43,19 @@ Next (user): decide #293-#295 (recommendations in the issues). Then a stage 1b i
 | S0 | #296 | 12-21 to 01-08 | B1-B3 |
 | - | #281 | 12-28 to 01-08 | #243 |
 | E1 | #297 | 12-28 to 01-08 | #243, #245, cleanup |
-| N1 | new | 01-04 to 01-12 | - |
+| N1 | #307 | 01-04 to 01-12 | - |
 | E2 | #298 | 01-11 to 01-20 | S0, E1 |
 | E3 | #299 | 01-18 to 01-29 | E2 |
 | E4 | #300 | 01-25 to 02-03 | E3 |
-| N2 | new | 02-01 to 02-10 | E4, N1 |
+| N2 | #308 | 02-01 to 02-10 | E4, N1 |
 | E5 | #301 | 02-01 to 02-10 | E4, #281 |
 | E6 | #302 | 02-01 to 02-12 | E4 (E5) |
 | E8 | #304 | 02-01 to 02-05 | E4 |
 | E9 | #305 | 02-03 to 02-12 | E1, E4 (E5) |
-| N5 | new | 02-04 to 02-16 | E5, S0 |
-| N4 | new | 02-08 to 02-15 | E5, N1 |
+| N5 | #311 | 02-04 to 02-16 | E5, S0 |
+| N4 | #310 | 02-08 to 02-15 | E5, N1 |
 | E7 | #303 | 02-10 to 02-16 | E5 |
-| N6 | new | 02-12 to 02-19 | E5, N5 |
-| N3 | new | 02-17 to 02-23 | E5, N1, N2, N4, N6 |
+| N6 | #312 | 02-12 to 02-19 | E5, N5 |
+| N3 | #309 | 02-17 to 02-23 | E5, N1, N2, N4, N6 |
 | V1 | #306 | 02-19 to 02-26 | E5-E9, N3-N6 |
+* 2026-12-15: user ran revise-stage-1b.sh: N1 #307, N2 #308, N3 #309, N4 #310, N5 #311, N6 #312; bodies of #293-#296, #299, #301, #302, #306 rewritten; milestone due 2027-02-26; all dates set. Planning job complete; next: an implementation orchestrator (ORCHESTRATION.md kickoff) starts #296, #281, #297 (after milestone 1), #307.

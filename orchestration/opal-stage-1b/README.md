@@ -15,7 +15,7 @@ upstream.
    `orchestration/opal-project-board/*.sh` on `claude/opal-project-board-orchestrator`).
 
 ## Steps
-1. Scope proposal to the user: `proposal.md` (sent 2026-12-15). Waiting for approval.
+1. Scope proposal (`proposal.md`): approved 2026-12-15. Prototype P1 done. Drafts reviewed (`review.md`) and posted as #293-#306 (STATUS.md table).
 2. After approval: prototype P1 (`prototypes/engine-loop/`), spec outline
    (`spec-outline.md`), issue drafts `issue-draft-NN-<slug>.md`.
 3. One independent review of the issue set (coverage against DESIGN.md and

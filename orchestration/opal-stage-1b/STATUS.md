@@ -11,3 +11,26 @@ Plan: `README.md`. Branch `claude/opal-stage-1b-orchestrator`.
 * 2026-12-15: user: keep E9 (splines) in 1b; date #281 in the plan's window (2027-01-04 to 01-15): added to the script (Stage 1b, Kind work, dates; Status untouched); dry run 74 item-edits.
 * 2026-12-15: user: add quarterly dt = 1/4 equivalence test to E3 acceptance (done).
 * 2026-12-15: P1 done (report prototypes/engine-loop/report.md; numbers checked against equality.csv, summary.csv): objective identical (0) on 3 bundled models + 2-season variant, same tape and run time, build 5-9x faster on io_yft/bet, per-event comps 1.5-1.7x gr (batched recommended). Findings in B1; E4/E3/S0 updated (batched, accumulators). Drafts final; posting command to the user.
+* 2026-12-15: user ran post-stage-1b.sh. Posted in milestone "Stage 1b: new engine" (due 2027-03-19), on project 1 with Stage 1b, Kind, dates; #281 dated 2027-01-04 to 01-15.
+
+## Issues
+
+| Key | Issue | Kind | Depends on | Dates |
+|---|---|---|---|---|
+| B1 | #293 | decision (engine inputs; 0.2.0 engine frozen until stage 4) | P1 | 12-16 to 12-23 |
+| B2 | #294 | decision (catchability_unit) | - | 12-16 to 12-23 |
+| B3 | #295 | decision (0.2.0 view for downstream functions) | - | 12-16 to 12-23 |
+| S0 | #296 | docs (dev/ENGINE-SPEC.md) | #293-#295 | 01-04 to 01-15 |
+| E1 | #297 | form registry | #243, #245, cleanup PR | 01-18 to 01-29 |
+| E2 | #298 | setup builds engine inputs | #296, #297 | 02-01 to 02-10 |
+| E3 | #299 | engine core (incl. dt = 1/4 test) | #298 | 02-08 to 02-19 |
+| E4 | #300 | likelihoods, golden | #299 | 02-17 to 02-26 |
+| E5 | #301 | object workflow, adapter off | #300, #281 | 03-01 to 03-10 |
+| E6 | #302 | uncentred q | #300 (#301 for fits) | 03-01 to 03-12 |
+| E7 | #303 | outputs / ADREPORT | #301 | 03-08 to 03-12 |
+| E8 | #304 | length-grid tails | #300 | 03-01 to 03-05 |
+| E9 | #305 | cubic-spline selectivity | #297, #300 (#301 for fits) | 03-03 to 03-12 |
+| V1 | #306 | validation, docs | #301-#305 | 03-10 to 03-19 |
+| - | #281 | phased random effects | #243 | 01-04 to 01-15 |
+
+Next (user): decide #293-#295 (recommendations in the issues). Then a stage 1b implementation orchestrator (ORCHESTRATION.md kickoff) starts S0 and #281, and E1 when milestone 1's #243, #245 and cleanup PR merge. Open for later: next milestone (stages 5-7 for blue shark) scoped before 1b ends (DESIGN §8.3 schedule risk).

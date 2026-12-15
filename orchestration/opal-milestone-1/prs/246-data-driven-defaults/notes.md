@@ -1,5 +1,12 @@
 # #246 data-driven defaults: worker notes
 
+## Copilot round, PR 289 (2026-12-15): fork branch `tmp-246-copilot-fixes` @ a544429 (one commit on 3335003)
+
+* All nine comments (C1-C9) were valid and are fixed, each with a test that fails on 3335003. C6 is fixed by refusing legacy `opal_fit(data, obj, opt)` fits with a classed error, not by supporting them. Replies: `copilot-replies-289.md`.
+* Review 5's nits are in the same commit: the stale dispersion-row comments in `R/config-parameters.R`, and a test of the non-finite guard (it passes on 3335003 too, because the guard already existed).
+* D5 as narrowed by #285: CONFIG-SPEC §5.9 now says the catchability start stays centred in stage 1a and stage 1b converts it (PR 291). No code change.
+* Full tests: 0 failures, 10551 pass. R CMD check: the same 2 NOTEs as dev; examples and tests OK.
+
 ## Rebase and fourth review round (2026-12-15): fork branch `tmp-246-rebase` @ 3335003
 
 The branch is the four commits of `tmp-246-review-fixes` (c5fe40b..806f5c8) rebased onto upstream `dev` 11d5520 (#242 and #279 merged), plus one new commit. Review: `review-4.md` on `claude/opal-milestone-1-246-review4` (9f30eb1).

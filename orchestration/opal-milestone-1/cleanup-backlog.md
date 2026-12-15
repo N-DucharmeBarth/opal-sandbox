@@ -38,3 +38,7 @@ they land.
 * Test message noise.
 * (accepted) intermediate commits not self-consistent; PRs merge with a merge commit.
 * DQ (follow-up): a kept dispersion row changes meaning when weights() switches between Dirichlet and Dirichlet-multinomial; message when its init is not 1?
+
+## From #270 fix check (7ef9b03)
+
+* opal_read(rebuild = TRUE) builds the runtime twice at opal.runtime_cache_size = 0 (R/opal-io.R:179).

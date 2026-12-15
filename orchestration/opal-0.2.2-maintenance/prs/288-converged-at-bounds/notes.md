@@ -146,3 +146,39 @@ Verification on d6496a9: `test-converged-at-bounds.R` (10 tests),
 tests fail on 51a3dbf (5 of 10 tests in the file). Full suite (`NOT_CRAN=true`):
 0 failures, 0 errors, 3 skips, 10420 passes. R CMD check: tests OK, the 2
 NOTEs already on `dev`. Roxygen writes `opal_check.Rd` and `opal_profile.Rd`.
+
+## Copilot review 6359641046 on PR 292 (copilot-292.md on claude/opal-milestone-1-orchestrator, 5190bac)
+
+Commit cb57809 on d6496a9, on fork branch `tmp-288-copilot-fixes` only.
+Replies: `copilot-replies-292.md`.
+
+* C4 (4936339734): `summary()$checks$fit` is again exactly
+  "passed"/"failed"/"not run"/"stale". The parameters at bounds are
+  `summary()$at_bounds`, shown by `print()`. Grep of consumers of
+  `checks$fit`, `checks$mcmc` and the status strings in R/, the tests and the
+  vignettes: only `opal_grid()` and `opal_grid_mcmc()` compare `checks$fit`;
+  both work again. Tests: `summary()` stays plain; `opal_grid()` on the
+  one-parameter fixture with `log_B0` bounded below its optimum passes, and
+  `opal_grid_mcmc()` samples it.
+* C2 (4936339583): `at_bounds`, `status` and the warnings use every held
+  parameter; only the Hessian reduction uses the strictly active ones (this
+  refines S1). Tests: a parked parameter with a rounding-level gradient is
+  listed and warned about and passes; with the full Hessian mocked
+  non-positive-definite it still fails.
+* C1 (4936339514): the warning of a failed check reads "The fit has
+  parameters at bounds: ..." and makes no convergence claim. Test.
+* C3 (4936339653): `.opal_fit_at_bounds()` (in `R/opal-mcmc.R`) takes the
+  current check's `at_bounds` when present; otherwise it derives them from
+  the fitted point with the stored optimisation gradient, or a gradient on a
+  separate fresh runtime, so the sampler's runtime is untouched. Tests: an
+  unchecked fit warns in `opal_mcmc()`; without a stored gradient the
+  derivation still names `log_B0`; an interior fit gives none.
+* C5 (4936339826): a profile point also needs a finite raw max gradient.
+  Test with the KKT gradient mocked to Inf/0.
+
+Verification on cb57809: `test-converged-at-bounds.R` (14 tests),
+`test-gradient-kkt.R`, `test-assessment-tools.R` and
+`test-biological-validation.R` pass. The new and changed tests fail on
+d6496a9 (8 of 14 in the file). Full suite (`NOT_CRAN=true`): 0 failures,
+0 errors, 3 skips, 10438 passes. R CMD check: tests OK, the 2 NOTEs already
+on `dev`.

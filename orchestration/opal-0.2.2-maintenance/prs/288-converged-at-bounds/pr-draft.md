@@ -17,7 +17,7 @@ with a warning:
   points into the range is not held, and its gradient still counts.
 * **Criteria**: the gradient criterion uses the free parameters'
   maximum gradient (`max_gradient_kkt`), and the positive-definite Hessian
-  criterion leaves out the parameters held with a gradient above the
+  criterion leaves out the held parameters whose gradient is above the
   tolerance (at a boundary optimum the full Hessian need not be positive
   definite). A parameter at a bound with a gradient of about zero stays in
   the Hessian test, so a flat parameter parked at a bound still fails it. Every other criterion (optimiser
@@ -25,8 +25,10 @@ with a warning:
 * **Reporting**: new fit metrics `status` (`"converged"`, `"converged at
   bounds"` or `"not converged"`, from the check's result), `at_bounds`
   (parameter, value, bound, bound value, gradient) and
-  `positive_hessian_full`; `print()`/`summary()` show "Fit check: passed
-  (at bounds: log_B0)". Long lists are shortened to five names in messages.
+  `positive_hessian_full`. `summary()` keeps `checks$fit` as "passed" or
+  "failed" and lists the parameters in `at_bounds`; `print()` shows "Fit
+  check: passed (at bounds: log_B0)". Long lists are shortened to five names
+  in messages.
 * **`opal_profile()`** judges each conditional fit the same way: its table
   gains `max_gradient_kkt`, and `passes` uses it.
 * **Warnings**: the check warns (class `opal_converged_at_bounds`) that
@@ -35,7 +37,9 @@ with a warning:
   (`opal_update(x, bounds = ...)`, `lower`/`upper` in `parameter_values()`,
   a map to `NA`, or `parameter_values(..., estimate = FALSE)`).
   `opal_mcmc()` warns (class `opal_posterior_at_bounds`) that their
-  posteriors are truncated by the bounds.
+  posteriors are truncated by the bounds, also for a fit made with
+  `check = FALSE`. A failed check's warning names them without claiming
+  convergence.
 
 A fit with an interior optimum is checked exactly as before. The Newton
 polish keeps its own bound tolerance. Stored validation records are not
@@ -71,16 +75,16 @@ its metrics and messages change.
 - [x] Backward compatibility considered, and any breaking change documented (fits at bounds that failed now pass with a warning; new metrics only add fields)
 - [x] Roxygen documentation regenerated if signatures changed (`opal_check.Rd`)
 
-Verification: `test-converged-at-bounds.R` (10 tests: interior optimum
-unchanged; pass with warning at a bound; inward gradient at a bound fails; a
-bound fit failing another criterion; free-block Hessian; a weakly active
-parameter keeps the Hessian test; tolerance; shortened messages;
-`opal_mcmc()` warning; `opal_profile()` on a fit at a bound), failing on
-`dev`; #183's `test-gradient-kkt.R` updated to the new rule. Full suite 0
-failures, 0 errors, 3 skips, 10420 passes; R CMD check: tests OK, the 2 NOTEs
-already on `dev`. The issue's io_yft acceptance case is emulated with the
-quickstart model (`log_B0`'s upper bound below its optimum): it passes with
-the warning naming `log_B0`.
+Verification: `test-converged-at-bounds.R` (14 tests, covering the
+interior optimum, the pass with warning, an inward gradient at a bound, a
+bound fit failing another criterion, the free-block Hessian, weakly active
+parameters, the tolerance, shortened messages, `opal_mcmc()` with and
+without a check, `opal_profile()`, `opal_grid()`/`opal_grid_mcmc()`), all
+failing on `dev`; #183's `test-gradient-kkt.R` updated to the new rule.
+Full suite 0 failures, 0 errors, 3 skips, 10438 passes; R CMD check: tests
+OK, the 2 NOTEs already on `dev`. The issue's io_yft acceptance case is
+emulated with the quickstart model (`log_B0`'s upper bound below its
+optimum): it passes with the warning naming `log_B0`.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

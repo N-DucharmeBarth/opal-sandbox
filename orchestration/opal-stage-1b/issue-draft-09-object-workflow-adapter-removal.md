@@ -17,6 +17,7 @@ Run the portable object workflow on the new engine for every configuration. The 
 ## Acceptance
 
 * `opal_fit()`, `opal_mcmc()`, `opal_multistart()`, phases, profile, save/read, data weights and `init_from()` on a new-engine object of each bundled model give results equal to the 0.2.0 object's (tolerances as #{{E4}}).
+* `opal_fit(newton_steps = )` polishes new-engine fits with the exact Hessian as it does on the 0.2.0 engine: same steps, same stopping reason and the same final maximum gradient on each bundled model (and on random-effect models once #{{R1}} merges).
 * No configuration reaches the adapter; no reference to `cfg$legacy` in the package.
 
 ## Dependencies

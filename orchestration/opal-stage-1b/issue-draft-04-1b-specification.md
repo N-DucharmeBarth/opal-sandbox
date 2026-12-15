@@ -26,6 +26,7 @@ An outline is in opal-sandbox `orchestration/opal-stage-1b/spec-outline.md`.
 
 * Docs PR into `dev`, reviewed against DESIGN.md §2, 5-7 and CONFIG-SPEC; the decisions #{{B1}}, #{{B2}}, #{{B3}} recorded.
 * CONFIG-SPEC §9.5 and Appendix A point to it.
+* DESIGN.md §11 gains the stock-recruit parameterisation question (a question to consider, not a commitment); text in opal-sandbox `orchestration/opal-stage-1b/design-note-stock-recruit.md`.
 
 ## Dependencies
 

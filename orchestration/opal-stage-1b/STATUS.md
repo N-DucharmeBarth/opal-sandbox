@@ -59,3 +59,4 @@ Next (user): decide #293-#295 (recommendations in the issues). Then a stage 1b i
 | N3 | #309 | 02-17 to 02-23 | E5, N1, N2, N4, N6 |
 | V1 | #306 | 02-19 to 02-26 | E5-E9, N3-N6 |
 * 2026-12-15: user ran revise-stage-1b.sh: N1 #307, N2 #308, N3 #309, N4 #310, N5 #311, N6 #312; bodies of #293-#296, #299, #301, #302, #306 rewritten; milestone due 2027-02-26; all dates set. Planning job complete; next: an implementation orchestrator (ORCHESTRATION.md kickoff) starts #296, #281, #297 (after milestone 1), #307.
+* 2026-12-15: ss3-doc#131 (ADMB -hess_step) evaluated: opal has it since #178 (newton_steps, exact Hessian, bounded). Drafted issue-draft-21 (Newton steps for random-effect models; 1b, after #281, 01-11 to 01-20), #301 acceptance line, #296 line for the DESIGN §11 stock-recruit note (design-note-stock-recruit.md); post-newton-random-effects.sh (dry run clean). Default newton_steps question added to milestone 1 cleanup-backlog.md (1343222 on its branch).

@@ -282,3 +282,59 @@ removed from `.opal_version_lookup()` (`R/opal-structure.R:756`),
 * Files the brief said to avoid are not touched: `R/config-defaults.R`,
   `R/opal-data-weights.R` and the 0.2.2 files (`opal-object.R`,
   `opal-fit.R`, `opal-lifecycle.R`, `opal-cache.R`).
+
+## Addendum: head e500e67 (2026-12-15)
+
+The orchestrator moved the target to e500e67: one commit on f5374f0 that
+adds tests and docs for D5 conditions (a), (b) and (c), with no code
+change. I reviewed `f5374f0..e500e67` and reran the checks on e500e67.
+
+**Status of the findings at e500e67:**
+
+* **S1 resolved.** `test-opal-legacy.R:917` takes the opakapaka MLE from
+  `_reference/opaka-quickstart.rds` and first checks that the centre at the
+  fit differs from the centre at the start (by more than 1e-3 per index).
+  It then checks three things:
+  * `init_from()` stores `exp(log_cpue_q - centre at the fit)`;
+  * the adapter gives back the fitted `log_cpue_q` (1e-10);
+  * a second `init_from()` changes nothing.
+
+  This is the round-trip test condition (b) asked for.
+* **S2 resolved for condition (a).**
+  * Spec §5.12 (CONFIG-SPEC.md:917-922), `?opal_config_parameters` and
+    `?opal_from_legacy` now say that the bounds and the prior median are
+    exact only at the conversion vector.
+  * `test-opal-legacy.R:891` checks the imported bounds and prior median at
+    the source's vector, and that the adapter gives back the source's
+    bounds (NULL) and prior medians.
+  * Remaining nit: the test does not cover an edit that moves the
+    conversion vector away from the source's (bounds after an edited B0).
+    This is optional.
+* **Condition (c) now has a test.** `test-opal-legacy.R:908` mocks
+  `.opal_catchability_centre()` to stop and checks that the record path
+  still reproduces opakapaka's data and parameters `identical()`.
+* **S3, S4, S5 and S6 stand unchanged** (no code changed).
+  * S4 relates to the new spec sentence "The record path (unchanged rows)
+    does not run the conversion". That sentence is accurate, but after a
+    catch or index edit the rows are unchanged while the centre moves, so
+    the record's centred q no longer matches the stored uncentred q. Fix as
+    in S4, or say so in that sentence.
+
+**Each new test fails with the code it guards reverted.** Mutations on a
+copy of e500e67, with `test-opal-legacy.R` run in full:
+
+| Mutation | Failing tests |
+|---|---|
+| F no catchability rescale | 5, including both new tests on the conversion vector and the fit |
+| G `init_from()` does not uncentre | 3, including the new fit round-trip test |
+| H adapter converts even when the record applies (`!values_ok &&` removed) | 1: the new record-path test |
+
+**Docs.**
+* `roxygen2::roxygenise()` on e500e67 leaves the tree unchanged, so the
+  two edited Rd files are current
+* The new spec paragraph matches the code.
+
+**Full suite and R CMD check on e500e67** (`--no-manual --ignore-vignettes`, NOT_CRAN=true): Status 2 NOTEs (the same two as on `dev`); tests `[ FAIL 0 | WARN 32 | SKIP 6 | PASS 10347 ]` (12 more than f5374f0); 994 s.
+
+**Counts at e500e67: 0 blocking, 4 should-fix (S3-S6), 5 nits, 5 design
+questions.** S1 and S2 are resolved.

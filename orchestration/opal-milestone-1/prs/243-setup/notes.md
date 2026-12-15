@@ -134,3 +134,10 @@ Design questions (my view):
 * DQ4: agreed; hand the mapping to the engine inputs in stage 1b (the 1b engine takes the mapping matrices directly).
 
 Verification of c9753c8: touched tests (test-opal-setup.R 44 pass, 1 skip = wcpo_bet objective; catalogue 3 pass); full suite from source with NOT_CRAN=true 945 results, 0 failures, 0 errors, 5 skips; `R CMD check --no-manual --ignore-vignettes` with OPAL_SOURCE_ROOT set: Status 2 NOTEs (pre-existing), tests FAIL 0, PASS 10892, SKIP 22 (the catalogue tests now run: 24 skips before).
+
+## Fix check of c9753c8 (review 5a3423a): F1-F3 in 37cc2b9 (on c9753c8, tmp-243-review-fixes)
+
+* F1: `id_asserted()` in the catalogue test: comments dropped; counts `expect_setup_error()`/`expect_setup_message()` with the id as second argument, `expect_s3_class(x, "opal_<id>")`, and `class = "opal_<id>"` only inside a positive `expect_error/warning/message/condition()` (the nearest `expect_*()` call above; `expect_no_*()` excluded). A test of the matcher covers comments, `expect_false(inherits(...))`, `expect_no_message(class =)` and handler names. The reviewer's M7 (weak test + id in a comment + check dropped) now fails the catalogue.
+* F2: the bins test asserts a `messages` row with id NA, kind "warning", phase "inputs" for prep_lf_data()'s narrower-bin warning; M6 (not recorded) fails it.
+* F3: spec §9.5 `stage_catch_likelihood`: "not scheduled", and names `catch_sd` (R15).
+* Runs (NOT_CRAN=true, OPAL_SOURCE_ROOT set): test-opal-setup.R 44 tests, 0 failures, 1 skip (wcpo_bet objective); catalogue 4 tests, 0 failures, 0 skips.

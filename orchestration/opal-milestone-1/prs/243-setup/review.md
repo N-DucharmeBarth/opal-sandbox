@@ -89,3 +89,52 @@ Deliberately not done, with reasons in the notes: the verbs, #246 defaults and t
   * No weakened assertions or new skips in existing files. The only new skips are `skip_on_cran()` on the legacy and default-preset tests, the wcpo_bet objective, and the catalogue tests outside the source tree.
 * **Full suite** (`load_all()` + `test_dir()`, `NOT_CRAN=true`): 11109 expectations, 0 failures, 0 errors, 5 skips (benchmark, installed-package load, wcpo_bet objective, two selftests).
 * **R CMD check** (`--no-manual --ignore-vignettes`, `_R_CHECK_FORCE_SUGGESTS_=false` because the `quarto` R package is not installed here): Status 2 NOTEs, both pre-existing (`.renvignore` hidden file; `head`/`tail` globals in the composition-scheme code). Tests `[ FAIL 0 | WARN 32 | SKIP 24 | PASS 10863 ]`; the two catalogue tests skip ("dev/CONFIG-SPEC.md is not in this tree"), as S5 says.
+
+## Scoped fix check (fork `tmp-243-review-fixes` @ c9753c8, one commit on 8c5cfab; notes at sandbox d7dea30)
+
+**Counts: 0 blocking, 1 should-fix, 2 nits. S1-S5 resolved (S4 by documentation).**
+
+Runs, with `NOT_CRAN=true` and `OPAL_SOURCE_ROOT` set, `load_all()` of c9753c8:
+* `test-opal-setup.R`: 44 tests, 435 expectations, 0 failures, 1 skip (the wcpo_bet objective). The legacy identity tests ran and pass.
+* `test-opal-setup-catalogue.R`: 3 tests, 0 failures, 0 skips.
+
+### Per finding
+* **S1 resolved.** The new test builds n_age = n_len = 10 with biology(), then edits maturity's basis. It reaches the engine phase and asserts `opal_stage_vector_basis` with one problem. Mutant M1 (the check returns early) fails the test.
+* **S2 resolved.** `.opal_setup_free_phases()` reads the `phases` table when it has rows. An element without a row is free, as spec §5.14 says. It feeds both the stage check and the `sigma_r` rule, which the table branch now calls. The rule now looks only at phases from the deviations' first free phase to the one before last. That is more precise than before, and correct. Two mutants each fail the new test:
+  * M2: the table is ignored.
+  * M3: the `sigma_r` rule is dropped from the table branch.
+* **S3 resolved.** Phase "counts" (row counts, split steps, catch shares, biology) now runs after "references". These checks only issue errors, so valid configurations behave the same: no messages moved phase, and legacy identity still holds. The wording is fixed ("needs one per slot of form \"logistic\" (6); element 1 is missing"). Mutant M4 (row counts back in references) fails the cascade test.
+* **S4 resolved by documentation.** It is accurate in the roxygen/Rd, spec §6.1, the §9 intro and the PR text. Strictly, the format phase still collects across its three checks; only each check stops at its first problem. Deferring collection there to stage 1b is acceptable: the two helpers are shared with `opal_config()`'s round trip, and the gap now costs only extra runs, not wrong results.
+* **S5 resolved.**
+  * Both workflows set `OPAL_SOURCE_ROOT: ${{ github.workspace }}` at job level. That is an absolute path to the full checkout, inherited by R CMD check's and covr's test subprocesses. R-CMD-check is Linux only.
+  * Installed-package simulation (`R CMD INSTALL --install-tests` of the built tarball, catalogue test run from the installed `tests/testthat`):
+    * unset: 2 skips, as before;
+    * set to the checkout: 0 skips, 0 failures;
+    * set to `/nowhere`: 2 errors, not skips.
+  * covr itself was not run (not installed here). It runs the installed tests in a child R process with the same environment, so it behaves like the simulation (plausible).
+  * The workflows need only read permission, so this works for fork PRs.
+
+### Should-fix
+* **F1. The catalogue's new "asserted by class" test can be gamed (verified).** It counts any quoted `"<id>"` or `"opal_<id>"` anywhere in the test file, comments included. Mutant M7 combines three things:
+  * the old weak `stage_vector_basis` test, which only checks `opal_setup_errors`;
+  * a comment naming `"stage_vector_basis"`;
+  * the check made to return early.
+
+  With all three, both files are green. A negative mention also counts: `expect_false(inherits(e, "opal_stage_catch_method"))` in the collected-errors test.
+  **Fix:** drop comment text before matching (`sub("#.*$", "", lines)`, safe here since ids contain no `#`). Then accept only assertion forms: `expect_setup_error(..., "<id>"`, `expect_setup_message(..., "<id>"`, `class = "opal_<id>"`, and `expect_s3_class(<x>, "opal_<id>")`. A grep cannot prove an assertion. The firm guard is the drop-id mutation used in this review, which could be a dev/ script for reviewers. The tightened grep closes the cheap ways around it.
+
+### Nits
+* **F2. N2 has no test.** Mutant M6 (non-opal warnings not recorded) leaves both files green. Add one expectation, e.g. in the bins test: a `messages` row with `is.na(id)` and kind `"warning"` for prep_lf_data()'s "narrower than the model grid" warning.
+* **F3. "after April" is left in spec §9.5** on the `stage_catch_likelihood` row ("not scheduled (after April)"). The registry now says "not scheduled".
+* N1, N4 and N5 are done. N3 is deferred to stage 1b, which I agree with. On the design questions, I agree with the worker's answers. DQ2 is worth the proposed DESIGN §11 line.
+
+### Mutants (each restored afterwards)
+| Mutant | Expected | Result |
+|---|---|---|
+| M1 `stage_vector_basis` not emitted | S1 test fails | fails |
+| M2 `phases` table ignored in free phases | S2 test fails | fails |
+| M3 `sigma_r` rule skipped in table branch | S2 test fails | fails |
+| M4 row counts back in references | S3 test fails | fails |
+| M5 no cap on problems | N1 test fails | fails |
+| M6 engine warnings not recorded | a test fails | **passes (F2)** |
+| M7 weak test + id in a comment + check dropped | catalogue fails | **passes (F1)** |

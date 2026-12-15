@@ -2,7 +2,7 @@
 # Posts the stage 1b issues on N-DucharmeBarth-NOAA/opal into the existing
 # milestone "Stage 1b: new engine", sets its due date, adds each issue to
 # project 1 (owner N-DucharmeBarth-NOAA) with Status Todo, Stage 1b, Kind and
-# Start/Target dates, then fills the {{KEY}} cross-references with the issue
+# Start/Target dates (and dates #281), then fills the {{KEY}} cross-references with the issue
 # numbers. Bodies come from the sandbox branch below.
 # Needs bash 4+ and gh with the project scope (`gh auth refresh -s project`);
 # in a Codespace first: unset GITHUB_TOKEN && gh auth login
@@ -81,6 +81,15 @@ while IFS='|' read -r key file kind labels start target title; do
   gh project item-edit --id "$item" --project-id "$PID" --field-id "$F_TARGET" --date "$target" < /dev/null > /dev/null
   echo "$key #$n ($kind, $start -> $target) $title"
 done <<< "$ISSUES"
+
+# Existing issue #281 (phased random effects): Stage 1b, Kind work and the
+# plan's dates; its Status is left as it is.
+item=$(gh project item-add "$PN" --owner "$O" --url "https://github.com/$R/issues/281" --format json --jq .id < /dev/null | tr -d '\r')
+gh project item-edit --id "$item" --project-id "$PID" --field-id "$F_STAGE" --single-select-option-id "$O_1B" < /dev/null > /dev/null
+gh project item-edit --id "$item" --project-id "$PID" --field-id "$F_KIND" --single-select-option-id "${OKIND[work]}" < /dev/null > /dev/null
+gh project item-edit --id "$item" --project-id "$PID" --field-id "$F_START" --date 2027-01-04 < /dev/null > /dev/null
+gh project item-edit --id "$item" --project-id "$PID" --field-id "$F_TARGET" --date 2027-01-15 < /dev/null > /dev/null
+echo "#281 (work, 2027-01-04 -> 2027-01-15) dated"
 
 # Second pass: fill the {{KEY}} cross-references with the issue numbers, in
 # issues created in this run (reused ones only if their body still has a {{KEY}}).

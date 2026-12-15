@@ -468,10 +468,10 @@ p1_inputs <- function(model) {
 p1_obj <- function(inp, engine = c("opal", "p1_batched", "p1_event")) {
   engine <- match.arg(engine)
   if (engine == "opal") {
-    f <- RTMB::cmb(opal::opal_model, inp$data)
+    f <- opal::cmb(opal::opal_model, inp$data)
   } else {
     d <- p1_data(inp$data, comp_mode = sub("p1_", "", engine))
-    f <- RTMB::cmb(p1_model, d)
+    f <- opal::cmb(p1_model, d)
   }
   suppressWarnings(RTMB::MakeADFun(f, inp$parameters, map = inp$map, silent = TRUE))
 }

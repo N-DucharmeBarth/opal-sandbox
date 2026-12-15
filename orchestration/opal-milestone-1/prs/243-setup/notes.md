@@ -100,3 +100,18 @@ Accepted with changes: errors collected per phase into one condition (test: two 
 ## After PR 289 merges
 
 Rebase; spec text (§5.2, 5.4, 5.5-5.7, 5.9, 5.10, 5.12, 6.1, 7.2, 9.4, 9.5, 10); `setup_small_config()` tests with biology(); check #246's default-preset configs through setup (dispersion rows, default priors, catchability start); `setup_defaults` against #246's origins; full suite, R CMD check, catalogue test.
+
+## Ready for review (2026-12-15)
+
+Fork `243-setup` @ 8c5cfab, base upstream `dev` 549945f (#246 and #285 merged). Commits: f5da15c new files, f962ca2 tests, 2d3b402 roxygen, 0daa37d structure check reads the registry, 8c5cfab spec, pkgdown, smoke test.
+
+Verification:
+* Full suite from source with NOT_CRAN=true (`testthat::test_dir()` after `load_all()`): 941 results, 0 failures, 0 errors, 5 skips. Catalogue test passes both directions (every §9.4/9.5 id not "from stage n" tested; every `setup_`/`stage_` id in `R/` in the spec).
+* `R CMD check --no-manual --ignore-vignettes` (tests included, NOT_CRAN unset): Status 2 NOTEs, both pre-existing (`.renvignore` hidden file; `head`/`tail` globals in the composition-scheme code); tests FAIL 0, PASS 10863, SKIP 24 (the catalogue tests skip in the built package because `dev/` is build-ignored; the legacy-objective tests skip on CRAN).
+* Default preset on io_yft_obs with biology(): setup in ~7.6 s (adapter ~5 s, the new checks ~1 s), finite objective.
+
+Files changed vs 549945f: new `R/opal-forms.R`, `R/opal-setup.R`, `R/opal-setup-stage.R`, `man/opal_setup.Rd`, three test files; edited `R/opal-object.R` (dispatch), `R/opal-structure.R` (registry quantities, reserved outputs, step 0), `dev/CONFIG-SPEC.md`, `NAMESPACE`, `man/opal_obj.Rd`, `_pkgdown.yml`. Not edited (not needed): `R/config-parameters.R`, `R/config-likelihood.R`, `R/opal-legacy.R` (reserved names live in the registry; the adapter keeps its guard; setup muffles prep_lf_data()'s misaligned warning).
+
+Open for the reviewer / orchestrator:
+* wcpo_bet's bundled data list has no `len_lower` and does not run as given; its setup check is identity of inputs only.
+* Moving the verbs, #246's defaults and the adapter onto the registry: stage 1b proposal (DESIGN end-of-wave).

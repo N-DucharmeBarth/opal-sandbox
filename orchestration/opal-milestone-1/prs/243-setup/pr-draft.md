@@ -10,6 +10,7 @@ Closes #243. Milestone "Configuration contract and stage 1a" (dev/DESIGN.md §5.
 * **Stage checks** (`R/opal-setup-stage.R`): every section 9.5 id, plus the stage 1a reservations (R1-R13, R15), each rejected with the stage that adds it, never a format error.
 * **Form registry** (`R/opal-forms.R`): one entry per (quantity, form): parameters, slot count (or "options" for splines, whose knots set it), option rows, estimated slots, the stage it runs from. Setup's slot-count and stage checks and the structure check's forms read it. The verbs' defaults, #246's defaults and the adapter's form map keep their lists in this PR (a test checks they agree); moving them onto the registry is proposed as the first task of stage 1b.
 * **`opal_obj()`** dispatches on an `opal_setup` first argument; `parameters`, `map`, `random`, `bounds` or `phases` given with it is `setup_argument`.
+* **Structure check** (`R/opal-structure.R`): reads quantities and forms from the registry, accepts the reserved output names and `version_map` step 0 (R12), so setup reports them by stage; the verbs keep `.opal_quantities` and do not accept reserved forms.
 * **Spec** (`dev/CONFIG-SPEC.md`): §6.1 `opal_setup()`/`opal_obj(setup, ...)`, §9.4 and §9.5 new rows, reservation text (§5.5-5.10, 5.12, 7.2: R1, R3, R5-R7, R9-R13, R15; D6, C1, C10; saturating DM name), §10 Q4 answered (stale split rows rejected).
 
 ### New message ids
@@ -20,7 +21,8 @@ Closes #243. Milestone "Configuration contract and stage 1a" (dev/DESIGN.md §5.
 
 * `opal_setup(opal_from_legacy(...))` gives `identical()` data, parameter list and map for opal_baseline, opakapaka, wcpo_bet and io_yft, and `identical()` `fn` and `gr` to `opal_obj()` on the source lists (wcpo_bet's bundled list does not run as given; its identity of inputs is the check).
 * One test per §9.4/§9.5 id; `test-opal-setup-catalogue.R` reads the spec and checks both directions (every catalogued id tested; every `setup_`/`stage_` id in `R/` catalogued).
-* Full suite, `R CMD check` (see notes).
+* Full suite from source with `NOT_CRAN=true`: 941 results, 0 failures, 0 errors, 5 skips. `R CMD check`: 2 NOTEs, both pre-existing; tests 0 failures. The catalogue test runs from the source tree (it skips in the built package, where `dev/` is excluded).
+* Default preset on `io_yft_obs` with `biology()`: setup and a finite objective (smoke test).
 
 ### NEWS
 

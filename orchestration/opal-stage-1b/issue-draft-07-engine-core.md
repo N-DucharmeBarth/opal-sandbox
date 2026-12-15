@@ -16,6 +16,7 @@ The new engine: state `N[age, p]` on one flat partition axis (length one in 1b) 
 ## Acceptance
 
 * At the start values and at a perturbed vector, numbers at age, spawning output, recruitment, harvest rates and predicted catch equal `opal_model()`'s: identical for Opakapaka and `wcpo_bet`; for `opal_baseline` and `io_yft` identical except CONFIG-SPEC §8.5's recompute exceptions, with the tolerance stated.
+* Flexible time step: a quarterly model with `dt = 1/4` (ages counted in quarters, every event at `f = 0` or `f = 1`) built from the tables equals 0.2.0 running the same model with quarters as model years (objective, gradient, numbers at age, spawning output), so the step length is exercised before stages 5-7 add within-step timing (work plan Task 1).
 * Two identical partitions (the group duplicated, recruitment halved each), built with the internal builder, reproduce the one-partition results (§7; the axis is exercised before stages 11a/11b).
 * Laplace inner state independent of evaluation history: on a random-effects model, `obj$fn(par)` after any earlier sequence of evaluations equals a fresh tape's (#232 note).
 * Tape size and gradient time no worse than 0.2.0 beyond noise on the benchmark models (principle 2; method from sandbox prototype P1).

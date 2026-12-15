@@ -28,15 +28,11 @@ None.
   uncached limit-0 case pays; `rebuild = TRUE` is an explicit request for a
   rebuild. **Verified.** Optional: call `opal_rtmb(x)` only when
   `opal_build()` skipped (e.g. `if (.opal_cache_checked(...)) ...`), or ignore.
-* **N2. The new "one slot per fit" comment in `R/opal-cache.R:15-21` still
-  says a fit takes one slot, and the cache `order` of a legacy
-  `opal_from_fit()` / `update_opal_fit()` still holds two.** That is as
-  documented in the same comment, so only a pointer: nothing to fix. (Listed
-  so the count of two nits is explicit: the second is N1's remark that the PR
-  text's "one rebuild fewer" for multistart is within timing noise, as the
-  worker's table says: 211.1/217.3/216.9 s vs 231.4/216.3/208.6 s. The claim
-  in the PR draft is about rebuilds, which the test shows for `opal_build()`,
-  not about time.)
+* **N2. The PR draft's table mixes post-fix and pre-fix columns.** The
+  limit-4 column is the re-measurement on 7ef9b03; the limit-8 column
+  (3388 / 2666 / 3609 MB) is from 8d33945, before SF1. Only the prose says
+  "measured before that fix", and only for the 3.6 GB. Add "(before the
+  fix)" to the column header. **Verified** against `notes.md`.
 
 ## What I checked
 
@@ -106,10 +102,8 @@ None.
    * "3.6 GB with a limit of 8, measured before that fix": notes 3609 MB
      (refits). Matches, and labelled as pre-fix.
    * The table's limit-4 column (RE fit 1540, profile 2816, multistart 2642,
-     refits 2087) equals the notes' re-measurement; the limit-8 column
-     (3388 / 2666 / 3609) equals the earlier 8d33945 measurements and is
-     pre-fix; the prose says so for the 3.6 GB only. A reader could take the
-     limit-8 column as post-fix. Wording only.
+     refits 2087) equals the notes' re-measurement; the limit-8 column is
+     pre-fix (N2).
    * "default limit of 4": in the NEWS text and in the open question; both
      say 4; the code default is `4L`. Matches. The repository has no NEWS.md
      change in the diff (the NEWS text lives in the draft), as before.

@@ -35,15 +35,30 @@ D5 as spec text); #243 adds the remaining spec text and the setup stage checks.
   limit), NA in the default rows; the structure check verifies the target
   and the age range, and the key is (`quantity`, `target`, `age_lower`,
   `age_upper`). Spec §5.11 reserves `fishing_mortality_*` and
-  `vulnerable_biomass`.
+  `vulnerable_biomass`. Ages must be finite and >= 0, with
+  `age_lower <= age_upper`.
 * **Catchability unit (D5, narrowed by the project lead).** Stage 1a keeps
   catchability in the engine's unit, relative to the index's centred
   prediction, as on `dev`: no code change. Spec §5.12 reserves the change:
   stage 1b, which removes centring from the engine, makes the stored unit
   the uncentred q, with a `config_format` bump and a migration that
-  converts q at the starting values (`log q = log_cpue_q - centre`). After
-  a fit, the uncentred q is `log_cpue_q` minus the centre, which the fit's
-  report gives.
+  converts q at the starting values (`log q = log_cpue_q - centre`); the
+  stage 1b start rule (unfished equilibrium vulnerable quantity, no model
+  evaluation) is reserved there too.
+* **Analytic catchability (reserved, spec only).** §5.12 specifies form
+  `"analytic"` (already named in §7.2, engine stage 8): log q profiled out
+  as the 1/sigma^2-weighted mean of log index minus log predicted
+  vulnerable quantity (hyperstability in the prediction, a prior on log q
+  as one more weighted term), for lognormal indices, time-invariant
+  non-random q, and a shared q only in the joint weighted form; under MCMC
+  q must be a parameter or integrated out.
+* **`opal_catchability(x)`** (new, exported, `R/opal-catchability.R`): for a
+  fitted model, one row per index with `log_q_centred` (the fitted
+  `log_cpue_q`), `centre` (from the fit's report: numbers at age,
+  selectivity and weight at the index rows, creep and hyperstability) and
+  the uncentred `q = exp(log_q_centred - centre)`. No engine change; one
+  report, as `opal_report()`. Classed errors `opal_catchability_argument`
+  (not a fitted `opal_obj`) and `opal_catchability_no_index`.
 * **Messages.** `version_map` row keys in messages read (quantity, target,
   step, group), with the month after the step when a row has one.
 * `dev/CONFIG-SPEC.md`: §5.2 (setting, format rule), §5.6 (`month`), §5.9
@@ -63,6 +78,10 @@ columns and the setting.
 * Legacy round trips: `identical()` data, parameter list and map for
   `opal_baseline`, `opakapaka`, `wcpo_bet` and `io_yft`; the recompute path
   as on `dev`; golden Opakapaka identical objective and gradient.
+* `opal_catchability()`: on the opakapaka quickstart fit, against a hand
+  computation from `opal_report()` (centre and q to 1e-14; q times the
+  vulnerable quantity equals the reported `cpue_pred`); classed errors on
+  unfitted input and on a model without index rows.
 * `move()`: rows keyed by name, the same rows with the areas reordered,
   a repeated pair replaced; seasonal movement versions carry the target.
 * `version_map$month`: valid content, ignored by the lookup (a month row
@@ -73,7 +92,7 @@ columns and the setting.
 * Existing verbs-versus-direct-edit `identical()` tests updated for the new
   column (`month = NA_integer_` in hand-written rows).
 
-Verification on 65ec7b0: `R CMD check --no-manual --ignore-vignettes` (NOT_CRAN): 2 NOTEs, as on `dev`; tests 0 failures (10313 passed). No vignette touched.
+Verification on fdccbbe: `R CMD check --no-manual --ignore-vignettes` (NOT_CRAN): 2 NOTEs, as on `dev`; tests 0 failures (10333 passed); test-opal-legacy.R 91 s. No vignette touched.
 
 ## NEWS entry
 
@@ -84,7 +103,12 @@ Verification on 65ec7b0: `R CMD check --no-manual --ignore-vignettes` (NOT_CRAN)
   `age_lower` and `age_upper` (all `NA` for now); `move()` keys movement
   rows by the destination area's name (`target`) and the age class
   (`index`), so reordering areas changes nothing. The specification
-  reserves the uncentred catchability for stage 1b.
+  reserves the uncentred catchability for stage 1b and an analytic
+  (profiled) catchability.
+* `opal_catchability()` returns each index's fitted catchability, both the
+  engine's centred q and the uncentred q (the factor between vulnerable
+  biomass or numbers and the predicted index), computed from the fit's
+  report (#285).
 ```
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

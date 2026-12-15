@@ -309,3 +309,44 @@ Checked by hand on `opaka_quickstart_fit.rds` (report 0.75 s):
 * the centre is 7.943 and 6.905;
 * the uncentred q is 3.56e-4 and 9.98e-4;
 * `q * V^omega` reproduces the reported `cpue_pred` exactly.
+
+## opal_catchability(), reservations, N3 (fdccbbe on 65ec7b0; tmp-285-review-fixes)
+
+* `opal_catchability(x)` is a new exported function in a new file,
+  `R/opal-catchability.R`; no edit to opal-object.R or opal-fit.R. For each
+  index it gives `index`, `fishery`, `rows`, `log_q_centred`, `centre` and
+  `q`. The centre is computed from `opal_report(x)`, replicating
+  `get_cpue_like()`: the creep is added row by row, year and season come
+  from `ts`, weight is used for an index in weight, plus `1e-6`, the omega
+  exponent applies, and the number of indices is counted as the engine
+  counts it. Classed errors: `opal_catchability_argument` (not an opal_obj,
+  or no fit) and `opal_catchability_no_index`. It has roxygen, an example
+  on the quickstart fit, and a pkgdown entry under "Assessment workflow"
+  (the roxygen `@family assessment workflow` regenerates those man pages'
+  See-also lists).
+* Test (test-opal-catchability.R, 19 expectations): on the opakapaka
+  quickstart fit, the centre and q match a hand computation from the
+  report to 1e-14 (omega 0 and creep 0 asserted), and q times the
+  vulnerable quantity equals `cpue_pred` to 1e-12. It also checks the
+  three errors.
+* Spec §5.12 now also holds:
+  * the stage 1b start and migration rule for the uncentred q (DQ1: the
+    unfished equilibrium vulnerable quantity, with no model evaluation);
+  * the statement that in stage 1a no rule writes an uncentred start
+    (#246's geometric-mean start is in the centred unit);
+  * `opal_catchability()`;
+  * the reserved analytic catchability, under the existing form name
+    `"analytic"` (§7.2 already reserved it with `stage_catchability_form`
+    at stage 8; I kept that stage and wrote "not before 1b"). The text
+    covers the closed-form weighted mean, how hyperstability enters, the
+    prior as one more weighted term, the conditions (lognormal; not time
+    varying or random; a shared q only through the joint weighted mean),
+    the MCMC caveat and that the reported q is uncentred. §7.2's row
+    points to §5.12.
+* N3: `age_upper` must be finite too, and it is tested. No other non-D5
+  nit applied: N2 and N5 concerned the removed D5 tests and helper, and
+  N4 is for #243.
+* Verification of fdccbbe: test-opal-catchability.R (19),
+  test-opal-structure.R (356) and test-opal-legacy.R (870, 91 s) pass. Full
+  R CMD check: 2 NOTEs as on dev, `[ FAIL 0 | WARN 32 | SKIP 6 | PASS
+  10333 ]`; examples OK.

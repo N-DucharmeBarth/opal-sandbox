@@ -107,3 +107,42 @@ On 51a3dbf (R 4.6.2, installed package):
   in `kkt_masked` (relative instead of absolute 1e-8). With nlminb's exact
   hits there is no difference in the tests; a parameter within 1e-6 of a
   range but not on it may now be listed.
+
+## Review round (review.md on claude/opal-0.2.2-288-review, ea7067b)
+
+Commit d6496a9 on 51a3dbf, on fork branch `tmp-288-review-fixes` only
+(`288-converged-at-bounds` stays at 51a3dbf).
+
+* S1: only strictly active parameters (held with |gradient| >
+  `gradient_tolerance`) leave the Hessian test, and only they appear in
+  `at_bounds`, the warning and the summary. Weakly active ones (held, with a
+  rounding-level gradient) stay in the Hessian test; `kkt_masked` still lists
+  all held ones. Test: `log_B0` parked on a bound at the interior optimum
+  (gradient about 0), with the full-matrix test mocked to fail: the check
+  fails (on 51a3dbf it passed on the reduced block).
+* S2: `status` comes from the result: "converged", "converged at bounds" or
+  "not converged". Tests 3 and 4 now expect "not converged"; test 4 still
+  sees `log_B0` in `at_bounds` and the warning. The summary line reads
+  "passed (at bounds: log_B0)" or "failed (at bounds: log_B0)".
+* S3: `opal_profile()` uses `.opal_kkt_gradient()`: `passes` uses
+  `max_gradient_kkt <= 1e-3`, and the table gains a `max_gradient_kkt`
+  column next to `max_gradient` (also in the error rows). Documented in
+  Details. Test: profiling `log_cpue_q` on the at-bound fit
+  (`newton_steps = 5`): `log_B0` stays on its bound, `max_gradient` > 1,
+  `max_gradient_kkt` <= 1e-3, passes. On 51a3dbf it failed.
+* Nits:
+  * N1: roxygen paragraph break.
+  * N2: bound values are formatted one by one.
+  * N3: messages name the first five parameters, then "and k more"
+    (`.opal_at_bounds_names()`); `metrics$at_bounds` stays complete. Test.
+  * N4: a failed check's progress line gives `max_gradient_kkt`.
+  * N5: `opal_mcmc()` warns after validating its arguments.
+  * N4's `opal_multistart()` table: not changed (no scope creep).
+* README quickstart (the default fit fails the gradient check): left alone,
+  as instructed.
+
+Verification on d6496a9: `test-converged-at-bounds.R` (10 tests),
+`test-gradient-kkt.R` and `test-assessment-tools.R` pass. The new and changed
+tests fail on 51a3dbf (5 of 10 tests in the file). Full suite (`NOT_CRAN=true`):
+0 failures, 0 errors, 3 skips, 10420 passes. R CMD check: tests OK, the 2
+NOTEs already on `dev`. Roxygen writes `opal_check.Rd` and `opal_profile.Rd`.

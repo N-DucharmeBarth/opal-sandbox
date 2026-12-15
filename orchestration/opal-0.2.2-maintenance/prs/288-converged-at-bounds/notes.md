@@ -1,0 +1,109 @@
+# #288 convergence at bounds in opal_check(): worker notes
+
+Fork branch `288-converged-at-bounds`, one commit (51a3dbf) on `upstream/dev`
+5a24c5c. Files: `R/opal-lifecycle.R` (check, KKT helpers, progress line),
+`R/opal-object.R` (summary line), `R/opal-mcmc.R` (warning),
+`man/opal_check.Rd`, `tests/testthat/test-converged-at-bounds.R` (new),
+`tests/testthat/test-gradient-kkt.R` (updated, see below). Not
+touched: `R/opal-config*.R`, `R/config-*.R`, `R/opal-legacy.R`,
+`R/opal-data-weights.R`, `dev/CONFIG-SPEC.md`, `NEWS.md`.
+
+Design as agreed with the orchestrator (defaults a-d, plus: other criteria
+unchanged; the warning says to fix or re-bound, as SS3 users do).
+
+## Before
+
+`opal_check()` already computed the KKT-masked gradient (#183:
+`.opal_kkt_held()`, `max_gradient_kkt`, `kkt_masked`, absolute tolerance
+1e-8), but only reported it. The decision used the raw `max_gradient` and the
+full Hessian.
+
+## Change
+
+* `.opal_bound_tolerance()`: 1e-6 of the bound range, or 1e-8 of the bound's
+  magnitude (at least 1e-8) when the other bound is infinite. It is the
+  default of `.opal_kkt_held()` and `.opal_kkt_gradient()`, so the
+  optimisation records' `max_gradient_kkt`/`kkt_masked` use it too. The
+  Newton polish passes its own `bound_tolerance = 1e-8`, unchanged.
+* `opal_check()`, fit scope:
+  * held parameters: `.opal_kkt_held()` at the fitted point;
+  * gradient criterion: `max_gradient_kkt <= gradient_tolerance` (equal to
+    `max_gradient` when nothing is held);
+  * Hessian criterion: `.opal_hessian_pd()` on the free block when something
+    is held (TRUE when everything is held), else the full Hessian as before;
+    `positive_hessian_full` keeps the full result;
+  * every other criterion is unchanged;
+  * new metrics `status` and `at_bounds` (data frame: parameter, value,
+    bound, bound_value, gradient);
+  * warning `.opal_at_bounds_warning()`, class `opal_converged_at_bounds`,
+    issued after the record whenever something is held (also when the check
+    fails for another reason). It names the parameters, says Hessian-based
+    uncertainty and estimability for them are unreliable, and gives the fix
+    (widen the bounds with `opal_update(x, bounds = ...)` or `lower`/`upper`
+    in `parameter_values()`, or fix them by mapping to NA or with
+    `parameter_values(..., estimate = FALSE)`).
+* `summary()`/`print()`: "Fit check: passed (converged at bounds: log_B0)".
+  The progress line (`verbose >= 1`) reports the free parameters' gradient
+  and the names.
+* `opal_mcmc()`: if the current fit check lists parameters at bounds, it
+  warns (class `opal_posterior_at_bounds`) that their posteriors are
+  truncated by the bounds, with the same fix.
+* No validation version bump (default c): stored records keep their result
+  until re-checked.
+
+opal has no `opal_sdreport()`; Hessian-based uncertainty is covered by the
+check's warning (estimability) and by `opal_mcmc()`'s.
+
+## Acceptance (emulated, default d)
+
+The io_yft C2 run from #246 is not on `dev`. It is emulated with the
+quickstart model: `log_B0`'s upper bound is placed 0.05 below its optimum,
+and the model is fitted with `newton_steps = 5` (`trial.R`):
+
+* interior fit: passes, status "converged", no warning (unchanged);
+* at the bound: `log_B0` = 8.361625 on its upper bound, gradient -11.0,
+  `max_gradient` 11.0, `max_gradient_kkt` 5.2e-12, free and full Hessian
+  positive definite; passes with status "converged at bounds" and the
+  warning; `print()` shows "Fit check: passed (converged at bounds:
+  log_B0)".
+
+Side note: the quickstart model fitted with the defaults (no Newton steps)
+stops at a max gradient of 5.8e-3 and fails the 1e-3 check, with nothing at
+a bound; that is unchanged by this PR.
+
+## Tests (`test-converged-at-bounds.R`, 7)
+
+1. Interior optimum: no warning, passes, status "converged", no at-bounds
+   rows, `max_gradient_kkt == max_gradient`, same Hessian results.
+2. At a bound: classed warning, message text, passes, metrics, `print()`,
+   fitted values untouched.
+3. The same point with `log_B0` at its lower bound (its gradient points into
+   the bounds): not held, fails.
+4. At a bound but `convergence = 1`: fails, still warns and shows the
+   status (the other criteria decide as before).
+5. Free-block Hessian: with the full-matrix test mocked to fail, an at-bound
+   fit passes on the free block; an interior fit fails on the full matrix.
+6. Tolerance: `.opal_bound_tolerance()` values, held at 9e-6 of a range of
+   10 but not at 2e-5, gradient direction, no bounds.
+7. `opal_mcmc()` (mock sampler) warns for the at-bound fit and not for the
+   interior one.
+
+## Verification
+
+On 51a3dbf (R 4.6.2, installed package):
+
+* `test-converged-at-bounds.R`: 7 tests, all fail on 5a24c5c (installed in a
+  separate library) and pass here.
+* `test-gradient-kkt.R` (#183) encoded the old rule and is updated: the
+  near-bound case now uses the relative tolerance (1e-7 held, 2e-6 not, range
+  1), and the active-bound check test now expects a pass with the
+  `opal_converged_at_bounds` warning, not a failure on the raw gradient.
+* Full suite: 0 failures, 0 errors, 3 skips, 10406 passes.
+* R CMD check: tests OK, the 2 NOTEs already on `dev`.
+
+## Open questions
+
+* The tolerance also changes which parameters the optimisation records list
+  in `kkt_masked` (relative instead of absolute 1e-8). With nlminb's exact
+  hits there is no difference in the tests; a parameter within 1e-6 of a
+  range but not on it may now be listed.

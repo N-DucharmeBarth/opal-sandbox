@@ -1,5 +1,17 @@
 # #246 data-driven defaults: worker notes
 
+## Third review fix round (2026-12-15): `tmp-246-review-fixes` @ 806f5c8 (three commits on c5fe40b)
+
+Review: `review-3.md` on `claude/opal-milestone-1-246-review3` (811deec).
+
+* **S1:** the at-bound flag finds each dispersion element by its position in `opt$par` (the map's level k, then the k-th element of that name), because a single active element is named without `[k]`. The fake-fit test is replaced by real fits at an upper bound of -0.5: one active element `factor(c(1, NA))` gives TRUE, FALSE; a shared level `factor(c(1, 1))` gives TRUE, TRUE; two elements give TRUE, TRUE.
+* **S2:** under the default preset, `weights(distribution = )` sets an existing dispersion row's `estimate` by the same rule as a new row (Dirichlet-multinomial estimated, Dirichlet fixed), keeping its value and prior (a prior the user removed stays removed). So multinomial -> dirichlet -> dirichlet_multinomial ends with theta estimated, and `opal_config()` -> dirichlet with theta fixed. Under the legacy preset, existing rows are unchanged. Roxygen and spec 6.2 updated.
+* **N1:** `print()` of a column subset prints it plainly.
+* **N2:** `opal_data_weights()` checks the weighted total against `fn(par)` and stops (`weights_fit`) on a relative difference above 1e-8.
+* **N3:** `set.seed()` removed from `bio_data()` (it drew nothing).
+* DQ1 and DQ2 are left to the orchestrator.
+* The S1, S2 and N1 tests fail on eab549b. Full tests: 0 failures, 9598 pass. R CMD check: the same 2 NOTEs as dev; examples and tests OK.
+
 ## Second review fix round (2026-12-15): `tmp-246-review-fixes` @ eab549b (two commits on c5fe40b)
 
 Review: `review-2.md` on `claude/opal-milestone-1-246-review2` (a290abc).

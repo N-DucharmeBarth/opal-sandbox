@@ -21,7 +21,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W6 | #243 | draft | W5 | no | principle 3; inv. 2, 9 |
 | W7 | #244 | **merged as PR #282** (dev a63d9f1) | W3, W4 | no | inv. 10; §11 verb naming question |
 | W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
-| W10 | #246 | 3335003 reviewed clean (review 5); ready to open | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
+| W10 | #246 | PR 289 open (3335003); Copilot requested | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
 | W11 | #247 | **merged as PR #262** (dev 42ea2f4) | W1 | wave 2 | inv. 8; no converter in 1a |
 | W14 | #281 | open (milestone "Stage 1b: new engine") | - | not milestone 1; 1a reserves via #243 spec text (gap-routing R1) | §6/§7 phases: random effects as penalised fixed effects before the last phase (user option 1) |
 | W15 | #285 | f5374f0 in pre-PR review (format reservations R1, R2, R4, R8, D5) | #242 | after #242 merges; before #243 | spec §1, §7; inv. 4, 5 |
@@ -310,3 +310,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-15: #285 D5 design accepted with conditions (exactness only at conversion vector documented and tested; reported q uncentred at fitted vector with fit -> init_from round trip; record path identical(), no helper). #246 rebased + one-rule fix at tmp-246-rebase 3335003 -> reviewer session_01DnfY2GQ6Pc8mShQ5AfVq45 (review-5). #270 rebased at e65534a -> final reviewer session_01DnfY2JVhnu96JRBM9au8xh. #285 ready at f5374f0 -> pre-PR reviewer session_01DnfY2Hz16wiWR4hmNDucCW. #285 open question 1 (fixed or shared q on the 0.2.0 engine is centred) routed to #243 setup message.
 * 2026-12-15: #246 review 5 clean (0 blocking, 0 should-fix, 4 nits, 1 DQ; nits -> backlog or Copilot round). Fork 246-data-driven-defaults moved c5fe40b -> 3335003 (lease). Gemini prompt written. Open-PR command given to the user.
 * 2026-12-15: #270 final review at e65534a: 0 blocking, SF1 (runtime cached twice per fit), N1 (+16 s multistart rebuild), N2 doc; reviewer recommends default 4 counted as distinct runtimes after SF1 (3 if ~2.2 GB peak wanted). Maintenance worker fixing on tmp-270-review-final-fixes; independent check before 270-runtime-cache.
+* 2026-12-15: user opened #246 as PR 289; Copilot requested. Monitor asked for one pass.

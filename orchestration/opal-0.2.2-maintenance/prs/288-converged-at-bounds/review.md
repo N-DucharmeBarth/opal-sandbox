@@ -205,3 +205,45 @@ a bound.
 * Scripts: edge cases and the quickstart reproduction were run from a
   scratch script against `/tmp/lib-head` (51a3dbf) and `/tmp/lib-base`
   (5a24c5c). They are not committed.
+
+## Fix check: d6496a9 (fork `tmp-288-review-fixes`, one commit on 51a3dbf)
+
+Reviewer session, 2026-12-15. Worker notes read at sandbox e299564.
+
+Counts: **0 blocking, 0 should-fix open, 1 new nit (optional)**. S1, S2,
+S3 and N1-N5 are resolved. N4's `opal_multistart()` table part was left
+unchanged on purpose (out of scope); that is fine.
+
+| Finding | Result | Evidence |
+| --- | --- | --- |
+| S1 | fixed | `R/opal-lifecycle.R:782`: `active <- held & abs(gradient) > gradient_tolerance`; only `active` parameters leave the Hessian test and fill `at_bounds`; `kkt_masked` still lists every held one. New test 8 (log_B0 parked on a bound at the interior optimum, full Hessian mocked non-PD) fails, with status "not converged"; it has 4 failures on 51a3dbf. My earlier vertex case (126 of 127 parameters held with gradients below 1e-11) now has 0 `at_bounds` rows, the full Hessian is tested, and there is no warning (verified). |
+| S2 | fixed | `status` is set after `passes`: "not converged", "converged at bounds" or "converged". Tests 3 and 4 now expect "not converged", and test 4 still checks that `log_B0` is in `at_bounds`. Both fail on 51a3dbf. |
+| S3 | fixed | `opal_profile()` uses `.opal_kkt_gradient()` with the candidate's bounds (the same layout as its `par`); `passes` uses `max_gradient_kkt <= 1e-3`; the new column is in both the success and the error rows, so `rbind` still works. Documented in Details. Callers: `plot_opal_profile()` uses only `value`, `delta` and `passes`; the assessment-tools vignette shows the table with `kable` (one more column); `test-assessment-tools.R` profile tests pass. No case-study or `dev/` caller. New test 10 fails (and errors) on 51a3dbf. |
+| N1 | fixed | `#'`; `man/opal_check.Rd` has the paragraph break back. Roxygen regenerates `opal_check.Rd` and `opal_profile.Rd` unchanged (verified). |
+| N2 | fixed | Values are formatted one by one (verified: "(8.41163)", "(7e+05)"). Covered by test 9. |
+| N3 | fixed | `.opal_at_bounds_names()` shows the first five, then "and k more", in the warning, the summary line and the progress line; `metrics$at_bounds` stays complete. Test 9 (errors on 51a3dbf). |
+| N4 | fixed (progress line) | A failed check's line now gives `max_gradient_kkt` (verified). Multistart table not changed (accepted). |
+| N5 | fixed | `opal_mcmc()` warns after validating `check`, `check_args`, `...` and `sampler`. Verified: `check = "bad"` and `sampler = "nope"` error with no at-bounds warning. Not tested; a test is optional. |
+
+New nit (optional): on a fit that fails on another criterion, the
+progress line now reads "check failed (max gradient 5.16e-12); see the
+warning" (verified with `convergence = 1`). The tiny gradient next to
+"failed" can puzzle a reader. "max gradient of the free parameters", as on
+the passed line, or no gradient, would read better.
+
+Behaviour note, not a finding: a parameter at a bound whose outward
+gradient is below `gradient_tolerance` (for example 1.9e-4 in the
+random-effect case of the first review) is no longer warned about and has
+status "converged". The PR text and NEWS describe this correctly.
+
+Tests (`NOT_CRAN=true`, installed package, touched and related files only):
+
+* d6496a9: `test-converged-at-bounds.R` 10 tests, 0 failures (53
+  expectations); `test-gradient-kkt.R` 3 tests, 0 failures;
+  `test-assessment-tools.R` 13 tests, 0 failures.
+* 51a3dbf (all fixes reverted): tests 2, 3, 4 and 8 fail, and tests 9 and 10
+  error. Tests 1 and 5-7 pass, as expected, since they are unchanged.
+  The worker's notes say "5 of 10"; I count 6 (test 2 fails on the summary
+  wording). Each new or changed test fails without its fix.
+* Full suite and R CMD check not re-run (scope); the worker reports 0
+  failures, 10420 passes and the same 2 NOTEs.

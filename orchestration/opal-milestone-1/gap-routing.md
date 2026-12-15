@@ -60,3 +60,7 @@ Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choic
 | C1 | #243 | §5.5 sentence: covariate effects as `<quantity>_covariate` rows, target = covariate name (later) |
 | C2 | #242 | `?init_from` sentence (already done) |
 | C10 | #243 | spec Q5 sentence: per-year creep would be a new name |
+
+## From #285 (2026-12-15)
+
+* #243: setup message when a catchability version is fixed, or shared across indices, on the 0.2.0 engine: it is fixed/shared in the centred unit until stage 1b.

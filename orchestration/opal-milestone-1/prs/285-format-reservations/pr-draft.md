@@ -87,7 +87,10 @@ values, instead of 1 in the centred unit.
   (opakapaka, opal_baseline); import, no edit, adapt back is exact; an
   edited q is centred at the adapter's start values (values and prior);
   `init_from()` uncentres at the fit's values; an incomplete parameter list
-  is `legacy_argument`.
+  is `legacy_argument`; the converted bounds and prior median at the
+  conversion vector; from the golden reference MLE, `init_from()` stores q
+  uncentred at the fit and the adapter gives the fitted `log_cpue_q` back;
+  the record path does not run the conversion (helper mocked to fail).
 * `move()`: rows keyed by name, the same rows with the areas reordered,
   a repeated pair replaced; seasonal movement versions carry the target.
 * `version_map$month`: valid content, ignored by the lookup, range and key
@@ -97,7 +100,7 @@ values, instead of 1 in the centred unit.
 * Existing verbs-versus-direct-edit `identical()` tests updated for the new
   column (`month = NA_integer_` in hand-written rows).
 
-Verification on f5374f0: `R CMD check --no-manual --ignore-vignettes` (NOT_CRAN): 2 NOTEs, as on `dev`; tests 0 failures (10335 passed). No vignette touched.
+Verification on f5374f0 (e500e67 adds tests and docs only; test-opal-legacy.R passes): `R CMD check --no-manual --ignore-vignettes` (NOT_CRAN): 2 NOTEs, as on `dev`; tests 0 failures (10335 passed). No vignette touched.
 
 ## NEWS entry
 

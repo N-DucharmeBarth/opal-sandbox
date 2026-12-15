@@ -118,3 +118,23 @@ first, the rebase is that paragraph plus its start rule; nothing in
   opal_config, opal_config_parameters, opal_from_legacy, setting).
 * No vignette touched, so none rendered. `pkgdown::check_pkgdown()` could
   not run (needs the `quarto` R package); no topic was added or removed.
+
+## Orchestrator conditions on D5 (e500e67)
+
+* (a) Roxygen (`opal_config_parameters`, `opal_from_legacy`) and spec §5.12
+  say the bounds and prior median are exact only at the conversion vector.
+  Test: opakapaka's imported q bounds and lognormal median equal the
+  source's shifted by the centre at the source parameters, and return to
+  0.2.0's (default bounds, prior par1 within 1e-12) on the recompute path.
+* (b) `init_from()` uncentres at the fitted vector. Test: from the golden
+  reference MLE (`opaka-quickstart.rds`, `parList()`), table q =
+  `exp(log_cpue_q - centre at the fit)`; the centre at the fit differs from
+  the start's by more than 1e-3, so the test tells the two apart; the
+  adapter then gives the fitted `log_cpue_q` (1e-10); a second
+  `init_from()` of the same fit changes nothing. No other code reports q in
+  table units yet (outputs are #243 and later).
+* (c) The record path does not run the helper. Test: with
+  `.opal_catchability_centre()` mocked to error, the unedited import still
+  adapts back `identical()` to the source.
+* Verification of e500e67: test-opal-legacy.R all pass. The change is tests
+  and docs only, so the full R CMD check of f5374f0 stands for the code.

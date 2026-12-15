@@ -1,5 +1,16 @@
 # #246 data-driven defaults: worker notes
 
+## Fix check of the Copilot round (2026-12-15): `tmp-246-copilot-fixes` @ fe60e81 (two commits on 3335003)
+
+Report: `fix-check-copilot.md` on `claude/opal-milestone-1-246-fix-check` (79a5239).
+
+* **S1:** when the grid has as many bins as age classes, the default fecundity (weight at length) is written at age, through the starting growth's length distribution at age. Only user vectors at length are refused, and the message names only them. Two tests: an all-at-age configuration builds with fecundity at age; a user vector at length is still refused, and the message does not name fecundity.
+* **N1:** a test pins the per-recruit basis taken from `versions`: the same rows read at length give a different per-recruit output.
+* **N2:** the spec §5.12 catchability unit cross-references §5.9's stage 1b migration.
+* **N3:** the PR draft and NEWS say that B0's start and the growth SDs change for SD-linear variability and off-grid reference ages.
+* **Replies:** C1's reply in `copilot-replies-289.md` is updated.
+* **Verification:** the touched test files and `test-opal-legacy.R` all pass. The new tests fail on a544429.
+
 ## Copilot round, PR 289 (2026-12-15): fork branch `tmp-246-copilot-fixes` @ a544429 (one commit on 3335003)
 
 * All nine comments (C1-C9) were valid and are fixed, each with a test that fails on 3335003. C6 is fixed by refusing legacy `opal_fit(data, obj, opt)` fits with a classed error, not by supporting them. Replies: `copilot-replies-289.md`.

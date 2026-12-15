@@ -350,3 +350,11 @@ Checked by hand on `opaka_quickstart_fit.rds` (report 0.75 s):
   test-opal-structure.R (356) and test-opal-legacy.R (870, 91 s) pass. Full
   R CMD check: 2 NOTEs as on dev, `[ FAIL 0 | WARN 32 | SKIP 6 | PASS
   10333 ]`; examples OK.
+
+## Review F1 (scoped check of fdccbbe)
+
+The new test calls `.opal_catchability_table()` with omega 1.3 and creep
+0.01 on the opakapaka fit's report and checks the centre and q against a
+hand computation, `log(mean((1 + 0.01 (j - 1)) V^1.3))`, to 1e-12.
+Mutations: with omega ignored, 4 failures; with creep ignored, 4 failures;
+both mutations reverted. test-opal-catchability.R: 23 passed.

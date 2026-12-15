@@ -111,7 +111,10 @@ Either way, the guard should treat a non-finite `total` as a failure with its ow
   * `set.seed` is removed;
   * the new tests write no files and set no options or env vars;
   * `opal_example_inputs()` seeds locally.
-* **Full suite and roxygen on 806f5c8:** see "Full suite" below.
+* **Full suite on 806f5c8** (`testthat::test_local()`):
+  * 0 failures, 0 errors, 4 skipped (as on dev), 9598 passed;
+  * 32 warnings, all from untouched tests, as in the earlier reviews.
+* **Roxygen:** `roxygen2::roxygenise()` on 806f5c8 leaves the tree unchanged.
 
 ## Other checks (clean)
 

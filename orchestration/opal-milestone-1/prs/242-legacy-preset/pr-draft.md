@@ -2,7 +2,7 @@ Legacy preset: import opal 0.2.0 models as configurations, and the temporary ada
 
 Closes #242. Part of milestone "Configuration contract and stage 1a"
 (dev/DESIGN.md §5.7, §6 invariants 4 and 5, §8.1 stage 1a;
-dev/CONFIG-SPEC.md section 8). Branch `242-legacy-preset` (head ae6861b)
+dev/CONFIG-SPEC.md section 8). Branch `242-legacy-preset` (head f3335dd)
 on `dev` 6e7878b, after the configuration verbs (#244, PR 282).
 
 ## What changes
@@ -28,6 +28,15 @@ on `dev` 6e7878b, after the configuration verbs (#244, PR 282).
     version) as copies of the version's slots sharing map levels (gap A1).
 * `init_from(cfg, fit)` (new, exported; gap A3): writes a fit's estimates
   into `parameters.init`.
+* `opal_from_legacy(bounds = )` takes the bounds `opal_obj()` takes: over
+  the fixed effects only (random effects excluded, as in `obj$par`); the
+  adapter writes them the same way, and bounds set on a random effect are
+  reported as unused (`setup_legacy_random_bounds`).
+* What this engine cannot run is rejected with the stage that adds it,
+  including spawning output other than spawning potential
+  (`stage_spawning`) and a composition sample-size cap on some fleets only
+  (`setup_likelihood`); a scalar likelihood term with `use = FALSE` gets
+  weight 0.
 * `opal_config(preset = "legacy")`: rows written as defaults have origin
   `"preset"` (rows set by the data keep `"data"`).
 * The configuration verbs (#244) work on imported configurations: they
@@ -67,10 +76,10 @@ has the identical objective and gradient.
   forms round-trip; the -1 missing-catch code; one series with quarterly
   catchability equals four series; mirrors; `init_from()`; message ids.
 
-Verification on ae6861b: `R CMD check --no-manual --ignore-vignettes`
-(NOT_CRAN): 2 NOTEs, as on `dev`; tests 0 failures (10205 passed).
-`check_pkgdown()` not run here (the `quarto` R package is missing); both
-new topics are in `_pkgdown.yml`.
+Verification on f3335dd: `R CMD check --no-manual --ignore-vignettes`
+(NOT_CRAN): see the notes (2 NOTEs as on `dev` expected); `check_pkgdown()`
+not run here (the `quarto` R package is missing); both new topics are in
+`_pkgdown.yml`.
 
 ## NEWS entry
 

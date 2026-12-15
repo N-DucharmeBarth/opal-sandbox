@@ -281,3 +281,28 @@ terms; n_cap NA; cpue_switch), §9.5 stage_spawning row.
 Verification on e945cdf: R CMD check (NOT_CRAN, --no-manual
 --ignore-vignettes): 2 NOTEs as on dev; tests FAIL 0 | WARN 32 | SKIP 6 |
 PASS 10236.
+
+## Review of the Copilot fixes (review-copilot-fix.md on claude/opal-milestone-1-242-review4 @ 13574c2)
+
+Fork `tmp-242-copilot-fixes` @ f3335dd: one commit on e945cdf (two on
+ae6861b). Four new tests, each failing against e945cdf's
+`R/opal-legacy.R` and passing now.
+
+* S1: explicit phases sized from the written parameter (a collapsed
+  recycled value has one entry). Test: scalar log_cpue_q with explicit
+  phases, B0 edited: one entry, `.opal_obj_phases()` accepts it.
+* S2: `.opal_legacy_hash_cpue()` hashes only the placing columns (index,
+  fleet, year, month, season) with fleets, index timing and catchability
+  version_map; row order and the engine-unused columns are restored while
+  they match, edited values stay on their rows (also review-3 N2). Test:
+  unsorted source with creep, one index value edited: cpue_data equals the
+  source with the same edit, objective identical.
+* N1: rows sharing one label collapse to the first row's value. Test: one
+  of two recycled q rows edited: scalar log_cpue_q at the first row's value,
+  one prior element.
+* N2: `setup_legacy_random_bounds` message (spec 9.6 row). Test: none for
+  default bounds, the message after `lower = -3` on random rec devs.
+* N3: ?opal_from_legacy and the bounds length error say random effects are
+  excluded; pr-draft lists the user-visible e945cdf changes.
+* Nit in B.2: `.opal_legacy_recorded_length()` checks the shape before
+  using it.

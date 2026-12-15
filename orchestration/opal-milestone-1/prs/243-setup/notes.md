@@ -1,0 +1,79 @@
+# #243 opal_setup() and validation: worker notes
+
+Worker session: https://claude.ai/code/session_01DnfY2HY3uKWGG2SsMPWhvQ
+Fork branch `243-setup` (not created yet). Base: upstream `dev` after PR 289 (#246) and PR 291 (#285) merge; the orchestrator names the commit.
+
+## Early design (sent to the orchestrator 2026-12-15, before code)
+
+Read on upstream dev 5a24c5c plus the diffs of 246-data-driven-defaults and 285-format-reservations.
+
+### 1. Entry point
+
+```r
+opal_setup(cfg)                       # -> class "opal_setup"
+opal_obj(setup, control = NULL, makeadfun_args = list(), metadata = list())
+print(setup)                          # print.opal_setup()
+```
+
+* `opal_setup()` runs, in order: the format check (`config_format`, `.opal_config_check()`), settings, structure (`.opal_check_structure()`), calendar and split catch steps, references and row counts, parameters and priors, likelihood and bins (`.opal_composition_mapping()`), phases, then the engine (section 9.5) checks, then the adapter.
+* Errors stop at the first failing check (as `opal_data()`, one condition per call). Messages and warnings are signalled as they arise and also recorded.
+* Returned object: `list(config = cfg, inputs = list(data, parameters, map, bounds, random, phases), messages = data.frame(id, kind, text), engine = "0.2.0")`, class `"opal_setup"`. `print.opal_setup()`: calendar, fleets and indices, estimated-parameter count (a `share` level counts once), rows by origin (default / data / preset / user), and the messages table (gap A13).
+* `opal_obj()`: if `data` inherits `opal_setup`, it takes `parameters`, `map`, `random`, `bounds` and `phases` from `setup$inputs`; giving any of those as well is an error (`setup_argument`, new). Fit options (`control`, `makeadfun_args`, `metadata`, `model`) stay arguments (A10). The object's layout is unchanged (no new fields, so the saved-fit contract stays v6); `configuration$origins` read "supplied".
+
+### 2. The adapter
+
+`.opal_adapter(cfg)` stays the only writer of 0.2.0 lists; `opal_setup()` calls it once after validation. `.opal_adapter_supported()` (the adapter's own subset of section 9.5) moves into setup's stage checks; the adapter keeps a one-line guard for direct internal calls. The `prep_lf_data()` misaligned-bins warning is replaced by `setup_bins_rebinned` from `.opal_composition_mapping()` (spec 8.3 says so): the adapter muffles that one warning when setup has already reported the samples, after a test that the mapping's fractional overlap equals `prep_lf_data()`'s rebin matrices on io_yft_obs (the bins prototype found they agree).
+
+### 3. Where each routed item lives
+
+New files: `R/opal-setup.R` (opal_setup, print, message recording, validation driver and the 9.4 checks not yet written), `R/opal-setup-stage.R` (9.5 stage checks, one function per id), `R/opal-forms.R` (registry, point 5), `tests/testthat/test-opal-setup.R`, `tests/testthat/test-opal-setup-catalogue.R`.
+
+| Item | Where |
+|---|---|
+| U6 read-only settings / stale rows | setup: calendar vs settings (`setup_calendar`, exists); per-step, per-age, per-bin row counts vs `n_age`, steps, grid (`setup_parameter_value`, "wrong length"); split catch rows whose step no longer matches year/month (`setup_calendar`; answers spec §10 Q4 and DQ3 by rejecting, with "rebuild with opal_config()") |
+| A8 target on a setting that defines none | `setup_setting` (exists for global settings; extended to every setting whose registry entry has no target kind) |
+| A14 both `phases` rows and `parameters.phase` | new M `setup_phase_table` |
+| #241 wiring | `.opal_composition_mapping()` (setup_bins, setup_bins_rebinned), tails pooling and `min_size`/`max_size` against the grid (`setup_likelihood`), `.opal_check_structure()`, `setup_bins_grid_short` (mean length at the oldest age + 2 SD from the growth rows, plain R through 0.2.0's growth functions); a weight sample lying inside one converted model bin (`setup_bins`, detail text); the plus bin's finite upper edge (message text in `setup_bins_rebinned` / grid-short, no numerical change) |
+| #239 DQ3 split-row steps | as U6 |
+| R1 phased random effects | spec §5.9 text; setup: a random row free before the last phase is `stage_random_effects` with text naming stage 1b (#281); its hyperparameter rule `setup_phases` |
+| Reservations | registry entries + structure options so every reserved name passes the format check and is rejected by a stage check: R1 `setup_config_format` (new E; value above the package's); R2 `move()` keys / `matrix_at_age` -> `stage_area`; R3 deviation rows with a target or a group other than "all" -> `stage_recruitment`; R4 non-NA `version_map$month` -> `stage_versions`; R5 `recruitment_distribution` -> `stage_area`; R6 spline forms and option rows -> `stage_selectivity_form` (slot counts from the registry); R7 group rows inside a version -> `stage_sex`; R8 non-default outputs -> `stage_outputs`; R9 sexed likelihood rows -> `stage_sex`; R10 `ageing_error`, `age_composition`, `conditional_age_at_length` -> new `stage_age_data` (after April); R11 `logit` -> `setup_transform`; R12 initial-state rows, `initial_catch` component, `version_map` step 0 -> `stage_initial_state`; R13 `retention`, `discard_mortality`, `discard`, `retained_composition` -> new `stage_retention` (after April); R15 `catch_sd` -> `stage_catch_likelihood` |
+| D6, C1, C10 | spec text only (§5.9 keying restated, §5.5 covariate sentence, §10 Q5 per-year creep) |
+| Selectivity `selectivity_at_length` / `"fixed"` length | `stage_selectivity_form` (stage 5) |
+| `"dirichlet_multinomial_saturating"` | spec name + option list; setup rejects it with new `stage_distribution` (after April); see Q3 |
+| Effective n / theta at bound | see question Q2 |
+| Versions with no observations | new W `setup_version_no_data` (a catchability version none of whose steps has index rows; a selectivity version none of whose fleets has catch, index or composition rows in its steps) |
+| Length-basis vectors when n_len == n_age | new E `stage_vector_basis` (stage 1b): 0.2.0 tells age from length by vector length |
+| Catchability fixed or shared on 0.2.0 | new M `setup_catchability_centred` ("fixed/shared in the centred unit until stage 1b") |
+| Analytic catchability | `stage_catchability_form` (exists in adapter; moves to setup) |
+| Defaults #246 wrote | one M `setup_defaults` per call (counts of rows with origin default/data by quantity; full list in `print()`) |
+| Observation units | `setup_units_converted` (adapter already converts catch; setup issues the one message, spec 5.12) |
+
+Spec text only: R1 §5.9 random-phase sentence; R3, R5-R7, R9-R13, R15 key rules and names (§5.7, 5.9, 5.10, 7.2); R11 §5.9 three rules; D6, C1, C10; saturating DM name; §9.4/9.5 rows for every new id; §6.1 `opal_obj(setup, ...)`; §10 Q4 closed.
+
+### 4. Spec-text-only vs code
+
+Code: every 9.4/9.5 id above, the registry, opal_setup/print/opal_obj. Text only: D6, C1, C10, R11 rules 1-2, and the meaning sentences of R3, R5, R7, R9, R12 (their stage checks are code).
+
+### 5. Form registry
+
+Proposed for #243: `R/opal-forms.R` with one list `.opal_forms`, one entry per (quantity, form): parameter names, slot count (a number, or a function of the version's option rows for splines), option-row names, estimated slots, the stage it runs from on this engine (`"1a"` or a stage). Setup's stage checks and `.opal_check_structure()`'s option lists read it (`.opal_quantities$...$forms` becomes derived from it; one edit in `R/opal-structure.R`). `.opal_selectivity_forms`, `.opal_form_parameters` (verbs, #246's hook) and the adapter's form-to-code map are not moved in #243; a test checks they agree with the registry. Moving the verbs, #246's defaults and the adapter onto it is the stage 1b opening task (DESIGN proposal already collected). Reason: those files are #246's and moving them in #243 widens the PR and its review.
+
+### 6. Test plan: every §9 message triggered
+
+* `test-opal-setup.R`: one `test_that()` per id of §9.4 and §9.5 (and the new ids), each building the smallest edited configuration (from `opal_config(io_yft_obs-like small data)` and the legacy opakapaka config) and expecting the condition class `opal_<id>` and a fragment of the text.
+* `test-opal-setup-catalogue.R`: a table of the ids tested; a test that reads `dev/CONFIG-SPEC.md` from the source tree (skipped when absent: dev/ is build-ignored) and checks every §9.4/9.5 id not marked "from stage n" is in that table, and every id signalled in `R/` with prefix `setup_`/`stage_` is in the spec.
+* Legacy acceptance: for opal_baseline, opakapaka, wcpo_bet, io_yft: `opal_obj(opal_setup(opal_from_legacy(...)))` gives `identical()` `fn(par)` and gradient to `opal_obj()` on the source lists; the golden Opakapaka test also runs through `opal_setup()`.
+* Default preset smoke: `opal_setup(opal_config(io_yft_obs, biology = ...))` builds and `fn(par)` is finite.
+
+### 7. File overlap with open PRs (289, 291)
+
+Both will have merged before code. Files they touch that #243 edits: `dev/CONFIG-SPEC.md` (§5.2, 5.5, 5.7, 5.9, 5.10, 5.12, 6.1, 7.2, 9.4, 9.5, 10), `R/opal-structure.R` (option lists, registry hook), `R/config-parameters.R` (registry rows for reserved parameter names), `R/config-likelihood.R` (reserved component and distribution names), `R/opal-legacy.R` (adapter guard, warning), `R/opal-object.R`, `NAMESPACE`, `_pkgdown.yml`. Read-only use: `R/opal-data-weights.R` (`.opal_dispersion_bounds()`).
+
+### Questions (defaults in brackets; proceeding with them)
+
+* Q1. Errors: first failing check only, or collect all setup errors into one condition? [first only, as opal_data()]
+* Q2. Effective-n / theta at bound needs a fit; setup runs before one. [setup: one M `setup_composition_n` per call listing composition fleets whose median input n exceeds 1000 under the multinomial (WCPO bigeye's case), pointing to Dirichlet-multinomial and `opal_data_weights()`; theta at bound stays in `opal_data_weights()` (#246), sharing nothing new. Alternative: a post-fit message in `opal_fit()` using `.opal_dispersion_bounds()`, which widens the PR into the fit path]
+* Q3. New ids: `setup_argument`, `setup_config_format`, `setup_phase_table`, `setup_version_no_data`, `setup_catchability_centred`, `setup_defaults`, `setup_composition_n`, `stage_age_data`, `stage_retention`, `stage_vector_basis`, `stage_distribution` (saturating DM). [all as listed]
+* Q4. Registry scope as point 5 [setup-facing registry in #243, consolidation at stage 1b]
+* Q5. `opal_obj(setup)` keeps the object layout unchanged (no stored configuration) [yes; storing the configuration in the object is a stage 1b / contract question]
+* Q6. Design: invariants 2, 9 (choices resolved in setup), principle 3. No conflict found with DESIGN §5-7.

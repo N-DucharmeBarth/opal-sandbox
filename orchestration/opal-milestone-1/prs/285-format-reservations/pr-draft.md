@@ -98,7 +98,6 @@ values, instead of 1 in the centred unit.
   column (`month = NA_integer_` in hand-written rows).
 
 Verification on f5374f0: `R CMD check --no-manual --ignore-vignettes` (NOT_CRAN): 2 NOTEs, as on `dev`; tests 0 failures (10335 passed). No vignette touched.
-NOT_CRAN, including the full test suite).
 
 ## NEWS entry
 

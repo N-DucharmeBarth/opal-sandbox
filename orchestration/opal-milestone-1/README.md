@@ -298,3 +298,11 @@ Once milestone 1 has merged (#242-#248), check the new interface on every opal c
 
 * After every PR merge, the orchestrator pushes a NEW devlog entry `devlog/nico/YYYY-MM-DD-opal-pr-<n>-<slug>.md` to sandbox main (template in devlog/README.md, 15-40 lines). It covers what merged, the decisions taken and the lessons learned. The wave entry at the end of the wave stays, and links to these.
 * The first catch-up entry covers PRs 282, 283, 286, 287 and 290 (`2026-12-15-opal-wave-3-merges-282-to-290.md`).
+
+## PR tracking (user decision, 2026-12-15: option B)
+
+opal's default branch stays `main`, and PRs target `dev`, so "Closes #N" neither links nor closes the issue. Every open-PR command therefore:
+* passes `--milestone "<issue's milestone>"` to `gh pr create`;
+* captures the PR URL and runs `gh project item-add 1 --owner N-DucharmeBarth-NOAA --url "$url"`. This needs the `project` scope; if it is missing, run `gh auth refresh -s project` once.
+
+The user closes the issue after the merge, if it is still open. No backfill of earlier PRs (user).

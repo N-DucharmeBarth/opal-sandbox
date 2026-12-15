@@ -56,3 +56,33 @@ Correct. The start stays centred through stage 1a; uncentred q is a reserved sta
 **N2. CONFIG-SPEC `dev/CONFIG-SPEC.md:954` still says the unit "changes when the engine stops centring".** Section 5.9 now says the change is a stage 1b migration. Compatible, but the two phrasings differ; one cross-reference would settle it. **Verified.**
 
 **N3. PR text.** The C4/C5 effect (B0 and SD rows change for SD-linear variability and for reference ages off the grid; unchanged for CV-linear with on-grid ages) is in the replies only. If NEWS or the PR draft does not say it, add a line. I did not check the draft (outside this scope). **Plausible.**
+
+---
+
+# Second check: follow-up commit fe60e81 (diff a544429..fe60e81)
+
+**Counts:** blocking 0, should-fix 0, nit 1. S1 and my nits N1 and N2 are resolved. N3 (PR text) is not in this diff and stays open for the draft.
+
+* **Run:** `test-config-biology.R` (38 tests), `test-opal-verbs.R` (41) and `test-opal-legacy.R` (44): 0 failures, 0 errors, `NOT_CRAN=true`, branch loaded with `pkgload::load_all()`.
+
+## (1) S1: verified
+
+* With `n_age` equal to the bin count and every user vector at age, the default fecundity is now written at age: weight at length times `t(pla)` at the starting growth (`.opal_weight_at_age()`, CV or SD variability as the engine). The test checks it against `get_pla()` with `.opal_config_sd_at_age()`.
+* **No output changes where `n_len != n_age`.** I compared fecundity rows, fecundity basis and B0 between a544429 and fe60e81 for five configurations (CV and SD variability, `n_age` 12, 20 and 30, other length-weight, maturity at age): all `identical()`. Only the two `n_age = 33` cases differ, and a544429 refused both. The bundled models do not go through `biology()`, so their output is not affected.
+* A user vector at length is still refused, and the message names only that vector (test).
+
+## (2) Nit fixes
+
+* N1: new test "per recruit reads each vector by its recorded basis". Reverting the basis change in `R/config-defaults.R` fails it. **Verified.**
+* N2: spec line 954 now says "centred through stage 1a: uncentred q is a reserved stage 1b change with a migration, section 5.9". Consistent with 5.9. **Verified.**
+
+## (3) Reverts
+
+* `R/config-biology.R` back to a544429: the C1 test, the S1 test and the N1 test fail (the last because its 33-bin configuration was refused). **Verified.**
+* N1 per-recruit basis alone reverted: only the N1 test fails. **Verified.**
+
+## Findings
+
+### Nit
+
+**N4. The `given` filter on the refusal is redundant.** `R/config-biology.R` near line 488. With the default fecundity now at age, every vector at length is one the user gave, so removing `& given` fails no test. Harmless defence; drop it or keep it, but no test covers it. **Verified.**

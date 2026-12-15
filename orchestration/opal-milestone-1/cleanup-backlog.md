@@ -29,3 +29,4 @@ they land.
   position" wording.
 * #279 final review N2: comment reflow in `R/opal-lifecycle.R`.
 * #279 re-review 2 nits (review-copilot-fix-2.md on claude/opal-0.2.2-maintenance-279-review4): empty name gets a no-op drop line (nzchar); message does not say why inert entries are dropped; local quote shadows base::quote and duplicated formals lookup.
+* #242 Copilot re-review nits (review-copilot-fix-2.md on claude/opal-milestone-1-242-review5): unequal init on one row of a shared element dropped silently (recycled path takes row 1, others averaged); a pure reorder of the indices table loses source row order (hash the key sorted); spec row setup_legacy_random_bounds in §9.6 vs sibling in §9.4.

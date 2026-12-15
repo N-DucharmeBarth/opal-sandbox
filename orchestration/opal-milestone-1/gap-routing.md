@@ -65,3 +65,4 @@ Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choic
 
 * #243: setup message when a catchability version is fixed, or shared across indices, on the 0.2.0 engine: it is fixed/shared in the centred unit until stage 1b.
 * D5 narrowed (user, 2026-12-15): stage 1a keeps centred q in the tables; uncentred q is a reserved stage 1b change (config_format bump plus migration) and is reported after a fit. #246's §5.9 sentence "written by the change that moves the unit" must be reworded to match.
+* Analytic (profiled-out) q reserved in #285 spec text (user, 2026-12-15); engine implementation stage 1b or later.

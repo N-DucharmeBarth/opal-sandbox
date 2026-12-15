@@ -293,3 +293,8 @@ Once milestone 1 has merged (#242-#248), check the new interface on every opal c
 * **Doc-only or comment-only fix commits**: the orchestrator checks the diff itself; no reviewer.
 * All push holds and conditions go in the first message to a worker, never in a follow-up.
 * Record which reviewer (Claude, Copilot or Gemini) found each finding in STATUS, to judge later whether all three are needed.
+
+## Devlog per merge (user decision, 2026-12-15)
+
+* After every PR merge, the orchestrator pushes a NEW devlog entry `devlog/nico/YYYY-MM-DD-opal-pr-<n>-<slug>.md` to sandbox main (template in devlog/README.md, 15-40 lines). It covers what merged, the decisions taken and the lessons learned. The wave entry at the end of the wave stays, and links to these.
+* The first catch-up entry covers PRs 282, 283, 286, 287 and 290 (`2026-12-15-opal-wave-3-merges-282-to-290.md`).

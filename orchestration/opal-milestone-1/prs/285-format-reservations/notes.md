@@ -252,3 +252,60 @@ biomass at the start values)), written by the change that moves the unit")
 is replaced by the rule above, in present tense; this PR's §5.9 sentence
 ("The catchability start 1 and its bounds are structural placeholders ...;
 #246 derives the start from the data") goes. §5.12 stays.
+
+## D5 narrowed by the project lead (65ec7b0 on 47c4e71; fork branch tmp-285-review-fixes)
+
+* Stage 1a keeps q in the engine's centred unit, as on dev. Removed:
+  `R/opal-catchability-unit.R` and every call site. `R/opal-legacy.R`,
+  `R/config-parameters.R` and `tests/testthat/test-opal-legacy.R` are dev's
+  again, except `month` NA in `.opal_legacy_version_map()` and in one
+  hand-written row of the legacy test. The man pages of
+  `opal_from_legacy`, `init_from` and `opal_config_parameters` match dev.
+  This cancels S1-S4, N1 and the DQ1 note. `held-d5-review-fixes.patch` is
+  superseded and kept only for the record.
+* Spec §5.12: a "Catchability unit" paragraph. In stage 1a q is relative
+  to the centred prediction. Stage 1b, which removes centring, makes the
+  stored unit the uncentred q, with a `config_format` bump and a migration
+  that converts q at the starting values. After a fit the uncentred q is
+  `log_cpue_q - centre`. The parameter table row says "stage 1a: centred;
+  from stage 1b, uncentred". In §5.9 the default bounds are "in the
+  centred unit of stage 1a". Removed: the sentence saying #246 derives an
+  uncentred start, the §8.2 import rule and the §8.5 `log_cpue_q`
+  exception.
+* S5 and S6 are kept (47c4e71). N3 (finite `age_upper`) is not applied; it
+  is in the superseded patch only.
+* Item 3, the post-fit uncentred q: not built, proposed (below).
+* Verification of 65ec7b0: test-opal-legacy.R 0 failures, 870 passed, in
+  96 s (the reviewer measured 135 s on dev and 375 s at f5374f0).
+  test-opal-structure.R (355), test-opal-verbs.R (217), test-opal-config.R
+  (218) and test-config-parameters.R (670) all pass. Full R CMD check
+  (`--no-manual --ignore-vignettes`, NOT_CRAN): 2 NOTEs as on dev,
+  `[ FAIL 0 | WARN 32 | SKIP 6 | PASS 10313 ]`.
+
+### Proposal: where the post-fit uncentred q goes
+
+No existing post-fit place fits without scope creep:
+* `opal_report()` and `summary.opal_obj()` are in `R/opal-object.R`, and
+  `summary.opal_fit()` is in `R/opal-fit.R`. Both files belong to the 0.2.2
+  maintenance work and are off limits.
+* The residual table (`R/opal-residuals.R`) has one row per observation
+  and a fixed set of columns. A per-index constant does not belong there,
+  and adding a column changes the table's schema.
+* `opal_data_weights()` belongs to #246.
+
+Proposed: a small exported accessor, `opal_catchability(x)`, in a new file.
+For a fitted `opal_obj` it returns one row per index: `index`,
+`log_q_centred` (the fit's `log_cpue_q`), `centre` and `q` (uncentred,
+`exp(log_q_centred - centre)`). The centre is computed from
+`opal_report(x)`: `number_ysa`, `sel_fya` and `weight_fya_mod` give the
+vulnerable quantity at each index row, and creep and omega come from the
+fit's parameters, exactly as `get_cpue_like()` does. That is one report
+evaluation, as `opal_report()` already makes. There is no engine change
+and no tape beyond the runtime the report uses. Size: about 40 lines and
+one test, a hand computation on the opakapaka quickstart fit.
+
+Checked by hand on `opaka_quickstart_fit.rds` (report 0.75 s):
+* `log_q_centred` is 0.00177 and -0.00426;
+* the centre is 7.943 and 6.905;
+* the uncentred q is 3.56e-4 and 9.98e-4;
+* `q * V^omega` reproduces the reported `cpue_pred` exactly.

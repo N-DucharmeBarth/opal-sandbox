@@ -42,7 +42,13 @@ clearing the caches brought it back to 0.7 GB.
 | RE multistart x3 | 6985 | 2074 | 2666 |
 | RE refits x3 | 8444 | 2054 | 3609 |
 
-Stacked on #279's branch (`dev` 6e7878b has #274); rebased onto `dev` once #279 merges.
+Based on `dev` 11d5520 (with #274 and #279 merged).
+
+**Open question for review: the default limit of 4.** It keeps a
+random-effect session near 2 GB here (about 0.5 GB per random-effect
+runtime), but code that calls `opal_rtmb()` on more than four objects in turn
+rebuilds more often. `options(opal.runtime_cache_size = ...)` raises it; a
+size-based limit (bytes rather than runtimes) is a possible later step.
 
 **NEWS** (for the 0.2.2 section):
 
@@ -68,9 +74,10 @@ checked against the fit.
 - [x] Backward compatibility considered, and any breaking change documented (new option and export; no change to existing signatures)
 - [x] Roxygen documentation regenerated if signatures changed (`opal_clear_cache.Rd`, `NAMESPACE`)
 
-Verification: full suite 0 failures, 0 errors, 3 skips, 9230 passes; R CMD
-check: tests OK, the 2 NOTEs already on `dev`; `phased-estimation.qmd`
-renders with unchanged values (2168.93 / 1863.91, sigma_R 0.3037869). New
+Verification: on e65534a (`dev` 11d5520): full suite 0 failures, 0 errors,
+3 skips, 10349 passes; R CMD check: tests OK, the 2 NOTEs already on `dev`;
+roxygen 8.1.1 writes nothing. Before the rebase, `phased-estimation.qmd`
+rendered with unchanged values (2168.93 / 1863.91, sigma_R 0.3037869). New
 tests: `test-runtime-cache.R` (limit and recency, a fit after its runtime was
 dropped, limit 0 / invalid / `Inf`, an invalid option before the
 optimisation, no extra start checks at limits 0, 1 and 4, a lowered limit,

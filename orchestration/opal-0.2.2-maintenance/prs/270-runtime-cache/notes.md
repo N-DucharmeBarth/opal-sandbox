@@ -161,3 +161,11 @@ Roxygen 8.1.1 writes nothing (docs in sync with the new base). On 4a57132:
 10, `test-runtime-cache.R` 7, `test-opal-object.R` 21 and
 `test-benchmark-models.R` 16 (1 skip) tests, 0 failures. Pushed with lease
 (was 4a57132).
+
+## Rebase onto dev 11d5520 (#279 merged as PR 286; dev also has #242)
+
+`git rebase --onto upstream/dev 86fafbb`, no conflicts: 5fa9f4b + e65534a.
+Roxygen writes nothing. Full suite 0 failures, 0 errors, 3 skips, 10349
+passes; R CMD check tests OK, the 2 NOTEs already on `dev`. Pushed with
+lease (was 5573dd2). The PR draft now has the base, the verification and the
+open question on the default limit.

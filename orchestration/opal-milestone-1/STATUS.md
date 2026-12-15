@@ -24,7 +24,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W10 | #246 | PR 289 open (3335003); Copilot requested | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
 | W11 | #247 | **merged as PR #262** (dev 42ea2f4) | W1 | wave 2 | inv. 8; no converter in 1a |
 | W14 | #281 | open (milestone "Stage 1b: new engine") | - | not milestone 1; 1a reserves via #243 spec text (gap-routing R1) | §6/§7 phases: random effects as penalised fixed effects before the last phase (user option 1) |
-| W15 | #285 | f5374f0 in pre-PR review (format reservations R1, R2, R4, R8, D5) | #242 | after #242 merges; before #243 | spec §1, §7; inv. 4, 5 |
+| W15 | #285 | 4433165 ready to open (D5 narrowed; analytic q reserved; opal_catchability()) | #242 | after #242 merges; before #243 | spec §1, §7; inv. 4, 5 |
 | W9 | #248 | draft | W5-W7, W10, W11 | no | inv. 12; IO yellowfin vignette, part 2 identical to C2 |
 | W12 | #255 | **merged as PR #258** (dev 323ad5f) | W1 | after #253 merges (wave 1) | principle 3, inv. 8; named units, additive; spec §3/§9.1 incl. #238's ids |
 | W13 | #256 | **merged as PR #257** (dev ba1ff33) | W1 | wave 1 | principle 3; plot.opal_data(), tables only |
@@ -317,3 +317,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-15: after the worker's plain-R centre (0.05-0.12 s) and held full D5 patch (bbfe3e9, saved, not used), user confirmed NARROWING and added: reserve analytic (profiled-out) q in spec text (engine 1b+; lognormal, no time-varying q, MCMC caveat). Worker's unfished-equilibrium start recorded as the 1b start/migration rule.
 * 2026-12-15: PR 289: Copilot review in; no Gemini review for 289 (user). Monitor fetching comments to sandbox claude/opal-milestone-1-copilot-289.
 * 2026-12-15: #270 scoped fix check (Sonnet) of 7ef9b03 clean (2 nits; one to backlog, one already labelled). Fork 270-runtime-cache fast-forwarded e65534a -> 7ef9b03. Open-PR command given; default cache size 4 vs 3 asked. Fix-check reviewer session_01DnfY2JjncvyMcgWRa833e5 kept until merge.
+* 2026-12-15: #285 scoped check of fdccbbe: 1 should-fix (F1 omega/creep test), fixed in 4433165 (test-only; orchestrator checked diff, worker mutation-checked). Fork 285-format-reservations fast-forwarded e500e67 -> 4433165. Open-PR command given.

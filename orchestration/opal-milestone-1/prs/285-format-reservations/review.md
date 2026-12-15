@@ -282,3 +282,193 @@ removed from `.opal_version_lookup()` (`R/opal-structure.R:756`),
 * Files the brief said to avoid are not touched: `R/config-defaults.R`,
   `R/opal-data-weights.R` and the 0.2.2 files (`opal-object.R`,
   `opal-fit.R`, `opal-lifecycle.R`, `opal-cache.R`).
+
+## Addendum: head e500e67 (2026-12-15)
+
+The orchestrator moved the target to e500e67: one commit on f5374f0 that
+adds tests and docs for D5 conditions (a), (b) and (c), with no code
+change. I reviewed `f5374f0..e500e67` and reran the checks on e500e67.
+
+**Status of the findings at e500e67:**
+
+* **S1 resolved.** `test-opal-legacy.R:917` takes the opakapaka MLE from
+  `_reference/opaka-quickstart.rds` and first checks that the centre at the
+  fit differs from the centre at the start (by more than 1e-3 per index).
+  It then checks three things:
+  * `init_from()` stores `exp(log_cpue_q - centre at the fit)`;
+  * the adapter gives back the fitted `log_cpue_q` (1e-10);
+  * a second `init_from()` changes nothing.
+
+  This is the round-trip test condition (b) asked for.
+* **S2 resolved for condition (a).**
+  * Spec §5.12 (CONFIG-SPEC.md:917-922), `?opal_config_parameters` and
+    `?opal_from_legacy` now say that the bounds and the prior median are
+    exact only at the conversion vector.
+  * `test-opal-legacy.R:891` checks the imported bounds and prior median at
+    the source's vector, and that the adapter gives back the source's
+    bounds (NULL) and prior medians.
+  * Remaining nit: the test does not cover an edit that moves the
+    conversion vector away from the source's (bounds after an edited B0).
+    This is optional.
+* **Condition (c) now has a test.** `test-opal-legacy.R:908` mocks
+  `.opal_catchability_centre()` to stop and checks that the record path
+  still reproduces opakapaka's data and parameters `identical()`.
+* **S3, S4, S5 and S6 stand unchanged** (no code changed).
+  * S4 relates to the new spec sentence "The record path (unchanged rows)
+    does not run the conversion". That sentence is accurate, but after a
+    catch or index edit the rows are unchanged while the centre moves, so
+    the record's centred q no longer matches the stored uncentred q. Fix as
+    in S4, or say so in that sentence.
+
+**Each new test fails with the code it guards reverted.** Mutations on a
+copy of e500e67, with `test-opal-legacy.R` run in full:
+
+| Mutation | Failing tests |
+|---|---|
+| F no catchability rescale | 5, including both new tests on the conversion vector and the fit |
+| G `init_from()` does not uncentre | 3, including the new fit round-trip test |
+| H adapter converts even when the record applies (`!values_ok &&` removed) | 1: the new record-path test |
+
+**Docs.**
+* `roxygen2::roxygenise()` on e500e67 leaves the tree unchanged, so the
+  two edited Rd files are current
+* The new spec paragraph matches the code.
+
+**Full suite and R CMD check on e500e67** (`--no-manual --ignore-vignettes`, NOT_CRAN=true): Status 2 NOTEs (the same two as on `dev`); tests `[ FAIL 0 | WARN 32 | SKIP 6 | PASS 10347 ]` (12 more than f5374f0); 994 s.
+
+**Counts at e500e67: 0 blocking, 4 should-fix (S3-S6), 5 nits, 5 design
+questions.** S1 and S2 are resolved.
+
+## Scoped fix check: tmp-285-review-fixes at fdccbbe (2026-12-15)
+
+The worker's fixes are three commits on e500e67:
+
+* 47c4e71: S5 and S6;
+* 65ec7b0: D5 narrowed; the conversion helper removed; the spec reserves
+  the uncentred q for stage 1b;
+* fdccbbe: `opal_catchability()`; N3; the stage 1b start and migration
+  rule; analytic q reserved.
+
+I reviewed `e500e67..fdccbbe`; my addendum above already covers
+`f5374f0..e500e67`. As the orchestrator asked, this check ran only the
+touched test files, not the full suite or R CMD check.
+
+**Counts: 0 blocking, 1 should-fix, 2 nits.** The fixes resolve or make
+moot all earlier should-fix findings:
+
+* S1 and S2 were resolved at e500e67.
+* S3 and S4 are moot: no conversion remains.
+* S5, S6 and N3 are fixed and mutation-checked (below).
+* N1, N2 and DQ1 are moot.
+* N5 is fixed: `opal_catchability()` follows `get_cpue_like()`'s rule
+  for counting indices, including `log_cpue_tau`, `log_cpue_omega` and
+  `cpue_creep`.
+
+### 1. The conversion helper is fully removed, and q behaviour matches dev
+* `R/opal-catchability-unit.R` is deleted. There are no references to
+  `.opal_catchability_centre` or `.opal_catchability_rescale` in `R/`,
+  `tests/`, `man/` or `dev/`.
+* `git diff upstream/dev fdccbbe` is empty for `R/config-parameters.R`.
+* For `R/opal-legacy.R` the only difference is the extra `version_map`
+  rows' `month = NA`.
+* `tests/testthat/test-opal-legacy.R` equals dev's apart from one
+  `month = NA` line.
+* `test-opal-legacy.R` passes at fdccbbe: 870 expectations, as on dev.
+* So import, adapter and `init_from()` handle q exactly as on dev,
+  verified.
+
+### 2. Spec consistency
+* §5.9 (:772): the default bounds are in the centred unit of stage 1a.
+* §5.12:
+  * the table row says "stage 1a: q relative to the index's centred
+    prediction; from stage 1b, the uncentred q";
+  * the D5 paragraph covers stage 1a storage, stage 1b's
+    `config_format` bump and migration at the start values, the
+    reserved start rule with no model evaluation, and
+    `opal_catchability()`;
+  * the analytic-q paragraph covers the weighted closed form with the
+    prior folded in, its conditions, the shared version as one q, and
+    the MCMC caveat.
+* §7.2 (:1180) lists `"analytic"`, which is already reserved on dev,
+  and points to §5.12 and stage 8, matching `stage_catchability_form`.
+* §8.2 and §8.5 are back to dev's text.
+* Nothing in the spec, `R/` or `man/` still claims a stored uncentred q
+  in stage 1a. The roxygen of `opal_config_parameters` is dev's ("relative
+  to the index's centred prediction").
+* The #246 coordination is now consistent: #246's geometric-mean start is
+  in the centred unit, and stage 1b owns the uncentred start.
+
+### 3. `opal_catchability()` (R/opal-catchability.R)
+* **Hand computation against `get_cpue_like()`, verified.** I wrote an
+  independent computation: q_k = exp(log_cpue_q_k) / mean over the
+  index's rows of adjust_i V_i^omega, where V_i is numbers × selectivity
+  (× weight for units 1) + 1e-6 at the row's year and season.
+
+| Case | Matches the hand computation | Hand q × adjust × V^omega vs the report's `cpue_pred` |
+|---|---|---|
+| opakapaka, omega = 1.3, creep 0.01, log q (-0.2, 0.4); 2 indices | within 2e-16 | within 4e-15 |
+| io_yft, omega = 1.3, creep 0.01; 4 indices | within 8e-16 | within 3e-15 |
+| opakapaka refitted with `random = "rdev_y"` (rdev SD 0.40) | within 1e-16 | within 9e-16 |
+
+  So the centre is right for omega ≠ 1, creep, several indices and a
+  random-effect fit. For the random-effect fit, `fit$parameters` (from
+  `parList(opt$par)`) and `opal_report()` (at `last.par.best`) agree.
+* **Classed errors** are tested:
+  * not an `opal_obj`: `opal_catchability_argument`;
+  * no fit: `opal_catchability_argument`, "has no fit";
+  * an empty `cpue_data`: `opal_catchability_no_index`.
+* **Exported and listed in the reference.** It is exported and listed in
+  `_pkgdown.yml` under the assessment-workflow reference, after
+  `opal_report`. `@family assessment workflow` adds the cross-links to the
+  other Rd files in that family, which is the reason for the 20 one-line
+  man changes.
+  * `roxygen2::roxygenise()` on fdccbbe leaves the tree unchanged.
+  * `pkgdown::check_pkgdown()` could not run here, because the `quarto`
+    R package is not installed. I checked the entry by reading the file.
+
+### 4. Each fix fails its test with that fix reverted
+Each fix was reverted in a copy of fdccbbe, and the touched test file run
+in full:
+
+| Mutation | Test file | Failing tests |
+|---|---|---|
+| S5: `.opal_row_key()` without the `month` special case | test-opal-structure.R | 2 (row-and-problem names; #285 reservations) |
+| S6: the lookup reads month rows | test-opal-structure.R | 1 (#285 reservations) |
+| N3: `age_upper = Inf` accepted | test-opal-structure.R | 1 (#285 reservations) |
+| `opal_catchability()`: creep ignored | test-opal-catchability.R | **0** (F1) |
+| `opal_catchability()`: omega fixed at 1 | test-opal-catchability.R | **0** (F1) |
+| `opal_catchability()`: index 1's q used for every index | test-opal-catchability.R | 1 |
+| `opal_catchability()`: no-index check removed | test-opal-catchability.R | 1 |
+
+### 5. Touched test files at fdccbbe
+
+| File | Expectations passed | Failures |
+|---|---|---|
+| test-opal-catchability.R | 19 | 0 |
+| test-opal-structure.R | 356 | 0 |
+| test-opal-legacy.R | 870 | 0 |
+
+The tests leak nothing and no assertion was weakened. The S5 change
+restores the `all` in the version_map key expectation.
+
+### Should-fix
+
+**F1. `opal_catchability()`'s test covers only omega = 1 and creep = 0.**
+`tests/testthat/test-opal-catchability.R:3-34` uses the bundled opakapaka
+fit and asserts omega 1 and creep 0, so it cannot detect a centre that
+drops the hyperstability exponent or the creep multiplier. Mutations M1
+and M2 above survive, although the orchestrator asked for omega ≠ 1 and
+creep. The code is correct (hand check above). Fix: add a test that calls
+`.opal_catchability_table()` with
+`log_cpue_omega = log(1.3)` and `cpue_creep = 0.01`, on a report from
+`MakeADFun` at those values (opakapaka is quick). Assert
+`q[k] * adjust_i * V_i^omega == report$cpue_pred[i]` and check that both
+mutations then fail.
+
+### Nits
+
+* **F2. Untested cases.** There is no test with more than two indices or
+  with a random-effect fit. Both are verified by hand above. One io_yft
+  case in the F1 test would cover four indices.
+* **F3. pkgdown not run here.** `check_pkgdown()` needs the `quarto` R
+  package; the PR's CI covers it.

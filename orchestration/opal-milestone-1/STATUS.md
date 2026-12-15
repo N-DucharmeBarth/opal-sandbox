@@ -335,3 +335,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * After 290 merges: fork dev fast-forward; #288 to the maintenance worker; benchmark baseline refresh command; start #243 from prs/243-setup/brief.md.
 * 2026-12-15: user merged PR 290 (#270); upstream dev 5a24c5c; fork dev fast-forwarded 11d5520 -> 5a24c5c. Starting #288 (maintenance worker) and #243 worker (design message first). Baseline refresh dispatch command given.
 * 2026-12-15: #243 worker session_01DnfY2HY3uKWGG2SsMPWhvQ started (opus; design message first). #288 sent to maintenance worker (design first). #270 fix checker archived.
+* 2026-12-15: #288 design accepted (relative 1e-6 held tolerance, KKT gradient, free-block Hessian, classed warning, no validation bump; other checks unchanged). User asked whether baseline refresh is needed: answered not needed (CI gates on same-runner timing-ab, not the committed baseline); suggest deferring to milestone end.

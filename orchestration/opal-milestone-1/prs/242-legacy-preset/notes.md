@@ -277,3 +277,7 @@ priors follow the written parameter length). No other instance found.
 Spec: §8.3 (bounds over fixed effects; recycled per-index values; selected
 biology version; index numbering and row order; lambdas 0 for unused scalar
 terms; n_cap NA; cpue_switch), §9.5 stage_spawning row.
+
+Verification on e945cdf: R CMD check (NOT_CRAN, --no-manual
+--ignore-vignettes): 2 NOTEs as on dev; tests FAIL 0 | WARN 32 | SKIP 6 |
+PASS 10236.

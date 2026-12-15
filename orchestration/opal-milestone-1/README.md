@@ -306,3 +306,11 @@ opal's default branch stays `main`, and PRs target `dev`, so "Closes #N" neither
 * captures the PR URL and runs `gh project item-add 1 --owner N-DucharmeBarth-NOAA --url "$url"`. This needs the `project` scope; if it is missing, run `gh auth refresh -s project` once.
 
 The user closes the issue after the merge, if it is still open. No backfill of earlier PRs (user).
+
+## Contract sweep and fuzz tests (user decision, 2026-12-15)
+
+* **Pre-PR reviewer prompt addition (required, before any item-specific checks):** list every assumption the changed code's downstream consumers make (adapter, opal_obj(), data prep, verbs, print and summary readers): non-NA, positive, in range, exactly one row per key, string equality on result fields, and so on. Try an input that breaks each one. Report every case that does not end in a classed error or a correct result. The orchestrator's item-specific checks come after the sweep and never replace it.
+* **Validation-heavy PRs** (setup, defaults, verbs): a deterministic fuzz test (single random edits to valid bundled configurations; property: classed error or finite objective). Write it with a cheap session (Sonnet) in parallel with the worker; failing cases go in a known-failure list until fixed.
+* **Copilot:** one review per PR (premium requests count against the user's allowance); never re-request after fixes.
+* **No `code-review` skill runs by workers** (cost).
+* **Track findings by source** in STATUS (Claude pre-PR / fix check / fuzz / Copilot) to judge the effect.

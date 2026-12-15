@@ -358,3 +358,12 @@ The new test calls `.opal_catchability_table()` with omega 1.3 and creep
 hand computation, `log(mean((1 + 0.01 (j - 1)) V^1.3))`, to 1e-12.
 Mutations: with omega ignored, 4 failures; with creep ignored, 4 failures;
 both mutations reverted. test-opal-catchability.R: 23 passed.
+
+## Copilot review of PR 291 (a39ab7a on 4433165; fork branch tmp-285-copilot-fixes)
+
+C1: the analytic-q formula in spec §5.12 now weights each index term by
+`lambda_i / sigma_i^2` (0 for `use = FALSE`) and the prior term by
+`prior_lambda`, so it minimises the same objective as an estimated q.
+Copilot's example checks out (log q = 1.5) and is in the text. With no
+weight and no prior, setup rejects it; I named no new message id. Spec
+text only. The reply is in `copilot-replies-291.md`.

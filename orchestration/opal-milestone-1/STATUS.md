@@ -21,7 +21,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W6 | #243 | worker started (design first) | W5 | no | principle 3; inv. 2, 9 |
 | W7 | #244 | **merged as PR #282** (dev a63d9f1) | W3, W4 | no | inv. 10; §11 verb naming question |
 | W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
-| W10 | #246 | PR 289 at fe60e81 (Copilot fixes checked); replies + body update pending user | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
+| W10 | #246 | PR 289 rebased onto aa6b48c at 2168f30; CI rerunning | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
 | W11 | #247 | **merged as PR #262** (dev 42ea2f4) | W1 | wave 2 | inv. 8; no converter in 1a |
 | W14 | #281 | open (milestone "Stage 1b: new engine") | - | not milestone 1; 1a reserves via #243 spec text (gap-routing R1) | §6/§7 phases: random effects as penalised fixed effects before the last phase (user option 1) |
 | W15 | #285 | merged as PR 291 (aa6b48c) | #242 | after #242 merges; before #243 | spec §1, §7; inv. 4, 5 |
@@ -339,3 +339,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-15: user: devlog entry after every PR merge. Catch-up entry pushed to main (c579fea) for PRs 282, 283, 286, 287, 290. Rule in README 'Devlog per merge'.
 * 2026-12-15: #243 design accepted (748f942 notes): entry opal_setup() -> opal_obj(setup,...); Q1 changed to collect errors per phase (stop at the end of a failing phase); Q2 setup_composition_n; new ids accepted; setup-facing .opal_forms registry; opal_obj 0.2.0 call form unchanged. Coding new files on 5a24c5c; overlapping files after 289/291 merge.
 * 2026-12-15: user merged PR 291 (#285); upstream dev aa6b48c; fork dev ff. Devlog b28b6f4. #285 worker and reviewer archived (records copied). PR 289 conflicts (verbs, spec, setting.Rd): #246 worker rebasing to tmp-246-rebase-2.
+* 2026-12-15: #246 rebase-2 onto aa6b48c (2168f30; conflicts in verbs roxygen, setting.Rd, spec setting rows, §5.9; semantic fix: biology versions write version_map month = NA). Orchestrator checked range-diff; 246-data-driven-defaults force-moved fe60e81 -> 2168f30 (lease). Asked about 15 skips vs 4 (NOT_CRAN).

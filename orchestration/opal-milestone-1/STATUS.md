@@ -318,3 +318,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-15: PR 289: Copilot review in; no Gemini review for 289 (user). Monitor fetching comments to sandbox claude/opal-milestone-1-copilot-289.
 * 2026-12-15: #270 scoped fix check (Sonnet) of 7ef9b03 clean (2 nits; one to backlog, one already labelled). Fork 270-runtime-cache fast-forwarded e65534a -> 7ef9b03. Open-PR command given; default cache size 4 vs 3 asked. Fix-check reviewer session_01DnfY2JjncvyMcgWRa833e5 kept until merge.
 * 2026-12-15: #285 scoped check of fdccbbe: 1 should-fix (F1 omega/creep test), fixed in 4433165 (test-only; orchestrator checked diff, worker mutation-checked). Fork 285-format-reservations fast-forwarded e500e67 -> 4433165. Open-PR command given.
+* 2026-12-15: user opened PRs 290 and 291 (expected 290 = #270, 291 = #285; monitor verifying); Copilot requested on both. Cache default 4 decided (user). Open PRs: 289, 290, 291 (limit reached).

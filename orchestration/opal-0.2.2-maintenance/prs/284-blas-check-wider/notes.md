@@ -72,3 +72,20 @@ Commit 388e01f on e0e3bde, on fork branch `tmp-284-review-fixes` only.
   `opal_blas_faulty`, and an exported `opal_blas_check()` or a `print()`
   line, are possible follow-ups). N4: the PR text says the drift test is
   skipped under `R CMD check`; it can use `OPAL_SOURCE_ROOT` once PR 313 lands.
+
+## Copilot review of PR 315 (copilot-315.md; replies in copilot-replies-315.md)
+
+Commit 05a2fbe on 388e01f, on fork branch `tmp-284-copilot-fixes` only.
+
+* C1 (4939878937): `opal_check()` catches an error from `.opal_hessian_pd()`
+  around each Hessian test (test failed, message in `metrics$hessian_error`
+  and in the failure warning), so the probe still runs and the record keeps
+  its metrics.
+* C2 (4939878973): faults found while the check passes (estimability error)
+  get their own warning; a failing check carries the advice as before (also
+  resolves the fix check's F1 nit).
+* Two new tests in `test-blas-check.R`, both fail on 388e01f. Roxygen and Rd
+  mention the warning and `hessian_error`.
+* Full suite (`NOT_CRAN=true`): 0 failures, 0 errors, 3 skips, 10789
+  passes. `R CMD check --no-manual --ignore-vignettes`: tests OK, 2 NOTEs
+  (as on `dev`).

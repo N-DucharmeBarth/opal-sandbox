@@ -138,3 +138,63 @@ Runs, with `NOT_CRAN=true` and `OPAL_SOURCE_ROOT` set, `load_all()` of c9753c8:
 | M5 no cap on problems | N1 test fails | fails |
 | M6 engine warnings not recorded | a test fails | **passes (F2)** |
 | M7 weak test + id in a comment + check dropped | catalogue fails | **passes (F1)** |
+
+## Scoped fix check 2: Copilot round of PR 313 and the fuzz test (fork `tmp-243-copilot-fixes` @ efea548)
+
+Diff 37cc2b9..efea548: a5ddfb2 (C1-C21), 5b5d200 (fuzz test), efea548 (known-failure list emptied). Read: `copilot-313.md` (orchestrator branch), `copilot-replies-313.md` and notes (243-setup branch at 3415a6a, which holds the replies and notes; 5d2ab95 was not on the remote), `fuzz-findings.md`.
+
+**Counts: 0 blocking, 2 should-fix, 3 nits.** All C fixes do what their comments ask, and the replies are accurate. C20 and S4 are documented accurately in the roxygen and spec §6.1. The fuzz property is unchanged and runs in CI.
+
+### Runs (`load_all()` of efea548, `NOT_CRAN=true`, `OPAL_SOURCE_ROOT` set)
+| File | Tests | Expectations | Failures | Skips | Time |
+|---|---|---|---|---|---|
+| `test-opal-setup.R` | 65 | 536 | 0 | 1 (wcpo_bet objective) | 110 s |
+| `test-opal-setup-fuzz.R` | 2 | 255 | 0 | 0 | 63 s (86 s with `OPAL_FUZZ_ALL=true`) |
+| `test-opal-setup-catalogue.R` | 4 | 12 | 0 | 0 | <1 s |
+| `test-opal-legacy.R` (C10 identity) | 44 | 872 | 0 | 0 | 100 s |
+| `test-golden-opaka.R` | 7 | 104 | 0 | 0 | 5 s |
+
+### (1) The C fixes
+* **C4 (catch shares):** correct. A split data row wholly inside the calendar must have shares summing to 1 (tolerance 1e-8). A row partly outside still needs at most 1. Checked on a quarterly configuration with half-year catch rows:
+  * valid shares pass, and the engine catch equals the data catch;
+  * 0.2 + 0.2 is `setup_catch_shares`;
+  * a total of 1 - 1e-6 is `setup_catch_shares`. That is strict but right, since opal_config() writes exact shares.
+* **C5:** a registry `source = "data"` row with `estimate` or `random` TRUE is `setup_parameter_value`. `random = TRUE` with `estimate = FALSE` on `sex_ratio` is caught too.
+* **C10 (adapter):** only the base-version loop skips the reserved quantities. Legacy configurations have none, so that loop is unchanged for them. `test-opal-legacy.R` (44 tests, 872 expectations), the golden Opakapaka test and the four legacy-acceptance tests in `test-opal-setup.R` all pass, `identical()` throughout.
+* **Safety net:** an ordinary R error after a phase has collected problems becomes one more problem, with id `setup_errors` ("A later check of this phase could not run (...)"). An ordinary error with no problems collected is still raised as is. I counted firings with a logger during the full fuzz run (`OPAL_FUZZ_ALL=true`, 247 cases): **0**. So it hides no unclassed error the fuzz reaches. It is documented in spec §6.1 but not in the roxygen (N2).
+* **C1-C3, C6-C9, C11-C19, C21:** each implements what its comment asks, and each reply matches the code. Checked by reading the diff and the tests, and by these spot runs:
+  * C6: shared elements with phases 1 and 2 in the phase column give "differ in phases".
+  * C13: an NA index on B0 is classed.
+  * C21: a non-integer phase is `config_structure`.
+  * C2: a composition timing row moved out of its year is `setup_timing_missing`.
+  * C2: annual indices in a quarterly default-preset model raise no false `setup_calendar`.
+
+### (2) C20 and S4
+Accurate in the roxygen/Rd and spec §6.1: the format and structure phases stop at their first problem, `setup_bins` reports the first failing sample and `setup_duplicate` the first duplicated key of each table. Leaving collection for stage 1b is acceptable, for the same reasons as S4. Two places lag: the §9 intro mentions only format and structure, and the PR text mentions neither C20 nor the safety net (N1).
+
+### (3) Fuzz test
+* **Property not weakened.** 5b5d200 is identical to the fuzz branch's file. efea548 changes only the known-failure list, now empty, and the expectations hold: an `opal_*` classed error, or a setup that builds with finite objective and gradient and no catch loss.
+* **It runs in CI.** `setup-opal-env` uses `r-lib/actions/setup-r@v2`, which exports `NOT_CRAN=true` unless already set (`installer.ts`). So the fuzz runs in the three R-CMD-check jobs and in test-coverage. Local `R CMD check` without NOT_CRAN skips it, as the worker saw.
+* **Runtime:** 63-90 s here. That is acceptable per job. Under covr's instrumentation it will be several times slower; watch the coverage job's time on the PR.
+* **Limitation (N3):** by default only opakapaka objectives are built (`fuzz_big_builds = 0`). Settings and `cfg$data` edits are not fuzzed (stated in fuzz-findings.md).
+
+### (4) Contract sweep (my own targeted edits)
+Thirteen edits, mostly on opakapaka and on small quarterly configurations: B0 lower -Inf, a fixed log parameter at 0, `sex_ratio` random, C4 shares (three edits), year_start_month 4 splits, annual index in a quarterly model, shared phase schedules, weight min/max on and off the grid, NA index, non-integer phase, a moved composition timing row. Eleven end correctly (classed error, or a valid setup that builds). Two do not:
+
+#### Should-fix
+* **G1. A fixed log-scale parameter at 0 passes setup, then the objective is not finite (verified).** Opakapaka with `growth_L1` fixed at `init = 0` passes `opal_setup()`. `opal_rtmb(opal_obj(setup))` then fails with an unclassed "Initial objective or gradient is not finite" (log_L1 = -Inf). C17 allows 0 on every log-scale parameter because 0 can mean "none" (e.g. `index_extra_sd`, no added SD). For most log parameters (L1, L2, k, B0, CVs, sigma_r, dispersion) a fixed 0 is invalid.
+  **Fix:** allow a fixed 0 only on parameters whose engine field takes -Inf (a registry flag, e.g. `zero_ok` on `index_extra_sd`). Otherwise require init > 0 on log-scale rows, as `setup_parameter_value`. Add the case to the C17 test.
+* **G2. Weight-composition `min_size` above `max_size` gives an unclassed error (verified).** On opal_baseline, `min_size` = start + 2 widths and `max_size` = start + 1 width are both on the weight grid. `opal_setup()` then stops in data preparation with the unclassed "minbin/maxbin must be valid per-fleet bin indices". The length branch checks `min_size > max_size`; the new weight branch (C7) does not.
+  **Fix:** the same `min_size > max_size` check in the weight branch, with a test.
+
+#### Nits
+* **N1.** Two documentation gaps:
+  * The spec §9 intro says only the format and structure phases stop early. Add composition bins and duplicate keys, as §6.1 does.
+  * The PR text (pr-draft.md at 3415a6a) mentions neither the C20 limits, the safety net nor the fuzz test. Its verification lines predate the Copilot round.
+* **N2.** The roxygen does not mention the safety net (§6.1 does). One clause would do: an ordinary error after problems is reported with them as `setup_errors`.
+* **N3.** Two notes on the fuzz:
+  * It could also count safety-net firings (problems with id `setup_errors` whose text starts "A later check") as findings. Today they would pass as classed errors, though none fire now.
+  * The bounds message's hint "-Inf and Inf for none" is wrong for log-scale rows, where -Inf is now rejected as negative and 0 means none. Name the log case in the message.
+
+### (5) Each new test fails with its fix reverted
+I reverted 11 fixes one at a time and ran `test-opal-setup.R` (`NOT_CRAN=false`), restoring each afterwards. Every one fails exactly its own test: C2, C3, C4, C5, C8, C10 (adapter loop), C13, C17, C19, C21 (`free` NA), and the safety net.

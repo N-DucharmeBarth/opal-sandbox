@@ -161,3 +161,12 @@ A fuzz test (tmp-243-fuzz, other session) is to be cherry-picked here when it la
 * G2: weight branch min_size > max_size check (test on opal_baseline).
 * N1/N2: spec §9 intro (C20 limits, safety net, fuzz), roxygen (safety net), pr-draft (limits, safety net, review-round checks, fuzz, verification numbers, NEWS). N3: fuzz counts safety-net problems as findings; bounds hint "0 and Inf on this log scale" for log rows.
 * Runs (NOT_CRAN=true, OPAL_SOURCE_ROOT set): test-opal-setup.R 65 tests, 0 failures, 1 skip; fuzz 2 tests, 0 failures (1.2 min); catalogue 4, 0 failures.
+
+## Copilot re-review of PR 313 (R1-R16), follow-up worker (2026-12-16)
+
+Fork `tmp-243-copilot2-fixes` @ 45d5567 on 7de060e (7cf107e code, tests, spec; 45d5567 fuzz test). Replies: `copilot-replies-313-rereview.md`.
+
+* All 16 fixed; none rejected. R9 is rejected-at-setup (`setup_share_conflict`), not namespaced (adapter map levels are identity-bound). R7 runs in the diagnostics phase (needs the engine inputs for a vector at length).
+* The fuzz test's new drop-all edit found one more class: dropping every `index_extra_sd` or `index_hyperstability` row passed setup and failed `opal_obj()`; now required. Also silent but harmless today: dropping all `initial_f`, `index_creep`, `length_comp_theta`, `initial_deviation` or bias-adjustment rows passes and builds (defaults); not changed.
+* Known-failure list empty. Fuzz: default run and `OPAL_FUZZ_ALL=true` 263 pass; `OPAL_FUZZ_N=1200 OPAL_FUZZ_SEED=7` 1208 pass.
+* Full suite (NOT_CRAN=true, OPAL_SOURCE_ROOT): 985 results, 0 failures, 0 errors, 5 skips. `R CMD check --no-manual --ignore-vignettes`: 2 NOTEs (the two known ones), tests OK. Catalogue tests pass (no new ids).

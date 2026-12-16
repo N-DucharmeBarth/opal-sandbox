@@ -43,3 +43,8 @@ Files: `R/opal-object.R` (helpers, start check), `R/opal-lifecycle.R`
 * `check-blas.R` run by Rscript: "BLAS check passed", exit 0.
 * Neighbouring files: `test-random-effect-validation.R` 91, `test-newton-polish.R`
   42, `test-hessian-pd.R` 38 passes, 0 failures.
+* Full suite (`test_dir`, `NOT_CRAN=true`, installed package, e0e3bde): 0
+  failures, 0 errors, 3 skips, 10761 passes.
+* `R CMD build --no-build-vignettes --no-manual`, `R CMD check --no-manual
+  --ignore-vignettes` (`_R_CHECK_FORCE_SUGGESTS_=false`): tests OK, 2 NOTEs
+  (see the orchestrator report; same two as on `dev` per #274's notes).

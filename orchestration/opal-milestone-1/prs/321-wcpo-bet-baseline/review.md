@@ -307,3 +307,136 @@ to the 8.5 exceptions table.
   bounds names, objective to 1e-5) are sensible.
 * No leaks in the new tests: no options, environment variables, RNG or files.
   `.opal_test_cache` is used as in the sibling tests.
+
+## Fix check (2026-12-16): `be9d425..20387e4` (fork `tmp-321-review-fixes`)
+
+Scope (review tiers): the fix diff and the callers it touches, a mutation check, and the
+touched test files. Commits: a8267b2 (S1-S6, N1-N5) and 20387e4 (B1, the
+regenerated `bet` trajectory). Fix head installed into its own library; `dev` (249d89c) in another.
+
+**Result: all findings are fixed, apart from B1's memory rows, which the PR text routes to the user. One new should-fix (F1) is on the S3 fix.**
+
+### Per finding
+
+| Finding | Fix | Check | Status |
+|---|---|---|---|
+| B1 trajectory | `bet.rds` regenerated (294 parameters, 69 events) | `identical(trajectory$inputs, benchmark_inputs("bet"))` TRUE; `benchmark_validate_trajectory()` replays all 69 events exactly here; `benchmark_operation()` of `bet_trajectory`, `bet_report` and `bet_sdreport` runs; local memory layer `FAIL 0` | fixed |
+| B1 memory rows | not refreshed; the PR text now says the `memory` job is red for `bet_*` until the milestone refresh | item 4 below: partly refuted | **user decision** |
+| S1 report | `obj$report(obj$par)`; `opal_baseline.rda` regenerated; new test | the purled `baseline.qmd` code: `Overall: PASS`, every check 0.00e+00. Mutation (old `.rda`): the new test fails 3 expectations | fixed |
+| S2 detection | `n_index` rule in `.resolve_bundled_model()`; new test | edge cases below. Mutation (old `get-data.R`): the test fails 2 expectations and errors | fixed |
+| S3 `model = "baseline"` | bundled map and bounds when parameters, map and bounds are all defaulted; new test | precedence below. Mutation (old `opal-object.R`): the test fails 3 expectations | fixed, see F1 |
+| S4 `-Inf` save/read | both the default-map and the explicit-map copies are built, saved and re-read; retitled | passes. Test-only change: reading confirms that `y` holds `-Inf` and goes through `opal_save()`/`opal_read(rebuild = TRUE)` | fixed |
+| S5 q tolerance | `expect_identical(rebuilt, log(exp(source)))` in both tests | passes. It is exact: `log(exp(q))` differs from `q` for 3 of the 4 values, so the assertion cannot pass trivially | fixed |
+| S6 contract text | CONFIG-SPEC 5.12 and 8.5 reworded, plus an 8.5 table row | matches the proposal and C16 | fixed |
+| N1-N5 | comment, `profile.qmd`, class-based handler and `expect_setequal` on the three slots, source check for the other models, #288 in pr-draft | read | fixed |
+| N6 | no change (optional) | n/a | n/a |
+
+### Item 1: the S3 default path
+
+What wins over the bundled defaults (fix head):
+
+| Call | Free parameters | Bounds |
+|---|---|---|
+| (a) `opal_obj(d, model = "baseline")` | 294 | SC22 |
+| (c) the same with `bounds = b2` | 294 | `b2`: supplied bounds win |
+| map supplied (the new test) | as supplied | `get_bounds()`: a supplied map wins |
+| (f) `opal_update(x_a, data = d2)` | 294 | SC22: parameters reset to default, so the rule applies again |
+| (g) `opal_save(x_a)`, `opal_read(rebuild = TRUE)` | 294 | SC22; identity equal |
+| (b) `opal_obj(d, opal_baseline_parameters, model = "baseline")` | **273** | default |
+| (d) `opal_update(x_a, parameters = p2)` (`log_B0` + 0.01) | **273** | default |
+| (e) `opal_update(x_a, bounds = NULL)` | 294 | **default** |
+
+Other bundled models: the new branch runs only when
+`.resolve_bundled_model(model)` is `opal_baseline`. `opal_obj(get_data("opaka"), model = "opaka")`
+stops with the same error on `dev` and on the fix head ("Prior name and parameter index
+disagree in prior 2", pre-existing). `model = "bet"` cannot build on either: `wcpo_bet_data`
+has no length bins. Their behaviour is therefore unchanged.
+
+#### F1 (should-fix, verified): whether the SC22 configuration is used depends on where the parameters came from, not on the model
+
+`R/opal-object.R:787-813` sets `bundled_baseline` only when `x$parameters` is
+`NULL`. So:
+
+* (b) supplying the bundled parameters themselves gives the reduced model. This is
+  documented in `@param model`, but surprising.
+* (d) giving the default SC22 object a new start, the natural way to time or check a
+  real fit from a perturbed start (notes.md suggests one for #319), silently drops
+  the 21 selectivity slots and the SC22 bounds. `opal_update()` resets the map and
+  bounds whenever the parameters change (`R/opal-lifecycle.R:50-70`).
+* (e) `opal_update(x, bounds = NULL)` keeps the SC22 map but restores the default
+  bounds. That is the combination whose refit fails `opal_check()` (C4).
+
+Fix, either:
+
+* Key the rule on the model. When `x$configuration$model` resolves to `opal_baseline`
+  and the map is not supplied (origin default or unresolved), use `opal_baseline_map`,
+  provided the parameters have the bundled shape; when the bounds are not supplied
+  and the map is the bundled one, use `opal_baseline_bounds`. Add tests for (b), (d)
+  and (e).
+* Or keep the rule, and say in `?opal_obj`, `?opal_update` and `?opal_baseline_data`
+  that any change to parameters or bounds through `opal_update()` falls back to the
+  generic map or bounds.
+
+### Item 2: the S2 `n_index` rule
+
+Tested with `.resolve_bundled_model(data = )` on the fix head:
+
+| Input | Result |
+|---|---|
+| `dev`'s old `opal_baseline_data` (no `n_index`), edited | `wcpo_bet`, as on `dev` |
+| `wcpo_bet_data` (`n_index` NULL), edited | `wcpo_bet` |
+| `n_index` 4 as a double | `opal_baseline` |
+| `n_index` 3 (the new test), `c(4L, 4L)` or `NA` | the existing unclassed "Could not infer the bundled parameter set" error |
+
+Correct. The unedited lists are still caught by `identical()` first.
+
+### Item 3: B1
+
+Covered in the table above.
+
+### Item 4: can the `bet_*` rows of `baseline.rds` be refreshed outside CI?
+
+**Partly refuted.** The memory layer ran here with `OPAL_BENCHMARK_UPDATE=true` on the
+fix head, for every `bet_*` case and, as a control, for the unchanged `io_yft_makeadfun`,
+`io_yft_fn` and `io_yft_gr`. Compared with the committed CI baseline (ubuntu-22.04, EPYC 9V74):
+
+* Control (io_yft, unchanged model):
+  * all three tape sizes, `structural_bytes` and `mem_alloc_bytes` of fn/gr: **identical** to CI;
+  * `mem_alloc_bytes` of makeadfun: within 0.003%;
+  * `peak_rss_bytes`: −11%, −11% and +9%.
+* bet (new model) against the committed rows:
+  * tape sizes ×3.52-3.74 (+252% to +274%, matching the worker);
+  * `structural_bytes` ×1.00-1.08;
+  * `mem_alloc_bytes` of makeadfun and sdreport ×1.033, of fn/gr ×1.087;
+  * `peak_rss_bytes` ×1.88-2.57;
+  * `bet_fit` counts and allocations are path metrics, which the gate records but does not compare across runners.
+
+So the deterministic rows (tape sizes, structural and allocated bytes: 29 of the 35
+gated `bet_*` rows) can be measured faithfully here. Only `peak_rss_bytes` (6 rows) is
+platform-dependent, and with the gate's 20% RSS tolerance a local value is not safe. The
+worker's claim holds for peak RSS only. Two ways to refresh all 35 faithfully:
+
+1. A hosted run on the CI runner type, as CLAUDE.md describes for long hosted runs.
+   * Put a temporary push-triggered workflow on a `tmp-*` fork branch. It copies the
+     `memory` job with `OPAL_BENCHMARK_UPDATE=true` and
+     `OPAL_BENCHMARK_CASES=bet_makeadfun,bet_fn,bet_gr,bet_trajectory,bet_fit,bet_sdreport`,
+     and uploads `benchmark-out/baseline.rds`.
+   * Merge its `bet_*` rows into the committed `baseline.rds`, keeping the instruction
+     rows and their provenance (`benchmark_merge_instructions()`; see
+     `test-benchmark-models.R:396`).
+   * About 10 minutes of runner time. The workflow never goes into the PR.
+2. Or a hybrid: take the 29 deterministic rows from a local run like the one above and
+   only the 6 peak-RSS rows from a hosted run.
+
+Either way the `memory` job would then pass on this PR. Without it, it stays red as
+pr-draft.md now says (tape +252-274%, peak RSS +88-157%, both over tolerance), and the
+user has to accept that.
+
+### Item 5: R CMD check and the touched tests
+
+* Touched test files on the fix head (`test-config-parameters`, `test-opal-baseline`,
+  `test-opal-legacy`, `test-opal-object`; `NOT_CRAN=true`, `OPAL_SOURCE_ROOT` set):
+  **0 failed, 0 errors**, 1902 results, 1 skip (the fresh-process loading test, as before).
+* `R CMD build --no-build-vignettes`: tarball 55,993,169 B, **+3.67 MB** on base
+  (+1.13 MB since be9d425, from the regenerated `bet.rds`). Worth a line in the PR's data-size note.
+* `R CMD check --no-manual --ignore-vignettes`: **0 ERROR, 0 WARNING, 2 NOTEs**, the same two as on base (`.renvignore`; `tail`/`head` not imported). Tests OK.

@@ -354,3 +354,55 @@ random from zero, `log_sigma_r` estimated; `check = TRUE` throughout.
 * No MCMC run (`opal_mcmc()`'s at-bounds warning was checked by reading and
   by its tests).
 * The dry-run merge of the release into `dev` was not repeated.
+
+## Round 1 check (2026-12-16)
+
+Targets: (A) fork `fix-check-status-label` at b520698 (one commit on
+`upstream/dev` 249d89c); (B) fork `tmp-release-0.2.2-fixes` at 966edd0 =
+b5898ce + dd3016b (cherry-pick of A) + 966edd0 (NEWS). Worker notes and
+drafts at 454a0de on `claude/opal-0.2.2-maintenance`.
+
+**Verdict: (B) is ready to become `release-0.2.2`; (A) is ready to open.**
+No new findings.
+
+1. **S1, S2, S3 resolved; NEWS accurate (checked claim by claim).**
+   * S1: the #288 entry now says that `positive_hessian` is the deciding
+     test without the held parameters whose gradient exceeds
+     `gradient_tolerance`, that the full result is `positive_hessian_full`,
+     and that `opal_compare()`/`opal_multistart()` show the raw
+     `max_gradient` next to `check_passed`. This matches
+     `R/opal-lifecycle.R` (`active`, `positive`, `positive_full`) and
+     `R/opal-compare.R:20-31`.
+   * S2: "Fit checks stored by an earlier version keep their result; run
+     `opal_check()` again to apply this rule." This matches
+     `.opal_validation_version` v3 and the read test in section 2.
+   * S3: `status` is `"check failed"` for every failed check
+     (`R/opal-lifecycle.R:836`), and NEWS lists the three values.
+   * N1: "the gradient criterion uses the other parameters
+     (`max_gradient_kkt`), and the positive-definite Hessian test leaves
+     out the held parameters whose gradient exceeds `gradient_tolerance`".
+     This is exact.
+   * N2: "a first fit: 3 before, now 1; `opal_profile()` with two values,
+     e.g. 6 before, now 2". This matches section 5's measurements.
+   * The rest of the section is unchanged from round 0, and the release PR
+     draft's NEWS block is identical to `NEWS.md` at 966edd0.
+2. **(A) and dd3016b are the same change.** The added and removed lines of
+   `249d89c..b520698` and `b5898ce..dd3016b` are identical, in the same
+   three files. `status` has no other reader: `opal-fit.R`'s `x$status` is
+   the estimability result's own field, `print()`/`summary()` show
+   "passed"/"failed", and `opal_compare()` does not read it. `git grep "not
+   converged"` over R, man, tests, vignettes, NEWS and README finds nothing
+   on either branch, and the release PR draft no longer uses it.
+3. **Skipped nits: agreed.** N3 is optional (the roxygen documents
+   `hessian_error`). N4 is message wording that would need a code change in
+   a release-only commit; it fits `dev` better. N5 and N6 needed no action.
+   P1 and D1 are follow-ups for `dev`.
+4. **Touched tests on (B), `NOT_CRAN=true`, installed 966edd0.**
+   `test-converged-at-bounds.R`: 72 expectations, 0 failures, 0 skips.
+   `test-gradient-kkt.R`: 32 expectations, 0 failures. The worker's full
+   suite and R CMD check at 966edd0 (FAIL 0, PASS 5315, 2 NOTEs) are
+   consistent with this: only the label and NEWS changed.
+
+Minor, for the user's attention, not blocking: (A)'s PR draft gives its NEWS
+line with a `*` bullet, while `NEWS.md` uses `-`. That matters only if the
+line is copied as it is.

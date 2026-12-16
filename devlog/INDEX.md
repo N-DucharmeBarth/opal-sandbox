@@ -5,6 +5,7 @@ Read `README.md` for the protocol.
 
 - 2026-12-16 · nico · [Prebuilt R environment for sandbox sessions - 39 min install down to about 1 min](nico/2026-12-16-sandbox-prebuilt-r-env.md) · infrastructure, sandbox, r-environment, github-actions, cost
 - 2026-12-16 · nico · [Sandbox PR 35 merged - prebuilt R environment is the default set-up](nico/2026-12-16-sandbox-pr-35-fast-r-setup-merged.md) · sandbox, setup, ci · PR #sandbox-35
+- 2026-12-16 · nico · [Review workflow while the Copilot quota is used up](nico/2026-12-16-review-workflow-without-copilot.md) · process, review
 - 2026-12-16 · nico · [PR 325 merged - opal_check() status "check failed" replaces "not converged"; 0.2.2 release unblocked](nico/2026-12-16-opal-pr-325-check-failed-status.md) · maintenance, fit-checks, release · #288, PR #325
 - 2026-12-16 · nico · [PR 323 merged - exported functions take option names; integer codes deprecated](nico/2026-12-16-opal-pr-323-string-option-names.md) · configuration, api, deprecation, stage-1a · #245, PR #323
 - 2026-12-16 · nico · [PR 315 merged - faulty-BLAS diagnosis on Hessian and non-finite-objective failure paths; 0.2.2 issues complete](nico/2026-12-16-opal-pr-315-blas-check-wider.md) · maintenance, blas, fit-checks, ci · #284, PR #315

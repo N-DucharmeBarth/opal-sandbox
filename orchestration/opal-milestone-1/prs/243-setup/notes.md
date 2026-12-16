@@ -154,3 +154,10 @@ A fuzz test (tmp-243-fuzz, other session) is to be cherry-picked here when it la
 5b5d200 = cherry-pick of the fuzz commit 0ab5361 (tests/testthat/test-opal-setup-fuzz.R); efea548 empties `fuzz_known_failures` and extends the C13 test to NA indices on other parameters (G4).
 * On a5ddfb2 with OPAL_FUZZ_ALL=true (1 min 58 s): all 247 cases pass the property; F026 and P01-P07 (G1-G6) all end in classed errors (C2, C3, C13, C19). Outcomes: 189 classed error, 35 built, 23 same inputs as base. Nothing left to fix; the known-failure list is empty.
 * Runs at efea548 (NOT_CRAN=true, OPAL_SOURCE_ROOT set): fuzz default 1.35 min, 2 tests, 0 failures, 0 skips; test-opal-setup.R 65 tests, 0 failures, 1 skip (wcpo_bet objective); catalogue 4, 0 failures; full suite 969 results, 0 failures, 0 errors, 5 skips; R CMD check 2 NOTEs (pre-existing), tests FAIL 0, PASS 11001, SKIP 24 (the two fuzz tests skip_on_cran without NOT_CRAN).
+
+## Fix check 2 (review 624de42): 7de060e on tmp-243-copilot-fixes
+
+* G1: `.opal_setup_log_zero_ok` ("index_extra_sd"): 0 on a log scale is a value only there; elsewhere fixed or estimated 0 is setup_parameter_value ("0 on its log scale ..."). Bundled models checked: only index_extra_sd holds init 0; other log rows use 0 only as a lower bound. Test: growth_L1 fixed 0 rejected; index_extra_sd fixed 0 builds log_cpue_tau = -Inf.
+* G2: weight branch min_size > max_size check (test on opal_baseline).
+* N1/N2: spec §9 intro (C20 limits, safety net, fuzz), roxygen (safety net), pr-draft (limits, safety net, review-round checks, fuzz, verification numbers, NEWS). N3: fuzz counts safety-net problems as findings; bounds hint "0 and Inf on this log scale" for log rows.
+* Runs (NOT_CRAN=true, OPAL_SOURCE_ROOT set): test-opal-setup.R 65 tests, 0 failures, 1 skip; fuzz 2 tests, 0 failures (1.2 min); catalogue 4, 0 failures.

@@ -20,7 +20,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W5 | #242 | **merged as PR #287** (dev 8cdeec3) | W3, W4 | no | inv. 4, 5; no contract bump |
 | W6 | #243 | merged as PR 313 (d121983) | W5 | no | principle 3; inv. 2, 9 |
 | W7 | #244 | **merged as PR #282** (dev a63d9f1) | W3, W4 | no | inv. 10; §11 verb naming question |
-| W8 | #245 | draft | W0, W4 | no | inv. 9; deprecate integer inputs one release |
+| W8 | #245 | worker started (audit first) | W0, W4 | no | inv. 9; deprecate integer inputs one release |
 | W10 | #246 | merged as PR 289 (549945f) | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
 | W11 | #247 | **merged as PR #262** (dev 42ea2f4) | W1 | wave 2 | inv. 8; no converter in 1a |
 | W14 | #281 | open (milestone "Stage 1b: new engine") | - | not milestone 1; 1a reserves via #243 spec text (gap-routing R1) | §6/§7 phases: random effects as penalised fixed effects before the last phase (user option 1) |
@@ -380,3 +380,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-16: PR 315 Copilot fixes 05a2fbe, scoped check clean (1 nit to backlog). Fork 284-blas-check-wider ff 388e01f -> 05a2fbe. Reply script copilot-replies-315.sh.
 * 2026-12-16: #243 fix check 3 clean (45d5567; 2 hardening items H1, H2). Fork 243-setup ff 7de060e -> 45d5567. Reply script copilot-replies-313-rereview.sh (16). Worker updating pr-draft for the round. Setup-hardening issue drafted: issue-draft-21-setup-hardening.md (proposed milestone Stage 1b).
 * 2026-12-16: user merged PR 313 (#243) and closed #243; upstream dev d121983; fork dev ff. Devlog posted. #243 follow-up worker and reviewer archived. PR 315: its one Copilot review (2 comments) already fixed at 05a2fbe; no new review; waiting on replies + merge.
+* 2026-12-16: #245 brief written (audit-first); worker started. User raised: no benchmark of R-side prep/config/setup/build (confirmed: benchmark cases are makeadfun/fn/gr/trajectory/fit/report/sdreport on prebuilt inputs; smoke = fn/gr) - to discuss, then possibly an issue.

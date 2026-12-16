@@ -148,3 +148,9 @@ One commit (themes a-e in its message). Every fixed comment has a test named "C<
 Replies: `copilot-replies-313.md` (one per id, each ending with the footer).
 Runs: test-opal-setup.R 65 tests, 0 failures, 1 skip; catalogue 4, 0 failures (OPAL_SOURCE_ROOT set); full suite NOT_CRAN=true 967 results, 0 failures, 0 errors, 5 skips; R CMD check (OPAL_SOURCE_ROOT set) 2 NOTEs (pre-existing), tests FAIL 0, PASS 10992, SKIP 22.
 A fuzz test (tmp-243-fuzz, other session) is to be cherry-picked here when it lands.
+
+## Fuzz round: efea548 on tmp-243-copilot-fixes
+
+5b5d200 = cherry-pick of the fuzz commit 0ab5361 (tests/testthat/test-opal-setup-fuzz.R); efea548 empties `fuzz_known_failures` and extends the C13 test to NA indices on other parameters (G4).
+* On a5ddfb2 with OPAL_FUZZ_ALL=true (1 min 58 s): all 247 cases pass the property; F026 and P01-P07 (G1-G6) all end in classed errors (C2, C3, C13, C19). Outcomes: 189 classed error, 35 built, 23 same inputs as base. Nothing left to fix; the known-failure list is empty.
+* Runs at efea548 (NOT_CRAN=true, OPAL_SOURCE_ROOT set): fuzz default 1.35 min, 2 tests, 0 failures, 0 skips; test-opal-setup.R 65 tests, 0 failures, 1 skip (wcpo_bet objective); catalogue 4, 0 failures; full suite 969 results, 0 failures, 0 errors, 5 skips; R CMD check 2 NOTEs (pre-existing), tests FAIL 0, PASS 11001, SKIP 24 (the two fuzz tests skip_on_cran without NOT_CRAN).

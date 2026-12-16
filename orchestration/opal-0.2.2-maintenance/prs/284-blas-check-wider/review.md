@@ -167,3 +167,84 @@ healthy) and faults.
   `.renvignore` file and undeclared `utils` `head`/`tail`; both predate this PR,
   as #274 found). Tests: 0 failures, 7 skips, 10730 passes. The drift test
   is among the skips ("check-blas.R is not available", N4).
+
+## Fix check (fork `tmp-284-review-fixes` 388e01f on e0e3bde)
+
+**Counts:** blocking 0, should-fix 0, nit 2 (new). S1, S2, S3, N1 and N2 are
+resolved. N3, N4 (now stated in the PR text), N5, D1 and D2 are left for the
+user, as notes.md says.
+
+### Resolved
+
+* **S1 (verified).** I reran my mutants of `check-blas.R` against the new
+  drift test. All seven now fail it:
+  * the matrix changed: 1 failure;
+  * both tolerances 1e-10: 3;
+  * the syrk/chol tolerance 1e-3: 4;
+  * the gemm tolerance 1e-6 (new mutant): 2;
+  * no `tryCatch` around chol: test error;
+  * sizes 40/100: 6;
+  * the NaN rule inverted: 2.
+
+  The test now records `(a, b)` on both sides, perturbs `ab`, `s` and `r` at
+  0.5x and 2x their tolerance, and compares the two results functions. For
+  `r`, the `[1, 1]` perturbation is exact in `crossprod(r)[1, 1]`.
+  `.opal_blas_results()` now calls `.opal_chol()`, a plain `chol()` wrapper,
+  so the check is unchanged.
+* **S2 (verified).** The probe condition is now `!positive` or an
+  estimability error. On the #288 `at_bound` fixture with the full Hessian
+  not positive definite, the check passes with 0 probes and no `blas`. The
+  new test in `test-converged-at-bounds.R` fails with the old condition.
+* **S3 (verified).** `metrics$blas` is documented with its three states.
+  `roxygen2::roxygenise()` (8.1.1, as in `Config/roxygen2/version`) leaves
+  the tree clean. With the Rd reset to e0e3bde, it regenerates
+  `man/opal_check.Rd` byte-identical to the hand edit, so `document.yaml`
+  should not add a commit.
+* **N1.** The memo and its test are gone. The PR text now says each failure
+  path probes once and a call whose polish and check both fail probes twice.
+  That matches the 2 probes I measured earlier.
+* **N2 (verified).** A probe that errors gives `NA_character_`, gives no
+  advice, and the failure warning says the BLAS check itself failed. The
+  start check (`.opal_blas_found()`) treats NA as not found, so its
+  "start from other values" advice stays.
+
+### Each fix reverted (verified, separate installs)
+
+| Fix reverted | Fails |
+| --- | --- |
+| `!positive_full` restored | the at-bounds probe test (`test-converged-at-bounds.R`) |
+| `.opal_blas_check()` returns `character()` on error | 2 tests (advice, `opal_check()` probe) |
+| NA warning branch removed | the `opal_check()` probe test |
+| `.opal_chol()` back to `chol()` in `.opal_blas_results()` | the drift test |
+
+### Short contract sweep of the new probe condition
+
+| Case | Result |
+| --- | --- |
+| Estimability error other than "gradients are high", Hessian PD (mocked) | passes, 1 probe, fault recorded, no BLAS text (**F1**) |
+| "gradients are high" error, Hessian PD | 0 probes, `blas` absent: ok |
+| At-bounds fit, real `check_estimability()` (its own gradient test sees the active gradient) | 0 probes: ok |
+| Random effects (`rdev_y`), Hessian not PD | fails, 1 probe, advice in the warning: ok |
+| `scope = "mcmc"` without a posterior | error path, no probe, no `blas`: ok |
+| `stop_on_failure = TRUE` with a fault | error with the advice: ok (unclassed, D1) |
+
+### New nits
+
+* **F1. A passing check can still probe through the estimability clause
+  (verified, with a mock only).** `R/opal-lifecycle.R:814`: with a positive
+  definite Hessian, an estimability error other than "gradients are high"
+  probes, and a found fault is recorded but not reported. In practice the
+  other errors come from a non-finite Hessian or gradient (`eigen()` on
+  NA/Inf, or `if (NaN > 0.01)`), which already fail the check, so this is
+  hard to reach. Optional: drop the clause, or require `!passes`.
+* **F2. The PR text's Verification paragraph still lists "the memo"**
+  (`pr-draft.md`, line 59), whose test was removed. Reword to "a check
+  that errors (NA)".
+
+### Tests (NOT_CRAN=true, installed 388e01f)
+
+| File | Failures | Passes |
+| --- | --- | --- |
+| `test-blas-check.R` | 0 | 44 |
+| `test-converged-at-bounds.R` | 0 | 72 |
+| `test-random-effect-validation.R` (covers the changed start-check branch) | 0 | 91 |

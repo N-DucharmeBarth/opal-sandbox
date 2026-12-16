@@ -38,6 +38,12 @@ Data size: `data/opal_baseline_data.rda` is 3.2 MB (was 0.5 MB), from 1194 weigh
 
 New `tests/testthat/test-opal-baseline.R`: the bundled model reproduces 4087.164083 at its stored estimates; a quickstart refit with its bounds stays at that objective and passes `opal_check()`. Every changed expectation is in the table in opal-sandbox `orchestration/opal-milestone-1/prs/321-wcpo-bet-baseline/notes.md`; none loosens a tolerance, removes an assertion or adds a skip (apart from the decision recorded there).
 
+## Contract
+
+The adapter's identity (`identical()` data, parameters and map through #242's adapter, from the legacy record) holds for the new `opal_baseline` and for `wcpo_bet`. Rebuilding parameters from the tables after an edit is no longer bit-exact for `opal_baseline`'s `log_cpue_q` (1 ulp: the exp/log round trip of an estimated value), so two tests compare that one parameter at `4 * .Machine$double.eps`. CONFIG-SPEC 5.12 (l.1216) and 8.5 (l.1747) still say every conversion round-trips bit for bit for the four bundled models; they are not edited here.
+
+Also: `LazyDataCompression: xz` in DESCRIPTION (the lazy-load data DB is now over 5 MB), and the built tarball grows by 2.5 MB (the weight compositions of the new model).
+
 ## Checklist
 
 - [x] `devtools::check()` passes locally (see the report)

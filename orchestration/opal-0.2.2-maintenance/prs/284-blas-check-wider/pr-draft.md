@@ -56,5 +56,5 @@ package), so it is skipped under `R CMD check`.
 ## Verification
 
 `tests/testthat/test-blas-check.R` mocks `.opal_blas_faulty()` on each path
-(also healthy, a check that errors, and the memo); each test fails with its
+(also healthy, and a probe that errors); each test fails with its
 path's change reverted. Full suite and `R CMD check`: see notes.md.

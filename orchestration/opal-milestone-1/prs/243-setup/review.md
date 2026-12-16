@@ -198,3 +198,64 @@ Thirteen edits, mostly on opakapaka and on small quarterly configurations: B0 lo
 
 ### (5) Each new test fails with its fix reverted
 I reverted 11 fixes one at a time and ran `test-opal-setup.R` (`NOT_CRAN=false`), restoring each afterwards. Every one fails exactly its own test: C2, C3, C4, C5, C8, C10 (adapter loop), C13, C17, C19, C21 (`free` NA), and the safety net.
+
+## Scoped fix check 3 (last before merge): Copilot re-review R1-R16 (fork `tmp-243-copilot2-fixes` @ 45d5567)
+
+Two commits on 7de060e: 7cf107e (R1-R15, plus the index terms the fuzz test found) and 45d5567 (fuzz test, R16). Read: `copilot-313-rereview.md` (orchestrator branch), and the replies and notes on 243-setup at 5ef8d4e. Scope as asked: only what these changes touch. Further gaps are listed for the hardening issue.
+
+**Counts: 0 blocking, 0 should-fix, 0 nits. 2 items for the hardening issue.** All 16 fixes do what their comments ask, and the replies are accurate.
+
+### Runs (`load_all()` of 45d5567, `NOT_CRAN=true`, `OPAL_SOURCE_ROOT` set)
+| File | Tests | Expectations | Failures | Skips |
+|---|---|---|---|---|
+| `test-opal-setup.R` | 81 | 677 | 0 | 1 (wcpo_bet objective) |
+| `test-opal-setup-fuzz.R` | 2 | 263 | 0 | 0 (65 s) |
+| `test-opal-setup-catalogue.R` | 4 | 12 | 0 | 0 |
+| `test-opal-legacy.R` | 44 | 872 | 0 | 0 |
+| `test-golden-opaka.R` | 7 | 104 | 0 | 0 |
+
+### (1) The R fixes
+* **R13:** `initial_f` joins `index_extra_sd` in the log-zero list, so a fixed 0 (unfished equilibrium) is allowed again. An estimated row at 0 still fails the finite-start check.
+  * All four legacy imports (opal_baseline, opakapaka, wcpo_bet, io_yft) pass `opal_setup()`.
+  * Identity holds: the legacy-acceptance tests in `test-opal-setup.R`, `test-opal-legacy.R` and the golden Opakapaka test are all `identical()`.
+* **R9:** rejecting a share label used on rows of different quantities, as `setup_share_conflict`, is right for 1a.
+  * The check is keyed by the engine field, so only quantities that land in one 0.2.0 parameter (`par_sel`) can collide.
+  * Namespacing would change the map levels the legacy round trips keep identical.
+  * No bundled import has a cross-quantity label (all four set up).
+* **R2-R6 (silent loss):** each is now a classed error. The pinned fuzz cases P08-P12 exercise them.
+  * R2: missing index or composition likelihood rows are `setup_likelihood`; `use = FALSE` stays the deliberate exclusion.
+  * R3: no recruitment deviation rows under the per_step or per_year map is `setup_parameter_value`.
+  * R4: a single value must have one row, at element 1.
+  * R5: a matched timing row with no step is `setup_timing_missing`; a step on an observation outside the calendar is `setup_calendar`.
+  * R6: fecundity joins the required biology quantities.
+* **Index terms:** `index_extra_sd` and `index_hyperstability` rows are now required when the data has indices.
+  * All four legacy imports and the default preset on io_yft_obs (with `biology()`) still set up.
+  * So does io_yft_obs with `biology(length_weight = NULL, weight = ...)` (R12).
+* **R1, R7, R8, R10, R11, R12, R14, R15:** each implements its comment, and the replies match the code. R7 runs in the diagnostics phase, as the reply says, because it needs the engine inputs. It shares the growth helper with `setup_bins_grid_short`, which reads the same as before.
+* **Spec §9.4:** the rows for `setup_timing_missing`, `setup_fraction`, `setup_parameter_value`, `setup_share_conflict`, `setup_likelihood` and `setup_phases` are extended to match.
+
+### (2) No new over-strict rule
+* No vignette, `data-raw/` script, README or `inst/` file calls `opal_setup()`, `opal_config()` or `opal_from_legacy()`. The only Rd example that calls `opal_setup()` (`opal_setup.Rd`) runs cleanly.
+* All bundled configurations set up: the four legacy imports, the default preset on io_yft_obs, and the R12 weight-version variant.
+* Verb-built variants of the default preset reach their stage messages, not a format or validation error:
+  * `recruitment(deviations = "per_year")` gives `stage_recruitment`;
+  * `timing(catch fraction 0.5)` gives `stage_catch_timing` and `stage_biology_timing`.
+
+### (3) Fuzz additions and R16
+* **Property unchanged.** The new edit kind `drop_all` removes every row of one quantity/parameter, component, process/target or quantity. The out-of-range candidates are extended (fraction 1, `fraction_end` Inf/0/1.5, element index 2). Pinned cases P08-P15 cover R2-R7, R14 and R15. The known-failure list is still empty, and the default run has 263 expectations, all passing.
+* **Case ids changed.** Adding a kind changes the random draws, so the F ids are not the earlier ones. That is harmless while the known list is empty.
+* **R16:** `fuzz_defaults` now drives both the appended pinned cases and the expected count and ids. With `OPAL_FUZZ_N=5 OPAL_FUZZ_SEED=1` both tests pass (13 expectations), where before they failed whatever the result.
+
+### (4) Each new test fails with its fix reverted (7 sampled)
+I reverted each fix and ran `test-opal-setup.R`, restoring it afterwards. Each failed exactly its own test:
+* R2 (likelihood-row check removed);
+* R3 (empty-series check off);
+* R4 (single-value check off);
+* R9 (cross-quantity label check off);
+* R13 (`initial_f` taken out of the log-zero list);
+* the index-term requirement (fuzz F206's test);
+* R5 (unstepped rows).
+
+### For the hardening issue (not blocking this PR)
+* **H1 (R9 and legacy):** a 0.2.0 model whose `par_sel` map ties a length-selectivity fleet to an age-selectivity fleet would import with one share label on two quantities, and now fails setup. The tie is the source's intent. No bundled model has one. If one appears, exempt labels written by `opal_from_legacy()`, or namespace them in a stage 1b adapter.
+* **H2 (index terms):** the new requirement asks for at least one `index_extra_sd` and one `index_hyperstability` row in the whole configuration, not one per observed index (`.opal_setup_check_required_parameters`). I noticed this reading the diff and did not test whether the adapter fills a missing index's row or fails.

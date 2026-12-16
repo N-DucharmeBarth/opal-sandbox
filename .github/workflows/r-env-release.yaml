@@ -5,7 +5,7 @@ name: r-env-release
 
 on:
   push:
-    branches: [claude/sandbox-prebuilt-r-env]
+    branches: [main, claude/sandbox-prebuilt-r-env]
     paths:
       - "shared/setup/**"
       - ".github/workflows/r-env-release.yaml"

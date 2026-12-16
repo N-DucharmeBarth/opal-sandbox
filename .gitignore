@@ -180,4 +180,3 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 !orchestration/*/prototypes/*/*.csv
 
 # prebuilt R environment notes
-!shared/setup/CLAUDE-snippet-fast-r.md

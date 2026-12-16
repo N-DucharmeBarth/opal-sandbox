@@ -10,10 +10,12 @@ random-effect start check failed. Other work that uses BLAS failed without a
 diagnosis. `.opal_blas_faulty()` (well under a second) now runs on these
 failure paths, and only after the failure:
 
-* `opal_check()` when the positive-definite Hessian test fails, or the
-  estimability check cannot factorise the Hessian. The fit metrics gain
-  `blas` (the faults found, `character()` when the probe found none; absent
-  when no probe ran), and the check's failure warning names the fault.
+* `opal_check()` when the positive-definite Hessian test that decides the
+  check fails (not when a held parameter's block leaves the full Hessian out
+  of a passing check, #288), or the estimability check cannot factorise the
+  Hessian. The fit metrics gain `blas`: the faults found, `character()` when
+  the probe found none, `NA` when the probe itself failed, and absent when no
+  probe ran. The failure warning names the fault (or says the check failed).
 * The Hessian inversions in `get_cor_pairs()` and in the MVN projection
   (`project_dynamics()`), whose "Hessian is singular" errors keep their
   `check_estimability()` advice and add the BLAS advice.
@@ -26,15 +28,18 @@ failure paths, and only after the failure:
 One helper, `.opal_blas_advice()`, writes the sentence for all of them and
 the start check (its message is unchanged): the faults, the BLAS library, what
 fails, and `OPENBLAS_CORETYPE` (e.g. Haswell) or another BLAS library. Where a
-message had other advice it is kept. The checks run only after a failure,
-and each function runs them at most once. A healthy machine gets no new text.
+message had other advice it is kept. The checks run only after a failure and take
+about 0.3 s each; each failure path runs them once (a call whose polish and
+check both fail runs them twice). A healthy machine gets no new text.
 opal does not call `sdreport()`; the inversions above are its equivalents.
 
 `.github/scripts/check-blas.R` and `.opal_blas_faulty()` make the same checks
 (the script cannot use opal: it runs before renv restores). The script now
-defines `blas_faults()` when sourced, and a test compares both on identical
-(mocked) results: healthy, errors above and below the tolerance, NaN, no
-Cholesky factor.
+defines `blas_faults()` when sourced, and a test compares both: the matrices
+each passes to its checks, errors at half and twice each tolerance, NaN, a
+missing Cholesky factor, and the results functions (also with a failing
+`chol()`). That test needs the source tree (`.github` is not in the built
+package), so it is skipped under `R CMD check`.
 
 **NEWS** (for the 0.2.2 section):
 

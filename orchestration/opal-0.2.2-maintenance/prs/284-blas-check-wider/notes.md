@@ -48,3 +48,27 @@ Files: `R/opal-object.R` (helpers, start check), `R/opal-lifecycle.R`
 * `R CMD build --no-build-vignettes --no-manual`, `R CMD check --no-manual
   --ignore-vignettes` (`_R_CHECK_FORCE_SUGGESTS_=false`): tests OK, 2 NOTEs
   (see the orchestrator report; same two as on `dev` per #274's notes).
+
+## Review fixes (review.md on claude/opal-0.2.2-284-review, 406bd62)
+
+Commit 388e01f on e0e3bde, on fork branch `tmp-284-review-fixes` only.
+
+* S1: the drift test compares the recorded `(a, b)` of both sides, perturbs
+  `ab`, `s` and `r` at 0.5x and 2x their tolerance, and compares
+  `blas_results()` with `.opal_blas_results()` (also with a failing chol:
+  `.opal_blas_results()` now calls `.opal_chol()`, which tests can mock). All
+  five mutants (matrix, both tolerances 100x tighter, the syrk/chol tolerance
+  1e5x looser, no `tryCatch` around chol) fail the test.
+* S2: `opal_check()` probes on `!positive` (or an estimability error other
+  than "gradients are high"), not on `!positive_full`. New test with the #288
+  at-bounds fixture in `test-converged-at-bounds.R` (fails with the old
+  condition).
+* S3: `metrics$blas` documented in `opal_check()`'s roxygen and Rd (edited by
+  hand to match).
+* N1: the unused memo and its test are dropped; the PR text now says what
+  happens. N2: a probe that fails gives `NA_character_`, recorded as `blas`,
+  with no advice; the failure warning says the BLAS check itself failed.
+  N3, N5, D1, D2: not changed (D1/D2 for the user: a class
+  `opal_blas_faulty`, and an exported `opal_blas_check()` or a `print()`
+  line, are possible follow-ups). N4: the PR text says the drift test is
+  skipped under `R CMD check`; it can use `OPAL_SOURCE_ROOT` once PR 313 lands.

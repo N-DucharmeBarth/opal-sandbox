@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Fast R set-up: download the prebuilt /opt/renv46 from a release of this
+# repository (tag r-env-<date>-<hash of r-env-recipe.txt>), verify its
+# checksum, unpack it and run check-r-env.sh. Any failure falls back to the
+# full build, install-r-opal.sh (about 40 min). The release is built by
+# .github/workflows/r-env-release.yaml. Needs `gh` (public repo, no login
+# needed through the session proxy) and root or write access to /opt.
+set -uo pipefail
+
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+PREFIX=${PREFIX:-/opt/renv46}
+REPO=${R_ENV_REPO:-N-DucharmeBarth/opal-sandbox}
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/r-env-fast.XXXXXX")
+trap 'rm -rf "$TMP"' EXIT
+
+full_build() { echo "fast install: $1; running the full build" >&2; exec bash "$HERE/install-r-opal.sh"; }
+
+[ "$PREFIX" = /opt/renv46 ] || full_build "prebuilt environment only works at /opt/renv46"
+if [ -x "$PREFIX/bin/R" ] && "$HERE/check-r-env.sh" "$PREFIX" >/dev/null 2>&1; then
+  echo "$PREFIX already works; nothing to do."; exit 0
+fi
+
+# The recipe must agree with the build script, else the hash is not trustworthy
+ref=$(sed -n 's/^OPAL_REF=//p' "$HERE/r-env-recipe.txt")
+grep -q "OPAL_REF:-$ref" "$HERE/install-r-opal.sh" || full_build "r-env-recipe.txt and install-r-opal.sh disagree on OPAL_REF"
+hash=$(sha256sum "$HERE/r-env-recipe.txt" | cut -c1-8)
+
+command -v gh >/dev/null || full_build "gh not found"
+rel=$(gh api "repos/$REPO/releases?per_page=100" --jq \
+  "[.[] | select(.tag_name | test(\"^r-env-[0-9]{8}-$hash\$\"))][0] | [.tag_name, (.assets[] | select(.name==\"renv46.tar.zst\") | .id), (.assets[] | select(.name==\"renv46.tar.zst.sha256\") | .id)] | @tsv" 2>/dev/null) \
+  || full_build "no release for recipe hash $hash"
+read -r tag tar_id sum_id <<<"$rel"
+[ -n "${tar_id:-}" ] && [ -n "${sum_id:-}" ] || full_build "release for recipe hash $hash has no assets"
+echo "fast install: release $tag"
+
+dl() { gh api -H "Accept: application/octet-stream" "repos/$REPO/releases/assets/$1" > "$2"; }
+dl "$sum_id" "$TMP/renv46.tar.zst.sha256" || full_build "checksum download failed"
+dl "$tar_id" "$TMP/renv46.tar.zst" || full_build "tarball download failed"
+(cd "$TMP" && sha256sum -c renv46.tar.zst.sha256) || full_build "checksum mismatch"
+
+if ! command -v zstd >/dev/null; then   # zstd from conda-forge, as the full build gets micromamba
+  curl -fsSL -o "$TMP/mm.tar.bz2" https://conda.anaconda.org/conda-forge/linux-64/micromamba-2.3.3-0.tar.bz2 \
+    && mkdir "$TMP/mm" && tar -xjf "$TMP/mm.tar.bz2" -C "$TMP/mm" \
+    && MAMBA_ROOT_PREFIX="$TMP/mamba" "$TMP/mm/bin/micromamba" create -y -q -p "$TMP/zstd" -c conda-forge zstd \
+    || full_build "could not get zstd"
+  export PATH="$TMP/zstd/bin:$PATH"
+fi
+
+[ -e "$PREFIX" ] && { rm -rf "$PREFIX.old"; mv "$PREFIX" "$PREFIX.old"; }
+mkdir -p "$(dirname "$PREFIX")"
+if ! zstd -dc "$TMP/renv46.tar.zst" | tar -C "$(dirname "$PREFIX")" -xf - || ! "$HERE/check-r-env.sh" "$PREFIX"; then
+  rm -rf "$PREFIX"; [ -e "$PREFIX.old" ] && mv "$PREFIX.old" "$PREFIX"
+  full_build "unpack or check failed"
+fi
+rm -rf "$PREFIX.old"
+cat <<MSG
+
+Done ($tag). In each new shell:
+  export PATH=$PREFIX/bin:\$PATH LANG=C.UTF-8 LC_ALL=C.UTF-8
+  export QUARTO_SHARE_PATH=$PREFIX/share/quarto QUARTO_DENO=$PREFIX/bin/deno \\
+         QUARTO_ESBUILD=$PREFIX/bin/esbuild QUARTO_DART_SASS=$PREFIX/bin/sass \\
+         QUARTO_PANDOC=$PREFIX/bin/pandoc QUARTO_TYPST=$PREFIX/bin/typst
+MSG

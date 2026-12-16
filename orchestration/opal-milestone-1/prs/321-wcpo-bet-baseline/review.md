@@ -440,3 +440,131 @@ user has to accept that.
 * `R CMD build --no-build-vignettes`: tarball 55,993,169 B, **+3.67 MB** on base
   (+1.13 MB since be9d425, from the regenerated `bet.rds`). Worth a line in the PR's data-size note.
 * `R CMD check --no-manual --ignore-vignettes`: **0 ERROR, 0 WARNING, 2 NOTEs**, the same two as on base (`.renvignore`; `tail`/`head` not imported). Tests OK.
+
+## Fix check 2 (2026-12-16): `20387e4..0c32ea4` (fork `tmp-321-review-fixes`)
+
+Commits:
+
+* 702494f: F1.
+* eb14244: the `bet_*` rows of `tests/testthat/_benchmark/baseline.rds`, from hosted run
+  49798772430 on `tmp-321-memory-baseline`.
+* 0c32ea4: the baseline's metadata.
+
+Scope: the diff, its callers, a mutation check for F1, and the touched test files.
+Fix head installed into its own library.
+
+**Result: F1 is fixed, and the baseline refresh is correct and complete. No new findings; one optional nit (M1).**
+
+### 1. F1: the rule is keyed on the model
+
+`R/opal-object.R:791-818`: the rule applies when `x$configuration$model` resolves to
+`opal_baseline` and the parameters have the bundled layout
+(`.opal_has_baseline_shape()`: same names and lengths). A map that is not supplied is
+then `opal_baseline_map`. Bounds that are not supplied are `opal_baseline_bounds` only
+when the map is identical to the bundled one. Probed on the fix head:
+
+| Case | Free parameters | Bounds | Map origin, bounds origin |
+|---|---|---|---|
+| (a) `opal_obj(d, model = "baseline")` | 294 | SC22 | default, default |
+| (b) bundled parameters supplied | 294 | SC22 | (was 273) |
+| (c) bounds supplied (`log_B0` upper 21) | 294 | supplied: upper 21 | , supplied |
+| (d) `opal_update(a, parameters = p2)` | 294 | SC22 | (was 273) |
+| (e) `opal_update(a, bounds = NULL)` | 294 | SC22 | (was default bounds) |
+| (f) `opal_update(a, data = edited)` | 294 | SC22 | |
+| (g) supplied map, `log_B0` off | 293 | `get_bounds()` | supplied |
+| (g2) (g), then `opal_update(parameters = p2)` | 293 | `get_bounds()` | map kept (supplied) |
+| (h) supplied bounds | 294 | supplied | , supplied |
+| (h2) (h), then `opal_update(parameters = p2)` | 294 | supplied (upper 21 kept) | , supplied |
+| (h3) (h), then `opal_update(control = )` | 294 | supplied | |
+| (i) bundled map supplied, no `model` | 294 | `get_bounds()` | consistent: the rule needs the model |
+| (j) `model = "baseline"`, map `get_map(p)` | 273 | `get_bounds()` | supplied map wins |
+| (k) `model = "baseline"`, another layout (one q) | 270 | `get_bounds()` | no bundled map |
+| (m) `opal_save()`, `opal_read(rebuild = TRUE)` | | | identity equal |
+
+* **294.** 294 is `log_B0` (estimated, and absent from `opal_baseline_map`) plus the 293
+  free levels of `opal_baseline_map`: 4 q, 21 selectivity slots and 268 deviations. It is
+  the same as `length(obj$par)` of the build from the explicit data, parameters and map.
+* **Supplied wins.** A supplied map, bounds or parameters with another layout always win.
+  `opal_update()` keeps a supplied map and supplied bounds across later updates of the
+  parameters or control.
+* **Other bundled models.** The `opakapaka` path gives the same pre-existing error as on
+  `dev`. The `tryCatch()` around `.resolve_bundled_model()` makes an unknown model name
+  fall through to the generic path, as before.
+* **Mutation.** Restoring `R/opal-object.R` from 20387e4 makes the new F1 test fail
+  5 expectations; the other tests in the file still pass.
+
+### 2. `baseline.rds` rows (be9d425 against 0c32ea4)
+
+136 rows before and after, with the same columns (`case`, `metric`, `value`, `units`)
+and types. **None added and none dropped.**
+
+* **The 91 non-`bet_*` rows are byte-identical**, and in the same order.
+* **Of the 45 `bet_*` rows, 44 changed and 1 is unchanged.** The unchanged one is
+  `bet_fn structural_bytes` (56, re-measured to the same value). That is the row
+  missing from the worker's count: 44 + 91 + 1 = 136.
+* The 44 changed rows:
+  * `median_seconds` (6 cases);
+  * `mem_alloc_bytes` (6);
+  * `peak_rss_bytes` (6);
+  * `structural_bytes` (5);
+  * `tape_inputs_size`, `tape_opstack_size` and `tape_values_size` (6 each);
+  * `bet_fit` `fn_evals`, `gr_evals` and `iterations` (1 each).
+* The deterministic rows (tape sizes, structural bytes, the fn/gr/trajectory/sdreport
+  allocations) equal my local measurement on the fix head exactly. The makeadfun and
+  fit allocations are within 0.003%.
+* The run's `source_md5` matches the current harness and every `opal_baseline_*.rda`.
+  Its `git_sha` 1c27b29 is the throwaway branch's commit. F1 changes no code that the
+  benchmark measures: the harness calls `MakeADFun()` directly.
+
+### 3. Metadata (0c32ea4)
+
+* **What changed.** The top-level metadata is identical to be9d425's except
+  `hosted_artifacts`, which gains the hosted run's URL. The new `measurement_runs` holds
+  the old metadata unchanged (`identical()`) and then the bet-only run's.
+* **The coverage test.** `test-benchmark-models.R:318-350` reads `opaka_count_measurement$measured`
+  and the names `git_sha`, `R`, `platform`, `packages`, `source_md5` and
+  `instruction_measurement`. All are still present, and the test passes.
+* **The next full refresh.** `dev/combine-benchmark-baseline.R` (the full refresh at the
+  end of the milestone) writes the new memory artifact's metadata as the top level, then
+  sets `memory_measurement`, the instruction metadata and `hosted_artifacts`. So it
+  replaces all of this cleanly and drops `measurement_runs`, which is right for a full
+  refresh. `dev/update-benchmark-baseline.R` appends to `measurement_runs`, which also
+  works.
+* **M1 (nit, optional).**
+  * The top level still describes the old AMD EPYC run (`git_sha` eee199a, `cpu`,
+    `source_md5` of the old fixture), while 44 rows come from `measurement_runs[[2]]`.
+    A reader of the top level alone is misled. A one-line `metadata$note`, or a
+    `partial_refresh` field naming the `bet_*` rows and run 49798772430, would say so.
+  * The root cause is pre-existing. `dev/update-benchmark-baseline.R`'s partial path
+    replaces the top-level metadata, which is why eb14244 lost
+    `opaka_count_measurement`/`memory_measurement` and 0c32ea4 had to restore it by hand.
+    Worth an issue, not this PR.
+
+### 4. Will peak RSS flake across runner CPUs (20% limit)?
+
+Unlikely, on the evidence available:
+
+* **The gate.** Peak RSS passes if it is at most baseline × 1.2, or less than 5 MiB above
+  the baseline (`compare_to_baseline()`). Only increases fail; a lower value only prints
+  the "improved" message.
+* **A third CPU.** My container (Intel Xeon @ 2.10GHz, a third CPU model) against the new
+  Xeon 8573C rows: `bet_*` peak RSS ratios 0.969, 1.042, 1.013, 0.977, 1.033 and 1.047.
+  All 39 gated `bet_*` rows pass `compare_to_baseline()` against the new file.
+* **Across vendors.** For the unchanged io_yft cases, my container against the AMD EPYC
+  baseline gave −11%, −11% and +9% (fix check 1).
+* **Status quo.** The other 91 rows, measured on AMD, are already gated on whichever runner
+  the job gets, so mixed provenance is normal. The deviations seen so far (at most 11%)
+  are inside 20%.
+
+The remaining risk is a runner whose allocator or kernel gives more than 20% higher
+VmHWM for the ~0.5-1 GB `bet_*` processes. I cannot rule that out without a second
+hosted sample; one more `memory` run on the PR would show it.
+
+### 5. Touched tests and R CMD check
+
+* Touched test files on the fix head (`test-opal-baseline`, `test-benchmark-models`;
+  `NOT_CRAN=true`, `OPAL_SOURCE_ROOT` set): **0 failed, 0 errors**, 219 results. One skip:
+  the benchmark measurement itself, which needs `OPAL_BENCHMARK=true`. The baseline
+  coverage test passes.
+* `R CMD build --no-build-vignettes`: 56,001,374 B.
+* `R CMD check --no-manual --ignore-vignettes`: **0 ERROR, 0 WARNING, 2 NOTEs** (the same two as on base). Tests OK.

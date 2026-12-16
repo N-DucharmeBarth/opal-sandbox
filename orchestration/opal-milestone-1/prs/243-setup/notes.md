@@ -141,3 +141,10 @@ Verification of c9753c8: touched tests (test-opal-setup.R 44 pass, 1 skip = wcpo
 * F2: the bins test asserts a `messages` row with id NA, kind "warning", phase "inputs" for prep_lf_data()'s narrower-bin warning; M6 (not recorded) fails it.
 * F3: spec §9.5 `stage_catch_likelihood`: "not scheduled", and names `catch_sd` (R15).
 * Runs (NOT_CRAN=true, OPAL_SOURCE_ROOT set): test-opal-setup.R 44 tests, 0 failures, 1 skip (wcpo_bet objective); catalogue 4 tests, 0 failures, 0 skips.
+
+## Copilot review of PR 313 (C1-C21): a5ddfb2 on 37cc2b9, fork tmp-243-copilot-fixes
+
+One commit (themes a-e in its message). Every fixed comment has a test named "C<n>: ..." that fails on 37cc2b9 (all 20 confirmed failing there; C18's test reworked to the case where the old code errors). C20 documented (roxygen, spec §6.1) like S4. Adapter (C10): only the base-version loop skips the reserved quantities; identity round trips unchanged (test-opal-legacy.R 44 and golden Opakapaka pass). New safety net: an ordinary R error after problems in a phase is reported with them.
+Replies: `copilot-replies-313.md` (one per id, each ending with the footer).
+Runs: test-opal-setup.R 65 tests, 0 failures, 1 skip; catalogue 4, 0 failures (OPAL_SOURCE_ROOT set); full suite NOT_CRAN=true 967 results, 0 failures, 0 errors, 5 skips; R CMD check (OPAL_SOURCE_ROOT set) 2 NOTEs (pre-existing), tests FAIL 0, PASS 10992, SKIP 22.
+A fuzz test (tmp-243-fuzz, other session) is to be cherry-picked here when it lands.

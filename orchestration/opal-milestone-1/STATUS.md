@@ -419,3 +419,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-16: release PR 326 (release-0.2.2 -> main) opened by user; Copilot auto-review requested. Awaiting review/CI, then merge, tag v0.2.2, main->dev branch.
 - 2026-12-16: user: Copilot quota out for the month. Decision: sharpened pre-PR and fix-check prompts (README 'No Copilot until the quota resets') + Gemini in Copilot's place when available. Release 326 merges on CI.
 - 2026-12-16: #321 Copilot fixes 3e0bcb0 (bundled bounds filtered to object$par blocks; docs) on tmp-321-copilot-fixes; reproduced on 0c32ea4 with random=log_cpue_q (rdev_y OOM at 16 GB). Fix check 3 sent to reviewer with the new no-Copilot questions.
+- 2026-12-16: #321 fix check 3 clean (8ae0576): 0 should-fix, 2 doc nits R1/R2 sent to worker; random par_sel/rdev_y OOM before bounds code (by reading same path); unclassed supplied-bounds mismatch logged to cleanup backlog. R CMD check clean.

@@ -242,3 +242,104 @@ Fix: after resolving, stop with `` `sel_type_f` must have one form per row of
   them warn, none error. The sandbox CI pins opal 02a0ad2, so nothing breaks
   until it is bumped.
 * **pkgdown.** No new exported topic, so the reference index needs no change.
+
+## Fix check (tmp-245-review-fixes at beb36ee, one commit on b13e8d2)
+
+**Counts:** the 4 blocking and should-fix findings and the 6 nits taken
+(N1, N2, N4, N5, N6, N8) are fixed. The check raised 1 new should-fix and 4
+new nits. None is blocking.
+
+### Earlier findings
+
+| Finding | Status |
+| --- | --- |
+| B1 | **Fixed, verified.** The adapter passes `dist[1]` or `0L` (`R/opal-legacy.R:1558-1560`). With `cfg$legacy <- NULL`, opakapaka and io_yft set up with no deprecation warning or message. There are no "deprecated" lines anywhere in the suite log |
+| S1 | **Fixed, verified.** Each value must be one name, 1-3 (warns) or 0. 4, -1, 99, vectors, `NA`, `1.5`, `TRUE`, `NULL`, `""` and `character(0)` all give `opal_fn_option` |
+| S2 | **Fixed.** `inst/scripts/run_model.R`, the vignette, `data-raw/` and `test-composition-schemes-prep.R` now pass names |
+| S3 | **Fixed, verified.** Both converters raise `opal_fn_option_length` |
+| N1 factors, N2 classed errors | Fixed: factors are read by their labels, and `opal_fn_option` is raised everywhere, including `sel_length()` through its handler |
+| N4 NEWS | Fixed: new "Breaking changes" heading. One inaccuracy remains, F4 |
+| N5 | Fixed: `R/example-opaka.R` keeps CRLF, so its diff against the base is 8 lines, and it uses the lookup |
+| N6 | Partly fixed: `sel_form_names()` uses the lookup, and the `@return` text names `data$lf_switch`. The name vector is still typed out in 10 docs or examples (vignette, `data-raw/`, `dev/vignettes`, and the round-trip example in `?prep_lf_data`/`?prep_wf_data`). Acceptable, since users have no exported lookup |
+| N8 | Fixed in the PR text |
+
+### `opal_globals()`
+
+**OK.** `.opal_abort` is now listed, and `sel_length()` reaches it through
+`.opal_option_names()`. `.opal_check_form_count()` and
+`.opal_composition_switch()` are not reachable from `opal_model`, so they are
+correctly left out. The codetools walk test passes
+(`test-model-weight-integration.R`, 16 passes).
+
+### Suite
+
+The full suite (`NOT_CRAN=true`, `OPAL_SOURCE_ROOT` set, R 4.6.2) gives
+`[ FAIL 0 | WARN 32 | SKIP 4 | PASS 11822 ]`. **WARN is back to the base's
+32**, and none of those warnings comes from this PR. The touched test files
+(`string-options`, `composition-schemes-prep`, `selectivity`,
+`selectivity-age`, `selectivity-integration`, `model-weight-integration`) have
+0 failures and 0 warnings. `test-opal-legacy` and `test-opal-setup` (adapter
+changed) pass in the full run.
+
+### Strict prep input: callers
+
+* No caller passes a vector, `NULL` or `NA`.
+* In `R/`, the only caller is the adapter, which passes a name or `0L`.
+  `vignettes/assessment-tools.qmd` uses the default.
+* `vignettes/io-yft-ss3-comparison.qmd` and `data-raw/io-yft-setup.R` map
+  `d_age$lf_switch` (1) to its name.
+* The sandbox's `shared/ss3-to-opal` does not call the prep functions.
+* Every case-study and sandbox test caller passes a literal `1L`, or
+  `if (dm) 3L else 1L`. These warn but do not error.
+* The documented round trip breaks for an "off" data list (F3).
+
+### Mutation checks
+
+Each new test fails with its fix reverted, and the other new tests still
+pass:
+
+| Fix reverted | Test that fails |
+| --- | --- |
+| B1 (adapter passes `match()` again) | "opal_setup() prepares compositions without a deprecation warning" |
+| S1 (old passthrough) | "the prep functions accept only valid codes and one value" |
+| S3 (count check removed) | "the converters check one form per row" |
+| N1/N2 (unclassed `stop()`, no factor handling) | "unknown option names are a classed error" (and the S1 test, which expects the class) |
+
+### New findings
+
+* **F1 (should-fix): stray test artifact committed (verified).**
+  `tests/testthat/testthat-problems.rds` (124 KB binary) is in the commit.
+  testthat writes this file after a failing run. It would ship in the built
+  package's tests and be stale on the next run. Remove it with `git rm`.
+* **F2 (nit): line endings.** `tests/testthat/helper-synthetic.R` went from
+  CRLF to LF, so the diff against the base is 202 lines for a two-line
+  addition. This is the same issue as N5.
+* **F3 (nit, verified): the documented round trip fails when the
+  likelihood is off.** `?prep_lf_data`/`?prep_wf_data` suggest
+  `c("multinomial", "dirichlet", "dirichlet_multinomial")[data$lf_switch]`.
+  When `data$lf_switch` is `0L` or absent this gives `character(0)` and the
+  error `opal_fn_option` "must be a single distribution name". Say "for a
+  non-zero code (pass 0 as is)", or accept `character(0)` only from this
+  path. Neither current caller is affected.
+* **F4 (nit): a NEWS line does not match the code.** The draft says
+  `get_selectivity()` errors with `opal_fn_option_length` on a count
+  mismatch. It raises an unclassed `simpleError` ("'sel_type_f' must have
+  length n_fishery (2)."). Either class it the same way or reword the NEWS
+  line.
+* **F5 (nit): new message ids missing from the spec.** `fn_option` and
+  `fn_option_length` are not in CONFIG-SPEC's message table. Only
+  `fn_integer_code_deprecated` is.
+
+### Items not taken: needed before merge?
+
+* **N3** (`character(0)` gives a 0-row result, `integer(0)` an error): **no.**
+  The converters are harmless on empty input, and S3's count check now
+  covers the case that matters.
+* **N7** (warn once per period): **no.** It is a one-release deprecation,
+  and every known loop caller is in the sandbox (swpo-alb `seed_curve()`),
+  where the fix is to pass names. Revisit only if users report noise.
+* **CONFIG-SPEC §7.1** (add `prep_lf_data(lf_switch)` and
+  `prep_wf_data(wf_switch)`), together with F5's two ids: **not needed
+  for merge, but recommended in the same PR** because it is three lines and
+  the spec is the contract. Otherwise it needs a tracked follow-up so §7.1
+  and the message table do not drift from the code.

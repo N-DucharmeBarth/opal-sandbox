@@ -319,3 +319,19 @@ The user closes the issue after the merge, if it is still open. No backfill of e
 ## Fast R set-up (2026-12-16)
 
 (Merged to main 2026-12-16, sandbox PR 35: briefs use `bash shared/setup/install-r-opal-fast.sh > /tmp/install-r.log 2>&1`.) Prebuilt `/opt/renv46` published as sandbox release `r-env-20261216-9f46c2a4` (768 MB zstd) by the `r-env-release` workflow (user-approved). `shared/setup/install-r-opal-fast.sh` downloads, verifies, checks and unpacks it in about 65 s, against about 39 min for the full build, and falls back to the full build on any failure. Until branch `claude/sandbox-prebuilt-r-env` merges to main, worker briefs say: `git fetch origin claude/sandbox-prebuilt-r-env && git checkout origin/claude/sandbox-prebuilt-r-env -- shared/setup && bash shared/setup/install-r-opal-fast.sh > /tmp/install-r.log 2>&1`.
+
+## No Copilot until the quota resets (user decision, 2026-12-16)
+
+Copilot's monthly allowance is used up. Until it resets:
+* **Pre-PR reviewer prompt additions** (after the contract sweep). These are the classes Copilot kept finding and we missed:
+  * Run every documented example, help example and spec snippet the PR adds or changes, as written.
+  * Exercise each changed path:
+    * with random effects (`random = "rdev_y"`);
+    * after `opal_update()`;
+    * with a user-supplied map, bounds and parameters;
+    * on every bundled model.
+  * Every exported entry point the PR touches raises the classed errors the PR or spec claims (try one invalid value per argument).
+  * For every new validation rule: name a valid input it now rejects, and try it.
+* **Fix checks** ask the same "which valid input does this fix now reject or break?" question and try the paths above that the fix touches. Two of Copilot's three catches on 2026-12-16 were regressions from our own fixes.
+* **Gemini** takes Copilot's place, if the user still has it: the orchestrator writes `prs/<branch>/gemini-review-prompt.md` (template: `prs/242-legacy-preset/gemini-review-prompt.md`) once the PR is open. Findings are triaged like Copilot's, with replies drafted for the user.
+* Release PR 326 merges on CI. Its contents each had a Copilot review, and the release had the full release review.

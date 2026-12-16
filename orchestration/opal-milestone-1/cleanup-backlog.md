@@ -55,3 +55,4 @@ they land.
 * opal_check(): with a PD Hessian, an estimability error other than gradients-high still probes a passing check (mock-only; #284 fix-check F1).
 * opal_check(): the Hessian-test catch takes any error from .opal_hessian_pd(), not only factorisation errors; reword comment/roxygen (#284 Copilot-round nit G1).
 * opal_obj(): classed error when `length(parameters$log_cpue_q) != data$n_index` (today an unclassed "Initial objective or gradient is not finite"; #321 review S2).
+* `dev/update-benchmark-baseline.R` partial (case-subset) path overwrites the baseline's top-level metadata with the subset run's (drops opaka_count_measurement, memory_measurement); #321 worked around it with `measurement_runs`. Fix the script, and note the AMD/Intel mix in the top-level metadata (#321 fix check 2, M1). Candidate for #319.

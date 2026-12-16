@@ -248,3 +248,81 @@ user, as notes.md says.
 | `test-blas-check.R` | 0 | 44 |
 | `test-converged-at-bounds.R` | 0 | 72 |
 | `test-random-effect-validation.R` (covers the changed start-check branch) | 0 | 91 |
+
+## Copilot round check (PR 315; fork `tmp-284-copilot-fixes` 05a2fbe on 388e01f)
+
+**Counts:** blocking 0, should-fix 0, nit 1 (new). C1 and C2 are fixed, and
+the fix check's F1 is resolved by C2. The replies are accurate apart from G1.
+
+### C1 and C2 (verified)
+
+* **C1.** `opal_check()` now wraps each `.opal_hessian_pd()` call (full and
+  reduced) in a `tryCatch`. An error fails the test, is kept in
+  `metrics$hessian_error`, and appears in the failure warning ("The Hessian
+  test failed: ..."). The probe runs, and the record keeps all its metrics
+  (`record$error` is NULL). This works with random effects (the `optimHess`
+  Hessian) and when only the reduced at-bounds test errors.
+* **C2.** On a passing check with faults (reachable only through the
+  estimability clause), a separate warning now says "... which makes the
+  estimability check fail". A healthy probe gives no warning.
+* **Replies.** Both describe the change and its tests correctly, and both
+  carry the footer. See G1 for one wording point.
+
+### No double warning (verified)
+
+A failing check with faults gives exactly one warning naming the BLAS
+library:
+
+* not positive definite (W1);
+* not positive definite plus an estimability error (W2);
+* the Hessian test erroring, with random effects (R1);
+* at bounds with the reduced test erroring (A1): 2 warnings in all, the
+  at-bounds one and the failure one, with BLAS named once.
+
+The pass-only warning is guarded by `record$passes`.
+
+### `metrics$hessian_error`
+
+It is set only when a Hessian test errored. `.opal_fit_columns()`
+(`opal_compare()`/`opal_multistart()`) reads named scalars only.
+`print()`/`summary()` read `at_bounds` and `max_gradient*`. `opal_grid()`
+reads `summary()$checks`. The #288 fields are unchanged. Nothing else reads
+`hessian_error`, and there is no metric-name whitelist.
+
+`roxygen2::roxygenise()`, with the Rd reset to 388e01f, regenerates
+`man/opal_check.Rd` identical to 05a2fbe.
+
+### Short contract sweep of the new catch
+
+| Case | Result |
+| --- | --- |
+| Healthy fits: quickstart interior, quickstart at bound, small RE, small FE | pass as before, 0 probes, no `blas`, no `hessian_error`; only the at-bounds warning (H2) |
+| Random effects, Hessian test errors (LAPACK message) | fails, 1 probe, metrics kept, one warning with the error and the advice |
+| An error that is not a factorisation error (`object 'foo' not found`) inside `.opal_hessian_pd()` | fails as before (it used to fail through `record$error` with empty metrics). Now the metrics are kept, the message is "The Hessian test failed: object 'foo' not found", and the probe runs (**G1**) |
+| Passing check, estimability error, probe itself errors | `blas = NA`, no warning: consistent with the NA design (the advice needs faults) |
+
+### Each fix reverted (verified, separate installs)
+
+| Fix reverted | Fails |
+| --- | --- |
+| The catch around the Hessian test | the factorisation-error test |
+| The "The Hessian test failed" text | the same test |
+| The pass-only warning | the estimability-warning test |
+
+### New nit
+
+* **G1. The catch takes any error, not only factorisation errors.** See
+  `R/opal-lifecycle.R:798-801`, the comment and the C1 reply ("a
+  factorisation that errors"). A bug in `.opal_hessian_pd()` would now be
+  reported as a failed Hessian test, with a BLAS probe, instead of as the
+  check's error. Pass or fail is unchanged and the message keeps the
+  original text, so this is harmless. Optionally, say "an error in the
+  Hessian test" in the comment, roxygen and reply.
+
+### Tests (NOT_CRAN=true, installed 05a2fbe)
+
+| File | Failures | Passes |
+| --- | --- | --- |
+| `test-blas-check.R` | 0 | 54 |
+| `test-converged-at-bounds.R` (healthy-check regression) | 0 | 72 |
+| `test-hessian-pd.R` (healthy-check regression) | 0 | 38 |

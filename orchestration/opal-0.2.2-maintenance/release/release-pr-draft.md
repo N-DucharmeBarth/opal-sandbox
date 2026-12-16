@@ -10,7 +10,7 @@ plus the five merged fix PRs below, cherry-picked from `dev` with
 README), one release-only adaptation (b5898ce: the #288 at-bounds advice
 no longer names `parameter_values()`, which is unreleased stage 1a work) and
 the review round 1 fixes: the `status` label fix from `dev`
-(`fix-check-status-label`, cherry-picked with `-x`: a failed check's
+(#325, `fix-check-status-label`, cherry-picked with `-x`: a failed check's
 `status` reads `"check failed"`) and NEWS corrections.
 Milestone: "0.2.2 maintenance". No stage 1a code is included.
 
@@ -22,7 +22,7 @@ Milestone: "0.2.2 maintenance". No stage 1a code is included.
 | #286 | #279 | The random-effect start check runs once per fit; `opal_read()` names how to recover a file with an unsupported `makeadfun_args` value |
 | #290 | #270 | Bounded runtime cache (`opal.runtime_cache_size`, default 4, least recently used dropped first); new `opal_clear_cache()` |
 | #292 | #288 | `opal_check()` accepts fits converged at a parameter bound, with a warning; new metrics `status`, `at_bounds`, `positive_hessian_full` |
-| PR from `fix-check-status-label` (number when opened) | #288 | Follow-up: `status` reads `"check failed"` for a failed check (was `"not converged"`) |
+| #325 | #288 | Follow-up: `status` reads `"check failed"` for a failed check (was `"not converged"`) |
 | #315 | #284 | The BLAS check also runs after a failed Hessian test, Hessian inversion or non-finite attach objective; metric `blas` |
 
 Behaviour changes to know about: `opal_check()` now passes a fit whose only

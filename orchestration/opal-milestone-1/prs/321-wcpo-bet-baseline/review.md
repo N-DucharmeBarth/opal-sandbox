@@ -568,3 +568,105 @@ hosted sample; one more `memory` run on the PR would show it.
   coverage test passes.
 * `R CMD build --no-build-vignettes`: 56,001,374 B.
 * `R CMD check --no-manual --ignore-vignettes`: **0 ERROR, 0 WARNING, 2 NOTEs** (the same two as on base). Tests OK.
+
+## Fix check 3 (2026-12-16): the Copilot round on PR 324, `0c32ea4..3e0bcb0` (fork `tmp-321-copilot-fixes`)
+
+The fix:
+
+* `opal_build()` (`R/opal-object.R:817-822`) now takes the bundled bounds through
+  `.opal_bundled_baseline_bounds(names(object$par))` (`R/get-data.R:133-139`). That
+  keeps the entries of `opal_baseline_bounds` whose block name is in `object$par`, in
+  order, so a block made random (absent from `object$par`) loses its bounds.
+* The docs no longer tell users to pass `bounds` to `opal_fit()`, which rejects it for
+  an `opal_obj`: "Use opal_update() to configure an opal_obj", `R/opal-fit.R` at the
+  `legacy_args` check.
+* Scope: the diff, its callers, a mutation check, the touched test file, the new
+  example and R CMD check. Fix head installed into its own library.
+
+**Result: the fix is correct for every input that builds. No should-fix; two doc nits
+(R1, R2). The inputs it still rejects are rejected the same way before the fix, or fail
+for memory before the bounds code runs.**
+
+### Mutation
+
+With `R/opal-object.R` restored from 0c32ea4, the new random-effect test errors (the
+Copilot bug). The other 8 tests in `test-opal-baseline.R` pass.
+
+### Which valid inputs could the fix reject or mishandle? (probed on the fix head)
+
+Each case below ran in its own process with an 11-12 GB address-space cap.
+
+| Case | Result |
+|---|---|
+| `random = "log_cpue_q"` | 290 bounds = the bundled ones minus `log_cpue_q`; `fn()` 4098.532936 (Laplace) |
+| `random = "par_sel"` (block partly mapped off: 21 of 90 estimated) | **memory**: `bad_alloc` while taping the random-effect Hessian (classed text, `simpleError`). Uncapped it was OOM-killed at 12.9 GB RSS. The runtime fails before the bounds line, so the fix is not reached |
+| `random = c("log_cpue_q", "par_sel")` (several blocks) | the same `bad_alloc` (the `par_sel` Hessian) |
+| `random = "rdev_y"` | the same `bad_alloc` at the Hessian taping (12 GB cap), as the worker found with 16 GB. By reading: if it built, `object$par` would lack the 268 `rdev_y`, and the same name filter would keep the other 26 bounds |
+| `random = "log_B0"` | 293 bounds = bundled minus `log_B0` |
+| `random = "log_h"` (block fully mapped off) | 294 bounds, unchanged: the name filter has nothing to drop |
+| random plus a supplied map identical to `opal_baseline_map` | the bundled path, 290 bounds |
+| random plus a supplied map (`log_B0` off) | `get_bounds()`: 289 bounds, no `log_B0` or q. The supplied map wins |
+| random plus supplied bounds of the right (290) layout | used as given (upper `log_B0` 21 kept) |
+| random plus supplied `bounds = opal_baseline_bounds` (294) | unclassed "Stored bounds do not match `opt$par`" |
+| supplied 294 bounds, then `opal_update(random = "log_cpue_q")` | the same error: supplied bounds are kept (origin `supplied`), so they no longer fit |
+| `opal_update(y, random = character())` after random | back to 294 bundled bounds: the toggle works |
+| `opal_update(y, random = NULL)` | "Invalid random-effect names.". Pre-existing: `dev` rejects `random = NULL` the same way (checked on Opakapaka); `character()` is the way to turn random off |
+| `opal_save()` / `opal_read(rebuild = TRUE)` of the random object | identity equal |
+
+**Assessment.**
+
+* The name filter is right because RTMB makes a whole block random. Bounds names are
+  block names, and the bundled path runs only when the map is identical to the bundled
+  one. So the kept entries are exactly `object$par`'s, in order, and
+  `.opal_normalize_bounds()` accepts them.
+* The two rejections of supplied 294 bounds with random effects are the existing rule
+  that anything supplied is used as given. `dev` behaves the same for any model whose
+  supplied bounds stop matching after `random` changes. The fix does not cause them,
+  but the new docs lead users into them (R1).
+* The memory failures are engine limits: the Laplace Hessian over the full bigeye tape.
+  They happen before the bounds are computed. The test's choice of `log_cpue_q` is the
+  only random block that builds here.
+
+### Docs against code
+
+* `R/data.R:411-432` (`?opal_baseline_bounds`), `R/get-data.R:11-18` (`?get_data`),
+  `R/opal-object.R:320-331` and CONFIG-SPEC 8.1 match the code. In particular,
+  `opal_fit()` does take no `bounds` for an `opal_obj`.
+* **R1 (nit).** `?opal_baseline_bounds` and `?get_data` tell users who build from the
+  lists to call `opal_update(x, bounds = opal_baseline_bounds)`. With random effects that
+  is the wrong layout, and gives the unclassed "Stored bounds do not match `opt$par`".
+  Add a sentence:
+
+  > With random effects, drop the random blocks' entries, for example
+  > `keep <- !names(opal_baseline_bounds$lower) %in% random`, or let
+  > `model = "baseline"` set the bounds.
+
+  A clearer message for that error, naming the expected and supplied lengths, would
+  help every model, but it is pre-existing and outside this PR.
+* **R2 (nit).** `?opal_baseline_bounds`: "uses these bounds ... when you supply neither".
+  The bounds are used whenever bounds are not supplied and the map is the bundled one,
+  supplied or not. "With another map ... supply bounds of that layout" reads as required,
+  but `get_bounds()` gives defaults then. Suggested wording:
+
+  > ... uses these bounds when you supply none and the map is the bundled one (minus any
+  > random-effect blocks); with another map, the defaults of `get_bounds()` apply unless
+  > you supply bounds of that layout.
+
+  The `@param model` text of `?opal_obj` could also mention the random-block subset.
+
+### Example code as written
+
+The new `\dontrun` example in `?opal_baseline_bounds` runs as written:
+
+* `opal_obj(opal_baseline_data, model = "baseline")` builds with 294 parameters and 294 bounds.
+* The list-built object with `opal_update(x, bounds = opal_baseline_bounds)` and
+  `opal_fit(x, newton_steps = 5L)` reaches 4087.164083 (convergence 0, 128 s), with the
+  expected converged-at-bounds warning for `par_sel[6]`, `[16]` and `[19]`.
+* `opal_check()` passes.
+
+### Touched tests and R CMD check
+
+* `test-opal-baseline.R` (the only touched test file; `NOT_CRAN=true`, `OPAL_SOURCE_ROOT`
+  set, including the refit): **9 tests, 57 results, 0 failed, 0 errors, 0 skipped**.
+* `R CMD build --no-build-vignettes` then `R CMD check --no-manual --ignore-vignettes`:
+  **0 ERROR, 0 WARNING, 2 NOTEs** (the same two as on base). Examples OK, tests OK.

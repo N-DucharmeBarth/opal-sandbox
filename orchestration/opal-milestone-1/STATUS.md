@@ -20,7 +20,7 @@ Milestone "Configuration contract and stage 1a" (due 2027-02-26): https://github
 | W5 | #242 | **merged as PR #287** (dev 8cdeec3) | W3, W4 | no | inv. 4, 5; no contract bump |
 | W6 | #243 | merged as PR 313 (d121983) | W5 | no | principle 3; inv. 2, 9 |
 | W7 | #244 | **merged as PR #282** (dev a63d9f1) | W3, W4 | no | inv. 10; §11 verb naming question |
-| W8 | #245 | worker started (audit first) | W0, W4 | no | inv. 9; deprecate integer inputs one release |
+| W8 | #245 | b13e8d2 in pre-PR review | W0, W4 | no | inv. 9; deprecate integer inputs one release |
 | W10 | #246 | merged as PR 289 (549945f) | W3, W4 | no | principle 3; defaults are table rows; per fleet and partition group |
 | W11 | #247 | **merged as PR #262** (dev 42ea2f4) | W1 | wave 2 | inv. 8; no converter in 1a |
 | W14 | #281 | open (milestone "Stage 1b: new engine") | - | not milestone 1; 1a reserves via #243 spec text (gap-routing R1) | §6/§7 phases: random effects as penalised fixed effects before the last phase (user option 1) |
@@ -386,3 +386,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-16: user: case-study replication gets an issue and gates the milestone close -> issue-draft-23-case-study-replication.md (milestone 1). Order: #245, R-side benchmarks (draft 22), #248, cleanup PR, then replication (one worker per case study).
 * 2026-12-16: user posted the R-side benchmark and case-study replication issues as #319 and #320 (mapping being confirmed by the monitor; expected 319 = benchmarks, 320 = replication).
 * 2026-12-16: monitor confirmed: #316 setup hardening (Stage 1b; #317, #318 duplicates closed); #319 R-side benchmarks; #320 case-study replication (both milestone 1). PR 315 merged; monitor's watch list empty of open PRs.
+* 2026-12-16: #245 ready at b13e8d2 (2 commits on d121983; suite 0 fail; check as dev; opal_globals() gained 5 internals; convert_rtmb_selex_to_ss3() type column now a name). Pre-PR reviewer (opus) started.

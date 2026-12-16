@@ -7,8 +7,11 @@ model contract stays `opal_model_contract_v6`: **fits saved with 0.2.0 or
 0.2.1 read unchanged**, and no fitted value changes. The branch is `main`
 plus the five merged fix PRs below, cherry-picked from `dev` with
 `git cherry-pick -m 1 -x`, the release commit (e0cba6f: version 0.2.2, NEWS,
-README) and one release-only adaptation (b5898ce: the #288 at-bounds advice
-no longer names `parameter_values()`, which is unreleased stage 1a work).
+README), one release-only adaptation (b5898ce: the #288 at-bounds advice
+no longer names `parameter_values()`, which is unreleased stage 1a work) and
+the review round 1 fixes: the `status` label fix from `dev`
+(`fix-check-status-label`, cherry-picked with `-x`: a failed check's
+`status` reads `"check failed"`) and NEWS corrections.
 Milestone: "0.2.2 maintenance". No stage 1a code is included.
 
 ## Included PRs and issues
@@ -19,12 +22,15 @@ Milestone: "0.2.2 maintenance". No stage 1a code is included.
 | #286 | #279 | The random-effect start check runs once per fit; `opal_read()` names how to recover a file with an unsupported `makeadfun_args` value |
 | #290 | #270 | Bounded runtime cache (`opal.runtime_cache_size`, default 4, least recently used dropped first); new `opal_clear_cache()` |
 | #292 | #288 | `opal_check()` accepts fits converged at a parameter bound, with a warning; new metrics `status`, `at_bounds`, `positive_hessian_full` |
+| PR from `fix-check-status-label` (number when opened) | #288 | Follow-up: `status` reads `"check failed"` for a failed check (was `"not converged"`) |
 | #315 | #284 | The BLAS check also runs after a failed Hessian test, Hessian inversion or non-finite attach objective; metric `blas` |
 
 Behaviour changes to know about: `opal_check()` now passes a fit whose only
 gradient failure is a parameter held at a bound (with warning class
 `opal_converged_at_bounds`), and `opal_mcmc()` warns that such parameters'
-posteriors are truncated (#288).
+posteriors are truncated (#288). `positive_hessian` is now the deciding
+Hessian test (the full one is `positive_hessian_full`), and fit checks stored
+by 0.2.1 keep their result until `opal_check()` is run again.
 
 ## NEWS
 
@@ -56,9 +62,10 @@ posteriors are truncated (#288).
   another BLAS library). `opal_check()` records the result in the fit metric
   `blas`.
 - A random-effect fit runs the start check once: `opal_fit()` no longer
-  repeats it on the optimiser and attach runtimes (3 checks per fit before,
-  `opal_profile()` with two values 4 before, now 2), and `opal_jitter()` on
-  a fitted object no longer evaluates the start (#279). Fits are unchanged.
+  repeats it on the optimiser and attach runtimes (a first fit: 3 before,
+  now 1; `opal_profile()` with two values, e.g. 6 before, now 2), and
+  `opal_jitter()` on a fitted object no longer evaluates the start (#279).
+  Fits are unchanged.
 - `opal_read()` of a file with an unsupported `makeadfun_args` value names
   how to recover its configuration (#279).
 - opal's runtime cache keeps at most `getOption("opal.runtime_cache_size", 4)`
@@ -72,13 +79,24 @@ posteriors are truncated (#288).
 - `opal_check()` accepts a fit that converged at a parameter bound, as SS3
   does (#288): a parameter within a small tolerance of a bound (`1e-6` of the
   bound range, or `1e-8` of the bound's magnitude when the other bound is
-  infinite) with the gradient pointing out of the bounds is held, and the
-  gradient and positive-definite Hessian criteria use the other parameters.
-  The check warns (class `opal_converged_at_bounds`) and names them,
-  `print()` shows them, and `opal_mcmc()` warns that their posteriors are
-  truncated. Fix such parameters or change their bounds. New fit metrics
-  `status`, `at_bounds` and `positive_hessian_full`; `opal_profile()` judges
-  conditional fits the same way (new column `max_gradient_kkt`).
+  infinite) with the gradient pointing out of the bounds is held. The
+  gradient criterion uses the other parameters (`max_gradient_kkt`), and the
+  positive-definite Hessian test leaves out the held parameters whose
+  gradient exceeds `gradient_tolerance`. The check warns (class
+  `opal_converged_at_bounds`) and names them, `print()` shows them, and
+  `opal_mcmc()` warns that their posteriors are truncated. Fix such
+  parameters or change their bounds. New fit metrics `status`
+  (`"converged"`, `"converged at bounds"` or `"check failed"`, from the
+  check's result), `at_bounds` and `positive_hessian_full`; `opal_profile()`
+  judges conditional fits the same way (new column `max_gradient_kkt`).
+  `positive_hessian` is now the result of the Hessian test that decides the
+  check (as above, without the held parameters whose gradient exceeds
+  `gradient_tolerance`); the full Hessian's result is
+  `positive_hessian_full`. `opal_compare()` and `opal_multistart()` still
+  show `max_gradient` over all parameters, so a fit that converged at bounds
+  can show a large `max_gradient` with `check_passed` TRUE. Fit checks
+  stored by an earlier version keep their result; run `opal_check()` again
+  to apply this rule.
 
 ## Documentation and CI
 
@@ -89,13 +107,13 @@ posteriors are truncated (#288).
 
 ## Verification
 
-- Full test suite with `NOT_CRAN=true` (inside `R CMD check`): FAIL 0, WARN 32, SKIP 7, PASS 5315 (skips: development setup not in package builds 3, simulation self-tests 2, benchmarks 1, `check-blas.R` not in the tarball 1; `test-blas-check.R` run from the source tree with `testthat::test_local()`: passes) (R 4.6.2).
+- Full test suite with `NOT_CRAN=true` (inside `R CMD check`, at 966edd0 and at b5898ce): FAIL 0, WARN 32, SKIP 7, PASS 5315 (skips: development setup not in package builds 3, simulation self-tests 2, benchmarks 1, `check-blas.R` not in the tarball 1; `test-blas-check.R` run from the source tree with `testthat::test_local()`: passes) (R 4.6.2).
 - `R CMD check --no-manual --ignore-vignettes` on the built tarball: 0 errors, 0 warnings, 2 NOTEs (hidden file `.renvignore`; `head`/`tail` without a visible global function definition), both already on `main` in 0.2.1.
 - Bundled models with the quickstart settings (`opal_fit(x, newton_steps = 5L)`), 0.2.1 against 0.2.2 on the same machine:
 
 | Model | Objective (both) | Max gradient (both) | Check 0.2.1 | Check 0.2.2 | `status` 0.2.2 |
 |---|---|---|---|---|---|
-| opal_baseline | 1622411.9663983835 | 1.427 (`log_B0` at upper bound; KKT 4.77e-11) | fails | fails, lists `log_B0` at bounds | "not converged" |
+| opal_baseline | 1622411.9663983835 | 1.427 (`log_B0` at upper bound; KKT 4.77e-11) | fails | fails, lists `log_B0` at bounds | "check failed" |
 | opakapaka | 1832.4121283811 | 9.03e-12 | passes | passes | "converged" |
 | io_yft | 14406.5847982760 | 1.36e-11 | passes | passes | "converged" |
 

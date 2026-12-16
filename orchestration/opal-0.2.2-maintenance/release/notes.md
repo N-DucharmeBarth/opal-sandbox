@@ -137,3 +137,38 @@ both versions.
 R 4.6.2 from `shared/setup/install-r-opal.sh` (installs opal 0.2.0 dev into
 the default library; main and release were installed into separate
 libraries for the comparison).
+
+## Review round 1 (review-1.md, 886df5b on claude/opal-0.2.2-release-review)
+
+Fork branch `tmp-release-0.2.2-fixes` = `release-0.2.2` (b5898ce) + two
+commits; `release-0.2.2` itself is unchanged.
+
+| Commit | What |
+|---|---|
+| dd3016b | cherry-pick `-x` of b520698 (`fix-check-status-label`, from `upstream/dev` 249d89c): `status` `"not converged"` -> `"check failed"` (S3, the lead's decision) in `R/opal-lifecycle.R`, its roxygen, `man/opal_check.Rd`, the three expectations in `test-converged-at-bounds.R`. Applied cleanly. No print or summary text uses the value. |
+| 966edd0 | NEWS 0.2.2: S1 (`positive_hessian` is the deciding test, `positive_hessian_full` the full one; `opal_compare()`/`opal_multistart()` show the raw `max_gradient` next to `check_passed`), S2 (checks stored by an earlier version keep their result until `opal_check()` is re-run), N1 (the Hessian test leaves out only held parameters whose gradient exceeds `gradient_tolerance`), N2 (counts: a first fit 3 -> 1; `opal_profile()` with two values, e.g. 6 -> 2), and the `status` values. |
+
+Not done (my call): N3 (`hessian_error` in NEWS; documented in the roxygen,
+optional), N4 (BLAS advice wording; a code change), N5 and N6 (no action
+recommended). P1 (opal_baseline's `-1` catch) and D1 (validation-version
+policy) are follow-ups for `dev`.
+
+The dev fix has no NEWS line in `NEWS.md`: `dev`'s NEWS has no development
+heading (entries go in at release, from the PR drafts), and adding one would
+conflict with the 0.2.2 section when `main` is merged back. Its NEWS entry is
+in `prs/fix-check-status-label/pr-draft.md`; the 0.2.2 section carries it.
+
+Once the dev PR merges, the release branch has the change from b520698, not
+from the merge commit; dry-run merge of `tmp-release-0.2.2-fixes` into
+`dev` + `fix-check-status-label`: the same two conflicts as before
+(`R/opal-lifecycle.R`, `man/opal_check.Rd`, b5898ce's hunk; keep `dev`'s
+side); the status change merges cleanly.
+
+Verification at 966edd0 (R 4.6.2, `NOT_CRAN=true`): full suite inside
+`R CMD check`: FAIL 0, WARN 32, SKIP 7, PASS 5315; `R CMD check --no-manual
+--ignore-vignettes`: 0 errors, 0 warnings, 2 NOTEs (both on `main`). On
+`fix-check-status-label`: touched tests pass; R CMD check: FAIL 0, WARN 32,
+SKIP 10, PASS 11693, 2 NOTEs (both on `dev`).
+
+The fit table above was made at b5898ce: opal_baseline's `status` now reads
+`"check failed"`; nothing else in it changes (label only).

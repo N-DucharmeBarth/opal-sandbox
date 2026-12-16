@@ -315,3 +315,7 @@ The user closes the issue after the merge, if it is still open. No backfill of e
 * **Copilot:** one review per PR (premium requests count against the user's allowance); never re-request after fixes.
 * **No `code-review` skill runs by workers** (cost).
 * **Track findings by source** in STATUS (Claude pre-PR / fix check / fuzz / Copilot) to judge the effect.
+
+## Fast R set-up (2026-12-16)
+
+Prebuilt `/opt/renv46` published as sandbox release `r-env-20261216-9f46c2a4` (768 MB zstd) by the `r-env-release` workflow (user-approved). `shared/setup/install-r-opal-fast.sh` downloads, verifies, checks and unpacks it in about 65 s, against about 39 min for the full build, and falls back to the full build on any failure. Until branch `claude/sandbox-prebuilt-r-env` merges to main, worker briefs say: `git fetch origin claude/sandbox-prebuilt-r-env && git checkout origin/claude/sandbox-prebuilt-r-env -- shared/setup && bash shared/setup/install-r-opal-fast.sh > /tmp/install-r.log 2>&1`.

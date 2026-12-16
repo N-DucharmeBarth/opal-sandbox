@@ -11,10 +11,10 @@ They are now the retained 15-fishery diagnostic model presented to WCPFC SC22 ("
 * New `data-raw/generate-wcpo-bet-baseline.R` builds the model from `wcpo_bet_*` with the SC22 settings written out in the script (the SC22 scripts are not in opal; the settings were ported from the cache in opal-documentation, which the build never reads). It sets the `-1` to 0 and regenerates `opal_baseline.rda`.
 * `opal_baseline_parameters` holds the stored SC22 estimates, so a refit from them converges at once.
 * New dataset `opal_baseline_bounds` (`lower`, `upper` in the order of the estimated parameters): the SC22 bounds. Under opal's default bounds one selectivity slot moves past SC22's bound and the refit fails the harvest-penalty check, so the model ships with its bounds: `opal_fit(opal_update(x, bounds = opal_baseline_bounds))`. Three selectivity slots end on their bounds, which #288 accepts with a warning.
-* `get_data("opal_baseline")` keeps its return shape; the bounds are documented in `?opal_baseline_bounds` and `?get_data`. `opal_obj(data, model = "baseline")` with no map or bounds builds this model with `opal_baseline_map` and `opal_baseline_bounds`. `.resolve_bundled_model()` tells it from `wcpo_bet` by `n_index`.
+* `get_data("opal_baseline")` keeps its return shape; the bounds are documented in `?opal_baseline_bounds` and `?get_data`. `opal_obj(data, model = "baseline")` builds this model with `opal_baseline_map` and `opal_baseline_bounds` when no map or bounds are supplied, also after `opal_update()` gives it new parameters or `bounds = NULL`; anything supplied wins. `.resolve_bundled_model()` tells it from `wcpo_bet` by `n_index`.
 * `wcpo_bet_*` stay the raw MFCL inputs, including the `-1` (documented in `?wcpo_bet_data`), so #242's `-1` restore stays tested on `wcpo_bet`.
 * Docs: `R/data.R` and the Rd files, `_pkgdown.yml`, CONFIG-SPEC 8.1, 8.2 and 8.5, and the dev articles `baseline`, `bet`, `profile` and `lf_benchmark`. `profile` and `lf_benchmark` repeated the single catchability over `n_index`, which would build 16 with four indices.
-* `tests/testthat/helper-benchmark.R`: the `bet_*` cases use `opal_baseline_bounds`, and the `bet` benchmark trajectory is regenerated. The `bet_*` rows of the committed `baseline.rds` are not refreshed here (they need the CI `memory` job): until the end-of-milestone refresh (after #319) the benchmark `memory` job is red for the `bet_*` cases (tape sizes +270%, peak RSS +90-150%) on this PR and on the weekly `dev` run.
+* `tests/testthat/helper-benchmark.R`: the `bet_*` cases use `opal_baseline_bounds`, and the `bet` benchmark trajectory is regenerated. The `bet_*` rows of the committed `baseline.rds` are refreshed in this PR on a hosted runner (Intel Xeon Platinum 8573C, ubuntu-22.04, run 49798772430, via `dev/update-benchmark-baseline.R` for the `bet_*` cases only; the 91 other rows are unchanged), so the benchmark `memory` job should pass. The `timing-ab` baseline needs no change for the per-PR smoke profile; the full timing baseline is refreshed at the end of the milestone (after #319).
 
 ## Numerical impact
 
@@ -30,7 +30,7 @@ The engine and the scientific contract are unchanged (still `opal_model_contract
 | free parameters | 270 (`log_B0`, one q, 268 rdevs) | 294 |
 | `fn()` / `gr()` | 5.7 / 10.8 ms | about 19 / 48 ms |
 
-`bet_*` benchmark cases become about 4-6x slower, and `bet_fit` now starts at the optimum. The per-PR `timing-ab` smoke profile runs no `bet_*` case; the `memory` job does (see above). Performance rationale: the fixture is a heavier, assessment-grade model by design; the full benchmark baseline is refreshed once at the end of milestone 1.
+`bet_*` benchmark cases become about 4-6x slower, and `bet_fit` now starts at the optimum. The per-PR `timing-ab` smoke profile runs no `bet_*` case; the `memory` job does, against the refreshed rows (see above). Performance rationale: the fixture is a heavier, assessment-grade model by design; the full benchmark baseline is refreshed once at the end of milestone 1.
 
 Data size: `data/opal_baseline_data.rda` is 3.2 MB (was 0.5 MB), from 1194 weight-composition samples.
 

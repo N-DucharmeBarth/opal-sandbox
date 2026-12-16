@@ -5,13 +5,16 @@
 * `install-r-opal-fast.sh`: downloads the prebuilt `/opt/renv46` instead
   (a few minutes), verifies its checksum, runs `check-r-env.sh`, and falls
   back to the full build on any failure. The release is the one tagged
-  `r-env-<date>-<first 8 hex of sha256 of r-env-recipe.txt>`.
+  `r-env-<date>-<first 8 hex of sha256 of r-env-recipe.txt>`. It writes
+  that hash to `/opt/renv46/.r-env-recipe` and reuses an existing prefix only
+  when the hash matches and the check passes. An exported `OPAL_REF` other
+  than the recipe's goes straight to the full build.
 * `r-env-recipe.txt`: what the environment contains. **Change it whenever
   `install-r-opal.sh` or `install-from-mirrors.R` would install something
   else** (R, `OPAL_REF`, conda packages, extra R packages); the tag then
   changes, the fast script falls back to the full build, and
   `.github/workflows/r-env-release.yaml` builds the next release (push to
-  `claude/sandbox-prebuilt-r-env` touching `shared/setup/`, or dispatch it).
+  `main` touching `shared/setup/`, or dispatch it; one build runs at a time).
 * `check-r-env.sh [prefix]`: R, opal/RTMB/TMB versions, the opakapaka
   quickstart fit (objective compared with opal's bundled fit) and Quarto.
 

@@ -13,17 +13,32 @@ REPO=${R_ENV_REPO:-N-DucharmeBarth/opal-sandbox}
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/r-env-fast.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 
-full_build() { echo "fast install: $1; running the full build" >&2; exec bash "$HERE/install-r-opal.sh"; }
-
-[ "$PREFIX" = /opt/renv46 ] || full_build "prebuilt environment only works at /opt/renv46"
-if [ -x "$PREFIX/bin/R" ] && "$HERE/check-r-env.sh" "$PREFIX" >/dev/null 2>&1; then
-  echo "$PREFIX already works; nothing to do."; exit 0
-fi
+# The full build runs as a child (not exec), so the EXIT trap still removes
+# $TMP; $TMP is emptied first to free the disk the build needs.
+full_build() {
+  echo "fast install: $1; running the full build" >&2
+  rm -rf "$TMP"
+  bash "$HERE/install-r-opal.sh"; status=$?
+  [ "$status" -eq 0 ] && [ -n "${hash:-}" ] && [ -z "${override:-}" ] && echo "$hash" > "$PREFIX/.r-env-recipe"
+  exit "$status"
+}
 
 # The recipe must agree with the build script, else the hash is not trustworthy
+override=""
 ref=$(sed -n 's/^OPAL_REF=//p' "$HERE/r-env-recipe.txt")
-grep -q "OPAL_REF:-$ref" "$HERE/install-r-opal.sh" || full_build "r-env-recipe.txt and install-r-opal.sh disagree on OPAL_REF"
 hash=$(sha256sum "$HERE/r-env-recipe.txt" | cut -c1-8)
+grep -q "OPAL_REF:-$ref" "$HERE/install-r-opal.sh" || { override=1; full_build "r-env-recipe.txt and install-r-opal.sh disagree on OPAL_REF"; }
+# An exported OPAL_REF other than the recipe's asks for another opal: build it
+if [ -n "${OPAL_REF:-}" ] && [ "$OPAL_REF" != "$ref" ]; then
+  override=1; full_build "OPAL_REF=$OPAL_REF differs from the recipe's $ref"
+fi
+[ "$PREFIX" = /opt/renv46 ] || full_build "prebuilt environment only works at /opt/renv46"
+
+# Reuse an existing prefix only if it was installed from this recipe and works
+if [ "$(cat "$PREFIX/.r-env-recipe" 2>/dev/null)" = "$hash" ] && [ -x "$PREFIX/bin/R" ] \
+   && "$HERE/check-r-env.sh" "$PREFIX" >/dev/null 2>&1; then
+  echo "$PREFIX already holds recipe $hash and works; nothing to do."; exit 0
+fi
 
 command -v gh >/dev/null || full_build "gh not found"
 rel=$(gh api "repos/$REPO/releases?per_page=100" --jq \
@@ -53,6 +68,7 @@ if ! zstd -dc "$TMP/renv46.tar.zst" | tar -C "$(dirname "$PREFIX")" -xf - || ! "
   full_build "unpack or check failed"
 fi
 rm -rf "$PREFIX.old"
+echo "$hash" > "$PREFIX/.r-env-recipe"
 cat <<MSG
 
 Done ($tag). In each new shell:

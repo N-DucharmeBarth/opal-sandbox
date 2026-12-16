@@ -364,3 +364,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 2026-12-15: user: Copilot reviews are set to adaptive depth; PR 313 got a max review, smaller PRs (e.g. #284) may get lighter ones. Compare findings-by-source with review depth in mind (Copilot counts are not like-for-like across PRs).
 * 2026-12-15: devlog f48780b: review workflow (Copilot gap, contract sweep, fuzz, Copilot cost and depth, PR tracking option B). Rule: process decisions get devlog entries when made.
 * 2026-12-16: #243 Copilot round a5ddfb2 (C1-C19, C21 fixed with tests; C20 documented; adapter skips reserved quantities in base loop, legacy identity holds; suite 0 fail, check as dev). Holding for fuzz findings; one combined scoped check after.
+* 2026-12-16: #284 ready at e0e3bde on 7b0d350 (worker sonnet; suite 0 fail; check as dev). Pre-PR reviewer (opus, first with the contract sweep) started.

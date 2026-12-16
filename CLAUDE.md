@@ -19,18 +19,26 @@ your task.
 
 ## R environment in cloud containers
 
-R is not preinstalled. `shared/setup/install-r-opal.sh` installs R 4.6.2,
-opal (dev), r4ss and Quarto into `/opt/renv46`: R, compilers, system
-libraries and Quarto from conda-forge, and every R package built from source
-through `git clone` (`shared/setup/install-from-mirrors.R`; CRAN and GitHub
-HTTP are blocked, and conda-forge's R packages are not built for R 4.6). The
-packages are those of opal's `renv.lock` at their locked versions (as in
-opal's CI) plus r4ss and what the sandbox scripts load. It takes about
-30 minutes, so run it in the background:
+R is not preinstalled. Run
 
 ```bash
-bash shared/setup/install-r-opal.sh > /tmp/install-r.log 2>&1
+bash shared/setup/install-r-opal-fast.sh > /tmp/install-r.log 2>&1
 ```
+
+It downloads the prebuilt `/opt/renv46` from the sandbox release whose tag
+matches `shared/setup/r-env-recipe.txt` (about a minute), verifies its
+checksum, checks it (`shared/setup/check-r-env.sh`) and falls back to the full
+build if anything fails. The full build, `shared/setup/install-r-opal.sh`,
+installs R 4.6.2, opal (dev), r4ss and Quarto into `/opt/renv46`: R,
+compilers, system libraries and Quarto from conda-forge, and every R package
+built from source through `git clone` (`shared/setup/install-from-mirrors.R`;
+CRAN and GitHub HTTP are blocked, and conda-forge's R packages are not built
+for R 4.6). The packages are those of opal's `renv.lock` at their locked
+versions (as in opal's CI) plus r4ss and what the sandbox scripts load. It
+takes about 40 minutes, so run it in the background. When you change what the
+build installs (R, `OPAL_REF`, packages), edit `r-env-recipe.txt` too: the
+`r-env-release` workflow then publishes a new release (sessions cannot create
+releases themselves).
 
 In each new shell afterwards:
 

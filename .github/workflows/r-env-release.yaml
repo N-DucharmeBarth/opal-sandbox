@@ -1,0 +1,62 @@
+# Builds the prebuilt R environment (/opt/renv46, see shared/setup/) and
+# publishes it as a release asset, tag r-env-<date>-<hash of r-env-recipe.txt>.
+# Skipped when a release for that recipe hash already exists.
+name: r-env-release
+
+on:
+  push:
+    branches: [main, claude/sandbox-prebuilt-r-env]
+    paths:
+      - "shared/setup/**"
+      - ".github/workflows/r-env-release.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# One build at a time for any branch: a queued run checks for the release the
+# running one published, so the same recipe is never built or tagged twice.
+concurrency:
+  group: r-env-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag
+        id: tag
+        run: |
+          hash=$(sha256sum shared/setup/r-env-recipe.txt | cut -c1-8)
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+          echo "tag=r-env-$(date -u +%Y%m%d)-$hash" >> "$GITHUB_OUTPUT"
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
+            --jq ".[] | select(.tag_name | test(\"^r-env-[0-9]{8}-$hash\$\")) | .tag_name" | head -1)
+          if [ -n "$existing" ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; echo "Release $existing already exists; skipping."; fi
+
+      - name: Build R environment
+        if: steps.tag.outputs.exists != 'true'
+        run: |
+          sudo chown "$USER" /opt   # the installer creates /opt/renv46
+          bash shared/setup/install-r-opal.sh
+
+      - name: Pack
+        if: steps.tag.outputs.exists != 'true'
+        run: |
+          command -v zstd >/dev/null || sudo apt-get install -y zstd
+          tar -C /opt -cf - renv46 | zstd -T0 -12 -q -o renv46.tar.zst
+          sha256sum renv46.tar.zst > renv46.tar.zst.sha256
+          ls -l renv46.tar.zst
+
+      - name: Release
+        if: steps.tag.outputs.exists != 'true'
+        run: |
+          gh release create "${{ steps.tag.outputs.tag }}" renv46.tar.zst renv46.tar.zst.sha256 \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "R environment ${{ steps.tag.outputs.tag }}" \
+            --notes "Prebuilt /opt/renv46 for shared/setup/install-r-opal-fast.sh. Recipe hash ${{ steps.tag.outputs.hash }}. Unpack only at /opt/renv46."

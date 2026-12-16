@@ -1,0 +1,12 @@
+# Inputs of the prebuilt R environment. The release tag is
+# r-env-<date>-<first 8 hex of sha256 of this file>. Change this file whenever
+# install-r-opal.sh or install-from-mirrors.R would install something else
+# (R, OPAL_REF, conda packages, extra R packages); that makes the next
+# install-r-opal-fast.sh run fall back to the full build until a new
+# release is packed (shared/setup/pack-r-env.sh).
+platform=linux-64
+prefix=/opt/renv46
+r-base=4.6.2
+OPAL_REF=02a0ad2ffcbdee4dafcd811474ed40319cb2b430
+conda=gxx_linux-64 gcc_linux-64 gfortran_linux-64 make cmake pkg-config libcurl openssl libxml2 libxml2-devel zlib icu freetype harfbuzz fribidi fontconfig expat libpng libjpeg-turbo libtiff libwebp libuv libgit2 quarto
+r-extra=github:r4ss/r4ss this.path data.table yaml testthat knitr rmarkdown patchwork kableExtra forecast ggridges reshape2 viridis ellipse microbenchmark mvtnorm posterior sparseinv loo circular sn statmod rapidjsonr slam clue skmeans movMF rstan furrr future gh remotes coda corpcor

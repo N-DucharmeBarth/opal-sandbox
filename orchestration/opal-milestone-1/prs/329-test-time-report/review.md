@@ -139,3 +139,57 @@ Not run hosted; simulated locally and reasoned through. It works for a fork PR i
 * Full suite at `e7a196b`, `NOT_CRAN=true`, `OPAL_SOURCE_ROOT=/home/user/opal`, installed package: `[ FAIL 0 | WARN 32 | SKIP 5 | PASS 12046 ]` over 79 files. The skips are the usual ones (extended, benchmark, self-test, one wcpo_bet case). `test-test-times-report.R` ran: 4 tests, 10 expectations, none skipped or failed.
 * Plain `R CMD check --no-manual --ignore-vignettes` of the built tarball, test variables unset: tests OK, `Status: 2 NOTEs`, both from before this PR (`.renvignore` hidden file; `head`/`tail` without `utils::` in `R/`, also in the hosted runs). No times CSV written. "checking for unstated dependencies in 'tests' ... OK".
 * Hosted runs read: 50012900256, 50018009822, 50021763967 (jobs, logs; artifacts of the first two; the demo's artifact host was refused by this session's network).
+
+## Fix check (c8fdaaa on fork `tmp-329-review-fixes`)
+
+Scope: the fix diff `e7a196b..c8fdaaa` (6 files, +210/-53), a mutation check, the touched test file, and the edge cases the orchestrator listed.
+
+**Result: S1, S2, S3 and N1-N6 fixed; S4's code is fixed but its test does not cover it (one should-fix: a missing test). One new nit.**
+
+### Mutation check
+Each fix reverted in a copy of `dev/test-times-report.R`, then `test-test-times-report.R` run against it (unmutated: 7 of 7 pass, none skipped):
+
+| Reverted | Failing test |
+| --- | --- |
+| S1 normalisation (`speed <- 1`) | "runner speed differences do not warn, a uniform backstop does" |
+| S1 raw 60% backstop | the same test |
+| S2 growth condition on changed files | "a changed slow file warns only if it grew, a new one if over 60 s" |
+| S4 rule (back to `is_new \| file %in% changed` with a diff) | **none: the mutant passes** |
+| N2 baseline total over common files only (back to the full total) | none (the note is computed separately, so the test still finds it) |
+| S3 file wall time (`tests/testthat.R`) | not testable in the suite; checked by hand below |
+
+**F1 (should-fix). S4 has no test.** `tests/testthat/test-test-times-report.R:58-60` checks that a slow file *in the baseline* but not in the diff is not flagged, which passed before the fix too. The S4 case is a file *absent from the baseline* (a stale baseline) that is not in the PR diff. Failure scenario: a later edit restores `is_new | ...` and stale-baseline files warn on every PR again, with the suite green. Verified (mutant passes). Fix: add `stale <- rbind(b, data.frame(file = "test-merged-earlier.R", seconds = 90))`, `expect_equal(n_warn(e$test_times_report(stale, b, "test-r01.R"), "took"), 0)`, and the same with `NULL` gives 1 warning (already covered by the "without a PR diff" test).
+
+**F2 (nit). The N2 total change is untested.** Add to the partial-run test: `expect_match(summary, "raw \\+0%")` for `b[1:6, ]` against `b`.
+
+### S3 by hand
+The fixed `tests/testthat.R` in a scratch test directory: the file with a 4 s file-level `Sys.sleep()` is recorded as `seconds` 4.02, `test_seconds` 0.01. With a deliberately failing test: exit 1 with the variable set and unset, output identical apart from timings, CSV written. Condition 2 still holds. On hosted run 50032955710 the wall-time and per-test sums agree to 1.7 s over 80 files (1085.8 against 1084.1 s), so the old baseline (per-test sums) is comparable with the new `seconds` (wall time).
+
+### Edge cases (orchestrator's list and more)
+`test_times_report()` on the real baseline; every case gives a readable summary, none errors:
+
+| Case | Result |
+| --- | --- |
+| Fewer than 8 reference files (all but 5 of the files of 5 s or more changed) | speed 1, note "Fewer than 8 reference files" |
+| All files changed | the same |
+| PR deletes 6 files of 5 s or more | baseline total over the remaining files (812 s, +0%), note "6 baseline file(s) have no time in this run" |
+| Baseline without a `seconds` column | `read_times()` gives NULL, note "No baseline ... was readable" |
+| Speed ratio 0 (every current time 0) | speed reset to 1; "-100%", no warning |
+| Reference baseline times all 0 | no reference files (they need 5 s or more), speed 1, note; the total warns (+1795% on a 52 s baseline), which is correct for such a baseline |
+| Inf current times | "Inf s", a total warning; no error |
+| Negative times | "-200%", no warning; no error |
+| All current rows non-numeric | "0 s over 0 files" and notes for both |
+| NA file name | the row is dropped, but the note says "missing or non-numeric time" (F3) |
+| Slow runner x1.26, unchanged | speed 1.26, adjusted +0%, no warning (S1 fixed) |
+| Slow runner, `test-opal-setup.R` touched (+2 s) | no warning (S2 fixed) |
+
+**F3 (nit).** `dev/test-times-report.R` `clean_times()`: a row with a missing file name is reported as "a missing or non-numeric time". Say "a missing file name or time".
+
+### Design note (no change asked)
+When the speed is not estimated (a PR that changes most of the slow test files), the factor falls back to 1, so runner noise can trip the 25% total warning again. The note says why; that is acceptable. Optionally, in that case use only the raw 60% threshold.
+
+### Other checks
+* CONTRIBUTING: the thresholds match the code (normalised total 25%, raw 60%, new file 60 s, changed file 60 s and growth over max(15 s, 25%)); D1's figure (16 min of tests, 24 min for the job) is now stated; the refresh duty (maintainer at the benchmark refresh, and a PR that adds or removes files updates its rows) answers S4's documentation half.
+* N1: `Rscript --no-init-file` is in the workflow. The hosted run 50032955710 ran the tmp workflow's copy, which still lacks the flag, so the flag itself has not run hosted; it is a standard Rscript option.
+* Hosted run 50032955710 (`tmp-329-review-run`, push, success): one annotation, for `test-zz-demo-slow.R` (90 s, new); no total warning.
+* The pull_request path is unchanged by the fix (same step); the earlier simulation stands.

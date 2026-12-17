@@ -78,3 +78,6 @@ Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choic
   * one file per setup phase;
   * deleting the temporary legacy adapter when the new engine lands, which removes most conversion code;
   * the form registry as the single source of form facts (already proposed).
+* From the Gemini review of #322 / PR 330 (0.2.3 thread):
+  * **DQ2, for the estimated-F and catch-likelihood stages (6/10, R15):** with a catch likelihood, missing catch (`NA`, MFCL's `-1`) and observed zero catch (`0`) are no longer equivalent. Missing means "omit this cell's catch term, F may be > 0"; zero is an observation. #322 rejects `NA` and advises "set to 0", which is right for conditioned catch only. Reserve a missing-catch representation in `opal_data()`/CONFIG-SPEC (`data_missing_value` exists), and scope `catch_reconstruction` to conditioned-catch fleets.
+  * **DQ1, for partitions:** the invalid-catch check assumes 3-D catch and returns nothing otherwise. Make it fail closed, with partition columns, when catch gains a dimension.

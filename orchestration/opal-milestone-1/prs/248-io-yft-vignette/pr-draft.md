@@ -22,7 +22,7 @@ Also: `inst/extdata/io_yft_new_interface_cache.rds` (stored fits and C2's estima
 
 ## Render time and CI
 
-Rendered locally with Quarto: see notes.md for the measured time. R CMD check builds with `--no-build-vignettes` and checks with `--ignore-vignettes`, so the article costs only the pkgdown job (and `render-rmarkdown.yaml`, which renders changed `vignettes/*.qmd` on push). Fits are cached; the render runs the setup, objectives and one fit check.
+Rendered locally with Quarto in 3 min 4 s (one core). R CMD check builds with `--no-build-vignettes` and checks with `--ignore-vignettes`, so the article costs only the pkgdown job (and `render-rmarkdown.yaml`, which renders changed `vignettes/*.qmd` on push). Fits are cached; the render runs the setup, objectives and one fit check.
 
 ## Findings for issue drafts (not fixed here)
 
@@ -37,4 +37,4 @@ Rendered locally with Quarto: see notes.md for the measured time. R CMD check bu
 ## Test plan
 
 * `test-io-yft-new-interface.R` (about 95 s, `skip_on_cran()`): Part 2's configuration against the 0.2.0 inputs at C2's estimates; Part 1's stored estimates are the optimum of the article's models (gradient < 1e-3).
-* Full suite, R CMD check, article render and pkgdown build: see notes.md.
+* Full suite (11900 passed, 0 failed), R CMD check with the CI arguments (0 errors, 0 warnings, 2 NOTEs present on dev), article render; `check_pkgdown()` passes. The pkgdown article build and `dev/check-site-links.py` need network hosts blocked here: CI.

@@ -19,3 +19,12 @@ Edits in opal_check are local to the catch handler, the hessian_error reset and 
 
 ## Review fixes (branch tmp-328-review-fixes, on 0395c78)
 B1 helper moved next to `.opal_at_bounds_warning`; roxygenise: NAMESPACE unchanged, man/opal_check.Rd only (N1 doc text). N2 fixture refreshes runtime_id (on base the intern case now fails with the TMB Eigen "empty matrix" error). N3 pr-draft wording fixed. N4, D1, D2 left.
+
+## Gemini round (branch tmp-328-gemini-fixes, on d2920ec)
+* B1: legacy opal_fit with random effects and intern/integrate (or NA in stored parameters): snippet no longer uses `y$parameters`, says the stored ones are unreliable and takes the user's `parameters`. Fixtures from real RTMB::MakeADFun(random = "log_cpue_q", intern = TRUE) and integrate = list(log_cpue_q = list(method = "laplace")) (both cheap); the snippet runs verbatim and builds, the stored parameters fail with NA.
+* S2/DQ2: `.opal_bundled_model_aliases()` (get-data.R) is the one alias source; the snippet normalises as `.resolve_bundled_model()` (tolower, "-" -> "_").
+* S3: `.opal_read_check_args()` returns unless makeadfun_args is a list and validates names first.
+* S4: tests for `listed = FALSE` with 7 rows, and stale / errored `validation$fit` in opal_mcmc().
+* N5: needless skip and trailing comma removed. N6: errored scope = "mcmc" metrics pinned (`list()`); lifecycle comment lists all criteria.
+* DQ1: one NEWS sentence in pr-draft.md / pr-body.md. DQ3 left.
+* Mutations (each fix reverted alone): all caught by its test.

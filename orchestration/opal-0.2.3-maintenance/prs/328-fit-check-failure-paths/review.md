@@ -51,3 +51,20 @@ When the reduced Hessian decides, the full-Hessian factorisation error is droppe
 * **Touched test files at head**: blas-check, converged-at-bounds, makeadfun-args-reserved pass.
 * **Test integrity** (R/ reverted to 80a27ec in a copy): blas-check 3 failures (l.213, 214, 224), converged-at-bounds 5 failures (l.293, 294, 311, 331, 334), makeadfun-args-reserved 2 failures + 1 error at l.204-206. Legacy assertions run individually on base: all three fail (see N2 for why); pass at head. No weakened assertions, no new skips beyond `skip_if_not_installed("posterior")`; temp files `on.exit(unlink())`; `local_mocked_bindings` scoped; no options/env/setwd leaks.
 * Edits in `opal_check()` are local (reset line, handler, two BLAS call sites) — rebase onto #322 should be simple.
+
+## Fix check, Gemini round (5ece708)
+
+Checked `git diff d2920ec 5ece708` (detached at origin/tmp-328-gemini-fixes). Nothing committed or pushed.
+
+* Rows: B1, S2/DQ2, S3, S4, N5, N6 resolved as decided.
+* Tests: makeadfun-args-reserved, converged-at-bounds, blas-check pass (get_data aliases: test-data-accessors was not run; the alias test lives in makeadfun-args-reserved).
+* Mutations (scratch copy /tmp/fc328, deleted): B1 reverted -> 3 failures; S3 reverted -> 1 failure; S2 reverted (exact-match model) -> 5 failures. All caught.
+* Valid inputs probed, none rejected or mishandled:
+  * legacy fit, random but only ADreport, no intern/integrate: snippet keeps `y$parameters`;
+  * legacy fit with intern and no random: keeps `y$parameters`, no "unreliable";
+  * opal_obj saved with "Baseline"/"opal-baseline": `model` kept; "my_model"/NULL: dropped;
+  * `.opal_bundled_model_aliases()` against `.resolve_bundled_model()`: no drift (lower, upper, "-" forms);
+  * makeadfun_args `list()`, `list(ridge.correct=FALSE)`, `list(intern=FALSE)`: read fine; NULL gives "`opal_fit` is missing: makeadfun_args", an existing validation message;
+  * `list(TRUE, intern=TRUE)`: "non-empty, unique names";
+  * v6 extdata: assessment_example, io_yft_age_sf_fit, opaka_quickstart_fit read. mcmc_fit.rds and opaka_mcmc_fit.rds are raw tmbfit objects (not Opal files) and fail the same way on d2920ec.
+* New findings: none.

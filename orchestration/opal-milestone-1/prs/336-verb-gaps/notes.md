@@ -1,0 +1,41 @@
+# #336 verb gaps and setup defects: worker notes
+
+Fork branch `336-verb-gaps` (one commit, 0df7835, on upstream/dev 2aecdde). Design approved by the orchestrator, with item 5 changed (setup, not the verb).
+
+## What changed
+| Item | Change | Files |
+| --- | --- | --- |
+| 1 `weights()` | `lambda`, `var_adjust`, `n_cap`: one value, one per target (in `target` order), or named by target. Named = subset, others untouched; with `target = NULL` any known fleet/index may be named and gets a row. Unknown name -> `verb_unknown_target`; wrong length -> `verb_value` naming both sizes. A target given no value keeps `origin`. | `R/opal-verbs.R` |
+| 2 `vary(by_mirror())` | `target` may be several names; loops the single-target path (same result as repeated calls). Other patterns with several targets: `verb_value`. Duplicates: `verb_value`; `of` among targets: `verb_mirror_self`. | `R/opal-verbs-vary.R` |
+| 3 `init_from()` | New class `legacy_shape`: an element whose size differs from the configuration's (length 1 is still recycled) stops, naming both sizes. Sizes now come from `.opal_legacy_size()`, shared with the adapter. | `R/opal-legacy.R` |
+| 4 `use = FALSE` | `opal_setup()` already compared only `use = TRUE` rows. The failing check was the **adapter** (`.opal_adapter_compositions`), which took `unique()` over all rows and named `r$target[1]`. It now uses the fitted rows (all rows if none is fitted) and names the fitted fleets and the columns that differ. | `R/opal-legacy.R` |
+| 5 dispersion | In `opal_setup()`: an estimated `length_comp_theta`/`weight_comp_theta` row whose fleet's rows of that component are all `use = FALSE` is mapped off (adapter parameter table) and reported by the new message `setup_dispersion_unused`. The table is unchanged, so `use = TRUE` restores with no logic. Hand-fixed rows give no message. | `R/opal-setup.R`, `R/opal-legacy.R` |
+| 6 `initial_f` | Don't require: a fleet with **no catch rows** and no `initial_f` row gets a fixed row at the engine's default (`log(1e-8)`, origin `"preset"`) in the adapter's parameter table (as the comp-theta rows already are). A fleet with catch and no row is still reported (`setup_parameter_value`). With no `initial_f` rows at all nothing changes. | `R/opal-legacy.R` |
+
+CONFIG-SPEC: `weights()` and `vary()` rows, new `setup_dispersion_unused` (9.4, `**`) and `legacy_shape` rows; catalogue test lists `setup_dispersion_unused` as tested in `test-verb-gaps.R`.
+
+## Item 6 justification
+CONFIG-SPEC lists `initial_f` as a fleet parameter in the 0.2.0 layout (`log_init_F_f`, one per fleet, 1541) but `initial_state()` is documented (spec 1373, roxygen) to write fisheries only. Writing rows for index fleets would add meaningless fixed rows the user never asked for. The filled value is the engine's own default, fixed (not in `map`), finite; the test builds the objective and checks `fn` and `gr` finite at the start (with an index fleet).
+
+## Regression tests, failing on dev
+`tests/testthat/test-verb-gaps.R` (8 tests, ~11 s including package load; model builds are tiny). Run against dev's `R/` (stash of the changes): `[ FAIL 13 | PASS 8 ]`; with the fix `[ FAIL 0 | PASS 39 ]`. The full output on dev is in `dev-failure-output.txt`. Failing lines by defect:
+* 3 `init_from()`: test-verb-gaps.R:88, 90, 92 (no error; scrambled values written silently).
+* 4: :101 (error naming `'ll'`, the fitted fleet, when `ps` is disabled).
+* 5: :124-126 (no message, `log_lf_tau` map keeps `ps` estimated).
+* 6: :142 (`initial_f` of 'survey' missing).
+* Verbs: :36, :57-61, :73 (vector rejected).
+
+Fixture for 3: a 3-fleet configuration with a fit from a 4-fishery model (par_sel 4 x 6 against 3 fleets); 20-against-17 is the same shape error. The test does not build the review's actual split index model (needs a vignette-sized fit).
+
+## Verification
+* Full suite, `NOT_CRAN=true OPAL_SOURCE_ROOT=/home/user/opal`, `load_all`: 0 failures, 0 errors, 6 skips, 32 warnings (same kind as before: not checked against a dev baseline run).
+* R CMD check: see end of this file.
+* Slowest files unchanged (`test-opal-setup.R` 171 s, `test-opal-legacy.R` 164 s with load_all).
+
+## Notes for the orchestrator
+* Roxygen run with the installed roxygen2: only `vary.Rd` and `weights.opal_config.Rd` changed.
+* The `weights()` docs now say `use = FALSE` also drops the dispersion estimate (via setup).
+* For the IO yft article (PR 332 rebase): replace the per-fleet loop with `weights(cfg, "length_composition", var_adjust = c(...))`.
+
+## R CMD check
+`R CMD build --no-build-vignettes`, then `check --no-manual --ignore-vignettes --no-tests` (tests run separately above with NOT_CRAN and OPAL_SOURCE_ROOT): Status 2 NOTEs, no errors or warnings; examples OK (including the new `weights()` and `vary()` examples). The NOTEs are the hidden `.renvignore` and unimported `head`/`tail` in the composition code, neither touched by this PR.

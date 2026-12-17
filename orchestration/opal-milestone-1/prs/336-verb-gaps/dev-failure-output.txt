@@ -1,0 +1,110 @@
+Saving _problems/test-verb-gaps-37.R
+Saving _problems/test-verb-gaps-58.R
+Saving _problems/test-verb-gaps-60.R
+Saving _problems/test-verb-gaps-62.R
+Saving _problems/test-verb-gaps-73.R
+Saving _problems/test-verb-gaps-89.R
+Saving _problems/test-verb-gaps-91.R
+Saving _problems/test-verb-gaps-93.R
+Saving _problems/test-verb-gaps-101.R
+Saving _problems/test-verb-gaps-124.R
+Saving _problems/test-verb-gaps-125.R
+Saving _problems/test-verb-gaps-126.R
+Saving _problems/test-verb-gaps-142.R
+[ FAIL 13 | WARN 0 | SKIP 0 | PASS 8 ]
+
+══ Failed tests ════════════════════════════════════════════════════════════════
+── Error ('test-verb-gaps.R:36:3'): weights() takes one value per target, named or in order ──
+<opal_verb_value/opal_condition/error/condition>
+Error: weights(): `lambda` must be one number >= 0.
+Backtrace:
+    ▆
+ 1. ├─stats::weights(...) at test-verb-gaps.R:36:3
+ 2. └─opal:::weights.opal_config(...)
+ 3.   └─opal (local) num(lambda, "lambda", function(x) x >= 0, "one number >= 0") at opal/R/opal-verbs.R:701:3
+ 4.     └─opal:::.opal_verb_numeric(verb, x, name, na_ok = na_ok, rule = rule) at opal/R/opal-verbs.R:697:5
+ 5.       └─opal:::.opal_verb_value(...) at opal/R/opal-verbs.R:75:5
+ 6.         └─opal:::.opal_abort(...) at opal/R/opal-verbs.R:33:3
+── Failure ('test-verb-gaps.R:57:3'): weights() reports unknown names and wrong lengths ──
+Expected `weights(cfg, "length_composition", var_adjust = c(zz = 1))` to throw a error with class <opal_verb_unknown_target>.
+── Failure ('test-verb-gaps.R:59:3'): weights() reports unknown names and wrong lengths ──
+Expected `weights(cfg, "length_composition", "ll", var_adjust = c(ps = 1))` to throw a error with class <opal_verb_unknown_target>.
+── Error ('test-verb-gaps.R:61:3'): weights() reports unknown names and wrong lengths ──
+<opal_verb_value/opal_condition/error/condition>
+Error: weights(): `var_adjust` must be one number > 0.
+Backtrace:
+     ▆
+  1. ├─testthat::expect_error(...) at test-verb-gaps.R:61:3
+  2. │ └─testthat:::expect_condition_matching_(...)
+  3. │   └─testthat:::quasi_capture(...)
+  4. │     ├─testthat (local) .capture(...)
+  5. │     │ └─base::withCallingHandlers(...)
+  6. │     └─rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
+  7. ├─stats::weights(...)
+  8. └─opal:::weights.opal_config(...)
+  9.   └─opal (local) num(var_adjust, "var_adjust", function(x) x > 0, "one number > 0") at opal/R/opal-verbs.R:702:3
+ 10.     └─opal:::.opal_verb_numeric(verb, x, name, na_ok = na_ok, rule = rule) at opal/R/opal-verbs.R:697:5
+ 11.       └─opal:::.opal_verb_value(...) at opal/R/opal-verbs.R:75:5
+ 12.         └─opal:::.opal_abort(...) at opal/R/opal-verbs.R:33:3
+── Error ('test-verb-gaps.R:73:3'): vary(by_mirror()) takes several targets ────
+<opal_verb_value/opal_condition/error/condition>
+Error: vary(): `target` must be one name (a non-empty string).
+Backtrace:
+    ▆
+ 1. ├─testthat::expect_identical(...) at test-verb-gaps.R:73:3
+ 2. │ └─testthat::quasi_label(enquo(object), label)
+ 3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
+ 4. └─opal::vary(cfg, "selectivity_length", c("ps", "survey"), by = by_mirror("ll"))
+ 5.   └─opal:::.opal_verb_string(verb, target, "target") at opal/R/opal-verbs-vary.R:190:5
+ 6.     └─opal:::.opal_verb_value(verb, argument, "one name (a non-empty string)") at opal/R/opal-verbs.R:62:5
+ 7.       └─opal:::.opal_abort(...) at opal/R/opal-verbs.R:33:3
+── Failure ('test-verb-gaps.R:88:3'): init_from() stops when an element's size does not match the configuration ──
+Expected `init_from(cfg, list(par_sel = matrix(0.5, 4, 6)))` to throw a error with class <opal_legacy_shape>.
+── Failure ('test-verb-gaps.R:90:3'): init_from() stops when an element's size does not match the configuration ──
+Expected `init_from(cfg, list(log_init_F_f = rep(-3, 4)))` to throw a error with class <opal_legacy_shape>.
+── Failure ('test-verb-gaps.R:92:3'): init_from() stops when an element's size does not match the configuration ──
+Expected `init_from(cfg, list(rdev_y = rep(0, 5)))` to throw a error with class <opal_legacy_shape>.
+── Error ('test-verb-gaps.R:101:3'): a fleet with use = FALSE need not match the fitted fleets' composition options ──
+<opal_setup_likelihood/opal_setup_errors/opal_condition/error/condition>
+Error: Likelihood for length_composition of 'll': add_to_comp, n_cap and tails take one value per composition component on this engine.
+Backtrace:
+     ▆
+  1. ├─testthat::expect_s3_class(gap_quiet(opal_setup(off)), "opal_setup") at test-verb-gaps.R:101:3
+  2. │ └─testthat::quasi_label(enquo(object))
+  3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
+  4. ├─gap_quiet(opal_setup(off))
+  5. │ ├─base::suppressWarnings(suppressMessages(expr)) at test-verb-gaps.R:4:14
+  6. │ │ └─base::withCallingHandlers(...)
+  7. │ └─base::suppressMessages(expr)
+  8. │   └─base::withCallingHandlers(...)
+  9. └─opal::opal_setup(off)
+ 10.   └─opal (local) phase(...) at opal/R/opal-setup.R:109:3
+ 11.     └─opal:::.opal_setup_phase(state, name, checks) at opal/R/opal-setup.R:79:12
+ 12.       └─opal:::.opal_setup_fail(state, phase, problems) at opal/R/opal-setup.R:206:3
+── Failure ('test-verb-gaps.R:124:3'): a disabled fleet's dispersion parameter is not estimated, and is again on use = TRUE ──
+Expected `msgs` to have length 1.
+Actual length: 0.
+── Failure ('test-verb-gaps.R:125:3'): a disabled fleet's dispersion parameter is not estimated, and is again on use = TRUE ──
+Expected `msgs` to have at least one element.
+── Failure ('test-verb-gaps.R:126:3'): a disabled fleet's dispersion parameter is not estimated, and is again on use = TRUE ──
+Expected `s$inputs$map$log_lf_tau[2]` to be identical to `factor(NA, levels = levels(s$inputs$map$log_lf_tau))`.
+Differences:
+`actual`:   "2" 
+`expected`: "NA"
+
+── Error ('test-verb-gaps.R:142:3'): initial_state(initial_f =) sets up with an index fleet and evaluates ──
+<opal_setup_parameter_value/opal_setup_errors/opal_condition/error/condition>
+Error: Parameter 'initial_f' (target 'survey', element 1) is missing from the parameters table.
+Backtrace:
+    ▆
+ 1. ├─gap_quiet(opal_setup(cfg)) at test-verb-gaps.R:142:3
+ 2. │ ├─base::suppressWarnings(suppressMessages(expr)) at test-verb-gaps.R:4:14
+ 3. │ │ └─base::withCallingHandlers(...)
+ 4. │ └─base::suppressMessages(expr)
+ 5. │   └─base::withCallingHandlers(...)
+ 6. └─opal::opal_setup(cfg)
+ 7.   └─opal (local) phase(...) at opal/R/opal-setup.R:109:3
+ 8.     └─opal:::.opal_setup_phase(state, name, checks) at opal/R/opal-setup.R:79:3
+ 9.       └─opal:::.opal_setup_fail(state, phase, problems) at opal/R/opal-setup.R:206:3
+
+[ FAIL 13 | WARN 0 | SKIP 0 | PASS 8 ]

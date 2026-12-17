@@ -525,3 +525,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * The user's prior rule: priors are evaluated on the estimation scale, the same units as the parameter, with no Jacobian. This matches CONFIG-SPEC's existing rule.
 * The user wants more comments and documentation in the idiomatic article code. Comments don't count as lines. Relayed to the #248 worker.
 * The user revised PR 334's text themselves. Don't overwrite it from pr-draft.md.
+* 19:41: the #248 Gemini fixes are at 557a6e8 on tmp-248-gemini-fixes. The fix check is held until the restructure is in, so it covers everything in one pass. I asked the worker to cut the default-tier test time added by the article tests (currently ~107 s) to under 60 s.

@@ -233,3 +233,44 @@ The article tries to be three documents: a first tutorial, a reference showing e
 7. **What stage 1a does not run** (today's table) and **where next** (the cross-model article, the developer article on 0.2.0 equivalence).
 
 Display convention throughout: `subset(cfg$parameters, ...)` or `summary(cfg)`, never `x[x$a == ... & x$b %in% ..., c(...)]`.
+
+## Follow-up: the restructured article (2026-12-17)
+
+Read: `vignettes/io-yft-new-interface.qmd` at fork `tmp-248-gemini-fixes` 0f1021d, source only (not rendered, no fits re-run). One value check was run: the scalar biology behind the `exp(p$log_...)` expressions.
+
+### 1. Does it read as the elegant interface?
+
+Mostly yes. The refined model is now the idiomatic build: nine short sections, each one call followed by the rows it writes, with no 0.2.0 map, parameter list or `lambda = 4`. The replication is out of the way, and the stage-1a table is at the end. A reader sees a model after about 20 lines of code and a C2-like model after about 40 more. The honest sentences where a verb is missing ("until `weights()` takes one value per fleet", "no verb or `biology()` argument writes the multipliers yet") read well and set the right expectation.
+
+What still holds it back is the first half, which was carried over almost unchanged, and a few places where the refined model still speaks in 0.2.0's terms.
+
+### 2. What still reads as clunky
+
+| # | Where | What | Kind |
+| --- | --- | --- | --- |
+| 1 | `weights-tails` and the text around it (lines 141-166) | The first verb the reader meets still writes a value that is already the default, after a 9-line paragraph on SS3's generalised size bins, shown with `lk[which(...), c(...)]` and a direct edit written out in prose. The refined model then switches those compositions off, so the explanation serves nothing later. | Article |
+| 2 | `r-biology` | `exp(p$log_L1)`, `exp(p$log_k) * 4`, `exp(p$log_CV1)`, `exp(p$log_sigma_r)` unpack a 0.2.0 parameter list. They are 22, 145, 0.455, 0.1 and 0.6 (checked). One comment is garbled ("default: no default, required"). | Article |
+| 3 | `not-run` | Still builds `bio_demo`, a copy of `bio`, which is now defined above it. | Article |
+| 4 | `fit1-metrics`, `parameter-rows` | The first still digs in `fit1$validation$fit$metrics` for what `opal_check()` printed. The second still uses `pt[pt$quantity == ..., c(...)]` while the refined model uses `subset()`; and the `subset(...)[rows, c(cols)]` displays could use `select = `. | Article |
+| 5 | `r-compare` | Eight lines of `rbind()`, `sapply()` and a local `terminal()` helper with an off-by-one index, at the point where the article should be at its simplest. | Article now (store the table in the cache); interface later (outputs, stage 1b) |
+| 6 | Selectivity text | "the four fisheries whose curves C2 made asymptotic by fixing parameters" explains the choice by 0.2.0's history. An assessor wants the fishery reason: three longline fisheries and one purse seine take large fish, so their selectivity is asymptotic. "C2" appears about a dozen times in the user article. | Article |
+| 7 | Lines 42 and 66 | The sentence that the not-run list is at the end appears twice. | Article |
+| 8 | End of the refined model | No plot and no `opal_data_weights()` for the refined fit; the first model has both. The comparison is a table of likelihood terms only. | Article |
+| 9 | `r-weights` loop | One `var_adjust` per call. | Interface: gap C1 |
+| 10 | `r-mirror` | Two `vary()` calls for one mirror. | Interface: gap C5 |
+| 11 | `r-selectivity` | `index = 4`, with a sentence listing what the six slots mean. | Interface: gap C3 |
+| 12 | `r-growth` | Seven lines of table surgery. | Interface: gap C2 |
+| 13 | `r-bias` | Break points in step numbers, engine argument names. | Interface: gap C4 |
+| 14 | `data-weights` | `opal_data_weights(fit1, cfg1)` takes the configuration again although the fit was built from it. | Interface: not in my earlier list; small, stage 1b |
+
+I could not read the upstream issues, so rows 9-13 name this review's gap numbers; the orchestrator maps them to #336, #337 or stage 1b.
+
+### 3. Edits worth making before merge
+
+1. **Replace the `weights-tails` subsection.** Delete the generalised-size paragraph and the no-op call. Show "a verb and the rows it writes" on the multinomial switch that the next section already makes: the call, `subset(cfg1_mn$likelihood, component == "length_composition", select = c(target, distribution, origin))[1:3, ]`, and one sentence that the same edit by hand gives an `identical()` configuration. Keep `tails` as one sentence in the composition-weighting section.
+2. **Type the scalar biology in `r-biology`.** `growth = c(L1 = 22, L2 = 145, k = 0.455, A1 = 0.25, A2 = 7)`, `growth_cv = 0.1`, `sigma_r = 0.6`; keep `d$...` for the vectors at age only, drop `p`, and fix the garbled comment.
+3. **Tidy the first model's leftovers.** Reuse `bio` in `not-run`; delete `fit1-metrics`; use `subset(..., select = )` in `parameter-rows`; delete the duplicate sentence at line 66.
+4. **Simplify `r-compare`.** Store the two-row comparison in the cache next to the fit (the generator already computes its parts) and print it, so the helper and the `sapply()` go. Add `plot_biomass_spawning(fit_r)` or the two depletion series side by side.
+5. **Say it in fishery terms.** In the selectivity section give the fishery reason for the four asymptotic fleets and keep "C2" for the comparison section and the link to the developer article.
+
+None of these changes a number or a test except edit 4, which adds one cache element.

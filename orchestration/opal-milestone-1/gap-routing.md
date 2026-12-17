@@ -115,3 +115,4 @@ Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choic
   * The clamp and the bound failure modes are still untested in-model.
   * NUTS SDs are closer to the delta SEs than normal draws (B/B_MSY 0.128 against delta 0.123 and normal-draw 0.162).
 * #340 (posted 2026-12-17; was proposed as): an early stage 1b issue, finished before the engine swap. io-yft three ways: penalised recruitment deviations, Laplace random effects with sigma_R, NUTS. Reports estimates and SEs, time, and diagnostics (R-hat, ESS, divergences). A dev/vignettes article from a cache, plus an extended-tier smoke test. The draft waits for the user's go-ahead. The slow default MCMC metric is a finding to include.
+* Stage 9 (#336 review D3): the 1e-8 initial-F fill for fleets without catch (adapter default) should be revisited with the initial-state rework.

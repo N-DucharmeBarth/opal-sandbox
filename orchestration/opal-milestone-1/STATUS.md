@@ -432,3 +432,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-17: PR 326 merged (main b9c12b4). Release v0.2.2 created early by user: tag v0.2.2 points at e02006d (0.2.1); fix = delete release+tag, recreate on b9c12b4.
 - 2026-12-17: v0.2.2 released (tag on b9c12b4 after a delete/recreate). main-into-dev-0.2.2 (4c5c6e9) pushed to fork: DESCRIPTION/NEWS/README only, conflicts resolved to dev. Release devlog pushed. Release worker and reviewer archived.
 - 2026-12-17: user opened PR 327 (main-into-dev-0.2.2, head 4c5c6e9) and issue #328 (issue draft 26, 0.2.3 maintenance).
+- 2026-12-17: PR 327 merged (dev b264781, version 0.2.2). Conflict check: PR 324 merges clean. Devlog pushed. 0.2.2 maintenance milestone complete (user may close it).

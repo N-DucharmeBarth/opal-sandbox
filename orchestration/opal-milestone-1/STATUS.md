@@ -488,3 +488,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-17 morning: summary to user. Open: PR 330 (#322) and 331 (#328) opened overnight by user via 0.2.3 thread. Ready to open: #248 (e426763), #329 (763acb2); #319 (85e908e) waits on the timeout decision. dev still 80a27ec.
 - 2026-12-17: #248 opened as PR 332 (gh pr create hit a transient GraphQL error; REST fallback worked; milestone and project set).
 - 2026-12-17: user decision for #319: keep both setup cases gated, raise the timing-ab PR step timeout 20 -> 30 min. Worker making it on tmp-319-timeout.
+- 2026-12-17: #319 timeout commit bb4c0ad checked (benchmark.yaml PR path 20 -> 30; CONTRIBUTING); fork 319-r-side-benchmarks fast-forwarded 85e908e -> bb4c0ad, merges clean on dev. Gemini prompt written; open command to user.

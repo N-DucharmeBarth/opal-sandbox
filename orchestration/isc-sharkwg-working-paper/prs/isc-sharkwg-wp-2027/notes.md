@@ -434,3 +434,41 @@ opal's own prediction does, which gives 0.84-1.07. Index numbers unchanged.
 * Local render (Quarto 1.11.9, TeX Live from apt, lualatex; scratch copy
   with the parent CSL `elsevier-harvard` as before): pdf 19 pages, docx,
   html exit 0; no `??`; gap table (page 12) and figures 5-6 checked.
+
+## Prose polish (W6, 2026-12-17)
+
+User request via the orchestrator: no dashes as punctuation, no
+sentence-initial "Because", no bold paragraph openers, a smoother "State
+of development and roadmap", and a rewrite of the "nothing in this paper
+presumes" sentence. Plan and inventory: `polish-plan.md`.
+
+* Base: fork `isc-sharkwg-wp-2027` at `200db9a` (the user's two edit
+  commits are the baseline). One commit on top, exported as
+  `patches-polish/0001-ISC-SHARKWG-WP-prose-polish.patch`; it touches only
+  `assets/isc-sharkwg-wp-2027.qmd`. Apply with `git am` on `200db9a`;
+  expected `git rev-parse HEAD^{tree}`:
+  `10657413513abc909f0b7552de5551f1d637c0c6` (checked by applying the
+  patch to a clean worktree of `200db9a`).
+* Changes: 9 dash sites (7 em-dash constructions, 2 spaced date ranges)
+  and 2 non-year ranges ("B2a to B2d", "0.84 to 1.07") rewritten; 6
+  sentence-initial "Because" and 1 clause-initial after a colon rewritten;
+  5 bold paragraph openers replaced by plain topic sentences (no `###`),
+  10 bold bullet lead-ins and 1 inline bold unbolded; roadmap section
+  reordered into five paragraphs (version used; releases since;
+  limitations and stages with Stage 1a; stage status and April target;
+  where to follow progress), table unchanged and last; decision sentence
+  replaced by plan option B; "entirely" dropped in the abstract and the
+  Role section; one long timeline sentence split.
+* Kept: en dashes in numeric ranges (years, ages, stage numbers) and in
+  tables; line 45's bold acronym letters.
+* Checks: grep finds no `---` outside YAML and table rules, no spaced
+  `--`, no Unicode dashes, no "Because", no `**` other than the acronym
+  letters. Citation keys and cross-references identical to `200db9a`
+  except one added `@sec-discussion`; numeric tokens identical except the
+  "1a and 1b" of a removed bold heading. Word diff against `200db9a` read
+  in full: no change of meaning found. Local render (Quarto from
+  `/opt/renv46`, lualatex from apt, parent CSL substituted as in the
+  earlier local render): pdf (21 pages, no `??`, no stray `**`), docx and
+  html, all without errors.
+* Not changed: the site page `assets/sharkwg-2027.qmd` has an em dash in
+  its title; left for the user.

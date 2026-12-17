@@ -134,8 +134,8 @@ Discussion (line 172, "satisfies the group's standards"; line 175).
 
 For the same reason "entirely" is dropped in the two parallel places:
 abstract (line 35) "rests entirely with the SHARKWG" becomes "rests with
-the SHARKWG"; line 172 "is entirely up to the SHARKWG" becomes "is for the
-SHARKWG to decide".
+the SHARKWG"; line 172 "is entirely up to the SHARKWG" becomes "it is for the
+SHARKWG to decide how the parallel opal model is used".
 
 ## 6. Other flow edits (modest)
 

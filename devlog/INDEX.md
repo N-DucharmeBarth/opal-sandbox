@@ -6,6 +6,7 @@ Read `README.md` for the protocol.
 - 2026-12-17 · nico · [Workflow refinements - two-worker tests, Sonnet workers, merge conflict checks, per-wave re-evaluation](nico/2026-12-17-workflow-refinements-two-worker-tests.md) · process, review, testing, cost
 - 2026-12-17 · nico · [Sandbox PR 36 merged - fast R installer runs from a private copy of shared/setup](nico/2026-12-17-sandbox-pr-36-fast-r-private-copy.md) · sandbox, setup · PR #sandbox-36
 - 2026-12-17 · nico · [PR 327 merged - main (0.2.2) merged back into dev](nico/2026-12-17-opal-pr-327-main-into-dev-0.2.2.md) · release, maintenance · PR #327
+- 2026-12-17 · nico · [PR 324 merged - bundled WCPO bigeye replaced by the WCPFC SC22 retained model](nico/2026-12-17-opal-pr-324-sc22-bigeye-fixture.md) · data, fixtures, benchmarks, testing, ci · #321, PR #324
 - 2026-12-17 · nico · [opal 0.2.2 released (PR 326, tag v0.2.2)](nico/2026-12-17-opal-0.2.2-released.md) · release, maintenance · #274, #279, #270, #288, #284, PR #326
 - 2026-12-16 · nico · [Prebuilt R environment for sandbox sessions - 39 min install down to about 1 min](nico/2026-12-16-sandbox-prebuilt-r-env.md) · infrastructure, sandbox, r-environment, github-actions, cost
 - 2026-12-16 · nico · [Sandbox PR 35 merged - prebuilt R environment is the default set-up](nico/2026-12-16-sandbox-pr-35-fast-r-setup-merged.md) · sandbox, setup, ci · PR #sandbox-35

@@ -165,3 +165,9 @@ Test-change rows (all keep the same code path and assertions unless stated):
 | `test-opal-legacy.R`, `test-opal-setup.R`, `test-opal-setup-fuzz.R` | unchanged | unchanged | they are about opal_baseline's structure (estimated selectivity, four indices, legacy round trip, recompute, the G1 setup case). `legacy_objective()` is not cached: its callers pass edited inputs, so a cache could leak between tests |
 
 Mutations on the new tests (each fails with its fix reverted): G1 (`model` not rejected with an `opal_setup`): 1 failure and 1 error; G2 (no validation): 3+ failures; G3 (`identical()` map): 3+ failures; G4 (no dims check): 3 failures; H1 (`opal_build()` strict on the stored label): the test errors; F1 (default tied to the parameters' origin): 2 failures.
+
+### Extended-test switch (user decision on the refit; commit after a3de154 on `tmp-321-test-time`)
+
+* New `OPAL_EXTENDED_TESTS` and `skip_unless_extended()` in `tests/testthat/helper-skip.R` (message names the switch). Only the quickstart refit and `opal_check()` test in `test-opal-baseline.R` uses it (still also `skip_on_cran()`). `test-coverage.yaml` sets `OPAL_EXTENDED_TESTS: true`; `R-CMD-check.yaml` does not. Documented in `.github/CONTRIBUTING.md` and the helper's comment.
+* Checked: without the switch the test is skipped (0.01 s); with it, 7 expectations pass in 191 s.
+* Estimate: the refit is 171 s of the baseline file, so R-CMD-check jobs drop to about +5 min over dev (ubuntu release about 15 min, oldrel about 20), and test-coverage stays at about 18-20 min.

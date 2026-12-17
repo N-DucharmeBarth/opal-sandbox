@@ -36,6 +36,8 @@ Data size: `data/opal_baseline_data.rda` is 3.2 MB (was 0.5 MB), from 1194 weigh
 
 ## Tests
 
+**Extended tests.** The quickstart refit and `opal_check()` of the bundled model (about 3 min) runs only with `OPAL_EXTENDED_TESTS=true`, through the new `skip_unless_extended()` helper in `tests/testthat/helper-skip.R`. The test-coverage workflow sets it, so every PR runs the refit once; R-CMD-check does not (it keeps its cheaper objective, report and bounds checks of the same model). The switch is documented in `.github/CONTRIBUTING.md`.
+
 New `tests/testthat/test-opal-baseline.R`: the bundled model reproduces 4087.164083 at its stored estimates; a quickstart refit with its bounds stays at that objective and passes `opal_check()`. Every changed expectation is in the table in opal-sandbox `orchestration/opal-milestone-1/prs/321-wcpo-bet-baseline/notes.md`; none loosens a tolerance, removes an assertion or adds a skip.
 
 ## Contract

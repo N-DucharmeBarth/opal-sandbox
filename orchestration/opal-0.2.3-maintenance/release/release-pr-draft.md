@@ -26,8 +26,9 @@ See the `# opal 0.2.3` section of `NEWS.md`.
 
 - `R CMD check --no-manual --ignore-vignettes` (R 4.6.2, `NOT_CRAN=true`): 0 errors, 0 warnings, 2 NOTEs already on `main`; suite FAIL 0, WARN 32, SKIP 7, PASS 5560.
 - `roxygenise()` leaves NAMESPACE and `man/` unchanged.
+- Opus over-arching release review: 0 blocking; its two should-fix items were wording (NEWS on `-Inf` and legacy `opal_read()`, fixed in b3f880a; the `R/opal-io.R` note below).
 - Extdata fits and a fit saved with 0.2.2 read; its refit gives the same objective (1832.41212838113).
-- The PR diffs are identical to `dev`'s except the items above.
+- The PR diffs are identical to `dev`'s except the items above, and `R/opal-io.R`, which is dev's file: PR 331 plus the `eb25e1d` (#321) bundled-alias guard that PR 331's hunk is built on. On 0.2.x the guard only drops a non-bundled `model` label from `opal_read()`'s recovery example, which is harmless because the example always passes `parameters`.
 
 ## Follow-up steps
 
@@ -49,4 +50,4 @@ See the `# opal 0.2.3` section of `NEWS.md`.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
-https://claude.ai/code/session_01DnfY2FJBRKoxpNJwiHWd41
+https://claude.ai/code/session_01DnfY2F8CtebK8mKDkRUrBG

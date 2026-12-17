@@ -4,7 +4,7 @@
 | --- | --- | --- | --- | --- |
 | #322 | 322-biology-invalid-catch | ready to open (user) | a608de3 | |
 | #328 | 328-fit-check-failure-paths | waiting for PR 324 | | |
-| release | release-0.2.3 | ready to open (user) | b3f880a | |
+| release | release-0.2.3 | PR open; Gemini NEWS fixes pushed | 2dc0f76 | |
 | #320 scoping | | not started | | |
 
 Findings by source (Claude pre-PR / fix check / Gemini / spec tests): none yet.
@@ -26,3 +26,4 @@ Findings by source (Claude pre-PR / fix check / Gemini / spec tests): none yet.
 * Findings by source, #328: Claude pre-PR 1 blocking + 4 nits; Gemini 1 blocking + 3 should-fix + 2 nits (no overlap). Gemini again found classes Claude missed (legacy-file realism, aliases, mutation of untested branches).
 * 2026-12-17 18:12Z (user): PRs 330 and 331 merged (dev 8a1ab74, 5911102). Devlog 2026-12-17-opal-prs-330-331-... pushed to sandbox main; fork dev synced. Release branch release-0.2.3 c9c1637 (Sonnet): cherry-picks cf592ca, adaf9db, release-only 45c3bfa, release commit c9c1637. Suite and check clean. Opus over-arching review started (user asked).
 * Release review (Opus): 0 blocking, 2 should-fix (wording: NEWS -Inf claim; opal-io.R provenance), 3 nits (N2 NEWS half-sentence applied). Orchestrator fixed NEWS on release-0.2.3 (b3f880a, docs-only, checked myself) and the PR draft. pr-body.md and Gemini prompt written.
+* 20:43Z (user): Gemini on the release PR: 0 blocking; 3 should-fix (S1 NEWS non-finite claims - fixed on release-0.2.3; S2 -Inf message text and S3 duplicate makeadfun_args abbreviations - code, left for a follow-up so 0.2.3 and dev keep identical messages: issue-draft-29), 3 nits (N4, N5 NEWS wording fixed; N6 test -> issue draft), 2 DQs -> issue draft. Release head 2dc0f76.

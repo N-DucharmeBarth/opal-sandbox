@@ -193,3 +193,24 @@ When the speed is not estimated (a PR that changes most of the slow test files),
 * N1: `Rscript --no-init-file` is in the workflow. The hosted run 50032955710 ran the tmp workflow's copy, which still lacks the flag, so the flag itself has not run hosted; it is a standard Rscript option.
 * Hosted run 50032955710 (`tmp-329-review-run`, push, success): one annotation, for `test-zz-demo-slow.R` (90 s, new); no total warning.
 * The pull_request path is unchanged by the fix (same step); the earlier simulation stands.
+
+## Fix check 2: Gemini fixes (763acb2..ca817ba on fork `tmp-329-gemini-fixes`)
+
+**Verdict: go.** No blocking or should-fix findings; one nit.
+
+1. **Mutations.** The report's test file, 18 tests, run against a mutated copy each time (unmutated: 0 failed, 0 skipped). Every mutant fails exactly one test:
+   * the worker's `FILE_GROWTH_MIN_REL <- 0` (spot-check) fails "the changed-file thresholds hold at their boundaries";
+   * the worker's `& !no_file` revert (spot-check) fails "a row without a file name is reported as such";
+   * my S4 mutant (no path filter in `changed_test_files()`) fails "changed_test_files() keeps direct test files only";
+   * my S5 mutant (no aggregation of repeated files in `tests/testthat.R`) fails the timing-reporter test;
+   * my B1 mutant (no field-count check) fails "read_times() ... rejects shifted columns";
+   * my DQ1 mutant (the `parallel_support <- FALSE` line removed) fails the timing-reporter test.
+   S4 on a real git diff: a repository with `tests/testthat/test-données.R` and `_snaps/test-a.R`. By default git prints the name quoted and octal-escaped. With `-c core.quotepath=false` it prints it raw, and `changed_test_files()` returns only `test-données.R`.
+2. **B1.** The committed `_test-times.csv` has 4 columns and 79 files, including `test-test-times-report.R`. Without its `#` lines it is byte-identical to run 50146780424's `test-times` artifact and to the CSV printed in that run's job log. The run was push, success, release leg; its test phase took 1207 s. A 3-column baseline with one 4-field row is refused: `main()` reports "No baseline ... was readable" and no warnings, and does not shift columns.
+   * Nit: that note does not give the reason. CONTRIBUTING documents it, so it is enough; adding "(rows with differing field counts)" would help.
+3. **B2.** `testthat::test_local()` on the fix checkout, filtered to the report tests, with no `OPAL_SOURCE_ROOT`: 18 tests, 61 expectations, 0 skipped, 0 failed, about 13 s on this 4-core container. It used `load_package = "installed"`; `devtools::test()` finds the root through the same `test_path("..", "..")`.
+4. **DQ1 and DQ2.** DQ1 is caught by the mutation above. DQ2: `OPAL_TEST_TIMES_FILE`, the report step and the upload step are all gated on `r == 'release' && startsWith(os, 'ubuntu')`.
+5. **R CMD check** of the built ca817ba tarball, run as CI runs it (`--no-manual --ignore-vignettes`, with `NOT_CRAN=true`, `OPAL_SOURCE_ROOT` and `OPAL_TEST_TIMES_FILE` set; `_R_CHECK_FORCE_SUGGESTS_=false` for this container):
+   * tests OK, `Status: 2 NOTEs`, both from before this PR (`.renvignore`; `head`/`tail`). "checking for unstated dependencies in 'tests' ... OK".
+   * The per-file CSV has 4 columns and 79 files.
+   * `Rscript --no-init-file dev/test-times-report.R` from the checkout root, with a changed list, gave this summary: 1121 s over 79 files; raw -7% and adjusted +1% at speed 0.92 against the new baseline's 1200 s; the 15-row table with runner-adjusted changes; no warnings; exit 0.

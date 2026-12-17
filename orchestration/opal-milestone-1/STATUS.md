@@ -489,3 +489,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-17: #248 opened as PR 332 (gh pr create hit a transient GraphQL error; REST fallback worked; milestone and project set).
 - 2026-12-17: user decision for #319: keep both setup cases gated, raise the timing-ab PR step timeout 20 -> 30 min. Worker making it on tmp-319-timeout.
 - 2026-12-17: #319 timeout commit bb4c0ad checked (benchmark.yaml PR path 20 -> 30; CONTRIBUTING); fork 319-r-side-benchmarks fast-forwarded 85e908e -> bb4c0ad, merges clean on dev. Gemini prompt written; open command to user.
+- 2026-12-17: PRs open: 332 (#248, e426763), 333 (#329, 763acb2), 334 (#319, bb4c0ad). Gemini reviews run one at a time by the user; suggested order 334, 332, 333.

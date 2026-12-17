@@ -513,3 +513,8 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * PR 332 is restructured. The user article becomes the idiomatic build (review §5 outline). Today's Part 2 moves unchanged to a developer article backed by its tests, and the stage-1a table goes to the end. The #248 worker does this on tmp-248-gemini-fixes, together with the Gemini fixes.
 * Issue draft 28 is written for the milestone 1 verb gaps and defects (C1, C5, C3a, D1-D3, D4a). The user posts it. #320 waits for it.
 * C2 and C4 go to stage 1b, with the rest in gap-routing. The design questions go to the end-of-wave DESIGN proposals.
+
+## 2026-12-17 19:30 UTC: #319 Gemini round done
+* tmp-319-memory-fix is at 89acf3f (bb4c0ad + the memory fix + Gemini B1, S1-S6, N1-N4, and the update-script refusal). Hosted runs on tmp-319-run3 passed: memory 50134848380, timing-ab 50134848151 (14.8 min). Test time rose about 0.5 s; accepted.
+* Sent to the reviewer for a scoped fix check. Extra fork branch to delete: tmp-319-run3.
+* The user raised natural-unit selectivity. I proposed taking C3a out of draft 28 and adding a milestone 1 selectivity issue (spec addendum, then implementation) before #320. Draft 28 is on hold until the user answers.

@@ -72,3 +72,34 @@ Head `de8cc80` (two commits on b36da9d). `248-io-yft-vignette` untouched.
 * FC1: `io_yft_article_path()` resolves through `OPAL_SOURCE_ROOT`. Proven with `test_dir(load_package = "installed")`: part1 7 passed / 2 skipped (extended), part2 17 / 1, catalogue 12 / 0; the source layout gives the same counts.
 * The moved test (class, ids, default-preset build and a finite objective) now builds the configuration directly, needing no article source; a separate test checks it is identical to the article's chunks.
 * FN1: generator stores `c2$objective_reference`; test compares to it (1e-8). FN2: source record is the md5 only. FN3: wording exact. FN4: the default-start finiteness check is in the non-extended test.
+
+## Gemini review fixes (PR 332), fork branch `tmp-248-gemini-fixes` (on e426763)
+
+### Claims verified by running (B1, S1)
+| Claim | Result |
+| --- | --- |
+| `opal_obj(setup, random = "rdev_y")` | error class `opal_setup_argument` (random come from the configuration) |
+| `random = TRUE` on all `recruitment_deviation` rows | `opal_setup()` ok; the object's `random` is `rdev_y` |
+| `random = TRUE` on a subset of one parameter's elements | setup error, "not scheduled" |
+| `versions$effect = "random"` (process_error on M) | setup errors: deviations stage 5, random effects on versions not scheduled |
+| random effects freed before the last phase | stage 1b (existing test `test-opal-setup.R`, "until stage 1b") |
+| catchability `by_blocks()`, `by_seasons()` | setup ok |
+| catchability `form = "analytic"` | stage 8 |
+| catchability deviations | stage 5 |
+| index_creep estimated with several catchability versions | stage 8 |
+| natural mortality, growth, stock_recruit versions over time | stage 8 ("varying quantities") |
+| selectivity `"fixed"` form; selectivity `by_blocks()` | stage 5 |
+| `biology_timing = "interpolated"` alone | setup ok: the row "interpolated biology" was removed from the article's table |
+
+### Findings and fixes
+* B1, S1: rows rewritten from the table above. B2: the article now describes `"dirichlet_multinomial"` as the saturating form (concentration theta x predicted proportions; effective n = n(1 + theta)/(n + theta), at most 1 + theta; SS3 CompError 2), and says the linear form (CompError 1) is not offered. The reserved name `dirichlet_multinomial_saturating` is not touched (routed separately).
+* S2: helper fails (not skips) when the article or cache is missing where a source tree is meant to exist.
+* S3, S4, N1-N6 (article text, generator comment, test message leak, link).
+* S5: `switch-multinomial` chunk evaluated by the helper and generator; the chunk's `obs2` kept for relabelled data; non-extended check of the stored multinomial fit (new file `-multinomial.R`); fresh multinomial fit from the defaults and fresh Part 2 refits (passes and objective asserted) under `skip_unless_extended()`; generator `stopifnot`s the refits. Mutation checks: changing the `switch-multinomial` chunk to `"dirichlet"` fails 2 expectations; changing `obs2 <- prepare(io_yft_obs)` to `relabel = FALSE` fails 6.
+* S6: generator reads LEN from the bundled `inst/extdata/io_yft_multistart.rds` (stored objective 14406.5847983, md5 of the file recorded); no outside file. The 1e-8 identity holds with these estimates.
+
+### Design questions (notes only)
+1. `weights(use = FALSE)` under the Dirichlet-multinomial default leaves an unidentified theta row, and `.opal_adapter_compositions()` does not filter n_cap, add_to_comp and tails by `use`, while the setup check does; that is why the article passes `add_to_comp = 1e-10` for the disabled index fleet. Issue draft candidate.
+2. Cloning `growth_k`'s row for `growth_k_multiplier` is fragile (different scale); a `biology()` argument or a helper would remove the hand edit.
+3. DQ3 is answered in the article (one sentence: a new model writes `vary(..., by = by_mirror())`; the `share` loop reproduces 0.2.0's per-slot prior counting).
+4. What stage 1b changes for the article: `init_from()`'s list form (the 20-to-17 fisheries cut), the `initial_bias_adjustment` rows and the initial-F verb, the component-wide `tails`/`add_to_comp`/`n_cap` restriction, and the 0.2.0 artefacts (tau priors, mirrored initial F, `lambda = 4`).

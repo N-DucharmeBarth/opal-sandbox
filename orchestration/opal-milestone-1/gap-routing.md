@@ -102,3 +102,4 @@ Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choic
 * Later, with the reference-point work:
   * a draws method (from the Hessian or stored MCMC draws) feeding `opal_msy()` and probabilities such as P(B < B_MSY), returning the same tables as the delta method;
   * **an in-model MSY solver**: fixed Newton steps on dY/dF inside the tape, behind a switch, so that MSY, B_MSY, F_MSY and B/B_MSY get delta-method SEs. The user wants its feasibility explored. The prototype is in `prototypes/derived-uncertainty/`.
+* Stage 1b (#248 Fable follow-up): opal_data_weights() takes the configuration again, although the fit was built from it.

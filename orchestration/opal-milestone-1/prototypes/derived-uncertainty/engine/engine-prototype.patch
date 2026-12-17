@@ -35,10 +35,10 @@ index ccb671c..1d23989 100644
    return(list(number_ysa = number_ysa, number0_ysa = number0_ysa, lp_penalty = lp_penalty,
                catch_pred_fya = catch_pred_fya,
 diff --git a/a/R/model.R b/b/R/model.R
-index 2a18c74..026fc0f 100644
+index 2a18c74..0f286fe 100644
 --- a/a/R/model.R
 +++ b/b/R/model.R
-@@ -257,6 +257,33 @@ opal_model <- function(parameters, data) {
+@@ -257,6 +257,39 @@ opal_model <- function(parameters, data) {
                       sel_fya = sel_fya, bias_adj_y = bias_adj_y)
    
    number_ysa <- dyn$number_ysa
@@ -62,10 +62,16 @@ index 2a18c74..026fc0f 100644
 +    msy_tapes <- if (msy_deriv == "ad") msy_derivative_tapes(
 +      c(0.1, rep(0.5, n_age), rep(1, n_age), rep(0.3, n_age), rep(0.5, n_age), 2, 0.5),
 +      n_age, n_season) else NULL
-+    msy_u <- msy_newton(msy_rest, n_age, n_season, msy_start, msy_nsteps, msy_deriv, msy_tapes)
++    msy_umax <- if (exists("msy_u_max", inherits = FALSE)) msy_u_max else Inf
++    msy_u <- msy_newton(msy_rest, n_age, n_season, msy_start, msy_nsteps, msy_deriv, msy_tapes, u_max = msy_umax)
 +    msy_eq <- msy_yield(msy_pvec(msy_u, msy_rest), n_age, n_season)
 +    msy_msy <- msy_eq[1]; msy_bmsy <- msy_eq[2]; msy_rmsy <- msy_eq[3]
 +    msy_terminal_b_bmsy <- dyn$spawning_biomass_y[n_year + 1] / msy_bmsy
++    if (msy_deriv == "ad") {  # convergence residual: |dY/du| * u / Y (relative), 0 at a stationary point
++      msy_resid <- abs(msy_tapes$g(msy_pvec(msy_u, msy_rest))) * msy_u / msy_msy
++      REPORT(msy_resid)
++    }
++    REPORT(msy_msy); REPORT(msy_u); REPORT(msy_bmsy); REPORT(msy_rmsy); REPORT(msy_terminal_b_bmsy)
 +    ADREPORT(msy_msy); ADREPORT(msy_u); ADREPORT(msy_bmsy); ADREPORT(msy_rmsy)
 +    ADREPORT(msy_terminal_b_bmsy)
 +  }
@@ -74,10 +80,10 @@ index 2a18c74..026fc0f 100644
    catch_pred_fya <- dyn$catch_pred_fya
 diff --git a/b/R/msy-newton.R b/b/R/msy-newton.R
 new file mode 100644
-index 0000000..3ae7871
+index 0000000..0b6d8af
 --- /dev/null
 +++ b/b/R/msy-newton.R
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,64 @@
 +# PROTOTYPE (derived-uncertainty, task 3): in-model equilibrium MSY by a fixed
 +# number of Newton steps. Local engine copy only; not for the fork.
 +#
@@ -111,7 +117,7 @@ index 0000000..3ae7871
 +# n_steps Newton steps on dY/du = 0 from u_start; `deriv` = "ad" or "cd"
 +# (central differences of Y inside the tape).
 +msy_newton <- function(p_rest, n, seasons, u_start, n_steps, deriv = c("ad", "cd"),
-+                       tapes = NULL, h_cd = 1e-4) {
++                       tapes = NULL, h_cd = 1e-4, u_max = Inf) {
 +  deriv <- match.arg(deriv); u <- u_start
 +  for (k in seq_len(n_steps)) {
 +    if (deriv == "ad") {
@@ -122,6 +128,10 @@ index 0000000..3ae7871
 +      g <- (yp - ym) / (2 * h_cd); hh <- (yp - 2 * y0 + ym) / h_cd^2
 +    }
 +    u <- u - g / hh
++    if (is.finite(u_max)) {  # smooth clamp to [1e-4, u_max] (|x| ~ sqrt(x^2 + eps), AD-safe)
++      u <- 0.5 * (u + u_max - sqrt((u - u_max)^2 + 1e-12))
++      u <- 0.5 * (u + 1e-4 + sqrt((u - 1e-4)^2 + 1e-12))
++    }
 +  }
 +  u
 +}

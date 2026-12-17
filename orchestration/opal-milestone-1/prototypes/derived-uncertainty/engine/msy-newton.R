@@ -31,7 +31,7 @@ msy_derivative_tapes <- function(p0, n, seasons) {
 # n_steps Newton steps on dY/du = 0 from u_start; `deriv` = "ad" or "cd"
 # (central differences of Y inside the tape).
 msy_newton <- function(p_rest, n, seasons, u_start, n_steps, deriv = c("ad", "cd"),
-                       tapes = NULL, h_cd = 1e-4) {
+                       tapes = NULL, h_cd = 1e-4, u_max = Inf) {
   deriv <- match.arg(deriv); u <- u_start
   for (k in seq_len(n_steps)) {
     if (deriv == "ad") {
@@ -42,6 +42,10 @@ msy_newton <- function(p_rest, n, seasons, u_start, n_steps, deriv = c("ad", "cd
       g <- (yp - ym) / (2 * h_cd); hh <- (yp - 2 * y0 + ym) / h_cd^2
     }
     u <- u - g / hh
+    if (is.finite(u_max)) {  # smooth clamp to [1e-4, u_max] (|x| ~ sqrt(x^2 + eps), AD-safe)
+      u <- 0.5 * (u + u_max - sqrt((u - u_max)^2 + 1e-12))
+      u <- 0.5 * (u + 1e-4 + sqrt((u - 1e-4)^2 + 1e-12))
+    }
   }
   u
 }

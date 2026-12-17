@@ -161,3 +161,50 @@ What a production version needs:
 * `scripts/`: `common.R` (set-up, config hash), `01-delta-path.R`, `01b-sdreport-cost.R`, `02-draws-path.R`, `03-newton-solver.R`, `03b-failure-modes.R`, `03c-seasons-check.R`. Run from outside the repository root with R `--no-init-file`; `PROTO_SCRATCH` points at a folder holding `lib-dev/` (opal dev installed) and `lib-local/` (the patched copy installed); `engine/README.md` says how to build both.
 * `engine/`: `engine-prototype.patch` (against dev 5911102; `R/dynamics.R`, `R/model.R`, new `R/msy-newton.R`), `msy-newton.R`.
 * `output/`: raw results (`.rds`, the solver log). The Hessian is not committed (it is rebuilt by script 01).
+
+## MCMC (follow-up)
+
+How the in-model solver behaves on posterior draws (`scripts/04-mcmc-timing.R`, `05-mcmc-solver.R`). The solver code was extended in the local copy for this: `msy_u_max` (smooth clamp of every Newton iterate to [1e-4, u_max], here 1), the solver quantities also REPORTed (so `report(draw)` returns them), and a convergence residual `|dY/du| * u / Y` (converged when below 1e-6). Fixed 6 steps; start from data (`msy_start`).
+
+**Draws.** No bundled object has usable stored draws for this model (the bundled `mcmc_fit.rds` does not load in dev as an io_yft object), so I ran `SparseNUTS::sample_snuts` on the stored fit with the solver switch off: 2 chains, 250 warm-up, dense metric from the stored Hessian (`Qinv`), `skip_optimization = FALSE`, seed 20261217; 1000 draws retained (500 per chain; SparseNUTS returned 500 per chain for `num_samples = 250`, I did not chase why), 202 s. A first attempt with the `stan` diagonal metric (opal's default) had not finished 2 x 150 iterations in 25 minutes (deep trees at 319 parameters, about 5-9 ms per gradient), so I stopped it. The sampler ignores bounds in this set-up. The draws were not checked for convergence (no R-hat or ESS stored): they are test draws, not an assessment posterior.
+
+**Sampling time, switch off against on** (same seed and settings, 2 chains x (50 warm-up + 50), includes the optimisation and the tape):
+
+| switch | seconds |
+| --- | --- |
+| off | 63.5 |
+| on (6 Newton steps, nested AD) | 68.4 |
+
+The difference (8%) is within the run-to-run spread of this machine (the tape alone varies by 5 s). The solver is outside the objective's tape path, so the sampler's gradient cost is unchanged; objective and gradient were bit-identical with the switch on and off at draws 1, 100, 250, 400 and 500 (difference 0 for both).
+
+**Per draw** (`report()` at the draw; mean over 1000):
+
+| item | seconds per draw |
+| --- | --- |
+| `report()`, switch off | 0.108 |
+| `report()`, switch on, start 0.05 | 0.114 |
+| `report()`, switch on, start = MLE U_MSY (0.14625) | 0.112 |
+| grid search (`opal_msy()` copy, 201 points + refinement) | 0.019 |
+
+So the solver adds about 0.004-0.006 s per draw (the tape build is a one-off of about 18 s per object); the grid adds 0.019 s. Both are small against the 0.1 s of rebuilding the history.
+
+**Convergence, clamping and agreement with the grid** (1000 draws; U_MSY ranged 0.137-0.157, so no draw came near the bound):
+
+| start | non-converged (residual above 1e-6) | clamped | non-finite | max rel. diff MSY | max rel. diff U_MSY | share above 1e-6 (MSY / U_MSY) | max rel. diff terminal B/B_MSY |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| fixed 0.05 | 0 | 0 | 0 | 1.2e-15 | 3.6e-8 | 0 / 0 | 4.7e-8 |
+| MLE U_MSY | 0 | 0 | 0 | 1.2e-15 | 3.6e-8 | 0 / 0 | 4.7e-8 |
+
+The largest residual was 1.2e-11. The two starts agree to the printed digits (the 3.6e-8 in U_MSY is the tolerance of the grid's `optimise`, not of the solver). The grid had no draw at the bound either. The MLE start buys nothing here; the fixed 0.05 is enough for this posterior.
+
+**Posterior summaries** (identical from the solver and from the grid to the digits shown):
+
+| quantity | mean | sd | 5% | 50% | 95% |
+| --- | --- | --- | --- | --- | --- |
+| MSY | 143847 | 11257 | 126139 | 143300 | 162566 |
+| U_MSY | 0.1457 | 0.0031 | 0.1411 | 0.1452 | 0.1512 |
+| terminal B / B_MSY | 1.496 | 0.128 | 1.292 | 1.490 | 1.715 |
+
+P(B < B_MSY) = 0 from both (0 of 1000). Against the Hessian-normal draws of task 2 (MSY 150622 +- 11316; terminal B/B_MSY 1.589 +- 0.162), the NUTS draws have a lower MSY mean (-4%), a lower terminal B/B_MSY (-6%) and a smaller SD of it (0.128 against 0.162; the delta SE was 0.123).
+
+**Reading.** On posterior draws the solver matches the grid and costs slightly more per draw (0.005 s against 0.019 s for the grid, both small against the 0.1 s history rebuild), with no failures in 1000 draws inside the bounds. This posterior did not reach the cases that differ (draws at the bound, flat curves), so the failure modes above remain the open ones; the clamp and residual flag were exercised only at their no-op setting here (the clamped case was run in plain R earlier, selectivity x 0.05, before the clamp was added).

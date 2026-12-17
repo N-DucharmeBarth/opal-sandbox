@@ -103,3 +103,8 @@ Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choic
   * a draws method (from the Hessian or stored MCMC draws) feeding `opal_msy()` and probabilities such as P(B < B_MSY), returning the same tables as the delta method;
   * **an in-model MSY solver**: fixed Newton steps on dY/dF inside the tape, behind a switch, so that MSY, B_MSY, F_MSY and B/B_MSY get delta-method SEs. The user wants its feasibility explored. The prototype is in `prototypes/derived-uncertainty/`.
 * Stage 1b (#248 Fable follow-up): opal_data_weights() takes the configuration again, although the fit was built from it.
+* Prototype results (claude/opal-milestone-1-derived-uncertainty, results.md):
+  * delta path: post-fit reporting is exact. The cost is a fixed re-tape (10-17 s) plus about 2 ms per value. A stored Hessian saves 3-5 s.
+  * draws path: about 0.14 s per draw.
+  * in-model MSY Newton solver: feasible. 6 steps reproduce opal_msy() to 1e-8, and no fn/gr cost is visible. A central-difference first version is about 90 lines. It needs a u_max clamp and a convergence flag. Seasons, partitions and random effects are untested.
+  * The biomass and B/B_MSY draw SDs are 20-40% above the delta SEs (nonlinearity), so the draws method stays useful.

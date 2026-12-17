@@ -280,6 +280,7 @@ Once milestone 1 has merged (#242-#248), check the new interface on every opal c
   Also add a line to §5.8 (code structure) pointing to it, and the review row in §1. Goes into the end-of-wave DESIGN PR; the pre-PR reviewer prompt applies it from now on.
 
 * From the #248 usability review: the default selectivity priors (should well-informed slots get a weaker prior, or none?), the user origin of rows that verbs copy (the defaults message under-reports), and engine argument names in exported helpers (`get_bias_adj_vector()`).
+* DESIGN §5.7 and App. A sdreport cost: the derived-uncertainty prototype on io-yft measured a fixed re-tape of 10-17 s plus about 2 ms per reported value, not 0.02-0.06 s per value. #303's text quotes 0.06 s.
 
 ## Notes from the user's development meeting (2026-12-14)
 * Vignette (after the new interface, likely after the stage 6/10 engine work): annual dynamics (`dt = 1`) with monthly catch versus monthly dynamics (`dt = 1/12`) on the same data, showing what the within-step timing rules (one pulse at the catch-weighted month, monthly pulses, continuous F) change. Plan with the stage 6 or stage 10 work.

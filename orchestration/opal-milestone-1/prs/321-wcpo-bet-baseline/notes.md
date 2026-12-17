@@ -127,3 +127,10 @@ Reproduced on f5a5963 first (`g_repro`), then fixed, tested, and each test shown
 | N2 | | `baseline.qmd` loads `data/opal_baseline.rda` into its own environment when it exists, else `data(opal_baseline, package = "opal")` | purled code: PASS |
 
 Tests for the Gemini fixes (NOT_CRAN=true, OPAL_SOURCE_ROOT set): the touched files (`test-opal-baseline`, `test-opal-object`, `test-benchmark-models`) pass; the full suite, including `test-opal-setup`, `test-opal-setup-catalogue` and `test-opal-setup-fuzz`, is 1035 tests, 0 failures, 5 skips; `baseline.qmd`'s code: `Overall: PASS`; `R CMD check --no-manual --ignore-vignettes` of a `--no-build-vignettes` build: 0 ERROR, 0 WARNING, 2 NOTEs (both on base). Tarball 56,010,239 B.
+
+## Fix check 4 (eb25e1d on `tmp-321-gemini-fixes`)
+
+* **H1:** `opal_build()` reads the stored `configuration$model` through `.opal_stored_model()` (an unknown label is "not the bundled baseline": generic map and bounds, as on dev); `opal_obj()` keeps the strict check for new objects only. The `opal_read()` recovery hint now binds `m <- y$configuration$model` and passes it only when it is a bundled name or alias (`bundled` list in the hint), else no `model`; the existing test that runs the hint verbatim still passes. Test `an object saved with a non-bundled model label still builds, reads and fits (H1)`: `model = "custom"` set on the stored field (sealed); build, save and read with `rebuild = TRUE` (unbuilt and built), `opal_fit`, update-then-build; `opal_obj(model = "custom")` still errors. Mutation (`opal_build()` strict again): the test errors.
+* **Class:** `.resolve_bundled_model(fn = )` raises `.opal_abort("fn_option", ...)` with the caller's name (`opal_obj`, `get_data`, `get_parameters`); the text keeps "`model` must be one of: ...". The G2 tests expect `class = "opal_fn_option"`.
+* **H3:** CONFIG-SPEC: `opal_obj(<opal_setup>)` rejects any `model`.
+* NEWS (pr-draft.md): `opal_obj()` now rejects a `model` that is not a bundled model name.

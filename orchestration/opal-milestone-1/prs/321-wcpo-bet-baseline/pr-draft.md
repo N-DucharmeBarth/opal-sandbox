@@ -53,6 +53,7 @@ Also: `LazyDataCompression: xz` in DESCRIPTION (the lazy-load data DB is now ove
 
 ## NEWS entry (under the development version)
 
+* `opal_obj()` now rejects a `model` that is not a bundled model name (`opal_fn_option` error), and `opal_obj(<opal_setup>, model = )` is refused like the other model inputs (`opal_setup_argument`). Objects saved earlier with another label still build and read.
 * The bundled WCPO bigeye model (`opal_baseline_data`, `opal_baseline_parameters`, `opal_baseline_map`, and `opal_baseline`) is now the retained 15-fishery diagnostic model presented to WCPFC SC22, rebuilt by `data-raw/generate-wcpo-bet-baseline.R`, replacing the earlier profiling fixture (selectivities fixed at start values, unweighted compositions, one index; its quickstart fit put `log_B0` on its bound and failed `opal_check()`). The new `opal_baseline_bounds` holds its bounds and is needed to refit it: `opal_fit(opal_update(x, bounds = opal_baseline_bounds))`. The parameters are the stored estimates; the objective is 4087.164083; MFCL's missing-catch code `-1` in fleet 12, step 265 is set to 0. `fn()` and `gr()` are about 4-6 times slower. `wcpo_bet_*` are unchanged (raw MFCL inputs).
 
 Part of milestone "Configuration contract and stage 1a" (#321).

@@ -141,3 +141,14 @@ follow-up issue.
 * Docs: `devtools::document()` at head gives no diff; `opal_check` and later
   examples run (only pre-existing warnings). The PR adds or changes no
   examples. No NEWS.md edit (entry in pr-draft.md, as the brief requires).
+
+## Fix check (a608de3)
+
+Result: S1, S2, N1-N3 resolved; no new findings.
+
+* S1 resolved. Fleet with +1e-4 and a -1 gets `kind = "negative-changes-fleet"` and fails `catch_observations_valid`; with a positive total, or an all-nonpositive fleet, it stays "negative" (warns). Mutation (rule disabled) fails 6 expectations (lines 110-113, 126, 142).
+* S2 resolved. NA, NaN, Inf and -Inf raise class `opal_catch_invalid` (cells named: fleet, year, season, step, value) from `opal_obj()` and `opal_update(data=)`. Mutations fail 4 (opal_obj) and 2 (opal_update) expectations. A directly edited `x$data` is caught earlier by "Model state was modified directly".
+* Nits: "and N more", row names reset, `opal_check()` docs verified in the diff and tests.
+* Valid inputs still accepted (verified, quickstart data): zero catch in a fleet, a single-fleet array, integer storage, -1 cells, `opal_update(parameters/map/bounds/lambdas/metadata)`, `random = "log_cpue_q"` plus fit and `opal_update(fit, data = fit$data)`. `opal_from_legacy()` then `opal_obj(opal_setup(cfg))` builds opal_baseline and wcpo_bet (min catch -1), opakapaka and io_yft, as does direct `opal_obj()`. Each followed by `opal_update(data=)`/`(parameters=)`. No build took more than 10 s.
+* Tests: test-biological-validation.R (0 failures), test-opal-object.R (300 pass, 1 skip), test-opal-legacy.R (872 pass).
+* Scratch worktree removed.

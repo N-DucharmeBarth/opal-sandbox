@@ -501,3 +501,10 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * The user approved the plan. A Fable reviewer, session_01DnfY2JHAEnT6hviBrwcqjr, is reviewing the article read-only (brief: prs/248-io-yft-vignette/usability-review-brief.md). Its output goes to sandbox branch claude/opal-milestone-1-248-usability.
 * PR 332 merge is held until the review lands. Then the user decides on the article restructure, which interface gaps go to milestone 1 versus 1b, and the timing of #320.
 * The #248 worker was told to finish the Gemini fixes without extra polishing, because the branch may be restructured.
+
+## 2026-12-17 19:05 UTC: #248 usability review landed
+* Branch claude/opal-milestone-1-248-usability at 18af641 (usability-review.md, idiomatic-part2.R). Reviewed e426763 on opal dev 5911102.
+* Verdict: mostly the article. About 50 of 84 Part 2 lines are for 0.2.0 exact replication. The idiomatic version is 38 lines with 1 loop, and about 26 lines with no loop once the milestone-1 changes land. It fits and passes opal_check(); depletion 0.301 against C2's 0.307.
+* Proposed for milestone 1, before #320 (all size S): C1 per-fleet weights(), C5 vary() with several targets, C3a named selectivity slots, D1 use=FALSE matching and a wrong-fleet error, D2 init_from() silent scramble, D3 the DM theta free when use=FALSE, D4a initial_state index row.
+* Milestone 1 or 1b: C2 age-specific K, C4 bias ramp. Stage 1b: C3b, C6, D4b/c. Plus 4 design questions.
+* Waiting on user decisions: the restructure, the interface issue, #320 timing, the design questions.

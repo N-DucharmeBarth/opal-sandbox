@@ -360,3 +360,72 @@ the safer default: gate only `opaka_setup` on PRs, and keep `io_yft_setup` in
 the weekly and dispatched full profile. The user should then add a
 `timing_profile: full` dispatch to the checklist of PRs that touch
 `opal_setup()` or the adapter.
+
+## Fix check 2 (PR 334: bb4c0ad → 89acf3f on `tmp-319-memory-fix`)
+
+Reviewer: the same session, 2026-12-17. **Verdict: go for the code.** The
+pr-draft needs a doc-only clean-up (G1) before its text goes into the PR body.
+
+### Checks
+* **Mutations.** Each change below was made on 89acf3f, and
+  `test-benchmark-models.R` plus `test-performance-gates.R` were run.
+
+  | mutation | result |
+  | --- | --- |
+  | (worker's) eager `biology()` in the inputs | 10 failures: caught |
+  | (worker's) `filter_gc = TRUE` for R-side cases | 1 failure: caught |
+  | (worker's) trace `stop()` a no-op | 3 failures: caught |
+  | (own) `io_yft_setup` rounds back to 5 | 1 failure: caught |
+  | (own) update-script refusal removed | 3 failures: caught |
+  | (own) A/B skip of an absent split row removed | 2 failures: caught |
+  | (own) runner no longer sets `OPAL_BENCHMARK_LAYER=timing-ab` | 0 failures (G3) |
+
+  Unmutated: 385 expectations, 0 failures, 1 skip (the benchmark run), 3.4 s.
+* **Baseline.**
+  * 172 rows. The 136 rows from upstream `dev` are `identical()`, and every
+    other row is one of the 36 R-side rows. The keys are the same as at bb4c0ad.
+  * Only R-side values changed. Allocation is the same, within 1%; peak RSS
+    went up (for example `io_yft_data` 7.1e7 → 1.95e8, `opaka_build`
+    1.1e7 → 1.2e8). This matches the script-versus-test-run difference the
+    commit message describes.
+  * Top-level metadata: only `hosted_artifacts` and `measurement_runs`
+    changed. Run 50008904131 was replaced by 50118805517.
+  * `measurement_runs` entries 1-2 are identical. Entry 3 (`b73adb4`) was
+    replaced by the update-mode run (`89b9fd5`, run 50118805517, job
+    memory).
+* **Refusal path.**
+  * `OPAL_BENCHMARK_CASES=io_yft_setup` and `=opaka_fn,io_yft_setup`: the
+    script stops before measuring, with the message naming the memory job's
+    update mode. `baseline.rds` is unchanged (same md5).
+  * With no selection, it leaves out the 8 R-side cases (18 cases, with a
+    message).
+  * An engine-only selection passes through.
+* **Hosted runs on the same tree** (`tmp-319-run3`, which differs from
+  89acf3f only by two tmp workflows):
+  * memory, compare mode (`OPAL_BENCHMARK_UPDATE=false`): run 50134848380
+    passed;
+  * timing-ab: run 50134848151 passed, step 14.8 min against the 30 min limit.
+* **No package code changed** (R/, man/, DESCRIPTION, NAMESPACE untouched).
+
+### Findings
+* **G1 (should-fix, doc-only): `pr-draft.md` is garbled.** On
+  `claude/opal-milestone-1-319-r-side-benchmarks` (03b2dc5) it has:
+  * two "Verification" sections;
+  * a stray line starting `Performance rationale:` followed by a fragment of
+    the "What changes" bullet, and "What changes" bullets repeated after it;
+  * stale statements: "16.8 min (limit 20 min on PRs)", "+24.6%", "Baseline
+    rows measured at harness commit 4a64d07" (the rows now come from run
+    50118805517 at 89b9fd5), and "11.4 and 12.6 min ... 20 min limit".
+
+  The final `Performance rationale: not applicable (no change to package
+  code ...)` is correct and enough: the package code is unchanged, so no
+  `performance-accepted` label is needed. Fix: keep one "What changes", one
+  "Verification" (current runs: 50023515010 gate check, 50134848151 and
+  50134848380, timeout 30 min, 7 rounds), the rationale line once, and NEWS.
+  Remove the stray line, which a reader could take for the rationale.
+* **G2 (nit).** The replaced `measurement_runs[[3]]` lists `cases` as all 25
+  cases of the update-mode run, but only the 36 R-side rows were merged from
+  it. A field such as `merged_cases` would say so. Optional.
+* **G3 (nit).** `Sys.setenv(OPAL_BENCHMARK_LAYER = "timing-ab")` in
+  `benchmark_ab_main()` has no test. `benchmark.yaml` sets the same variable
+  for the timing-ab job, so it only matters for local runs.

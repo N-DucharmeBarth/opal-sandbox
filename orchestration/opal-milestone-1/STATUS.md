@@ -545,3 +545,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 21:13: #329 fix check 2 on ca817ba is a GO (1 nit: "No baseline readable" gives no reason). The worker is doing the nit (I check it), then fast-forwarding 329-test-time-report.
 * 21:20: the #248 PR branch is at 0826aa0 and pr-draft is at 1aed546. The user has the body-update command; merge after CI. The #329 nit is 4fb113f (baseline-problem reason plus test), checked by me. The worker is fast-forwarding 329-test-time-report.
 * 21:15: the derived-uncertainty prototype is done (see the gap-routing summary). The in-model MSY solver is feasible. The DESIGN §5.7 cost figure is to be corrected (end-of-wave proposal).
+* 21:30: PR 339 (main into dev after the 0.2.3 release, head fb4d3c5, from the 0.2.3 thread) touches only DESCRIPTION, NEWS and README. All three wave branches merge clean against it. The prototype worker was asked for an MCMC measurement of the in-model MSY solver.

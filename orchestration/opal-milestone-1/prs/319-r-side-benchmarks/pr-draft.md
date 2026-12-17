@@ -14,6 +14,7 @@ Part of milestone 1 (DESIGN.md §8.1). Closes #319.
 
 ## Verification
 * Gate check on throwaway fork branches (run 50023515010, BASE 80a27ec): a HEAD-only +2 s on `opal_setup()` fails `timing-ab` (io_yft_setup 1.26x, CI lower bound 1.255; opaka_setup 9.8x) against the +10% limit; without the hook all pass (ratios 0.999 to 1.020, CI upper bounds at most 1.083).
+* PR timing-ab step timeout raised from 20 to 30 min (user decision), since slow runners reached 15.9 min.
 * Hosted A/B step with the new cases: 11.4 and 12.6 min (old smoke 8.9 min; 20 min limit on PRs). `io_yft_setup` runs once per round, cold, and the R-side cases skip the allocation probe in that layer (the memory job gates allocation). The `memory` job grows by about 3 min.
 * Baseline rows measured at harness commit 4a64d07 (memory layer; later changes touch the timing A/B only).
 * Full test suite (`NOT_CRAN=true`, `OPAL_SOURCE_ROOT` set): 0 failures. `R CMD check --no-manual --ignore-vignettes` (tests included): 0 errors, 0 warnings, 2 NOTEs, both existing (`.renvignore`, `tail`/`head` imports).

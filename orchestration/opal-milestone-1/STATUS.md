@@ -519,3 +519,9 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * Sent to the reviewer for a scoped fix check. Extra fork branch to delete: tmp-319-run3.
 * The user raised natural-unit selectivity. I proposed taking C3a out of draft 28 and adding a milestone 1 selectivity issue (spec addendum, then implementation) before #320. Draft 28 is on hold until the user answers.
 * 19:33: #319 fix check 2 is a GO (review.md at 88eec89). The worker is fast-forwarding 319-r-side-benchmarks to 89acf3f and rewriting pr-draft.md (G1). The nits went to the backlog.
+
+## 2026-12-17: user decisions on selectivity, the article and PR 334
+* Issue draft 28 is revised: C3a is out, and the article update is added to its acceptance. Draft 29 is new: selectivity by name and in natural units, spec addendum (a) approved before implementation (b). Both are milestone 1, before #320.
+* The user's prior rule: priors are evaluated on the estimation scale, the same units as the parameter, with no Jacobian. This matches CONFIG-SPEC's existing rule.
+* The user wants more comments and documentation in the idiomatic article code. Comments don't count as lines. Relayed to the #248 worker.
+* The user revised PR 334's text themselves. Don't overwrite it from pr-draft.md.

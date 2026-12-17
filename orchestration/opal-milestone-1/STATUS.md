@@ -528,3 +528,7 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 19:41: the #248 Gemini fixes are at 557a6e8 on tmp-248-gemini-fixes. The fix check is held until the restructure is in, so it covers everything in one pass. I asked the worker to cut the default-tier test time added by the article tests (currently ~107 s) to under 60 s.
 * Posted: draft 28 is #336 (the project add said it already existed, which is fine) and draft 29 is #337. Both are in milestone 1. The #336 body reference to "draft 29" is corrected to #337 (user command).
 * Plan: start the #336 worker when PR 334 merges and a slot frees up. Then #337(a), the spec addendum. #320 waits for both.
+
+## 2026-12-17: Gemini review of PR 333 (#329)
+* Condensed and triaged in prs/329-test-time-report/gemini-review.md. B1 (baseline schema, refreshed from a hosted run) and B2 (tests skip locally) are blocking. S3-S6, N7-N9, DQ1 and DQ2 are all to be done. DQ3 is documented, and the coverage breakdown went to the backlog.
+* Sent to the worker. Fixes go to tmp-329-gemini-fixes, then the reviewer's scoped check.

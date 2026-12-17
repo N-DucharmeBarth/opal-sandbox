@@ -67,3 +67,8 @@ Head `de8cc80` (two commits on b36da9d). `248-io-yft-vignette` untouched.
 * Article render: 3 min 12 s (before the last one-line print tweak).
 * Full suite (NOT_CRAN, OPAL_SOURCE_ROOT): 12052 passed, 1 failure (the catalogue test, `setup_bins_rebinned` no longer asserted by class after moving its test), fixed in the second commit and re-run alone: 12 passed.
 * `R CMD check` with CI arguments on the final head: Status 2 NOTEs (also on dev), 0 errors, 0 warnings.
+
+### Fix check (FC1, FN1-FN4), `tmp-248-review-fixes` head see below
+* FC1: `io_yft_article_path()` resolves through `OPAL_SOURCE_ROOT`. Proven with `test_dir(load_package = "installed")`: part1 7 passed / 2 skipped (extended), part2 17 / 1, catalogue 12 / 0; the source layout gives the same counts.
+* The moved test (class, ids, default-preset build and a finite objective) now builds the configuration directly, needing no article source; a separate test checks it is identical to the article's chunks.
+* FN1: generator stores `c2$objective_reference`; test compares to it (1e-8). FN2: source record is the md5 only. FN3: wording exact. FN4: the default-start finiteness check is in the non-extended test.

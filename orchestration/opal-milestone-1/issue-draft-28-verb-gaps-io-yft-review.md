@@ -15,7 +15,7 @@ What is still awkward in it is real interface: two verbs lack an option every ca
 2. **`vary()` takes several targets for `by_mirror()`**, as `form()`, `weights()`, `priors()` and `parameter_values()` already do. Today a vector is rejected.
    `vary(cfg, "selectivity_length", c("fishing_trol_2", "fishing_trol_4"), by = by_mirror("fishing_trol_1"))`
 
-Named selectivity slots and selectivity values in natural units are a separate issue (draft 29).
+Named selectivity slots and selectivity values in natural units are a separate issue, #337.
 
 ## Defects
 

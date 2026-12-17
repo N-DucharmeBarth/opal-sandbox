@@ -301,5 +301,16 @@ to the user (user rule, 2026-12-09).
 > and should-fix findings in one line each, the review file path. Work
 > autonomously; any approval goes through the orchestrator. Then stop.
 
+
+## Wave clean-up: workflow re-evaluation (user decision, 2026-12-17)
+
+At the clean-up of every wave, the orchestrator re-evaluates this workflow and proposes refinements to the user before the next wave starts. It looks for better development, harder testing and reviewing, and more efficient token use, and draws on:
+* findings by source;
+* the cost per session and role;
+* rounds per PR;
+* what reviews found or missed.
+
+The current refinements (two-worker tests, Sonnet workers by default, one worker per PR, conflict checks after merges, a lean orchestrator) are in `orchestration/opal-milestone-1/README.md`, "Workflow refinements".
+
 ---
 _Written by Claude Code from the fit roadmap's records, 2026-12-07._

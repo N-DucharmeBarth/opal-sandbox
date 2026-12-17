@@ -335,3 +335,41 @@ Copilot's monthly allowance is used up. Until it resets:
 * **Fix checks** ask the same "which valid input does this fix now reject or break?" question and try the paths above that the fix touches. Two of Copilot's three catches on 2026-12-16 were regressions from our own fixes.
 * **Gemini** takes Copilot's place, if the user still has it: the orchestrator writes `prs/<branch>/gemini-review-prompt.md` (template: `prs/242-legacy-preset/gemini-review-prompt.md`) once the PR is open. Findings are triaged like Copilot's, with replies drafted for the user.
 * Release PR 326 merges on CI. Its contents each had a Copilot review, and the release had the full release review.
+
+## Workflow refinements (user decision, 2026-12-17)
+
+### Two-worker tests (pilot on the cleanup PR, then for code PRs with a spec)
+1. **Worker:** writes code and its own tests as now, and sends the early design message: signatures, error classes, affected bundled models. The orchestrator accepts it.
+2. **Spec test author (Sonnet, in parallel):** gets the issue, the spec sections and the accepted design message only, never the implementation. Writes tests on fork `tmp-<n>-spec-tests`:
+   * documented examples, run as written;
+   * each path with random effects, after `opal_update()`, and with supplied map, bounds and parameters;
+   * every bundled model;
+   * one invalid value per exported argument;
+   * one valid input next to each new rule.
+   Fast tests only, and no skips.
+3. **Reconciliation, by the test author** when the worker reports ready. It runs its tests against the worker's branch and classifies every test of both sets in a table in `prs/<branch>/test-reconciliation.md`:
+   * **duplicate:** keep the stronger one;
+   * **spec test passes, new:** add it as a regression test;
+   * **spec test fails:** a finding; the worker fixes the code, not the test;
+   * **disagreement:** spec ambiguity; to the orchestrator, and to the user if it is a design call;
+   * **worker test without a spec counterpart:** an implementation detail, or a spec gap noted for the spec.
+4. **Merging:** the agreed spec tests go into the PR as their own commit. The worker may not change them without the orchestrator's approval.
+5. **Pre-PR reviewer:** checks the reconciliation table. The contract sweep stays.
+6. **Pilot measure:** spec tests that failed (bugs found before review) against those that found nothing new, recorded in STATUS by source.
+
+### Refinements
+1. **Sonnet by default for workers.** Opus for PRs with real design choices (e.g. stage 1b engine work), stated to the user when chosen. Pre-PR reviewers stay Opus.
+2. **One worker per PR, archived at merge.** A follow-up gets a new worker: fast R set-up plus the brief. Reviewers are kept until their PR merges, for fix checks.
+3. **Conflict check after every merge:** `git merge-tree --write-tree upstream/dev <branch>` for each open PR branch, and an immediate rebase on conflict. After a rebase, the orchestrator confirms the PR diff equals the reviewed one apart from the resolution, as for PR 324.
+4. **Leaner orchestrator.**
+   * Routine reading (CI states, review comments) goes to the Haiku monitor. It reads and quotes inline comments verbatim, and never makes triage calls.
+   * A fresh orchestrator each wave, so STATUS, this README and the devlog must stay current.
+
+### Wave clean-up: re-evaluate the workflow
+At the clean-up of every wave, the orchestrator re-evaluates the workflow and proposes refinements to the user before the next wave starts. It uses:
+* findings by source;
+* the cost per session and role (`get_session` usage, through a subagent);
+* rounds per PR;
+* what each review found or missed.
+
+It looks for three things: better development, harder testing and reviewing, and more efficient token use. Accepted changes go into the plan and a devlog entry.

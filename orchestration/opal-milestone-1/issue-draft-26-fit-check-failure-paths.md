@@ -15,6 +15,10 @@ The independent review of the 0.2.2 release found these on failure and recovery 
 5. **`opal_mcmc()` posterior-at-bounds warning:**
    * it says "The fit check lists parameters at bounds" and "see metrics$at_bounds" when no fit check exists (fitted with `check = FALSE`, or checked under 0.2.1);
    * it fires before the `laplace`/`metric` and `settings` argument checks (`R/opal-mcmc.R`, ~l.105-143).
+6. **NEWS 0.2.2, the #284 entry, leaves out three user-visible behaviours:**
+   * `opal_check()` also runs the BLAS check, and warns even on a passing check, when `check_estimability()` errors for a reason other than high gradients;
+   * a factorisation error is recorded in the fit metric `hessian_error`;
+   * `opal_fit(newton_steps > 0, verbose >= 1)` prints the BLAS note when the Newton polish stops on a non-positive-definite Hessian.
 
 ## Proposed
 
@@ -23,6 +27,7 @@ The independent review of the 0.2.2 release found these on failure and recovery 
 * (3) Run the `makeadfun_args` check with the recovery remedy before `opal_from_fit()`. Omit `bounds = y$bounds` from the snippet when the bounds were defaults or when `profile`/`integrate` is dropped.
 * (4) Error handler returns `list(status = "check failed")` for `scope = "fit"`.
 * (5) Word the posterior context "The fitted point has parameters at bounds: ..." without the `metrics$at_bounds` pointer when there is no current metric, and move the warning after the argument checks.
+* (6) In the 0.2.3 NEWS, add a short note completing 0.2.2's #284 entry with these three behaviours. Released NEWS sections are not rewritten.
 * Tests for each, mocked where the failure needs a faulty LAPACK or BLAS (the reviewer's reproductions use `testthat::with_mocked_bindings`).
 
 ## Acceptance

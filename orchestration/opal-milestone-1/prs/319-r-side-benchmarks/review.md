@@ -239,3 +239,124 @@ delete; the notes list only three.
   Test time 991 s; slowest files `test-opal-baseline.R` 149 s and
   `test-opal-setup.R` 144 s. R CMD check was not re-run: the PR changes no
   package code, and the worker's check had 2 existing NOTEs.
+
+## Fix check (9d8bdf1 on `tmp-319-review-fixes`, on top of b4c84fb)
+
+Reviewer: the same session, 2026-12-17. Scope: diff `b4c84fb..9d8bdf1`, a
+mutation check per fix, `test-benchmark-models.R`, and hosted run
+50034069066 (`tmp-319-review-ab`, which is 9d8bdf1 plus a temporary
+workflow). At 9d8bdf1, `test-benchmark-models.R` has 0 failures.
+
+| finding | status | mutation check |
+| --- | --- | --- |
+| S1 HEAD-missing stops | fixed (`benchmark_base_skips()`, runner l.15-18) | revert → 2 failures. Caught. |
+| S2 biology requirement | fixed: `biology()` is built only in `config()` and the table is per operation | revert (biology eager in the inputs again) → **0 failures**. Not caught (F1). |
+| S3 NA split passes | fixed in `compare_to_baseline()`, plus a "Not comparable" note in the summary | revert → 1 failure. Caught. |
+| S4 per-iteration split | fixed: `opal_setup()` is also traced, and the median covers bench's kept iterations | a) difference of medians instead of median of differences → **0 failures** (F2). b) `keep` ignored → 1 failure. c) `benchmark_kept_iterations()` always TRUE → **0 failures** (F2). |
+| S5 CONTRIBUTING | fixed (six cases, R-side paragraph, skip rule, 25 cases) | – (see F4 for the step time) |
+| S6 notes / pr-draft | not part of the fork diff; not re-checked here | – |
+| N1-N4 | fixed (`benchmark_single_run_cases()`, `benchmark_full_case_set()`, the run URL in `hosted_artifacts`, more tests) | – |
+
+Baseline: the results are `identical()` to b4c84fb's. The only metadata
+change is `hosted_artifacts`, which gains run 50008904131.
+
+### Question 1: which cases need `biology`
+**Both statements are true, of different commits:**
+* At b4c84fb, `benchmark_r_side_inputs("io_yft")` called `opal::biology()`
+  eagerly for every io_yft case, so `io_yft_data` and `io_yft_legacy` needed it
+  (the S2 finding).
+* At 9d8bdf1, `biology()` is called only inside `config()`, which only the
+  config, setup and build operations use.
+
+**Verified by running the cases at 9d8bdf1** with `opal::biology` mocked to
+`stop()` (load_all):
+* `io_yft_data` and `io_yft_legacy` run;
+* `io_yft_config` stops ("biology called").
+
+The data sets match too: `io_yft_data` loads only `io_yft_obs`, and
+`io_yft_legacy` loads only the three bundled lists, without `io_yft_obs`. The
+new table is correct.
+
+### New findings
+* **F1 (should-fix, cheap): S2's code half has no test.** The table test only
+  compares the table with itself. Fix: one test that mocks
+  `opal::biology` to `stop()` (`local_mocked_bindings(.package = "opal")`)
+  and runs `benchmark_r_side_operation("io_yft", "data")()`, about 0.5 s.
+  Better, and still cheap: for each R-side case, mock every opal export
+  outside its requirements to `stop()` and build its operation, so the table
+  is checked against what the cases really call.
+* **F2 (should-fix, cheap): S4's test cannot tell its fix from the old
+  formula.** In the test's numbers, the median of the differences equals the
+  difference of the medians:
+  * totals (10, 11, 20), adapters (2, 3, 4): both give 8;
+  * with `keep`: 10.5 - 2.5 = 8 again.
+
+  `benchmark_kept_iterations()` is not tested at all. Fix:
+  * use numbers where the two differ, for example adapters (1, 5, 9) and
+    totals (10, 8, 20), where the median of differences is 9 and the
+    difference of medians 5;
+  * add a test of `benchmark_kept_iterations()` on a small fake bench result
+    (a list column `time` of length 3, and `gc` with a `level0` column
+    `c(0, 1, 0)`).
+
+  The real path works: at 9d8bdf1, `opaka_setup` under `bench::mark()` gave
+  adapter 0.061 s + validation 0.121 s, against bench's median of 0.182 s.
+* **F3 (nit): the validation hooks no longer work as written.** The hook used
+  for the gate checks (a7053c0, 197cb91) calls `trace("opal_setup")`.
+  `benchmark_trace_adapter()` now traces `opal_setup` too, after the hook, and
+  a second `trace()` replaces the first. A re-run of those hooks on 9d8bdf1
+  would silently not slow anything. The gate itself is unaffected: real
+  package slowdowns are inside `opal_setup()`. A future gate check should put
+  the delay in the package (an R/ edit on the throwaway branch) or apply the
+  hook after the adapter trace.
+* **F4 (nit): CONTRIBUTING gives the step as "11–13 minutes" (twice).** Run
+  50034069066 took 15.9 min. Write "11–16 minutes".
+
+### Question 2: skipping the runner's inline unit tests
+* **Per-layer warm-up and iteration choice:** acceptable without a unit test.
+  The hosted runs show it (`io_yft_setup` takes one run per measure, about
+  17 s including child start), and a mistake there costs time, not
+  correctness.
+* **The A/B NA-skip (`run-benchmark-ab.R:111-119`):** worth one cheap test.
+  The hosted run does **not** cover it. Its BASE, 80a27ec, has the adapter,
+  so no split value was NA. The only run through that path is the worker's
+  local v0.2.1 run, made before 9d8bdf1 changed the block by adding
+  `not_comparable`. Fix: move the condition into a helper,
+  `benchmark_ab_skip_metric(case, metric, base, head)`, and test the four
+  cases:
+  * split NA → skip and record;
+  * R-side `mem_alloc` NA → skip;
+  * engine `mem_alloc` NA → not skipped;
+  * `median_seconds` NA → not skipped.
+
+  The alternative is to re-run the local v0.2.1 A/B at 9d8bdf1.
+
+### Question 3: timing-ab headroom (recommendation for the user)
+Run 50034069066 (one runner) took 15.9 min of the 20 min PR step limit:
+* `io_yft_fn` and `io_yft_gr` took about 4.7 min each, against 3.0-3.3 min
+  in the earlier runs. The extra time is mostly a slower runner, not the new
+  cases.
+* The setup cases took 3.8 min: `io_yft_setup` 2.9, `opaka_setup` 0.9.
+* The margin is 4.1 min (20%). A runner 25% slower than this one would time
+  out.
+
+**Recommendation: keep both setup cases gated, and raise the PR step timeout
+from 20 to 30 min in the same PR.** This is one expression in
+`.github/workflows/benchmark.yaml:193`, and CONTRIBUTING's "20-minute PR
+timeout" changes with it. Reasons:
+* `io_yft_setup` is the case the issue was written for: about 7 s, 5 s of it
+  in the adapter, and every validation rule adds to it. Option (a) drops that
+  gate to save about 2.9 min, and keeps the 0.2 s Opakapaka case, which
+  exercises less of the adapter.
+* A timeout is not a wrong verdict, but it turns a PR red until someone
+  re-runs it. The risk comes mostly from runner speed on cases that were
+  already there; option (a) would cut the margin's exposure by only 2.9 of
+  the 15.9 min.
+* The no-hook CIs are narrow, 2-4% half-width, so `io_yft_setup` is a sound
+  gate. The time is the only cost.
+
+**Fallback.** If the user does not want the timeout changed, option (a) is
+the safer default: gate only `opaka_setup` on PRs, and keep `io_yft_setup` in
+the weekly and dispatched full profile. The user should then add a
+`timing_profile: full` dispatch to the checklist of PRs that touch
+`opal_setup()` or the adapter.

@@ -81,3 +81,18 @@ Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choic
 * From the Gemini review of #322 / PR 330 (0.2.3 thread):
   * **DQ2, for the estimated-F and catch-likelihood stages (6/10, R15):** with a catch likelihood, missing catch (`NA`, MFCL's `-1`) and observed zero catch (`0`) are no longer equivalent. Missing means "omit this cell's catch term, F may be > 0"; zero is an observation. #322 rejects `NA` and advises "set to 0", which is right for conditioned catch only. Reserve a missing-catch representation in `opal_data()`/CONFIG-SPEC (`data_missing_value` exists), and scope `catch_reconstruction` to conditioned-catch fleets.
   * **DQ1, for partitions:** the invalid-catch check assumes 3-D catch and returns nothing otherwise. Make it fail closed, with partition columns, when catch gains a dimension.
+
+## From the #248 usability review (user adopted the recommendations, 2026-12-17; `prs/248-io-yft-vignette/usability-review.md`)
+* Milestone 1, before #320: issue draft 28. Covers C1 (per-fleet weights()), C5 (vary() with several targets), C3a (named selectivity slots), D2 (init_from() shape check), D1 (use = FALSE matching), D3 (DM theta for disabled fleets) and D4a (initial_f rows).
+* Stage 1b:
+  * C2: age-specific K through biology() (io-yft only);
+  * C4: the bias ramp from calendar break points;
+  * C3b: selectivity values in length units (a contract change, M to L);
+  * C6: a row-display helper;
+  * D4b: initial_bias_adjustment rows;
+  * D4c: init_from() drops the initial F.
+* Design questions go to the end-of-wave DESIGN proposals:
+  * the default selectivity priors (SD 2, data-centred; the fit is sensitive to the centre);
+  * verbs mark copied rows as user origin, so the defaults message under-reports;
+  * share against by_mirror() prior counting (to be documented in the article);
+  * get_bias_adj_vector()'s engine argument names.

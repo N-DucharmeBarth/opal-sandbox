@@ -279,6 +279,8 @@ Once milestone 1 has merged (#242-#248), check the new interface on every opal c
   * Review: every PR that touches engine files gets a readability check against these points, reported as a design question.
   Also add a line to §5.8 (code structure) pointing to it, and the review row in §1. Goes into the end-of-wave DESIGN PR; the pre-PR reviewer prompt applies it from now on.
 
+* From the #248 usability review: the default selectivity priors (should well-informed slots get a weaker prior, or none?), the user origin of rows that verbs copy (the defaults message under-reports), and engine argument names in exported helpers (`get_bias_adj_vector()`).
+
 ## Notes from the user's development meeting (2026-12-14)
 * Vignette (after the new interface, likely after the stage 6/10 engine work): annual dynamics (`dt = 1`) with monthly catch versus monthly dynamics (`dt = 1/12`) on the same data, showing what the within-step timing rules (one pulse at the catch-weighted month, monthly pulses, continuous F) change. Plan with the stage 6 or stage 10 work.
 * Estimated F under MCMC with priors centred on a fixed-effect Baranov solution: recorded as a design question for the estimated-F model (DESIGN §5.6/§11; prototype 3 found a hierarchical F prior informs stock size). Answer given to the user: a data-derived F prior uses the catch twice and couples to the biomass scale; prefer hybrid Baranov under MCMC (prototype 3) or a hierarchical/random-walk F prior with a catch likelihood.

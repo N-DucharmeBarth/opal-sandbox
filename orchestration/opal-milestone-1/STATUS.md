@@ -508,3 +508,8 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * Proposed for milestone 1, before #320 (all size S): C1 per-fleet weights(), C5 vary() with several targets, C3a named selectivity slots, D1 use=FALSE matching and a wrong-fleet error, D2 init_from() silent scramble, D3 the DM theta free when use=FALSE, D4a initial_state index row.
 * Milestone 1 or 1b: C2 age-specific K, C4 bias ramp. Stage 1b: C3b, C6, D4b/c. Plus 4 design questions.
 * Waiting on user decisions: the restructure, the interface issue, #320 timing, the design questions.
+
+## 2026-12-17: user adopted the usability review recommendations
+* PR 332 is restructured. The user article becomes the idiomatic build (review §5 outline). Today's Part 2 moves unchanged to a developer article backed by its tests, and the stage-1a table goes to the end. The #248 worker does this on tmp-248-gemini-fixes, together with the Gemini fixes.
+* Issue draft 28 is written for the milestone 1 verb gaps and defects (C1, C5, C3a, D1-D3, D4a). The user posts it. #320 waits for it.
+* C2 and C4 go to stage 1b, with the rest in gap-routing. The design questions go to the end-of-wave DESIGN proposals.

@@ -434,3 +434,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-17: user opened PR 327 (main-into-dev-0.2.2, head 4c5c6e9) and issue #328 (issue draft 26, 0.2.3 maintenance).
 - 2026-12-17: PR 327 merged (dev b264781, version 0.2.2). Conflict check: PR 324 merges clean. Devlog pushed. 0.2.2 maintenance milestone complete (user may close it).
 - 2026-12-17: #321 Gemini fixes a3503a4 (G1-G6, N1-N2) on tmp-321-gemini-fixes: all reproduced first, mutation-checked; suite 1035/0, R CMD check clean. Fix check 4 sent to reviewer (incl. whether the model error should be classed).
+- 2026-12-17: #321 fix check 4 (c346106): G-fixes verified; new H1 should-fix (strict model check in opal_build breaks dev-saved objects with non-bundled labels; recovery hint too) + classed fn_option for the model error + H3 doc nit -> worker. H2/H4 nits skipped. Found by fix check via the 'valid input it now rejects' rule (backward compat).

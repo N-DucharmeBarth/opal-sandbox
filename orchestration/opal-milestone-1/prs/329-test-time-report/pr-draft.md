@@ -9,11 +9,6 @@ Closes #329.
 * `.github/CONTRIBUTING.md`: test-time budget (about 15 min for the release job, which the dev tip already exceeds, `OPAL_EXTENDED_TESTS`, smaller bundled models) and who refreshes the baseline, from where, and when.
 * Tests: `tests/testthat/test-test-times-report.R` (the report's rules and boundaries, `read_times()`, `main()`, and the reporter in a subprocess; runs from a checkout or with `OPAL_SOURCE_ROOT`, about 7 s).
 
-Test-time rationale:` line to the PR text.
-* `tests/testthat/_test-times.csv`: baseline from hosted run 50146780424 (release leg, this reporter, dev tip plus this PR's tests), 4 columns, all 79 files; run ID and date in its header. A baseline that cannot be read gets a note saying why.
-* `.github/CONTRIBUTING.md`: test-time budget (about 15 min for the release job, `OPAL_EXTENDED_TESTS`, smaller bundled models) and the baseline refresh procedure.
-* Test: `tests/testthat/test-test-times-report.R` (needs `OPAL_SOURCE_ROOT`, like the catalogue test).
-
 Test-time rationale: adds about 7 s of tests.
 
 NEWS: none (CI and contributor tooling only).

@@ -70,3 +70,6 @@ Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choic
 * #321 review D2: a bundled model as one unit (data, parameters, map, bounds) — e.g. `get_data(..., include_parameters = TRUE)` returning map and bounds. Design question for DESIGN §6.
 * #321 review D3: `bet_fit` starts at the optimum and no longer measures a fit's cost; #319 decides before the milestone benchmark refresh.
 * #321 review D4: row order of the index table is not part of the contract (recompute path groups by index); candidate DESIGN §6 line.
+* #321 Gemini DQ1: bundled bounds are a flat vector in `obj$par` order, so fixing or sharing a non-selectivity block in the map drops all SC22 bounds, while random blocks are subset. Stage 1b: store the bundled bounds as parameter-table rows (same as #321 review D1).
+* #321 Gemini DQ2: a single accessor for a bundled model (data, parameters, map, bounds), or `bounds` in the canonical `opal_from_legacy()` recipe for opal_baseline (same as #321 review D2).
+* #321 Gemini DQ3: data-driven parameter extensions (growth_model = "richards", growth_sd_model, k_mult_ages) change the parameter layout, so `model = "baseline"` silently drops the SC22 map and bounds. Decide whether alternative growth options keep the SC22 selectivity map and bounds on the core blocks.

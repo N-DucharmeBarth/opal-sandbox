@@ -4,7 +4,7 @@
 | --- | --- | --- | --- | --- |
 | #322 | 322-biology-invalid-catch | ready to open (user) | a608de3 | |
 | #328 | 328-fit-check-failure-paths | waiting for PR 324 | | |
-| release | release-0.2.3 | merged 898a385; tag + main-into-dev (user) | 2dc0f76 | 335 |
+| release | release-0.2.3 | released (PR 335, 898a385); main into dev PR 339 | 2dc0f76 | 335 |
 | #320 scoping | | not started | | |
 
 Findings by source (Claude pre-PR / fix check / Gemini / spec tests): none yet.
@@ -28,3 +28,4 @@ Findings by source (Claude pre-PR / fix check / Gemini / spec tests): none yet.
 * Release review (Opus): 0 blocking, 2 should-fix (wording: NEWS -Inf claim; opal-io.R provenance), 3 nits (N2 NEWS half-sentence applied). Orchestrator fixed NEWS on release-0.2.3 (b3f880a, docs-only, checked myself) and the PR draft. pr-body.md and Gemini prompt written.
 * 20:43Z (user): Gemini on the release PR: 0 blocking; 3 should-fix (S1 NEWS non-finite claims - fixed on release-0.2.3; S2 -Inf message text and S3 duplicate makeadfun_args abbreviations - code, left for a follow-up so 0.2.3 and dev keep identical messages: issue-draft-29), 3 nits (N4, N5 NEWS wording fixed; N6 test -> issue draft), 2 DQs -> issue draft. Release head 2dc0f76.
 * 21:37Z (user): release PR 335 merged into main (898a385). Main-into-dev branch main-into-dev-0.2.3 fb4d3c5 (conflicts in the 3 predicted files -> dev's side; only DESCRIPTION/NEWS/README differ from dev). Release command pinned to 898a385 given to user.
+* 22:16Z (user): PR 339 (main into dev) merged; fork dev synced. Job complete except optional #320 scoping (not done, budget) and posting issue draft 29 (milestone 1 cleanup).

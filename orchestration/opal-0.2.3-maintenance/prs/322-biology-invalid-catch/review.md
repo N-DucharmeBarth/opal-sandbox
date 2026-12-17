@@ -152,3 +152,22 @@ Result: S1, S2, N1-N3 resolved; no new findings.
 * Valid inputs still accepted (verified, quickstart data): zero catch in a fleet, a single-fleet array, integer storage, -1 cells, `opal_update(parameters/map/bounds/lambdas/metadata)`, `random = "log_cpue_q"` plus fit and `opal_update(fit, data = fit$data)`. `opal_from_legacy()` then `opal_obj(opal_setup(cfg))` builds opal_baseline and wcpo_bet (min catch -1), opakapaka and io_yft, as does direct `opal_obj()`. Each followed by `opal_update(data=)`/`(parameters=)`. No build took more than 10 s.
 * Tests: test-biological-validation.R (0 failures), test-opal-object.R (300 pass, 1 skip), test-opal-legacy.R (872 pass).
 * Scratch worktree removed.
+
+## Fix check, Gemini round (f0696cc)
+
+Checked head 0503bde (detached, /home/user/opal). test-biological-validation.R: 147 pass, 0 fail.
+
+Rows: S1, S2, S3, N1, N2, N3, N4 all resolved as decided (diff 1f054a1..f0696cc read; N4 only checkable by reading, as the notes say).
+
+Mutation (scratch worktree, removed): S1 reverted -> 4 failures (test "logical all-NA ... S1"); S3 reverted -> 3 failures ("all-negative catch ... S3"); S2 reverted -> 1 failure ("one warning per catch message").
+
+Probes (all verified by running):
+* integer catch array: accepted, no issues.
+* logical TRUE/FALSE array: accepted; coerced to 1/0 for the checks, engine evaluates it, diagnose passes. Sensible (TRUE = catch 1); not an error.
+* logical all-NA: opal_update errors `opal_data_catch_invalid`.
+* -1 cell with predicted catch 1e-12 / 1e-8: reconstruction passes (error = pred/pmax(1,0) = pred; same semantics as catch_tolerance, 1e-6). 1e-3 or NaN prediction there: fails (intended). No spurious failure.
+* MCMC fit with -1: one warning, not per draw. Two kinds at once: 2 messages, one warning each (checked on the message builder; opal_obj blocks NA, so not end to end).
+* random effects object: diagnose runs, checks intact.
+* opaka quickstart: biology checks all pass, no catch warning; but opal_check on a default fit fails on max_gradient 0.0058 (> 1e-3) identically at 1f054a1, so not caused by this PR; "passes" not reproduced with my plain opal_fit.
+
+No new findings.

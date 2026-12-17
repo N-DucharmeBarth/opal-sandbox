@@ -16,3 +16,6 @@ Touched files pass. With R/ reverted: blas-check 3 failures, converged-at-bounds
 ## Design questions
 None blocking. Valid inputs the changed paths might mishandle: legacy fits without `$bounds` (layout flag then FALSE, bounds = NULL kept); a file whose makeadfun_args is NULL (unchanged path); fits with at-bound parameters and a valid reduced Hessian (hessian_error now NULL, correct).
 Edits in opal_check are local to the catch handler, the hessian_error reset and the two BLAS call sites (rebase with #322 should be trivial).
+
+## Review fixes (branch tmp-328-review-fixes, on 0395c78)
+B1 helper moved next to `.opal_at_bounds_warning`; roxygenise: NAMESPACE unchanged, man/opal_check.Rd only (N1 doc text). N2 fixture refreshes runtime_id (on base the intern case now fails with the TMB Eigen "empty matrix" error). N3 pr-draft wording fixed. N4, D1, D2 left.

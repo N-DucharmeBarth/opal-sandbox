@@ -369,3 +369,99 @@ none.
   passing.
 * **The pkgdown article build and `dev/check-site-links.py`** were not run. The worker
   reports cdnjs is blocked; both need CI.
+
+## Fix check (de8cc80 on fork `tmp-248-review-fixes`, 2 commits on b36da9d)
+
+Scope:
+* the fix diff `b36da9d..de8cc80`;
+* a mutation check;
+* the touched tests (`-part1`, `-part2`, `test-opal-setup.R`, `test-opal-setup-catalogue.R`) from source, with and without `OPAL_EXTENDED_TESTS`, and in the installed-package layout CI uses;
+* regenerating the cache.
+
+The article was not re-rendered, and pkgdown is left for CI.
+
+Counts: **1 blocking, 0 should-fix, 4 nits.** The blocking item was already in the PR at b36da9d, and I missed it in the first review. The fixes made it matter, because they moved a CI-run assertion into a file that CI skips.
+
+### Blocking
+
+#### FC1. The article tests never run in CI, so the assertion moved out of `test-opal-setup.R` loses its CI coverage (verified)
+
+* **Where:** `tests/testthat/helper-io-yft-new-interface.R:5-7`. `io_yft_article_path()` is `test_path("..", "..", "vignettes", ...)`, and it ignores `OPAL_SOURCE_ROOT`.
+* **How CI runs the tests:** R CMD check (`R-CMD-check.yaml:34`) and covr (`test-coverage.yaml:23`) run them from the installed package with `OPAL_SOURCE_ROOT` set. There, `../../vignettes` does not exist.
+* **What happens:** both `test_that` blocks without the extended switch skip with "package sources not available". So do the extended ones in `test-coverage`, the only workflow that sets `OPAL_EXTENDED_TESTS`.
+* **Reproduced:** I copied `tests/` out of the tree and ran `test_dir(load_package = "installed")` with `NOT_CRAN=true` and `OPAL_SOURCE_ROOT` set. Result: 0 expectations run, every article test skipped.
+* **What was lost:** before the fix, the removed test in `test-opal-setup.R` ran in CI. It asserted the `opal_setup_bins_rebinned` message by class, the `setup_defaults` id, and a finite objective of the default preset on `io_yft_obs`. Those assertions now run only locally.
+* **The catalogue test still passes:** `setup_catalogue_elsewhere` only checks the text of the named file. In form the relocation is correct, but the assertion it points to never executes in CI.
+* **Not a regression in timing:** the original single test file had the same skip, so B1, S3 and the whole Part 2 identity were never exercised by CI either. My first review wrongly listed that skip as clean.
+* **Fix:** resolve the root as `test-opal-setup-catalogue.R`'s `source_root()` does:
+  ```r
+  io_yft_article_path <- function() {
+    root <- Sys.getenv("OPAL_SOURCE_ROOT")
+    if (!nzchar(root)) root <- test_path("..", "..")
+    file.path(root, "vignettes", "io-yft-new-interface.qmd")
+  }
+  ```
+  With this change, in the installed layout Part 1 passes 5 and Part 2 passes 16 (33 s and 44 s here), and the extended tests then run in `test-coverage`.
+* **Cost:** R CMD check's test step grows by about 80 s, minus the 29 s duplicate build that was removed. The fix check also wants the extended pair in coverage: about 6 min there.
+
+### Nits
+
+* **FN1 (verified).** The test no longer builds the unmodified 0.2.0 model.
+  * The old check (unmodified legacy equals the stored objective, relative 1e-10) is now a bound: `0 < |stored − reference| < 1e-5` (`-part2.R:32-34`). The exact check is the generator's `stopifnot` at 1e-6.
+  * The term is computed, not hard-coded. But a change confined to the three mirrored fisheries' path could move it by up to 1e-5 unseen.
+  * Suggestion: have the generator store `objective_reference`, and assert `expect_equal(legacy$fn(legacy$par), cache$c2$objective_reference, tolerance = 1e-10)`. That needs no extra tape.
+  * The comment at :31 says "positive", but the test asserts `abs()`.
+* **FN2 (verified).** `cache$source$sandbox_commit_of_file` depends on the clone's history depth.
+  * The worker recorded `05586e9`, the boundary commit of a shallow clone. On sandbox `main` the file's commit is `7c0cfe8`, and that is what my regeneration recorded.
+  * The blob is the same: `7428802…` at both commits. The md5 `4c254463…` matches the file.
+  * Suggestion: record `git hash-object` of the file (or the md5 only) rather than a commit from `git log -1`.
+* **FN3 (plausible).** qmd "objectives differ only by constants, so the gradient of the two models is the same". The mirrored initial-F term depends weakly on the parameters, through the population, so it is not strictly constant. The effect is negligible: the gradient is below 1e-3 and the refit stays. Something like "differ only by terms that do not move the optimum" would be exact.
+* **FN4 (verified).** The removed `test-opal-setup.R` test also checked a finite objective at the **default starting values**, with a Linf/k/t0 biology.
+  * The new Part 1 test checks at the stored estimates. Default starts are now covered only by the extended fresh fit.
+  * The Linf form is still covered by `test-config-biology.R` and `test-growth.R`.
+  * If FC1 is fixed, this is minor. Optionally add `expect_true(is.finite(...))` at `cfg`'s own `init` in Part 1, which costs one more tape (about 20 s), or leave it to the extended test.
+
+### Checked and found clean
+
+**B1:**
+* The reference is built in the test from the stored estimates, with `log_init_F_f[18:20] <- -Inf`. It is computed, not hard-coded.
+* The test asserts the objective identity and each lp term to an **absolute** 1e-8.
+* Mutation: removing the `-Inf` line fails 3 expectations (lp_lf 7.4e-7; objective 7.4e-7; mirrored term 0).
+* The article's explanation, objective table, term table (with an `abs_difference` row) and Summary now match the code: about 1e-12 residual, and stored = reference + initial-F term.
+
+**S1:** the text says priors count per row, and `lambda = 4` is described as a 0.2.0 artefact, with "a new model would leave `lambda = 1`".
+
+**S2 (no assertion weakened):** every old assertion is still asserted at the same or a tighter strength.
+* Terms: relative 1e-9 became absolute 1e-8.
+* Refit B0: 1e-4 became 1e-6.
+* Both Part 1 optima: objective 1e-8 and gradient below 1e-3. The multinomial one is now under the extended switch.
+* The old unmodified-legacy check became a bound (FN1).
+
+Times from source on 4 shared cores:
+
+| File | Without the switch | With `OPAL_EXTENDED_TESTS=true` |
+|---|---|---|
+| `-part1` | 5 passed, 2 skipped, 47 s | 10 passed, 156 s |
+| `-part2` | 16 passed, 1 skipped, 38 s | 24 passed, 209 s |
+
+`test-opal-setup.R` (673 passed) and `test-opal-setup-catalogue.R` (12 passed) pass. The catalogue entry is a correct relocation in form; see FC1 for whether it runs.
+
+**S3:**
+* Part 1 depletion, `at_c2_estimates` lp_lf and objective, and the refit B0, objective and depletion are now tested in the default run.
+* `refit_unchanged` and the fresh fits are tested under the extended switch, and pass.
+
+**S4:**
+* The multinomial fit now starts from the defaults.
+* It reaches the same optimum: objective 12245.952170 in both caches, parameters within 1e-13, depletion 0.3074687.
+
+**S5 and S6:** `opal_data_weights(fit1, cfg1)` is used, and the 3 cm bin warning is explained.
+
+**Nits N1-N12:** applied as listed in the worker's notes.
+* N5's table now matches §9.5, including by-season catchability running in stage 1a and deviations at stage 5.
+* N9: the generator and the tests read the article's `biology`, `config` and `weights-tails` chunks.
+
+**Cache:**
+* I regenerated it from `data-raw/` at de8cc80 with the sandbox file.
+* The result is `identical()` to the fix branch's `.rds`, apart from `created` and `sandbox_commit_of_file` (FN2).
+* The md5 recorded in the cache matches the source file.
+* C2's parameters and refits are unchanged from b36da9d.

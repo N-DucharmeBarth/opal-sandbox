@@ -39,7 +39,7 @@ Workers (max two):
 | User answers | received 2026-12-11 (README "Answers") |
 | W1 writer | done, archived; final PR head 9c7b900 (fork isc-sharkwg-wp-2027, 5 commits on upstream main 415c163); notes/pr-draft on claude/isc-sharkwg-wp-writer @ 219dce9 |
 | W2 review | done, archived; review.md on claude/isc-sharkwg-wp-review @ 475b30e; all blocking/should-fix fixed (checked by orchestrator) |
-| PR | open; head 85cad00 (polish on the user's 200db9a); render check on tmp aa2e9d9 running |
+| PR | open; head 85cad00 (polish on the user's 200db9a); render check run 49968201135 on tmp aa2e9d9: success |
 | W6 prose polish | done, archived; patch on claude/isc-sharkwg-wp-writer @ b9a0364 (tree 1065741 matched); plan polish-plan.md |
 | W3 fits/selectivity figures | done, archived; 1 patch on claude/isc-sharkwg-wp-writer @ 546510c |
 | W4 review of round 2 | done, archived: 0 blocking, 5 should-fix, 7 nits; review-round-2.md on claude/isc-sharkwg-wp-review @ 48bf48c |

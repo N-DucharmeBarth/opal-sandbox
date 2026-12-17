@@ -373,6 +373,11 @@ Copilot's monthly allowance is used up. Until it resets:
    * Routine reading (CI states, review comments) goes to the Haiku monitor. It reads and quotes inline comments verbatim, and never makes triage calls.
    * A fresh orchestrator each wave, so STATUS, this README and the devlog must stay current.
 
+### Wave clean-up deliverables (user, 2026-12-17)
+At the end of each wave, besides the workflow re-evaluation, the devlog entry and the DESIGN.md proposals PR, give the user:
+* new README text for the GitHub project "opal roadmap" (`gh project` 1, owner N-DucharmeBarth-NOAA). Start from the current README, which the user fetches with `gh project view 1 --owner N-DucharmeBarth-NOAA --format json --jq .readme`;
+* markdown for a project status update: status (on track / at risk / off track), start and target dates, and what was done, what is next, risks and decisions needed.
+
 ### Wave clean-up: re-evaluate the workflow
 At the clean-up of every wave, the orchestrator re-evaluates the workflow and proposes refinements to the user before the next wave starts. It uses:
 * findings by source;

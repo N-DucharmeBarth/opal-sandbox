@@ -287,7 +287,7 @@ Once milestone 1 has merged (#242-#248), check the new interface on every opal c
 * Dirichlet-multinomial (0.2.0's form, which is the SATURATING parameterisation: concentration theta x p, effective n = n(1+theta)/(n+theta), SS3 CompError 2; corrected 2026-12-17 after the PR 332 Gemini review, it was called "linear" here) is the default preset's composition likelihood; multinomial stays in the legacy preset. Evidence: `prs/246-data-driven-defaults/dm-experiment.md`.
 * #248 vignette documents the choice: what DM does, effective n per fleet, the depletion shift against multinomial, how to switch with `weights()`.
 * A post-fit diagnostic of data weights per component and fleet (`opal_data_weights(fit)`, #246 unless split out).
-* Later: offer the LINEAR DM form (SS3 CompError 1, concentration n x theta x p) as a choice. The name reserved in #243, `"dirichlet_multinomial_saturating"`, names the form opal already runs: it needs correcting (user decision pending, 2026-12-17).
+* Later: offer the LINEAR DM form (SS3 CompError 1, concentration n x theta x p) as a choice. The name reserved in #243, `"dirichlet_multinomial_saturating"`, names the form opal already runs: renamed to a linear-form name in the cleanup PR (user decision 2026-12-17).
 
 ## Review tiers (user decision, 2026-12-15)
 

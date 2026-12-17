@@ -24,6 +24,7 @@ Brief: `README.md`. Branch `claude/isc-sharkwg-wp-orchestrator`.
 * 2026-12-12: W5 fixes applied (S1 check in script 05 + wp-fits-lensel-check.csv: SD ratio 0.84-1.07 with within-age length selectivity; S2 10 no-catch fleet-years excluded; S3-S5; nits). Orchestrator corrected the new gap row: DESIGN.md 8.2 lists "Age-based and combined age and length selectivity" with stage 5 (two-component design, 5.5), so "Not a roadmap item" was wrong; now "With stage 5 (...); not listed as a blue shark requirement". Issue draft issue-draft-opal-length-selectivity-within-age.md on claude/isc-sharkwg-wp-writer.
 * 2026-12-17: user request: polish prose (no "--" in prose, no sentence-initial "Because", no bold paragraph openers, smoother "State of development and roadmap", rewrite the "nothing in this paper presumes" sentence). Fable worker W6 started from 200db9a: plan first, then revise; patch route; orchestrator applies and pushes.
 * 2026-12-17: user: "--" is fine for ranges; remove only dash use in prose. Sent to W6 (already mid-edit; check its patch keeps range "--").
+* 2026-12-17: W6 polish applied and pushed (85cad00): 7 prose dashes, 7 "Because", 5 bold openers + 11 bold lead-ins removed; roadmap section restructured (5 paragraphs); decision sentence now "The SHARKWG will make that decision at the April 2027 meeting, judging the model against the evaluation criteria it considers appropriate; this paper invites ..."; "entirely" dropped in parallel statements. Numeric ranges kept with --; 4 ranges in running prose became "to" (timeline bullets, bridge labels, one SD range). Open: em dash in site page title assets/sharkwg-2027.qmd.
 
 ## Plan
 Sections (example structure): unnumbered Abstract; 1 Introduction (purpose, 2027 SS3 assessment, opal in brief, support and funding); 2 Methods (opal's state: 0.2.0, milestone 1, roadmap stages; bridging approach S6 -> B2e -> opal O0-O2); 3 Results (bridge, how far opal reproduces B2e, simplifications); 4 Discussion (gaps, plan to the April 2027 assessment meeting, what is shown there, what the WG decides); unnumbered Acknowledgements, References, Figures.
@@ -37,8 +38,8 @@ Workers (max two):
 | User answers | received 2026-12-11 (README "Answers") |
 | W1 writer | done, archived; final PR head 9c7b900 (fork isc-sharkwg-wp-2027, 5 commits on upstream main 415c163); notes/pr-draft on claude/isc-sharkwg-wp-writer @ 219dce9 |
 | W2 review | done, archived; review.md on claude/isc-sharkwg-wp-review @ 475b30e; all blocking/should-fix fixed (checked by orchestrator) |
-| PR | open; user pushed d21115d ("2nd pass") and 200db9a ("small edits") on 86dfb40, 2026-12-17; polish round in progress |
-| W6 prose polish | running: session_01DnfY2HN2Q8mjryoWaaNCgs (Fable), polish-plan.md + patches-polish on claude/isc-sharkwg-wp-writer |
+| PR | open; head 85cad00 (polish on the user's 200db9a); render check on tmp aa2e9d9 running |
+| W6 prose polish | done, archived; patch on claude/isc-sharkwg-wp-writer @ b9a0364 (tree 1065741 matched); plan polish-plan.md |
 | W3 fits/selectivity figures | done, archived; 1 patch on claude/isc-sharkwg-wp-writer @ 546510c |
 | W4 review of round 2 | done, archived: 0 blocking, 5 should-fix, 7 nits; review-round-2.md on claude/isc-sharkwg-wp-review @ 48bf48c |
 | W5 round 2 fixes | done, archived; patch on claude/isc-sharkwg-wp-writer @ bf6e4a5 (tree a24de6d matched) |

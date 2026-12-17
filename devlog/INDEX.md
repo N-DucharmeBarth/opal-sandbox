@@ -7,6 +7,8 @@ Read `README.md` for the protocol.
 - 2026-12-17 · nico · [Sandbox PR 36 merged - fast R installer runs from a private copy of shared/setup](nico/2026-12-17-sandbox-pr-36-fast-r-private-copy.md) · sandbox, setup · PR #sandbox-36
 - 2026-12-17 · nico · [PRs 330 and 331 merged - invalid observed catch reported by cell; accurate fit-check failure-path messages](nico/2026-12-17-opal-prs-330-331-catch-check-failure-paths.md) · maintenance, fit-checks, validation, review · #322, #328, PR #330, PR #331
 - 2026-12-17 · nico · [PR 334 merged - R-side pipeline benchmarks, gated on pull requests](nico/2026-12-17-opal-pr-334-r-side-benchmarks.md) · benchmarks, ci, performance, testing · #319, PR #334
+- 2026-12-17 · nico · [PR 333 merged - per-file test-time report on pull requests](nico/2026-12-17-opal-pr-333-test-time-report.md) · ci, testing, performance · #329, PR #333
+- 2026-12-17 · nico · [PR 332 merged - IO yellowfin articles on the configuration interface (user build plus developer replication)](nico/2026-12-17-opal-pr-332-io-yft-articles.md) · vignettes, usability, configuration, testing · #248, #336, #337, PR #332
 - 2026-12-17 · nico · [PR 327 merged - main (0.2.2) merged back into dev](nico/2026-12-17-opal-pr-327-main-into-dev-0.2.2.md) · release, maintenance · PR #327
 - 2026-12-17 · nico · [PR 324 merged - bundled WCPO bigeye replaced by the WCPFC SC22 retained model](nico/2026-12-17-opal-pr-324-sc22-bigeye-fixture.md) · data, fixtures, benchmarks, testing, ci · #321, PR #324
 - 2026-12-17 · nico · [opal 0.2.3 released (PR 335) - invalid catch by cell, fit-check failure paths](nico/2026-12-17-opal-0.2.3-released.md) · release, maintenance, review, cost · #322, #328, PR #330, PR #331, PR #335

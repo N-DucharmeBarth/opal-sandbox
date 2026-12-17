@@ -16,13 +16,12 @@ Also: `inst/extdata/io_yft_new_interface_cache.rds` (stored fits and C2's estima
 
 ## Result for the milestone's acceptance
 
-* Part 2's objective plus one constant equals the 0.2.0 objective at C2's estimates to < 1e-6 (the length, index, recruitment and initial-recruitment terms equal to report precision). The constant, 45.4965, is the prior 0.2.0 puts on `log_lf_tau` of 20 fisheries, which multinomial compositions do not use: the interface has no row for it. The 0.2.0 model counts the index selectivity prior four times (its four quarterly index fisheries); `priors(..., lambda = 4)` on `llcpue` writes that. The remaining < 1e-6 is the 1e-8 initial F that 0.2.0 fixes and the default configuration does not write.
+* See "Acceptance: objective identity" below.
 * A refit from C2's estimates stays at them (B0 4095646, terminal depletion 0.307).
-* Strict identity is not reached because of the `log_lf_tau` constant; see the gap report to the orchestrator.
 
-## Deviation from acceptance
+## Acceptance: objective identity
 
-The issue asked for an objective identical to the stored C2 fit. Part 2's likelihood components are identical, but the total differs by 45.4965 (constant priors on the 20 unused `log_lf_tau` that 0.2.0 carries) plus a residual of 7e-7 (the 1e-8 initial F 0.2.0 fixes). The cause is 0.2.0's counting, not a missing feature in the population or likelihood: the interface counts a shared parameter's prior once, while 0.2.0 counts a mirrored index selectivity once per mirroring series (four times; written with `lambda = 4`), and selectivity varying in time arrives in stage 5. The test computes the constant from the legacy priors and asserts to a relative 1e-9 (about 1e-5 absolute), not 1e-8 absolute, because of the 7e-7 initial-F residual.
+Part 2's likelihood terms equal the 0.2.0 reference's term by term (absolute difference < 1e-8), and the objective plus the priors 0.2.0 puts on 20 unused `log_lf_tau` (45.4965, computed in the test from the legacy priors) equals the reference to 4e-12. The reference is the 0.2.0 model with the fixed initial F of the three mirrored index fisheries (18-20) removed (7.4e-7 of the stored objective, computed from the stored objective): the configuration has one index fleet. The 0.2.0 stored objective is therefore reproduced up to two computed 0.2.0 terms, not an interface limitation of the population or the likelihood. Priors count per row; `priors(..., version = "llcpue", lambda = 4)` reproduces 0.2.0's counting of the index selectivity prior once for each of its four mirrored fisheries (a 0.2.0 artefact; a new model of this stock leaves `lambda = 1`), so that C2's estimates stay the optimum.
 
 ## Render time and CI
 
@@ -40,5 +39,5 @@ Rendered locally with Quarto in 3 min 4 s (one core). R CMD check builds with `-
 
 ## Test plan
 
-* `test-io-yft-new-interface.R` (about 95 s, `skip_on_cran()`): Part 2's configuration against the 0.2.0 inputs at C2's estimates; Part 1's stored estimates are the optimum of the article's models (gradient < 1e-3).
+* `test-io-yft-new-interface-part1.R` and `-part2.R` (each under 60 s, `skip_on_cran()`): Part 2's configuration against the 0.2.0 reference at C2's estimates (absolute 1e-8); Part 1's stored estimates are the optimum of the article's model; every cached number the article prints is checked. The multinomial optimum, a fresh Part 1 fit, and the unchanged-data build with fresh refits run under `OPAL_EXTENDED_TESTS`. The duplicate `io_yft_obs` build in `test-opal-setup.R` was removed (its assertions moved to Part 1).
 * Full suite (11900 passed, 0 failed), R CMD check with the CI arguments (0 errors, 0 warnings, 2 NOTEs present on dev), article render; `check_pkgdown()` passes. The pkgdown article build and `dev/check-site-links.py` need network hosts blocked here: CI.

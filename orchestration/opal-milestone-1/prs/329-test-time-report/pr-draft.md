@@ -2,14 +2,19 @@
 
 Closes #329.
 
-* `tests/testthat.R`: with `OPAL_TEST_TIMES_FILE` set, a second reporter (MultiReporter next to the default check reporter) writes `file,seconds,tests` to that path. The suite runs once; with the variable unset the file behaves as before, and a failing test still fails `R CMD check` with the same output.
-* `R-CMD-check.yaml`: the release leg sets the variable and, after the check (`if: always()`, `continue-on-error`), runs `dev/test-times-report.R`, which writes the 15 slowest files with the change against `tests/testthat/_test-times.csv` to the job summary, and uploads the CSV as the `test-times` artifact. Checkout depth is 2 so the PR's changed test files come from `HEAD^1..HEAD`; if that fails, only new files count as changed (noted in the summary).
-* Warning annotation (never a failure): suite total more than 25% above the baseline, or a new or changed test file over 60 s. Then add a `Test-time rationale:` line to the PR text.
+* `tests/testthat.R`: with `OPAL_TEST_TIMES_FILE` set, a second reporter (MultiReporter next to the default check reporter, parallel support switched off) writes `file,seconds,test_seconds,expectations` to that path: `seconds` is the file's wall time (code outside `test_that()` counts; a file run twice is summed). The suite runs once; with the variable unset the file behaves as before, and a failing test still fails `R CMD check` with the same output.
+* `R-CMD-check.yaml`: the Ubuntu release leg sets the variable and, after the check (`if: always()`, `continue-on-error`), runs `dev/test-times-report.R`, which writes the 15 slowest files with the runner-adjusted change against `tests/testthat/_test-times.csv` to the job summary, and uploads the CSV as the `test-times` artifact. Checkout depth is 2 so the PR's changed test files come from `HEAD^1..HEAD` (direct `tests/testthat/<file>` entries only); if that fails, only files absent from the baseline count as new (noted in the summary).
+* Warning annotations (never a failure): the suite total, adjusted for runner speed (the median current/baseline ratio over unchanged files), more than 25% above the baseline, or the raw total more than 60% above it; a file the PR adds over 60 s; a file the PR changes over 60 s that also grew by more than max(15 s, 25%). Baseline files removed by the PR (split or renamed) stay in the baseline total. Then add a `Test-time rationale:` line to the PR text.
+* `tests/testthat/_test-times.csv`: baseline from a hosted release-leg run of this reporter at the dev tip plus this PR's tests (run ID in its header), 4 columns, all files.
+* `.github/CONTRIBUTING.md`: test-time budget (about 15 min for the release job, which the dev tip already exceeds, `OPAL_EXTENDED_TESTS`, smaller bundled models) and who refreshes the baseline, from where, and when.
+* Tests: `tests/testthat/test-test-times-report.R` (the report's rules and boundaries, `read_times()`, `main()`, and the reporter in a subprocess; runs from a checkout or with `OPAL_SOURCE_ROOT`, about 7 s).
+
+Test-time rationale:` line to the PR text.
 * `tests/testthat/_test-times.csv`: baseline from a hosted release-leg run at the dev tip (run ID in its header).
 * `.github/CONTRIBUTING.md`: test-time budget (about 15 min for the release job, `OPAL_EXTENDED_TESTS`, smaller bundled models) and the baseline refresh procedure.
 * Test: `tests/testthat/test-test-times-report.R` (needs `OPAL_SOURCE_ROOT`, like the catalogue test).
 
-Test-time rationale: adds about 1 s of tests.
+Test-time rationale: adds about 7 s of tests.
 
 NEWS: none (CI and contributor tooling only).
 

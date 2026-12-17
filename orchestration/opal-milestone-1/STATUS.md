@@ -550,3 +550,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * PR 339 merged (dev 8fce2ee, version 0.2.3). The fork dev is fast-forwarded. 248, 319 and 329 all merge clean. The devlog for 339 belongs to the 0.2.3 thread.
 * PR 334 (#319) merged (dev 2aecdde). The devlog is pushed, the #319 worker and reviewer are archived, and the fork dev is synced. 248 and 329 still merge clean.
 * #336 worker brief written (prs/336-verb-gaps/brief.md). The article update waits for PR 332.
+* 22:20: #336 worker started: session_01DnfY2HY4tW3UFg8Wgmo6De (Sonnet). Waiting for its design message.

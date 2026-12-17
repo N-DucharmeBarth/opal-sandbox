@@ -29,10 +29,22 @@ Fork branch `319-r-side-benchmarks`, base upstream `dev` 80a27ec. Orchestrator a
 ## Baseline
 Memory rows for the 8 new cases (36 rows, incl. median_seconds, recorded not gated, and the split) added from the hosted run of `tmp-319-memory` (workflow run 50008904131, artifact 17095281197); the 136 existing rows are identical (checked value by value). No timing baseline refresh: the smoke gate is BASE versus HEAD.
 
-## Gate check (hosted, `tmp-319-slowdown`, HEAD-library-only +2 s on `opal_setup()`, BASE 80a27ec)
-Run 50011148123: `timing-ab` failed: io_yft_setup +24.6% (8.08 vs 6.48 s), opaka_setup +1116%, limit +10%. Same workflow without the hook (`tmp-319-ab`, run 50011154968): all pass, io_yft_setup ratio 1.02 (CI upper 1.09), opaka_setup 1.00, adapter/validation 1.01. Throwaway branches for the user to delete: `tmp-319-memory`, `tmp-319-ab`, `tmp-319-slowdown`.
+## Gate check and CI time (run 50023515010, `tmp-319-trim-exp` = PR head b4c84fb + hook + matrix; BASE 80a27ec)
+| variant | A/B step | no-hook ratios (CI upper) | +2 s hook |
+| old smoke only | 533 s | n/a | n/a |
+| opaka_setup only gated | 588, 483 s | 1.001 (1.017), 0.983 (1.047) | fails, 11.9x |
+| both (PR head) | 686, 754 s: +2.5 to +3.7 min | io_yft_setup 0.999 (1.033), 1.019 (1.030); opaka_setup 1.008 (1.038), 1.020 (1.083) | fails: io_yft_setup 1.26x (CI lower 1.255), opaka_setup 9.8x |
+Earlier (pre-trim, runs 50011148123 / 50011154968 / 50017063861): the step took 20.7 min with the allocation probe, 16.8 min without it; the trim (no warm-up run for `io_yft_setup`) brought it to 11.4 and 12.6 min.
+* Regular test suite: unchanged (benchmark cases run only under `OPAL_BENCHMARK`).
+* `memory` job: the 8 cases add 3.2 min (hosted measure step of `tmp-319-memory`, run 50008904131; a lower bound for the PR memory job). Left as is: one timed iteration would save ~0.5 min, dropping the warm-up would change the baseline's allocation rows.
 
-## CI time
-* Regular test suite: unchanged (benchmark cases run only under `OPAL_BENCHMARK`). Full suite locally 24 min, no failures after the `test-performance-gates.R` update (smoke list and the 25 full cases); `test-opal-setup-fuzz.R` 88 s, nothing else changed.
-* `timing-ab`: the first hosted measure (with the allocation probe) took 20.7 min for the A/B step (limit 20 min on PRs; the smoke step was 7-11 min before). The probe profiles gigabytes for `io_yft_setup`, so in the timing-ab layer the R-side cases now skip it (`mem_alloc_bytes` NA, skipped in the comparison; the memory job gates allocation). Re-measured (run 50017063861, BASE 80a27ec): step 16.8 min, so the new cases add about 8 min on hosted runners (`io_yft_setup` ~7 min of it, 10 measures of ~40 s). That is over the ~2 min guide and leaves 3 min below the step limit; if it must shrink, drop the warm-up run or the rounds for `io_yft_setup` only.
-* `memory` job: the 8 cases add about 3 min (5 + 1.4 + 7.4 s at 3 timed iterations plus warm-up and allocation probe; the largest, io_yft_config/setup, ~1-2 min each).
+Throwaway fork branches for the user to delete: `tmp-319-memory`, `tmp-319-ab`, `tmp-319-slowdown`, `tmp-319-ab-trim`, `tmp-319-trim-exp`, `tmp-319-review-fixes`, `tmp-319-review-ab`.
+
+## Review fixes (tmp-319-review-fixes, on b4c84fb)
+S1 HEAD-missing stops (`benchmark_base_skips()`); S2 requirements table per case, derived once (`benchmark_r_side_requirements()`), tested against a list, inputs load only the case's data sets and `biology()` only inside the config; S3 NA split passes with a "Not comparable" note in the summary; S4 validation is the per-iteration total minus adapter, over the iterations bench kept (opaka_setup, 4 local runs, old -> new validation seconds: 0.146 -> 0.149, 0.135 -> 0.122, 0.207 -> 0.201, 0.156 -> 0.144; all iterations had a collection, so none filtered); S5 CONTRIBUTING; S6 this file and pr-draft. Nits: N1 done (`benchmark_single_run_cases()`), N2 done (`benchmark_full_case_set()`), N3 done (`hosted_artifacts` gets the run URL, baseline updated; pr-draft names the measured commit 4a64d07), N4 HEAD-missing test added, the A/B NA-skip/`enforced` branch and the per-layer warm-up choice are not unit-tested (inline in `run-benchmark-ab.R`, covered by the hosted runs), `exportPattern()` caveat not commented.
+
+## Design questions (not in this PR)
+* D1 (§8.1): the split traces `.opal_setup_inputs`, which stage 1b removes. Either `opal_setup()` records its phase times itself, or the split goes with the adapter (S3 makes that safe).
+* D2: the issue also names the verbs and `prep_lf_data()` / `prep_wf_data()`; follow-up issue?
+* D3: with five pairs the bootstrap CI under-covers (one no-hook `opaka_setup` lower bound was 1.010); the 10% margin protects the gate. More iterations for `opaka_setup` (e.g. 10 instead of 3) cost about 2 s per measure.
+* D4: `timing-ab` measures `io_yft_setup` cold while the memory job and baseline measure it warm (stated in CONTRIBUTING).

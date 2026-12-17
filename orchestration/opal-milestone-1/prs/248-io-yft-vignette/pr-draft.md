@@ -10,9 +10,9 @@ Two articles that build the simulated Indian Ocean yellowfin model with the stag
   * *A first model from the defaults:* `opal_data(io_yft_obs)`, `biology()` and `opal_config()`, the tables and setup messages shown, `opal_setup()`, a fit and diagnostics, and composition weighting (Dirichlet-multinomial default against multinomial, `opal_data_weights()`, `weights()`). One documented call, `opal_fit(newton_steps = 5L)`, converges and passes `opal_check()`; nothing is tuned.
   * *A refined model, one verb at a time,* with comments in fishery terms (the SS3 setting each call matches and what the default would be): SS3's biology, composition weights, a catchability per quarter (`vary(..., by = by_seasons())`), dome-shaped selectivity by fishery (`form()`), `by_mirror()` for the troll fisheries, SS3's age-specific K (a direct table edit, stated as such), the recruitment bias ramp (`get_bias_adj_vector()`). It fits from the defaults in one call and passes `opal_check()`; its fit is compared with C2's.
   * What stage 1a does not run, with the stage that adds each, at the end; the setup message for `catch_method = "pope"` shown live.
-* **`vignettes/io-yft-matches-0.2.0.qmd` (developer article, the exact replication).** The configuration of opal 0.2.0's fit C2 ("LEN" of `io_yft_data`) built with verbs and direct table edits (not `opal_from_legacy()`), `init_from()` with C2's stored estimates, and the objective compared with the 0.2.0 inputs' term by term.
+* **`dev/vignettes/io-yft-matches-0.2.0.qmd` (developer article, the exact replication; opal's `dev/vignettes` convention, Rbuildignored, so neither the package build nor pkgdown renders it, and the user article links to its source on GitHub; render it with `quarto render dev/vignettes/io-yft-matches-0.2.0.qmd`).** The configuration of opal 0.2.0's fit C2 ("LEN" of `io_yft_data`) built with verbs and direct table edits (not `opal_from_legacy()`), `init_from()` with C2's stored estimates, and the objective compared with the 0.2.0 inputs' term by term.
 
-Also: `inst/extdata/io_yft_new_interface_cache.rds` (stored fits; C2's estimates are read from the bundled `io_yft_multistart.rds`, so the generator needs no outside file) and `data-raw/generate-io-yft-new-interface-cache.R`; tests; `_pkgdown.yml` (both articles listed); one-paragraph pointers in `quickstart.qmd` and `io-yft-ss3-comparison.qmd`, both kept.
+Also: `inst/extdata/io_yft_new_interface_cache.rds` (stored fits; C2's estimates are read from the bundled `io_yft_multistart.rds`, so the generator needs no outside file) and `data-raw/generate-io-yft-new-interface-cache.R`; tests; `_pkgdown.yml` (the user article listed); one-paragraph pointers in `quickstart.qmd` and `io-yft-ss3-comparison.qmd`, both kept.
 
 ## Numbers
 
@@ -22,8 +22,9 @@ Also: `inst/extdata/io_yft_new_interface_cache.rds` (stored fits; C2's estimates
 
 ## Render time and CI
 
-* Renders locally (Quarto, one core, fits cached): user article about 4 min (206-258 s across runs), developer article about 1 min. pkgdown gains about 5 min.
-* R-CMD-check builds with `--no-build-vignettes` and checks with `--ignore-vignettes`, so the articles cost only the pkgdown job and `render-rmarkdown.yaml` (which renders changed `vignettes/*.qmd` on push; on the fork it took 7 min 45 s for the first version).
+* Renders locally (Quarto, one core, fits cached): user article about 4 min (206-258 s across runs); the developer article, rendered by hand, about 1 min. pkgdown gains about 4 min.
+* R-CMD-check builds with `--no-build-vignettes` and checks with `--ignore-vignettes`, so the user article costs only the pkgdown job and `render-rmarkdown.yaml` (which renders changed `vignettes/*.qmd` on push; on the fork it took 7 min 45 s for the first version).
+* The developer article is not built by pkgdown or CI (checked: it renders from `dev/vignettes`, 55 s).
 * The pkgdown article build and `dev/check-site-links.py` need network hosts that were blocked in the work environment; `check_pkgdown()` passes.
 
 ## Tests
@@ -43,4 +44,4 @@ Pre-PR review, a Gemini review (PR 332), a usability review and two fix checks w
 
 ## NEWS entry (for the release-prep PR)
 
-* New articles "Indian Ocean yellowfin tuna with the configuration interface" (`vignette("io-yft-new-interface")`), which builds a first model from the defaults and then a refined model one verb at a time, and "Reproducing opal 0.2.0's Indian Ocean yellowfin fit with the configuration interface" (`vignette("io-yft-matches-0.2.0")`), which reproduces fit C2 of `io_yft_data` term by term.
+* New articles "Indian Ocean yellowfin tuna with the configuration interface" (`vignette("io-yft-new-interface")`), which builds a first model from the defaults and then a refined model one verb at a time, and "Reproducing opal 0.2.0's Indian Ocean yellowfin fit with the configuration interface" (`dev/vignettes/io-yft-matches-0.2.0.qmd`, a developer article), which reproduces fit C2 of `io_yft_data` term by term.

@@ -556,3 +556,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 22:40: #248 ddffa91 (developer article moved to dev/vignettes, dropped from pkgdown, links point to GitHub) checked by me. Fast-forward requested. Pending: user question on an RE/MCMC io-yft scoping issue (proposed: early 1b, drafted after the MCMC measurement).
 * 22:48: the MCMC follow-up is done; summary in gap-routing. The RE/MCMC io-yft issue is to be drafted on the user's go-ahead.
 * 22:55: issue draft 30 written (io-yft RE/MCMC; stage 1b; Part A before the engine swap, Part B revisit at the end of 1b), at the user's request.
+* #340 posted (draft 30, stage 1b). Part A runs before the engine swap; Part B revisits at the end of 1b. Note it in the stage 1b handover.

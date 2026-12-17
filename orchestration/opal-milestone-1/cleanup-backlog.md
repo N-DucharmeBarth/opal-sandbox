@@ -62,3 +62,4 @@ they land.
 * `initial_state(deviations = TRUE)` adds `initial_bias_adjustment` rows that change the initial population against 0.2.0 (io_yft C2); decide whether that default should match 0.2.0 (#248 finding, worked around by a direct edit in the vignette).
 * `render-rmarkdown.yaml` renders changed vignettes on every push, fork pushes included: another per-PR CI cost to fold into the test-time issue's report (#248 finding).
 * Benchmark `bet_fit` starts at the SC22 optimum (since #321) and no longer measures a fit's cost; consider a perturbed-start bet fit case (not gated, fn/gr counts) at the end-of-milestone baseline refresh (#319 design 4).
+* `init_from()` with a full 0.2.0 parameter list (e.g. C2's 20-fishery list) silently misplaces 84 of 102 selectivity values, and accepts wrong lengths, NA and empty values without an error. Needs layout matching and classed validation (#248 review D1/D2; predates #248). Candidate for its own issue if the cleanup PR is full.

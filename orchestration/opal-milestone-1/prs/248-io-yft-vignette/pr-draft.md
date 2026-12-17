@@ -4,7 +4,7 @@ Closes #248 (milestone 1, stage 1a; DESIGN §2 principle 1, invariant 12).
 
 ## What
 
-A new article, `vignettes/io-yft-new-interface.qmd`, that builds the simulated Indian Ocean yellowfin model with the stage 1a interface only:
+Two articles. `vignettes/io-yft-new-interface.qmd` (user article, documented in fishery terms) builds a first model from the defaults and then a refined, C2-like model one verb at a time, and compares its fit with C2's; `vignettes/io-yft-matches-0.2.0.qmd` (developer article) reproduces C2 term by term. The text below describes the replication (Part 2 of the first version) and the first model. The user article builds the simulated Indian Ocean yellowfin model with the stage 1a interface only:
 
 * **Part 1, from the defaults:** `opal_data(io_yft_obs)`, `opal_config()` with `biology()`, the tables and setup messages shown, `opal_setup()`, a fit and diagnostics, composition weighting (Dirichlet-multinomial default against multinomial, `opal_data_weights()`, `weights()`). One documented call, `opal_fit(newton_steps = 5L)`, converges and passes `opal_check()`; no hand-tuning.
 * **Part 2, matching fit C2 ("LEN") of `io_yft_data`:** the same data with verbs and direct table edits (not `opal_from_legacy()`), `init_from()` with C2's stored estimates, the objective compared with the 0.2.0 inputs' at those estimates.

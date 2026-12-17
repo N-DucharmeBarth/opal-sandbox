@@ -12,7 +12,7 @@ A new article, `vignettes/io-yft-new-interface.qmd`, that builds the simulated I
 * Wave-2 carry-overs: the last length bins relabelled in one visible line and a section with the data unchanged; `tails = "accumulate"` and why; observations at f = 0.
 * Gap items U1 (`vary("catchability", "llcpue", by = by_seasons())`), A12 (per-quarter index scaling, one line), A16 (`get_bias_adj_vector()` with a logical).
 
-Also: `inst/extdata/io_yft_new_interface_cache.rds` (stored fits and C2's estimates) with `data-raw/generate-io-yft-new-interface-cache.R`; `tests/testthat/test-io-yft-new-interface.R`; `_pkgdown.yml` (article listed); one-paragraph pointers in `quickstart.qmd` and `io-yft-ss3-comparison.qmd`, both kept.
+Also: `inst/extdata/io_yft_new_interface_cache.rds` (stored fits and C2's estimates, read from the bundled `io_yft_multistart.rds`, so the generator is self-contained) with `data-raw/generate-io-yft-new-interface-cache.R`; `tests/testthat/test-io-yft-new-interface.R`; `_pkgdown.yml` (article listed); one-paragraph pointers in `quickstart.qmd` and `io-yft-ss3-comparison.qmd`, both kept.
 
 ## Result for the milestone's acceptance
 
@@ -39,5 +39,9 @@ Rendered locally with Quarto in 3 min 4 s (one core). R CMD check builds with `-
 
 ## Test plan
 
-* `test-io-yft-new-interface-part1.R` and `-part2.R` (each under 60 s, `skip_on_cran()`): Part 2's configuration against the 0.2.0 reference at C2's estimates (absolute 1e-8); Part 1's stored estimates are the optimum of the article's model; every cached number the article prints is checked. The multinomial optimum, a fresh Part 1 fit, and the unchanged-data build with fresh refits run under `OPAL_EXTENDED_TESTS`. The duplicate `io_yft_obs` build in `test-opal-setup.R` was removed (its assertions moved to Part 1).
+* `test-io-yft-new-interface-part1.R`, `-part2.R` and `-multinomial.R` (under 60 s each, plus `-multinomial.R`; `skip_on_cran()`; they fail, not skip, when the article or cache is missing where a source tree exists): Part 2's configuration against the 0.2.0 reference at C2's estimates (absolute 1e-8); Part 1's stored estimates are the optimum of the article's model; every cached number the article prints is checked. The multinomial optimum, a fresh Part 1 fit, and the unchanged-data build with fresh refits run under `OPAL_EXTENDED_TESTS`. The duplicate `io_yft_obs` build in `test-opal-setup.R` was removed (its assertions moved to Part 1).
 * Full suite (11900 passed, 0 failed), R CMD check with the CI arguments (0 errors, 0 warnings, 2 NOTEs present on dev), article render; `check_pkgdown()` passes. The pkgdown article build and `dev/check-site-links.py` need network hosts blocked here: CI.
+
+## Review notes
+
+The article describes `"dirichlet_multinomial"` as the saturating parameterisation (concentration theta times the predicted proportions, SS3 CompError 2), after a review found the earlier "linear" wording backwards; the reserved distribution name `"dirichlet_multinomial_saturating"` (opal-forms.R, config-defaults.R, CONFIG-SPEC) is a separate question for the maintainers.

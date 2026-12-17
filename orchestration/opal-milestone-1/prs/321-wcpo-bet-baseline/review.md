@@ -670,3 +670,148 @@ The new `\dontrun` example in `?opal_baseline_bounds` runs as written:
   set, including the refit): **9 tests, 57 results, 0 failed, 0 errors, 0 skipped**.
 * `R CMD build --no-build-vignettes` then `R CMD check --no-manual --ignore-vignettes`:
   **0 ERROR, 0 WARNING, 2 NOTEs** (the same two as on base). Examples OK, tests OK.
+
+## Fix check 4 (2026-12-17): the Gemini round on PR 324, `f5a5963..a3503a4` (fork `tmp-321-gemini-fixes`)
+
+Scope: the diff, its callers, a mutation check for G1-G4 and G6, and the touched tests
+(`test-opal-baseline`, `test-opal-object`, `test-benchmark-models`). Fix head installed
+into its own library; objects for the backward-compatibility check were made with `dev`
+(249d89c). I did not rerun the full suite or R CMD check (the worker ran both).
+
+**Result: one should-fix (H1, a backward-compatibility regression from G2), three nits
+(H2-H4). G1, G3-G6, N1 and N2 are correct.**
+
+### Mutation check
+
+Each fix was reverted on its own, and the touched test file run against the result:
+
+| Reverted fix | Effect on the tests |
+|---|---|
+| G1 (`model` in the setup arguments) | the G1 test fails 1 expectation and errors |
+| G2 (validation in `opal_obj()`) | the G2 test fails 6 expectations |
+| G3 (`.opal_is_baseline_map()` back to `identical()`) | the G3 test fails 4 expectations |
+| G4 (the dims condition) | the G4 test fails 2 expectations |
+| G6 (bounds forwarded in `benchmark_child()`) | the G6 test fails 1 expectation (see H4) |
+
+On the fix head: **51 tests, 584 results, 0 failed, 0 errors**. The 2 skips are the usual
+ones: the benchmark measurement and the fresh-process loading test.
+
+### H1 (should-fix, verified): G2 breaks objects saved with a non-bundled `model` label
+
+`opal_build()` (`R/opal-object.R:809-810`) now calls `.resolve_bundled_model()` on the
+stored `x$configuration$model` without the `tryCatch()`.
+
+* **What `dev` accepted.** `opal_obj(data, parameters, map, model = <any label>)` was
+  accepted when parameters were given. The `@param model` doc said "bundled configuration
+  name", but nothing checked it, so a label like `"io_yft"` or `"custom"` could be saved.
+* **What happens now.** Objects saved like that on `dev` (Opakapaka inputs, `model = "custom"`
+  and `"io_yft"`) and read on the fix head behave as follows:
+  * **Unbuilt:** `opal_read()` works, but `opal_read(rebuild = TRUE)`, `opal_build()`,
+    `opal_fit()` and `opal_update(control = )` followed by a build all fail with
+    "`model` must be one of: ...".
+  * **Built:** read, rebuild, `opal_fit()` and `opal_update(control = )` work, because the
+    early return skips the check. Any update that clears the build fails, for example
+    `opal_update(bounds = NULL)` (or a change to data, parameters or map).
+* **The documented recovery fails too.** `opal_read()`'s recovery message tells users to
+  rebuild with `opal_obj(..., model = y$configuration$model, ...)` (`R/opal-io.R:166`),
+  which is now rejected.
+
+Fix: keep G2's validation where a user types the name, in `opal_obj()` (new objects; typos
+are errors). In `opal_build()`, read the stored label leniently again, so that an unknown
+label means "not the bundled baseline", as before. Either restore the `tryCatch()` there
+only, or add a `.opal_bundled_model_or_na()` helper. Alternatively, drop or migrate unknown
+labels in `.opal_obj_migrate()`. Add a test that builds an object whose stored
+`configuration$model` is `"custom"`.
+
+New objects with `model = "io_yft"` or `"custom"` are now rejected by design. NEWS should
+say so, since `dev` accepted them.
+
+### G2: model names and classing
+
+These are accepted with explicit parameters: `"opal_baseline"`, `"baseline"`, `"opal"`,
+`"opakapaka"`, `"opaka"`, `"wcpo_bet"`, `"bet"`, `"WCPO-BET"`, and `NULL`. Rejected:
+`"io_yft"` and `"custom"` (see above), plus `character(0)`, `NA`, `1L` and
+`list("baseline")`, which the new tests cover. No other caller in the package, its tests,
+vignettes, `dev/`, `data-raw/` or the sandbox case studies passes a `model` outside the
+accepted set: 13 calls use `"baseline"`, one `"opal_baseline"`.
+
+**Should the error get a class in this PR? Yes: `opal_fn_option`.**
+
+* **Why now.** G2 makes this error reachable from `opal_obj()` on every call that passes
+  `model`. #245 classed exactly this kind of error, an unknown option value of an exported
+  function, as `fn_option`, which is already in the CONFIG-SPEC section 9 catalogue
+  (l.2026), so no new id is needed.
+* **How.** In `.resolve_bundled_model()` use `.opal_abort("fn_option", ...)` for both
+  branches (the new type guard and the unknown name), with an `fn` argument for the
+  caller's name, defaulting to `"get_data"`. `opal_obj()` passes `"opal_obj"`. Following
+  the catalogue's format, the text would be:
+
+  > opal_obj(): `model` must be one of opal_baseline, opakapaka, wcpo_bet (or an alias: baseline, opal, opaka, bet); got 'basline'.
+
+* **Tests that match the text.** `test-data-accessors.R:36` uses the regex
+  `"model.*must be one of"`. `test-opal-baseline.R:177-181` uses
+  `` "`model` must be one of" ``. Both still match if the text keeps
+  `` `model` must be one of ``, so none breaks. Add `class = "opal_fn_option"` to the G2
+  test.
+* **The catalogue test.** `test-opal-setup-catalogue.R` checks catalogue ids against
+  tests, and `fn_option` is already tested, so it does not change.
+
+### G3: map identity, `.opal_is_baseline_map()`
+
+Probed on the fix head:
+
+| Map | Treated as the bundled map? | Correct? |
+|---|---|---|
+| `opal_baseline_map` itself | TRUE | yes |
+| `log_cpue_q` with a shared level, `factor(c(1,1,2,2))` | FALSE | yes |
+| `log_B0 = factor(NA)` (NA in a non-selectivity block) | FALSE | yes |
+| `log_h` estimated | FALSE | yes |
+| one `log_cpue_tau` estimated | FALSE | yes |
+| `rdev_y` with one shared level | FALSE | yes |
+| `par_sel` levels reversed (same partition, so the parameter order changes) | FALSE | yes: the bundled bounds would be in the wrong order. The build gets `get_bounds()` |
+| the `rdev_y` block left out (all estimated) | TRUE | yes |
+| `par_sel` rebuilt as `factor(as.integer(.))` | TRUE | yes |
+| `par_sel` relabelled `a`-`u` in the same order | FALSE | conservative (H2) |
+| `log_cpue_q` relabelled `a`-`d` | FALSE | conservative (H2) |
+| `par_sel` with an unused extra level | FALSE | conservative |
+
+* **Back to the bundled map.** `opal_update(x, map = opal_baseline_map)` on an object
+  built with `get_map()` (bounds defaulted) gives 294 parameters with the SC22 bounds.
+* **Bounds supplied earlier.** If the bounds were supplied for the earlier map,
+  `opal_update(map = opal_baseline_map)` keeps them and fails with "Stored bounds do not
+  match `opt$par`". This is the existing rule that supplied bounds are kept, the same on
+  `dev` for any model. Not this PR.
+
+**H2 (nit).** `.opal_canonical_map()` compares level labels as well as codes. A map whose
+levels are only renamed estimates the same parameters, in the same order, but gets the
+generic bounds, and then fails `opal_check()` (C4). Comparing codes, the NA pattern and
+`nlevels()` would accept it. This is safe as it stands; worth a comment or the change.
+
+### G1: setup objects
+
+* `opal_obj(setup, model = "baseline")` is the classed `opal_setup_argument` error.
+* `opal_obj(setup)` builds with 294 parameters and the configuration's bounds, not the
+  SC22 ones, which is right: G1's point. Its `configuration$model` is `NULL`.
+* `opal_update()` on the object from the setup (control, `bounds = NULL`, new parameters)
+  builds each time with 294 parameters and generic bounds. That is consistent: there is
+  no `model`, so no bundled bounds.
+
+### G4, G5, G6, N1, N2
+
+* **G4:** dims are now compared. A vector or transposed `par_sel` is not the bundled layout.
+* **G5:** the CONFIG-SPEC 8.3 rows now include `B` where the bundled baseline has the
+  field. The `cpue_data` row-order note names `opal_baseline`'s interleaving (matches D4),
+  and the `setup_argument` row includes `model`.
+* **N1:** the tempfile cleanup moved into `local()` with `on.exit()`.
+* **N2:** `baseline.qmd` reads the checkout's `data/opal_baseline.rda` when there is one,
+  and falls back to the installed dataset.
+
+**H3 (nit).** `CONFIG-SPEC` 8.3 says "a bundled `model`" is a `setup_argument`, but G1
+rejects any `model`, valid or not. Say "`model`".
+
+**H4 (nit).** The G6 test's link to `benchmark_child()` is a text match
+(`deparse(benchmark_child)` contains `bounds = state$inputs$bounds`), so it pins the code's
+spelling rather than its behaviour. The behavioural parts (`benchmark_fit()` and
+`benchmark_fit_starts()` keep to bounds) are good. An alternative is to call
+`benchmark_child("opaka_fit", ...)` with a stub that records the bounds, but the text
+match is acceptable for a harness file.

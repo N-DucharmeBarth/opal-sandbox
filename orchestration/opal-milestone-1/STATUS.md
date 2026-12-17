@@ -553,3 +553,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 22:20: #336 worker started: session_01DnfY2HY4tW3UFg8Wgmo6De (Sonnet). Waiting for its design message.
 * 22:25: #336 design approved. Item 5 changed to setup mapping off the dispersion of fleets whose comps are all use=FALSE, with a classed message, no verb state. Item 6 is 'don't require initial_f rows for non-fishery fleets'. NEWS goes in pr-draft only.
 * 22:35: the user caught that io-yft-matches-0.2.0.qmd belongs in dev/vignettes (Rbuildignored), not vignettes/. Sent to the #248 worker: move it, drop it from pkgdown, update paths and links, re-test. Merge of PR 332 held until the fast-forward.
+* 22:40: #248 ddffa91 (developer article moved to dev/vignettes, dropped from pkgdown, links point to GitHub) checked by me. Fast-forward requested. Pending: user question on an RE/MCMC io-yft scoping issue (proposed: early 1b, drafted after the MCMC measurement).

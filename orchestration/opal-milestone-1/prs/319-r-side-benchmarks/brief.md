@@ -1,7 +1,7 @@
 # #319 R-side benchmarks: worker brief (wave 3 orchestrator, 2026-12-16)
 
 Issue: upstream #319, text in `../../issue-draft-22-r-side-benchmarks.md`. DESIGN.md §8.1.
-Base: upstream `dev` **after PR 324 (#321) merges**, because #321 changed `tests/testthat/_benchmark/baseline.rds` and the `bet` cases. Fork branch `319-r-side-benchmarks`; sandbox branch `claude/opal-milestone-1-319-r-side-benchmarks`.
+Base: upstream `dev` 80a27ec or later (PR 324 / #321 merged: it changed `tests/testthat/_benchmark/baseline.rds`, the `bet` cases and added `OPAL_EXTENDED_TESTS`). Fork branch `319-r-side-benchmarks`; sandbox branch `claude/opal-milestone-1-319-r-side-benchmarks`.
 
 ## Target (checkable)
 * New cases `{io_yft,opaka}_{data,config,legacy,setup,build}` in `tests/testthat/helper-benchmark.R`, timed and with `mem_alloc`. `*_setup` reports validation and adapter time separately. `*_build` stops before `MakeADFun()`.
@@ -14,6 +14,10 @@ Base: upstream `dev` **after PR 324 (#321) merges**, because #321 changed `tests
 * `dev/update-benchmark-baseline.R`: a case-subset run must not overwrite the baseline's top-level metadata. Keep it, and record the subset run under `measurement_runs`, as #321 did by hand in 0c32ea4.
 * `bet_fit` now starts at the SC22 optimum and no longer measures a fit's cost. Propose (don't decide) whether it should start from a perturbed or default start; send the proposal in the early design message.
 
+## Test time
+* The new cases must not slow the regular test suite: benchmark cases run only under `OPAL_BENCHMARK`, as today. Report any change in per-file test times.
+* The test-time report itself (per-file timing table, soft warning, budget) is a separate milestone 1 issue with its own worker: don't implement it here.
+
 ## Baseline
 * Memory rows for the new cases: measure them on a hosted runner, the way #321 did (temporary push-triggered workflow on a `tmp-*` fork branch, never in the PR). Add only the new rows, with every existing row byte-identical.
 * The timing baseline is refreshed once at the end of milestone 1, not in this PR, unless the smoke gate needs baseline rows for the new cases. If it does, say so in the design message.
@@ -25,7 +29,7 @@ Base: upstream `dev` **after PR 324 (#321) merges**, because #321 changed `tests
   - the `bet_fit` proposal;
   - the baseline plan.
   Then wait for the answer.
-* R set-up: `git fetch origin claude/sandbox-prebuilt-r-env && git checkout origin/claude/sandbox-prebuilt-r-env -- shared/setup && bash shared/setup/install-r-opal-fast.sh > /tmp/install-r.log 2>&1`. Once sandbox PR 35 merges, `bash shared/setup/install-r-opal-fast.sh` from main is enough.
+* R set-up: `bash shared/setup/install-r-opal-fast.sh > /tmp/install-r.log 2>&1` from sandbox main, in the background.
 * Push the PR branch only until the pre-PR review; after any review, fixes go to `tmp-*` fork branches only.
 * Run the full suite with NOT_CRAN=true and OPAL_SOURCE_ROOT set, and R CMD check, before reporting ready. NEWS entry and `Performance rationale:` (if any) in pr-draft.md. No `code-review` skill.
 * Report to the orchestrator (session_01DnfY2KFsN352tQp3kpf3R6) with send_message; never quote external text.

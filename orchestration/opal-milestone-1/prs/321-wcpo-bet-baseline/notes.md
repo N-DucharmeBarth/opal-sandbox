@@ -134,3 +134,34 @@ Tests for the Gemini fixes (NOT_CRAN=true, OPAL_SOURCE_ROOT set): the touched fi
 * **Class:** `.resolve_bundled_model(fn = )` raises `.opal_abort("fn_option", ...)` with the caller's name (`opal_obj`, `get_data`, `get_parameters`); the text keeps "`model` must be one of: ...". The G2 tests expect `class = "opal_fn_option"`.
 * **H3:** CONFIG-SPEC: `opal_obj(<opal_setup>)` rejects any `model`.
 * NEWS (pr-draft.md): `opal_obj()` now rejects a `model` that is not a bundled model name.
+
+## Test time (branch `tmp-321-test-time`, a3de154, on eb25e1d)
+
+Per-file timings (`system.time()` around `test_file()`, `NOT_CRAN=true`, `OPAL_SOURCE_ROOT` set; no failures in any file). Dev b264781 and this branch were each timed alone, one process at a time; the earlier profile ("before") ran two or three processes on four cores, so its numbers are inflated.
+
+| file | dev (solo) | before (contended) | after (solo) |
+|---|---|---|---|
+| test-opal-baseline | - | 730 | 307 |
+| test-opal-setup | 115 | 177 | 198 |
+| test-opal-legacy | 104 | 151 | 158 |
+| test-opal-setup-fuzz | 70 | 99 | 106 |
+| test-opal-object | 35 | 85 | 43 |
+| test-opal-config | 7 | 32 | 3 |
+| total (78 files) | 849 | 1849 | 1335 |
+
+Net over dev, solo against solo: +486 s. In `test-opal-baseline` the refit is 171 s of the 307 s; the rest is 5-6 real builds.
+
+Test-change rows (all keep the same code path and assertions unless stated):
+
+| File | Old | New | Reason |
+|---|---|---|---|
+| `test-opal-baseline.R` | each test built its own runtime (`opal_rtmb(baseline_obj(), fresh = TRUE)`), about 16 builds | one cached default-path build and runtime (`helper-opal-baseline.R`: `baseline_built()`, `baseline_runtime()`) for the objective, report, bounds and `model = "baseline"` tests; fresh builds remain only where the data or object differ: the edited copy (S2), the `opal_update(parameters = )` case (F1 d), the random-effect build, the end-to-end G3 variant, the refit | the runtime is read-only for those tests |
+| same, F1 | built `b`, `d`, `e` and the supplied-map object | `.opal_baseline_model_p()` (new, pulled out of `opal_build()`) and `.opal_is_baseline_map()` called directly for the model-name, layout and map decisions (b, supplied map, other layout, aliases, stored `"custom"`), unit checks that `opal_update()` clears the map and bounds (d) and keeps the map for `bounds = NULL` (e); one real build for (d) with its SC22 bounds | the same decisions, without a 20 s tape each |
+| same, random-effect | built the object and an `opal_update(random = )` copy | `.opal_bundled_baseline_bounds()` called for `log_cpue_q`, `rdev_y` and `log_B0` as random blocks; one real build with `random = "log_cpue_q"` | the update path resolves through the same `opal_build()` code |
+| same, G3 | five builds (four variants, plus a different map) | the helper on the five equivalent variants and on the different map and extra block; one end-to-end build of one variant (`get_map()` plus the bundled `par_sel`) checking 294 active parameters and the SC22 bounds, which shows the helper matches what RTMB builds | |
+| same, G4 | helper checks and one build | helper and `.opal_baseline_model_p()` checks, the build error kept | |
+| `test-opal-object.R` "bundled baseline and a fixed -Inf" | the bundled baseline, plus two `-Inf` copies of its parameters (two builds, two save and read rounds) | split in two. The bundled baseline test keeps its default-build, `get_parameters` and save and read assertions, on the cached build. The fixed `-Inf` test (retained, "must be fixed" error, default-map and explicit-map builds, save and read with `rebuild = TRUE`) moved to Opakapaka (`opaka_quickstart_inputs()`) | the `-Inf` code path is not about the bigeye model |
+| `test-opal-config.R` "calendars for annual, half-yearly and quarterly steps" | the quarterly-from-1952 data were `opal_baseline_data` | `wcpo_bet_data` (same catch and index timing, no compositions); Opakapaka keeps the compositions in that loop | the compositions only slowed `opal_data()`; the calendar and timing assertions are the same |
+| `test-opal-legacy.R`, `test-opal-setup.R`, `test-opal-setup-fuzz.R` | unchanged | unchanged | they are about opal_baseline's structure (estimated selectivity, four indices, legacy round trip, recompute, the G1 setup case). `legacy_objective()` is not cached: its callers pass edited inputs, so a cache could leak between tests |
+
+Mutations on the new tests (each fails with its fix reverted): G1 (`model` not rejected with an `opal_setup`): 1 failure and 1 error; G2 (no validation): 3+ failures; G3 (`identical()` map): 3+ failures; G4 (no dims check): 3 failures; H1 (`opal_build()` strict on the stored label): the test errors; F1 (default tied to the parameters' origin): 2 failures.

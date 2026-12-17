@@ -446,3 +446,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-17: user refreshed PR 324 text; waiting for CI. Fix check 5 (no weakened assertions in the test-time rewrite) sent to reviewer session, in parallel with CI.
 - 2026-12-17: #321 worker: R CMD check on 5ac1705 clean (0E/0W, 2 base NOTEs), as R-CMD-check runs it; gated test skipped without switch, passes with it (191 s).
 - 2026-12-17: session_01DnfY2HtePmJkvfchDC55gk (separate opal-dev thread) proposed starting #248 now and drafting the end-of-wave DESIGN PR; replied: #248 only with user OK, briefed and run by this orchestrator; DESIGN PR stays with this orchestrator at wave clean-up. Asked user.
+- 2026-12-17: 0.2.3 maintenance handed to the user's other opal-dev thread (HANDOFF.md in orchestration/opal-0.2.3-maintenance/): #322 now, #328 after PR 324 merges, optional release and #320 scoping. #248 on hold per user.

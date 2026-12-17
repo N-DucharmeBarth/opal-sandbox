@@ -73,3 +73,8 @@ Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choic
 * #321 Gemini DQ1: bundled bounds are a flat vector in `obj$par` order, so fixing or sharing a non-selectivity block in the map drops all SC22 bounds, while random blocks are subset. Stage 1b: store the bundled bounds as parameter-table rows (same as #321 review D1).
 * #321 Gemini DQ2: a single accessor for a bundled model (data, parameters, map, bounds), or `bounds` in the canonical `opal_from_legacy()` recipe for opal_baseline (same as #321 review D2).
 * #321 Gemini DQ3: data-driven parameter extensions (growth_model = "richards", growth_sd_model, k_mult_ages) change the parameter layout, so `model = "baseline"` silently drops the SC22 map and bounds. Decide whether alternative growth options keep the SC22 selectivity map and bounds on the core blocks.
+* **Readability of the configuration and validation layer (user, 2026-12-17):** the user finds the form registry and validation code hard to read, and accepts it as the cost of robustness. Candidates for stage 1b planning:
+  * a readability pass on `opal_setup()`: validation as a rule table, one row per rule (id from the CONFIG-SPEC §9 catalogue, stage, check function, message), so the rules read as a list rather than branches spread through the code;
+  * one file per setup phase;
+  * deleting the temporary legacy adapter when the new engine lands, which removes most conversion code;
+  * the form registry as the single source of form facts (already proposed).

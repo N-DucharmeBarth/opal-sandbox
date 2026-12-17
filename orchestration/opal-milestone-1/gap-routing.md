@@ -96,3 +96,9 @@ Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choic
   * verbs mark copied rows as user origin, so the defaults message under-reports;
   * share against by_mirror() prior counting (to be documented in the article);
   * get_bias_adj_vector()'s engine argument names.
+
+## Derived-quantity uncertainty (user, 2026-12-17)
+* #303 (stage 1b) was edited by the user to add post-fit reporting. It adds `outputs` rows to a fitted object, rebuilds and runs `sdreport()` at the stored optimum without re-optimising, with a guard on the configuration and the objective.
+* Later, with the reference-point work:
+  * a draws method (from the Hessian or stored MCMC draws) feeding `opal_msy()` and probabilities such as P(B < B_MSY), returning the same tables as the delta method;
+  * **an in-model MSY solver**: fixed Newton steps on dY/dF inside the tape, behind a switch, so that MSY, B_MSY, F_MSY and B/B_MSY get delta-method SEs. The user wants its feasibility explored. The prototype is in `prototypes/derived-uncertainty/`.

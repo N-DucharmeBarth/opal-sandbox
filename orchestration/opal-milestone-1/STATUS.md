@@ -532,3 +532,7 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 ## 2026-12-17: Gemini review of PR 333 (#329)
 * Condensed and triaged in prs/329-test-time-report/gemini-review.md. B1 (baseline schema, refreshed from a hosted run) and B2 (tests skip locally) are blocking. S3-S6, N7-N9, DQ1 and DQ2 are all to be done. DQ3 is documented, and the coverage breakdown went to the backlog.
 * Sent to the worker. Fixes go to tmp-329-gemini-fixes, then the reviewer's scoped check.
+
+## 2026-12-17: derived-quantity uncertainty
+* The user edited #303 (stage 1b) to add post-fit reporting (the delta method at the stored optimum, with a guard). Draws plus the in-model MSY Newton solver are routed to later (gap-routing).
+* At the user's request, a prototype on io-yft: delta path costs, the draws path with opal_msy(), and the feasibility of an in-model MSY Newton solver. It is a sandbox-only worker (no opal PR), running as a third active worker, with brief prototypes/derived-uncertainty/brief.md.

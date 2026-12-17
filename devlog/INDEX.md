@@ -5,6 +5,7 @@ Read `README.md` for the protocol.
 
 - 2026-12-17 · nico · [Workflow refinements - two-worker tests, Sonnet workers, merge conflict checks, per-wave re-evaluation](nico/2026-12-17-workflow-refinements-two-worker-tests.md) · process, review, testing, cost
 - 2026-12-17 · nico · [Sandbox PR 36 merged - fast R installer runs from a private copy of shared/setup](nico/2026-12-17-sandbox-pr-36-fast-r-private-copy.md) · sandbox, setup · PR #sandbox-36
+- 2026-12-17 · nico · [PRs 330 and 331 merged - invalid observed catch reported by cell; accurate fit-check failure-path messages](nico/2026-12-17-opal-prs-330-331-catch-check-failure-paths.md) · maintenance, fit-checks, validation, review · #322, #328, PR #330, PR #331
 - 2026-12-17 · nico · [PR 327 merged - main (0.2.2) merged back into dev](nico/2026-12-17-opal-pr-327-main-into-dev-0.2.2.md) · release, maintenance · PR #327
 - 2026-12-17 · nico · [PR 324 merged - bundled WCPO bigeye replaced by the WCPFC SC22 retained model](nico/2026-12-17-opal-pr-324-sc22-bigeye-fixture.md) · data, fixtures, benchmarks, testing, ci · #321, PR #324
 - 2026-12-17 · nico · [opal 0.2.2 released (PR 326, tag v0.2.2)](nico/2026-12-17-opal-0.2.2-released.md) · release, maintenance · #274, #279, #270, #288, #284, PR #326

@@ -7,17 +7,22 @@
 # needed through the session proxy) and root or write access to /opt.
 set -uo pipefail
 
-HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 PREFIX=${PREFIX:-/opt/renv46}
 REPO=${R_ENV_REPO:-N-DucharmeBarth/opal-sandbox}
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/r-env-fast.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
+# Run from a private copy of shared/setup: a checkout or branch switch in the
+# repository while this runs (it is usually started in the background) must
+# not remove the check or the full-build scripts from under it.
+SRC=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+HERE="$TMP/setup"
+cp -R "$SRC" "$HERE" || { echo "fast install: cannot copy $SRC" >&2; exit 1; }
 
 # The full build runs as a child (not exec), so the EXIT trap still removes
-# $TMP; $TMP is emptied first to free the disk the build needs.
+# $TMP; the download is deleted first to free the disk the build needs.
 full_build() {
   echo "fast install: $1; running the full build" >&2
-  rm -rf "$TMP"
+  find "$TMP" -mindepth 1 -maxdepth 1 ! -name setup -exec rm -rf {} +
   bash "$HERE/install-r-opal.sh"; status=$?
   [ "$status" -eq 0 ] && [ -n "${hash:-}" ] && [ -z "${override:-}" ] && echo "$hash" > "$PREFIX/.r-env-recipe"
   exit "$status"

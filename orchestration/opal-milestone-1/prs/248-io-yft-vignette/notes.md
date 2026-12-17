@@ -103,3 +103,19 @@ Head `de8cc80` (two commits on b36da9d). `248-io-yft-vignette` untouched.
 2. Cloning `growth_k`'s row for `growth_k_multiplier` is fragile (different scale); a `biology()` argument or a helper would remove the hand edit.
 3. DQ3 is answered in the article (one sentence: a new model writes `vary(..., by = by_mirror())`; the `share` loop reproduces 0.2.0's per-slot prior counting).
 4. What stage 1b changes for the article: `init_from()`'s list form (the 20-to-17 fisheries cut), the `initial_bias_adjustment` rows and the initial-F verb, the component-wide `tails`/`add_to_comp`/`n_cap` restriction, and the 0.2.0 artefacts (tau priors, mirrored initial F, `lambda = 4`).
+
+## Restructure (usability review adopted), `tmp-248-gemini-fixes`
+
+### Articles
+* `vignettes/io-yft-new-interface.qmd` (user article): first model from the defaults, then a refined C2-like model one verb at a time (the review's idiomatic Part 2: 61 code lines in that section, 1 loop, 1 table edit; comments in fishery terms, SS3 setting and default named in the prose and comments), fit compared with C2, "What stage 1a runs" moved to the end, links to the cross-model and developer articles.
+* `vignettes/io-yft-matches-0.2.0.qmd` (developer article): today's Part 2 unchanged (with an added sentence on `share` against `by_mirror()`), listed in `_pkgdown.yml`.
+* Code lines (R chunks, comments and blanks excluded): before 189 in one article (672 lines in all); after 115 in the user article (533 lines in all) and 139 in the developer article (399 lines).
+* Refined fit from the defaults, one `opal_fit(newton_steps = 5L)` call: objective 14125.0, B0 4,096,941, terminal depletion 0.301, passes `opal_check()`, 310 free parameters; C2: B0 4,095,647, depletion 0.307 (as the review).
+
+### Gemini items in the new layout
+Applied to the user article: B1 (random-effects rows), B2, S1 (table, now at the end), S4, N4, N5, DQ3 (the by_mirror paragraph). Moved with their text to the developer article: N1 (198 cm wording where it concerns relabelling), N2, N3, S3's wording (the three 0.2.0 artefacts). Tests: S2, S5, S6 as before. Dropped: Gemini S5.3's non-extended check of the stored multinomial fit, because the orchestrator's time budget keeps only the setup checks and the refined model's identity in the default tier; it is in the extended tier.
+
+### Tests
+* Default tier: `-part1.R` (setup message, 308 free parameters, config identical to the article's chunks; no tape) and `-refined.R` (the article's r-* chunks, setup, one tape, the stored refined fit is the optimum). Added time in the default tier: 19 s + 45 s = 64 s in the source layout (this container; 16 s + 25 s = 41 s installed).
+* Extended tier: Part 1 optima (Dirichlet-multinomial and multinomial) and fresh fits; fresh refined fit; the replication identity (`test-io-yft-matches-0.2.0.R`, renamed from `-part2.R`: new + tau priors = reference to 1e-8, refits, unchanged data); passes in both layouts: 26 / 15 / 37 expectations, 245-283 s, 107-112 s, 210-220 s.
+* The replication identity is now extended-only: with the legacy tape it costs about 60 s in the default tier. The alternative, a default check against the stored `objective_reference` without the legacy tape, still needs the replication build (about 46 s). Orchestrator's call.

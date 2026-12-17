@@ -465,3 +465,112 @@ Times from source on 4 shared cores:
 * The result is `identical()` to the fix branch's `.rds`, apart from `created` and `sandbox_commit_of_file` (FN2).
 * The md5 recorded in the cache matches the source file.
 * C2's parameters and refits are unchanged from b36da9d.
+
+## Fix check 2: Gemini round and restructure (e426763..0f1021d on fork `tmp-248-gemini-fixes`)
+
+**Verdict: GO.** No blocking or should-fix findings; 5 nits.
+
+Scope:
+* the diff `e426763..0f1021d` (557a6e8, dc959ac, 0f1021d);
+* the Gemini list (`gemini-review.md`) and the worker's notes;
+* claims in the user article checked against running code;
+* the developer article diffed against Part 2;
+* two mutations;
+* the touched tests in CI's installed layout (`OPAL_SOURCE_ROOT` set), with and without `OPAL_EXTENDED_TESTS`;
+* both articles rendered;
+* `check_pkgdown()`.
+
+`dev/check-site-links.py` was not run (left for CI).
+
+### Gemini items, spot-checked against running code
+
+**B1 (verified).**
+* `opal_obj(setup, random = "rdev_y")` raises `opal_setup_argument`.
+* `random = TRUE` on every `recruitment_deviation` row sets up, and the object's random effects are `rdev_y`.
+* `random = TRUE` on 10 of those rows: "not scheduled".
+* The article's rows and paragraph say exactly this.
+
+**B2 (verified).**
+* `R/likelihoods.R:239` uses `alpha = pred * exp(log_lf_tau)`, a concentration independent of n.
+* The article now calls it saturating (SS3 CompError 2), with effective n = n(1+theta)/(n+theta), at most 1+theta.
+* It says the linear form is not offered.
+* The reserved name is untouched, as routed.
+
+**S1 (verified).**
+* Catchability `by_blocks(1990)` sets up.
+* Catchability `form = "analytic"` gives stage 8.
+* Selectivity `by_blocks(1990)` gives stage 5; the `"fixed"` selectivity form gives stage 5.
+* The table rows match.
+
+**S6 (verified).**
+* The generator reads LEN from the bundled `io_yft_multistart.rds` and asserts its stored objective to 1e-6.
+* It records the md5 of that file; no outside file is needed.
+* The rendered developer article shows `stored_C2` 14406.5847983, `legacy_reference` 14406.5847975 and `mirrored_initial_F` 7.36e-7.
+
+**The other items:**
+* S2 and S4 are applied.
+* S3, N1 and N2 are applied, moved with the text to the developer article.
+* S5.1, S5.2 and S5.4 are applied; S5.3's non-extended check was dropped, as the notes say (the stored multinomial optimum is extended-only, accepted).
+* N4, N5 and N6 are applied.
+* DQ3 is answered.
+* **N3 is not applied** (FN5 below), although the notes say it moved.
+
+### User article: claims against code (verified)
+
+* **Counts and grid:**
+  * 15 of 16 fisheries have compositions.
+  * 198 cm is the one off-grid edge, in 1114 fishery samples.
+  * Defaults: `recruitment_bias_adjustment` init 1, `add_to_comp` 1e-8, one catchability, logistic selectivity, no K multipliers.
+* **Double normal slots 1-6:** peak, plateau, ascending width, descending width, initial level, final level (`sel_double_normal()` docs).
+* **The four logistic fisheries:** `fishing_ll_1`, `ll_2`, `ll_4` and `ps_4` are io_yft_map's fixed rows 4, 5, 7 and 13. C2's curves for them are 0.999 at the largest length, so C2 did make them asymptotic. `fishing_other_4` (row 9) is dome-shaped in C2 (0.316 at the largest length).
+* **`by_mirror()`:** it removes the 12 selectivity rows of `trol_2` and `trol_4`, so the shared curve carries one prior.
+* **K multipliers:** equal to `exp(io_yft_parameters$log_k_mult)` at indices 2-10.
+* **The refined model:**
+  * 310 free parameters;
+  * objective 14125.02, passes `opal_check()`;
+  * B0 4,096,941 and depletion 0.3011, against C2's 4,095,647 and 0.3072, as the orchestrator stated;
+  * the developer article's unchanged-data B0 move is 24.07 t, as the user article says.
+
+### Developer article
+
+Against Part 2 at 557a6e8 (after the Gemini fixes), the developer article differs only in:
+* the new intro;
+* the share sentence at `io-yft-matches-0.2.0.qmd:150-153`;
+* a shorter Summary.
+
+Against e426763, it also carries the Gemini N1/N2 text and the DQ3 paragraph.
+
+### Mutations
+
+| Mutation | Default tier | Extended tier |
+|---|---|---|
+| Refined: drop `vary(..., by_seasons())` | **fails**: 307 parameters, tape error | |
+| Refined: drop the `var_adjust` loop | **fails**: objective 9912 vs 14125, gradient 25.7 | also fails the fresh fit |
+| Replication: `lambda = 4` → 1 in the developer article | passes (not covered, as accepted) | **fails**: 10 expectations (at-C2 objective, refit objective, B0, depletion, both data variants) |
+
+### Tests, in CI's installed layout
+
+| Test | Default tier | Extended tier |
+|---|---|---|
+| `-part1` | 3 + 3 expectations, 17 s | 22 + 11, 45 + 49 s |
+| `-refined` | 9, 27 s | 9 + 6, 27 + 112 s |
+| `matches-0.2.0` | skipped | 15 + 9, 202 + 214 s |
+
+No failures in either tier. The other io-yft tests also pass.
+
+### Renders and pkgdown
+
+* User article: 4 min 9 s, no errors.
+* Developer article: 51 s, no errors.
+* `check_pkgdown()`: "No problems found", with the quarto R package installed from its GitHub source, which this environment had lacked.
+
+### Nits
+
+* **FN5.** Gemini N3 was not applied. `abs_difference` still prints as `0.000` inside the mixed matrix (developer article c2-terms), although the notes say it moved. Print it on its own line, e.g. `signif(abs(...), 2)`.
+* **FN6.** The developer article explains `share` against `by_mirror()` twice: at :150-153 (the new sentence) and at :181-185 (557a6e8's paragraph). Keep one.
+* **FN7.** In the developer article, "The remainder … is of the order of 1e-12": with the multistart estimates it prints exactly `0`. Say "below 1e-10" or "zero to printing precision".
+* **FN8.** The user article says twice that the stage-1a list is at the end (:42-43 and :66).
+* **FN9.** The user article's comments:
+  * :303 "(default: no default, required)" is awkward;
+  * :264 is one long line;
+  * the "not the same model" list (:467-478) omits the smaller differences: the initial-state rows, and `add_to_comp` 1e-8 against 1e-10. It does not claim to be exhaustive, so this is optional.

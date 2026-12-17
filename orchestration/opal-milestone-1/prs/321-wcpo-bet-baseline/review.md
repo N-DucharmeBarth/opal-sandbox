@@ -815,3 +815,123 @@ spelling rather than its behaviour. The behavioural parts (`benchmark_fit()` and
 `benchmark_fit_starts()` keep to bounds) are good. An alternative is to call
 `benchmark_child("opaka_fit", ...)` with a stub that records the bounds, but the text
 match is acceptable for a harness file.
+
+## Fix check 5 (2026-12-17): test time, `eb25e1d..5ac1705` (fork `321-wcpo-bet-baseline`)
+
+Scope: no weakened assertions in `test-opal-baseline.R`, `test-opal-object.R` and
+`test-opal-config.R` (commits a3de154 and 5ac1705). Mutations were run against both the new
+tests and the old tests at eb25e1d.
+
+**Result: two weakened assertions (W1, W2) and one gap that the old tests had too (W3).
+No leak between tests, and the gated test is gated as described.**
+
+### Runs
+
+| Setting (the three touched files) | Result |
+|---|---|
+| `OPAL_EXTENDED_TESTS=false` | 64 tests, 635 results, 0 failed, 2 skipped, 2.7 min |
+| `OPAL_EXTENDED_TESTS=true` | 64 tests, 641 results, 0 failed, 1 skipped, 5.5 min |
+
+* **Only the refit is gated.** Without the switch, the skips are the quickstart refit and
+  the pre-existing fresh-process loading test. With it, the refit runs and passes (the
+  extra 6 results). It is the only use of `skip_unless_extended()`.
+* **test-coverage.yaml.** It sets `OPAL_EXTENDED_TESTS: true` in the job's `env`.
+* **A condition the PR doesn't state.** The refit test keeps `skip_on_cran()` as well, so it
+  also needs `NOT_CRAN=true` under `covr::package_coverage()`. `r-lib/actions/setup-r@v2`
+  (used by `setup-opal-env`) exports `NOT_CRAN=true` by default, so it should run
+  (plausible, not verified from here). Check that the refit is not in the skipped list of
+  this PR's test-coverage log.
+
+### Item 1: every changed expectation against its replacement
+
+| Old claim (eb25e1d) | Where it is asserted now | Same strength? |
+|---|---|---|
+| Objective 4087.164083 and `opal_baseline$nll`, on a fresh explicit-lists build | test 1, on the cached default-path build. The explicit-lists object is checked to have identical parameters and map; its data are the same object | yes: the same RTMB model |
+| Report at the estimates; bounds contain the estimates | unchanged, on the cached runtime | yes |
+| `model = "baseline"`: bundled map, SC22 bounds, origins, objective | cached build; objective in test 1 | yes |
+| A supplied `get_map()` gives a build without the SC22 bounds (end to end) | `.opal_is_baseline_map(get_map(p), p)` is FALSE (helper only) | weaker, but see W3: the old end-to-end form did not catch the mutation either |
+| F1 (b), bundled parameters supplied: 294 and SC22 bounds after a build | `.opal_baseline_model_p("baseline", p)` | yes in effect: `opal_build()` now calls this helper, which takes no origin argument |
+| F1 (d), a new start: 294 and SC22 bounds after a build | real build of (d) | yes |
+| F1 (e), `bounds = NULL`: 294 and SC22 bounds after a build | state (map kept, bounds `NULL`) plus the map helper | yes in effect: the same `opal_build()` branch as (d), through the helper |
+| **F1: supplied bounds win at the build** (`lower[["log_B0"]] == 13` after `opal_build()`) | `opal_obj(..., bounds = b2)$bounds$lower[[1]] == 13` on the **unbuilt** object | **no: W1** |
+| Random-effect bounds, built through `opal_obj()` and through `opal_update()`; full 294 on the fixed path | helper loop (`log_cpue_q`, `rdev_y`, `log_B0`) plus one real build with `log_cpue_q` | yes: `opal_update()` reaches the same `opal_build()` code |
+| G3: four equivalent maps built end to end with SC22 bounds; one different map built without them | helper for every variant, plus one end-to-end positive (v1) | positives yes (item 4); negative helper only (W3) |
+| G4 | unchanged, plus `.opal_baseline_model_p()` assertions | stronger |
+| `test-opal-object`: the default build, finite `fn()`, save and read | on the cached build | yes |
+| `test-opal-object`: fixed `-Inf` rejected without a map, built with the default map and with an explicit map, saved and read | moved to Opakapaka, all the same steps | yes (item 2). `identical(rep(-Inf, 4))` became `all(== -Inf)`, which drops the length check; immaterial |
+| `test-opal-config`: calendars at dt 1, 1/2 and 1/4 on the quarterly bigeye data, with compositions and four indices | `wcpo_bet_data`: no compositions, one index | **no: W2** |
+
+### W1 (weaker, verified by mutation): supplied bounds no longer checked after the build
+
+The new F1 assertion reads the bounds of an unbuilt object, so it can only see what was
+stored. The mutant `if (is.null(x$bounds) || bundled_baseline)` in `opal_build()` (bundled
+bounds overwrite supplied ones) **passes all new tests and fails the old F1 test**.
+
+Fix: assert after a build, which is one more real build, or one on an existing build:
+`expect_identical(opal_build(opal_update(baseline_built(), bounds = b2))$bounds$lower[[1L]], 13)`.
+
+### W2 (weaker, verified): the calendar test lost quarterly compositions and multiple indices
+
+`test-opal-config.R:104`.
+
+* **What was tested.** With `opal_baseline_data`, the quarterly-from-1952 part of the
+  calendar test put 1762 composition timing rows (quarterly samples in annual, half-year and
+  quarterly steps) and four indices through `opal_config()` and its round trip, at each dt.
+* **What is tested now.** With `wcpo_bet_data` it has 0 composition rows and 1 index, and
+  Opakapaka's compositions are annual, so they go the other way (into finer steps).
+* **The cost of the old case.** About 3 s for `opal_data()` plus about 4.5 s per dt.
+
+Fix: keep a slice of `opal_baseline_data`'s compositions, for example one length and one
+weight fleet over a few years, and its four indices. That keeps the paths for about 1 s.
+
+### W3 (gap, also in the old tests): no test catches a dropped map check
+
+The mutant `bundled_baseline <- baseline_model` (bundled bounds whatever the map) **passes
+the new tests and the old ones**. The old end-to-end negative (`get_map()`, or `par_sel`
+all `NA`) is masked by the random-subset filter: with no `par_sel` in `object$par`,
+`.opal_bundled_baseline_bounds()` drops those bounds, the lengths match, and the result is
+"not the SC22 bounds" either way. So this is not a weakening, but the gap is real.
+
+Fix: one end-to-end negative whose map still estimates `par_sel`, but another set (for
+example one extra slot). Expect `get_bounds()` bounds; the mutant would error or misplace
+bounds.
+
+### Item 2: the moved tests
+
+* **`-Inf` on Opakapaka.** It goes through the same `.opal_obj_parameters()` validation
+  ("must be fixed"), the default-map path (`get_map()` with no map) and
+  `opal_save()`/`opal_read(rebuild = TRUE)`. Nothing in that path is bigeye-specific.
+* **The calendar test.** See W2: the same functions, but fewer branches exercised.
+
+### Item 3: no leak between tests
+
+* `baseline_built()` returns a list, and `opal_update()` returns modified copies. The new
+  tests never assign into the cached object.
+* In one session, I ran the cached runtime, then the gated refit
+  (`opal_update(baseline_obj(), bounds = )` followed by `opal_fit()`). Afterwards the cached
+  runtime's `par`, `fn(par)`, `env$last.par.best` and `report()` were identical to before.
+  The refit's runtime does not share the cached environment.
+* `obj$fn(obj$par)` and `obj$report(obj$par)` are called with explicit parameters in any case.
+
+### Item 4: does the one end-to-end G3 build prove the helper matches RTMB?
+
+**For v1, yes.** v1 (`get_map()` with the bundled `par_sel`, `log_cpue_q` 1:4 and `rdev_y`
+1:268) is the structurally most different equivalent variant: every block is explicit, and
+`log_B0` is absent. Its build gives 294 active parameters, and `.opal_normalize_bounds()`
+accepts the SC22 bounds, which checks lengths and block order.
+
+**For the other variants (reordered map names, `par_sel` dims, explicit `log_B0` level), by
+argument, not by test:**
+
+* RTMB orders the active vector by the parameter list's block order and the factor codes
+  within a block. The map's entry order and dims do not affect it.
+* `.opal_canonical_map()` compares exactly codes (plus labels) per block in parameter
+  order. Equal canonical maps therefore give the same active vector.
+
+This is sound. The negative side is W3.
+
+### Verdict
+
+Two weakened: W1 (supplied bounds after the build) and W2 (calendar coverage of quarterly
+compositions and four indices). Both are cheap to restore. W3 is an older gap, worth one
+negative build. Everything else is at the same strength or stronger.

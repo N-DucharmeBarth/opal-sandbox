@@ -44,5 +44,5 @@ Performance rationale: not applicable (no change to package code; the smoke timi
   baseline's top-level metadata.
 
 ## After the Gemini review (tmp-319-memory-fix at 89acf3f, on deac8b0)
-* Hosted on that tree: full memory job (compare mode) run 50134848380 passed, 15 min step; timing-ab (BASE 80a27ec) run 50134848151 passed, 16.3 min step on a slow runner (the four old smoke cases took 10.5 min of it; `io_yft_setup` now has 7 rounds, about +1 min).
+* Hosted on that tree: full memory job (compare mode) run 50134848380 passed, memory step 12.7 min; timing-ab (BASE 80a27ec) run 50134848151 passed, step 14.8 min (an earlier run of the same code on a slower runner took 16.3 min; `io_yft_setup` now has 7 rounds, about +1 min).
 * The R-side baseline rows come from the memory job in update mode (run 50118805517); `dev/update-benchmark-baseline.R` leaves the R-side cases out, since run as a script their peak RSS differs from the memory job's.

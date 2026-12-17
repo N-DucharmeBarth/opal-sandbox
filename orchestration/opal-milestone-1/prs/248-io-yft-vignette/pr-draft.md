@@ -20,6 +20,10 @@ Also: `inst/extdata/io_yft_new_interface_cache.rds` (stored fits and C2's estima
 * A refit from C2's estimates stays at them (B0 4095646, terminal depletion 0.307).
 * Strict identity is not reached because of the `log_lf_tau` constant; see the gap report to the orchestrator.
 
+## Deviation from acceptance
+
+The issue asked for an objective identical to the stored C2 fit. Part 2's likelihood components are identical, but the total differs by 45.4965 (constant priors on the 20 unused `log_lf_tau` that 0.2.0 carries) plus a residual of 7e-7 (the 1e-8 initial F 0.2.0 fixes). The cause is 0.2.0's counting, not a missing feature in the population or likelihood: the interface counts a shared parameter's prior once, while 0.2.0 counts a mirrored index selectivity once per mirroring series (four times; written with `lambda = 4`), and selectivity varying in time arrives in stage 5. The test computes the constant from the legacy priors and asserts to a relative 1e-9 (about 1e-5 absolute), not 1e-8 absolute, because of the 7e-7 initial-F residual.
+
 ## Render time and CI
 
 Rendered locally with Quarto in 3 min 4 s (one core). R CMD check builds with `--no-build-vignettes` and checks with `--ignore-vignettes`, so the article costs only the pkgdown job (and `render-rmarkdown.yaml`, which renders changed `vignettes/*.qmd` on push). Fits are cached; the render runs the setup, objectives and one fit check.

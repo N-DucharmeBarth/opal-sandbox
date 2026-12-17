@@ -171,3 +171,15 @@ Mutations on the new tests (each fails with its fix reverted): G1 (`model` not r
 * New `OPAL_EXTENDED_TESTS` and `skip_unless_extended()` in `tests/testthat/helper-skip.R` (message names the switch). Only the quickstart refit and `opal_check()` test in `test-opal-baseline.R` uses it (still also `skip_on_cran()`). `test-coverage.yaml` sets `OPAL_EXTENDED_TESTS: true`; `R-CMD-check.yaml` does not. Documented in `.github/CONTRIBUTING.md` and the helper's comment.
 * Checked: without the switch the test is skipped (0.01 s); with it, 7 expectations pass in 191 s.
 * Estimate: the refit is 171 s of the baseline file, so R-CMD-check jobs drop to about +5 min over dev (ubuntu release about 15 min, oldrel about 20), and test-coverage stays at about 18-20 min.
+
+### Fix check 5 (4812751 on `tmp-321-test-time`)
+
+| File | Old | New | Reason |
+|---|---|---|---|
+| `test-opal-baseline.R` F1, supplied bounds (W1) | `opal_obj(.., bounds = b2)$bounds` on the unbuilt object | `opal_build(opal_update(baseline_built(), bounds = b2))$bounds$lower[[1]] == 13` and origin `"supplied"` | checks the build keeps supplied bounds. Mutant (`is.null(x$bounds) \|\| bundled_baseline` in `opal_build()`) now fails |
+| `test-opal-config.R` calendars (W2) | `wcpo_bet_data` (no compositions, one index) | `opal_baseline_data`: four seasonal indices, catch, and a slice of the compositions (length fleet_08 1988-90, weight fleet_01 1957-59, quarterly months 1,4,7,10) | the quarterly samples in annual and half-year steps are back; 1.9 s for the file (7 s on dev) |
+| `test-opal-baseline.R` G3 (W3) | helper only for a different map | plus one end-to-end build of a map that estimates one extra `par_sel` slot: 295 parameters, `get_bounds()` defaults (par_sel -7, log_B0 0), origin `"default"` | mutant `bundled_baseline <- baseline_model` now fails ("Stored bounds do not match `opt$par`") |
+
+`test-coverage.yaml` now also sets `NOT_CRAN: true` explicitly (setup-r@v2 sets it by default; unverified from here), so the gated refit's `skip_on_cran()` cannot skip it.
+
+Final per-file times (solo, all 78 files, 0 failures): baseline 174 s (refit gated off), config 1.9, object 43, setup 197, legacy 157, fuzz 102; total 1219 s against 849 s on dev (+370 s).

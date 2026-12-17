@@ -108,3 +108,10 @@ Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choic
   * draws path: about 0.14 s per draw.
   * in-model MSY Newton solver: feasible. 6 steps reproduce opal_msy() to 1e-8, and no fn/gr cost is visible. A central-difference first version is about 90 lines. It needs a u_max clamp and a convergence flag. Seasons, partitions and random effects are untested.
   * The biomass and B/B_MSY draw SDs are 20-40% above the delta SEs (nonlinearity), so the draws method stays useful.
+* MCMC follow-up (results.md "MCMC (follow-up)"):
+  * SparseNUTS with a dense metric from the stored Hessian gave 2x500 draws in 202 s on io-yft (convergence not checked). opal's default Stan diagonal metric had not finished 2x150 iterations in 25 min.
+  * The in-model solver is report-only. Sampling is unaffected (fn/gr bit-identical), and the report() cost is about 0.11 s per draw.
+  * Convergence: 0 of 1000 draws failed, from either start. Agreement with the grid is within 5e-8.
+  * The clamp and the bound failure modes are still untested in-model.
+  * NUTS SDs are closer to the delta SEs than normal draws (B/B_MSY 0.128 against delta 0.123 and normal-draw 0.162).
+* Proposed (user raised it, 2026-12-17): an early stage 1b issue, finished before the engine swap. io-yft three ways: penalised recruitment deviations, Laplace random effects with sigma_R, NUTS. Reports estimates and SEs, time, and diagnostics (R-hat, ESS, divergences). A dev/vignettes article from a cache, plus an extended-tier smoke test. The draft waits for the user's go-ahead. The slow default MCMC metric is a finding to include.

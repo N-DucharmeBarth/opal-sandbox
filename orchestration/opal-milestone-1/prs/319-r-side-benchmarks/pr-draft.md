@@ -15,7 +15,7 @@ Part of milestone 1 (DESIGN.md §8.1). Closes #319.
 ## Verification
 * Gate check on a throwaway fork branch: a HEAD-only +2 s on `opal_setup()` fails `timing-ab` (io_yft_setup +24.6%, opaka_setup +1116% against the +10% limit); without the hook all pass (ratios 1.01 and 1.00).
 * Hosted A/B step: 16.8 min with the new cases (limit 20 min on PRs).
-* Full test suite (`NOT_CRAN=true`, `OPAL_SOURCE_ROOT` set): 0 failures. `R CMD check`: see notes.
+* Full test suite (`NOT_CRAN=true`, `OPAL_SOURCE_ROOT` set): 0 failures. `R CMD check --no-manual --ignore-vignettes` (tests included): 0 errors, 0 warnings, 2 NOTEs, both existing (`.renvignore`, `tail`/`head` imports).
 
 Performance rationale: not applicable (no change to package code; the smoke timing of existing cases is unchanged).
 

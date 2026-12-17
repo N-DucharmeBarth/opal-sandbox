@@ -557,3 +557,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 22:48: the MCMC follow-up is done; summary in gap-routing. The RE/MCMC io-yft issue is to be drafted on the user's go-ahead.
 * 22:55: issue draft 30 written (io-yft RE/MCMC; stage 1b; Part A before the engine swap, Part B revisit at the end of 1b), at the user's request.
 * #340 posted (draft 30, stage 1b). Part A runs before the engine swap; Part B revisits at the end of 1b. Note it in the stage 1b handover.
+* 23:02: #336 ready at 0df7835 (336-verb-gaps). Opus pre-PR reviewer session_01DnfY2ExtJEDeXrB1rWHT3g started; it reproduces the real 20-vs-17 init_from case and runs R CMD check with tests. Pending user answer: a Fable handover review (part 1 before #320).

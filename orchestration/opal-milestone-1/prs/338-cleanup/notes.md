@@ -24,3 +24,7 @@ Fork branch `338-milestone-1-cleanup` (base dev 361e3e9). Design accepted by the
 ## Verification
 
 See the report to the orchestrator (suite, R CMD check, timings; timings are also in pr-draft.md).
+
+## Condition class of the unsupported `makeadfun_args` error
+
+`.opal_check_makeadfun_args()` raises it with plain `stop(call. = FALSE)`: the error is unclassed (class `simpleError`/`error`/`condition`). There is no `opal_makeadfun_unsupported_args` class on dev, and this PR does not add one; the existing behaviour is kept. A6 as corrected by the orchestrator: wcpo_bet warns (kind "negative", fleet 12); opal_baseline, opaka and io_yft are clean. The tests and notes already say so.

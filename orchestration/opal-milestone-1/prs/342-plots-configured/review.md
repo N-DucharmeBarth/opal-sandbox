@@ -467,3 +467,22 @@ their own instead of mapping them. Nothing is silent, so this is acceptable.
 * Plot tests, plain `devtools::test()` with no env vars: plots-configured 201 and plots 15, all pass.
 * Full suite on the merge (`NOT_CRAN=true`, `OPAL_SOURCE_ROOT`): 12,887 expectations, 0 failures, 0 errors, 12 skipped (the opt-in tiers).
 * `R CMD check --no-manual --ignore-vignettes` (built from `git archive` of the merge): Status 2 NOTEs, both on `dev` already (`.renvignore`; `head`/`tail` in the composition code). Tests OK.
+
+---
+
+# Fix check 6: `tmp-342-fixcheck5` at `dc67867` (one commit on `494e7c6`), merged locally onto `dev` `361e3e9` (`01446fb`)
+
+**Ready.** No findings.
+
+* **G1 fixed.** The 0.2.0 branch now marks a row as an observation when no earlier model
+  has its (panel, time). On the fix-check-5 probe, `plot_cpue(list(opaka, opal_baseline))`,
+  the baseline's four panels now show 67 observation points each (they showed 0 before).
+  The opaka panels keep their 75 and 7.
+* **Mutation:** reverting to `is_obs <- f$Model == labels[1]` fails the new test "0.2.0
+  models draw the observations of their own panels too (G1)" (1 of 31).
+* **Correction to fix check 5:** the "test gap" there (0.2.0 panels from the first model
+  only) is an equivalent mutation. The factor levels are rebuilt from `df$panel`,
+  ordered by `panel_order`, and a panel with no order sorts last, so the plot is the same.
+  It still passes all 31 tests, as expected.
+* **Plot tests**, plain `devtools::test()` with no env vars: plots-configured 207 and plots 15, all pass.
+* **Full suite** on the merge (`NOT_CRAN=true`, `OPAL_SOURCE_ROOT`): 12,893 expectations, 0 failures, 0 errors, 12 skipped (the opt-in tiers).

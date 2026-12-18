@@ -11,7 +11,7 @@ Two verb gaps and four setup defects found by rewriting the IO yellowfin article
 * `init_from()` stops with one `legacy_shape` error that lists every mismatched element, naming both sizes of each, when the parameter list does not match the configuration (before, 20 rows of `par_sel` against 17 fleets wrote scrambled selectivity values silently).
 * A fleet with `use = FALSE` no longer has to match the fitted fleets' `add_to_comp`, `n_cap` and `tails`. `opal_setup()` already compared only fitted rows; the adapter did not, and named a fitted fleet.
 * The dispersion row (`length_comp_theta`, `weight_comp_theta`) of a fleet whose compositions are all `use = FALSE` is not estimated: `opal_setup()` maps it off and says so (`setup_dispersion_unused`). The `parameters` table is unchanged, so `use = TRUE` needs no restore (DESIGN principle 1).
-* `initial_state(initial_f = )` sets up: a fleet with no catch rows needs no `initial_f` row (the adapter fills the engine's fixed default); a fleet with catch and no row is still reported.
+* `initial_state(initial_f = )` sets up: a fleet with no positive catch in the model years needs no `initial_f` row (the adapter fills the engine's fixed default); a fleet with catch and no row is still reported.
 
 * One setup helper, `.opal_setup_effective_estimate()`, gives the estimate flag that the phase checks, the random-hyperparameter check, `print()`, the defaults message and the adapter use; a dispersion row left out by `use = FALSE` is keyed by (target, group), and a `share` label stays estimated while any row of it is. Legacy-imported configurations follow it too (their value hash includes the set). A fleet's missing `initial_f` row is checked in `opal_setup()` (every fleet with positive catch in the calendar, all listed); `initial_state(initial_f = 0)` is allowed.
 * `init_from()` checks dimensions (a reshaped `par_sel` is refused), recycles a single value to the whole element, and gives a classed error for an element of unknown or zero size.
@@ -28,8 +28,8 @@ CONFIG-SPEC: `weights()` and `vary()` rows, `setup_dispersion_unused` (9.4) and 
 
 ```
 * `weights()` takes one value per target for `lambda`, `var_adjust` and `n_cap`: a vector the length of `target`, or named by fleet (without `target`, several values must be named). `vary(by_mirror())` takes several targets (#336).
-* `init_from()` stops with a `legacy_shape` error that lists every mismatched element, naming both sizes of each, when a parameter list does not match the configuration; before, mismatched `par_sel` values were written silently (#336).
-* `opal_setup()` compares `add_to_comp`, `n_cap` and `tails` only across fleets with `use = TRUE`, and does not estimate the dispersion parameter of a fleet whose compositions are all `use = FALSE` (message `setup_dispersion_unused`). `initial_state(initial_f = )` no longer needs a row for a fleet with no catch rows (#336).
+* `init_from()` stops with a `legacy_shape` error that lists every mismatched element, naming both sizes of each, when a parameter list does not match the configuration, and a single value is now recycled to the whole element (before, `rdev_y = 5` wrote the first step only); before, mismatched `par_sel` values were written silently (#336).
+* `opal_setup()` compares `add_to_comp`, `n_cap` and `tails` only across fleets with `use = TRUE`, and does not estimate the dispersion parameter of a fleet whose compositions are all `use = FALSE` (message `setup_dispersion_unused`). `initial_state(initial_f = )` no longer needs a row for a fleet with no positive catch in the model years, and accepts `initial_f = 0` (#336).
 ```
 
 Not in this PR: named selectivity slots and natural units (#337).

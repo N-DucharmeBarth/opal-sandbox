@@ -1,0 +1,11 @@
++   res <- rbind(res, data.frame(dlogB0 = d, t(diag_obj(obj, p))))
++ }
+> print(res, digits = 6); write.csv(res, file.path(OUTD, paste0("01-repro-posfun-opaka-", basename(Sys.getenv("OPAL_LIB")), ".csv")), row.names = FALSE)
+  dlogB0   objective max_hrate n_neg   min_number  lp_penalty
+1    0.0 6.76655e+04 0.0404273     0  1.72206e-01 0.00000e+00
+2   -0.5 6.80794e+04 0.0853015     0  2.31053e-02 0.00000e+00
+3   -1.0 2.45668e+13 0.9988540     0 2.04620e-104 2.45668e+13
+4   -1.5 1.64183e+17 0.9988535     0 2.52435e-107 1.64183e+17
+5   -2.0 3.06136e+19 0.9988783     0 2.40781e-109 3.06136e+19
+6   -3.0 9.15577e+19 0.9989264     0 5.97418e-111 9.15577e+19
+> 

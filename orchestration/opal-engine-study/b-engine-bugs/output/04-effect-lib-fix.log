@@ -1,0 +1,77 @@
+> # Effect of bug 1 today: at each stored optimum (bundled and sandbox case-study fits) evaluate the joint objective (all
+> # deviations as given) with the installed opal (OPAL_LIB) and report the largest harvest rate, the largest season total
+> # F (sum over fisheries; the posfun argument is 1 - sum_F), negative numbers and the posfun penalty.
+> # Run once per library (lib-dev = current dev, lib-fix = the fix) and compare with 05-compare-effect.R.
+> source("/home/user/wt-b/orchestration/opal-engine-study/b-engine-bugs/scripts/00-common.R")
+> SBR <- SB
+> read_obj <- function(f) { x <- readRDS(file.path(SBR, f)); if (!is.null(x$object)) list(fit = x$object) else x }
+> fits <- list()
+> add <- function(label, o) fits[[label]] <<- o
+> # bundled data
+> i <- opaka_quickstart_inputs(); add("opaka quickstart (start)", list(data = i$data, parameters = i$parameters, map = i$map, stored = NA))
+> q <- opal_read(system.file("extdata", "opaka_quickstart_fit.rds", package = "opal")); add("opaka quickstart fit", q)
+Warning message:
+The saved fit used opal 0.1.5; the current version is 0.2.3. 
+> for (n in c("io_yft_c2_fit", "io_yft_age_sf_fit")) {
++   f <- system.file("extdata", paste0(n, ".rds"), package = "opal"); if (nzchar(f)) add(n, tryCatch(opal_read(f), error = function(e) NULL)) }
+> add("opal_baseline (WCPO bet, start)", list(data = opal_baseline_data, parameters = opal_baseline_parameters, map = opal_baseline_map, stored = NA))
+> add("io_yft_data C2 (start)", list(data = io_yft_data, parameters = io_yft_parameters, map = io_yft_map, stored = NA))
+> # case studies
+> cs <- list(`epo-bet` = "case-studies/epo-bet/vignettes/data/epo-bet-opal-fits.rds", `npo-swo` = "case-studies/npo-swo/vignettes/data/npo-swo-opal-fits.rds",
++            `npo-swo sexavg` = "case-studies/npo-swo/vignettes/data/npo-swo-opal-fits-sexavg.rds", `npo-bsh` = "case-studies/npo-bsh/vignettes/data/npo-bsh-opal-fits.rds",
++            `swpo-alb` = "case-studies/swpo-alb/vignettes/data/swpo-alb-opal-fits.rds")
+> for (k in names(cs)) { l <- readRDS(file.path(SBR, cs[[k]])); for (n in names(l)) if (inherits(l[[n]], "opal_obj")) add(paste(k, n), l[[n]]) }
+> add("io-yft workflow fit (C2)", readRDS(file.path(SBR, "case-studies/io-yft/vignettes/data/io-yft-workflow-fit.rds"))$object)
+> add("io-yft export C2 fit", readRDS(file.path(SBR, "case-studies/io-yft/opal-export/inst/extdata/io_yft_c2_fit.rds"))$object)
+> rows <- list()
+> for (lab in names(fits)) {
++   o <- fits[[lab]]; if (is.null(o)) next
++   d <- o$data; par <- if (!is.null(o$fit$parameters)) o$fit$parameters else o$parameters; map <- o$map
++   stored <- tryCatch(o$fit$opt$objective, error = function(e) NA_real_); if (is.null(stored)) stored <- NA_real_
++   res <- tryCatch({
++     obj <- suppressWarnings(RTMB::MakeADFun(func = cmb(opal_model, d), parameters = par, map = map, random = NULL, silent = TRUE))
++     v <- as.numeric(obj$fn(obj$par)); r <- obj$report(obj$par)
++     # total F per year-season from the fishery-age harvest rates and selectivities (h = F * sel; take the age of maximum selectivity)
++     sumF <- NA_real_
++     if (!is.null(r$hrate_ysfa) && !is.null(r$sel_fya)) {
++       h <- r$hrate_ysfa; s <- r$sel_fya; nf <- dim(h)[3]; ny <- dim(h)[1]; ns <- dim(h)[2]; m <- matrix(0, ny, ns)
++       for (f in seq_len(nf)) { a <- apply(s[f,,, drop = FALSE], 3, max); astar <- which.max(a); if (a[astar] <= 0) next
++         sy <- s[f, , astar]; hf <- h[, , f, astar]; hf <- matrix(hf, ny, ns); m <- m + ifelse(sy > 0, hf / rep(sy, ns), 0) }
++       sumF <- max(m) }
++     data.frame(model = lab, stored_objective = stored, joint_objective = v, max_hrate = max(r$hrate_ysa), max_sumF = sumF,
++                min_1_minus_sumF = 1 - sumF, n_neg_numbers = sum(r$number_ysa < 0), min_number = min(r$number_ysa), lp_penalty = as.numeric(r$lp_penalty),
++                n_random = length(o$random))
++   }, error = function(e) data.frame(model = lab, stored_objective = stored, joint_objective = NA, max_hrate = NA, max_sumF = NA, min_1_minus_sumF = NA, n_neg_numbers = NA,
++                min_number = NA, lp_penalty = NA, n_random = NA, note = conditionMessage(e)))
++   if (!"note" %in% names(res)) res$note <- ""
++   rows[[lab]] <- res; cat(lab, ":", format(res$joint_objective, digits = 12), " max hrate", format(res$max_hrate, digits = 4), " neg", res$n_neg_numbers, res$note, "\n")
++ }
+opaka quickstart (start) : 67665.4722335  max hrate 0.04043  neg 0  
+opaka quickstart fit : 1832.41212838  max hrate 0.09746  neg 0  
+io_yft_age_sf_fit : 15601.9871526  max hrate 0.1856  neg 0  
+opal_baseline (WCPO bet, start) : 4087.16408339  max hrate 0.4186  neg 0  
+io_yft_data C2 (start) : 14920.5693623  max hrate 0.1282  neg 0  
+epo-bet O1 : 6369.84672947  max hrate 0.2436  neg 0  
+epo-bet O2 : 6169.81797994  max hrate 0.2797  neg 0  
+npo-swo O1 : 2493.03954476  max hrate 0.3118  neg 0  
+npo-swo O2 : 2442.68716268  max hrate 0.3738  neg 0  
+npo-swo O2b : 2442.68716268  max hrate 0.3738  neg 0  
+npo-swo O1-noLF : -47.8650936869  max hrate 0.318  neg 0  
+npo-swo O1-noS6 : 2505.41675367  max hrate 0.3184  neg 0  
+npo-swo D : 2440.74899332  max hrate 0.1773  neg 0  
+npo-swo sexavg O1 : 2495.66349525  max hrate 0.2134  neg 0  
+npo-swo sexavg O2 : 2445.36545195  max hrate 0.2563  neg 0  
+npo-swo sexavg O2b : 2445.36545193  max hrate 0.2563  neg 0  
+npo-swo sexavg O1-noLF : -47.8556381582  max hrate 0.2786  neg 0  
+npo-swo sexavg O1-noS6 : 2508.18081707  max hrate 0.218  neg 0  
+npo-swo sexavg D : 2443.44945708  max hrate 0.1187  neg 0  
+npo-bsh O1 : 1716.99308625  max hrate 1.901e-05  neg 0  
+npo-bsh O2 : 1444.59643275  max hrate 0.1196  neg 0  
+swpo-alb O1 : 6709.57898727  max hrate 4.224e-05  neg 0  
+swpo-alb O1-mid : 5902.53794626  max hrate 0.3598  neg 0  
+io-yft workflow fit (C2) : 14406.5848092  max hrate 0.2447  neg 0  
+io-yft export C2 fit : 14406.5847983  max hrate 0.2447  neg 0  
+There were 50 or more warnings (use warnings() to see the first 50)
+> tab <- do.call(rbind, rows); rownames(tab) <- NULL
+> write.csv(tab, file.path(OUTD, paste0("04-effect-", basename(Sys.getenv("OPAL_LIB")), ".csv")), row.names = FALSE)
+> 

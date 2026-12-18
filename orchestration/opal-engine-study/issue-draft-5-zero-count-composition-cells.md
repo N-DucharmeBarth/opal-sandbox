@@ -29,16 +29,13 @@ Gradients agree to 3e-12 relative or better at the optimum and at a perturbed po
 
 ## Proposal
 
-* Always on, with no option (no `options(opal.skip_zero_cells)` switch: the sandbox patch has one only so before and after could be timed in one session). In both composition likelihoods, length and weight, compute the row's log-likelihood from the non-zero cells only, for the multinomial and the Dirichlet-multinomial. The zero pattern is data, so the tape is fixed for a given data set.
-* The one exception: keep the full evaluation when the observation vector is used as a random variable, for one-step-ahead residuals (`osa` class) and simulation (`simref` class). The patch guards on the class of the observation vector.
-
-## Constraint
-
-The zero cells are not on the tape. Tape-based Gaussian OSA methods (`fullGaussian`, `oneStepGaussian`) therefore cannot be used on compositions. opal already refuses them for the Dirichlet-multinomial; [TO VERIFY: whether it also refuses them for the multinomial] any future OSA change must keep that refusal.
+* Always on, with no user option (no `options(opal.skip_zero_cells)` switch: the sandbox patch has one only so before and after could be timed in one session), but only when the model is built for estimation. In both composition likelihoods, length and weight, compute the row's log-likelihood from the non-zero cells only, for the multinomial and the Dirichlet-multinomial. The zero pattern is data, so the tape is fixed for a given data set.
+* Every build for simulation or one-step-ahead residuals uses the full density, with every observation cell on the tape: opal's simulation path and `opal_residuals()`, with any OSA method opal offers now or later, tape-based Gaussian methods (`fullGaussian`, `oneStepGaussian`) included. It must remain possible to simulate from any opal model and compute OSA residuals for any model; this change must not narrow that.
+* How the build knows: [TO SETTLE from worker Z: whether the patch's guard on the observation vector's class (`osa`, `simref`) covers every residual build, including those that differentiate the tape with respect to the observations; if not, the build sets the switch explicitly, e.g. `opal_residuals()` and the simulation path build with an internal `estimation = FALSE` flag in the data list.]
 
 ## Acceptance
 
 * Objective and gradient equal to the current code to 1e-10 relative on every bundled model and every composition likelihood (multinomial, DM; length and weight), at the stored optimum and at a perturbed point.
 * A test of equality against `RTMBdist::ddirmult()` and the multinomial density (`dmultinom()`) on rows with zero cells.
-* `opal_residuals()` (OSA) and opal's simulation path give identical results with and without the change, on a bundled model with DM compositions and one with multinomial compositions.
+* Tests: simulation and `opal_residuals()` identical with and without the change, for Dirichlet-multinomial and multinomial compositions on bundled models, for every OSA method opal offers (tape-based Gaussian methods included, where opal permits them).
 * The benchmark's smoke timing shows the tape and gradient-time reduction (label `performance-accepted` only if a gate needs it; this is an improvement).

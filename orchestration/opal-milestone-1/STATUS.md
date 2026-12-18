@@ -591,3 +591,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 02:16: #336 fix check 2 NO-GO. F1: share labels not scoped per (quantity, parameter), so a legacy import's '1','2','3' levels keep a disabled theta estimated. F2: the B4 test doesn't fail without the fix. Small fixes sent to the worker; the re-check is scoped.
 * PR 343 opened for the #337 spec (step a, doc-only, head a23162f).
 * 02:38: #336 scoped re-check GO (a8692ca). 336-verb-gaps fast-forwarded 2583552 -> a8692ca by the orchestrator. PR 341 body update command given to the user.
+* 02:43: the user asked for an Opus stand-in for Gemini round 2 on PR 341 (Gemini busy with 343). session_01DnfY2FUwKcPzhZdVneWjqJ: fresh session, same prompt, round-1 findings listed as fixed, earlier reviews unread until done. Output: review-round2.md on claude/opal-milestone-1-336-review-round2.

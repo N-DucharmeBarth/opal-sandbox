@@ -627,3 +627,6 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 07:21: #342 memory fix at tmp-342-memory 68558c2 (build alloc back to dev exactly). Continuing with the Gemini items on top; the record is to be built from cfg (not the adapter attribute) plus units.
 * 08:10: PR 341 (#336) merged (dev 361e3e9); fork dev synced. tmp-342-memory merges clean. 337-selectivity-impl conflicts (opal-setup.R, catalogue test); the worker is to rebase. The user approved: start the cleanup PR (two-worker tests pilot) overnight, and use Opus stand-ins instead of Gemini overnight.
 * Cleanup PR briefs: prs/338-cleanup/brief.md (worker) and brief-spec-tests.md (spec test author).
+* 08:15: cleanup worker session_01DnfY2KS7Gaei9BWqHi64q2 (Sonnet) started, waiting for its design message. The spec test author starts after the design is accepted. #337b told to rebase onto 361e3e9. Devlog for PR 341 pushed. Archived the #336 worker and both #336 reviewers.
+* Overnight plan (user approved): drive #342 (Gemini fixes, fix check, ready), #337b (finish, then a v2 pre-PR review plus an Opus stand-in round), and the cleanup PR (pilot). Opus stand-ins replace Gemini overnight. Merges and real Gemini runs wait for the user.
+* Active: #342 worker, #337b worker, cleanup worker, the monitor; the v2 #342 reviewer is kept for the fix check.

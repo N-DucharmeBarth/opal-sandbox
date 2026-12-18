@@ -29,7 +29,7 @@ My first version looked the versions up with `.opal_version_lookup()`, which exp
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally: see the notes (filled in with the final run)
+- [x] `devtools::check()` passes locally: `R CMD check` with the full test suite (vignettes skipped, `quarto` is not an installed R package here) gives 0 errors, 0 warnings and 2 notes, none from this change; the full suite gives 0 failures and 20 skips. The two changed articles were rendered with `quarto render`.
 - [x] Regression / golden-output tests updated if outputs changed: no output changes
 - [x] Backward compatibility considered: fits and objects without the record keep working (engine labels)
 - [x] Roxygen documentation regenerated if signatures changed

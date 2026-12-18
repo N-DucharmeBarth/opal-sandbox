@@ -40,7 +40,7 @@ Timing and memory of `opal_setup()` (medians, interleaved with dev in separate p
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (R CMD check with tests: see the session report)
+- [x] `devtools::check()` passes locally: `R CMD check` with the full test suite (vignettes skipped, `quarto` not installed in the session) gives 0 errors, 0 warnings and 2 notes (the hidden `.renvignore`; `head` and `tail` without an import in the composition code), none from this change. The extended tests of `test-io-yft-new-interface-*.R` and `test-io-yft-matches-0.2.0.R` pass with `OPAL_EXTENDED_TESTS=true`.
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded: no output changes; assertions that compared recomputed `par_sel` bit for bit use 1e-12, as 5.12a says natural → engine round-trips to rounding of the slot, and two tests of a configuration with no length grid expect no selectivity rows (B1)
 - [x] Backward compatibility considered, and any breaking change documented: a stored `opal_config` of format 1 must be rebuilt (`opal_config()`, then `init_from()` a fit); stored fits and model contract v6 are unaffected
 - [x] Roxygen documentation regenerated if signatures changed

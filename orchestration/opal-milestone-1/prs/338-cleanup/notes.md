@@ -32,3 +32,9 @@ See the report to the orchestrator (suite, R CMD check, timings; timings are als
 ## After reconciliation (head 1394dc2)
 
 Spec tests imported; 15 duplicate worker tests removed (the runner-layer test went with the spec one); `opal_update()` runs the index-q check; the recovery notes name the dropped entries (`ri`/`r`, `inter`); failed-line wording kept, spec string changed. Full suite 1183 tests, 0 failures; R CMD check with tests: 2 NOTEs, both on dev.
+
+## After the pre-PR review (fork `tmp-338-review-fixes` 7710955, `tmp-338-docs` dd4c5f7)
+
+* S1: the q-length check uses the engine's index count (`max(n_index, largest CPUE index)`); S2: the catch remedy depends on the object (`opal_obj`: `opal_update(x, data = )`; legacy fit: edit, `save_opal_fit()` to a new path or with `overwrite = TRUE`, `opal_read()`; `opal_obj()`/`opal_update(data = )`: none); S3: `plot_*()` build with `.opal_build(catch = FALSE)`, and `project_selectivity()` does not refuse; builders, `opal_project()`, MCMC, jitter and grid refuse; S4: classes documented, `bounds_layout` is raised at build; S5: #242 review 3 N1/N3/N4 done (N2 was fixed on dev), #244 N1/N2 already fixed on dev, the rest left (see "Left for later" in pr-draft).
+* Left, no decision needed: review nits N2 (the in-memory snippet starts `y <- x`; the message says so), N6, N7 (the snippet calls internal `opal:::.opal_stored_model()`), N8 (pre-existing).
+* Docs tidy (dd4c5f7): the legacy remedy names `overwrite = TRUE`; `project_selectivity()` is listed as not refusing (spec row, ?opal_build, NEWS), with a test assertion.

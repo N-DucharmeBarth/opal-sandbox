@@ -48,3 +48,7 @@ Spec tests imported; 15 duplicate worker tests removed (the runner-layer test we
 ## Text follow-ups (fork `tmp-338-text` aa5c986, on d8ed699)
 
 ?opal_io's legacy remedy lists `makeadfun_args` and `metadata` as the message does; the message says `x` is `readRDS(file)` when it comes from `opal_read(file)` (remedy `fit_file`; test strings updated). pr-draft.md finalised (title on line 1, blank line, body).
+
+## Gemini review (fork `tmp-338-gemini-fixes` f0f92f7, on `tmp-338-rebased` d119a15 = dev 8ee5dd9 + the PR)
+
+B1 legacy random flag on a fixed row: decided once before the bounds (test builds with a non-default bound); B2 no `n_index` counts one index (wcpo_bet added to the spec test cases, "1 index" grammar); S1 default-origin `log_cpue_q` sized to the data (first value recycled), supplied checked; the end-to-end test (baseline cut to one index builds with one q, each with a gradient) is in the extended tier (47 s); S2 `upper` names checked; S3 test-cleanup-338.R now 9 s (was ~57 s), rows refreshed; S4 a first run starts `measurement_runs` and `cpu_models`; N1-N5 done (the unused local was `formal` in test-spec-338-makeadfun-args.R); DQ1 `catch = FALSE` exempts only -Inf; DQ2 "(x$parameters are the estimates under the invalid catch; use your own starting parameters)"; DQ3 refused in `opal_check_makeadfun_args()` (unclassed, as its neighbours); DQ4 backlog; DQ5 documented in dev/update-benchmark-baseline.R.

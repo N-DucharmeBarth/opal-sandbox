@@ -615,3 +615,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 06:00: PR 343 (#337 spec) merged (dev fd984a9). The devlog is pushed and the fork dev synced. 336-verb-gaps conflicts in CONFIG-SPEC; the worker rebases with the perf fix. 342 merges clean. #337 step (b) brief written (prs/337-selectivity-natural-units/brief-impl.md). Spec worker and spec reviewer archived.
 * 05:55: #337 step (b) worker session_01DnfY2HqzAMMrujJbtmLMiM (Sonnet), waiting for its design message. Active: #336 perf and rebase, #342 fix check, #337b.
 * 05:58: #337b design approved: new R/opal-selectivity-units.R, a registry slots table; opal_obj metadata and the opal_compare relabel deferred to build on #342's configuration$setup; a progress report after step 4.
+* 06:11: #342 fix check GO after F1 (plot_hrate's first step dropped for year_start_month != 1) plus 2 nits; sent to the worker.

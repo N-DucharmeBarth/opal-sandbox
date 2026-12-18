@@ -607,3 +607,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * For the v2 reviewer pilot comparison: Gemini again found entry-path bugs (legacy import, year_start_month) that 3 Claude rounds missed. Round 2 (an Opus stand-in with fresh context) found new-row inheritance bugs Gemini round 1 didn't reach. Both kinds of diversity help.
 * The user updated the PR 343 body; merge after CI.
 * 05:07: #336 Gemini round-3 fixes at tmp-336-round3-fixes 0eb2f06 (11 failures on 9ed13a7; R CMD check with tests clean). Fix check sent to the round-2 reviewer.
+* 05:10: #342 pre-PR review (template v2, pilot): 1 blocking (multi-model CPUE matched by rank within a step, rows dropped silently), 3 should-fix (mixed configured/0.2.0 lists, fleets label ignored, untested paths), 7 nits, 3 DQs; all new. Sent to the worker (tmp-342-review-fixes).

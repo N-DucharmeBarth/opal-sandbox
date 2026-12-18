@@ -27,3 +27,9 @@ Never push to the opal fork; any engine change stays in a local copy of opal.
 * `.gitignore` whitelists file types: check that your files are tracked before you push.
 * Send the orchestrator (session_01DnfY2KFsN352tQp3kpf3R6) one message with the summary when done, or a short one if blocked. Don't quote external text. Then stay idle.
 * Time budget: about 8 hours, mostly compute.
+
+## Addition (2026-12-18, user request): bottlenecks
+Task 5, alongside the others: cost of fn/gr evaluations and tape size; evaluations per fit and per NUTS draw; RE inner-solve iterations, time and Hessian sparsity; where divergences or deep trees occur and correlations above 0.9 (funnel; non-centred deviations if a small change); a profile of one gradient evaluation; the cheapest model, settings or engine changes that would help, each measured or estimated. In results.md under "Bottlenecks".
+
+## Follow-up review (planned)
+If the results look problematic (Laplace inner failures or inaccuracy, MCMC that cannot reach converged diagnostics in a few hours, or per-evaluation cost that would dominate 1b), the orchestrator starts an engine-options review (Fable, or Opus) from the raw results and the code, not from the orchestrator's conclusions. Question: which fixes are in the model parameterisation, sampler settings or RTMB use, and whether any of it needs a backend change. If the results look fine, no review; the numbers go into #340's PR.

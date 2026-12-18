@@ -190,3 +190,49 @@ would make that explicit.
 - Full suite at dd4c5f7: `devtools::test()` with `NOT_CRAN=true` and
   `OPAL_SOURCE_ROOT` set: no failures, 11 skips (benchmark and extended tiers,
   gated by `OPAL_BENCHMARK` / `OPAL_EXTENDED_TESTS`).
+
+## Fix check (fork `tmp-338-round2-fixes` at d8ed699, one commit on dd4c5f7)
+
+Verdict: **ready**.
+
+- **S1 fixed (verified).** The legacy remedy now says the estimates cannot
+  be kept, and gives `obj <- opal_obj(x$data, x$parameters, x$map, random =
+  x$random, bounds = x$bounds, control = x$control, makeadfun_args =
+  x$makeadfun_args, metadata = x$provenance$metadata)` followed by
+  `opal_fit(obj)`. I tested it on legacy fits actually optimised with `-Inf`
+  (30 nlminb iterations, `opal_fit(data, obj, opt)`, `save_opal_fit()`):
+  opakapaka with its map (cell `[3, 1, 1]`), and the small helper model with
+  random effects (`rdev_y`). For each I took the snippet from the
+  `opal_read()` message, set the cell to 0 and ran the snippet as printed;
+  both build an `opal_obj`, and `opal_fit(obj)` converges (opakapaka
+  objective 1862.32, against 1847.26 with `-Inf`).
+- **S2 fixed (verified).** The check now runs after the default-parameter
+  reset; my baseline reproduction updates and builds. Supplied parameters of
+  the wrong length are still refused.
+- **S3 fixed (verified).** `cpu_models` comes from the previous
+  `cpu_models` (or `cpu`) plus the run's CPU for a subset run, and from the
+  run alone for a full run. My reproduction gives `"Intel"`. A full run with
+  no CPU drops a stale entry.
+- **Mutations.** Reverting each of the three fixes to dd4c5f7 makes the new
+  tests fail: S1 at `test-cleanup-338.R:97-108`, S3 at 153 and 156, S2 with
+  an error at 169.
+- **Nits.** N1 is fixed: each inert name now lists only the arguments it is
+  a prefix of (`inter` -> `intern`; snippets re-run for the five argument
+  sets above, all build). N3, N4, N5 and N6 (the grid wording and the
+  second `bounds_layout` text) are fixed. N2 is kept by ruling. N7 is
+  unchanged.
+- **Small follow-ups (not blocking).** (a) `?opal_io`'s version of the legacy
+  remedy leaves out `makeadfun_args` and `metadata`, which the error message
+  gives. (b) When the error comes from `opal_read(file)`, the message's `x`
+  is the fit returned by `readRDS(file)`, and the message does not say so.
+- **Full suite** on d8ed699, which already contains dev 361e3e9 (so the
+  merge is the branch itself): `devtools::test()` with `NOT_CRAN=true` and
+  `OPAL_SOURCE_ROOT` set gives no failures and 11 skips (benchmark and
+  extended tiers).
+- **R CMD check** (`R CMD build --no-build-vignettes`, `R CMD check
+  --no-manual --ignore-vignettes`, `_R_CHECK_FORCE_SUGGESTS_=false`): 0
+  errors, 0 warnings, 2 notes. Neither note comes from #338. One is hidden
+  `.git` and `.renvignore`: `.git` is from building out of a git worktree,
+  and `.renvignore` is a file already on dev. The other is undefined `head`
+  and `tail` in the composition functions, which predates #338 on dev
+  (1f80f58); #338 touches neither function.

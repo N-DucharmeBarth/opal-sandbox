@@ -1,0 +1,215 @@
+# Pre-PR review (v2) of #342 `342-plots-configured`
+
+Reviewer: fresh session, report only. Head `b681e07` (fork), base `upstream/dev` `64258db`.
+Template: `opal-patches/ORCHESTRATION.md`, "Reviewer prompt (v2)".
+Probes ran against the branch installed in a scratch library (R 4.6.2), and against
+`dev` installed separately for the before/after comparisons.
+
+**Counts:** blocking 1, should-fix 3, nit 7, design questions 3. All are new: there
+is no earlier review of this PR.
+
+## Blocking
+
+### B1. Several models in `plot_cpue()`: rows are matched across models by step and rank, not by index, so one model's predictions are drawn in another index's panel or silently dropped (verified)
+
+`R/plots.R:214` keys each row as `paste(ts, rank within ts)`. `R/plots.R:224-229` then
+moves every later model's rows into the panel of the first model's row with the same
+key. The index name plays no part in the match. A later model's row with no matching
+key gets `panel = NA` and is dropped from the plot without a message.
+
+Snippet: io_yft_obs with a second index `second` (the llcpue values × 3). Model A
+has both indices; model B has only `second`; model C has llcpue before 1990 only.
+
+```r
+A <- mk(indices = rbind(o$indices, i2)); B <- mk(indices = i2)
+p <- plot_cpue(list(A, B), labels = c("A", "B"), relative = FALSE)
+d3 <- ggplot_build(p)$data[[3]]   # predicted lines; panel from layout
+aggregate(y ~ colour + panel, d3, mean)
+#     colour                       panel         y
+# 1  #013282 llcpue | Season 1 (Jan-Mar) 126903.26   <- B's "second" predictions (≈3x)
+# 2  #27A7BE llcpue | Season 1 (Jan-Mar)  42301.09
+# ...
+# 9  #27A7BE second | Season 1 (Jan-Mar) 126903.26   <- no B line in B's own panel
+p2 <- plot_cpue(list(C, A), labels = c("C", "A")); sum(is.na(p2$data$panel))
+# [1] 280                                            <- A's rows after 1990 and all of
+#                                                       its "second" rows are not drawn
+```
+
+The article's case (one llcpue observation per step, against C2's four quarterly
+indices) works because each step has only one row. Any model with two indices
+observed in the same step, or a first model with fewer observations than the others,
+gives a wrong or incomplete plot and no warning.
+
+Would an existing test catch it? No. Every multi-model test uses copies of one
+model. Mutations M2 (no panel sharing) and M4 (key by step only) both pass all 10
+tests (see the mutation table below).
+
+Suggested fix: match on (step, index label) when the models share the index name.
+Fall back to (step, rank) only when the index sets differ in name but agree in
+number per step (the C2 case). Warn, or stop, on rows that cannot be matched, and do
+not drop them silently. Add a test with two models whose indices differ (one with an
+extra index, one with fewer years), plus a C2-like split (one index against
+per-quarter indices).
+
+## Should-fix
+
+### S1. A mixed list of configured and 0.2.0 models in `plot_biomass_spawning()` / `plot_recruitment()` silently draws on two time axes (verified)
+
+`plot_cpue()` stops on a mixed list (`R/plots.R:190-193`). Its two siblings do not
+(`R/plots.R:312-318`, `R/plots.R:497`).
+
+```r
+x0 <- opal_obj(io_yft_data, io_yft_parameters, io_yft_map)   # 0.2.0
+pb <- plot_biomass_spawning(list(x, x0), labels = c("cfg", "0.2.0"))
+tapply(ggplot_build(pb)$data[[1]]$x, ggplot_build(pb)$data[[1]]$colour, range)
+# $`#013282`  1  257        (0.2.0, steps as years)
+# $`#27A7BE`  1952 2016     (configured, calendar)
+plot_cpue(list(x, x0))
+# Error: Plot configured and 0.2.0 models in separate calls.
+```
+
+The article avoids this by converting C2 with `opal_from_legacy()`. A user who
+overlays `opal_obj(io_yft_data, ...)` directly gets a plot squashed against the
+left edge. Fix: apply the same check (or the same message pointing at
+`opal_from_legacy()`) in both functions. No test covers it.
+
+### S2. The fleets table's `label` column is ignored; strips show fleet ids (verified)
+
+CONFIG-SPEC §5 fleets table: "`label` | chr | | yes | `fleet` | Long description for
+plots and tables". `.opal_setup_plot_tables()` (`R/plot-meta.R:20`) stores
+`ctx$fleets` (the ids), and `plot_catch()` (`R/plots.R:82`) uses them.
+
+```r
+fl <- o$fleets; fl$label[1] <- "Gillnet, area 1"; D <- mk(fleets = fl)
+levels(plot_catch(D)$data$fishery)[1]
+# [1] "fishing_gi_1 (numbers)"
+```
+
+Fix: store `label` (falling back to `fleet`) next to the ids and use it in strips and
+legends. Decision 1 asks for "fleet and index names", and the spec says which
+column holds the display name. If the lead prefers ids, update CONFIG-SPEC's
+description of `label` instead.
+
+### S3. Coverage gaps for the multi-model paths (verified by mutation)
+
+Three mutations pass all tests in `test-plots-configured.R`: M2, M4 and M3 (the
+`plot_hrate()` first-catch filter, `R/plots.R:446-447`). The article's new chunks
+(`r-plot`, `r-recruitment`, `r-cpue`, with C2 via `opal_from_legacy()`) are not run
+by any test (`grep r-plot tests/` finds nothing). So the C2 overlay, the case the PR
+was built for, is checked only by a manual render. Add a test for B1's cases and,
+if affordable, one C2-like split model. The notes say the io-yft legacy model takes
+several seconds; a small `opal_from_legacy()` model with four quarterly indices
+would do.
+
+## Nits
+
+* **N1.** `plot_hrate()` `@param years` (`R/plots.R:414`) still says "years". For a
+  configured model they are step start times, so `years = 2000:2002` shows only the
+  January quarters (verified: `unique(plot_hrate(x, years = 2000:2002)$data$year)` is
+  `2000 2001 2002`). Document this, or match on `floor(year)`.
+* **N2.** `.opal_plot_labels()` (`R/plots.R:20-24`) does not check for duplicates or NA.
+  `labels = c("A", "A")` gives `factor level [2] is duplicated` in all three
+  overlays, and `labels = c("A", NA)` is accepted (verified).
+* **N3.** A model labelled `"Observed"` in `plot_cpue()` takes the observations' grey
+  (`R/plots.R:260`), and the legend merges the two (verified: line colours
+  `#4D4D4D`, `#013282`). Reject the label or rename the observation key.
+* **N4.** `.opal_plot_fleets()` (`R/plots.R:36-38`) is defined and never called.
+* **N5.** pr-draft says objects without the tables "plot exactly as before". 0.2.0
+  CPUE strips are now one text strip `1 / 15 / 1` instead of three stacked strips
+  (same panels and order, verified against `dev`), and recruitment is solid instead
+  of dashed. The NEWS bullet says "apart from the style"; say strips and line types
+  too. NEWS does not mention the new `colours =` and `relative =` arguments.
+* **N6.** pr-draft and notes describe the `min_age`/`max_age` fix as affecting only
+  setup-built objects. In `dev`, `plot_hrate()` and `plot_initial_numbers()` also fail
+  on the 0.2.0 opakapaka quickstart and `opal_baseline_data` objects
+  (`Error in data$min_age:data$max_age : argument of length 0`, verified), and the
+  PR fixes those too. Worth a NEWS mention. The notes are stale in two places:
+  "`plot_recruitment()` takes one model" and "matches rows across models by fleet
+  and step" (it matches by step and rank).
+* **N7 (plausible).** `opal_update(x, data = ...)` on a configured object keeps
+  `configuration$setup` (verified for `metadata` and `lambdas`), so a data change
+  that alters the steps or the index count would leave stale plot tables.
+  `meta$indices$label[cpue$index]` would then give NA strips. This is an expert path
+  (the supported route is editing the configuration and running setup again).
+  Dropping `configuration$setup` when `data` changes would be cheap.
+
+## Design questions (not blocking)
+
+* **Q1 (§7 partitions, seasons).** `plot_recruitment()` takes `number_ysa[, 1, 1]` and
+  `plot_initial_numbers()` `number_ysa[1, 1, ]`: the first engine season and the
+  single partition, as before. That is fine for stage 1a (n_season = 1 always). The
+  stage 3 rebuild on `get_*()` should replace these index picks.
+* **Q2 (§8 stage 3: "annual outputs from a quarterly model").** Biomass,
+  recruitment and harvest rate are plotted per step (256 quarterly ridges in
+  `plot_hrate()`). Is per-step the intended display until stage 3, or should
+  recruitment be summed per year?
+* **Q3 (decision 7).** The setup tables are derived at `opal_obj()` time and kept
+  outside the identity, as asked. They are a copy of configuration content, so the
+  object can disagree with a later configuration (N7). Should stage 1b's "saved model
+  is its configuration tables" replace this copy?
+
+## Entry-path table
+
+| Entry path | Reaches the change? | Tested here | Result |
+| --- | --- | --- | --- |
+| `opal_obj(opal_setup(cfg))`, io_yft part 1 config (dt = 0.25, 4 seasons) | yes | all six plots | calendar 1952-2016; 4 CPUE panels `llcpue \| Season k (Jan-Mar)`; ages 0.25-7.75 years |
+| its fit (`opal_fit()`, PR test model) | yes | fit, plot | setup kept; biomass 2001-2007 |
+| `opal_save()` / `opal_read()` of a configured fit | yes | round trip | `.opal_plot_meta()` identical; plots unchanged |
+| `opal_update()` (metadata, lambdas), `opal_build()` | yes | | setup kept (see N7 for data changes) |
+| 0.2.0 objects (`opal_obj(io_yft_data, ...)`, opakapaka quickstart, `opal_baseline`) | old path | compared ggplot builds with `dev` | same panels, x ranges and labels; strip format and line type differ (N5); hrate/initial numbers now work (N6) |
+| `opal_from_legacy()` → setup: opal_baseline (dt 0.25), opakapaka (dt 1, empty seasons table) | yes | cpue, hrate, catch | `index_1 \| Jan-Mar` ...; annual model one panel per index; calendar 1949-2023 |
+| `opal_from_fit()` (legacy `opal_fit`) | old path (`meta = NULL`) | code read | no configuration, plots as before |
+| MCMC fits | no | code read | plots read `report(last.par.best)`, not draws; unaffected |
+| sub-annual (dt = 0.25) and one-season (dt = 1) models | yes | above | correct slots; `Jan-Dec` for annual |
+| mixed list (configured + 0.2.0) | yes | biomass, cpue | S1 |
+| list of configured models with different indices | yes | cpue | B1 |
+| `init_from()` | via `opal_setup()` | not separately | same path as a new config |
+| sandbox case-study converters | write configs → same path | not run | |
+
+## Caller sweep
+
+| Changed item | Readers/writers | Verdict |
+| --- | --- | --- |
+| `.opal_model_input()` (adds `meta`) | `R/plots.R`, `R/projections.R:245` (`project_selectivity`), `R/opal-projections.R:7,30` | Projections ignore `meta` (accessed by name); not affected. Projection years stay step numbers for configured models, outside this PR's plot scope. |
+| `x$configuration` (new `setup`) | `R/opal-lifecycle.R` (`origins` only), `validate_opal_obj()` (named-list check), identity (does not hash it) | not affected; tested |
+| `plot_cpue()` signature/strips | `vignettes/io-yft-new-interface.qmd`, `opakapaka-fit-review.qmd:49`, `dev/opal-object-workflow.R:9`, tests | single-object calls unchanged |
+| `plot_recruitment()` (new `labels`, `colours`) | article, tests | `plot_recruitment(data, obj)` for data lists still works (a data list is not a model list) |
+| `plot_biomass_spawning()` (`colours`) | quickstart.qmd:137 (`labels = "Fixed effects"`), article | unchanged |
+| `plot_catch()`, `plot_hrate()`, `plot_initial_numbers()` | `dev/vignettes/bet.qmd` (plot_catch, legacy) | legacy path unchanged |
+| `theme_bw()` → `.opal_theme()` | `plot_composition`, `plot_prior_posterior`, `plot_osa_sdnr`, `plot_osa_residuals`, `plot_opal_profile`, `plot_natural_mortality` | style only; all have `.opal_theme()` (decision 3) |
+| `plot_natural_mortality`, `plot_composition`, `plot_osa_residuals` | left for 1b | reasons given in notes (decision 8) |
+
+## Mutation checks (pass 2)
+
+| Mutation | Tests failing (of 10) |
+| --- | --- |
+| M1 `opal_obj()` does not store `configuration$setup` | 5 |
+| M2 later models keep their own panels (no sharing) | **0** |
+| M3 `plot_hrate()` first-catch filter as in `dev` | **0** |
+| M4 row key = step only | **0** |
+| M5 `relative` defaults to FALSE | 1 |
+
+## Run like a contributor
+
+From a fresh clone at `b681e07`, plain `devtools::test()` without `NOT_CRAN` or
+`OPAL_SOURCE_ROOT`, the touched files: plots-configured 70, plots 15,
+assessment-tools 76, composition-schemes-reporting 176, diagnostic-utilities 29,
+osa-residuals 101 expectations. All passed, with no skips. No file paths, encodings
+or shell quoting in the change. `month.abb` is locale-independent.
+
+## Checked and clean
+
+* The identity excludes `configuration`. `validate_opal_obj()` passes, and the tables
+  survive `opal_update()`, `opal_build()`, `opal_fit()` and save/read.
+* Calendar time: biomass and recruitment have n_step + 1 points, the last at the
+  end of the final step. Catch and CPUE times are step starts.
+* Slot labels: quarterly `Season k (Jan-Mar)` ... from the seasons table, `Jan-Dec`
+  for dt = 1, and bare months without a seasons table (opal_baseline legacy).
+* Ages in years: `min_age` (steps) × dt matches CONFIG-SPEC's "age class k is
+  `min_age + (k-1) dt`" (io_yft: 0.25-7.75).
+* `relative` validation, `colours` errors (unnamed, missing label), 7 models fall to
+  turbo, `colours` keeps a subset's colours (decisions 3, 4, 6).
+* Recruitment mean is dotted and the trend solid, in the model colour. CPUE
+  observations are grey (decision 5).
+* Worker claims checked: save/read round trip; 0.2.0 panels and order unchanged;
+  no-fit C2 via `opal_from_legacy()` is the article's route (not rendered here).

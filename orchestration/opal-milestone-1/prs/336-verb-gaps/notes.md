@@ -39,3 +39,6 @@ Fixture for 3: a 3-fleet configuration with a fit from a 4-fishery model (par_se
 
 ## R CMD check
 `R CMD build --no-build-vignettes`, then `check --no-manual --ignore-vignettes --no-tests` (tests run separately above with NOT_CRAN and OPAL_SOURCE_ROOT): Status 2 NOTEs, no errors or warnings; examples OK (including the new `weights()` and `vary()` examples). The NOTEs are the hidden `.renvignore` and unimported `head`/`tail` in the composition code, neither touched by this PR.
+
+## Review fixes (tmp-336-rebase)
+S1 all mismatches in one `legacy_shape` error; S2 message wording per CONFIG-SPEC (is/are, fleet/fleets, it/them); S3 all-disabled component: first row stands in, setup and adapter agree; S4 the "fished fleet without a row" check is above `skip_on_cran()`; D1 several unnamed values need `target` (named otherwise; also settles nits 2 and 3); D2 §9 decision line; nit 1 `setup_defaults` skips mapped-off rows; nit 4 scalar-component message; nit 5 wording per element; nit 6 "no catch rows" in spec, code comment, roxygen and NEWS, test wraps messages in a handler. None of the nits was wrong. Refined article model: still 310 free parameters (it fits the multinomial for every fleet, so there are no theta rows to map off); the cached fit is unchanged and still the optimum. Full suite once: 0 failures, 0 errors, 11 skips (extended tier off).

@@ -1,0 +1,57 @@
+Recruitment bias adjustment by estimation mode, and a Methot-Taylor helper for penalised fits
+
+Enhancement (statistical correctness). Found by the engine study for #340 Part A.
+
+## Problem
+
+`get_recruitment()` (`R/recruitment.R:32`) computes `rec = BH(S) * exp(rdev - bias_adj_y * 0.5 * sigma_R^2)`. `bias_adj_y` is data, defaults to 1 (`R/model.R:113`; setup writes 1, `R/config-parameters.R:249`, `R/opal-verbs.R:467`), and is used unchanged whatever the estimation mode. The right value depends on the mode (Methot and Taylor 2011):
+
+* deviations integrated out (Laplace) or sampled (MCMC): b_y = 1 in every year;
+* deviations estimated as penalised fixed effects: b_y = 1 - SE(rdev_y)^2 / sigma_R^2, usually approximated by SS3's five-parameter ramp, from a first fit.
+
+opal gets both directions wrong today:
+
+1. A penalised fit with the default b = 1 overstates B0 and MSY.
+2. Models converted from SS3 carry SS3's ramp (b well below 1) into random-effect fits and MCMC, where b must be 1.
+
+## Measured (sandbox, opal 361e3e9)
+
+**Penalised io-yft** (Indian Ocean yellowfin, 256 deviations), B0:
+
+| fit | sigma_R 0.6 | sigma_R 0.456 |
+| --- | --- | --- |
+| penalised, b = 1 | 2.460e6 | 2.362e6 |
+| penalised, Methot-Taylor b_y (mean 0.53 / 0.44) | 2.277e6 | 2.236e6 |
+| penalised, SS3 ramp fitted to b_y | 2.274e6 | 2.234e6 |
+| benchmark | NUTS, sigma_R fixed: mean 2.290e6 | Laplace, sigma_R estimated 0.456: 2.261e6 |
+
+The ramp brings B0 within 0.5% of the NUTS mean and 1.1% of the Laplace fit, and MSY within 0.7% and 1.1%. Terminal depletion stays 3-4% apart (mode against mean). On opakapaka at sigma_R 0.52, against the NUTS mean (4433), penalised B0 is +4.2% with b = 1, +1.5% with the model's own ramp, +0.9% with Methot-Taylor.
+
+**SS3 ramps carried into Laplace fits**:
+
+| model | mean b in the model | B0 change, ramp -> b = 1 (sigma_R at the model's value) | B0 change, sigma_R estimated |
+| --- | --- | --- | --- |
+| opakapaka (bundled) | 0.77 | +2.6% | +1.0% |
+| `io_yft_data` C2 (bundled) | 0.51 | +7.8% | +1.0% |
+| NPO swordfish (case study) | 0.77 | +1.9% | -0.2% (sigma_R at its bound) |
+| EPO bigeye (case study) | 0.49 | +9.2% (approximate, capped fit) | +2.3% |
+
+With sigma_R estimated the Laplace fits shrink sigma_R to 0.25-0.33, so the error is small there; at the model's sigma_R it is 2-9% in B0 and 1-7% in terminal depletion.
+
+## Proposal
+
+1. **Setup**: the default stays 1 (correct for random and sampled deviations). When deviations are penalised (`recruitment_deviation` not random), `opal_setup()` says once that a penalised fit with b = 1 overstates B0 and points at item 2.
+2. **Penalised fits**: a fit-time option, `opal_fit(..., bias_adjust = c("none", "methot_taylor"))` or a verb `opal_bias_adjust(fit)`: compute b_y = clip(1 - SE^2/sigma_R^2, 0, 1) from the first fit's inverse Hessian (optionally as the SS3 five-parameter ramp), refit once (b_y moves by at most 0.002 after one refit on io-yft and opaka), and store `bias_adj_y` with its provenance in the fit. Cost: one extra penalised fit (95 s on io-yft).
+3. **Random-effect and MCMC fits**: if any `bias_adj_y` is below 1, warn and set it to 1, unless the user keeps it explicitly. This affects the bundled `io_yft_data` and opakapaka examples and every SS3-converted model today.
+4. A helper `methot_taylor_ramp(fit)` returning b_y, the SEs, sigma_R, the fitted five-parameter ramp and its values; it errors on a fit with random effects or a non-positive-definite Hessian. Deviations fixed by the map need a rule (interpolate, or 0).
+
+To check in the PR: whether `opal_mcmc()` reuses a penalised fit's data (and so its ramp); `init_bias_adj_a` (the initial-state analogue) is not covered here.
+
+## Acceptance
+
+* `methot_taylor_ramp()` reproduces b_y = 1 - SE^2/sigma_R^2 from the inverse Hessian of a penalised fit (test on opakapaka).
+* The penalised option changes B0 of the io-yft penalised fit at sigma_R 0.6 from 2.460e6 to about 2.28e6 (within 1% of the sandbox value).
+* Random-effect and MCMC fits of the bundled C2 and opakapaka data run with b = 1 and warn once; an explicit keep suppresses the reset.
+* NEWS entry; vignettes that fit the bundled ramped models with random effects re-rendered (numbers move by the amounts above).
+
+Sources: sandbox branch `claude/opal-engine-study-bias-adj`, `orchestration/opal-engine-study/a-bias-adjustment/` (`results.md`; scripts `01`-`08`, helper sketch `07-methot-taylor-ramp.R`; outputs `01-inventory.rds`, `02-*.rds`, `03-io-yft-mt.rds`, `04-compare-io-yft.rds`, `05*-opaka-*.rds`, `08-task2-table.rds`). Reference: Methot, R.D. and Taylor, I.G. 2011. Can. J. Fish. Aquat. Sci. 68: 1744-1760.

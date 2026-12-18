@@ -278,3 +278,74 @@ a factor of, say, 10.
   but does not hide the observations. Biomass and recruitment read the same
   way. The legends of all three plots are titled "Model", and the widths are
   not in the legend (`guide = "none"`), which is fine.
+
+## Fix check 2 (fork `tmp-342-round2-fixes2` at `f2b60d6`)
+
+One commit on `6240654`. It was checked on a local merge with `dev` `361e3e9`, which merges cleanly.
+The ruling being checked: models with the same index name are never rescaled.
+The unit ratio is used only for mapped (split-year) models, against all models
+placed before them, and the `opal_plot_series_mapped` message reports it.
+
+Verdict: **ready**.
+
+### F1, D4 and F2
+
+| Finding | Status | Mutation check (revert, run `test-plots-configured.R`) |
+| --- | --- | --- |
+| F1 ratio against all earlier models | fixed | ratio against the first model only (`placed` not grown): the F1/F2 test fails |
+| F1 ratio applied | fixed | unit forced to 1: the F1/F2 test fails |
+| D4 same name, never rescaled | fixed as ruled | ratio applied to every later model: the D4 test fails |
+| F2 no shared times | message says the units are assumed equal | assumed-units sentence removed: the F1/F2 test fails |
+
+Probes on the probe models of earlier checks (season 1 panel, both orders where
+the order matters):
+
+* A in units of 1 (2001-02), then B, the same index split by quarter ×1000
+  (2001-06), then C, split ×1000 (2005-08). B and C are mapped, and both
+  messages give a scale of about 1000. The panel is on one scale (the F1
+  test).
+* `relative = FALSE` with A and a ×1000 mapped model: raw values. The message
+  still reports the ratio and says that it applies with `relative = TRUE`.
+  This is correct.
+* A model that has the same name and ×1000 values is not rescaled, as ruled.
+  Its line stays 1000 times the other model's in either order.
+
+### The stated limitation (probed, verified)
+
+A mapped model whose only overlap is with models whose units were assumed (or
+with same-name models, which are never rescaled) takes its units from them.
+Inputs: A (2001-02), then M1 and M2, both mapped ×1000 over 2005-08. Both
+orders [A, M1, M2] and [A, M2, M1] give the same figure.
+
+* The second mapped model gets a ratio of about 1 from the first.
+* The panel shows A at about 0.001 and the mapped models at about 1.5.
+* The first mapped model's message says that its units are assumed equal in
+  all panels. The second's says "a scale of about 1 times those of the earlier
+  models" and nothing more.
+
+The same happens when a same-name ×1000 model bridges: [A, Bsame, M] and
+[Bsame, A, M]. M's ratio is about 1, against Bsame's raw values.
+
+Does it need a message? Not as a condition for merging. The warning that
+matters is already given: the first model whose units cannot be found is named
+in the earlier message. The data needed (a model with different units and no
+overlap) are unusual. Optional nit: when a panel's ratio comes only from
+models that were themselves assumed (or were same-name models in other units),
+add "(its units follow model 'M1', whose units were assumed)" to the message.
+A bookkeeping flag per placed row would do it.
+
+### Suites and article
+
+* `test-plots-configured.R`: passes on the merge; the mutations are in the
+  table above.
+* Full suite on the merge (`devtools::test()`, `NOT_CRAN=true`): no failures,
+  12 skips (extended and installed-package tests).
+* `R CMD check --no-manual --ignore-vignettes` on the merge: tests OK. Status
+  2 NOTEs, the same two as in fix check 1 and neither from this PR (the hidden
+  file `.renvignore`; `head` and `tail` in the composition code and
+  `plot_composition()`).
+* Article rendered from the merge. The CPUE overlay is unchanged from fix check
+  1: the three models are visible, the line widths are readable and the panels
+  have relative means near 1. C2 is mapped against the first model and shares
+  all its times. The article hides messages (`message: false`), so the new
+  message text is not shown there.

@@ -356,3 +356,72 @@ Checked and clean, beyond the tables above:
 * An index that only a later model has stops with a classed error naming it ('omega'); a later model with a subset of the indices plots (48/24 rows).
 * The panels of a model whose year starts in October run Season 4 first.
 * `count_units = "numbers"` and `mass_units = "weight"` are rejected by `setting()`, so `.opal_unit_factor()` never sees a keyword.
+
+---
+
+# Fix check 4: `tmp-342-fixcheck3` at `bc1b30a` (one commit on `857d74d`), merged locally onto `dev` `361e3e9` (`f2996af`)
+
+**Ready.** Nothing blocks. R1, R2 and R3 are fixed. I found one should-fix in the new
+fallback rule (F1) and two nits.
+
+## R1-R3
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| R1 | fixed | io_yft part 1: `fishing_gi_1 (1000s of fish)`. `plot_biomass_spawning(relative = FALSE)`: "Spawning output (t)", also for the part 1 model with C2. `units = "x"` overrides it. Mutations "count label -> numbers" and "biomass unit off": 1 test fails each. |
+| R2 | fixed as decided | Models over 2001-04 (E) and 2003-06 (L) plot in either order: 4 panels; each model drawn over its own years (2001-2004.75 and 2003-2006.75); 24 observation points (E's 16 plus L's 8 later quarters). Different `dt` still stops. Mutation "observations only from the first model": 1 test fails. The mutation "panels keyed on absolute month" passes all tests, but it is equivalent: panels are labelled by index and season, so the factor levels do not change. |
+| R3 | fixed | Mutation "relative scaled per catchability block": 1 test fails. |
+
+## The fallback rule for a model whose index names all differ
+
+Small models, quarterly. A has `llcpue`; Q has `index_1..4`, one per quarter (C2-like); B has
+`llcpue` and `second`; SA has `spring` (Q2) and `autumn` (Q4).
+
+| Order | Result |
+| --- | --- |
+| A, Q | 4 panels `llcpue \| Season k`; Q's relative observations equal A's |
+| Q, A | stops: Model 'A' ... ('llcpue') |
+| B, Q | stops (B has two series in each month, so Q's months are ambiguous) |
+| A, B | stops: 'second' |
+| B, A | 8 panels |
+| A, Q, B | stops: 'second' |
+| B, A, Q | stops: 'index_1' ... 'index_4' |
+| Q, B, A | stops: 'llcpue' and 'second' |
+| E, L / L, E (partly overlapping years) | both plot |
+
+With io_yft:
+* part 1 then legacy C2 (`index_1..index_4`): 4 `llcpue` panels, 176/176 rows, 176 observations;
+* A, C2, A: plots;
+* C2, A: stops.
+
+Every case either plots correctly or stops with a classed error, except F1.
+
+## Findings
+
+* **F1 (should-fix, verified): two genuinely different indices that split the year are silently drawn as the first model's index.**
+  ```r
+  SA <- model(indices: "spring" in Q2, "autumn" in Q4 x5)
+  p <- plot_cpue(list(A, SA), labels = c("A", "SA"), relative = FALSE)
+  unique(as.character(p$data$panel[p$data$Model == "SA"]))
+  # "llcpue | Season 2 (Apr-Jun)" "llcpue | Season 4 (Oct-Dec)"
+  ```
+  The rule cannot tell a 0.2.0 index split by quarter from two surveys that happen to
+  sample different quarters, and nothing tells the user that a mapping happened.
+  Cheapest fix: a message whenever the fallback applies, naming it (e.g. "Model 'SA':
+  series 'spring', 'autumn' drawn as 'llcpue' by month of the year"). Stricter options:
+  require every month of the year that the first model observes to be covered, or make
+  the fallback opt-in. With the message the article's C2 case stays as it is.
+* **N1.** The unmatched message says "Put the model with the most series first". In the
+  C2-first case (Q, A), Q has more series and the fix is to put A first. Suggest "Put a
+  model with the shared index names first".
+* **N2.** The rule is "an index no *earlier* model has": A, B stops on 'second', while
+  B, A plots and draws 'second' with only B's line. That is consistent with the
+  roxygen, but asymmetric; the decision text said "an index no model shares". Confirm
+  this is the intended reading.
+* Notes nit: the "Verification" section of `notes.md` still describes `b681e07`.
+
+## Tests
+
+* Full suite on the merge (`NOT_CRAN=true`, `OPAL_SOURCE_ROOT`): 12,870 expectations, 0 failures, 0 errors, 12 skipped (the opt-in tiers).
+* Plain `devtools::test()` with no env vars: plots-configured 184 and plots 15, all pass; io-yft-new-interface-refined 11 pass, 2 skipped (extended).
+* With `OPAL_EXTENDED_TESTS=true` the refined-article tests pass, including the C2 overlay test (10 expectations).

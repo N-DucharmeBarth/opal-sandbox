@@ -180,3 +180,6 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 !orchestration/*/prototypes/*/*.csv
 
 # prebuilt R environment notes
+
+!orchestration/opal-engine-study/
+!orchestration/opal-engine-study/**

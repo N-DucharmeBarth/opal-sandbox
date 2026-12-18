@@ -197,3 +197,22 @@ Patch: `dm-zero-cell.patch` against `R/likelihoods.R` and `R/model.R` (the short
 ## Files
 
 `scripts/00-common.R` (set-up, model inputs), `01-pen-fits.R`, `02-laplace-lib.R`, `03-task1-run.R`, `04-task2-default-start.R`, `04b-`, `04c-`, `05-task3-mcmc.R`, `06-task4-zero-cells.R`, `07-task1-compare.R`, `08-task3-analyse.R`, `09-tables.R`; `dm-zero-cell.patch`; `output/` (small RDS and CSV, `tables.md`); `logs/` (console output; the files with `stalled`, `aborted` or `first-run` in the name are attempts replaced by a later run).
+
+## WCPO bigeye diagnostic (`scripts/10-wcpo-diagnostic.R`, `logs/10-wcpo-diagnostic.log`; run alone, load 0.4 at start)
+
+At `opal_baseline_parameters`/`opal_baseline_map` (objective 4087.164083 reproduced), `rdev_y` random, 268 random effects, 27 fixed.
+
+| item | result |
+|---|---|
+| tape | 3,703,938 lines (io-yft 1.02 M); joint gradient 40 ms (io-yft 20 ms) |
+| starting `rdev_y` | equals the stored values (range -0.69 to 1.09), not 0 |
+| harvest rates at the start | max 0.42 (`hrate_ysa`) and 0.38 (`hrate_ysfa`); none above 0.99; spawning biomass 1.6e5 to 9.1e5 against B0 8.7e5 |
+| one RE-block Hessian | 169 s the first time (taping), 14 s afterwards |
+| plain Newton, one objective call | 40 s (6 inner iterations from the stored modes at a 0.1% step; max gradient 6.8 -> 1.5e-9); 66 s at a 0.05% step |
+| outer gradient after the objective | 45 s (max abs gradient 23.3 at the stored values) |
+| variant (c) inner solve, cap 50 | does not converge: 50 iterations, 43 Hessians, 101 s; the max gradient reaches 4.6e-7 after 11 iterations and stays there (rounding level), never 1e-8 |
+| from `rdev_y` = 0 (stored fixed effects) | joint objective NaN: the cold-start failure of Task 2 again |
+| RE Hessian at the mode | eigenvalues 0.87 to 526, condition 607 (66 of 268 below the prior precision 2.8) |
+| fixed-effect Hessian at the penalised optimum | joint H: 5.3e-4 to 4.9e4, condition 9.2e7; Schur complement (marginal): 5.3e-4 to 2.0e3, condition 3.8e6. Five worst directions, each essentially one parameter: `par_sel[16]` (5.3e-4), `par_sel[19]` (2.2e-3), `par_sel[3]` (0.43), `par_sel[9]` (0.50), `par_sel[18]` (0.54) (flat index among active parameters) |
+
+**Conclusion.** The WCPO failure is mainly the size of the tape, with a solver bug on top; it is not a bad start and not an ill-conditioned random-effect problem. The start is the stored estimate with the stored deviations, harvest rates are at most 0.42, and plain Newton converges in 6 inner iterations. The RE Hessian is well conditioned (condition 607). The cost is 268 dense Hessian columns on a 3.7 M-operation tape: 14 s per Hessian, 40-66 s per objective call and 45 s per gradient even alone, so about 2-3 minutes per outer iteration and 2-3 hours for a 60-70 iteration fit on a quiet machine (4-10 minutes per gradient at load 2-4, which is what stopped the earlier runs). Variant (c) additionally stalls: its absolute 1e-8 inner tolerance is below the rounding floor (4.6e-7) on this tape, so every inner solve burns 40+ Hessians. The fixed effects are poorly conditioned (Schur condition 3.8e6) but only through two nearly flat selectivity parameters (`par_sel[16]`, `par_sel[19]`), which a diagonal scale handles. Cold start from `rdev_y` = 0 gives NaN, as for io-yft.

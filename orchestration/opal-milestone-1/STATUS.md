@@ -606,3 +606,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 04:30: Gemini round 3 on PR 341 (on c146487): 3 blocking (B1 already fixed in 7c45d59; B2 a legacy import with an already-disabled fleet reuses the recorded map; B3 calendar years against model years in the fished-fleet check), 2 should-fix, 5 nits, 3 DQs. Triaged in prs/336-verb-gaps/gemini-review-round3.md; sent to the worker.
 * For the v2 reviewer pilot comparison: Gemini again found entry-path bugs (legacy import, year_start_month) that 3 Claude rounds missed. Round 2 (an Opus stand-in with fresh context) found new-row inheritance bugs Gemini round 1 didn't reach. Both kinds of diversity help.
 * The user updated the PR 343 body; merge after CI.
+* 05:07: #336 Gemini round-3 fixes at tmp-336-round3-fixes 0eb2f06 (11 failures on 9ed13a7; R CMD check with tests clean). Fix check sent to the round-2 reviewer.

@@ -29,12 +29,16 @@ Gradients agree to 3e-12 relative or better at the optimum and at a perturbed po
 
 ## Proposal
 
-* In both composition likelihoods, compute the row's log-likelihood from the non-zero cells only, for both the multinomial and the Dirichlet-multinomial. The zero pattern is data, so the tape is fixed for a given data set.
-* Keep the full evaluation where the observation vector is used as a random variable: one-step-ahead residuals (`osa`) and simulation (`simref`). The patch guards on the class of the observation vector.
-* No option: the change is exact. (The sandbox patch has an option only so before and after could be timed in one session.)
+* Always on, with no option (no `options(opal.skip_zero_cells)` switch: the sandbox patch has one only so before and after could be timed in one session). In both composition likelihoods, length and weight, compute the row's log-likelihood from the non-zero cells only, for the multinomial and the Dirichlet-multinomial. The zero pattern is data, so the tape is fixed for a given data set.
+* The one exception: keep the full evaluation when the observation vector is used as a random variable, for one-step-ahead residuals (`osa` class) and simulation (`simref` class). The patch guards on the class of the observation vector.
+
+## Constraint
+
+The zero cells are not on the tape. Tape-based Gaussian OSA methods (`fullGaussian`, `oneStepGaussian`) therefore cannot be used on compositions. opal already refuses them for the Dirichlet-multinomial; [TO VERIFY: whether it also refuses them for the multinomial] any future OSA change must keep that refusal.
 
 ## Acceptance
 
 * Objective and gradient equal to the current code to 1e-10 relative on every bundled model and every composition likelihood (multinomial, DM; length and weight), at the stored optimum and at a perturbed point.
-* OSA residuals and `simulate()` output unchanged.
+* A test of equality against `RTMBdist::ddirmult()` and the multinomial density (`dmultinom()`) on rows with zero cells.
+* `opal_residuals()` (OSA) and opal's simulation path give identical results with and without the change, on a bundled model with DM compositions and one with multinomial compositions.
 * The benchmark's smoke timing shows the tape and gradient-time reduction (label `performance-accepted` only if a gate needs it; this is an improvement).

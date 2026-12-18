@@ -589,3 +589,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 02:20: the user accepted all 5 #337 OQs (Q4 after an explanation) and asked for a plausibility guard on wide widths. The worker is adding a decisions section, setup_selectivity_implausible_width (a message; bounds unchanged) and a doc-only pr-draft. Then the open-PR command plus a Gemini prompt for the spec PR.
 * 02:15: #337 spec final at a23162f (decisions plus width guard; checked by me; merges clean). pr-draft at sandbox 7a2150c. Gemini prompt written. Open-PR command sent to the user.
 * 02:16: #336 fix check 2 NO-GO. F1: share labels not scoped per (quantity, parameter), so a legacy import's '1','2','3' levels keep a disabled theta estimated. F2: the B4 test doesn't fail without the fix. Small fixes sent to the worker; the re-check is scoped.
+* PR 343 opened for the #337 spec (step a, doc-only, head a23162f).

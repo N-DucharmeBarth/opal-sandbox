@@ -5,8 +5,9 @@ after #336, #337, #342 and #345). Read first: `dev/DESIGN.md`,
 `dev/CONFIG-SPEC.md`, the `quickstart` and `io-yft-new-interface` articles,
 the merged code, and the sandbox converters and scripts of `npo-swo` and
 `swpo-alb`. The orchestration notes were read only after sections 1 to 4
-were written (commit `findings before notes` on this branch); section 5
-compares against them.
+were written (commit `617f7e7` on this branch); section 5 compares against
+them. For the same reason the `devlog/` entries on milestone 1 were not
+read first.
 
 ## 1. Summary
 
@@ -266,4 +267,49 @@ The cost is in meaning: a blue shark configuration will say age class 1 is
 
 ## 5. New against known
 
-Filled in after sections 1 to 4 were written; see the end of the file.
+Compared, after the sections above were committed (`617f7e7`), with
+`gap-routing.md`, `cleanup-backlog.md`, `STATUS.md`, the issue drafts, the
+`prs/` notes and reviews, and the #248 usability review. "Known" means the
+problem is recorded there; "routed" that it has an issue or backlog entry.
+
+| # | Finding | Status | Where it is recorded, and what is new here |
+|---|---|---|---|
+| 1 | Object does not hold its configuration | Known as an open question, not routed as work | `prs/243-setup/notes.md` Q5 ("a stage 1b / contract question"); #342 added the nine-scalar record; `gap-routing.md` notes that `opal_data_weights()` and `opal_estimates()` take `cfg` again. New: `opal_update(data = )` parts a configured object from its configuration; the case for doing it first in 1b, with the identity hash |
+| 2 | Seasons within a step not reachable | Known as a fact, new as a problem | #242's accepted design excludes `n_season > 1` from the import; issue draft 31 names the adapter's `n_season = 1` as the cause of the plot fault. New: issue draft 23 (#320) lists the npo-swo phase D models and swpo-alb among the fits to round-trip through `opal_from_legacy()`, which refuses them; the measured 29% on albacore; the 9.5 wording |
+| 3 | Setup builds no derived tables; the tables have one reader | New | Nothing found |
+| 4 | No diagnostics at a start that is not finite | New; related items known | `cleanup-backlog.md` has one cause (length of `log_cpue_q`); the engine study found the cause of negative numbers (the `posfun` value is discarded in `do_dynamics()`/`get_harvest_rate()`), routed as a 1a follow-up bug. New: the missing report at the start, and the data-derived `B0` start as a cause |
+| 5 | Engine labels after the fit | Partly known | #342 did `plot_cpue()`, `plot_biomass_spawning()` and others; its notes leave `plot_composition()`, `plot_osa_residuals()` and `plot_natural_mortality()` "for stage 1b". New: `par_sel[k]` in the bounds warning and `opal_check()`, the OSA summary table, `opal_catchability()` |
+| 6 | No table of all estimates | New | `gap-routing.md` D4 and the #337 follow-up brief make `cfg` optional in `opal_estimates()`; neither extends it beyond selectivity |
+| 7 | First age class cannot be age 0 | New | The #237 review (S9) noted the class-to-age conversion when `min_age` is not 1; nothing on configuring an age-0 class |
+| 8 | No simulation at the interface level | New; the requirement is known | `STATUS.md` 2026-12-18 records the user's requirement (simulation and OSA for every model). The gap at the interface is not recorded |
+| 9 | Several composition samples in one step | Seen, not routed | `prs/246-data-driven-defaults/review.md` met the same message on io_yft with `dt = 1` and treated it as a note on the worker's `dt` |
+| 10 | Step numbers, and the step a deviation belongs to | Partly known | Usability review gap C4 (bias-ramp break points in step numbers; "not in scope (stage 1b)" in issue draft 28). New: `years =` for any step-indexed row, and the spawning-step off-by-one |
+| 11 | Growth only parametric | Half known | K multipliers through `biology()`: usability review gap C2, routed to stage 1b. New: a growth form given as length and SD at age |
+| 12 | `share` has no verb | Known in part | The usability review and `gap-routing.md` D2 discuss what `share` means; no verb is proposed |
+| 13 | Default prior stays where the start was | Known in general | Usability review design question 2 (priors centred on data-derived values; depletion 0.301 to 0.288 when re-centred). New: the centre does not follow a user's `init` |
+| 14 | OSA drops fleets with small effective n | New | The engine review's "zero-count cells skipped" item is about the likelihood, not the residuals |
+| 15 | Two wrong setup messages | New | `setup_composition_n` was designed on the input n (`prs/243-setup/notes.md` Q2) |
+| 16 | One y-scale in `plot_cpue()` | New | |
+| 17 | Verb frictions | Mostly known | One slot per call: `gap-routing.md` D3 ("1b verbs review"). `initial_f` for every fishery: the #336 fix made a fleet without catch need no row; every fishery with catch still does. `biology()` units: new |
+| Doc | Dirichlet-multinomial "linear" label | Known, routed | `cleanup-backlog.md` (user decision 2026-12-17: rename the reservation to the linear form), in the cleanup PR, not yet on `dev` |
+| Doc | The other DESIGN and CONFIG-SPEC items of section 4 | Expected at the end-of-wave document update (`gap-routing.md` "DESIGN proposals"); the `min_age`, setup-output and 9.5 items are new |
+
+Initial-age bias adjustment (build table 2.1) is in `cleanup-backlog.md`
+(#248 finding: `initial_state(deviations = TRUE)` writes rows that differ
+from 0.2.0), undecided.
+
+## 6. What I did not do
+
+* No sex-averaged swordfish variant (B7s) and no four-season swordfish
+  model (phase D): the second needs finding 2.
+* The 1.6 objective units between the swordfish build and O2 were not
+  attributed term by term.
+* One simulated data set per model, refitted once: a check that the route
+  works, not a self-test.
+* No random effects or MCMC (the engine study's scope), no reference points
+  or projections (management quantities; `opal_msy()` needs `fleet_weights`
+  and was not tried further).
+* The orchestration `prototypes/` and `opal-engine-study/` folders were not
+  read.
+* Scripts write to `/tmp/hr` (`HR_OUT`), not to the repository; the fits
+  are not stored.

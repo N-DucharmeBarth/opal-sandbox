@@ -65,6 +65,15 @@ None of the nits was wrong.
 * **Q2 (annual outputs from a quarterly model).** Per step is the intended display until stage 3, because that is what the engine reports and what the quarterly calendar axis shows (recruitment is per step by construction: `recruitment: per_step`). Proposal: stage 3 adds an `annual = TRUE` option to the plots, summing recruitment and catch over the steps of a year and taking spawning biomass at a stated step of the year, and keeps the per-step plot the default for a quarterly model. `plot_hrate()` keeps one ridge per step (a sum of harvest rates is not a rate; an annual version would be 1 - prod(1 - h)).
 * **Q3 (decision 7).** The copy is a stopgap for the 0.2.0 engine, which keeps no configuration. Proposal: in stage 1b the saved model holds the configuration tables themselves (calendar, fleets, versions), `.opal_plot_meta()` is derived from them (its one reader), and `configuration$setup` and the `opal_update()` drop of N7 go away; until then N7's drop keeps the copy from going stale.
 
+## Gemini review fixes (branch `tmp-342-memory`, on b5ab164)
+
+* **Record (DQ1, memory gate):** `configuration$setup` is built from the configuration by `.opal_plot_tables(cfg)`: first year, dt, year_start_month, seasons as two vectors, fleet ids and labels, one index name per engine index, count and mass units. No table, no adapter context. The index split reads the version map only when the configuration has more than one catchability version. The calendar is derived in `.opal_plot_meta()`.
+* **Memory/timing vs dev** (steady-state `opal_obj(setup)`, profmem, median of 5; the first bench iterations include JIT compilation, which the CI warm-up absorbs): opaka 486,064 -> 487,512 bytes (+0.3%), io_yft 9,575,424 -> 9,579,656 (+0.04%). Setup case unchanged (the record is built in `opal_obj()`). Build time, 40 iterations: opaka 6.4-7.0 ms (dev) vs 6.8-9.6 ms; io_yft 27.8-30.1 vs 28.4-29.0 ms, within noise.
+* **B1 units:** recruitment and initial numbers use `count_factor` (1000 for `1000s`); catch labels use the biomass unit name. R0 of io-yft is about 102 million fish in the figure.
+* **B2:** multi-model CPUE matches on index name and calendar month (absolute start month), the month alone for a model with different index names (one series per month); different `dt` stops with `opal_plot_dt_mismatch`.
+* **B3:** panels by index name and season; relative scaling by (model, index, season), independent of model order and of `by_blocks()`.
+* **S1-S7, N1-N4:** hrate first catch from `first_yr`; season labels from all the months of a step; `opal_plot_no_cpue`; one `.opal_plot_report()`; `colours` validation; stale comment and the tautological order test; `_test-times.csv` row; built objects cached in the test helper; prior colour from the palette; roxygen `@param data` and `@details`; x breaks on recruitment, duplicate-label grammar, empty list error; the article says the refined model and C2 overlap.
+
 ## Verification
 
 Final code `b681e07` on the fork branch.

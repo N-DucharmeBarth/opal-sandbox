@@ -1,0 +1,83 @@
+Saving _problems/test-verb-gaps-397.R
+Saving _problems/test-verb-gaps-398.R
+Saving _problems/test-verb-gaps-411.R
+Saving _problems/test-verb-gaps-413.R
+Saving _problems/test-verb-gaps-425.R
+[ FAIL 5 | WARN 0 | SKIP 0 | PASS 100 ]
+
+══ Failed tests ════════════════════════════════════════════════════════════════
+── Failure ('test-verb-gaps.R:397:3'): a new composition row takes the component's fitted rows' options (round 2 S1, S2) ──
+Expected `lk$distribution[lk$target == "survey"]` to be identical to "dirichlet_multinomial".
+Differences:
+`actual`:   "multinomial"          
+`expected`: "dirichlet_multinomial"
+
+── Error ('test-verb-gaps.R:398:3'): a new composition row takes the component's fitted rows' options (round 2 S1, S2) ──
+<opal_setup_likelihood/opal_setup_errors/opal_condition/error/condition>
+Error: Likelihood for length_composition of 'ps' and 'survey': distribution take one value per composition component on this engine (they differ between fleets).
+Backtrace:
+     ▆
+  1. ├─testthat::expect_s3_class(gap_quiet(opal_setup(c1)), "opal_setup") at test-verb-gaps.R:398:3
+  2. │ └─testthat::quasi_label(enquo(object))
+  3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
+  4. ├─gap_quiet(opal_setup(c1))
+  5. │ ├─base::suppressWarnings(suppressMessages(expr)) at test-verb-gaps.R:4:14
+  6. │ │ └─base::withCallingHandlers(...)
+  7. │ └─base::suppressMessages(expr)
+  8. │   └─base::withCallingHandlers(...)
+  9. └─opal::opal_setup(c1)
+ 10.   └─opal (local) phase(...) at opal/R/opal-setup.R:100:3
+ 11.     └─opal:::.opal_setup_phase(state, name, checks) at opal/R/opal-setup.R:79:3
+ 12.       └─opal:::.opal_setup_fail(state, phase, problems) at opal/R/opal-setup.R:207:3
+── Failure ('test-verb-gaps.R:411:3'): with target = NULL a named vector limits every argument to the named targets (round 2 S3) ──
+Expected `out` to be identical to `weights(cfg, "length_composition", "ps", var_adjust = 0.5, use = FALSE)`.
+Differences:
+actual$likelihood vs expected$likelihood
+                             use  origin
+  actual$likelihood[1, ]    TRUE default
+- actual$likelihood[2, ]   FALSE user   
++ expected$likelihood[2, ]  TRUE default
+  actual$likelihood[3, ]   FALSE user   
+- actual$likelihood[4, ]   FALSE user   
++ expected$likelihood[4, ]  TRUE default
+  actual$likelihood[5, ]    TRUE default
+  actual$likelihood[6, ]    TRUE default
+  actual$likelihood[7, ]    TRUE default
+
+`actual$likelihood$use[1:7]`:   TRUE FALSE FALSE FALSE TRUE TRUE TRUE
+`expected$likelihood$use[1:7]`: TRUE TRUE  FALSE TRUE  TRUE TRUE TRUE
+
+    actual$likelihood$origin | expected$likelihood$origin    
+[1] "default"                | "default"                  [1]
+[2] "user"                   - "default"                  [2]
+[3] "user"                   | "user"                     [3]
+[4] "user"                   - "default"                  [4]
+[5] "default"                | "default"                  [5]
+[6] "default"                | "default"                  [6]
+[7] "default"                | "default"                  [7]
+
+── Failure ('test-verb-gaps.R:413:3'): with target = NULL a named vector limits every argument to the named targets (round 2 S3) ──
+Expected `lk$use[lk$target == "ll"]` to be identical to TRUE.
+Differences:
+`actual`:   FALSE
+`expected`: TRUE 
+
+── Error ('test-verb-gaps.R:425:3'): round 2 nits: bounds of a left-out dispersion, summary count, init_from() elements ──
+<opal_setup_parameter_value/opal_setup_errors/opal_condition/error/condition>
+Error: Parameter 'length_comp_theta' (target 'ps', element 1) is outside its bounds: init 1e+05, bounds 0.0001234098 to 8103.084.
+Backtrace:
+     ▆
+  1. ├─testthat::expect_s3_class(gap_quiet(opal_setup(off)), "opal_setup") at test-verb-gaps.R:425:3
+  2. │ └─testthat::quasi_label(enquo(object))
+  3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
+  4. ├─gap_quiet(opal_setup(off))
+  5. │ ├─base::suppressWarnings(suppressMessages(expr)) at test-verb-gaps.R:4:14
+  6. │ │ └─base::withCallingHandlers(...)
+  7. │ └─base::suppressMessages(expr)
+  8. │   └─base::withCallingHandlers(...)
+  9. └─opal::opal_setup(off)
+ 10.   └─opal (local) phase(...) at opal/R/opal-setup.R:96:3
+ 11.     └─opal:::.opal_setup_phase(state, name, checks) at opal/R/opal-setup.R:79:3
+ 12.       └─opal:::.opal_setup_fail(state, phase, problems) at opal/R/opal-setup.R:207:3
+
+[ FAIL 5 | WARN 0 | SKIP 0 | PASS 100 ]

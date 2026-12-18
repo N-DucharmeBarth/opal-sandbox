@@ -286,3 +286,73 @@ should-fix comes from the N1 fix.
 * **F3 (nit).** The pr-draft body still says "plot exactly as before" in its first bullet,
   and its Tests paragraph does not list the new tests (B1, S1, S2, N2, N3, N7, hrate) or the
   extended article test.
+
+---
+
+# Fix check 3: Gemini items, `tmp-342-memory` at `857d74d` (from `b5ab164`), merged locally onto `dev` `361e3e9` (`b7670f3`)
+
+**Ready.** No finding blocks. I found two should-fix items (R1, R2) and one test gap (R3).
+
+## Gemini items
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| B1 units | fixed | Recruitment and initial numbers use `count_factor`. A small model with R0 raw 846.4 plots 0.8464 million (`1000s`) and 0.0008464 million (`n`). The article's recruitment figure has the refined model and C2 at a dotted R0 of about 102 million, and the first model at about 24. Mutation `count_factor -> 1`: 1 test fails. |
+| B2 calendar matching | fixed (see R2) | Matching is on (index, absolute month). Results: A vs a `year_start_month = 10` model, both orders: 8 panels, no NA, each panel one calendar month. A (2001-06) then L (2002-06): 48/40 rows. dt 0.5 vs 0.25: `opal_plot_dt_mismatch` naming 'H'. Mutation "match on step": 1 test fails; dt check off: 1 test fails. |
+| B3 versions | fixed (see R3) | `vary(cfg, "catchability", "zeta", by_blocks(2004))`: the record has `zeta, zeta, alpha`, as the adapter has `zeta_2001, zeta_2004, alpha`. 8 panels (index × season), no version in the strips, and relative predictions identical in both model orders. Mutation "panels by version": 1 test fails. |
+| S1-S7 | fixed | hrate first catch from `first_yr`; slot labels from all of a step's months (dt 1/3 `Jan-Apr`, year start 2 `Feb-Apr`, monthly `Season 1 (Jan)`); `opal_plot_no_cpue`; `.opal_plot_report()` used throughout; `colours` validation; order test uses `colours = expected`; `_test-times.csv` row; built objects cached |
+| N1-N4 | fixed | prior colour from the palette; roxygen; recruitment x breaks; duplicate-label grammar; empty list error; article line 456 "overlap almost everywhere" |
+| DQ1 record | fixed | `str(x$configuration$setup)`: 9 scalars and short vectors (first_year, dt, year_start_month, seasons as two vectors, fleets, fleet_labels, index_names, count_units, mass_units), 2.5 kB (opaka) and 4.6 kB (io_yft). No data.frame, no attribute on the object or the record, no adapter call. Index order and split agree with `.opal_adapter_context()` for the opaka, opal_baseline, io_yft and wcpo_bet legacy configs, and for a config whose indices are not in alphabetical order. The derived calendar equals `cfg$calendar$t_start` for all of these and for dt 1/12, 1/3, 0.5 and 1 and year starts 2 and 10. |
+
+## Memory and time against `dev` 361e3e9
+
+bench::mark mem_alloc, after warm-up; the second run gave the same allocations.
+
+| Case | dev | head | Change |
+| --- | --- | --- | --- |
+| opaka `opal_obj(setup)` | 461,592 B | 463,040 B | +0.31% |
+| io_yft `opal_obj(setup)` | 9,566,920 B | 9,571,152 B | +0.04% |
+| opaka `opal_build()` | 213,602,528 B | 213,602,528 B | 0 |
+| io_yft `opal_build()` | 28,451,790,848 B | 28,451,790,848 B | 0 |
+| `opal_setup()` alloc, both | | | identical |
+| `opal_setup()` time | opaka 172 ms, io_yft 5.57 s | 159-168 ms, 5.43-5.54 s | within noise |
+
+The container was running the full suite at the same time, so the times are indicative only.
+
+## Article
+
+I rendered it against the head (html). The figures read correctly:
+* `r-plot`: the three models in calendar time; refined and C2 coincide.
+* `r-recruitment`: millions, R0 ≈ 102 for refined and C2.
+* `r-cpue`: one panel per `llcpue | Season k`, mean-centred, grey observations; the legend colours match the other two figures.
+* `fit1-plots-2`: CPUE in raw units, 4 season panels.
+The article draws no catch plot.
+
+## Suite and check (on the merge)
+
+* `devtools::test()` with `NOT_CRAN=true` and `OPAL_SOURCE_ROOT`: 12,848 expectations, 0 failures, 0 errors, 12 skipped (the extended, benchmark and self-test tiers).
+* `R CMD check --no-manual --ignore-vignettes`: Status 2 NOTEs, both on `dev` already (hidden files, and `head`/`tail` in the composition code). Tests pass.
+
+## Findings
+
+* **R1 (should-fix, verified): `plot_catch()` labels numbers fleets "(numbers)" whatever `count_units` is.**
+  Masses follow the units: `mass_units` `kg` × `1000s` gives `longline (t)`; `t` × `1000s` gives `longline (t x 1000s)` with values ÷1000; `lb` gives `lb x 1000s`. But catch in numbers is in the count unit and is still labelled "numbers":
+  ```r
+  x <- opal_obj(opal_setup(cfg))   # io_yft part 1, count_units "1000s"
+  head(levels(plot_catch(x)$data$fishery), 1)   # "fishing_gi_1 (numbers)"
+  max(plot_catch(x)$data$obs)                    # 7531.97 (thousands of fish)
+  ```
+  Fix: label numbers fleets with `meta$count_units` (e.g. "1000s") for a configured model. A smaller related point: `plot_biomass_spawning(x, relative = FALSE)` still says "Spawning output (model units)"; for a configured model it could default to the biomass unit.
+* **R2 (should-fix or a decision, verified): partially overlapping years still stop.**
+  The first model defines which observations are drawn. A later model with steps the first lacks stops, which is the intended behaviour of the PR's own test:
+  ```r
+  plot_cpue(list(L, A), labels = c("L", "A"))   # L 2002-06, A 2001-06
+  # opal_plot_series_unmatched: Model 'A' has 8 observations in series or steps that the first model does not have ...
+  ```
+  With two models covering 2001-04 and 2003-06, neither order plots. Gemini's B2 first bullet ("partially overlapping model years give a false unmatched error") is therefore fixed only when the first model covers the others. Panel membership needs only (index, season), so a later model's predictions in steps the first lacks could still be drawn in their panel. If the error is the intended behaviour, say so in the `plot_cpue()` docs; otherwise match panels on (index, month of year).
+* **R3 (test gap, verified by mutation):** scaling relative values by (panel, engine index), i.e. per catchability block instead of per index and season, passes all 26 tests in `test-plots-configured.R`. The code is right (B3's "relative scaling per block" is fixed), but no test asserts the relative values of a `by_blocks()` model. Add one: per-panel means of 1 in a blocked model whose blocks have different levels.
+
+Checked and clean, beyond the tables above:
+* An index that only a later model has stops with a classed error naming it ('omega'); a later model with a subset of the indices plots (48/24 rows).
+* The panels of a model whose year starts in October run Season 4 first.
+* `count_units = "numbers"` and `mass_units = "weight"` are rejected by `setting()`, so `.opal_unit_factor()` never sees a keyword.

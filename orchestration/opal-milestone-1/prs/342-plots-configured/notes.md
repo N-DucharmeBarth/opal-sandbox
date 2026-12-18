@@ -43,10 +43,12 @@ Consequence: setup-built objects saved before this PR have no `configuration$set
 
 ## Verification
 
-Final code `0b35458` on the fork branch.
+Final code `b681e07` on the fork branch.
 
 * Full suite, `NOT_CRAN=true OPAL_SOURCE_ROOT=/home/user/opal`: no failures. Skipped: the `OPAL_EXTENDED_TESTS`, `OPAL_BENCHMARK` and `OPAL_SELFTEST` tiers and the fresh-process load test. The article's default-tier tests (`test-io-yft-new-interface-*`) pass.
 * `R CMD check --no-manual --ignore-vignettes` (tests run): Status 2 NOTEs, both on `dev` already (hidden `.renvignore`; `head`/`tail` without `importFrom("utils")` in the composition code). No warnings or errors.
 * The article rendered with `quarto render` against the installed branch (about 6 min): `article-cpue.png` (first model), `article-overlay.png`, `article-recruitment.png`, `article-cpue-models.png` (three models).
 * `plot_cpue(relative = NULL)`: for several models each series (index x season) is divided by its own model's mean observation (axis "CPUE (relative to series mean)", 1 = average), TRUE by default for several models, FALSE for one. After scaling, the observations of the first model and of C2 (built from 0.2.0 data, index scaled per quarter) differ by at most 0 (checked on io_yft), so they are drawn once. Test: two models whose index differs by a factor of 1000 give identical scaled observations and predictions on one scale.
-* Found by the render: C2 rebuilt from 0.2.0 data has fleets `fleet_xx`, four quarterly indices and CPUE scaled per series, so `plot_cpue()` of several models matches rows by step and order within it, and draws a model fitted to scaled series in the first model's units (ratio of the observations). Not unit-tested (needs the io-yft legacy model, several seconds); covered by the article render.
+* The earlier rescaling into the first model's units is gone (mean-centring replaces it). **C2 needs no special handling**: with `relative = TRUE` its per-quarter-scaled index and the raw index coincide exactly after dividing by each series' mean (maximum difference 0 on io_yft), and row matching by step puts it in the same panels. With `relative = FALSE` and several models each is in its own units, as asked.
+* `colours =` (named vector, label to colour) on `plot_biomass_spawning()`, `plot_recruitment()` and `plot_cpue()`; default is position in `labels`. It must name every label drawn (error otherwise), so a subset keeps its colours; tested for all three plots. The article passes one `colours` vector to all three.
+* (Superseded) Found by the render: C2 rebuilt from 0.2.0 data has fleets `fleet_xx`, four quarterly indices and CPUE scaled per series, so `plot_cpue()` of several models matches rows by step and order within it, and draws a model fitted to scaled series in the first model's units (ratio of the observations). Not unit-tested (needs the io-yft legacy model, several seconds); covered by the article render.

@@ -16,7 +16,7 @@ A model built with `opal_setup()` ran with `n_season = 1` and step numbers as ye
 ## Plot style, labels and colours
 
 * Every `plot_*()` uses opal's plot style from #256 (`R/plot-style.R`): the white theme and the brand palette for up to six discrete colours, turbo beyond. Previously only `plot.opal_data()` did.
-* `plot_recruitment()` takes a list of fits with `labels =`, like `plot_biomass_spawning()`. Colours are mapped by label (named values), so the same `labels` vector gives a model the same colour in every plot; the article passes one `labels` vector to both overlays.
+* `plot_recruitment()` takes a list of fits with `labels =`, and the three overlay plots take `colours =` (named vector, label to colour) to keep a model's colour when a subset is drawn, like `plot_biomass_spawning()`. Colours are mapped by label (named values), so the same `labels` vector gives a model the same colour in every plot; the article passes one `labels` vector to both overlays.
 * `plot_cpue()`: observations are grey, the fit is a line in the first brand colour; with a list of fits and `labels =`, one coloured line per model, named in the legend like the other plots. `plot_cpue(relative = )` shows each series relative to its own mean for several models (default), so a model fitted to the index in other units (opal 0.2.0 scales it per quarter) shares the axis. In `plot_recruitment()` the trend is solid and the mean (R0) dotted, in the model's colour.
 
 ## Tests

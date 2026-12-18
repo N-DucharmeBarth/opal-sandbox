@@ -23,7 +23,7 @@ Consequence: setup-built objects saved before this PR have no `configuration$set
 * **Opal plot style** (`R/plot-style.R`, #256): `.opal_theme()` on every `plot_*()` I touched (`plot_catch`, `plot_cpue`, `plot_biomass_spawning`, `plot_recruitment`, `plot_hrate`, `plot_initial_numbers`, `plot_natural_mortality`) and, as one-line changes, on `plot_composition`, `plot_prior_posterior`, `plot_osa_sdnr`, `plot_osa_residuals` and `plot_opal_profile` (their `theme_bw()`). Discrete colours come from the brand palette (turbo beyond six), through the new `.opal_label_colours()` / `.opal_scale_colour_labels()`. This changes the 0.2.0 objects' colours and theme too (the style is applied to every plot); their data, axes, panels and strips are as before.
 * **Consistent labels and colours:** `plot_recruitment(data, object = NULL, labels = NULL)` takes a list of fits like `plot_biomass_spawning()`. Colours are a named vector mapped by label (position in `labels`), so the same `labels` vector gives the same colours in every plot (tested for biomass, recruitment and CPUE, and for order). A subset of the models needs its own `labels` of that length: colour follows the label's position in the vector given, not the string, so pass the same vector (the article does).
 * **`plot_cpue()`:** observations (points and ranges) are dark grey (`truth`, `#4D4D4D`); the fit is a line in the first brand colour (teal), labelled "Predicted"; `plot_cpue(list_of_fits, labels = )` draws one coloured line per model on the first model's observations. Legacy objects keep their `season / fishery / index` strips, now as one text strip `1 / 17 / 1` in the same order.
-* Recruitment: solid trend line, dotted mean (R0), both in the model's colour. `plot_cpue()` of several models matches rows across models by base index and step in the year, so models that split an index differently (the refined model's quarterly catchabilities) share panels.
+* Recruitment: solid trend line, dotted mean (R0), both in the model's colour. `plot_cpue()` of several models matches rows across models by fleet and step, so models that split an index differently (the refined model's quarterly catchabilities) share panels.
 * The article uses one `labels` vector for the biomass, recruitment and CPUE overlays (`plot_cpue(models, labels = labels)`). Test: the same labels give the same colours in `plot_cpue()` and `plot_recruitment()`.
 
 ## Audit of every exported `plot_*()`
@@ -43,4 +43,9 @@ Consequence: setup-built objects saved before this PR have no `configuration$set
 
 ## Verification
 
-See the end of this file once the runs are finished.
+Final code `2e275dd` on the fork branch.
+
+* Full suite, `NOT_CRAN=true OPAL_SOURCE_ROOT=/home/user/opal`: no failures. Skipped: the `OPAL_EXTENDED_TESTS`, `OPAL_BENCHMARK` and `OPAL_SELFTEST` tiers and the fresh-process load test. The article's default-tier tests (`test-io-yft-new-interface-*`) pass.
+* `R CMD check --no-manual --ignore-vignettes` (tests run): Status 2 NOTEs, both on `dev` already (hidden `.renvignore`; `head`/`tail` without `importFrom("utils")` in the composition code). No warnings or errors.
+* The article rendered with `quarto render` against the installed branch (about 6 min): `article-cpue.png` (first model), `article-overlay.png`, `article-recruitment.png`, `article-cpue-models.png` (three models).
+* Found by the render: C2 rebuilt from 0.2.0 data has fleets `fleet_xx`, four quarterly indices and CPUE scaled per series, so `plot_cpue()` of several models matches rows by step and order within it, and draws a model fitted to scaled series in the first model's units (ratio of the observations). Not unit-tested (needs the io-yft legacy model, several seconds); covered by the article render.

@@ -658,3 +658,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 11:05: #337b review fixes at tmp-337-review-fixes afe8ff3 (S1-S7, N1-N7, D5; suite and R CMD check clean). Behaviour change for the PR text: opal_from_legacy() refuses a non-uniform len_mid. Fix check sent to the reviewer (FsthnW), incl. S7 mutants, article render, case-study legacy lists.
 * 11:10: cleanup at 338-milestone-1-cleanup 1394dc2 (spec tests imported, duplicates removed, opal_update q check, A2 notes name entries, new tests ~27 s, suite 0 fail, R CMD check clean). v2 pre-PR reviewer started (Opus); output on claude/opal-milestone-1-338-review.
 * 11:12: spec test author archived (pilot cost about 3.8 USD; pilot measures at claude/opal-milestone-1-338-spec-tests 0a6fd68).
+* 11:30: #342 fix check 5 (494e7c6): ready apart from G1 (0.2.0 path observations only from the first model) and its test gap. Sent to worker (tmp-342-fixcheck5).

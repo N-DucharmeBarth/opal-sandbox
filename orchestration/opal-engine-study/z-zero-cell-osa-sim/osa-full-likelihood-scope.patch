@@ -1,0 +1,11 @@
+--- a/R/opal-residuals.R	2026-12-18 21:15:53.012681419 +0000
++++ b/R/opal-residuals.R	2026-12-18 21:53:03.221083563 +0000
+@@ -253,6 +253,8 @@
+ }
+ 
+ .opal_residual_result <- function(x, conf) {
++  # PATCH (flag prototype): diagnostics always use the full likelihood; the zero-cell shortcut is for estimation builds only.
++  old_skip <- options(opal.skip_zero_cells = FALSE); on.exit(options(old_skip), add = TRUE)
+   obj <- opal_rtmb(x, fresh = TRUE)
+   r <- obj$report(obj$env$last.par.best)
+   p <- obj$env$parList(par = obj$env$last.par.best)

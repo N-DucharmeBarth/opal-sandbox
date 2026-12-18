@@ -14,15 +14,17 @@ print(diag)
 worst <- mon[order(mon$ess_bulk), c("variable", "rhat", "ess_bulk", "ess_tail")][1:12, ]; print(worst)
 print(mon[order(-mon$rhat), c("variable", "rhat", "ess_bulk")][1:8, ])
 # quantities on post-warmup draws
-fit <- readRDS(file.path(OUT, if (model == "fixed") "01-fit-fixed.rds" else "02-fit-random.rds"))$fit
-obj <- opal_rtmb(fit, fresh = TRUE)
-if (length(fit$random)) { pl <- obj$env$parList(par = obj$env$last.par.best)
-  obj <- RTMB::MakeADFun(func = cmb(opal_model, fit$data), parameters = pl, map = fit$map, random = NULL, silent = TRUE) }
+fit <- readRDS(file.path(OUT, "01-fit-fixed.rds"))$fit   # data/weights as in the fixed fit (same data list)
+if (model == "fixed") { obj <- opal_rtmb(fit, fresh = TRUE) } else {
+  fx <- fit; objf <- opal_rtmb(fx, fresh = TRUE); pl <- objf$env$parList(par = objf$env$last.par.best)
+  xr <- opal_obj(suppressWarnings(opal_setup(make_cfg_re())))
+  for (n in intersect(names(pl), names(xr$parameters))) if (length(pl[[n]]) == length(xr$parameters[[n]])) xr$parameters[[n]] <- pl[[n]]
+  obj <- RTMB::MakeADFun(func = cmb(opal_model, xr$data), parameters = xr$parameters, map = xr$map, random = NULL, silent = TRUE) }
 S <- x$samples[(nw + 1):dim(x$samples)[1], , , drop = FALSE]; S <- S[, , seq_len(dim(S)[3] - 1), drop = FALSE]  # drop lp__
 dm <- matrix(S, ncol = dim(S)[3]); colnames(dm) <- dimnames(S)[[3]]
 cat("draw matrix:", dim(dm), " obj par:", length(obj$par), "\n")
 fw <- fleet_weights(fit); set.seed(7); idx <- sort(sample(nrow(dm), min(nthin, nrow(dm))))
-t <- system.time(Q <- do.call(rbind, parallel::mclapply(seq_along(idx), function(i) { p <- dm[idx[i], ]; tryCatch(c(quantities(fit, obj, p)[c("B0","R0","sigma_r","depl_term","rdev_1","rdev_64","rdev_128","rdev_192","rdev_250","rdev_mean")] , msy_at(fit, obj, p, fw)), error = function(e) rep(NA_real_, 15)) }, mc.cores = 3)))
+t <- system.time(Q <- do.call(rbind, parallel::mclapply(seq_along(idx), function(i) { p <- dm[idx[i], ]; tryCatch(c(quantities(fit, obj, p)[c("B0","R0","sigma_r","depl_term","rdev_1","rdev_64","rdev_128","rdev_192","rdev_256","rdev_mean")] , msy_at(fit, obj, p, fw)), error = function(e) rep(NA_real_, 15)) }, mc.cores = 3)))
 cat("quantity computation s:", t[[3]], "for", length(idx), "draws\n")
 Qall <- do.call(rbind, parallel::mclapply(seq_len(nrow(dm)), function(i) { rp <- obj$report(dm[i, ]); c(B0 = rp$B0, depl_term = tail(rp$static_depletion_y, 1)) }, mc.cores = 3))
 saveRDS(list(Q = Q, Qall = Qall, idx = idx), file.path(OUT, paste0(tag, "-Q.rds"))); cat("NA rows in Q:", sum(!complete.cases(Q)), "\n"); print(head(Q[!complete.cases(Q), , drop = FALSE]))

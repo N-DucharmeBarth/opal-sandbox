@@ -22,7 +22,7 @@ qs <- readRDS(file.path(OUT, "03-mcmc-fixed-dense-analysis.rds"))$Qall; rows <- 
   quantile(qs[, "depl_term"], c(.05, .5, .95)))
 labs <- c("fixed: MLE ± 1.645 SE", "RE: Laplace ± 1.645 SE", "fixed: NUTS 5/50/95%")
 if (file.exists(file.path(OUT, "03-mcmc-random-dense-Q.rds"))) { qr2 <- readRDS(file.path(OUT, "03-mcmc-random-dense-Q.rds"))$Qall; rows[[4]] <- quantile(qr2[, "depl_term"], c(.05, .5, .95)); labs[4] <- "RE: NUTS 5/50/95%" }
-plot(NA, xlim = range(unlist(rows)) + c(-.02, .02), ylim = c(0.5, length(rows) + .5), yaxt = "n", xlab = "terminal static depletion (SB / SB0)", ylab = "", main = "Terminal depletion")
+par(mar = c(4, 11, 2, 1)); plot(NA, xlim = range(unlist(rows)) + c(-.02, .02), ylim = c(0.5, length(rows) + .5), yaxt = "n", xlab = "terminal static depletion (SB / SB0)", ylab = "", main = "Terminal depletion")
 for (i in seq_along(rows)) { segments(rows[[i]][1], i, rows[[i]][3], i, lwd = 3, col = c(cols["fixed"], cols["random"], cols["nuts_fixed"], cols["nuts_random"])[i]); points(rows[[i]][2], i, pch = 19) }
 axis(2, seq_along(rows), labs, las = 1, cex.axis = .7); dev.off()
 # 2 peak memory of the RE build

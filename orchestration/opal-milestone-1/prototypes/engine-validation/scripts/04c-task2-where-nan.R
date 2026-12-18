@@ -1,7 +1,7 @@
 # Task 2 follow-up: where the joint objective is non-finite at theta* with zero deviations, and whether starting the inner solve
 # at the penalised fit's deviations (as a "penalised first" default would configure) removes the failure.
 source("/home/user/opal-sandbox/orchestration/opal-milestone-1/prototypes/engine-validation/scripts/00-common.R")
-source("/home/user/work/ref/io-yft-re-mcmc/scripts/00-setup.R")
+source("/home/user/work/ref/io-yft-re-mcmc/scripts/00-setup.R"); OUT <- file.path(EVD, "output")  # 00-setup.R sets OUT to the run directory
 w <- readRDS(file.path(REF, "02b-re-warm.rds")); sdr <- readRDS(file.path(REF, "02b-re-warm-sd.rds")); m <- model_inputs("io-yft")
 x <- suppressMessages(opal_obj(suppressWarnings(opal_setup(make_cfg_re()))))
 # (1) without compositions and index: is the dynamics itself non-finite at theta*, u = 0?

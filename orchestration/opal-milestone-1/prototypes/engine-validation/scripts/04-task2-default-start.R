@@ -3,7 +3,7 @@
 # configured start, as opal's runtime resets them) and from the conditional modes; and on the line from the default start to theta*.
 # Part A: nlminb from the default start (bounds as opal_fit, default control), traced, capped at 60 minutes.
 source("/home/user/opal-sandbox/orchestration/opal-milestone-1/prototypes/engine-validation/scripts/00-common.R")
-source("/home/user/work/ref/io-yft-re-mcmc/scripts/00-setup.R")   # cfg1, make_cfg_re (reads nothing else)
+source("/home/user/work/ref/io-yft-re-mcmc/scripts/00-setup.R"); OUT <- file.path(EVD, "output")  # 00-setup.R sets OUT to the run directory   # cfg1, make_cfg_re (reads nothing else)
 w <- readRDS(file.path(REF, "02b-re-warm.rds")); sdr <- readRDS(file.path(REF, "02b-re-warm-sd.rds")); thstar <- w$opt$par; sefix <- sqrt(diag(sdr$sd$cov.fixed))
 x <- suppressMessages(opal_obj(suppressWarnings(opal_setup(make_cfg_re()))))
 obj <- RTMB::MakeADFun(func = cmb(opal_model, x$data), parameters = x$parameters, map = x$map, random = x$random, silent = TRUE)

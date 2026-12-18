@@ -29,7 +29,7 @@ fit_a <- function(m, cap = 5400) {
 }
 
 # (b) outer scaling only: nlminb in coordinates scaled by the penalised fit's covariance, public obj$fn/obj$gr (box bounds by clamping)
-fit_b <- function(m, maxgr = 400) {
+fit_b <- function(m, maxgr = as.numeric(Sys.getenv("EV_MAXGR", 400))) {
   obj <- re_obj(m); b <- re_bounds(m, obj); th0 <- obj$par; L <- scale_matrix(m, obj); t0 <- now(); nf <- 0L; ng <- 0L; tr <- NULL
   fn <- function(z) { nf <<- nf + 1L; tryCatch(as.numeric(obj$fn(proj(th0 + as.numeric(L %*% z), b))), error = function(e) NaN) }
   gr <- function(z) { ng <<- ng + 1L; th0z <- th0 + as.numeric(L %*% z); th <- proj(th0z, b); g <- as.numeric(obj$gr(th)); g[th0z < b$lower | th0z > b$upper] <- 0; tr <<- rbind(tr, c(ng = ng, nf = nf, sec = now() - t0, best = obj$env$value.best, maxgr = max(abs(g))))
@@ -43,23 +43,24 @@ fit_b <- function(m, maxgr = 400) {
 }
 
 # (c) (b) plus the reused-factor inner solve (chord Newton on the cached Cholesky factor)
-fit_c <- function(m, maxgr = 400) {
+fit_c <- function(m, maxgr = as.numeric(Sys.getenv("EV_MAXGR", 400))) {
   obj <- re_obj(m); b <- re_bounds(m, obj); env <- obj$env; r <- env$random; n <- length(r); th0 <- obj$par; L <- scale_matrix(m, obj)
   st <- new.env(); st$p <- env$last.par; st$p[-r] <- th0; st$R <- NULL; st$nH <- 0; st$nf <- 0; st$ng <- 0; st$trace <- NULL; st$best <- Inf; st$pbest <- NULL; t0 <- now()
   Hfun <- function(p) { st$nH <- st$nH + 1; as.matrix(forceSymmetric(env$spHess(p, random = TRUE), "L")) }
   pdchol <- function(H) { lam <- 0; repeat { R <- tryCatch(chol(H + diag(lam, nrow(H))), error = function(e) NULL); if (!is.null(R)) return(R); lam <- if (lam == 0) 1e-2 * mean(diag(H)) else 10 * lam } }
   lap <- function(th) { p <- st$pbest %||% st$p; p[-r] <- th
     if (is.null(st$R)) st$R <- pdchol(Hfun(p))
-    R <- st$R; since <- 0; fresh <- FALSE; fc <- as.numeric(env$f(p, order = 0)); if (!is.finite(fc)) return(NaN)
+    R <- st$R; since <- 0; stall <- 0L; fresh <- FALSE; fc <- as.numeric(env$f(p, order = 0)); if (!is.finite(fc)) return(NaN)
     for (it in 1:500) { g <- env$f(p, order = 1)[r]; mg <- max(abs(g)); if (!is.finite(mg)) return(NaN); if (mg < 1e-8) break
       d <- -backsolve(R, forwardsolve(t(R), g)); t <- 1; ok <- FALSE
       while (t > 1e-3) { q <- p; q[r] <- p[r] + t * d; fq <- as.numeric(env$f(q, order = 0)); if (is.finite(fq) && fq <= fc + 1e-4 * t * sum(g * d)) { ok <- TRUE; break }; t <- t / 2 }
-      if (ok) { p <- q; fc <- fq; since <- since + 1 }
+      if (ok) { stall <- if (fc - fq < 1e-14 * abs(fc)) stall + 1L else 0L; p <- q; fc <- fq; since <- since + 1 }   # stall: added after the wcpo-bet run (see results.md): rounding-limited steps
+      if (ok && stall >= 3L) break
       if (!ok && (fresh || mg < 1e-6)) break
       fresh <- FALSE
       if (!ok || t < 1 || since >= 12) { R <- pdchol(Hfun(p)); since <- 0; fresh <- TRUE }
     }
-    Rn <- tryCatch(chol(Hfun(p)), error = function(e) NULL); if (is.null(Rn)) return(NaN)
+    st$it <- it; Rn <- tryCatch(chol(Hfun(p)), error = function(e) NULL); if (is.null(Rn)) return(NaN)
     g <- env$f(p, order = 1)[r]; q <- p; q[r] <- p[r] - backsolve(Rn, forwardsolve(t(Rn), g)); if (isTRUE(as.numeric(env$f(q, order = 0)) <= fc)) p <- q
     v <- as.numeric(env$f(p, order = 0)) + sum(log(diag(Rn))) - 0.5 * n * log(2 * pi)
     st$plast <- p; st$Rlast <- Rn; if (is.finite(v) && v < st$best) { st$best <- v; st$pbest <- p; st$R <- Rn }
@@ -70,7 +71,7 @@ fit_c <- function(m, maxgr = 400) {
     env$last.par.best[] <- st$plast; env$last.par[] <- st$plast; env$value.best <- Inf
     g <- as.numeric(obj$gr(th)); g[th0z < b$lower | th0z > b$upper] <- 0; el <- now() - t0
     st$trace <- rbind(st$trace, c(ng = st$ng, nf = st$nf, nH = st$nH, sec = el, best = st$best, maxgr = max(abs(g))))
-    cat(sprintf("c gr %d fn %d H %d %.0fs best %.6f maxgr %.3g\n", st$ng, st$nf, st$nH, el, st$best, max(abs(g)))); flush.console()
+    cat(sprintf("c gr %d fn %d H %d %.0fs best %.6f maxgr %.3g (inner its %s)\n", st$ng, st$nf, st$nH, el, st$best, max(abs(g)), st$it)); flush.console()
     if (st$ng >= maxgr) stop("budget"); as.numeric(t(L) %*% g) }
   o <- tryCatch(nlminb(rep(0, length(th0)), fn, gr, control = list(iter.max = 300, eval.max = 600)), error = function(e) conditionMessage(e))
   fin <- is.list(o); sec <- now() - t0; par <- st$pbest[-r]

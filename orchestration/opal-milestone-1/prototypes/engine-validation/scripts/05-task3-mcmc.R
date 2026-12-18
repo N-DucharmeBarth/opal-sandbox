@@ -3,14 +3,16 @@
 # refuses bounds with a dense metric); stan: opal_mcmc()'s own default (stan metric, bounds, skip_optimization).
 a <- commandArgs(TRUE); variant <- a[1]; chains <- as.integer(a[2]); warm <- as.integer(a[3]); ndraw <- as.integer(a[4]); seed <- as.integer(a[5])
 source("/home/user/opal-sandbox/orchestration/opal-milestone-1/prototypes/engine-validation/scripts/00-common.R")
-m <- model_inputs("io-yft"); map <- m$map; mm <- matrix(as.integer(as.character(map$par_sel)), nrow(m$parameters$par_sel)); mm[14:15, ] <- NA; map$par_sel <- factor(mm)
+m <- model_inputs("io-yft"); map <- m$map; mm <- matrix(as.integer(as.character(map$par_sel)), nrow(m$parameters$par_sel)); mm[14:15, ] <- NA
+if (variant == "dense2") mm[c(1, 2, 3, 10, 12), 2] <- NA   # widths below one length bin for well-sampled fleets (review: fisheries 1, 2, 3, 10, 12) fixed at their estimates
+map$par_sel <- factor(mm)
 obj <- RTMB::MakeADFun(func = cmb(opal_model, m$data), parameters = m$parameters, map = map, silent = TRUE)
 cat("n par", length(obj$par), " fn", obj$fn(obj$par), " max|gr|", max(abs(obj$gr(obj$par))), "\n")
 th <- obj$par; nm <- opal:::.opal_expand_parameter_names(names(th)); b <- m$bounds; bn <- b$names %||% names(b$lower)
 lower <- rep(-Inf, length(th)); upper <- rep(Inf, length(th)); i <- match(nm, bn); lower[!is.na(i)] <- b$lower[i[!is.na(i)]]; upper[!is.na(i)] <- b$upper[i[!is.na(i)]]
 cat("bounded parameters:", sum(is.finite(lower) | is.finite(upper)), "\n")
 args <- list(obj = obj, num_samples = ndraw, num_warmup = warm, chains = chains, cores = min(chains, 4), init = "last.par.best", laplace = FALSE, seed = seed, refresh = as.integer(Sys.getenv("EV_REFRESH", "0")), print = FALSE, skip_monitor = FALSE, control = list(adapt_delta = 0.9))
-if (variant == "dense") {
+if (variant %in% c("dense", "dense2")) {
   t <- system.time({ H <- obj$he(th); H <- (H + t(H)) / 2; Qinv <- solve(H) })[[3]]; ev <- eigen(H, only.values = TRUE)$values
   cat("Hessian s", t, " eig range", range(ev), "\n"); args <- c(args, list(metric = "dense", skip_optimization = TRUE, Q = H, Qinv = Qinv))
 } else { args <- c(args, list(metric = "stan", skip_optimization = TRUE, lower = lower, upper = upper)) }

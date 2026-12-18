@@ -4,7 +4,7 @@ source("/home/user/opal-sandbox/orchestration/opal-milestone-1/prototypes/engine
 models <- commandArgs(TRUE); if (!length(models)) models <- c("opaka", "npo-swo", "epo-bet", "wcpo-bet", "io-yft")
 rows <- list(); diffs <- list()
 for (nm in models) {
-  fs <- sapply(c("a", "b", "c"), function(v) file.path(OUT, sprintf("t1-%s-%s.rds", nm, v))); R <- lapply(fs, function(f) if (file.exists(f)) readRDS(f) else NULL)
+  fs <- sapply(c("a", "b", "c", "d"), function(v) file.path(OUT, sprintf("t1-%s-%s.rds", nm, v))); R <- lapply(fs, function(f) if (file.exists(f)) readRDS(f) else NULL)
   if (nm == "io-yft") {   # (a) from the measurement run (same warm start, same bounds): 02b-re-warm.rds
     w <- readRDS(file.path(REF, "02b-re-warm.rds")); sd0 <- readRDS(file.path(REF, "02b-re-warm-sd.rds"))
     R$a <- list(variant = "a", finished = TRUE, sec = w$sec, iter = w$opt$iterations, nf = w$nf, ng = w$ng, objective = w$opt$objective, par = w$opt$par, full = sd0$par, names = w$par_names, from_run = TRUE, load = NA, build_sec = w$build, n_random = 256, n_fixed = length(w$opt$par)) }

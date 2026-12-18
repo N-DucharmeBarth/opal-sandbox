@@ -90,3 +90,18 @@ schur_se <- function(m, full) {
   null_share <- rowSums(ev$vectors[, !keep, drop = FALSE]^2); se <- sqrt(pmax(diag(V), 0)); se[null_share > 0.01] <- NA   # NA: parameter not identified (zero curvature)
   attr(se, "n_unidentified") <- sum(null_share > 0.01); se
 }
+
+# (d) requested by the engine-study orchestrator: warm start at the penalised fixed effects with the penalised deviations as the inner start,
+# nlminb(scale = 1/SE) with SE = sqrt(diag) of the penalised fit's inverse Hessian (sigma_R: 0.1), exact box bounds, TMB's own inner solver.
+fit_d <- function(m, cap = 5400) {
+  obj <- re_obj(m); b <- re_bounds(m, obj); th0 <- obj$par
+  po <- pen_obj(m); H <- po$he(po$par); H <- (H + t(H)) / 2; ev <- eigen(H, symmetric = TRUE); ev$values <- pmax(ev$values, 1e-8 * max(ev$values)); V <- ev$vectors %*% (t(ev$vectors) / ev$values)
+  fixj <- which(names(po$par) != "rdev_y"); ix <- which(names(th0) != "log_sigma_r"); se <- rep(0.1, length(th0)); se[ix] <- sqrt(diag(V)[fixj])
+  t0 <- now(); ng <- 0L; nf <- 0L; tr <- NULL; capped <- FALSE; chk <- function() if (now() - t0 > cap) { capped <<- TRUE; stop("cap") }
+  fn <- function(p) { chk(); nf <<- nf + 1L; obj$fn(p) }
+  gr <- function(p) { chk(); ng <<- ng + 1L; g <- obj$gr(p); tr <<- rbind(tr, c(ng = ng, nf = nf, sec = now() - t0, best = obj$env$value.best, maxgr = max(abs(g)))); cat(sprintf("d gr %d fn %d %.0fs best %.6f maxgr %.3g\n", ng, nf, now() - t0, obj$env$value.best, max(abs(g)))); flush.console(); g }
+  o <- tryCatch(nlminb(th0, fn, gr, lower = b$lower, upper = b$upper, scale = 1 / se, control = list(iter.max = 500, eval.max = 1000)), error = function(e) conditionMessage(e))
+  fin <- is.list(o); par <- if (fin) o$par else obj$env$last.par.best[-obj$env$random]
+  list(variant = "d", finished = fin, capped = capped, sec = now() - t0, iter = if (fin) o$iterations else NA, nf = nf, ng = ng, conv = if (fin) o$convergence else NA, msg = if (fin) o$message else o,
+       objective = if (fin) o$objective else obj$env$value.best, par = par, full = obj$env$last.par.best, trace = tr, load = load1(), names = names(obj$par), bounds = b)
+}

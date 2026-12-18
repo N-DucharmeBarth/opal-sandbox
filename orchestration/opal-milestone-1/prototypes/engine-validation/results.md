@@ -64,7 +64,27 @@ Differences in the fixed effects, in SE units (SE from the Schur complement of t
 | io-yft | a-c | 0.0003 |  0 | 0 | par_sel | 1.3e-07 |
 | io-yft | b-c | 0.0000 |  0 | 0 | log_lf_tau | 2.0e-10 |
 
-Reading:
+
+### Task 1, variant (d) (requested by the engine-study orchestrator; b and c above are superseded)
+
+**Superseded:** variants (b) and (c). Full Cholesky scaling with clamping is not a sound way to keep bounds, and the chord inner solver has known bugs (log-determinant at the pre-polish point; early exit at a non-stationary u). Their rows are kept as measured, not as a recommendation, and the Summary items 1-3 and 'What changes' item 1-2 should be read with that in mind; (d) is the recommended-for-test variant.
+
+(d): start at the penalised fixed effects with the penalised deviations as the inner start, `nlminb(scale = 1/SE)` with SE from the diagonal of the penalised fit's inverse Hessian (sigma_R: 0.1), exact box bounds, TMB's own inner solver, compression on (`fit_d` in `02-laplace-lib.R`; outputs `output/t1-<model>-d.rds`). WCPO bigeye dropped from Task 1 as instructed.
+
+| model | variant | iterations | gradient calls | fit s | objective | load | max parameter difference to (d), SE |
+|---|---|---|---|---|---|---|---|
+| io-yft | a (run) | 133 | 134 | 4764 | 12429.264473 | run | 0.0004 |
+| io-yft | d | 13 | 14 | 493 | 12429.264473 | 2.0 | |
+| opaka | a | 60 | 61 | 29 | 1863.909788 | 2.4 | 0.0002 |
+| opaka | d | 14 | 15 | 5.7 | 1863.909788 | 2.1 | |
+| NPO swordfish | a | 153 | 153 | 58 | 2455.988651 | 2.0 | 0.43 |
+| NPO swordfish | d | 154 | 155 | 49 | 2455.859584 | 2.6 | |
+| EPO bigeye | a (90 min cap, unfinished) | | 131 | 5411 | 6172.676406 | 2.0 | 0.52 |
+| EPO bigeye | d | 70 | 71 | 3128 | 6173.209338 | 6.0 | |
+
+Reading: io-yft 10 times fewer iterations and 9.7 times shorter (493 s against 4764 s; (b) took 375 s and (c) 230 s, so the diagonal scale gives up about a third of the gain of the full matrix on this model, and nothing is clamped); opaka 4.3 times fewer iterations, 5.1 times shorter. **NPO swordfish: no gain in iterations (154 against 153)** with any scaling (b 134, c 80, d 154); a 15% shorter time is the load. The reason is not the scaling: of 47 fixed parameters 7 have no curvature at the optimum and 4-5 sit at bounds, so the objective is flat along directions that neither the penalised covariance nor sigma_R's SD setting describes, and `nlminb` takes small steps along the boundary; I did not test other sigma_R SDs. **EPO bigeye: (d) stopped at an objective 0.56 above (b) and (c)** (6173.209 against 6172.650; final maximum gradient 0.018, `relative convergence`, so a different point of a flat valley rather than an unfinished fit), 0.44 SE away in the fixed effects: it finished in 70 iterations but not at the optimum that (b) and (c) reached, which the unfinished (a) was approaching (6172.676 at its cap). So (d) is as fast as the best on well-conditioned models and can stop early on the flat ones.
+
+Reading of (a), (b), (c):
 
 * **opaka and io-yft: the same optimum, fewer iterations.** Parameters agree to 3e-4 SE. Opaka: 60 -> 14 iterations; wall 29 -> 6.7 s (b) and 6.3 s (c). io-yft: 133 -> 7 iterations, 4764 s -> 375 s (b) and 230 s (c) (the review: 422 s and 271 s).
 * **EPO bigeye: (a) did not finish in the 90-min cap** (131 gradient calls, objective 6172.676 against 6172.650 for (b) and (c), 0.08 SE away, max gradient 6 at the stop). (b) took 68 iterations, 2476 s (load 4); (c) 66 iterations, 1909 s (load 3). At least 2.2 times (b) and 2.8 times (c), with the stated caveat that (a) was not finished and the load differed. EPO needs 66-68 iterations where io-yft needs 7: the scaling matrix helps less because the penalised Hessian is a poor guide where the Laplace objective differs from the penalised one (sigma_R, weakly informed selectivity).
@@ -121,6 +141,19 @@ Script `05-task3-mcmc.R` (+ `08-task3-analyse.R`), outputs `output/t3-mcmc-dense
 * **What changed against the earlier run:** R-hat 1.476 -> 1.042, bulk ESS 6 -> 113, tail ESS 16 -> 63, divergences 5.2% -> 0.95%. The two remaining parameters with R-hat above 1.01 are `par_sel[20]` and `par_sel[5]` (R-hat 1.042 and 1.040, bulk ESS 113 and 117); `par_sel[19]` has tail ESS 112. All other parameters, including `log_B0` (R-hat 1.002, ESS 4890/2482) and all 256 deviations, have bulk and tail ESS above 400. Three parameters have ESS below 400 (bulk and tail).
 * **Cost:** the step size halved (0.033 against 0.055-0.063) and the trees doubled (126 leapfrog steps, depth 7, against 62), the usual price of adapt_delta 0.9 against SparseNUTS's default; wall time 5211 s for 4 chains on 4 cores (the driving R process took a fifth of a core) against 2867 s for 3 chains; the work per chain is 2.0 times (leapfrog steps) and the wall time per chain 1.4 times.
 * **Bounds:** 909 of the 4000 draws (22.7%) have at least one parameter outside the bound opal would have enforced: `log_lf_tau` of fleets 3, 4, 7, 11, 12, 13 (below -9; fleet 13: 237 draws) and `par_sel` 16-18, 21, 23-29 (beyond ±7; the logistic widths). These are parameters with little data where the posterior runs to the bound. So a dense-metric run without bounds is not the posterior of the model opal fits and the discrepancy is not small.
+
+* **Task 3, second run (requested later): widths of fisheries 1, 2, 3, 10, 12 also fixed at their estimates** (`par_sel[k, 2]` for k = 1, 2, 3, 10, 12: the logistic widths the review found below one length bin for well-sampled fleets; fixing, not reparameterising, because it was quicker), plus fisheries 14 and 15 as before: 299 parameters, dense metric from the fitted Hessian, no bounds passed, 4 x (500 + 1000), adapt_delta 0.9, seed 20261220 (`scripts/05-task3-mcmc.R dense2`, `08b-task3-analyse-dense2.R`, `output/t3-mcmc-dense2.rds`, `logs/t3-dense2.log`, `logs/t3-analysis-dense2.txt`):
+
+| | original run | first run here (14, 15 fixed) | second run (also five widths fixed) |
+|---|---|---|---|
+| max R-hat | 1.476 | 1.042 | 1.090 |
+| min bulk / tail ESS | 6.0 / 16.1 | 113 / 63 | 35 / 24 |
+| divergences | 5.2% | 0.95% | 1.18% (47 of 4000; chains 17, 13, 8, 9) |
+| step size / leapfrog steps | 0.055-0.063 / 60-64 | 0.031-0.036 / 126 | 0.044-0.065 / 62, 126, 67, 63 |
+| wall | 2867 s (3 chains) | 5211 s | 4035 s |
+| draws outside opal's bounds | not counted | 22.7% | 13.7% |
+
+What is left: R-hat above 1.01 for `par_sel[5]` and `par_sel[17]` in the second run's numbering (1.089 and 1.088; the flat index after the fixed elements are removed; fishery 5's inflection and width, which the review found correlated at 0.86), bulk ESS 35; `log_B0` and the 256 deviations are fine (ESS above 400, `log_B0` R-hat 1.006, ESS 4088/2811). `log_lf_tau` of fleets 11-13 still run below its bound of -9 (34, 83, 212 draws) and the other selectivity widths beyond 7 (13.7% of draws have at least one parameter outside). One chain used 126 leapfrog steps (tree depth 7) and the others 62-67 as in the original run. Fixing the five widths removed the bound violations of those widths but did not improve mixing: the second run's R-hat and ESS are worse than the first run's, probably chain-to-chain variation in the slow fishery-5 parameters (one seed each, not tested). So the narrow widths are not what limits mixing; fishery 5 and the `log_lf_tau` bound are.
 
 * **Task 3b: `opal_mcmc()`'s own default (stan metric, opal's bounds, `skip_optimization = TRUE`) did not finish.** The same model with 4 chains x (500 + 1000), `adapt_delta` 0.9, ran into a 60-minute wall limit with no draws (`logs/t3-stan-4x1500-timeout3600.log`). A second run, 4 chains x (200 + 200) with progress output (`logs/t3-stan-short.log`), reached warm-up iteration 50 of 400 after about 15 minutes and 100 after about 33 minutes (all four chains), and was stopped by its 40-minute limit: at that rate the 1500-iteration run would take about 8 hours on 4 cores, against 87 minutes for the dense metric. The diagonal metric starts from the unit metric (SparseNUTS: stan metric "skips the optimization and all Q matrix calculations"), and the 304 parameters' scales span a factor of 200 (marginal SD ratio from Stan's output above), so warm-up has to learn them with tiny steps. The review's statement that the diagonal stan metric did not leave warm-up in 30 min is consistent with this. No diagnostics are available for this variant.
 

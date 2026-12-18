@@ -578,3 +578,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * Findings by source on #336: Claude pre-PR 4 should-fix + 6 nits; Gemini 4 blocking + 5 should-fix, none overlapping. Gemini again found classes Claude missed: legacy-import paths, shape edge cases, downstream consumers of the estimate flag.
 * 01:30: user comments on #342: the model labels and colours are inconsistent between the depletion and recruitment plots; CPUE observations should be black or grey with a coloured fit; use the #256 palette (R/plot-style.R: brand discrete, turbo many/continuous, white theme) in every plot_*. Sent to the #342 worker.
 * 01:40: user approved #337 step (a) as a third worker. Brief: prs/337-selectivity-natural-units/brief-spec.md (spec-only, plus a round-trip check script).
+* 01:39: #337 spec worker session_01DnfY2GgV8ZAbSD7dtLTyZS (Sonnet). Active workers: #336 (Gemini fixes), #342 (plots and style), #337 (spec).

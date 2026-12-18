@@ -670,3 +670,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 13:35: cleanup docs commit checked by me (diff; worker ran the touched tests). 338-milestone-1-cleanup moved 1394dc2 -> dd4c5f7. Gemini-style prompt written; Opus stand-in round 2 started. Fork branches to delete later: tmp-338-spec-tests, tmp-338-review-fixes, tmp-338-docs.
 * 13:40: #340 worker: RE fit evidently done; now running MCMC on the RE model (26 of ~50-60 min). Monitor re-asked for PR 345 (3dfb580) and PR 344 (dc67867) CI.
 * 13:45: #342 round 2 fixes at tmp-342-round2-fixes 6240654 (S1 per-panel divisor plus a unit-ratio refinement for models in other units, e.g. C2; nits; N5 line widths). Fix check sent to the round 2 reviewer (GVsf3).
+* 13:50: #337b round 2 fixes at tmp-337-round2-fixes f7cfc52 (S1-S3, N1-N6; suite 0 fail; R CMD check clean; test-opal-setup.R ~180 s vs dev 177 s). Fix check sent to the round 2 reviewer (FcHqj).

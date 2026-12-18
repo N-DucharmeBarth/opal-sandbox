@@ -23,4 +23,4 @@ msy_at <- function(fit, obj, par, fw, grid_size = 201L) {
   c(msy = s$yield, b_msy = s$spawning, u_msy = u, r_msy = s$recruitment,
     term_b_bmsy = tail(rep$spawning_biomass_y, 1) / s$spawning)
 }
-qs <- function(x) c(mean = mean(x), sd = sd(x), q05 = unname(quantile(x, .05)), q50 = unname(quantile(x, .5)), q95 = unname(quantile(x, .95)))
+qs <- function(x) { x <- x[is.finite(x)]; c(mean = mean(x), sd = sd(x), q05 = unname(quantile(x, .05)), q50 = unname(quantile(x, .5)), q95 = unname(quantile(x, .95)), n = length(x)) }

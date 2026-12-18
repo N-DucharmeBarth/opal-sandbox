@@ -590,3 +590,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 02:15: #337 spec final at a23162f (decisions plus width guard; checked by me; merges clean). pr-draft at sandbox 7a2150c. Gemini prompt written. Open-PR command sent to the user.
 * 02:16: #336 fix check 2 NO-GO. F1: share labels not scoped per (quantity, parameter), so a legacy import's '1','2','3' levels keep a disabled theta estimated. F2: the B4 test doesn't fail without the fix. Small fixes sent to the worker; the re-check is scoped.
 * PR 343 opened for the #337 spec (step a, doc-only, head a23162f).
+* 02:38: #336 scoped re-check GO (a8692ca). 336-verb-gaps fast-forwarded 2583552 -> a8692ca by the orchestrator. PR 341 body update command given to the user.

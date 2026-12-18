@@ -1,6 +1,5 @@
 opal_osa(): the residual table's `include` is TRUE for composition bins that have no residual
 
-
 Found while replicating the IO yellowfin fits (#320), opal upstream `dev` 12864ad, R 4.6.2.
 
 ## What happens

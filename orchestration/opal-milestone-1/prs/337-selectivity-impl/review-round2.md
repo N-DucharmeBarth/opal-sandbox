@@ -303,3 +303,162 @@ Add one test each for N5 and N6:
 * **N6:** the mocked case above, expecting `setup_selectivity_implausible_width`.
 
 Neither blocks merging.
+
+## Gemini fix check (fork `tmp-337-gemini-fixes` at fb019e0, three commits on 54a3d39)
+
+**Verdict: ready after one test (FG1).** No code change is needed.
+
+* Every triaged item is fixed as triaged.
+* Every reproduction I ran behaves as intended on the merge.
+* The full suite, the extended tier and R CMD check are clean.
+* The remaining gap: the wiring of B2, a former blocking finding, into
+  `.opal_estimates_table()` has no test, so reverting it passes the suite.
+
+Sources: the triage `gemini-review.md` on the orchestrator branch, and the worker notes
+at d04b87e.
+
+**Merge used:** fb019e0 merged with dev 8ee5dd9, which includes #342. The merge is clean
+(local merge commit 11dbe01, never pushed). All runs below are on that merge unless they
+name another build.
+
+### Runs
+
+* **Full suite with the extended tier** (`NOT_CRAN=true OPAL_EXTENDED_TESTS=true`):
+  * 0 failures, 0 errors.
+  * 5 skips: the benchmark, the fresh-process load, wcpo_bet without `len_lower`, and
+    the two opaka self-tests. None is extended.
+  * The extended tests that ran include the moved io_yft `init_from()` objective test
+    (S3), the io_yft/opal_baseline natural-unit identity and io-yft-multistart on
+    `io_yft_age_sf_fit.rds`.
+* **R CMD check**, with CI's arguments (`--no-build-vignettes`, `--no-manual`,
+  `--ignore-vignettes`):
+  * 0 errors, 0 warnings, tests OK.
+  * 2 NOTEs, neither from this PR:
+    * `head`/`tail` without `importFrom(utils)` in `R/composition-schemes.R`, which is
+      the same on dev;
+    * a hidden `.git` file, an artefact of building from a git worktree.
+  * The quarto R package is not installed here, which is why vignettes were not built.
+* **`opal_setup()` time and memory** against dev 8ee5dd9, with `bench::mark` at 15
+  iterations, run alternately dev, PR, dev, PR. Medians (ms) and mem_alloc:
+
+  | Case | dev runs | PR runs | Memory, dev -> PR |
+  |---|---|---|---|
+  | opakapaka, legacy record | 189.8 and 189.1 | 195.0 and 174.8 | 17.80 -> 18.26 MB |
+  | opakapaka, from the tables | 187.1 and 205.4 | 209.1 and 189.8 | 16.62 -> 16.78 MB |
+  | io_yft `opal_config()`, natural units | 5429 and 5482 | 5476 and 5548 | 1568.9 -> 1569.8 MB |
+
+  Time is unchanged within the run-to-run noise, which is about ±10% here. The new
+  finite-value check adds 0.16-0.9 MB per setup (0.06% for io_yft, 2.6% for the
+  opakapaka record).
+
+### Each item
+
+| Item | Check | Result |
+|---|---|---|
+| B1 | Mutants: the fit's ages taken from `cfg` (2 failures); the n_age/min_age guard removed (1 error); the old `data$age_a` comparison restored (1 failure). The test runs `opal_estimates()` on `io_yft_age_sf_fit` and its own `opal_from_legacy()` configuration, which is the case Gemini reported falsely rejected. | fixed and pinned |
+| B2 | See the B2 notes below. | fixed; the call site is unpinned (**FG1**) |
+| B3 | See the B3 notes below. | fixed; one regression (**FG2**) |
+| S1 | See the S1 notes below. | fixed; two parts unpinned (FG3) |
+| S2 | See the S2 notes below. | fixed; one part unpinned (FG3) |
+| S3 | The io_yft `init_from()` half is extended and ran in the extended tier. | fixed |
+| S4 | `config_format` 2 in `R/opal-config.R`, `man/opal_config.Rd` and CONFIG-SPEC 5.2. "Fit outputs" now says what waits for the #342 follow-up. The `estimates_argument` row is present. The `config_default_priors` row does not match the message (FG4). | fixed, one wording nit |
+| N1, N2 | The tests fail when their checks are removed (from reading the tests: each test targets the moved check and the new branch). | fixed |
+| N3 | The test moves `min_age` by 0.5 yr and the derived `l50` moves by 0.5 yr. | fixed |
+| N4 | "still rising" (the mutant to "flat" gives 2 failures), A95 on age, and singular "1 selectivity slot ... lies" are all present. One grammar slip remains in the singular case (FG5). | fixed |
+| DQ1 | Group != "all" rows are skipped by the value check, by `.opal_setup_check_selectivity()` and by `summary()`. The test checks with a negative "offset" width. | fixed |
+
+**B2 notes.** Mutants:
+* "rising" -> "flat" gives 2 failures.
+* Passing the de-duplicated table to the guard (B2a) passes the tests.
+* Dropping the fit's `par_sel` at the call site (B2b) passes the tests.
+
+Why: the B2 test calls `.opal_estimates_width_guard()` directly, with the version cells
+and `par_sel` built by hand, so the call inside `.opal_estimates_table()` is never
+exercised.
+
+End to end, with `opal_par_index` mocked so that one estimated element is shared by
+fleet_1 and fleet_2 `l95_minus_l50` = 240 cm on the opakapaka quickstart fit:
+* **fb019e0:** 1 row and 2 messages, one per version. L95 uses the fit's own `l50`
+  (277.29 cm for fleet_1).
+* **Before the fix (f7cfc52):** 1 message, with L95 from the configuration's `init`
+  (276.08 cm).
+
+**B3 notes.** On a minimal configuration, with `.opal_setup_check_selectivity()` called
+directly:
+
+| Case | Age grid of n_age 31 at dt 0.25 (s 2.27 yr) | Age grid of n_age 4 at dt 0.25 (s 0.32 yr) |
+|---|---|---|
+| Location 1e308, fixed | finite, so correctly no error | `setup_parameter_value` |
+| Location 1e308, estimated, upper Inf | finite, so correctly no error | `setup_parameter_value` |
+| Location prior centre 1e308 | finite, no error | `setup_prior` |
+| Location prior SD 1e308 | finite, no error | `setup_prior` |
+| Width 5e-324 (lower 0) | `setup_parameter_value` | `5e-324 / 0.32` is finite, so correctly no error |
+| Lognormal centre 5e-324 | `setup_prior` | finite, no error |
+| dnwidth prior SD 1e308 | `setup_prior` | `setup_prior` |
+| dnwidth prior SD 1e307 | finite, correctly no error | finite, correctly no error |
+
+The worker's dropped case (a location on a grid with s < 1) is caught. Note that the age
+grid at dt 0.25 has s < 1 only for a few age classes. Mutants that remove the
+init check or the prior check give 2 failures and 1 error each.
+
+**S1 notes.** On the opakapaka quickstart fit:
+* `sdreport = NULL` gives 5 rows with finite SEs, in 1.8 s.
+* `sdreport = FALSE` gives NA SEs, in 0.06 s.
+* `sdreport = "x"` and `cfg = list()` give `opal_estimates_argument`.
+* Another configuration gives `opal_estimates_config` in 6 ms, before `sdreport()` runs.
+* No warnings leak.
+
+Mutants:
+* Removing the argument check gives 1 error.
+* Removing the early `.opal_estimates_check()` call passes (S1a): the table checks
+  again, so only the ordering is lost, which no test measures.
+* Removing the `suppressWarnings()` around the table passes (S1c).
+
+**S2 notes.** Mutants:
+* Dropping `lambdas$prior` gives 1 failure.
+* Dropping `prior_mapped_only` gives 1 failure.
+* Not clamping the prior centre passes (S2c).
+
+Checked directly: with the prior centred on the sentinel (`par1[3, 5] = -999`, slot -999),
+the message claims no change and the measured change is 0. With S2c the message would
+claim about 1.1e4.
+
+### Findings
+
+* **FG1 (should-fix; test only).** Pin B2's call site.
+  * The end-to-end case above fits in a few lines: the quickstart fit, a mocked
+    `opal_par_index` returning `par_sel[1, 2]` and `par_sel[2, 2]` for one element, and
+    one width beyond the span. Expect two messages, one per version, and fleet_1's L95
+    computed from the fit's `l50`.
+  * It fails on the B2a and B2b mutants and runs in well under a second (no fit).
+* **FG2 (nit; a regression introduced by B3).** NA bounds on selectivity rows.
+  * Where: `.opal_setup_check_selectivity()` runs `.opal_sel_rows_to_engine()` on every
+    row before the other value checks' problems stop setup. An NA `lower` or `upper` on
+    selectivity rows then raises "NAs are not allowed in subscripted assignments" inside
+    the check.
+  * What `opal_setup()` reports: still the classed error with the NA-bound problems, plus
+    "A later check of this phase could not run (NAs are not allowed in subscripted
+    assignments)". The rest of the values phase is skipped: growth values, shares and
+    priors.
+  * On dev 8ee5dd9, the same input gives only the NA-bound problems.
+  * Verified on the io_yft configuration, with NA in `lower` and in `upper` of two rows.
+  * Fix: convert only rows with non-NA bounds (`ok & !is.na(rows$lower) &
+    !is.na(rows$upper)`), or keep `has_grid` rows only for the conversion.
+* **FG3 (nit).** Three surviving mutants for behaviour that is correct now: S1a (the
+  check runs before `sdreport()`), S1c (no NaN warning leaks) and S2c (the clamped prior
+  centre).
+  * A `expect_no_warning(opal_estimates(...))` covers S1c.
+  * Mocking `RTMB::sdreport` to fail when called covers S1a.
+  * The centred-sentinel case above, expecting no "objective changes" clause, covers S2c.
+* **FG4 (nit).** The `config_default_priors` spec row does not match the message.
+  * The spec row puts "For selectivity: ... on the logit scale (probabilities)." after
+    "Change them with priors()".
+  * The message lists "selectivity normal SD 2 grid SDs (locations), ..., logitnormal SD
+    2 on the logit (probabilities)" inside the parameter list, before "Change them with
+    priors()".
+* **FG5 (nit).** In the singular form, the `config_selectivity_clamped` message reads
+  "1 selectivity slot of 'fleet_3' lies beyond the range their natural unit can express";
+  it should say "its natural unit". This applies to the `opal_from_legacy()` and
+  `init_from()` messages and to the spec row.
+
+Gemini's DQ2 and DQ3 are routed to later stages and were not checked here.

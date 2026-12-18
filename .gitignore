@@ -177,6 +177,7 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 !orchestration/*/prs/*/*.png
 !orchestration/*/prototypes/*/*.md
 !orchestration/*/prototypes/*/*.[rR]
+!orchestration/*/prs/*/*.[rR]
 !orchestration/*/prototypes/*/*.csv
 
 # prebuilt R environment notes

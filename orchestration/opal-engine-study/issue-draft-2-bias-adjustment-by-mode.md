@@ -23,9 +23,9 @@ opal gets both directions wrong today:
 | penalised, b = 1 | 2.460e6 | 2.362e6 |
 | penalised, Methot-Taylor b_y (mean 0.53 / 0.44) | 2.277e6 | 2.236e6 |
 | penalised, SS3 ramp fitted to b_y | 2.274e6 | 2.234e6 |
-| benchmark | NUTS, sigma_R fixed: mean 2.290e6 | Laplace, sigma_R estimated 0.456: 2.261e6 |
+| benchmark: Laplace, b = 1, same sigma_R | 2.305e6 (sigma_R fixed) | 2.261e6 (sigma_R estimated) |
 
-The ramp brings B0 within 0.5% of the NUTS mean and 1.1% of the Laplace fit, and MSY within 0.7% and 1.1%. Terminal depletion stays 3-4% apart (mode against mean). On opakapaka at sigma_R 0.52, against the NUTS mean (4433), penalised B0 is +4.2% with b = 1, +1.5% with the model's own ramp, +0.9% with Methot-Taylor.
+The ramp targets the Laplace (marginal) mode: it brings B0 to within 1.2% and 1.1% of a Laplace fit at the same sigma_R, and MSY within about 1%. In a toy model with known truth (300 replicates) the ramp removes the penalised fit's bias in log R0 (+0.067 -> -0.015) and reproduces the Laplace estimate. Terminal depletion from penalised and Laplace fits is a plug-in at the modes of the deviations and stays 3-7% below the NUTS posterior, which is nearly symmetric; a marginal estimate needs `sdreport(bias.correct = TRUE)` or draws. On opakapaka at sigma_R 0.52, against the NUTS mean (4433), penalised B0 is +4.2% with b = 1, +1.5% with the model's own ramp, +0.9% with Methot-Taylor.
 
 **SS3 ramps carried into Laplace fits**:
 
@@ -45,7 +45,9 @@ With sigma_R estimated the Laplace fits shrink sigma_R to 0.25-0.33, so the erro
 3. **Random-effect and MCMC fits**: if any `bias_adj_y` is below 1, warn and set it to 1, unless the user keeps it explicitly. This affects the bundled `io_yft_data` and opakapaka examples and every SS3-converted model today.
 4. A helper `methot_taylor_ramp(fit)` returning b_y, the SEs, sigma_R, the fitted five-parameter ramp and its values; it errors on a fit with random effects or a non-positive-definite Hessian. Deviations fixed by the map need a rule (interpolate, or 0).
 
-To check in the PR: whether `opal_mcmc()` reuses a penalised fit's data (and so its ramp); `init_bias_adj_a` (the initial-state analogue) is not covered here.
+Qualifications for the documentation: the ramp is an approximation that needs sigma_R to be right (Methot and Taylor tune sigma_R alongside it); with recruitment data only on the log scale it biases the estimate instead.
+
+Also fix: `init_bias_adj_a` (the initial-state analogue) defaults to 0 in `get_initial_numbers()` (`R/dynamics.R:145`) when absent, while `bias_adj_y` defaults to 1 (`R/model.R:113`) and the configuration writes 1 for both; the defaults should agree. To check in the PR: whether `opal_mcmc()` reuses a penalised fit's data (and so its ramp).
 
 ## Acceptance
 
@@ -54,4 +56,4 @@ To check in the PR: whether `opal_mcmc()` reuses a penalised fit's data (and so 
 * Random-effect and MCMC fits of the bundled C2 and opakapaka data run with b = 1 and warn once; an explicit keep suppresses the reset.
 * NEWS entry; vignettes that fit the bundled ramped models with random effects re-rendered (numbers move by the amounts above).
 
-Sources: sandbox branch `claude/opal-engine-study-bias-adj`, `orchestration/opal-engine-study/a-bias-adjustment/` (`results.md`; scripts `01`-`08`, helper sketch `07-methot-taylor-ramp.R`; outputs `01-inventory.rds`, `02-*.rds`, `03-io-yft-mt.rds`, `04-compare-io-yft.rds`, `05*-opaka-*.rds`, `08-task2-table.rds`). Reference: Methot, R.D. and Taylor, I.G. 2011. Can. J. Fish. Aquat. Sci. 68: 1744-1760.
+Sources: independent review on `claude/opal-engine-study-review`, `orchestration/opal-engine-study/r-review/` (`review.md` claims 1-3; snippets `s01-bias-adjustment-theory.R`, `s02a-io-yft-methot-taylor.R`, `s02b-laplace-sigma06.R`); sandbox branch `claude/opal-engine-study-bias-adj`, `orchestration/opal-engine-study/a-bias-adjustment/` (`results.md`; scripts `01`-`08`, helper sketch `07-methot-taylor-ramp.R`; outputs `01-inventory.rds`, `02-*.rds`, `03-io-yft-mt.rds`, `04-compare-io-yft.rds`, `05*-opaka-*.rds`, `08-task2-table.rds`). Reference: Methot, R.D. and Taylor, I.G. 2011. Can. J. Fish. Aquat. Sci. 68: 1744-1760.

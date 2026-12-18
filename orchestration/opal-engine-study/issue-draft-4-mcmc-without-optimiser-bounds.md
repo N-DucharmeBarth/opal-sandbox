@@ -8,13 +8,13 @@ Bounds are an optimiser device; they are not part of the model's prior. `opal_mc
 
 1. **The dense metric refuses bounds.** SparseNUTS 1.0.2 errors with a dense metric and bounds ("only 'unit' or 'stan' metrics"), so `opal_mcmc(metric = "dense")` stops.
 2. **The metric that accepts bounds is impractical.** With the default stan (diagonal) metric and bounds, io-yft (304 parameters) reached warm-up iteration 100 of 400 after 33 min, which puts 4 x 1500 iterations at about 8 h. The parameters' scales span a factor of 200, and the diagonal metric starts from the identity.
-3. **Bounds act as hidden priors.** The box truncates the posterior where the data say little, and nobody declared that.
+3. **Bounds act as hidden priors.** The box truncates the posterior where the data say little, and nobody declared that. In practice the truncation hardly matters for the management quantities: opal's priors on the affected parameters are proper (normal, SD 2), the in-box draws of an unbounded run are an exact sample of the bounded posterior, and on io-yft B0 and terminal depletion differ between the two by at most 0.02 posterior SD. So dropping the bounds costs nothing measurable there, and it removes the sampler conflict.
 
 ## Measured (sandbox, io-yft, sigma_R fixed)
 
 | run | max R-hat | min bulk ESS | divergences | draws outside the optimiser's bounds |
 | --- | --- | --- | --- | --- |
-| earlier: dense, no bounds, all selectivity free, 3 chains | 1.476 | 6 | 5.2% | not computed |
+| earlier: dense, no bounds, all selectivity free, 3 chains | 1.476 (one fishery's selectivity; B0 and depletion 1.001-1.002) | 6 | 5.2% | not computed |
 | dense metric from the fitted Hessian, no bounds, fisheries 14 and 15 (no compositions) fixed, 4 x (500 + 1000), adapt_delta 0.9 | 1.042 | 113 | 0.95% | 22.7% |
 | same, plus five logistic widths fixed (one seed) | 1.090 | 35 | 1.18% | 13.7% |
 
@@ -22,7 +22,7 @@ Two groups of parameters lie outside the bounds:
 * `log_lf_tau` (Dirichlet-multinomial overdispersion) of fleets with little composition data, below -9;
 * logistic selectivity widths, beyond ±7.
 
-The first group's posterior runs to and past the box. Logistic widths below about one length bin leave the likelihood flat, because the predicted compositions cannot tell them apart. Fixing five widths did not improve mixing; the remaining slow parameters are fishery 5's selectivity. adapt_delta 0.9 halves the step size and doubles the trees (126 leapfrog steps per draw).
+The first group's posterior runs past the box; with the bounds treated as part of the model, the in-box draws (77% here) are its sample. Logistic widths below about one length bin leave the likelihood flat, because the predicted compositions cannot tell them apart. Fixing five widths did not improve mixing; the remaining slow parameters are fishery 5's selectivity. adapt_delta 0.9 halves the step size and doubles the trees (126 leapfrog steps per draw).
 
 ## Proposal
 
@@ -34,7 +34,7 @@ The first group's posterior runs to and past the box. Logistic widths below abou
    * min bulk and tail ESS;
    * divergences per chain;
    * tree depth;
-   * the share of draws outside the fit's optimiser bounds, per parameter.
+   * the share of draws outside the fit's optimiser bounds, per parameter, and the change in key quantities (B0, depletion) when only in-box draws are kept, in posterior SD.
 5. Data-poor selectivity:
    * fleets without compositions (fisheries 14 and 15 here) need their selectivity fixed, mirrored or given an informative prior; `opal_check()` should flag them before MCMC;
    * logistic widths need a prior on the scale of a length bin, for example a lower soft bound at a fraction of the bin width, because the likelihood is flat below one bin.

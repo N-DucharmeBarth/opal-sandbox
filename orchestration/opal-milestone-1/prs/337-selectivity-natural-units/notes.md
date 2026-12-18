@@ -97,8 +97,10 @@ Logit slot round trip logit(expit(p)) - p, stable forms:
   p =    7: error 4.6e-14
   p =   15: error 2.2e-10
   p =   20: error 3.6e-08
-Sentinel slot -999: logit row -> expit(clamp) = 3.06e-07 (exact engine value kept in the legacy record); log row -> exp(clamp) = 9.86e-305 (exp(sentinel) = 0)
+Sentinel slot -999: logit row -> expit(clamp) = 9.86e-305; log row -> exp(clamp) = 9.86e-305 (exp(sentinel) = 0); exact engine value kept in the legacy record
 Sentinel -100 on a log row: exp(-100) = 3.72e-44 (representable, no clamp)
+Sentinel prior term: engine value -999 centre -999: -1.6121; clamped value -700 centre -700: -1.6121
+  (clamping only init would give the centre expit(-999) = 0 on the probability scale: setup_prior rejects it)
 Bundled fit, DN fleet end slot at the bound 7: expit then logit error 4.6e-14
 DN peak 198 cm (limit 195.5 cm): finite curve = TRUE, max 0.99992
 ```

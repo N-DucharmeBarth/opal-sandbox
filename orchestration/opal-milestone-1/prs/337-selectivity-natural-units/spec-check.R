@@ -178,14 +178,20 @@ cat(sprintf("  default prior at the start, SD 1 on log(width): ascending interva
 # ---- engine values that do not invert (spec: representable range |p| <= 15 on logit rows, p >= -700 on log rows)
 cat("\nLogit slot round trip logit(expit(p)) - p, stable forms:\n")
 for (p in c(-15, -7, -4, 0, 4, 7, 15, 20)) cat(sprintf("  p = %4g: error %.2g\n", p, abs(logit(expit(p)) - p)))
-clamp_logit <- function(p) pmin(pmax(p, -15), 15)
-clamp_log <- function(p) pmax(p, -700)
+clamp_logit <- function(p) pmin(pmax(p, -700), 15)   # asymmetric: near 0 is exact, near 1 loses digits
+clamp_log <- function(p) pmin(pmax(p, -700), 700)
 sentinel <- -999
-cat(sprintf("Sentinel slot %g: logit row -> expit(clamp) = %.3g (exact engine value kept in the legacy record); log row -> exp(clamp) = %.3g (exp(sentinel) = %.3g)\n",
+cat(sprintf("Sentinel slot %g: logit row -> expit(clamp) = %.3g; log row -> exp(clamp) = %.3g (exp(sentinel) = %.3g); exact engine value kept in the legacy record\n",
             sentinel, expit(clamp_logit(sentinel)), exp(clamp_log(sentinel)), exp(sentinel)))
 cat(sprintf("Sentinel -100 on a log row: exp(-100) = %.3g (representable, no clamp)\n", exp(-100)))
+# init, bounds and prior centre are clamped together: the centre of the 0.2.0 sentinel prior stays valid
+# and the prior term of a fixed sentinel slot is the same constant (normal(centre, 2) at the value)
+engine_prior <- function(v, centre) dnorm(v, centre, 2, log = TRUE)
+cat(sprintf("Sentinel prior term: engine value %g centre %g: %.4f; clamped value %g centre %g: %.4f\n",
+            sentinel, sentinel, engine_prior(sentinel, sentinel), clamp_logit(sentinel), clamp_logit(sentinel),
+            engine_prior(clamp_logit(sentinel), clamp_logit(sentinel))))
+cat("  (clamping only init would give the centre expit(-999) = 0 on the probability scale: setup_prior rejects it)\n")
 cat(sprintf("Bundled fit, DN fleet end slot at the bound 7: expit then logit error %.2g\n", abs(logit(expit(7)) - 7)))
-# double normal peak at or above 0.99 xmax - bw: the engine runs, plateau_fraction has no meaning
 x <- io_len; bw <- 5; lim <- 0.99 * max(x) - bw
 eng <- c((198 - mean(x)) / sd(x), 0, 0, 0, -9, -9)
 cat(sprintf("DN peak 198 cm (limit %.1f cm): finite curve = %s, max %.5f\n", lim,

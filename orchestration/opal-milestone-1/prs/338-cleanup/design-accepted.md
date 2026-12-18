@@ -113,3 +113,7 @@ OPAL_BENCHMARK_LAYER.
 3. New error ids are registered where the catalogue test expects them
    (CONFIG-SPEC §9; test-opal-setup-catalogue.R).
 4. opal_build() mem_alloc and time measured for opaka and io_yft against dev.
+
+## Corrections (08:30, from the spec test author against dev)
+* A6: opal_baseline's data is clean on dev; the -1 catch is in wcpo_bet's data (fleet 12). wcpo_bet is the warning case; opal_baseline, opaka and io_yft are clean.
+* A2: no class `opal_makeadfun_unsupported_args` exists on dev; existing behaviour kept, not tested by class.

@@ -29,18 +29,23 @@ A configuration in natural units has the objective of the engine-slot configurat
 * The extended developer article (`test-io-yft-matches-0.2.0.R`) reproduces fit C2's objective to 1e-8 absolute with the priors written by slot kind.
 * Round trips natural → engine → natural for every slot of every form on the IO yellowfin 5 cm grid, a 2 cm grid with an offset, a non-uniform length grid (logistic and double Richards) and age grids with `dt` 0.25 and 0.5: worst error 1e-14 (`test-selectivity-units.R`).
 
-Timing and memory of `opal_setup()` (medians, interleaved with dev in separate processes; the CI harness itself was not run here):
+Timing and memory against dev 361e3e9 (rebased; `bench::mark` medians of 5 runs for opaka and 2 for io_yft, two rounds interleaved with dev in separate processes; the CI harness itself was not run here, and the machine's noise is about 15%):
 
-| case | dev | this branch |
+| case | dev (round 1, 2) | this branch (round 1, 2) |
 |---|---|---|
-| opaka_setup, seconds | 0.172, 0.182, 0.194 | 0.163, 0.165, 0.198 |
-| opaka_setup, memory | 16.90 MB | 17.44 MB (+3.2%) |
-| io_yft_setup, seconds | 5.57, 6.15, 7.08 | 5.58, 6.06, 7.23 |
-| io_yft_setup, memory | 1647.14 MB | 1647.86 MB |
+| opaka setup, s | 0.197, 0.182 | 0.178, 0.188 |
+| opaka setup, MB | 14.72 | 14.87 (+1.0%) |
+| opaka obj / build, MB | 2.31 / 172.38 | 2.31 / 172.38 |
+| io_yft setup, s | 6.30, 6.28 | 6.59, 6.93 |
+| io_yft setup, MB | 1645.04 | 1645.76 (+0.04%) |
+| io_yft obj / build, MB | 9.59 / 36618.53 | 9.59 / 36618.53 |
+| io_yft build, s | 15.84, 15.95 | 15.27, 16.40 |
+
+An earlier run (before the rebase) put io_yft setup at 5.58 and 6.06 s against 5.57 and 6.15 s for dev, so the +5 to +10% of this one is within the machine's noise, but a CI timing A/B should confirm it.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally: `R CMD check` with the full test suite (vignettes skipped, `quarto` not installed in the session) gives 0 errors, 0 warnings and 2 notes (the hidden `.renvignore`; `head` and `tail` without an import in the composition code), none from this change. The extended tests of `test-io-yft-new-interface-*.R` and `test-io-yft-matches-0.2.0.R` pass with `OPAL_EXTENDED_TESTS=true`.
+- [x] `devtools::check()` passes locally: `R CMD check` with the full test suite (vignettes skipped, `quarto` not installed in the session) gives 0 errors, 0 warnings and 2 notes (before the rebase onto 361e3e9; after it the full suite gives 0 failures, 11 skips) (the hidden `.renvignore`; `head` and `tail` without an import in the composition code), none from this change. The extended tests of `test-io-yft-new-interface-*.R` and `test-io-yft-matches-0.2.0.R` pass with `OPAL_EXTENDED_TESTS=true`.
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded: no output changes; assertions that compared recomputed `par_sel` bit for bit use 1e-12, as 5.12a says natural → engine round-trips to rounding of the slot, and two tests of a configuration with no length grid expect no selectivity rows (B1)
 - [x] Backward compatibility considered, and any breaking change documented: a stored `opal_config` of format 1 must be rebuilt (`opal_config()`, then `init_from()` a fit); stored fits and model contract v6 are unaffected
 - [x] Roxygen documentation regenerated if signatures changed

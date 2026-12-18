@@ -618,3 +618,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 06:11: #342 fix check GO after F1 (plot_hrate's first step dropped for year_start_month != 1) plus 2 nits; sent to the worker.
 * 06:15: #342 F1-F3 at b5ab164 (checked by me); 342-plots-configured fast-forwarded to b5ab164 by the orchestrator; merges clean. Gemini prompt written. Open-PR command to the user.
 * PR 344 opened for #342 (head b5ab164). The user started the Gemini review (also the v2 pilot comparison).
+* 06:45: the orchestrator took over the #336 rebase. The worker's perf commit 987ae98 measured within noise of dev (opaka_setup time equal, alloc +1.7%, io_yft +2-4%). Rebased onto fd984a9 as tmp-336-rebased 1f987da (the repeated CONFIG-SPEC table conflicts resolved; 336's spec edits preserved; R code identical). Catalogue, verb-gaps, units and data tests pass. Perf diff reviewed by me (caching plus an early exit, behaviour-preserving). Full suite running.

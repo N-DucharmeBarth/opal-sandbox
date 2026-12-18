@@ -569,3 +569,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 00:40: the orchestrator force-with-lease pushed 336-verb-gaps 0df7835 -> 2583552 (the worker's push was blocked by its auto mode). pr-draft at cb0ab23. Open-PR command and Gemini prompt given to the user. Lesson: the orchestrator session CAN push to the fork; the earlier 'no push access' note was wrong.
 * PR 341 opened for #336 (head 2583552). The user started the Gemini review.
 * 00:50: the user flagged plot_cpue on the io-yft article (quarters aggregated, engine-number strips). Diagnosed as the adapter's n_season = 1; added to the cleanup backlog (cleanup PR, milestone 1).
+* 00:55: the user asked for the io-yft biomass plot to overlay part 1, refined and C2, and its x axis shows steps 0-256. Added to the cleanup backlog with the plot_cpue item (one 'plots for stage-1a objects' fix plus the article update).

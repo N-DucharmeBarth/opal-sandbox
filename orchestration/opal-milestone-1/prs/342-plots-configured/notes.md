@@ -74,6 +74,13 @@ None of the nits was wrong.
 * **B3:** panels by index name and season; relative scaling by (model, index, season), independent of model order and of `by_blocks()`.
 * **S1-S7, N1-N4:** hrate first catch from `first_yr`; season labels from all the months of a step; `opal_plot_no_cpue`; one `.opal_plot_report()`; `colours` validation; stale comment and the tautological order test; `_test-times.csv` row; built objects cached in the test helper; prior colour from the palette; roxygen `@param data` and `@details`; x breaks on recruitment, duplicate-label grammar, empty list error; the article says the refined model and C2 overlap.
 
+## Fix check 3 (branch `tmp-342-fixcheck3`, on 857d74d)
+
+* **R1:** numbers fleets in `plot_catch()` are labelled with the count unit (`longline (1000s of fish)`; `numbers` for `n`); `plot_biomass_spawning(relative = FALSE)` takes the biomass unit (`t`) for configured models that share one, `units` overrides it, 0.2.0 models keep "model units".
+* **R2:** CPUE panels are one for each index and month of the year over the union of the models' calendar times: partly overlapping years (2001-04 and 2003-06) draw in either order, each model where it has values; observations are drawn once, from the first model that has them. Still errors: a different `dt` (`opal_plot_dt_mismatch`) and an index no earlier model has (`opal_plot_series_unmatched`). A model whose index names all differ is matched to the first model's series only when it has several series that split the year between them (a 0.2.0 model's quarterly fisheries, like C2); a single other series is a different index, so it is an error.
+* **R3:** test that relative values are scaled per index and season panel: a blocked model whose blocks differ by a factor of 3 keeps that ratio; the mutation to per-block scaling fails it.
+* Tests that fail on 857d74d: R1 (2 expectations), R2 (partial overlap) and the series test; R3 fails under the mutation.
+
 ## Verification
 
 Final code `b681e07` on the fork branch.

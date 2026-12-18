@@ -21,9 +21,9 @@ for (lab in names(cases)) { cs <- cases[[lab]]; cat("==", lab, "\n"); flush.cons
   p <- a$par; set.seed(2); q <- p + rnorm(length(p), 0, 0.02)
   fa <- a$fn(p); fb <- b$fn(p); fa2 <- a$fn(q); fb2 <- b$fn(q); ga <- a$gr(q); gb <- b$gr(q); ga0 <- a$gr(p); gb0 <- b$gr(p)
   r <- list(npar = length(p), ops_before = nops(a), ops_after = nops(b), build_before = attr(a, "build"), build_after = attr(b, "build"),
-    fn_rel_p = abs(fa - fb) / abs(fa), fn_rel_q = abs(fa2 - fb2) / abs(fa2), gr_rel_q = max(abs(ga - gb)) / max(abs(ga)), gr_rel_p = max(abs(ga0 - gb0)) / max(abs(ga0)), fn_p = fa)
+    fn_rel_p = abs(fa - fb) / abs(fa), fn_rel_q = abs(fa2 - fb2) / abs(fa2), gr_rel_q = max(abs(ga - gb)) / max(abs(ga)), gr_rel_p = max(abs(ga0 - gb0)) / max(abs(ga0)), gr_abs_p = max(abs(ga0 - gb0)), gr_max_p = max(abs(ga0)), gr_max_q = max(abs(ga)), fn_p = fa)
   nrep <- 25; tg <- sapply(1:nrep, function(i) { z <- p + rnorm(length(p), 0, 1e-6); c(system.time(a$gr(z))[[3]], system.time(b$gr(z))[[3]]) })
   r$gr_ms_before <- 1000 * median(tg[1, ]); r$gr_ms_after <- 1000 * median(tg[2, ]); r$load <- load1()
   cat(sprintf("  ops %d -> %d (%.1f%%); gr ms %.1f -> %.1f; fn rel %.2e / %.2e; gr rel %.2e / %.2e; load %.1f\n", r$ops_before, r$ops_after, 100 * (r$ops_after / r$ops_before - 1), r$gr_ms_before, r$gr_ms_after, r$fn_rel_p, r$fn_rel_q, r$gr_rel_p, r$gr_rel_q, r$load)); flush.console()
   res[[lab]] <- r; rm(a, b); gc(FALSE) }
-saveRDS(res, file.path(OUT, "t4-zero-cells.rds")); print(do.call(rbind, lapply(res, function(r) if (isTRUE(r$error)) NULL else as.data.frame(r[c("npar","ops_before","ops_after","gr_ms_before","gr_ms_after","fn_rel_p","fn_rel_q","gr_rel_p","gr_rel_q")]))))
+saveRDS(res, file.path(OUT, "t4-zero-cells.rds")); print(do.call(rbind, lapply(res, function(r) if (isTRUE(r$error)) NULL else as.data.frame(r[c("npar","ops_before","ops_after","gr_ms_before","gr_ms_after","fn_rel_p","fn_rel_q","gr_rel_q","gr_abs_p","gr_max_p")]))))

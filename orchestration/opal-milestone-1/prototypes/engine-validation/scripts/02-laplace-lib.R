@@ -85,5 +85,8 @@ schur_se <- function(m, full) {
   r <- re_inputs(m); objr <- re_obj(m); pl <- objr$env$parList(par = full)
   objj <- RTMB::MakeADFun(func = cmb(opal_model, r$data), parameters = pl, map = r$map, random = NULL, silent = TRUE)
   pj <- objj$par; H <- objj$he(pj); H <- (H + t(H)) / 2; u <- which(names(pj) == "rdev_y")
-  S <- H[-u, -u] - H[-u, u] %*% solve(H[u, u], H[u, -u]); sqrt(diag(solve(S)))
+  S <- H[-u, -u] - H[-u, u] %*% solve(H[u, u], H[u, -u]); S <- (S + t(S)) / 2
+  ev <- eigen(S, symmetric = TRUE); keep <- ev$values > 1e-9 * max(ev$values); V <- ev$vectors[, keep, drop = FALSE] %*% (t(ev$vectors[, keep, drop = FALSE]) / ev$values[keep])
+  null_share <- rowSums(ev$vectors[, !keep, drop = FALSE]^2); se <- sqrt(pmax(diag(V), 0)); se[null_share > 0.01] <- NA   # NA: parameter not identified (zero curvature)
+  attr(se, "n_unidentified") <- sum(null_share > 0.01); se
 }

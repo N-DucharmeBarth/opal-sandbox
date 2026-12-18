@@ -721,3 +721,6 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 22:25: handover reviewer was blocked: handover-review/ was gitignored, so its brief (written 2026-12-17) was never pushed. Whitelisted (handover-review md and scripts) and pushed the brief (fb7ba03); reviewer told to start. Lesson: check git status --ignored after writing a file in a new folder.
 * 22:30: user opened the cleanup PR: #346 (head 069be83). Monitor watching CI.
 * 22:40: archived the Fable engine-options reviewer (FfN87, ~9.9 USD) and the cleanup v2 pre-PR reviewer (FXKw8, ~10.8 USD). Kept until #346 merges: cleanup worker (KS7G) and its round 2 reviewer (G5MGw). Active: #337 worker (follow-up), handover review (Fable), engine-study orchestrator (owns the validation worker), monitor.
+
+- 2026-12-18 (late): #337 reopened by user (closed early). 337-followup draft to gain "Closes #337" at finalisation. Worker pushed fork 337-followup a57bda0c (reorder included); pre-PR review next.
+- 2026-12-18 (late): sent the engine-study orchestrator a WCPO (opal_baseline) diagnostic: start rdev check, Hessian/gradient timing, inner iteration counts (plain vs c), RE and FE condition numbers, posfun check. Conclusion goes into report-revision.md.

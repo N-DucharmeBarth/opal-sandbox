@@ -30,3 +30,20 @@ fit_ss3_ramp <- function(b) {
   names(best$par) <- c("last_early_yr", "first_full_yr", "last_full_yr", "first_recent_yr", "max_bias_adj")
   list(par = best$par, ramp = ss3_ramp(y, best$par), rmse = sqrt(best$value / n))
 }
+
+# The io-yft procedure (03-io-yft-mt.R) as a function, for other models. d0$bias_adj_y of the model is replaced by 1 for the "b=1" fit;
+# the model's own ramp is fitted too ("own"). Returns a list of fits' quantities.
+mt_study <- function(m, name, sg, tol = 0.02) {
+  d0 <- m$data; own <- d0$bias_adj_y; d1 <- d0; d1$bias_adj_y <- rep(1, length(own)); r <- list()
+  fo <- pen_fit(m, d0, log_sigma_r = log(sg)); r$own <- list(fit_summary = c(obj = fo$objective, maxgr = fo$maxgr), qty = qty(fo$obj, fo$par, d0, name), b = own)
+  f0 <- pen_fit(m, d1, start = fo$parameters, log_sigma_r = log(sg)); r$one <- list(fit_summary = c(obj = f0$objective, maxgr = f0$maxgr), qty = qty(f0$obj, f0$par, d1, name))
+  mt <- mt_bias(f0); b_prev <- mt$b; r$mt0 <- list(b = mt$b, se = mt$se); f <- f0; it <- 0
+  repeat { it <- it + 1; d <- d0; d$bias_adj_y <- b_prev; f <- pen_fit(m, d, start = f$parameters, log_sigma_r = log(sg)); mt <- mt_bias(f); dchg <- max(abs(mt$b - b_prev))
+    fm <- list(it = it, b_used = b_prev, b_next = mt$b, max_change = dchg, fit_summary = c(obj = f$objective, maxgr = f$maxgr), qty = qty(f$obj, f$par, d, name))
+    r[[sprintf("mt_iter%d", it)]] <- fm; cat(name, sg, "MT iter", it, "obj", f$objective, "max |db|", round(dchg, 4), "\n"); if (dchg < tol || it >= 4) break; b_prev <- mt$b }
+  rp <- fit_ss3_ramp(fm$b_next); fr <- f; ramp_b <- rp$ramp; it2 <- 0; ri <- list()
+  repeat { it2 <- it2 + 1; d <- d0; d$bias_adj_y <- ramp_b; fr <- pen_fit(m, d, start = fr$parameters, log_sigma_r = log(sg)); mtr <- mt_bias(fr); rp2 <- fit_ss3_ramp(mtr$b); dchg <- max(abs(rp2$ramp - ramp_b))
+    ri[[it2]] <- list(ramp_par_used = rp$par, ramp_used = ramp_b, ramp_par_next = rp2$par, max_change = dchg, fit_summary = c(obj = fr$objective, maxgr = fr$maxgr), qty = qty(fr$obj, fr$par, d, name))
+    cat(name, sg, "ramp iter", it2, "obj", fr$objective, "max |dramp|", round(dchg, 4), "\n"); if (dchg < tol || it2 >= 3) break; ramp_b <- rp2$ramp; rp <- rp2 }
+  r$ramp_iters <- ri; r
+}

@@ -2,7 +2,7 @@ Comment for #340 (Part A plan: random-effect fitting at full size)
 
 Results of the sandbox engine study (opal 361e3e9; io-yft with 256 recruitment deviations as random effects, plus opakapaka, EPO bigeye, NPO swordfish and WCPO bigeye). Every number below was measured by a script on a sandbox branch; the full account is in the study's report.
 
-**What made the default random-effect fit fail (3.8 h, then an error).** Not the optimiser and not the Laplace approximation. `opal_fit()`'s final attach rebuilds the model with the deviations at 0, and at the Laplace optimum that start removes more fish than exist because the harvest cap's capped value is discarded; the objective is NaN. From the fitted modes the same objective takes 4.5 s. Both bugs have their own issue (harvest cap and attach retry); they are a prerequisite for the plan below.
+**What made the default random-effect fit fail (3.8 h, then an error).** Not the optimiser and not the Laplace approximation. `opal_fit()`'s final attach rebuilds the model with the deviations at 0, and at the Laplace optimum that start removes more fish than exist because the harvest cap's capped value is discarded; the objective is NaN. From the fitted modes the same objective takes 4.5 s. The attach retry is its own milestone 1 issue; the harvest cap is a stage 1b design item.
 
 **Proposed Part A plan, in order:**
 

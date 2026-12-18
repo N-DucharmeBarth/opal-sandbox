@@ -187,3 +187,9 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 !orchestration/*/handover-review/*.md
 !orchestration/*/handover-review/scripts/
 !orchestration/*/handover-review/scripts/*.[rR]
+!orchestration/*/replication/
+!orchestration/*/replication/**/
+!orchestration/*/replication/**/*.md
+!orchestration/*/replication/**/*.[rR]
+!orchestration/*/replication/**/*.csv
+!orchestration/*/replication/**/*.png

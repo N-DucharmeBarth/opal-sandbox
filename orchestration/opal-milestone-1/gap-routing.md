@@ -121,3 +121,5 @@ Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choic
 * Stage 11a (#336 round-2 DQ2): new composition rows in a partitioned component inherit settings across groups, preferring the same group.
 * Stage 1b (#336 round-2 DQ3): the component-wide likelihood settings (distribution, n_cap, add_to_comp, tails) keyed by a component id, not shared by position, once the adapter goes.
 * Stage 1b and stage 9 (#336 Gemini round 3 DQ3): init_from() should not depend on .opal_adapter_context()'s stage gates once the adapter goes. Stage 9's initial equilibrium can leave unfished fleets out, with no 1e-8 fill.
+* Stage 1b (#342 Gemini DQ2): plot_*() functions build a fresh RTMB tape per call (9 io-yft tapes in the article). Move them onto opal_report() or plain-R trajectories, or reuse the cached runtime.
+* Stages 7, 11a and 11b (#342 Gemini DQ3): plots assume one B0, one spawning trajectory and an unpartitioned age axis; partitions, pools and areas need faceting, as plot.opal_data() does by sex.

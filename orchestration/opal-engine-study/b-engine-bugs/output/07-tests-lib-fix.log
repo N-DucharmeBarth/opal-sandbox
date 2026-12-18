@@ -1,0 +1,62 @@
+> # opal's testthat suite against an installed copy (OPAL_LIB), default (fast) tests only; writes per-file results.
+> # Usage: OPAL_LIB=... [TEST_FILTER=regex] R --no-init-file -f 07-run-tests.R
+> .libPaths(c(Sys.getenv("OPAL_LIB"), .libPaths()))
+> suppressPackageStartupMessages({library(testthat); library(opal)})
+> flt <- Sys.getenv("TEST_FILTER", ""); setwd("/home/user/work-b/opal/tests/testthat")
+> res <- test_dir(".", package = "opal", load_package = "installed", reporter = "silent", stop_on_failure = FALSE,
++                 filter = if (nzchar(flt)) flt else NULL)
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+    Param     MLE Param_check
+1  log_B0 14.5212          OK
+2 par_sel 42.5000         Bad
+3 par_sel  4.5000         Bad
+    Param     MLE Param_check
+1  log_B0 14.5212          OK
+2 par_sel 42.5000         Bad
+3 par_sel  4.5000         Bad
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+All parameters are estimable
+opal_fit: Newton polish: 0 steps, max gradient 1.00e+00 -> 1.00e+00, stopped: Hessian not positive definite
+All parameters are estimable
+Fractional multinomial counts are rounded to the nearest integer for fixed-effect composition PIT residuals.
+Defaults derived from the data: catchability ll_cpue 1.128 and survey 1.128 (the geometric mean of the index; bounds 0.001 to 10 times it); B0 47180 (the spawning output of an unfished population of 20 times the largest annual catch, 3000 t in 2010, a multiple calibrated on the bundled models).
+Default priors (opal 0.2.0's prior types and SDs, centred on the starting values, on each parameter's estimation scale): B0 lognormal SD 1 (of the log), catchability lognormal SD 1.5 (of the log), selectivity normal SD 2, growth_L1 lognormal SD 0.1 (of the log), growth_L2 lognormal SD 0.2 (of the log), growth_k lognormal SD 0.3 (of the log), growth_cv_1 lognormal SD 0.3 (of the log), growth_cv_2 lognormal SD 0.3 (of the log). Change them with priors().
+Defaults derived from the data: length bins from 20 cm (the smallest lower edge), width 5 cm (the bins of every length sample's most common width fall on it), 33 bins (to 185 cm, the largest upper edge).
+Compositions: Dirichlet-multinomial for 'longline', with the dispersion (theta) estimated per fleet from 1, so each fleet's samples are weighted by the data (effective n = n (1 + theta) / (n + theta)). After a fit, opal_data_weights() shows each data set's weight; weights(distribution = "multinomial") restores the multinomial.
+Defaults derived from the data: catchability ll_cpue 1.128 and survey 1.128 (the geometric mean of the index; bounds 0.001 to 10 times it); selectivity of 'longline' from its compositions (50% at the lengths where the pooled composition is half its mode, full at the mode); selectivity of 'survey', without compositions of its own, from the compositions of all fleets; B0 47400 (the spawning output of an unfished population of 20 times the largest annual catch, 3000 t in 2010, a multiple calibrated on the bundled models).
+Default priors (opal 0.2.0's prior types and SDs, centred on the starting values, on each parameter's estimation scale): B0 lognormal SD 1 (of the log), catchability lognormal SD 1.5 (of the log), selectivity normal SD 2, growth_L1 lognormal SD 0.1 (of the log), growth_L2 lognormal SD 0.2 (of the log), growth_k lognormal SD 0.3 (of the log), growth_cv_1 lognormal SD 0.3 (of the log), growth_cv_2 lognormal SD 0.3 (of the log), growth_sd_1 lognormal SD 0.3 (of the log), growth_sd_2 lognormal SD 0.3 (of the log), length_comp_theta lognormal SD 2 (of the log). Change them with priors().
+Defaults derived from the data: length bins from 20 cm (the smallest lower edge), width 5 cm (the bins of every length sample's most common width fall on it), 33 bins (to 185 cm, the largest upper edge).
+Compositions: Dirichlet-multinomial for 'longline', with the dispersion (theta) estimated per fleet from 1, so each fleet's samples are weighted by the data (effective n = n (1 + theta) / (n + theta)). After a fit, opal_data_weights() shows each data set's weight; weights(distribution = "multinomial") restores the multinomial.
+Defaults derived from the data: catchability ll_cpue 1.128 and survey 1.128 (the geometric mean of the index; bounds 0.001 to 10 times it); selectivity of 'longline' from its compositions (50% at the lengths where the pooled composition is half its mode, full at the mode); selectivity of 'survey', without compositions of its own, from the compositions of all fleets; B0 48060 (the spawning output of an unfished population of 20 times the largest annual catch, 3000 t in 2010, a multiple calibrated on the bundled models).
+Default priors (opal 0.2.0's prior types and SDs, centred on the starting values, on each parameter's estimation scale): B0 lognormal SD 1 (of the log), catchability lognormal SD 1.5 (of the log), selectivity normal SD 2, growth_L1 lognormal SD 0.1 (of the log), growth_L2 lognormal SD 0.2 (of the log), growth_k lognormal SD 0.3 (of the log), growth_L0 lognormal SD 0.1 (of the log), growth_rmax lognormal SD 0.3 (of the log), growth_k_cessation lognormal SD 0.5 (of the log), growth_t50 normal SD 2, growth_cv_1 lognormal SD 0.3 (of the log), growth_cv_2 lognormal SD 0.3 (of the log), length_comp_theta lognormal SD 2 (of the log). Change them with priors().
+Defaults derived from the data: length bins from 20 cm (the smallest lower edge), width 5 cm (the bins of every length sample's most common width fall on it), 33 bins (to 185 cm, the largest upper edge).
+Compositions: Dirichlet-multinomial for 'longline', with the dispersion (theta) estimated per fleet from 1, so each fleet's samples are weighted by the data (effective n = n (1 + theta) / (n + theta)). After a fit, opal_data_weights() shows each data set's weight; weights(distribution = "multinomial") restores the multinomial.
+Defaults from the biological inputs: fecundity as weight at length (spawning output is mature biomass); sex ratio 1 at every age (all spawning output counted).
+Default priors (opal 0.2.0's prior types and SDs, centred on the starting values, on each parameter's estimation scale): B0 lognormal SD 1 (of the log), catchability lognormal SD 1.5 (of the log), selectivity normal SD 2, growth_L1 lognormal SD 0.1 (of the log), growth_L2 lognormal SD 0.2 (of the log), growth_k lognormal SD 0.3 (of the log), growth_cv_1 lognormal SD 0.3 (of the log), growth_cv_2 lognormal SD 0.3 (of the log), length_comp_theta lognormal SD 2 (of the log). Change them with priors().
+Defaults derived from the data: length bins from 20 cm (the smallest lower edge), width 5 cm (the bins of every length sample's most common width fall on it), 33 bins (to 185 cm, the largest upper edge).
+Compositions: Dirichlet-multinomial for 'longline', with the dispersion (theta) estimated per fleet from 1, so each fleet's samples are weighted by the data (effective n = n (1 + theta) / (n + theta)). After a fit, opal_data_weights() shows each data set's weight; weights(distribution = "multinomial") restores the multinomial.
+Defaults from the biological inputs: fecundity as weight at length (spawning output is mature biomass); sex ratio 1 at every age (all spawning output counted).
+Defaults derived from the data: catchability ll_cpue 1.128 and survey 1.128 (the geometric mean of the index; bounds 0.001 to 10 times it); selectivity of 'longline' from its compositions (50% at the lengths where the pooled composition is half its mode, full at the mode); selectivity of 'survey', without compositions of its own, from the compositions of all fleets; B0 47120 (the spawning output of an unfished population of 20 times the largest annual catch, 3000 t in 2010, a multiple calibrated on the bundled models).
+Defaults derived from the data: length bins from 20 cm (the smallest lower edge), width 5 cm (the bins of every length sample's most common width fall on it), 33 bins (to 185 cm, the largest upper edge).
+Compositions: Dirichlet-multinomial for 'longline', with the dispersion (theta) estimated per fleet from 1, so each fleet's samples are weighted by the data (effective n = n (1 + theta) / (n + theta)). After a fit, opal_data_weights() shows each data set's weight; weights(distribution = "multinomial") restores the multinomial.
+Default priors (opal 0.2.0's prior types and SDs, centred on the starting values, on each parameter's estimation scale): catchability lognormal SD 1.5 (of the log), selectivity normal SD 2, length_comp_theta lognormal SD 2 (of the log). Change them with priors().

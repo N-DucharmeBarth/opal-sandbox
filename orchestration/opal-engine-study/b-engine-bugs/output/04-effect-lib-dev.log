@@ -31,13 +31,14 @@ The saved fit used opal 0.1.5; the current version is 0.2.3.
 +   res <- tryCatch({
 +     obj <- suppressWarnings(RTMB::MakeADFun(func = cmb(opal_model, d), parameters = par, map = map, random = NULL, silent = TRUE))
 +     v <- as.numeric(obj$fn(obj$par)); r <- obj$report(obj$par)
-+     # total F per year-season from the fishery-age harvest rates and selectivities (h = F * sel; take the age of maximum selectivity)
-+     sumF <- NA_real_
-+     if (!is.null(r$hrate_ysfa) && !is.null(r$sel_fya)) {
-+       h <- r$hrate_ysfa; s <- r$sel_fya; nf <- dim(h)[3]; ny <- dim(h)[1]; ns <- dim(h)[2]; m <- matrix(0, ny, ns)
-+       for (f in seq_len(nf)) { a <- apply(s[f,,, drop = FALSE], 3, max); astar <- which.max(a); if (a[astar] <= 0) next
-+         sy <- s[f, , astar]; hf <- h[, , f, astar]; hf <- matrix(hf, ny, ns); m <- m + ifelse(sy > 0, hf / rep(sy, ns), 0) }
-+       sumF <- max(m) }
++     # total F per year-season, as do_dynamics() computes it: sum over fisheries of catch / (selected numbers [x weight] + 1e-6)
++     N <- r$number_ysa; sel <- r$sel_fya; wt <- r$weight_fya_mod; cat_ <- d$catch_obs_ysf; fy <- d$first_yr_catch - d$first_yr + 1L
++     sumF <- 0
++     for (y in fy:d$n_year) for (s in seq_len(d$n_season)) { tot <- 0
++       for (f in seq_len(d$n_fishery)) if (cat_[y, s, f] > 0) {
++         den <- if (d$catch_units_f[f] == 1) sum(N[y, s, ] * sel[f, y, ] * wt[f, y, ]) else sum(N[y, s, ] * sel[f, y, ])
++         tot <- tot + cat_[y, s, f] / (den + 1e-6) }
++       sumF <- max(sumF, tot) }
 +     data.frame(model = lab, stored_objective = stored, joint_objective = v, max_hrate = max(r$hrate_ysa), max_sumF = sumF,
 +                min_1_minus_sumF = 1 - sumF, n_neg_numbers = sum(r$number_ysa < 0), min_number = min(r$number_ysa), lp_penalty = as.numeric(r$lp_penalty),
 +                n_random = length(o$random))
@@ -71,7 +72,6 @@ swpo-alb O1 : 6709.57898727  max hrate 4.224e-05  neg 0
 swpo-alb O1-mid : 5902.53794626  max hrate 0.3598  neg 0  
 io-yft workflow fit (C2) : 14406.5848092  max hrate 0.2447  neg 0  
 io-yft export C2 fit : 14406.5847983  max hrate 0.2447  neg 0  
-There were 50 or more warnings (use warnings() to see the first 50)
 > tab <- do.call(rbind, rows); rownames(tab) <- NULL
 > write.csv(tab, file.path(OUTD, paste0("04-effect-", basename(Sys.getenv("OPAL_LIB")), ".csv")), row.names = FALSE)
 > 

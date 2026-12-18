@@ -1,0 +1,177 @@
+From 9f504b44fb923a0acceb912dc94ea4b93bd111ed Mon Sep 17 00:00:00 2001
+From: worker-b <b@example.invalid>
+Date: Fri, 18 Dec 2026 22:32:00 +0000
+Subject: [PATCH 1/2] Hold the per-age harvest rate below 1 (use the posfun cap
+ in do_dynamics and get_harvest_rate)
+
+do_dynamics() and get_harvest_rate() added posfun()'s penalty but discarded its
+capped value, so a season whose catch exceeds the stock gave harvest rates above
+1 and negative numbers-at-age (and a NaN objective). cap_harvest_rate() rescales
+each age's fishery rates to 1 - kept, kept being posfun's smoothed value plus a
+floor; it is exactly the identity where the cap is slack.
+---
+ R/dynamics.R                      | 27 +++++++++
+ R/model.R                         |  1 +
+ tests/testthat/test-harvest-cap.R | 93 +++++++++++++++++++++++++++++++
+ 3 files changed, 121 insertions(+)
+ create mode 100644 tests/testthat/test-harvest-cap.R
+
+diff --git a/R/dynamics.R b/R/dynamics.R
+index ccb671c..e026fa3 100644
+--- a/R/dynamics.R
++++ b/R/dynamics.R
+@@ -280,6 +280,7 @@ do_dynamics <- function(data, parameters,
+         sum_F <- sum(F_f)
+         tmp <- posfun(x = 1 - sum_F, eps = 0.001)
+         lp_penalty <- lp_penalty + tmp$penalty
++        h_rate_fa <- cap_harvest_rate(h_rate_fa)
+         hrate_ysfa[y, s,,] <- h_rate_fa
+         hrate_ysa[y, s,] <- colSums(h_rate_fa)
+ 
+@@ -395,6 +396,32 @@ get_harvest_rate <- function(data, y, s, number_ysa, sel_fya, weight_fya) {
+   }
+   sum_F <- sum(F_f)
+   tmp <- posfun(x = 1 - sum_F, eps = 0.001)
++  h_rate_fa <- cap_harvest_rate(h_rate_fa)
+   h_rate_a <- colSums(h_rate_fa)
+   return(list(h_rate_fa = h_rate_fa, h_rate_a = h_rate_a, penalty = tmp$penalty))
+ }
++
++# Hold each age's total harvest rate h_a = colSums(h_rate_fa) below 1, by
++# rescaling that age's fishery rates so that they sum to 1 - kept, where
++# kept = eps * log(1 + exp((1 - h_a) / eps) + floor): posfun()'s smoothed `new`
++# plus a floor. `new` underflows to 0 once 1 - h_a < about -0.7, which would take
++# the rate to exactly 1 and the numbers to 0; with the floor, kept >= about
++# eps * log(1 + floor) (7e-4) and some stock always remains.
++# The scale is 1 - excess / h_a, with excess = kept - (1 - h_a) computed directly
++# as eps * log(1 + exp(log(1 + floor) - (1 - h_a) / eps)). It is exactly 1 in
++# double precision where the cap is slack (1 - h_a above about 0.04), so a slack
++# cap changes no rate and no fit: a relative change would matter for young ages,
++# where tiny rates act on huge numbers. For h_a >> 1 the subtraction in
++# 1 - excess / h_a leaves an absolute error of about 1e-16 * h_a in the capped
++# rate, below the floor (7e-4) up to h_a of about 1e12. No branch on the
++# parameters (the tape is fixed). The cap acts on the per-age rate, which is what
++# makes (1 - h_a) negative; the posfun() argument, 1 - sum(F_f), assumes
++# selectivity peaks at 1 and exceeds 1 - h_a otherwise. The posfun() penalty is
++# added separately by the caller.
++#' @importFrom RTMB logspace_add
++#' @noRd
++cap_harvest_rate <- function(h_rate_fa, eps = 0.001, floor = 1) {
++  h_a <- colSums(h_rate_fa)
++  excess <- eps * logspace_add(log1p(floor) - (1 - h_a) / eps, 0)
++  h_rate_fa * rep(1 - excess / (h_a + 1e-12), each = nrow(h_rate_fa))
++}
+diff --git a/R/model.R b/R/model.R
+index 2a18c74..8f1691b 100644
+--- a/R/model.R
++++ b/R/model.R
+@@ -67,6 +67,7 @@ opal_globals <- function() {
+     get_initial_numbers = get_initial_numbers, 
+     get_recruitment = get_recruitment, 
+     get_harvest_rate = get_harvest_rate, 
++    cap_harvest_rate = cap_harvest_rate,
+     get_length_like = get_length_like, 
+     get_weight_like = get_weight_like,
+     rebin_counts = rebin_counts,
+diff --git a/tests/testthat/test-harvest-cap.R b/tests/testthat/test-harvest-cap.R
+new file mode 100644
+index 0000000..5b3a5ba
+--- /dev/null
++++ b/tests/testthat/test-harvest-cap.R
+@@ -0,0 +1,93 @@
++test_that("the total harvest rate is held below 1 when catch exceeds the stock", {
++  n_age <- 3L
++  data <- list(
++    first_yr = 1L, first_yr_catch = 1L, n_year = 2L, n_season = 1L,
++    n_fishery = 2L, n_age = n_age,
++    catch_obs_ysf = array(1e6, c(2, 1, 2)), catch_units_f = c(2L, 1L)
++  )
++  M_a <- rep(0.2, n_age)
++  spawning_potential_a <- c(0, 1, 2)
++  init <- get_initial_numbers(1000, 0.75, M_a, spawning_potential_a)
++  sel_fya <- array(1, c(2, 2, n_age))
++  weight_fya <- array(1, c(2, 2, n_age))
++  dyn <- do_dynamics(
++    data, list(rdev_y = c(0, 0)), B0 = 1000, R0 = init$R0, alpha = init$alpha,
++    beta = init$beta, sigma_r = 0, M_a = M_a,
++    spawning_potential_a = spawning_potential_a, weight_fya = weight_fya,
++    init_number_a = init$Ninit, init_number0_a = init$Ninit0,
++    sel_fya = sel_fya, bias_adj_y = rep(1, 2)
++  )
++  # rows 1:2 are the model years; row 3 (n_year + 1) is never filled
++  expect_true(all(dyn$hrate_ysa[1:2, , ] < 1))
++  expect_true(all(dyn$hrate_ysa[1:2, , ] > 0.99))
++  expect_true(all(dyn$number_ysa >= 0))
++  expect_gt(dyn$lp_penalty, 0)
++  hr <- get_harvest_rate(data, 1, 1, dyn$number_ysa, sel_fya, weight_fya)
++  expect_lt(max(hr$h_rate_a), 1)
++  expect_equal(as.numeric(hr$h_rate_fa), as.numeric(dyn$hrate_ysfa[1, 1, , ]),
++               tolerance = 1e-12)
++})
++
++test_that("a slack harvest-rate cap leaves the rates unchanged", {
++  n_age <- 3L
++  data <- list(
++    first_yr = 1L, first_yr_catch = 1L, n_year = 1L, n_season = 1L,
++    n_fishery = 1L, n_age = n_age,
++    catch_obs_ysf = array(5, c(1, 1, 1)), catch_units_f = 2L
++  )
++  N <- array(c(100, 80, 60), c(2, 1, n_age))
++  N[1, 1, ] <- c(100, 80, 60)
++  sel_fya <- array(c(0.2, 0.7, 1), c(1, 1, n_age))
++  hr <- get_harvest_rate(data, 1, 1, N, sel_fya, array(1, c(1, 1, n_age)))
++  Nsum <- sum(N[1, 1, ] * sel_fya[1, 1, ]) + 1e-6
++  expect_equal(as.numeric(hr$h_rate_fa), 5 / Nsum * as.numeric(sel_fya[1, 1, ]), tolerance = 1e-12)
++  expect_lt(hr$penalty, 1e-12)
++})
++
++test_that("the harvest-rate cap has a finite gradient", {
++  skip_if_not_installed("RTMB")
++  n_age <- 3L
++  data <- list(
++    first_yr = 1L, first_yr_catch = 1L, n_year = 1L, n_season = 1L,
++    n_fishery = 1L, n_age = n_age,
++    catch_obs_ysf = array(50, c(1, 1, 1)), catch_units_f = 2L
++  )
++  sel_fya <- array(1, c(1, 1, n_age))
++  weight_fya <- array(1, c(1, 1, n_age))
++  f <- function(p) {
++    N <- RTMB::AD(array(0, c(2, 1, n_age)))
++    N[1, 1, ] <- p
++    sum(get_harvest_rate(data, 1, 1, N, sel_fya, weight_fya)$h_rate_a)
++  }
++  obj <- RTMB::MakeADFun(f, rep(10, n_age), silent = TRUE)
++  expect_true(all(is.finite(obj$gr(rep(10, n_age)))))
++  expect_lt(obj$fn(rep(10, n_age)), n_age)
++})
++
++test_that("the cap acts on the per-age rate, not on the sum of F", {
++  # selectivity peaks at 0.1, so F = 2 gives rates of 0.2: nothing to cap
++  n_age <- 3L
++  data <- list(
++    first_yr = 1L, first_yr_catch = 1L, n_year = 1L, n_season = 1L,
++    n_fishery = 1L, n_age = n_age,
++    catch_obs_ysf = array(50, c(1, 1, 1)), catch_units_f = 2L
++  )
++  N <- array(100, c(2, 1, n_age))
++  sel_fya <- array(c(0.05, 0.1, 0.1), c(1, 1, n_age))
++  hr <- get_harvest_rate(data, 1, 1, N, sel_fya, array(1, c(1, 1, n_age)))
++  Nsum <- sum(N[1, 1, ] * sel_fya[1, 1, ]) + 1e-6
++  expect_equal(as.numeric(hr$h_rate_a), 50 / Nsum * as.numeric(sel_fya[1, 1, ]),
++               tolerance = 1e-12)
++  expect_lt(max(hr$h_rate_a), 0.25)
++  expect_gt(hr$penalty, 0)  # posfun still sees sum(F) > 1
++})
++
++test_that("the cap leaves slack rates bit-for-bit unchanged and holds large ones", {
++  h <- matrix(c(0, 1e-12, 1e-9, 0.1, 0.3, 0.4), nrow = 2)
++  expect_identical(cap_harvest_rate(h), h)
++  big <- matrix(c(5, 7, 1e7, 1e11), nrow = 2)
++  capped <- cap_harvest_rate(big)
++  expect_true(all(colSums(capped) < 1))
++  expect_true(all(colSums(capped) > 1 - 1e-3))
++  expect_equal(capped[1, ] / capped[2, ], big[1, ] / big[2, ])
++})
+-- 
+2.43.0
+

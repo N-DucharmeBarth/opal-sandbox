@@ -75,3 +75,5 @@ New tests: `test-selectivity-units.R` (round trips, curves, bounds, clamp, grid,
 ## Rebase onto dev 361e3e9 (#336 merged)
 
 Two conflicts, both kept on both sides: the finite-init check in `.opal_setup_check_parameter_values()` (#336's precomputed `est[i]` plus `!is_sel[i]`) and the "elsewhere" list of `test-opal-setup-catalogue.R` (`setup_dispersion_unused` and `config_selectivity_clamped`). #336's `.opal_setup_effective_estimate()`, the unused-dispersion rule and the fished-fleet check are unchanged. After the rebase the full suite has 0 failures (11 skips). Head: ec833ff, on `337-selectivity-impl` and `tmp-337-rebased`.
+
+R CMD check with tests on ec833ff (rebased): 0 errors, 0 warnings, 2 notes. io_yft setup: 5 interleaved rounds, +3.8% on the median, selectivity code about 0.4% of one call by Rprof; no `tmp-337-setup-perf` branch made.

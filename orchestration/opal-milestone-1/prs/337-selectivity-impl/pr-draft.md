@@ -41,11 +41,11 @@ Timing and memory against dev 361e3e9 (rebased; `bench::mark` medians of 5 runs 
 | io_yft obj / build, MB | 9.59 / 36618.53 | 9.59 / 36618.53 |
 | io_yft build, s | 15.84, 15.95 | 15.27, 16.40 |
 
-An earlier run (before the rebase) put io_yft setup at 5.58 and 6.06 s against 5.57 and 6.15 s for dev, so the +5 to +10% of this one is within the machine's noise, but a CI timing A/B should confirm it.
+Five interleaved rounds of io_yft `opal_setup()` (median of 3 calls each, seconds): dev 6.77, 6.85, 6.09, 7.08, 8.23 (median 6.85); branch 7.89, 6.78, 6.97, 7.11, 7.82 (median 7.11, +3.8%, inside the round-to-round spread of about 30%). An `Rprof` of one branch call (7.76 s) puts all the selectivity conversion code (`.opal_adapter_selectivity*`, `.opal_sel_*`) at about 0.03 s (0.4%), so no grid cache is needed.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally: `R CMD check` with the full test suite (vignettes skipped, `quarto` not installed in the session) gives 0 errors, 0 warnings and 2 notes (before the rebase onto 361e3e9; after it the full suite gives 0 failures, 11 skips) (the hidden `.renvignore`; `head` and `tail` without an import in the composition code), none from this change. The extended tests of `test-io-yft-new-interface-*.R` and `test-io-yft-matches-0.2.0.R` pass with `OPAL_EXTENDED_TESTS=true`.
+- [x] `devtools::check()` passes locally: `R CMD check` with the full test suite (vignettes skipped, `quarto` not installed in the session) gives 0 errors, 0 warnings and 2 notes, and was rerun on the rebased head ec833ff with the same result (the full suite alone: 0 failures, 11 skips) (the hidden `.renvignore`; `head` and `tail` without an import in the composition code), none from this change. The extended tests of `test-io-yft-new-interface-*.R` and `test-io-yft-matches-0.2.0.R` pass with `OPAL_EXTENDED_TESTS=true`.
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded: no output changes; assertions that compared recomputed `par_sel` bit for bit use 1e-12, as 5.12a says natural → engine round-trips to rounding of the slot, and two tests of a configuration with no length grid expect no selectivity rows (B1)
 - [x] Backward compatibility considered, and any breaking change documented: a stored `opal_config` of format 1 must be rebuilt (`opal_config()`, then `init_from()` a fit); stored fits and model contract v6 are unaffected
 - [x] Roxygen documentation regenerated if signatures changed

@@ -323,7 +323,8 @@ pilot review with the later Gemini review at the wave clean-up.
 >    and labels against the numbers they come from (e.g. R0 in the stated
 >    count unit). For several models or objects, check they are aligned on
 >    calendar time and named series, not on internal step or row numbers.
-> 6. **Docs against code.** Roxygen, NEWS text (in pr-draft, read in pass 2),
+> 6. **Docs against code.** Articles and reports put data, fits and diagnostics before stock status (diagnostics-forward; legacy comparisons may show management quantities alongside, but fits still lead).
+>    **Also:** Roxygen, NEWS text (in pr-draft, read in pass 2),
 >    CONFIG-SPEC rows and messages: each must say what the code does.
 >
 > **Pass 2: the tests and the worker's claims.** Now read the PR's tests,

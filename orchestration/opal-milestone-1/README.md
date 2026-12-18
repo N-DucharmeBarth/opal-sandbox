@@ -279,6 +279,8 @@ Once milestone 1 has merged (#242-#248), check the new interface on every opal c
   * Review: every PR that touches engine files gets a readability check against these points, reported as a design question.
   Also add a line to §5.8 (code structure) pointing to it, and the review row in §1. Goes into the end-of-wave DESIGN PR; the pre-PR reviewer prompt applies it from now on.
 
+* **Diagnostics-forward presentation (user, 2026-12-18).** opal is a diagnostics-forward platform: its tools help analysts find and diagnose problems, with a statistically sound model as the goal. Proposed text for DESIGN §2 (a principle or a line under principle 1) and the article guidelines: in every article, vignette and report, data, fits and diagnostics come before stock status; management quantities (biomass, depletion, status against reference points) come after. Exception, stated in the article: bridging analyses and comparisons with legacy platforms show the management quantities alongside, because matching them is the point, but fits and diagnostics still lead. Reviewers check article section order against this. First case: `vignettes/io-yft-ss3-comparison.qmd` puts stock status before the fits and diagnostics (reorder; cleanup backlog).
+
 * From the #248 usability review: the default selectivity priors (should well-informed slots get a weaker prior, or none?), the user origin of rows that verbs copy (the defaults message under-reports), and engine argument names in exported helpers (`get_bias_adj_vector()`).
 * DESIGN §5.7 and App. A sdreport cost: the derived-uncertainty prototype on io-yft measured a fixed re-tape of 10-17 s plus about 2 ms per reported value, not 0.02-0.06 s per value. #303's text quotes 0.06 s.
 

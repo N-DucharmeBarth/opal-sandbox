@@ -1,0 +1,60 @@
+# Milestone 1 cleanup: catch validation, recovery advice, composition reservation rename (#338)
+
+Closes #338.
+
+The cleanup PR of milestone 1: the follow-ups of the 0.2.3 release review (#338), the held review nits, the rename of the reserved composition distribution and a few small classed errors. No engine change; no bundled fit changes.
+
+## What changes
+
+**Catch validation and messages (#338)**
+* The non-finite catch message is worded per value. NA, NaN and `+Inf`: "cannot be evaluated". `-Inf`: "is treated as no catch for the whole fleet, which changes the model". Both groups present give two warnings (and one error text with both sentences). The error names the way out for a stored object, `opal_update(x, data = )`.
+* Catch validation (class `opal_data_catch_invalid`) now also runs wherever the model is evaluated with stored data: `opal_build()` (so `opal_fit()` and the other builders), `opal_profile()` (once, before any point, whatever `prior_mapped_only` is) and `opal_read(rebuild = TRUE)`. A stored object with `-Inf` catch still reads, diagnoses (`opal_diagnose()`, `opal_check()`) and accepts `opal_update(priors = , lambdas = )`.
+* `max_relative_catch_error` compares `"negative-changes-fleet"` cells with 0, as it does the warning-only cells. `passes` does not change.
+* `.opal_read_check_args()` drops the unsupported `makeadfun_args` entries by position, then renames the rest, so two abbreviations of one argument (`p` and `prof`) no longer drop the wrong entry; the printed snippet runs. Later entries naming an argument already named (`r` and `ri`) are dropped with a note.
+* `opal_from_fit()` (and so `opal_save()` of a legacy fit) gives the same recovery advice as `opal_read()`.
+
+**Reserved composition distribution.** `"dirichlet_multinomial_saturating"` is now `"dirichlet_multinomial_linear"` (SS3 `CompError 1`, concentration n x theta x p). `"dirichlet_multinomial"` is documented, in `?weights` and CONFIG-SPEC, as the saturating form (`CompError 2`). Unreleased, so no deprecation.
+
+**Classed errors and messages**
+* `opal_obj()`: `opal_obj_index_q_length` when `length(parameters$log_cpue_q)` is neither 1 nor `data$n_index`.
+* `opal_obj()`, `opal_update()`, `opal_build()`: `opal_bounds_layout` for supplied bounds whose length is not the number of estimated parameters, naming them.
+* The `opal_read()` recovery hint resolves model labels with `.opal_stored_model()` (so `"WCPO-BET"` and `"OPAL_BASELINE"` keep their model) instead of an inline lowercase list.
+* `opal_check()` names "the free parameters" in the failure line, as the passed line does; the Hessian-test catch is documented as taking any error of `.opal_hessian_pd()`.
+* `summary.opal_obj()` `@return` describes `at_bounds`.
+* `opal_read(rebuild = TRUE)` builds the runtime once at `opal.runtime_cache_size = 0`.
+
+**Docs.** `?opal_data` and the argument docs state that `year` is the integer calendar year, within-year timing is `month` or `season` (NA for annual data), never a model step or a fractional year, and that `opal_config(dt, year_start_month)` maps calendar time to steps; a "Time in opal" paragraph and a quarterly example; a one-line note in the verb examples. The README quick start passes `newton_steps = 5L` so it passes `opal_check()` (the default is unchanged).
+
+**Tooling.** The benchmark baseline's top-level metadata names the CPU models of the runs it combines (hosted runners mix AMD and Intel); a test that `dev/run-benchmark-ab.R` sets `OPAL_BENCHMARK_LAYER`.
+
+## Performance
+
+`opal_build()` and `opal_obj()` run one scan of the catch array and one length check more. Medians of two runs each (this container; `bench::mark`, setup and build of the benchmark's `opaka` and `io_yft` configurations), dev 361e3e9 versus this branch:
+
+| Case | dev time | branch time | dev mem_alloc | branch mem_alloc |
+|---|---|---|---|---|
+| opaka `opal_setup()` | 0.215 s | 0.218 s | 14.7247 MB | 14.7247 MB |
+| opaka `opal_obj()` | 8.0 ms | 7.5 ms | 1.3895 MB | 1.4127 MB |
+| opaka `opal_obj()` + `opal_build()` | 0.792 s | 0.832 s | 225.472 MB | 225.482 MB |
+| io_yft `opal_setup()` | 6.65 s | 6.93 s | 1644.930 MB | 1644.935 MB |
+| io_yft `opal_obj()` | 35.6 ms | 34.2 ms | 9.5669 MB | 9.5669 MB |
+| io_yft `opal_obj()` + `opal_build()` | 12.25 s | 12.42 s | 28461.43 MB | 28461.52 MB |
+
+No change beyond the run-to-run noise in time; memory differs by at most 0.09 MB (0.0003%) on the largest case.
+
+## Tests
+
+`tests/testthat/test-cleanup-338.R` (new), with edits to test-biological-validation.R, test-makeadfun-args-reserved.R, test-opal-setup.R and test-benchmark-models.R. The spec test author's tests are reconciled in `test-reconciliation.md`.
+
+## NEWS
+
+* Invalid observed catch is checked wherever the model is evaluated with stored data: `opal_build()`, `opal_fit()`, `opal_profile()` and `opal_read(rebuild = TRUE)` reject NA, NaN and infinite catch with `opal_data_catch_invalid`. The message now says that `-Inf` is treated as no catch for the whole fleet, which changes the model, and that the other values cannot be evaluated; `max_relative_catch_error` compares `"negative-changes-fleet"` cells with 0.
+* The recovery advice for a `makeadfun_args` entry that opal does not support drops the right entry when two abbreviations name one argument, and is given by `opal_from_fit()` and `opal_save()` of a legacy fit as well as by `opal_read()`.
+* The reserved composition distribution `"dirichlet_multinomial_saturating"` is renamed `"dirichlet_multinomial_linear"` (SS3 `CompError 1`); `"dirichlet_multinomial"` is the saturating form (`CompError 2`).
+* New classed errors `opal_obj_index_q_length` (`parameters$log_cpue_q` of the wrong length) and `opal_bounds_layout` (supplied bounds that do not match the estimated parameters).
+* `?opal_data` states that `year` is the calendar year and timing within it is `month` or `season`.
+* The README quick start passes `newton_steps = 5L`.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2KS7Gaei9BWqHi64q2

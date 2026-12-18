@@ -196,3 +196,20 @@ x <- io_len; bw <- 5; lim <- 0.99 * max(x) - bw
 eng <- c((198 - mean(x)) / sd(x), 0, 0, 0, -9, -9)
 cat(sprintf("DN peak 198 cm (limit %.1f cm): finite curve = %s, max %.5f\n", lim,
             all(is.finite(sel_double_normal(x, eng))), max(sel_double_normal(x, eng))))
+
+# ---- plausibility guard (spec: setup_selectivity_implausible_width), IO yellowfin fishing_ll_1 grid
+guard <- function(form, nat, x) {
+  xmax <- max(x); span <- diff(range(x))
+  switch(form,
+    logistic = nat[1] + nat[2] > xmax,
+    double_normal = nat[3] > span || nat[4] > span,
+    double_richards = nat[1] + nat[2] > xmax || nat[5] > span)
+}
+ok  <- c(52.85, 79.65, 0, 0, 0, 0)          # the data-derived start: L95 = 132.5 cm
+bad <- c(52.85, 200, 0, 0, 0, 0)            # L95 = 252.85 cm > 202.5
+cat(sprintf("\nGuard, logistic start (L95 %.1f cm, largest grid value %.1f): fires = %s\n", sum(ok[1:2]), max(io_len), guard("logistic", ok, io_len)))
+cat(sprintf("Guard, logistic l95_minus_l50 = 200 cm (L95 %.2f cm): fires = %s\n", sum(bad[1:2]), guard("logistic", bad, io_len)))
+dn_ok  <- c(132.5, 0.018, 79.65, 10.24, 1.2e-4, 1.2e-4)
+dn_bad <- c(132.5, 0.018, 250, 10.24, 1.2e-4, 1.2e-4)
+cat(sprintf("Guard, double normal start widths (span %.0f cm): fires = %s; ascending_width 250 cm: fires = %s\n",
+            diff(range(io_len)), guard("double_normal", dn_ok, io_len), guard("double_normal", dn_bad, io_len)))

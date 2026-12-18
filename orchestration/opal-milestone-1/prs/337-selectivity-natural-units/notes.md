@@ -103,6 +103,10 @@ Sentinel prior term: engine value -999 centre -999: -1.6121; clamped value -700 
   (clamping only init would give the centre expit(-999) = 0 on the probability scale: setup_prior rejects it)
 Bundled fit, DN fleet end slot at the bound 7: expit then logit error 4.6e-14
 DN peak 198 cm (limit 195.5 cm): finite curve = TRUE, max 0.99992
+
+Guard, logistic start (L95 132.5 cm, largest grid value 202.5): fires = FALSE
+Guard, logistic l95_minus_l50 = 200 cm (L95 252.85 cm): fires = TRUE
+Guard, double normal start widths (span 190 cm): fires = FALSE; ascending_width 250 cm: fires = TRUE
 ```
 
 ## Places that read or write selectivity slot values (sizing for step (b))

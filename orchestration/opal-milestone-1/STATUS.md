@@ -574,3 +574,5 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * #342 posted (draft 31). Brief: prs/342-plots-configured/brief.md.
 * 00:49: #342 worker started: session_01DnfY2HXJGEey4X4AFS6eyr (Sonnet). Waiting for its design message.
 * 00:52: #342 design approved. Plot metadata is derived from x$configuration rather than stored as plot_meta (a minimal addition under configuration if needed, round-tripped through opal_save/opal_read). One CPUE panel per season. Composition and OSA plots go to 1b unless the article uses them.
+* 01:20: the Gemini review of PR 341 is in: 4 blocking, 5 should-fix, 4 nits, 3 DQs, all verified. Triaged in prs/336-verb-gaps/gemini-review.md: all fixed. The effective-estimate rule is centralised in setup; a new composition row inherits the component's distribution; initial_f = 0 is allowed and fixed; dispersion is keyed by (target, group). DQ3 goes to 1b.
+* Findings by source on #336: Claude pre-PR 4 should-fix + 6 nits; Gemini 4 blocking + 5 should-fix, none overlapping. Gemini again found classes Claude missed: legacy-import paths, shape edge cases, downstream consumers of the estimate flag.

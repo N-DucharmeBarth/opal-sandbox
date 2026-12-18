@@ -30,10 +30,15 @@ Part of #337 (milestone "Configuration contract and stage 1a"), step (a), the sp
 * logit slots: 4.6e-14 at 7, 2.2e-10 at 15; the clamp and the prior term of a -999 sentinel; the plateau-near-the-top and width-guard examples on the IO grid;
 * IO yellowfin numbers behind the decisions: grid SD 57.0 cm, so the default SD 2 on a location is 114.0 cm; double normal half-width vs Gaussian SD 1.177.
 
+## Catalogue test
+
+`tests/testthat/test-opal-setup-catalogue.R` requires every section 9.4 id to be tested unless its row says "from stage N". The seven new ids (`setup_selectivity_value`, `_no_grid`, `_plateau`, `_implausible_width`, `_outside_grid`, `_grid`, `config_selectivity_clamped`) carry "(from stage 1a, #337 step b; not raised yet)" in their Condition cell. Step (b) removes the markers and registers the ids in `setup_catalogue_tested` with their tests. The test itself is unchanged and passes with this branch.
+
 ## Reviews
 
 * An independent Opus spec review: 0 blocking, 7 should-fix, 8 nits, 4 design questions; the conversions and the objective-identity argument were confirmed independently. All were addressed (peak near the grid top is a message; priors kept on unused and fixed slots; `logitnormal`; no `opal_config_upgrade()`; distinct Richards width names; the clamp rule; fit outputs in natural units; deviation scale, the six fixed slots, independence from the engine's scaling).
 * A fix check: go, after two text fixes (R11 for `logit`; the clamp covers the prior centre and bounds), made.
+* A Gemini review (user-run): 5 blocking, 7 should-fix, 4 nits, 4 design questions, all verified numerically and applied (no-grid rule, fit outputs, infinite bounds, tolerance at the default bounds, selectivity prior types, singularities and the log-row upper clamp, and more).
 
 ## Step (b)
 

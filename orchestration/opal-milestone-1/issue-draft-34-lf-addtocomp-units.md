@@ -2,6 +2,8 @@
 
 Found in #320 (swpo-alb, annual variant), opal dev 12864ad3.
 
+**Decision (2026-12-18):** document the current behaviour now (roxygen and CONFIG-SPEC, in the #347 PR); fix in stage 1b with the likelihood work, where objectives change anyway. Until then, a difference between a legacy import (numbers in individuals) and an `opal_setup()` build (numbers in thousands) in the composition terms of this size has this reason.
+
 ## Problem
 `lf_addtocomp` (default 1e-8) is documented as "a small constant added to predicted proportions before
 normalisation" (`R/likelihoods.R`, the `@param lf_addtocomp` text). The code adds it to the predicted catch

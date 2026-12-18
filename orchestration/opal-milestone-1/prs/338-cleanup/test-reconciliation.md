@@ -64,3 +64,11 @@ invalid-bounds neighbour, Hessian-error recording, the BLAS ruling, summary Rd,
 7. BLAS: rewritten for the ruling.
 8. ?opal_data: I asked for "1992.25"; the Rd uses "2001.25". Now checks "fractional year".
 9. E: the AMD/Intel note is in `tests/testthat/helper-benchmark.R`, not the script; the test reads there.
+
+## Pilot measures
+* Design errors found before implementation: 2 (A6 named opal_baseline as the -1 holder, but wcpo_bet is; the design named a class `opal_makeadfun_unsupported_args` that does not exist).
+* Spec tests failing on the worker's code: 0 (9 failed on the first run, all test bugs, fixed).
+* Disagreements: 2, both ruled (opal_update() will raise `opal_obj_index_q_length`; the worker's failure-line wording stays and its test string is adjusted).
+* New regression tests: 38 (15 more duplicate worker tests).
+* Spec tests that failed on dev: 32 of 55, i.e. they exercise the new behaviour.
+* My time: roughly 1.3 hours from the brief to the reconciliation table.

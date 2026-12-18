@@ -42,6 +42,15 @@ Patches (sandbox branch `claude/opal-engine-study-engine-bugs`, `orchestration/o
 
 The cap adds about 8 vector operations per age and season: tape +49% on opaka (74,009 -> 110,311), +28% on the age-based io-yft fit (899,982 -> 1,154,144, close to the 1.2e6 gate in `test-atomic-matmul.R`), +9.6% on WCPO bigeye. Gradient time +5-25% (measured under load; indicative). The benchmark smoke A/B on the PR is the measurement; the PR text needs a `Performance rationale:` line and the `performance-accepted` label if a gate trips. Whether a robustness fix that changes no current fit is worth that cost, or a cheaper cap that gives up bit-identity of slack fits is preferred, is a maintainer decision.
 
+## Decisions for the user (before the PR)
+
+1. **Cost.** Choose one of:
+   * (a) the proposed per-age cap, with tape +10-49% and gradient time +5-25%, and slack fits bit-identical;
+   * (b) a cheaper cap that gives up bit-identity of slack fits, with tape and timing to be measured;
+   * (c) no cap change now: fix only the attach retry, and document that the cap is a penalty, not a cap. Random-effect fits then still fail where the attach start overshoots, until the retry catches it.
+2. **NEWS wording.** The two entries in the Acceptance section, as drafted or edited.
+3. **Model contract.** Keep v6 (no stored fit changes; the model changes only where the cap binds, where it was NaN before) or bump it.
+
 ## Acceptance
 
 * `do_dynamics()` and `get_harvest_rate()`: no harvest rate at or above 1 and no negative number at age for any parameter value; finite objective and gradient where the catch exceeds the stock (opaka with `log_B0` lowered by 1 to 3; io-yft at its optimum with deviations at 0).

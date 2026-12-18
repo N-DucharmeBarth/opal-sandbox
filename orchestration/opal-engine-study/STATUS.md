@@ -42,3 +42,4 @@ Budget: three Sonnet workers (V continuing, A, B) and one Opus review, as in the
 * 2026-12-18 23:25: reviewer brief written (brief-r-independent-review.md: raw material only, 13 claims, snippets required); path sent to the parent with "worker results in".
 * 2026-12-18 23:50: report-revision.md drafted (diagnostics-first order); review verdicts and the WCPO paragraph pending.
 * 2026-12-19 00:10: issue drafts 2 (bias adjustment by mode), 3 (#340 comment), 4 (MCMC without optimiser bounds) and stage-1b-notes.md written; all pending the review's verdicts and the WCPO diagnostic before the parent milestones.
+* 2026-12-19 00:15: parent started reviewer R (Opus, session_01DnfY2EuZ8ZbtnH8aDeq5n6), reporting here. Draft 1 gains a 'Decisions for the user' section (cost options a-c, NEWS, contract) for the parent to put to the user.

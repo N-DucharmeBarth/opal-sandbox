@@ -23,3 +23,8 @@ Budget: three Sonnet workers (V continuing, A, B) and one Opus review, as in the
 * 2026-12-18 20:40: create_session refused (lineage depth 8 = limit): this session cannot start sessions. A and B run as background Sonnet subagents in this container (R installed here, 4 cores shared; separate worktrees and branches; they report by their final reply). The Opus review (R) will also be a subagent. V narrowed by message (task 1 variant d: diagonal scaling + warm start, TMB inner solver; task 3 with 14-15 fixed, sub-bin widths bounded, no sampler bounds; wcpo-bet dropped) and told to report here.
 * 2026-12-18 20:55: read the shared report (Claude Doc DJynK3sh5pAgAshVnr2wyb, rev 13) for the revision's section map. Drafted issue-draft-5 (zero-count cells) from V's task-4 table; numbers to recheck against V's results.md.
 * 2026-12-18 21:00: parent (user decision): the Opus review is required, fresh session, unanchored brief; run after A, B, V and before report-revision.md goes to the parent; disagreements with V that change a conclusion go to the parent (user may run a Gemini tie-break). Parent will create the session from my brief file path.
+* 21:04 Parent relays a user principle for report-revision.md and figures:
+  diagnostics first (model fit, convergence and MCMC diagnostics,
+  bias-adjustment and estimation-mode checks), then management quantities
+  (B0, depletion, MSY) as the comparison across estimation modes. Section
+  order of the revision changes accordingly.

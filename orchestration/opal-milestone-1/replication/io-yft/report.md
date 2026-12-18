@@ -42,7 +42,7 @@ From the stored start values (`x$parameters`, not the optimum), with the case st
 | F1_C2 | 14920.5695 | 14406.5848 | 14406.5848 | 0 | 1.1e-11 | 0 | converged, passes | positive definite | 107 s |
 | F2_AGESF | 15661.2025 | 15601.9872 | 15601.9872 | 3.6e-12 | 1.1e-11 | 2.4e-12 | converged, passes | positive definite | 116 s |
 
-Derived quantities (`opal_report()`), refit against stored, maximum relative difference over the series: spawning biomass, static and dynamic depletion, recruits (`number_ysa` age class 1), harvest rate by age, predicted catch, predicted CPUE, B0 and R0 are 0 for F1 and at most 1.7e-13 for F2 (`results/05-refit-vs-stored-derived.csv`). B0 is 4,095,646 (F1) and 4,100,026 (F2). The refit is the stored fit, so there is no stock-status difference to report. The stored fits' own `opal_check()` already uses the "converged" wording of #325; no wording difference.
+Derived quantities (`opal_report()`), refit against stored, maximum relative difference over the series: spawning biomass, static and dynamic depletion, recruits (`number_ysa` age class 1), harvest rate by age, predicted catch, predicted CPUE, B0 and R0 are 0 for F1 and at most 1.7e-13 for F2 (`results/05-refit-vs-stored-derived.csv`). B0 is 4,095,646 (F1) and 4,100,026 (F2). The refit is the stored fit, so there is no stock-status difference to report. Wording: the stored fits' validation record has no `status` field (it was written by 0.2.x before #288/#325 added it, and has no `at_bounds` entry); rerunning `opal_check()` on the stored C2 under this build gives "converged", as do both refits. The record's version tag is still `opal_validation_v3`. No status differs between stored and refit. (The terminal columns of `results/05-refit-vs-stored-check.csv` are the last element of the series, year 257, a projection step; use the year 256 values in this report.)
 
 The refit does not exercise the multistart path or the start check beyond the legacy start; the start objective printed by the script is the same function value the legacy model gives at those values.
 
@@ -67,7 +67,7 @@ The script runs the Part 2 chunks of opal's `dev/vignettes/io-yft-matches-0.2.0.
 | lp_init_rec | 11.42716 | 11.42716 | 0 |
 | lp_penalty | 0 | 0 | 0 |
 
-Both have 310 free parameters. Gradients: the two models give the same set of 310 gradient components (sorted values differ by at most 6e-13), but not in the same positions: the verb-built model orders the `par_sel` elements differently from the 0.2.0 layout (the largest components, 3.4e-6, sit at positions 268 and 282). Compare gradients by sorted value or by name and slot, not by position; this is #348's engine-position problem seen from the other side. The 3.4e-6 gradient is the legacy reference's, whose three mirrored initial F are set to -Inf (the article's choice); the stored fit's gradient is 1e-11.
+Both have 310 free parameters. Gradients: the two models give the same set of 310 gradient components (sorted values differ by at most 6e-13), but not in the same positions: the verb-built model orders the `par_sel` elements differently from the 0.2.0 layout (the largest components, 3.4e-6, sit at positions 268 and 282). Compare gradients by sorted value or by name and slot, not by position; related to #348's outputs by engine position. The 3.4e-6 gradient is the legacy reference's, whose three mirrored initial F are set to -Inf (the article's choice); the stored fit's gradient is 1e-11.
 
 ### Which differences are model choices of the article, which are interface limits
 
@@ -93,7 +93,7 @@ Nothing in C2 is inexpressible; the table edits above give the model exactly.
 
 ## 4. OSA and simulation (`04-osa-simulation.R`, `results/04-*`)
 
-**OSA** (`opal_osa(fit, seed = 123)`, 20 s each) runs on both refits and writes SDNR and intervals per dataset (`results/04-osa-summary-<fit>.csv`, `04-osa-sdnr-<fit>.png`). Fixed-effect OSA uses the exact conditional CDFs; compositions are rounded to integers for the PIT (a message says so), and for F2 the message says fractional observation lambdas tempered the estimates (the index size compositions have lambda 0.51).
+**OSA** (`opal_osa(fit, seed = 123)`, 20 s each) runs on both refits and writes SDNR and intervals per dataset (`results/04-osa-summary-<fit>.csv`, `04-osa-sdnr-<fit>.png`). Fixed-effect OSA uses the exact conditional CDFs; compositions are rounded to integers for the PIT (a message says so), and for F2 the message says fractional observation lambdas tempered the estimates.
 
 | dataset group | F1_C2 | F2_AGESF |
 |---|---|---|
@@ -113,7 +113,7 @@ The CPUE SDNRs below 1 (0.64 to 0.81) say the index is fitted more closely than 
 | F1_C2 | 14696.19 | 1.2e-11 | converged | -8.0% | -3.4% | 0.307, 0.323 | 18.0% | 87 s |
 | F2_AGESF | 15790.53 | 6.7e-12 | converged | +0.05% | +1.9% | 0.364, 0.371 | 12.5% | 81 s |
 
-One data set per fit is a smoke test, not a performance estimate: the relative errors of one replicate say nothing about bias. Terminal values are the last element of `spawning_biomass_y` and `static_depletion_y` (`n_year`, year 256); the dev article quotes depletion at `length - 1`, so its terminal depletion is 0.307 for C2 where the table shows the same estimate-year convention. Use one convention in any later summary.
+One data set per fit is a smoke test, not a performance estimate: the relative errors of one replicate say nothing about bias. Terminal values are element 256 (`n_year`, the last observed year) of `spawning_biomass_y` and `static_depletion_y`; both series have 257 elements, the last being a projection step (C2: depletion 0.307 in year 256, 0.329 in year 257).
 
 ## 5. Gaps and frictions
 

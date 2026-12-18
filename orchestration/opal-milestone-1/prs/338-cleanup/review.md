@@ -317,3 +317,72 @@ remedy fits (I ran it: it does).
 * `?opal_data` example runs; README quick start fit passes `opal_check()`.
 * Bounds error with random effects counts the fixed effects only (52 of 127 for random
   `rdev_y`).
+
+---
+
+## Fix check 1 (fork `tmp-338-review-fixes` at 7710955, one commit on 1394dc2)
+
+**Verdict: ready.** Every should-fix is fixed as ruled. Each fix has a test that fails
+when the fix is reverted. The full suite and R CMD check pass. `upstream/dev` is still
+361e3e9, so the branch is its own merge with dev.
+
+| Finding | Status | Evidence (run on 7710955) | Mutation check |
+|---|---|---|---|
+| S1 index count | fixed | n_index 1 + CPUE index 1:2 + 2 q: builds (67665.47), fits (1832.412, as dev); `opal_update(data =)` OK; q length 3 there: "but the model has 2 indices (`data$n_index` is 1, and the CPUE data go up to index 2)"; lengths 0 and 3 on opaka still refused | `count <- n`: 1 test fails |
+| S2 legacy remedy | fixed | legacy -Inf fit: `opal_read()`, `opal_from_fit()`, `opal_save()` all give the "for a legacy fit, set the cells in `x$data$catch_obs_ysf`, save ... save_opal_fit() ... opal_read()" remedy. **Following it** (`x <- readRDS(f)`, set the cell, `save_opal_fit(x, f2)`, `opal_read(f2)`) gives an `opal_obj`; `rebuild = TRUE` works; `catch_observations_valid` TRUE | drop the `.opal_from_fit` check: 1 test fails |
+| S3 plots exempt | fixed as ruled | stored -Inf fit: `plot_cpue`, `plot_catch` OK; `opal_build/fit/profile/mcmc/jitter/project`, `opal_read(rebuild = TRUE)` refuse; `opal_report/rtmb/osa/diagnose/check/summary/update(lambdas, priors, metadata)` OK (full matrix re-run) | plots back to `catch = TRUE`: 1 test fails |
+| S4 docs | fixed | ?opal_build lists refusing and inspecting functions; ?opal_fit, ?opal_profile, ?opal_io (rebuild, legacy route) and ?opal_obj (all three classes) updated; CONFIG-SPEC rows now match the code ("raised when the object is built"); roxygen-generated Rd committed | n/a |
+| S5 held nits | partly, now stated | #242 r3 N1 (CONFIG-SPEC sentence), N3 (`R/opal-legacy.R:1314`, with test), N4 (§8.4 wording) done; the rest listed under "Left for later" in the pr-draft | N3 guard reverted: 1 test fails |
+| N1 order error | fixed | reordered data-frame bounds: `opal_bounds_layout` "The `bounds` are not ordered like the estimated parameters (...)"; "Supplied" changed to "The" | back to `stop()`: 1 test fails |
+| N3 fallback label | fixed | "of the free parameters" only when `max_gradient_kkt` exists | label always: 1 test fails |
+| N4 example | fixed | comment on `t_start` | n/a |
+| N5 cpu_models | fixed | a full run names only its own CPUs | reverted: 1 test fails |
+| N2 (`x` in snippet), N6 (string-grep test), N7 (`opal:::`), N8 (weights reserved name) | not changed | the pr-draft does not mention them; all four are nits (N8 is pre-existing) | n/a |
+
+**Caller sweep of `.opal_build(catch = FALSE)`.** Its only caller is `.opal_model_input()`
+(`R/plots.R:6`), which only runs for an `opal_obj`. `.opal_model_input()` is called by:
+* `plot_catch`, `plot_cpue`, `plot_initial_numbers`, `plot_hrate`, `plot_recruitment`
+  (`R/plots.R:31-328`): inspection, as ruled.
+* `.opal_projection_input()` (`R/opal-projections.R:7`, `:30`). Line 7 is reached only
+  for input that is not an `opal_obj`. Line 30 runs after `opal_build(data)` at line 12,
+  which has already refused.
+* `project_selectivity()` (`R/projections.R:245`). This is the one projection function
+  that reaches `catch = FALSE`: given an `opal_obj` with -Inf catch, it is not refused.
+  It projects selectivity from the report, which catch does not enter, and neither the
+  refusing nor the inspecting list names it. Nit: add it to ?opal_build's inspection list.
+
+No other caller exists: `opal_build()` is the only wrapper, and it always passes
+`catch = TRUE`. Skipping the check never caches a "checked" state that would bypass it
+later: `opal_build()` checks the catch before it looks at the cache, and
+`opal_read(rebuild = TRUE)` checks the catch itself.
+
+**New nits** (non-blocking):
+* NEWS in the pr-draft now has two catch bullets that overlap: the first still lists four
+  functions, the new second one lists them all. Merge them.
+* The legacy remedy says "save the fit with save_opal_fit()". Saving back to the same
+  file needs `overwrite = TRUE`; the error says so, but the remedy could too.
+* The worker's notes.md was not updated for this round (the pr-draft was).
+
+**Full suite** (fresh clone at 7710955, `NOT_CRAN=true`, `OPAL_SOURCE_ROOT` set,
+`devtools::test()`): 1190 tests, 0 failures, 0 errors, 11 skipped. The skips are the
+extended io_yft replication and refit tests, the benchmark gate, the installed-package
+stage-load test, the wcpo_bet `len_lower` case, the baseline quickstart refit and two
+opaka self-test plumbing tests. All are gated by environment variables or extended-test
+flags, as on dev.
+
+**R CMD check** (`--no-manual --ignore-vignettes`, with tests): Status 2 NOTEs, both
+from code this PR doesn't touch: the hidden file `.renvignore`, and `head`/`tail` with no
+visible global function definition (`R/composition-schemes.R`, `plot_composition`).
+
+**Memory against dev** (`bench::mark`, `opal.runtime_cache_size = 0`; times were taken
+while the suite ran, so only memory is compared):
+
+| case | dev mem_alloc | fix mem_alloc |
+|---|---|---|
+| opaka `opal_obj()` | 0.4420 MB | 0.4455 MB (+0.8%) |
+| opaka `opal_build()` | 203.706 MB | 203.710 MB |
+| io_yft `opal_obj()` | 8.413 MB | 8.420 MB (+0.08%) |
+| io_yft `opal_build()` | 36437.90 MB | 36438.00 MB |
+
+These are well inside the +10% gates. The `opal_obj()` increase comes from the index
+scan of the q-length check. `opal_setup()` is unchanged.

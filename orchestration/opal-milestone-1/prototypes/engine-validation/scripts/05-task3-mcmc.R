@@ -9,7 +9,7 @@ cat("n par", length(obj$par), " fn", obj$fn(obj$par), " max|gr|", max(abs(obj$gr
 th <- obj$par; nm <- opal:::.opal_expand_parameter_names(names(th)); b <- m$bounds; bn <- b$names %||% names(b$lower)
 lower <- rep(-Inf, length(th)); upper <- rep(Inf, length(th)); i <- match(nm, bn); lower[!is.na(i)] <- b$lower[i[!is.na(i)]]; upper[!is.na(i)] <- b$upper[i[!is.na(i)]]
 cat("bounded parameters:", sum(is.finite(lower) | is.finite(upper)), "\n")
-args <- list(obj = obj, num_samples = ndraw, num_warmup = warm, chains = chains, cores = min(chains, 4), init = "last.par.best", laplace = FALSE, seed = seed, refresh = 0, print = FALSE, skip_monitor = FALSE, control = list(adapt_delta = 0.9))
+args <- list(obj = obj, num_samples = ndraw, num_warmup = warm, chains = chains, cores = min(chains, 4), init = "last.par.best", laplace = FALSE, seed = seed, refresh = as.integer(Sys.getenv("EV_REFRESH", "0")), print = FALSE, skip_monitor = FALSE, control = list(adapt_delta = 0.9))
 if (variant == "dense") {
   t <- system.time({ H <- obj$he(th); H <- (H + t(H)) / 2; Qinv <- solve(H) })[[3]]; ev <- eigen(H, only.values = TRUE)$values
   cat("Hessian s", t, " eig range", range(ev), "\n"); args <- c(args, list(metric = "dense", skip_optimization = TRUE, Q = H, Qinv = Qinv))
@@ -23,6 +23,6 @@ S <- list(variant = variant, chains = chains, warm = warm, ndraw = ndraw, sec = 
   n_rhat_gt_1.01 = sum(mon$rhat > 1.01, na.rm = TRUE), monitor = mon, lower = lower, upper = upper)
 d <- res$samples; if (length(dim(d)) == 3) { dm <- apply(d, 3, function(z) z); S$frac_outside_bounds <- mean(apply(dm, 1, function(r) any(r < lower | r > upper))); S$n_outside_each <- colSums(sweep(dm, 2, lower, "<") | sweep(dm, 2, upper, ">")) }
 S$mon_sigmaR_note <- "sigma_R fixed"
-saveRDS(S, file.path(OUT, sprintf("t3-mcmc-%s.rds", variant))); saveRDS(res$samples, sprintf("/home/user/work/s/t3-draws-%s.rds", variant))
+saveRDS(S, file.path(OUT, sprintf("t3-mcmc-%s%s.rds", variant, Sys.getenv("EV_TAG", "")))); saveRDS(res$samples, sprintf("/home/user/work/s/t3-draws-%s%s.rds", variant, Sys.getenv("EV_TAG", "")))
 cat(sprintf("RESULT %s: max rhat %.3f  min ess_bulk %.0f  min ess_tail %.0f  divergent %d / %d (%.2f%%)  leap %s  step %s  wall %.0f s\n", variant, S$rhat_max, S$ess_bulk_min, S$ess_tail_min, sum(divs), sum(nd), 100 * S$div_rate, paste(round(S$leap, 1), collapse = " "), paste(round(S$step, 3), collapse = " "), t))
 print(head(mon[order(mon$ess_bulk), c("variable", "rhat", "ess_bulk", "ess_tail")], 12))

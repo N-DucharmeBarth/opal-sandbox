@@ -9,7 +9,7 @@ t1 <- data.frame(model = S$model, random = S$n_random, variant = S$variant, done
   hessians = ifelse(is.na(S$hessians), "", S$hessians), fit_s = f(S$fit_sec), objective = f(S$objective, 4), load = ifelse(is.na(S$load_end), "run", f(S$load_end, 1)))
 out <- c(out, "### Task 1 fits", md(t1), "", "### Task 1 differences (SE units, Schur-complement SE at the reference solution)", md(data.frame(D$model, D$pair, max_diff_SE = f(D$max_diff_se_all, 4), unidentified = D$n_unidentified, at_bound = D$n_at_bound, worst = D$worst_par, objective_diff = g(D$obj_diff))), "")
 # Task 4
-R <- readRDS(file.path(O, "t4-zero-cells.rds")); t4 <- do.call(rbind, lapply(names(R), function(n) { r <- R[[n]]; data.frame(model = n, npar = r$npar, tape_before = f(r$ops_before), tape_after = f(r$ops_after), tape_change = paste0(f(100 * (r$ops_after / r$ops_before - 1), 1), "%"), gr_ms_before = f(r$gr_ms_before, 1), gr_ms_after = f(r$gr_ms_after, 1), gr_change = paste0(f(100 * (r$gr_ms_after / r$gr_ms_before - 1), 0), "%"),
+R <- readRDS(file.path(O, "t4-zero-cells.rds")); t4 <- do.call(rbind, lapply(names(R), function(n) { r <- R[[n]]; data.frame(model = sub("opaka (none)", "opaka (mult)", n, fixed = TRUE), npar = r$npar, tape_before = f(r$ops_before), tape_after = f(r$ops_after), tape_change = paste0(f(100 * (r$ops_after / r$ops_before - 1), 1), "%"), gr_ms_before = f(r$gr_ms_before, 1), gr_ms_after = f(r$gr_ms_after, 1), gr_change = paste0(f(100 * (r$gr_ms_after / r$gr_ms_before - 1), 0), "%"),
   fn_rel_opt = g(r$fn_rel_p), fn_rel_pert = g(r$fn_rel_q), gr_rel_pert = g(r$gr_rel_q), gr_abs_opt = g(r$gr_abs_p)) }))
 out <- c(out, "### Task 4", md(t4), "")
 # Task 2

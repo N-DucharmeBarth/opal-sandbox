@@ -592,3 +592,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * PR 343 opened for the #337 spec (step a, doc-only, head a23162f).
 * 02:38: #336 scoped re-check GO (a8692ca). 336-verb-gaps fast-forwarded 2583552 -> a8692ca by the orchestrator. PR 341 body update command given to the user.
 * 02:43: the user asked for an Opus stand-in for Gemini round 2 on PR 341 (Gemini busy with 343). session_01DnfY2FUwKcPzhZdVneWjqJ: fresh session, same prompt, round-1 findings listed as fixed, earlier reviews unread until done. Output: review-round2.md on claude/opal-milestone-1-336-review-round2.
+* 02:55: user approved reviewer prompt v2 (ORCHESTRATION.md 'Reviewer prompt (v2)'): less context, counterexamples first, entry-path and caller-sweep tables, contributor-style runs, discovery before tests. Pilot on the #342 pre-PR review; compare with Gemini at wave clean-up.

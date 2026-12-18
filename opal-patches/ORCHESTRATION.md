@@ -318,7 +318,12 @@ pilot review with the later Gemini review at the wave clean-up.
 >    from a fresh checkout with plain `devtools::test()` and no environment
 >    variables. Note anything that silently skips. Also check paths, encodings
 >    and quoting that would differ on Windows or macOS.
-> 5. **Docs against code.** Roxygen, NEWS text (in pr-draft, read in pass 2),
+> 5. **Outputs and figures (plot, report or article PRs).** Render the
+>    affected article or figures and look at them. Check axis values, units
+>    and labels against the numbers they come from (e.g. R0 in the stated
+>    count unit). For several models or objects, check they are aligned on
+>    calendar time and named series, not on internal step or row numbers.
+> 6. **Docs against code.** Roxygen, NEWS text (in pr-draft, read in pass 2),
 >    CONFIG-SPEC rows and messages: each must say what the code does.
 >
 > **Pass 2: the tests and the worker's claims.** Now read the PR's tests,

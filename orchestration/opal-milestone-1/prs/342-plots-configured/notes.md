@@ -87,6 +87,13 @@ None of the nits was wrong.
 * **F1:** when the split-year fallback maps a model's differently named indices onto the first model's index (C2's `index_1`..`index_4`, or two surveys that sample different quarters), a message `opal_plot_series_mapped` names the model, its series and the series they are drawn as. It still cannot tell the two cases apart, so it says so and suggests a separate call.
 * **N1:** the "put the model with the most series first" advice is gone with the error it belonged to; the `plot_cpue()` docs describe the union and the mapping.
 
+## Round 2 fixes (branch `tmp-342-round2-fixes`, on dc67867)
+
+* **S1:** with `relative = TRUE` each panel (index, season) has one divisor, the mean of its observed values over the union of times, applied to the observations and to every model's predictions in it. One refinement of the ruling, needed for the article: a model fitted to the same index in other units (C2's index is scaled per quarter) is first put in the units of the panel's first model by the ratio of the two models' observations at the times they share; without shared times the units are taken as the same. For models in the same units this is exactly the ruling. Test with partly overlapping years under the default `relative`: fails on dc67867.
+* **N1:** the split-year mapping goes by month of the year (first model's series of each month of the year, when it has one for each), so a model over other years is mapped. **N2:** documented (the first model's names are kept). **N3:** annual models whose years start in different months get strips naming the months (`ll_cpue | Jul-Jun`). **N4:** the vacuous assertion is gone, the coincidence is asserted, and the article test expects the message. **N6:** the `@details` of each plot say what it draws.
+* **N5 (my choice):** overlapping lines differ in width: the first model widest and drawn first (1.1), the last thinnest and on top (0.4); one model keeps 0.5; the width legend is hidden. All three overlays use the same rule, so the refined model shows as a navy edge around C2's red line. The CPUE legend is titled "Model" like the other two. A linetype for C2 was the alternative; width keeps lines readable where models differ.
+* DQs: no change. Answers if wanted: D1 read the engine output first when 1b provides names; D2 keep area and partition as short vectors like `index_names`; D3 yes, an index group column would remove the mapping heuristic and its message.
+
 ## Verification
 
 Final code `b681e07` on the fork branch.

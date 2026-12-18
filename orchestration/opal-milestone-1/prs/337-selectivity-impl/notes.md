@@ -102,3 +102,7 @@ Review: `review.md` on `claude/opal-milestone-1-337-impl-review` (0 blocking, 7 
 | D1-D4 | routed; no change | |
 
 Decision for the orchestrator: none needed. The Richards `descending_offset` implausible-width wording is unchanged ("still rising"); only the L95 cases changed (N1).
+
+## Head 54a3d39
+
+Round 2 fixes (f7cfc52, `tmp-337-round2-fixes`) and the two tests of `tmp-337-tests` (54a3d39) are on `337-selectivity-impl`; `pr-draft.md` describes that head.

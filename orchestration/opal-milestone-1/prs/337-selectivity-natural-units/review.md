@@ -323,3 +323,81 @@ d. Line 1487: "SS3 conversions write `-999`" is not what the code does.
 
 All five are stated with a recommendation and the trade-off, so the user can
 decide from the text alone. Only nits a and b remain.
+
+# Fix check 2: Gemini items (`tmp-337-spec-gemini` e372edb on a23162f; sandbox 8041677)
+
+Verdict: **go**, after two text fixes (A and B below) that need no
+re-review. Line numbers are in CONFIG-SPEC at e372edb.
+
+## Items against the triage
+
+* All implemented as decided:
+  * blocking B1-B5 (B5 but see B);
+  * should-fix S1-S7 (S2 but see A);
+  * nits N1-N4 (N1 partly, nit a);
+  * DQ1-4 (in §10 items 7-9, and in the verbs for DQ4).
+* The §9.4 rows carry the "not raised yet" marker, and the catalogue
+  exemption applies.
+
+## Checks run
+
+* **Tests.** `spec-check.R` (8041677) at e372edb: rc 0, maximum round trip
+  8.9e-16, every B3/B4/S2 line as stated. The three tests that read
+  CONFIG-SPEC pass at e372edb:
+  * `test-opal-setup-catalogue.R`: 4 tests, 0 failed;
+  * `test-opal-units.R`: 16, 0;
+  * `test-opal-data.R`: 59, 0.
+* **B3, checked independently.** -Inf/Inf map to -Inf/Inf on `none` rows,
+  0/Inf on `log` rows (including the double normal width form) and 0/1 on
+  `logit` rows, with the stable forms (`log(1) - log1p(-1) = Inf`), and back
+  again. Only finite bounds are clamped (line 1546).
+* **B4, checked independently.** Every default engine bound (-7 and 7 on
+  location, width, double normal width and shape slots; -10, -7 and 7 on
+  logit slots) round-trips with error 0, except logit 7 at 4.6e-14. That
+  holds on the IO grid, a 2 cm grid, a mm grid and an age grid in years
+  (worst elsewhere 8.9e-16). So a 1e-12 tolerance detects every default bound
+  with a margin of about 20x. The init clamp is sound: an `init` at the
+  natural bound converts to 7 + 4.6e-14 and is clamped to 7.
+* **S2, checked independently.**
+  * The double normal limb is NaN when `1 - exp(-d^2 / upselex)` rounds to
+    0. Here `d` is the distance from the peak to the first grid value (or
+    from `peak2` to the last), so the condition is `d / width` below about
+    1.3e-8, at any width. For example, on the IO grid it is NaN at `d/w` 1e-9
+    and finite at 1e-8, for widths 1, 10 and 100 cm.
+  * The guard at `1e-6 width` therefore sits about 80x above the singularity
+    and catches it.
+
+## Remaining (text only)
+
+A. **S2: the remedy is backwards, and the upper-clamp justification depends
+   on the peak (lines 1335-1350 and the `setup_selectivity_value` row).**
+   * Remedy: "move the peak off the grid edge or **widen** the limb". The
+     singularity is a small `d / width`, so a wider limb makes it worse. It
+     should read "or narrow the limb".
+   * Clamp justification: "finite to `p` = 37" holds for the interior peak
+     that `spec-check.R` uses. I find NaN at `p` = 30 with the peak 0.01 s
+     from `xmin` (0.57 cm on the IO grid, 5.7 mm on the mm grid), and at
+     `p` = 34 with the peak 10 cm from `xmin`.
+   * The 30 is still a reasonable clamp. What keeps the engine finite is
+     the guard, not the clamp: at `p` = 30 a width is about 1.5e8 cm, so
+     the guard fires for any peak within 150 cm of `xmin`. Say so: "the
+     engine is finite wherever the guard passes (`d / width >= 1e-6`); the
+     clamp 30 only keeps `exp()` finite". Also note that an import clamped
+     to 30 on a double normal width will then get the guard error, which is
+     right for a sentinel.
+B. **R11 (2) (lines 819-822) still pairs `"normal"`, `"student"` and
+   `"beta"` with `"none"` without the B5 exception.** Add "(selectivity rows:
+   `"normal"` only in stage 1a; Student-t and beta reserved until stage 1b,
+   #337)". 5.12a and `setup_prior` already say this.
+
+## Nits (optional)
+
+a. N1: the §6.2 paragraph on `summary.opal_config()` (line 1899) does not yet
+   mention the per-slot readout that 5.12a gives it. Add "per selectivity
+   version, its slots by name in natural units with their priors (section
+   5.12a)".
+b. Line 1565 cites "sections 5.9, 5.12 and 8.5" for the about-5e-14 wording.
+   §5.9 has no bit-for-bit claim. The claims are in §5.12 (line 1219) and
+   §8.5 (lines 2265 and 2272), and both are updated.
+c. R11 (3) says "with a beta or logit-normal prior" and then "beta reserved".
+   Dropping "beta or" from the first clause reads more cleanly.

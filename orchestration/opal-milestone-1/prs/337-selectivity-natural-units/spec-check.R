@@ -13,10 +13,10 @@ suppressMessages(pkgload::load_all(Sys.getenv("OPAL_DIR", "/home/user/opal"), qu
 nat_names <- list(
   logistic = c("l50", "l95_minus_l50", "unused_3", "unused_4", "unused_5", "unused_6"),
   double_normal = c("peak", "plateau_fraction", "ascending_width", "descending_width", "start", "end"),
-  double_richards = c("ascending_l50", "ascending_width", "ascending_shape", "descending_offset",
-                      "descending_width", "descending_shape"))
-logit <- function(p) log(p / (1 - p))
-expit <- function(z) 1 / (1 + exp(-z))
+  double_richards = c("ascending_l50", "ascending_l95_minus_l50", "ascending_shape", "descending_offset",
+                      "descending_l05_minus_l50", "descending_shape"))
+logit <- function(p) log(p) - log1p(-p)   # stable forms (spec: engine values that do not invert)
+expit <- function(z) plogis(z)
 
 to_engine <- function(form, nat, x, k = 1) {
   xn <- x * k; mu <- mean(xn); s <- sd(xn)
@@ -174,3 +174,19 @@ cat(sprintf("  ascending: half-width at 0.5 = %.1f cm, Gaussian SD = %.1f cm; de
             nat4[3], gauss_sd[1], nat4[4], gauss_sd[2], sqrt(2 * log(2))))
 cat(sprintf("  default prior at the start, SD 1 on log(width): ascending interval (x/ e) %.1f - %.1f cm\n",
             nat4[3] / exp(1), nat4[3] * exp(1)))
+
+# ---- engine values that do not invert (spec: representable range |p| <= 15 on logit rows, p >= -700 on log rows)
+cat("\nLogit slot round trip logit(expit(p)) - p, stable forms:\n")
+for (p in c(-15, -7, -4, 0, 4, 7, 15, 20)) cat(sprintf("  p = %4g: error %.2g\n", p, abs(logit(expit(p)) - p)))
+clamp_logit <- function(p) pmin(pmax(p, -15), 15)
+clamp_log <- function(p) pmax(p, -700)
+sentinel <- -999
+cat(sprintf("Sentinel slot %g: logit row -> expit(clamp) = %.3g (exact engine value kept in the legacy record); log row -> exp(clamp) = %.3g (exp(sentinel) = %.3g)\n",
+            sentinel, expit(clamp_logit(sentinel)), exp(clamp_log(sentinel)), exp(sentinel)))
+cat(sprintf("Sentinel -100 on a log row: exp(-100) = %.3g (representable, no clamp)\n", exp(-100)))
+cat(sprintf("Bundled fit, DN fleet end slot at the bound 7: expit then logit error %.2g\n", abs(logit(expit(7)) - 7)))
+# double normal peak at or above 0.99 xmax - bw: the engine runs, plateau_fraction has no meaning
+x <- io_len; bw <- 5; lim <- 0.99 * max(x) - bw
+eng <- c((198 - mean(x)) / sd(x), 0, 0, 0, -9, -9)
+cat(sprintf("DN peak 198 cm (limit %.1f cm): finite curve = %s, max %.5f\n", lim,
+            all(is.finite(sel_double_normal(x, eng))), max(sel_double_normal(x, eng))))

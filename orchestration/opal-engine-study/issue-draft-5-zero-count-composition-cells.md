@@ -29,13 +29,45 @@ Gradients agree to 3e-12 relative or better at the optimum and at a perturbed po
 
 ## Proposal
 
-* Always on, with no user option (no `options(opal.skip_zero_cells)` switch: the sandbox patch has one only so before and after could be timed in one session), but only when the model is built for estimation. In both composition likelihoods, length and weight, compute the row's log-likelihood from the non-zero cells only, for the multinomial and the Dirichlet-multinomial. The zero pattern is data, so the tape is fixed for a given data set.
-* Every build for simulation or one-step-ahead residuals uses the full density, with every observation cell on the tape: opal's simulation path and `opal_residuals()`, with any OSA method opal offers now or later, tape-based Gaussian methods (`fullGaussian`, `oneStepGaussian`) included. It must remain possible to simulate from any opal model and compute OSA residuals for any model; this change must not narrow that.
-* Design: fit with zero cells skipped; `opal_residuals()` and opal's simulation path always compute from a full-likelihood build at the fitted parameters, inside those functions, with no extra user step and no re-optimisation. [TO SETTLE from worker Z: how these functions build their objects today (reuse the fitted object or rebuild with OBS data), whether the patch's guard on the observation class (`osa`, `simref`) alone guarantees the full likelihood for every method, and if not the exact rebuild, with its measured cost: one build, roughly 15-20 s on the io-yft study model.]
+* Always on for estimation, with no user option (the sandbox patch's `options(opal.skip_zero_cells)` exists only so before and after could be timed in one session). In both composition likelihoods, length and weight, compute the row's log-likelihood from the non-zero cells only, for the multinomial and the Dirichlet-multinomial. The zero pattern is data, so the tape is fixed for a given data set.
+* Requirement: it must remain possible to simulate from any opal model and compute OSA residuals for any model, with any OSA method opal offers now or later (tape-based Gaussian methods included). Every build for simulation or OSA therefore uses the full density, with every observation cell on the tape. This change must not narrow either.
+* Design: fit with zero cells skipped; `opal_osa()` and opal's simulation path compute from a full-likelihood build at the fitted parameters, inside those functions, with no extra user step and no re-optimisation.
+
+### How the builds work today (opal 361e3e9)
+
+* `opal_osa()` already rebuilds: it calls `opal_rtmb(x, fresh = TRUE)` (`R/opal-residuals.R:256` and `:324`), which reaches `.opal_obj_make_runtime()` (`R/opal-object.R:455`) and makes a new `MakeADFun` from `x$data`. The fitted runtime is not reused. Fixed-effect fits use a closed-form PIT (`R/opal-residuals.R:304`); random-effect fits use `oneStepGeneric` (`:271` for indices, `:325` for compositions). There is no method argument.
+* There is no exported simulation function; simulation goes through `opal_rtmb(fit)$simulate()`.
+* OSA method refusals: only the Dirichlet-multinomial refuses methods other than `oneStepGeneric` (`R/osa-distributions.R:9`). The multinomial refuses nothing (`R/osa-distributions.R:33-36`).
+
+### Is a guard on the observation class enough?
+
+Measured (sandbox, below): yes for every method that runs today, and not as a design. During `oneStepPredict`'s re-tape RTMB passes an `osa` object, the patch's class guard sees it every time (1114 of 1114 evaluations per method) and keeps the full density. But the initial `opal_rtmb(fresh = TRUE)` build inside `opal_osa()` evaluates the likelihood on plain numbers and takes the shortcut (2228 of 2228 guard calls). A future OSA or simulation path that does not re-tape with a classed object would silently get the reduced density.
+
+Proposed: the shortcut is controlled by the build's purpose, not by the observation class and not by an option. A flag in the runtime data list (default: full density), set to skip zero cells only for estimation builds, in `.opal_runtime_data()` (`R/lambdas.R:136`) or through a `purpose = c("estimate", "diagnose")` argument of `.opal_obj_make_runtime()`. `opal_osa()` and any simulation function build with `"diagnose"`. The class guard stays as a second line of defence. A two-line prototype (switching the shortcut off inside `opal_osa()`'s result builder) took the shortcut from 2228 of 2228 calls to 0 of 2228 (`osa-full-likelihood-scope.patch`).
+
+Cost: `opal_osa()` already makes one fresh build, so this adds no build and no re-optimisation. A full-likelihood build takes 12.7 s on the io-yft study model (11.2 s skipping), 16.9 s on bundled `io_yft_data` with multinomial and 12.7 s with Dirichlet-multinomial compositions (medians of 3, shared container, about ±1 s): the shortcut saves gradient time, not build time.
+
+### Verified in the sandbox
+
+Bundled `io_yft_data`, fixed-effect fits, with three composition settings: Dirichlet-multinomial, multinomial, and multinomial with its near-zero cells (the bundled data has pseudocounts, smallest 1.7e-10, so nothing is exactly zero) set to exactly zero:
+
+| | DM | multinomial | multinomial, exact zeros |
+| --- | --- | --- | --- |
+| objective, relative difference | 0 | 1.3e-16 | 2.5e-16 |
+| gradient at a perturbed point, relative difference | 5e-16 | 5e-16 | 1e-16 |
+| `opal_osa()` residuals, max absolute difference | 0 | 0 | 0 |
+| simulated data, same seed (`opal_rtmb(fit)$simulate()`) | identical | identical | identical |
+
+The random-effect branch of `opal_osa()` was exercised through `RTMB::oneStepPredict()` on the fresh build, on two rows (78 cells) per method: residuals identical with and without the shortcut for every method that runs. Forced onto the multinomial, `oneStepGaussianOffMode` and `fullGaussian` run; `oneStepGaussian` fails with a NaN gradient with or without the shortcut (pre-existing). On the Dirichlet-multinomial `fullGaussian` fails with a singular matrix with or without it.
+
+A test file for `tests/testthat/` compares the patched row log-likelihood (through `get_length_like()`) with `stats::dmultinom()` and `RTMBdist::ddirmult()` on 18 rows with empty cells and 4 values of the overdispersion parameter: largest relative differences 1.9e-15 and 1.3e-14 (tolerance 1e-12).
+
+Sources: sandbox branch `claude/opal-engine-study-zero-cell`, folder `orchestration/opal-engine-study/z-zero-cell-osa-sim/` (`results.md`, scripts `01`-`07`, outputs, `test-zero-cell-likelihood.R`, `osa-full-likelihood-scope.patch`); the timing table above, branch `claude/opal-milestone-1-engine-validation`, script `06-task4-zero-cells.R`.
 
 ## Acceptance
 
 * Objective and gradient equal to the current code to 1e-10 relative on every bundled model and every composition likelihood (multinomial, DM; length and weight), at the stored optimum and at a perturbed point.
-* A test of equality against `RTMBdist::ddirmult()` and the multinomial density (`dmultinom()`) on rows with zero cells.
-* Tests: simulation and `opal_residuals()` identical with and without the change, for Dirichlet-multinomial and multinomial compositions on bundled models, for every OSA method opal offers (tape-based Gaussian methods included, where opal permits them).
+* Equality tests of the row log-likelihood against `RTMBdist::ddirmult()` and `stats::dmultinom()` on rows with zero cells.
+* The shortcut is set by the build's purpose: estimation builds skip zero cells; `opal_osa()` and simulation builds use the full density. A test checks that the zero cells are on the tape of the build `opal_osa()` uses.
+* Tests on bundled models with Dirichlet-multinomial and multinomial compositions (with exact zero cells): `opal_osa()` residuals and `opal_rtmb(fit)$simulate()` output identical with and without the change, for fixed-effect and random-effect fits and every OSA method opal offers.
 * The benchmark's smoke timing shows the tape and gradient-time reduction (label `performance-accepted` only if a gate needs it; this is an improvement).

@@ -44,7 +44,10 @@ No change beyond the run-to-run noise in time; memory differs by at most 0.09 MB
 
 ## Tests
 
-`tests/testthat/test-cleanup-338.R` (new), with edits to test-biological-validation.R, test-makeadfun-args-reserved.R, test-opal-setup.R and test-benchmark-models.R. The spec test author's tests are reconciled in `test-reconciliation.md`.
+* `test-spec-338-*.R` and `helper-spec-338.R`: written from the specification by a second session (fork `tmp-338-spec-tests`, 970f7be), then trimmed for time. They cover every item above.
+* `test-cleanup-338.R`: the `opal_data_weights()` non-finite guard and the recovery-note names. `test-benchmark-models.R`: the `cpu_models` metadata.
+* Edits to test-biological-validation.R, test-makeadfun-args-reserved.R and test-opal-setup.R for the new wording. The new files take about 27 s together; rows are in `_test-times.csv` (local timings, to refresh from the `test-times` artifact).
+* `opal_update(data = , parameters = )` raises `opal_obj_index_q_length` as `opal_obj()` does (one helper).
 
 ## NEWS
 

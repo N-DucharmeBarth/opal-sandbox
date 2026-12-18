@@ -28,3 +28,7 @@ See the report to the orchestrator (suite, R CMD check, timings; timings are als
 ## Condition class of the unsupported `makeadfun_args` error
 
 `.opal_check_makeadfun_args()` raises it with plain `stop(call. = FALSE)`: the error is unclassed (class `simpleError`/`error`/`condition`). There is no `opal_makeadfun_unsupported_args` class on dev, and this PR does not add one; the existing behaviour is kept. A6 as corrected by the orchestrator: wcpo_bet warns (kind "negative", fleet 12); opal_baseline, opaka and io_yft are clean. The tests and notes already say so.
+
+## After reconciliation (head 1394dc2)
+
+Spec tests imported; 15 duplicate worker tests removed (the runner-layer test went with the spec one); `opal_update()` runs the index-q check; the recovery notes name the dropped entries (`ri`/`r`, `inter`); failed-line wording kept, spec string changed. Full suite 1183 tests, 0 failures; R CMD check with tests: 2 NOTEs, both on dev.

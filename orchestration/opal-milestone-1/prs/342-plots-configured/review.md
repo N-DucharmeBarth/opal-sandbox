@@ -425,3 +425,45 @@ Every case either plots correctly or stops with a classed error, except F1.
 * Full suite on the merge (`NOT_CRAN=true`, `OPAL_SOURCE_ROOT`): 12,870 expectations, 0 failures, 0 errors, 12 skipped (the opt-in tiers).
 * Plain `devtools::test()` with no env vars: plots-configured 184 and plots 15, all pass; io-yft-new-interface-refined 11 pass, 2 skipped (extended).
 * With `OPAL_EXTENDED_TESTS=true` the refined-article tests pass, including the C2 overlay test (10 expectations).
+
+---
+
+# Fix check 5: `tmp-342-fixcheck4` at `494e7c6` (one commit on `bc1b30a`), merged locally onto `dev` `361e3e9` (`b827999`)
+
+**Ready.** Nothing blocks. F1, N1 and N2 are fixed. I found one should-fix in the changed
+0.2.0 path (G1) and one test gap.
+
+## F1, N1, N2
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| F1 | fixed | A, SA (spring Q2, autumn Q4): still drawn in llcpue's panels, now with an `opal_plot_series_mapped` message: "Model 'SA': series 'spring' and 'autumn' are drawn as 'llcpue', by month of the year, because they split the year between them. If they are different indices, plot the model in a separate call." The same message appears for A, Q (C2-like) and for A, Q, B. Mutation "no message": 1 test fails. |
+| N2 | fixed | Every order plots with no NA panels: A,Q 4 panels (mapped); Q,A 8; B,Q 12; A,B 8; B,A 8; A,Q,B 8 (mapped); B,A,Q 12; Q,B,A 12; SA,A 6; E,L and L,E 4. In A, B the `second` panels have B's line and B's 24 observations. Mutation "an unknown series next to a shared one stops": 1 test fails. |
+| N1 | fixed | The message and `opal_plot_series_unmatched` are gone. `git grep plot_series_unmatched` at 494e7c6 finds nothing in R/, tests/, man/, vignettes/ or dev/ (including CONFIG-SPEC). No plot_* condition was ever in CONFIG-SPEC's catalogue, so there is no entry to remove. |
+
+The mapping now depends on the order: Q, A and B, Q draw Q's quarterly series in panels of
+their own instead of mapping them. Nothing is silent, so this is acceptable.
+
+## Findings
+
+* **G1 (should-fix, verified): in the 0.2.0 path, panels that only a later model has get its line but none of its observations.**
+  `is_obs <- f$Model == labels[1]` (`R/plots.R`, 0.2.0 branch), while the panels are now
+  the union of all models' panels:
+  ```r
+  p <- plot_cpue(list(x, xb), labels = c("opaka", "base"))   # two 0.2.0 objects
+  # observation points per panel, from ggplot_build(p)$data[[1]]:
+  #  1 / 1 / 1: 75   1 / 3 / 2: 7   1 / 15 / 1: 0   1 / 15 / 2: 0   1 / 15 / 3: 0   1 / 15 / 4: 0
+  # rows (lines): base has 67 in each 1 / 15 / k panel
+  ```
+  The configured path draws a later model's observations in its own series (A, B: B's
+  `second` observations are drawn). The 0.2.0 path should do the same: mark a row as an
+  observation when no earlier model has its (panel, time).
+* **Test gap:** replacing the 0.2.0 union with "panels from the first model only"
+  passes all 30 tests in `test-plots-configured.R`. Add a two-model 0.2.0 test, which
+  would also cover G1.
+
+## Tests
+
+* Plot tests, plain `devtools::test()` with no env vars: plots-configured 201 and plots 15, all pass.
+* Full suite on the merge (`NOT_CRAN=true`, `OPAL_SOURCE_ROOT`): 12,887 expectations, 0 failures, 0 errors, 12 skipped (the opt-in tiers).
+* `R CMD check --no-manual --ignore-vignettes` (built from `git archive` of the merge): Status 2 NOTEs, both on `dev` already (`.renvignore`; `head`/`tail` in the composition code). Tests OK.

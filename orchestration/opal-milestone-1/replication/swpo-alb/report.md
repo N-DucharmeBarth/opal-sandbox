@@ -1,7 +1,7 @@
 # #320: swpo-alb (South Pacific albacore, MFCL model M3, region 1) through the stage 1a interface
 
 Worker report, 2026-12-18. Base: opal upstream `dev` 12864ad3 (0.2.3), private library; R 4.6.2.
-Scripts in `scripts/` (`00`, `01`, `02`, `03a`, `03b`, `03d`), tables in `tables/`, one figure in `figures/`.
+Scripts in `scripts/` (`00`, `01`, `02`, `03a`, `03b`, `03d`, `03e`), tables in `tables/`, one figure in `figures/`.
 
 ## Summary
 
@@ -9,7 +9,7 @@ Scripts in `scripts/` (`00`, `01`, `02`, `03a`, `03b`, `03d`), tables in `tables
 * **Optional annual M3 variant** (not a stored fit; labelled `O2-annual`): the sandbox's O2 rebuilt with `n_season = 1` (the year's catch removed at the start of the October-September year), 106 estimated parameters, objective 5785.065, maximum gradient 0.48, 10 parameters at bounds, `opal_check()` fails (as the sandbox's O2 does: widths on bounds).
   * Step 1, legacy round trip: exact. `params`/`map` identical, active vector identical, objective and gradient difference exactly 0 (data identical except the legacy-only key `max_age`).
   * Step 2, refit through `opal_setup()`: identical to the legacy-engine refit to the last digit, from the estimates and from a perturbed start (3.4-4.3 s each).
-  * Step 3, verb-built configuration: at the legacy estimates its objective is 5783.734 against 5785.065 (-1.33, all in the compositions) **once its bias adjustments are set to 0**; with opal's default of 1 the legacy estimates give 14340 (section 5). Its own refit gives 5782.894.
+  * Step 3, verb-built configuration: at the legacy estimates its objective is 5783.734 against 5785.065 (-1.33, all in the compositions: the `lf_addtocomp` floor, section 5) **once its bias adjustments are set to 0**; with opal's default of 1 the legacy estimates give 14340 (section 5). Its own refit gives 5782.894.
   * Step 4: OSA runs (SDNR 0.87-1.08 except two series); one simulated data set refits (internal level).
 * Friction met: none new. Section 6 lists the known #347/#348 material and one thing worth knowing for users (the bias-adjustment default).
 
@@ -78,7 +78,7 @@ The handover review's build (`03a` runs the sandbox converter for the inputs, `0
 | bias adjustments 0 | **5783.734** | -4.957 | 5741.649 | 46.524 |
 | Legacy | 5785.065 | -4.957 | 5742.980 | 46.524 |
 
-With the adjustments at 0 the index and recruitment terms agree to 1e-6 and the whole difference (-1.331) is in the compositions. I did not find its source: no single legacy data key put into the verb data moves it (`tables/03-verb-bias0-swap-keys.csv`: catch units, index data, lambdas, observed counts, variance divisors), and the biology and weight inputs agree (weights, maturity, M, length-weight to rounding). It is 0.02% of the composition term; candidates are the input-building differences between the sandbox converter (compositions rescaled to a capped sample size, summed by model year) and the verb path (calendar-dated rows). Not chased; no issue draft.
+With the adjustments at 0 the index and recruitment terms agree to 1e-6 and the whole difference (-1.331) is in the compositions. **Source: `lf_addtocomp`, an opal unit dependence** (`scripts/03e-composition-floor.R`, `tables/03-composition-floor*.csv`, `03-composition-inputs-check.csv`). The two builds have identical observed counts, effective sample sizes, variance divisors and bin ranges, and their predicted proportions agree to 4e-8, but the tail bins differ by exactly a factor 1000 (7.6e-14 against 7.6e-11). opal adds `lf_addtocomp` (1e-8) to the predicted catch at length, in number units, *before* normalising (`R/likelihoods.R:213`), so the floor is relative to the units of the numbers: individuals in the legacy build, thousands in the verb build. Dividing the verb build's floor by 1000 gives 5785.065, the legacy objective, to the digit; multiplying the legacy floor by 1000 gives 5783.734, the verb value. It is neither a model choice nor an interface limit: the documentation says the constant is added to *proportions*, the code does not, and the objective depends on a units choice. The 1.33 is spread over 12 fleets (fleet 12, the troll fishery 1d, carries 0.69). Issue draft: `issue-draft-lf-addtocomp-units.md`.
 
 Refit of the verb build with the adjustments at 0, default start, `newton_steps = 5` (`tables/03-verb-bias0-refit.csv`): objective 5782.894 (1.4 below the legacy 5785.065 through the same -1.3 offset), maximum gradient 0.067, 7 parameters at bounds, check fails. B0 388,457 against 391,136; spawning biomass differs by -6.8% to +1.4% over the years (median -2.4%), last-year depletion 0.554 against 0.546.
 
@@ -87,9 +87,9 @@ Refit of the verb build with the adjustments at 0, default start, `newton_steps 
 * Gaps with a stage owner: see section 2.
 * Known frictions met, nothing to fix here: #347 (a several-samples-per-step composition input stops setup; the annual build uses one sample per fleet and model year, dated January, as the handover review did; non-finite start messages), #348 (OSA labels in engine positions), the first age class cannot be age 0 (handover finding 7: M3's ages start at 1, so not met), `biology()` takes growth parameters, not lengths at age (a curve is fitted first), weights and fecundity multiplied by 1000 by hand (handover findings, class A/C).
 * Worth recording for users, not a defect: the **bias adjustments default to 1** in the verb build and to 0 in the legacy converter, so a legacy fit's estimates are only reproduced after `parameter_values(..., init = 0)` on both bias tables, and `opal_from_legacy()` is the route that preserves the legacy choice.
-* Sandbox change made for this job: `mfcl_to_opal()` (shared converter) drops array dimensions at `n_season = 1`; two `matrix(..., n_season, ...)` wrappers fix it.
-* No opal issue drafts: no new defect found.
+* Sandbox change made for this job, as its own commit (a2e296a): `mfcl_to_opal()` (shared converter) dropped array dimensions at `n_season = 1`; two `matrix(..., n_season, ...)` wrappers fix it.
+* One opal issue draft: `issue-draft-lf-addtocomp-units.md` (the composition floor depends on the units of the numbers).
 
 ## 7. Reproduce
 
-With R at `/opt/renv46` (CLAUDE.md) and opal at 12864ad3 installed in `/home/user/rlib` (`OPAL_LIB`): `03a-verb-inputs.R`, `03b-verb-build.R`, `00-annual-legacy.R`, `01-legacy-roundtrip.R`, `02-refit-osa-sim.R`, `03d-verb-bias0.R`, run from the repository root with `Rscript --no-init-file`; about 10 minutes in total, no Hessians. `cache/` (not committed) holds the intermediate objects.
+With R at `/opt/renv46` (CLAUDE.md) and opal at 12864ad3 installed in `/home/user/rlib` (`OPAL_LIB`): `03a-verb-inputs.R`, `03b-verb-build.R`, `00-annual-legacy.R`, `01-legacy-roundtrip.R`, `02-refit-osa-sim.R`, `03d-verb-bias0.R`, `03e-composition-floor.R`, run from the repository root with `Rscript --no-init-file`; about 10 minutes in total, no Hessians. `cache/` (not committed) holds the intermediate objects.

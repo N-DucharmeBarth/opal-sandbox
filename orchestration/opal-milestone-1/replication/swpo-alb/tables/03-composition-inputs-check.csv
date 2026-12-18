@@ -1,0 +1,6 @@
+item,result
+observed counts (lf_obs_flat),1
+effective sample sizes (lf_n),1
+"bin range (lf_minbin, lf_maxbin)",1
+"variance divisors, fleets with data",1
+"predicted proportions, max absolute difference",4.42999023575474e-08

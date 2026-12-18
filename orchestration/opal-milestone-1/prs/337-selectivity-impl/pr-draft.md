@@ -46,7 +46,7 @@ Five interleaved rounds of io_yft `opal_setup()` (median of 3 calls each, second
 ## Checklist
 
 - [x] `devtools::check()` passes locally: `R CMD check` with the full test suite (vignettes skipped, `quarto` not installed in the session) gives 0 errors, 0 warnings and 2 notes, and was rerun on the rebased head ec833ff with the same result (the full suite alone: 0 failures, 11 skips) (the hidden `.renvignore`; `head` and `tail` without an import in the composition code), none from this change. The extended tests of `test-io-yft-new-interface-*.R` and `test-io-yft-matches-0.2.0.R` pass with `OPAL_EXTENDED_TESTS=true`.
-- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded: no output changes; assertions that compared recomputed `par_sel` bit for bit use 1e-12, as 5.12a says natural → engine round-trips to rounding of the slot, and two tests of a configuration with no length grid expect no selectivity rows (B1)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded: no output changes; assertions that compared recomputed `par_sel` bit for bit use 1e-13, as 5.12a says natural → engine round-trips to rounding of the slot, and two tests of a configuration with no length grid expect no selectivity rows (B1)
 - [x] Backward compatibility considered, and any breaking change documented: a stored `opal_config` of format 1 must be rebuilt (`opal_config()`, then `init_from()` a fit); stored fits and model contract v6 are unaffected
 - [x] Roxygen documentation regenerated if signatures changed
 

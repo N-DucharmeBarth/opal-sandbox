@@ -77,3 +77,28 @@ New tests: `test-selectivity-units.R` (round trips, curves, bounds, clamp, grid,
 Two conflicts, both kept on both sides: the finite-init check in `.opal_setup_check_parameter_values()` (#336's precomputed `est[i]` plus `!is_sel[i]`) and the "elsewhere" list of `test-opal-setup-catalogue.R` (`setup_dispersion_unused` and `config_selectivity_clamped`). #336's `.opal_setup_effective_estimate()`, the unused-dispersion rule and the fished-fleet check are unchanged. After the rebase the full suite has 0 failures (11 skips). Head: ec833ff, on `337-selectivity-impl` and `tmp-337-rebased`.
 
 R CMD check with tests on ec833ff (rebased): 0 errors, 0 warnings, 2 notes. io_yft setup: 5 interleaved rounds, +3.8% on the median, selectivity code about 0.4% of one call by Rprof; no `tmp-337-setup-perf` branch made.
+
+## Review fixes (fork branch `tmp-337-review-fixes`, from ec833ff)
+
+Review: `review.md` on `claude/opal-milestone-1-337-impl-review` (0 blocking, 7 should-fix, 7 nits, 5 design questions). One commit, afe8ff3. Every new test fails on ec833ff, except the pins that describe behaviour that was already right (format 1, slopes, age grid, clamp ranges), which kill the listed mutants.
+
+| Item | Fix | Test |
+|---|---|---|
+| S1 | `setup_share_conflict` when selectivity rows sharing a label are of different slot kinds (same kind keeps working); spec 5.9 row and a "Sharing" bullet in 5.12a | `test-opal-setup.R` "sharing a label must be of the same slot kind" |
+| S2 | `opal_estimates()`: one row per `engine_name`, labelled by the first version | `test-selectivity-units.R` (mocked `opal_par_index`) |
+| S3 | `opal_estimates()` stops with class `opal_estimates_config` if the fleets, forms, bases, length grid or age classes differ from the fit's | `test-selectivity-units.R` |
+| S4 | `opal_from_legacy()` refuses (`legacy_not_imported`) a `len_mid` that is not the settings' uniform grid | `test-opal-legacy.R` |
+| S5 | a finite bound outside [0, 1] on a probability slot is a `setup_parameter_value` problem | `test-opal-setup.R` |
+| S6 | `config_selectivity_clamped` says when a clamped slot's prior is not centred on the sentinel and by how much the objective changes once the tables are recomputed; spec sentence corrected | `test-opal-legacy.R` (the claimed change equals the measured one) |
+| S7 | objective identity at 1e-13 (three places); tests for the double normal width slope, the age grid in years, format-1 rejection and the clamp ranges, and `init_from()` at p = 20 | `test-opal-setup.R`, `test-selectivity-units.R`, `test-opal-legacy.R` |
+| N1 | logistic and Richards ascending L95 messages say "the curve never reaches 95% within the grid"; spec 9.4 text | n/a |
+| N2 | `form()` doc: `start` and `end` at 0.000123 | n/a |
+| N3 | article: the descending width is a half-width from the end of the plateau; it prints `summary(cfg_r)$selectivity` | extended article tests not rerun |
+| N4 | selectivity prior problems name the slot and version | n/a |
+| N5 | one `setup_selectivity_no_grid` per quantity in the row-count check instead of a message per version | n/a |
+| N6 | `slot` with `index`: "give `slot` or `index`, not both." | n/a |
+| N7 | pr-draft says 1e-13 | n/a |
+| D5 | one paragraph in the article: the default location prior is wide (114 cm) until the default-priors work | n/a |
+| D1-D4 | routed; no change | |
+
+Decision for the orchestrator: none needed. The Richards `descending_offset` implausible-width wording is unchanged ("still rising"); only the L95 cases changed (N1).

@@ -462,3 +462,42 @@ claim about 1.1e4.
   `init_from()` messages and to the spec row.
 
 Gemini's DQ2 and DQ3 are routed to later stages and were not checked here.
+
+## Final check (fork `tmp-337-rebased2` at 8503613: 11 commits on dev 8ee5dd9)
+
+**Verdict: ready.**
+
+### The rebase
+
+* The tree of b514f2b (the rebased branch before the FG commit) is identical to my local
+  merge of fb019e0 with dev 8ee5dd9 (11dbe01): `git diff --stat` is empty. The rebase
+  lost nothing.
+* dev 8ee5dd9 is an ancestor of 8503613.
+* The FG commit has the same changes on both branches: its `+`/`-` lines on
+  `tmp-337-final` (f5b5f94) match those of b514f2b..8503613.
+
+### Full suite with the extended tier on 8503613
+
+`NOT_CRAN=true OPAL_EXTENDED_TESTS=true`:
+* 0 failures, 0 errors, 1214 tests, 2537 s.
+* 5 skips: the benchmark, the fresh-process load, wcpo_bet without `len_lower`, and the
+  two opaka self-tests. None is extended.
+
+### Each finding
+
+| Finding | Check | Result |
+|---|---|---|
+| FG1 | Mutants: passing the de-duplicated table to the guard gives 3 failures; dropping the fit's `par_sel` at the call site gives 1 failure. | fixed and pinned |
+| FG2 | On the io_yft configuration, with NA in `lower` (or `upper`) of two selectivity rows, `opal_setup()` now reports exactly the two NA-bound problems, as dev does, without "a later check could not run". With an invalid catchability prior added, its `setup_prior` is reported in the same call, so the later checks of the phase run. Mutant (the guard removed): 2 failures. | fixed and pinned |
+| FG3 | S1a: mutant (early check removed) gives 1 error, through a mocked `RTMB::sdreport` that fails if called. S2c: mutant (centre not clamped) gives 1 failure. S1c: see the note below. | fixed |
+| FG4 | The `config_default_priors` row now quotes the message and gives the selectivity entry separately. | fixed |
+| FG5 | On 8503613 the message reads "1 selectivity slot of 'fleet_3' lies beyond the range its natural unit can express and was set to its limit". The spec rows give both forms. | fixed |
+
+**S1c note.** The mutant that removes the `suppressWarnings()` around the table still
+passes, but this is harmless:
+* The opakapaka fit's SEs are finite, so the table emits no warning. I checked that the
+  mutant gives 0 warnings on that fit.
+* The NaN warning Gemini saw came from `summary(sdreport)`, which keeps its own
+  `suppressWarnings()`.
+* So the new `expect_no_warning()` cannot distinguish the outer wrapper. Nothing needs
+  changing.

@@ -1,3 +1,22 @@
 # opal engine study: status
 
+Brief: `README.md`. Branch `claude/opal-engine-study` (this file). Parent: session_01DnfY2KFsN352tQp3kpf3R6.
+
+## Plan
+
+| Track | Session | Branch | Task | State |
+| --- | --- | --- | --- | --- |
+| V (validation, existing, Sonnet) | session_01DnfY2JeAHcsgtKNMgd4Dmu | `claude/opal-milestone-1-engine-validation` | narrowed to task 1 (diagonal scaling + warm start of fixed effects and penalised rdev modes, TMB's inner solver; io-yft, opaka, npo-swo, epo-bet) and task 3 (MCMC, fisheries 14-15 fixed, widths bounded, no bounds in SparseNUTS); tasks 2 and 4 already done, written up as is | running |
+| A (bias adjustment, Sonnet) | see log | `claude/opal-engine-study-bias-adj` | `brief-a-bias-adjustment.md` | starting |
+| B (engine bugs, Sonnet) | see log | `claude/opal-engine-study-engine-bugs` | `brief-b-engine-bugs.md` | starting |
+| R (independent check, Opus) | - | - | after A, B, V: check the corrected conclusions before the report revision | later |
+| O (this session) | - | this branch | `report-revision.md`, `issue-draft-*.md` (5), `stage-1b-notes.md` | after workers |
+
+Design note (DESIGN.md §2, 6, 7): sandbox measurements and drafts only; the fixes they lead to (posfun cap = model change at binding points; attach keeps modes; mode-aware bias adjustment = default change) are checked against §6-7 when the issue drafts are written.
+
+Budget: three Sonnet workers (V continuing, A, B) and one Opus review, as in the brief.
+
+## Log
+
 * 2026-12-18 20:10: job created by the milestone 1 orchestrator (brief: README.md). Sub-orchestrator to be started.
+* 2026-12-18 20:30: sub-orchestrator started; branch created; briefs A and B written. V's state at hand-over: tasks 1 (old variants a/b/c: Cholesky outer scaling, chord solver), 2 and 4 done; task 3 MCMC and a wcpo-bet task-1 run in progress.

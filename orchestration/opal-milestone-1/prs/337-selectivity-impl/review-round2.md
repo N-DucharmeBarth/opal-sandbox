@@ -245,3 +245,61 @@ Each mutation below was applied alone. I then ran the relevant test files with
   * The "114 cm" (2 grid SDs) is correct.
 * **NEWS:** not checked. The entry lives in the PR draft, which this review was told not
   to read.
+
+## Fix check (fork `tmp-337-round2-fixes` at f7cfc52, one commit on 3dfb580)
+
+**Verdict: ready.** One optional nit remains (FC1).
+
+f7cfc52 already contains dev 361e3e9 (`git merge-base --is-ancestor` holds), so the
+"merge with dev" is the branch itself; there was nothing to merge.
+
+### Full suite with the extended tier
+
+`devtools::test()` with `NOT_CRAN=true OPAL_EXTENDED_TESTS=true` on f7cfc52:
+
+* **Result:** 0 failures, 0 errors, 5 skips. The skips are the benchmark, the
+  fresh-process load, wcpo_bet without `len_lower`, and the two opaka self-tests; none is
+  extended.
+* **Extended tests that ran:** all of them, including:
+  * io-yft-matches-0.2.0 (replication and fresh refit);
+  * io-yft-new-interface part1 and refined (fresh fits);
+  * the opal_baseline refit;
+  * io-yft-multistart, on the stored `io_yft_age_sf_fit.rds`;
+  * the moved test "natural-unit objective identity on io_yft and opal_baseline
+    (extended)", which passed in 77.6 s.
+* **Total:** 2252 s.
+
+### Each finding
+
+| Finding | Fix | Check |
+|---|---|---|
+| S1 | opakapaka stays in the default tier (0.76 s); io_yft and opal_baseline are extended; the setup is built once | Verified. `test-opal-setup.R` local total 228 s with the extended test included. |
+| S2 | four new tests | All four old mutants now fail: dnwidth SD (2 failures), estimates length bins (1), `peak2` edge (2 failures + 1 error), "still rising" (1). |
+| S3 | one `setup_selectivity_no_grid` per quantity on both paths (shared `.opal_sel_no_grid_text()`) | Verified. Reverting to one problem per version gives 2 failures. |
+| N1 | `setup_transform` names the slot and version | Verified. A mutant of the text gives 1 failure. |
+| N2 | `summary()` shows no selectivity block for format < 2 | Verified. Deleting the guard gives 1 failure. |
+| N3 | "+- 2 (logit)" | Correct. The text is not pinned by a test (mutant survives); a pure wording change, acceptable. |
+| N4 | precision documented in CONFIG-SPEC 5.12a | The numbers match my measurements (2e-14 at 5, 3e-13 at 8, 1e-12 at 10, 2e-10 at 15). |
+| N5 | `opal_estimates()` compares `data$age_a` with the configuration's ages in engine steps; the message notes that `dt` cannot be checked | Logic correct: both sides are engine steps (`ctx$min_age` = `min_age / dt`, `data$age_a` = `seq(min_age, ...)`). **Untested:** replacing the `age_a` comparison with `FALSE` passes the opal-setup and selectivity-units tests (see FC1). |
+| N6 | slots that are not estimated take the configuration's `init`; the L95 guards need only the width estimated | Verified directly (below). The mutants (line deleted, old condition restored) pass the test files, so N6 is untested too. |
+
+**N6 direct check.** On the opakapaka quickstart configuration:
+
+* Setup: `l50` of fleet_1 is fixed at `xmax - 1` (86.5 cm), and only `l95_minus_l50` is
+  estimated (10 cm). `opal_par_index` is mocked as in the existing test.
+* With the fix, `.opal_estimates_table()` reports "L95 of 96.5 cm lies above the largest
+  grid value, 87.5 cm".
+* With `v[fixed] <- ...` deleted, it errors with "subscript out of bounds". So a test
+  along these lines would pin the fix.
+
+**Other spec text checked:** the no_grid spec row now matches the code on both paths.
+
+### FC1 (nit, optional)
+
+Add one test each for N5 and N6:
+
+* **N5:** an age-based fit (e.g. `io_yft_age_sf_fit.rds` with its configuration) whose
+  `data$age_a` is shifted by one, expecting `estimates_config`.
+* **N6:** the mocked case above, expecting `setup_selectivity_implausible_width`.
+
+Neither blocks merging.

@@ -213,3 +213,76 @@ or shell quoting in the change. `month.abb` is locale-independent.
   observations are grey (decision 5).
 * Worker claims checked: save/read round trip; 0.2.0 panels and order unchanged;
   no-fit C2 via `opal_from_legacy()` is the article's route (not rendered here).
+
+---
+
+# Fix check: `tmp-342-review-fixes` at `4cd3100` (from `b681e07`); notes at sandbox `68be3c1`
+
+**Verdict: GO once F1 (one line) is fixed.** Every finding is fixed and checked. One new
+should-fix comes from the N1 fix.
+
+## Findings re-checked
+
+| Finding | Status | Evidence |
+| --- | --- | --- |
+| B1 | fixed | B1 probe, A + B: B's rows are now only in the `second` panels; no panel is NA. `list(C, A)` stops with `opal_plot_series_unmatched` ("Model 'A' has 280 observations ..."), and `list(A, C)` draws all 72 of C's rows. C2 via `opal_from_legacy()` against a one-index model: 4 panels, no NA. C2 against a two-index model stops (the step alone is ambiguous). No row is dropped silently. |
+| S1 | fixed | `plot_biomass_spawning()`, `plot_recruitment()` and `plot_cpue()` all stop with `opal_plot_model_mix`, and the message points to `opal_from_legacy()`. |
+| S2 | fixed | `fleets$label` = "Gillnet, area 1" → strip "Gillnet, area 1 (numbers)". The id is used when there is no label, and the ids when labels are duplicated. |
+| S3 | fixed | New tests in `test-plots-configured.R` (18 tests), plus an extended article test that runs the `r-plot` chunk and the three overlays. I ran it with `OPAL_EXTENDED_TESTS=true`: 10 expectations, all pass. |
+| N1 | fixed, but see F1 | `years = 2000:2001` shows all 8 quarters; the roxygen says calendar years. |
+| N2 | fixed | duplicate labels: "`labels` must be unique: 'A' is given twice."; NA labels stop too |
+| N3 | fixed | the label "Observed" stops |
+| N4 | fixed | `.opal_plot_fleets()` removed |
+| N5 | fixed in NEWS | NEWS names the strip, line type and new arguments. The PR body's first bullet still says objects without the tables "plot exactly as before" (nit F3). |
+| N6 | fixed | pr-draft and NEWS name the quickstart and baseline objects |
+| N7 | fixed | `opal_update(data = <same>)` and `opal_update(metadata = )` keep the tables; changed `cpue_data` drops them, and the object then plots on the engine path |
+
+## Mutations (`test-plots-configured.R`, 18 tests)
+
+| Mutation | Failing |
+| --- | --- |
+| M2 no panel sharing | 1 |
+| M3 hrate first-catch filter as in dev | 1 |
+| M4 match on step only | 2 |
+| M6 unmatched rows not an error | 2 |
+| M7 N7 fix reverted | 1 |
+| M8 mixed-model check off in biomass | 1 |
+| M9 fleet labels off | 1 |
+
+## Plain `devtools::test()` (fresh clone, no env vars)
+
+| File | Expectations | Failed | Skipped |
+| --- | --- | --- | --- |
+| plots-configured | 109 | 0 | 0 |
+| plots | 15 | 0 | 0 |
+| assessment-tools | 76 | 0 | 0 |
+| composition-schemes-reporting | 176 | 0 | 0 |
+| diagnostic-utilities | 29 | 0 | 0 |
+| osa-residuals | 101 | 0 | 0 |
+| opal-object | 307 | 0 | 1 (fresh-process load, R CMD check only) |
+| io-yft-new-interface-refined | 11 | 0 | 2 (extended tier; both pass with `OPAL_EXTENDED_TESTS=true`) |
+
+## New
+
+* **F1 (should-fix, verified): with the default `years`, `plot_hrate()` drops the
+  first steps of a model whose year does not start in January.**
+  `R/plots.R` filter `floor(.data$year + 1e-9) %in% years`, with
+  `years <- model_years` (the step start times).
+  With `opal_config(..., year_start_month = 10)` the first step starts at 1951.75.
+  `floor()` gives 1951, which is not among the step times, so the step is
+  filtered out.
+  ```r
+  Y <- mk(year_start_month = 10)            # io_yft_obs, dt = 0.25
+  Y$configuration$setup$calendar$t_start[1] # 1951.75
+  range(plot_hrate(Y)$data$year)            # 1952 2016.5  (1951.75 missing)
+  ```
+  Before the fix, the default matched exactly and showed every step. Suggested fix: apply
+  the `floor()` filter only when the user gives `years`, and keep every step by
+  default (the first-catch filter still applies). Add a case with
+  `year_start_month = 10` to the hrate test.
+* **F2 (nit).** The unmatched-series message says "series that the first model does not
+  have ('llcpue' ...)" even when the first model has the series and lacks only some of its steps
+  (`list(C, A)`). Say "series or steps".
+* **F3 (nit).** The pr-draft body still says "plot exactly as before" in its first bullet,
+  and its Tests paragraph does not list the new tests (B1, S1, S2, N2, N3, N7, hrate) or the
+  extended article test.

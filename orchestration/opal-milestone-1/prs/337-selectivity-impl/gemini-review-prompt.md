@@ -23,7 +23,9 @@ Intended design decisions (made by the project lead; do not report them as bugs,
 * opal_estimates() errors (opal_estimates_config) on a configuration that is not the fit's;
 * the opal_obj metadata, opal_compare() relabelling and summary.opal_obj() slot names wait for the plot metadata PR.
 
-Already found and fixed by a pre-PR review (do not repeat): share labels across slot kinds; duplicate opal_estimates() rows; opal_estimates() accepting another configuration; legacy len_mid off the settings grid; logit bounds outside [0, 1] silently infinite; clamped sentinels with off-centre priors; tolerance and surviving mutants in the tests; seven nits; four CONFIG-SPEC section 9 rows.
+Already found and fixed by two earlier review rounds (do not repeat): share labels across slot kinds; duplicate opal_estimates() rows; opal_estimates() accepting another configuration (now also checks age classes); legacy len_mid off the settings grid; logit bounds outside [0, 1] silently infinite; clamped sentinels with off-centre priors; tolerance and surviving mutants in the tests; a 91 s identity test (io_yft and opal_baseline moved to the extended tier); setup_selectivity_no_grid issued once per version instead of once per quantity; the estimates width guard for fixed slots; thirteen nits; four CONFIG-SPEC section 9 rows.
+
+The branch head is 54a3d39 (PR 345).
 
 Review areas (examples, not a checklist):
 1. Bugs: every form and slot on non-uniform length grids, ages with dt < 1, year_start_month other than 1, mirrored and mapped-off rows, phases, shared rows of the same kind, priors on every slot type, random effects, objects read from disk, opal_from_fit(), init_from() of fits made before this PR, the sandbox-style legacy lists.

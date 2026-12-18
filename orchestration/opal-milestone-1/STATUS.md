@@ -572,3 +572,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 00:55: the user asked for the io-yft biomass plot to overlay part 1, refined and C2, and its x axis shows steps 0-256. Added to the cleanup backlog with the plot_cpue item (one 'plots for stage-1a objects' fix plus the article update).
 * 01:00: issue draft 31 written (plots for configured models plus the three-model overlay), at the user's request, to be worked now. Its article edits touch different chunks from PR 341; rebase after it merges.
 * #342 posted (draft 31). Brief: prs/342-plots-configured/brief.md.
+* 00:49: #342 worker started: session_01DnfY2HXJGEey4X4AFS6eyr (Sonnet). Waiting for its design message.

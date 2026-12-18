@@ -617,3 +617,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 05:58: #337b design approved: new R/opal-selectivity-units.R, a registry slots table; opal_obj metadata and the opal_compare relabel deferred to build on #342's configuration$setup; a progress report after step 4.
 * 06:11: #342 fix check GO after F1 (plot_hrate's first step dropped for year_start_month != 1) plus 2 nits; sent to the worker.
 * 06:15: #342 F1-F3 at b5ab164 (checked by me); 342-plots-configured fast-forwarded to b5ab164 by the orchestrator; merges clean. Gemini prompt written. Open-PR command to the user.
+* PR 344 opened for #342 (head b5ab164). The user started the Gemini review (also the v2 pilot comparison).

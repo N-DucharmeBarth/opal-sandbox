@@ -194,3 +194,87 @@ indices. Trim the shared paragraph to what each plot draws.
   documented; `.opal_theme()` applied to every `plot_*()`.
 * `_test-times.csv` row for `test-plots-configured.R` (29 s) is within the
   default tier's range of other files.
+
+## Fix check (fork `tmp-342-round2-fixes` at `6240654`)
+
+Two commits on `dc67867`. They were checked on a local merge with `dev` `361e3e9`, which merges
+cleanly.
+
+Verdict: **not ready**, because of one should-fix (F1) in the worker's
+unit-ratio refinement. Everything from round 2 is fixed.
+
+### Round 2 findings
+
+| Finding | Status | Mutation check (revert the fix, run `test-plots-configured.R`) |
+| --- | --- | --- |
+| S1 one divisor per panel | fixed | divisor per model again: the S1 test fails |
+| S1 unit ratio (refinement) | works for shared times | ratio disabled: "puts models fitted in other units on one scale" fails |
+| N1 month-of-year mapping | fixed | old absolute-month condition: the N1 test fails |
+| N2 first model's names kept | documented in `labels` | docs only |
+| N3 annual strips | fixed (`ll_cpue \| Jul-Jun`) | strip rule off: the N3 test fails |
+| N4 vacuous assertion, unasserted comment, unexpected message | fixed | test-only change |
+| N5 overlapping lines, legend title | fixed (widths 1.1 to 0.4, CPUE legend "Model") | constant width: N5 test fails; `colour = NULL`: N5 test fails |
+| N6 boilerplate details | fixed in all six functions | docs only; roxygen output matches `man/` |
+
+Probes of S1 on the probe models from round 2 (season 1 panel):
+
+* Early (2001-04) and late (2003-06), both orders: identical figures, with the
+  observations one continuous series (0.902 ... 1.098).
+* The late model's index ×1000, both orders: identical to the case with equal
+  units. With `relative = FALSE` the raw values are drawn unchanged.
+* Zero or NA observations at shared times cannot reach the plot:
+  `opal_data()` rejects zero, negative or missing index values.
+
+### F1 (should-fix, verified). The unit ratio is taken against the panel's first model only
+
+`R/plots.R`, `.opal_plot_relative_cpue()`: `ref <- min(model_index)`, and each
+later model is rescaled only if it shares times with `ref`. If a later model
+overlaps only with another later model that is already in the reference
+units, it is left in its own units, although that other model could bridge
+the two.
+
+Input: A `ll_cpue` 2001-02 (units 1); Bk the same index ×1000 over 2001-06;
+Ck ×1000 over 2005-08. `plot_cpue(list(A, Bk, Ck))`, season 1 panel: A and Bk
+are on one scale (observations 0.003-0.004). Ck, which shares 2005-06 with Bk
+but nothing with A, is not rescaled. Its observations are drawn at 3.92 and
+4.06 and its line at about 4.5, about 1000 times the rest of the panel.
+
+Fix: in the loop, compare each model with every model already in reference
+units (pool their observations by time), not only with `ref`. Keep a model
+with no overlap with any of them as it is now. Add a three-model case to the
+S1 test.
+
+### F2 (nit, verified). Different units with no overlap at all fail without a message
+
+This limitation is documented: with no shared times the units are taken as
+equal. Input: early ×1 over 2001-04 and farK ×1000 over 2005-08. The panel
+shows observations at 0.002 and then at 1.89-2.10, with no message. Suggest an
+`opal_plot_units_unknown` message naming the model when a model shares no
+times with the reference models and its mean differs from theirs by more than
+a factor of, say, 10.
+
+### Design question
+
+* D4: the ratio also rescales a model whose units are the same but whose data
+  differ (a sensitivity with a revised or reweighted index). Its line is then
+  moved by the ratio of the two data sets' means at shared times, so the
+  figure no longer shows that this model was fitted to other numbers. Should
+  the ratio be applied only when it is far from 1 (a units change), or only to
+  models imported with `opal_from_legacy()`?
+
+### Suites and article
+
+* `test-plots-configured.R`: passes on the merge; each fix is caught by its
+  mutation (table above).
+* Full suite on the merge (`devtools::test()`, `NOT_CRAN=true`): no failures,
+  12 skips (extended and installed-package tests).
+* `R CMD check --no-manual --ignore-vignettes` on the merge: tests OK, Status
+  2 NOTEs. Neither is from this PR: the hidden file `.renvignore`, and `head`
+  and `tail` without `importFrom(utils)` in the composition code and
+  `plot_composition()`, which the PR does not touch.
+* The article was rendered from the merge and all six figures viewed. In the
+  CPUE overlay the refined model now shows as a navy edge around C2's thinner
+  red line in every panel. The first model's line (width 1.1) is the thickest
+  but does not hide the observations. Biomass and recruitment read the same
+  way. The legends of all three plots are titled "Model", and the widths are
+  not in the legend (`guide = "none"`), which is fine.

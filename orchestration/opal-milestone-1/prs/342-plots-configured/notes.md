@@ -81,6 +81,12 @@ None of the nits was wrong.
 * **R3:** test that relative values are scaled per index and season panel: a blocked model whose blocks differ by a factor of 3 keeps that ratio; the mutation to per-block scaling fails it.
 * Tests that fail on 857d74d: R1 (2 expectations), R2 (partial overlap) and the series test; R3 fails under the mutation.
 
+## Fix check 4 (branch `tmp-342-fixcheck4`, on bc1b30a)
+
+* **N2:** panels are the union of the index names over all models, by season and month: a model without an index has no line in its panels, in any order; no error for an unshared index. `opal_plot_series_unmatched` is gone (nothing can fail to match a panel now); the 0.2.0 path takes the union of its panel strings the same way. A different `dt` still stops.
+* **F1:** when the split-year fallback maps a model's differently named indices onto the first model's index (C2's `index_1`..`index_4`, or two surveys that sample different quarters), a message `opal_plot_series_mapped` names the model, its series and the series they are drawn as. It still cannot tell the two cases apart, so it says so and suggests a separate call.
+* **N1:** the "put the model with the most series first" advice is gone with the error it belonged to; the `plot_cpue()` docs describe the union and the mapping.
+
 ## Verification
 
 Final code `b681e07` on the fork branch.

@@ -248,3 +248,78 @@ I agree with all five recommendations. For OQ1 the argument is stronger than
 stated, since fits hold no configuration (should-fix 4). OQ5's
 `l95_minus_l50` also gives the pattern for the Richards renames in
 should-fix 5.
+
+# Fix check: `tmp-337-spec-fixes` (23e3ecb; 3b7b413 and 23e3ecb on c17a0c8)
+
+Also read: `spec-check.R` and `notes.md` at sandbox 3291568. Line numbers are
+in CONFIG-SPEC at 23e3ecb.
+
+Verdict: **go**, after two short text fixes (A and B below) that need no
+re-review.
+
+## Items
+
+| Item | Status |
+|---|---|
+| S1 peak near the top of the grid | Fixed: `setup_selectivity_plateau` (M), catalogue row added, edge-case text consistent |
+| S2 priors on unused and fixed slots | Fixed: kept, they count in the objective; text and default table agree (lines 1296-1303, 1374-1375) |
+| S3 prior types | Fixed: `"logitnormal"` in the 5.9 table (773-774), student kept on `none` rows, beta reserved; but see A |
+| S4 contract and migration | Fixed: no converter, rebuild error, the stored-fit sentence corrected, catalogue text updated |
+| S5 one name, different meanings | Fixed: `ascending_l95_minus_l50`, `descending_l05_minus_l50`; renamed in the starts, defaults and tables |
+| S6 round trips and sentinels | Fixed: stable forms, measured errors, clamp rule with `config_selectivity_clamped`; but see B and nit c |
+| S7 fit outputs | Fixed: new "Fit outputs" subsection (delta-method SEs correct, including `v/2` for the double normal widths); in the step (b) list |
+| Nits 1-8 | Fixed (notes cite c17a0c8 and 23e3ecb; the step (b) list has the additions) |
+| Design questions 1-4 | Addressed: "Deviations and fixed slots" subsection, the §7 check's new bullet, prior naming |
+
+## Checks run
+
+* Updated `spec-check.R` runs clean: maximum round trip 8.88e-16, curve
+  checks unchanged, logit round trip 4.6e-14 at 7 and 2.2e-10 at 15, the
+  sentinel and DN peak-198 lines as stated.
+* Independently:
+  * a logitnormal prior (centre 0.018, SD 2) evaluated on the slot equals
+    the logit-scale normal exactly (difference 0 to 6e-15);
+  * the default centre at DN `start` round-trips to exactly -9;
+  * the prior constant on a fixed sentinel slot is unchanged when the value
+    and the centre are both clamped (-1.612 either way).
+
+## Remaining
+
+A. **R11 (3) contradicts 5.12a (line 822-823).** It still says the
+   transform `"logit"` "is reserved and is `setup_transform` in stage 1a",
+   while 5.12a enables it in 1a for `plateau_fraction`, `start` and `end`.
+   Also, R11 (2) lists the type/transform pairs without `"logitnormal"`
+   with `"logit"`. Fix: in (2) add "`"logitnormal"` with `"logit"`"; in (3)
+   say "enabled by #337 for the double normal's `plateau_fraction`, `start`
+   and `end` (logit-normal prior; beta reserved); reserved elsewhere and
+   `setup_transform` in stage 1a".
+
+B. **The clamp rule must cover the prior centre (lines 1483-1499).** 0.2.0's
+   `get_priors()` centres a sentinel slot's prior on the sentinel itself.
+   If only `init` is clamped, the adapter converts the centre `-999` to
+   probability 0 (logit row) or a median of 0 (log row), which
+   `setup_prior` rejects. Fix: "the clamp applies to `init`, the bounds and
+   the prior centre alike". With both clamped, the prior term on the fixed
+   slot keeps its constant.
+
+## Nits (optional)
+
+a. Open question 1 still says "the configuration converts exactly". Since
+   there is no converter now, say "rebuilds".
+b. Open question 5 still says "`descending L50`"; it should say "L50 of the
+   descending limb" (as in line 1430).
+c. **The clamp range.**
+   * With the stable forms, the negative logit side is exact down to -700
+     (checked at -30, -100 and -700: error 0). Clamping at -15 turns a
+     0.2.0 `start` of -999 (about 0) into 3e-7 for no numerical reason.
+     Suggest -700 to 15 on logit rows.
+   * Log rows need an upper limit too: `exp(710)` is `Inf`, so use
+     `p <= 700`.
+d. Line 1487: "SS3 conversions write `-999`" is not what the code does.
+   `convert_ss3_selex_to_rtmb()` maps SS3's -999 to -9 (`R/selectivity.R`
+   around 476). The sentinels come from hand-built 0.2.0 lists. Reword.
+
+## Open questions
+
+All five are stated with a recommendation and the trade-off, so the user can
+decide from the text alone. Only nits a and b remain.

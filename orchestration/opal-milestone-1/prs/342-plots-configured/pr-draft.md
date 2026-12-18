@@ -1,0 +1,38 @@
+# Plot configured models in calendar time, with seasons and names (#342)
+
+## Body
+
+Closes #342. Part of milestone "Configuration contract and stage 1a".
+
+A model built with `opal_setup()` ran with `n_season = 1` and step numbers as years, so its plots showed four quarterly index observations at one x, a zigzag predicted line, engine numbers in the strips and "Year" for steps 0-256. Now:
+
+* `opal_obj(opal_setup(cfg))` keeps, under `x$configuration$setup`, the tables that name the engine's steps, fleets and indices: the calendar (step, year, step_in_year, t_start, dt), the seasons table, the fleet names and the engine's index map. It is not part of the object's identity and round-trips through `opal_save()`/`opal_read()`. Objects without it (0.2.0 objects, legacy fits, data lists, setup-built objects saved before this PR) plot exactly as before.
+* `plot_cpue()`: x is calendar time; one panel per index and season (one per index when the model has one step a year), strips `ll | Season 2 (Apr-Jun)`, the predicted line drawn within each panel. A version suffix appears only when setup split an index by catchability version. Season rather than version because versions are a parameter concept, and a fleet with one version would still zigzag.
+* `plot_biomass_spawning()`, `plot_recruitment()`, `plot_catch()` and `plot_hrate()` use calendar time; `plot_catch()` names fleets and drops its season panels when there is one engine season; `plot_hrate()` and `plot_initial_numbers()` show age in years.
+* Fix on the way: `plot_hrate()` and `plot_initial_numbers()` failed on setup-built objects (`min_age`/`max_age` absent from the engine data). They use `min_age` (default 1) and `n_age`.
+* Audit of the other exported plots: `plot_natural_mortality()` (takes a data list and objective), `plot_composition()` and `plot_osa_residuals()` (engine step and fishery number from the stored tables) stay for stage 1b, when the outputs are ported; the rest show no step or number labels.
+* `vignettes/io-yft-new-interface.qmd`: the CPUE plot shows the four quarters; one `plot_biomass_spawning(list(fit1, fit_r, c2), labels = )` overlays the first model, the refined model and C2, with a recruitment overlay. C2 is built from `io_yft_data`, its stored parameters and `io_yft_map` as a configuration (`opal_from_legacy()`) so it shares the calendar; no fit (its `B0` is the table's 4095647). Only the plotting chunks and the text beside them changed (#341 edits the weights chunk).
+
+## Plot style, labels and colours
+
+* Every `plot_*()` uses opal's plot style from #256 (`R/plot-style.R`): the white theme and the brand palette for up to six discrete colours, turbo beyond. Previously only `plot.opal_data()` did.
+* `plot_recruitment()` takes a list of fits with `labels =`, like `plot_biomass_spawning()`. Colours are mapped by label (named values), so the same `labels` vector gives a model the same colour in every plot; the article passes one `labels` vector to both overlays.
+* `plot_cpue()`: observations are grey, the fit is a line in the first brand colour; with a list of fits and `labels =`, one coloured line per model, named in the legend like the other plots. In `plot_recruitment()` the trend is solid and the mean (R0) dotted, in the model's colour.
+
+## Tests
+
+`tests/testthat/test-plots-configured.R` (about 10 s): the tables on the object, identity, `opal_save()`/`opal_read()`, calendar axis, season panels and named strips, per-panel line, names in catch, the annual case, and a 0.2.0 object unchanged. Full suite with `NOT_CRAN=true` and `OPAL_SOURCE_ROOT`: no failures (skips are the `OPAL_EXTENDED_TESTS`, benchmark and self-test tiers). The article rendered (see its figures in the orchestration notes).
+
+## NEWS (new bullet in the development section)
+
+- Plots of models built with `opal_setup()` use calendar time (the configuration's start year and `dt`) and the fleet and index names: `plot_cpue()` has one panel for each index and season with the predicted line drawn within the season, and `plot_biomass_spawning()`, `plot_recruitment()`, `plot_catch()` and `plot_hrate()` no longer label model steps as years. `opal_obj(opal_setup(cfg))` keeps the calendar, seasons, fleet names and index map under `configuration$setup` for this. Objects of 0.2.0 plot as before (apart from the style below). `plot_hrate()` and `plot_initial_numbers()` also work on these objects (#342).
+
+- All `plot_*()` functions use opal's plot style (the white theme and the opal palette, turbo for more than six categories). `plot_recruitment()` and `plot_cpue()` take a list of models with `labels =`, as `plot_biomass_spawning()` does; a label has the same colour in each plot. `plot_cpue()` draws the observations in grey and the fit in colour (#342).
+
+## Performance rationale
+
+None: plotting only; no engine or fit code changes.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2KFsN352tQp3kpf3R6

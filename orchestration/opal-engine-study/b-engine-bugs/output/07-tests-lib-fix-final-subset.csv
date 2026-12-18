@@ -1,0 +1,15 @@
+"file","failed","skipped","error","nb","real"
+"test-atomic-matmul.R",0,0,0,105,78.991
+"test-attach-diagnostics.R",0,0,0,18,0.588000000000008
+"test-attach-random-start.R",0,0,0,9,146.322
+"test-dynamics-equilibrium.R",0,0,0,34,0.228000000000009
+"test-dynamics.R",0,0,0,22,0.0750000000001023
+"test-golden-opaka.R",0,3,0,9,1.56800000000001
+"test-harvest-cap.R",0,0,0,17,0.0429999999999779
+"test-harvest-rate-consistency.R",0,0,0,99,0.703000000000003
+"test-initial-harvest.R",0,0,0,39,0.131999999999977
+"test-lambdas.R",0,0,0,148,46.9459999999999
+"test-model-weight-integration.R",0,0,0,33,0.551999999999907
+"test-opaka-quickstart.R",0,0,0,91,0.569000000000017
+"test-random-effect-validation.R",0,0,0,91,7.97000000000025
+"test-selftest-opaka.R",0,2,0,2,0.0050000000000523

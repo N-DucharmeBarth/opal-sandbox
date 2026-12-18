@@ -94,6 +94,13 @@ None of the nits was wrong.
 * **N5 (my choice):** overlapping lines differ in width: the first model widest and drawn first (1.1), the last thinnest and on top (0.4); one model keeps 0.5; the width legend is hidden. All three overlays use the same rule, so the refined model shows as a navy edge around C2's red line. The CPUE legend is titled "Model" like the other two. A linetype for C2 was the alternative; width keeps lines readable where models differ.
 * DQs: no change. Answers if wanted: D1 read the engine output first when 1b provides names; D2 keep area and partition as short vectors like `index_names`; D3 yes, an index group column would remove the mapping heuristic and its message.
 
+## Round 2 fix check (branch `tmp-342-round2-fixes2`, on 6240654)
+
+* **Ruling:** models that share the index name are assumed to be in the same units and are never rescaled (D4: a sensitivity run with a revised index keeps its level; with `relative = TRUE` it is divided by the panel's one divisor like every model). The unit ratio applies only to a model whose series were mapped onto the index (`opal_plot_series_mapped`, C2 in the article).
+* **F1:** the ratio is taken against the observations already placed in the panel from all earlier models (converted, pooled by time), not only the first. Chain case (A 2001-02, B x1000 over 2001-06, C x1000 over 2005-08): C is on A's scale through B.
+* **F2 and the ratio in the message:** the mapped message gives the ratio (median over panels) and, for panels where the model shares no times with the earlier models, says its units are assumed equal there (or in all panels). Limitation: a mapped model that overlaps in time only with models that are themselves unscaled by assumption inherits that assumption; the order of models matters then (earlier models define the units).
+* Tests that fail on 6240654: the same-name revised index in both orders, the three-model chain, and the message wording.
+
 ## Verification
 
 Final code `b681e07` on the fork branch.

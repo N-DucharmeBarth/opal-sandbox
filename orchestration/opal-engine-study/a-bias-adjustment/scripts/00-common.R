@@ -38,6 +38,6 @@ model_inputs <- function(name) {
 }
 pen_obj <- function(m, data = m$data, parameters = m$parameters)
   RTMB::MakeADFun(func = cmb(opal_model, data), parameters = parameters, map = m$map, silent = TRUE)
-re_map <- function(m) { map <- m$map; map$log_sigma_r <- NULL; map }
-re_obj <- function(m, data = m$data, parameters = m$parameters)
-  RTMB::MakeADFun(func = cmb(opal_model, data), parameters = parameters, map = re_map(m), random = "rdev_y", silent = TRUE)
+re_map <- function(m, fix_sigma = FALSE) { map <- m$map; if (!fix_sigma) map$log_sigma_r <- NULL; map }
+re_obj <- function(m, data = m$data, parameters = m$parameters, fix_sigma = FALSE)
+  RTMB::MakeADFun(func = cmb(opal_model, data), parameters = parameters, map = re_map(m, fix_sigma), random = "rdev_y", silent = TRUE)

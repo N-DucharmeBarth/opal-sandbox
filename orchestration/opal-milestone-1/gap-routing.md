@@ -118,3 +118,5 @@ Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choic
 * Stage 9 (#336 review D3): the 1e-8 initial-F fill for fleets without catch (adapter default) should be revisited with the initial-state rework.
 * Stage 1b (#336 Gemini DQ3): data-specific parameters of a likelihood component (composition theta, a future index_extra_sd and so on) should come from a registry (component to parameters), not hard-coded prefixes, so the unused-data rule generalises.
 * Stage 1b engine (#337 Gemini DQ3): the double normal joiners (1 + |t| in engine x units) are not unit- or dt-invariant (2e-3 curve difference between engine steps and years). Scale the joiner when the engine drops mean/sd scaling.
+* Stage 11a (#336 round-2 DQ2): new composition rows in a partitioned component inherit settings across groups, preferring the same group.
+* Stage 1b (#336 round-2 DQ3): the component-wide likelihood settings (distribution, n_cap, add_to_comp, tails) keyed by a component id, not shared by position, once the adapter goes.

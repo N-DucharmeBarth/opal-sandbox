@@ -213,3 +213,50 @@ dn_ok  <- c(132.5, 0.018, 79.65, 10.24, 1.2e-4, 1.2e-4)
 dn_bad <- c(132.5, 0.018, 250, 10.24, 1.2e-4, 1.2e-4)
 cat(sprintf("Guard, double normal start widths (span %.0f cm): fires = %s; ascending_width 250 cm: fires = %s\n",
             diff(range(io_len)), guard("double_normal", dn_ok, io_len), guard("double_normal", dn_bad, io_len)))
+
+# ---- Gemini review items (B3, B4, S2, N2)
+# N2: the curve at peak - ascending_width for the data-derived start of fishing_ll_1 (double normal)
+x <- io_len
+nat <- c(132.5, expit(-4), 79.65, 10.24, expit(-9), expit(-9))
+sel <- sel_double_normal(x, to_engine("double_normal", nat, x))
+at <- function(v) approx(x, sel, xout = v)$y
+cat(sprintf("\nN2. Double normal start of fishing_ll_1: curve at peak - ascending_width (%.2f cm) = %.3f (the raw Gaussian is 0.5; the grid ends at %.1f cm and the limb has not fallen to 0 by then)\n",
+            nat[1] - nat[3], at(nat[1] - nat[3]), min(x)))
+
+# B3: infinite bounds map to infinite bounds; the clamp touches finite values only
+bound_to_natural <- function(p, row) {       # engine bound -> natural bound, row = "none"/"log"/"logit"
+  if (is.infinite(p)) return(switch(row, none = p, log = if (p < 0) 0 else Inf, logit = if (p < 0) 0 else 1))
+  p
+}
+cat("B3. engine bounds -Inf/Inf: none rows ", bound_to_natural(-Inf, "none"), "/", bound_to_natural(Inf, "none"),
+    "; log rows ", bound_to_natural(-Inf, "log"), "/", bound_to_natural(Inf, "log"),
+    "; logit rows ", bound_to_natural(-Inf, "logit"), "/", bound_to_natural(Inf, "logit"),
+    " (natural 0 and 1 are allowed as logit bounds, init and prior_par1 stay in (0, 1))\n", sep = "")
+
+# B4: round-off at the default bounds, detection with a tolerance, init clamped into the engine bounds
+b <- 7; nat_b <- expit(b); back <- logit(nat_b)
+cat(sprintf("B4. default engine bound 7 -> natural %.17g -> engine %.17g (error %.2g); detected as the default bound with tolerance 1e-12: %s\n",
+            nat_b, back, back - b, abs(back - b) < 1e-12))
+cat(sprintf("    an init written at the natural upper bound converts to %.17g, outside the engine bound %g by %.2g; clamped into the bounds: %.17g\n",
+            back, b, back - b, min(max(back, -b), b)))
+
+# S2: singularities of the double normal and the upper clamp of log rows
+singular <- function(x, peak_nat, aw, dw, pf) {
+  nat <- c(peak_nat, pf, aw, dw, 1e-4, 1e-4)
+  all(is.finite(sel_double_normal(x, to_engine("double_normal", nat, x))))
+}
+mm <- io_len * 10
+for (g in list(list("io_yft (cm)", io_len), list("mm grid", mm))) {
+  x <- g[[2]]; s <- sd(x); aw <- 0.1 * diff(range(x))
+  cat(sprintf("S2. %s: peak at xmin finite = %s; peak xmin + 1e-9 s finite = %s; peak xmin + 1e-4 aw finite = %s; interior peak finite = %s\n",
+              g[[1]], singular(x, min(x), aw, aw, 0.1), singular(x, min(x) + 1e-9 * s, aw, aw, 0.1),
+              singular(x, min(x) + 1e-4 * aw, aw, aw, 0.1), singular(x, mean(x), aw, aw, 0.1)))
+  ok <- sapply(c(5, 7, 15, 30, 36, 37, 38, 40), function(p)
+    all(is.finite(sel_double_normal(x, c(0, 0, p, p, -9, -9)))))
+  cat("    double normal widths slot p = 5, 7, 15, 30, 36, 37, 38, 40 finite:", ok, "\n")
+  rich <- all(is.finite(sel_double_richards(x, rep(30, 6)))); lg <- all(is.finite(sel_logistic(x, c(0, 30, 0, 0, 0, 0))))
+  cat(sprintf("    double Richards all slots at 30 finite = %s; logistic width slot 30 finite = %s\n", rich, lg))
+}
+cat("    upper clamp for log rows: 30 (engine finite to 37 for the double normal on both grids; 30 is a width of ",
+    sprintf("%.2g", sqrt(log(2) * exp(30))), " grid SDs)\n", sep = "")
+# the rule that keeps peak off the singular edge: (peak - xmin) / (ascending_width / sqrt(log 2)) >= 1e-7

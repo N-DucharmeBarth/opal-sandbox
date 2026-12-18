@@ -107,6 +107,18 @@ DN peak 198 cm (limit 195.5 cm): finite curve = TRUE, max 0.99992
 Guard, logistic start (L95 132.5 cm, largest grid value 202.5): fires = FALSE
 Guard, logistic l95_minus_l50 = 200 cm (L95 252.85 cm): fires = TRUE
 Guard, double normal start widths (span 190 cm): fires = FALSE; ascending_width 250 cm: fires = TRUE
+
+N2. Double normal start of fishing_ll_1: curve at peak - ascending_width (52.85 cm) = 0.369 (the raw Gaussian is 0.5; the grid ends at 12.5 cm and the limb has not fallen to 0 by then)
+B3. engine bounds -Inf/Inf: none rows -Inf/Inf; log rows 0/Inf; logit rows 0/1 (natural 0 and 1 are allowed as logit bounds, init and prior_par1 stay in (0, 1))
+B4. default engine bound 7 -> natural 0.9990889488055994 -> engine 7.0000000000000462 (error 4.6e-14); detected as the default bound with tolerance 1e-12: TRUE
+    an init written at the natural upper bound converts to 7.0000000000000462, outside the engine bound 7 by 4.6e-14; clamped into the bounds: 7
+S2. io_yft (cm): peak at xmin finite = FALSE; peak xmin + 1e-9 s finite = FALSE; peak xmin + 1e-4 aw finite = TRUE; interior peak finite = TRUE
+    double normal widths slot p = 5, 7, 15, 30, 36, 37, 38, 40 finite: TRUE TRUE TRUE TRUE TRUE TRUE FALSE FALSE 
+    double Richards all slots at 30 finite = TRUE; logistic width slot 30 finite = TRUE
+S2. mm grid: peak at xmin finite = FALSE; peak xmin + 1e-9 s finite = FALSE; peak xmin + 1e-4 aw finite = TRUE; interior peak finite = TRUE
+    double normal widths slot p = 5, 7, 15, 30, 36, 37, 38, 40 finite: TRUE TRUE TRUE TRUE TRUE TRUE FALSE FALSE 
+    double Richards all slots at 30 finite = TRUE; logistic width slot 30 finite = TRUE
+    upper clamp for log rows: 30 (engine finite to 37 for the double normal on both grids; 30 is a width of 2.7e+06 grid SDs)
 ```
 
 ## Places that read or write selectivity slot values (sizing for step (b))
@@ -132,7 +144,7 @@ per-row context; this is the main change.
 | `R/opal-object.R:299`, `check_opal_contract()` (shared/ss3-to-opal in sandbox) | contract | unchanged under the recommendation (open question 1) |
 | `R/selectivity.R` | engine, `double_richards_natural()` | unchanged; `double_richards_natural()` is the independent check of the Richards names |
 | `R/example-assessment.R`, `R/example-opaka.R`, `R/data-io-yft.R`, `R/data.R`, `data-raw/` | bundled fits, `par_sel` docs | docs; the bundled `par_sel` stays engine slots |
-| fit outputs: estimates table and summary of a fit, `R/opal-compare.R`, `R/opal-par-index.R`, `R/opal-multistart.R` (report) | `par_sel[i]` of fitted parameters | selectivity by slot name in natural units, SEs by the delta method (spec "Fit outputs"); engine names stay available |
+| fit outputs: `opal_obj(setup)` (display metadata under `x$configuration`, not hashed), new `opal_estimates(fit, cfg = NULL)`, `summary.opal_obj()` (engine units, names where known), `R/opal-compare.R` (relabel only) | `par_sel[i]` of fitted parameters | slot names, natural values, delta-method SEs (spec "Fit outputs"); `R/opal-par-index.R` and `R/opal-multistart.R` unchanged |
 | `R/opal-phases.R`, `R/projections.R` | `par_sel` names | unchanged (engine side); `phases` (5.14) stays keyed by `index` |
 | `R/parameters.R:199` | `set_bounds("par_sel", -7, 7)` on the `get_parameters()` path | unchanged (engine), source of the default bounds |
 | `R/prep-lf.R:110` | docs on rescaling `par_sel` when the grid changes | docs: natural units are grid-independent |

@@ -613,3 +613,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 * 05:50: PR 341 CI at 0eb2f06: timing-ab opaka_setup +44.6% (limit 10%), memory opaka_setup alloc +25.6%. io_yft passed (fixed overhead). Sent to the #336 worker: profile and cache once per setup on tmp-336-perf, target within +5%. PR 343 all green, ready to merge.
 * 05:55: monitor: the PR 341 and 343 bodies match the drafts (hash compare). PR 341's second CI round is still running.
 * 06:00: PR 343 (#337 spec) merged (dev fd984a9). The devlog is pushed and the fork dev synced. 336-verb-gaps conflicts in CONFIG-SPEC; the worker rebases with the perf fix. 342 merges clean. #337 step (b) brief written (prs/337-selectivity-natural-units/brief-impl.md). Spec worker and spec reviewer archived.
+* 05:55: #337 step (b) worker session_01DnfY2HqzAMMrujJbtmLMiM (Sonnet), waiting for its design message. Active: #336 perf and rebase, #342 fix check, #337b.

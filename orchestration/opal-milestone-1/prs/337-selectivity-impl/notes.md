@@ -45,3 +45,29 @@ See `pr-draft.md` for the numbers that go in the PR.
 4. `setup_selectivity_grid` cannot fire on this engine's configurations (the grids are equally spaced); its test mocks the grid.
 5. `setup_selectivity_no_grid` is reached only when a configuration has selectivity rows and no grid (for example age selectivity without `n_age`); a configuration with one length bin fails the row-count checks first.
 6. `opal_estimates()` computes the `sdreport` itself (`RTMB::sdreport(opal_rtmb(fit))`) unless one is given.
+
+## Changed assertions (reviewer checklist)
+
+Line numbers are those on dev fd984a9. "Tolerance 1e-13" means `expect_equal(..., tolerance = 1e-13)`, used only where the recomputed (table) path is the one tested. Every assertion on a path through the legacy record stays `expect_identical`.
+
+| file:line | old | new | why |
+|---|---|---|---|
+| test-opal-legacy.R:139 | `expect_identical(out$parameters[par_names], src$parameters[par_names])` (recomputed, `legacy = NULL`) | identical for all but `par_sel`; `par_sel` with tolerance 1e-13 | recomputed natural → engine rounds in the last ulp (2e-16 to 9e-16 measured); the record path is tested separately and stays identical |
+| test-opal-legacy.R:491-493 | `par_sel[2, ]` identical to the table's `init`; `[2, 5:6]` identical to -9 | converted `init` through the module, tolerance 1e-13 | table holds natural values; recomputed path |
+| test-opal-legacy.R:497 | `par_sel[-2, ]` identical to source | tolerance 1e-13 | recomputed path (the verb edit invalidates the record hash) |
+| test-opal-legacy.R:506 | prior `dnorm` with scalar `par2` | `par2` per element (matrix) | a location's SD in cm is divided by `s`, so `par2` differs by slot |
+| test-opal-setup.R:779 | `setup$inputs$parameters` identical to `setup_quiet(opaka())` | identical except `par_sel`, which uses 1e-13 | the versions edit invalidates the record: recomputed path |
+| test-opal-structure.R:70 | `config_format` 1 | 2 | spec |
+| test-config-biology.R:226-230 | engine slot formulas on `s$init` (`sel_logistic(mids, s$init)`, `mean + a sd`, `exp(b) sd`) | `s$init[1] == left`, `s$init[2] == peak - left`, transforms `none`, `log` | rows are natural values |
+| test-config-biology.R:235-236 | no compositions: 12 default rows, `init` 0 | no rows | B1: no grid, no natural units |
+| test-config-biology.R:247-251, 257, 265 | curves evaluated at `s$init`; prior `normal` x 6 | curves at `sel_engine(cfg, s)`; priors `normal, logitnormal, lognormal, lognormal, logitnormal, logitnormal` | natural rows; per-kind priors |
+| test-config-biology.R:325 | `check("selectivity", "normal", 2)` | families in `normal/lognormal/logitnormal`, centre = `init`, lognormal SD in {1, 2}, location SD = 2 grid SDs | per-kind default priors (5.12a) |
+| test-config-parameters.R:77 | all selectivity priors `normal`, SD 2 | families as above, centre = `init` | per-kind default priors |
+| test-config-parameters.R:116-119 | fleet without compositions: `selectivity_length` and `recruitment_deviation` rows, 26 rows | `recruitment_deviation` only, 20 rows | B1 |
+| test-opal-verbs.R:36-37 | `with_selectivity()` computed priors from the old form | sets the form first | priors are per kind of the version's form |
+| test-opal-verbs.R:394-395, 968-969 | `lower` = `c(-7, ..., -10, -10)`, `init[5:6]` = -9, `upper` = 7 | the natural conversion of those engine values (`expect_equal`) | natural bounds |
+| test-opal-verbs.R:398, 601 | age `form()` on a config without `n_age` | `setting(cfg, "n_age", 12L)` first | age selectivity needs the age classes (no_grid) |
+| test-opal-verbs.R:745 | `sel$init[c(3, 6)]` identical to 0 | engine slots of the rows equal 0 | natural rows |
+| test-opal-setup-catalogue.R | ids listed | seven ids added (six setup ids tested in test-opal-setup.R; `config_selectivity_clamped` in test-opal-legacy.R) | catalogue |
+
+New tests: `test-selectivity-units.R` (round trips, curves, bounds, clamp, grid, `opal_estimates()`, `summary()`, explicit `length_bins` without compositions), `test-opal-setup.R` (the six messages, bound recognition, objective identity on `opakapaka`, `io_yft` and `opal_baseline` with the record dropped), `test-opal-legacy.R` (clamp on import, `init_from()` clamp and bundled-fit objectives), `test-opal-verbs.R` (`slot =`).

@@ -23,7 +23,7 @@ The `selectivity` rows of the `parameters` table now hold each slot's **natural 
 A configuration in natural units has the objective of the engine-slot configuration it converts to, priors included:
 
 * `opakapaka` and `io_yft` (bundled 0.2.0 models, legacy record dropped so the engine inputs come from the natural-unit tables): `par_sel` equals the source to 2e-16 (opakapaka) and 9e-16 (io_yft); the priors are identical; the objective at the start equals the source's to 1e-10 relative (`test-opal-setup.R`).
-* `wcpo_bet`: `par_sel`, bounds and priors recomputed from the tables equal the source (`test-opal-legacy.R`); its bundled data list is not a runnable model as given, so no objective is evaluated, as in the existing tests.
+* `opal_baseline` (bundled SC22 bigeye): objective identity as above. `wcpo_bet`: `par_sel`, bounds and priors recomputed from the tables equal the source (`test-opal-legacy.R`); its bundled data list is not a runnable model as given, so no objective is evaluated, as in the existing tests.
 * `io_yft_config` (`opal_config()` default preset): objective 18391.85, equal to dev's.
 * `init_from()` on the bundled fits (the opakapaka quickstart fit; fit C2 of the IO yellowfin article) reproduces their stored objectives to 1e-10 relative from the tables.
 * The extended developer article (`test-io-yft-matches-0.2.0.R`) reproduces fit C2's objective to 1e-8 absolute with the priors written by slot kind.

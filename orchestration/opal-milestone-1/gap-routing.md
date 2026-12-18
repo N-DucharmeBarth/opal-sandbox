@@ -132,7 +132,7 @@ Accepted: R1-R13 and R15; R14 deferred (R1 gives it a migration path). Sub-choic
 * 1b engine: dynamics-tape size is the other side of RE and MCMC cost (each Hessian row and each NUTS gradient scales with it). The #340 Part A tape breakdown and waste list go to the 1b engine design and the handover review part 2.
 
 ## From the #337b pre-PR review (2026-12-18)
-* D1: exported natural/engine selectivity conversion (e.g. opal_selectivity_natural() and its inverse, or priors(scale = "engine")): needed by #320's converters and the developer article. Route to #320 (decide there; user decision in the morning summary).
+* D1: exported natural/engine selectivity conversion (e.g. opal_selectivity_natural() and its inverse, or priors(scale = "engine")): needed by #320's converters and the developer article. Route to #320 (decide there; user decision in the morning summary). User decision 2026-12-18: keep internal for now; decide in #320 if the converters need engine-scale conversion (prefer an exported pair over scale = "engine").
 * D2: meaning of `share` for natural-unit selectivity (equal written values vs equal engine slot); 1a ruling: error across slot kinds or grids. Revisit with time-varying selectivity (versions, deviations on named slots) in 1b.
 * D3: slot = takes one value per slot name; per-version values need one call per version. Verb ergonomics item for the 1b verbs review.
 * D4: opal_estimates() should take forms and grids from the fit once #342's metadata is on opal_obj (cfg optional). Follow-up after #342 merges (with the other #342-dependent 337 items).

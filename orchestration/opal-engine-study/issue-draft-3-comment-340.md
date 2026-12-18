@@ -2,7 +2,7 @@ Comment for #340 (Part A plan: random-effect fitting at full size)
 
 Results of the sandbox engine study (opal 361e3e9; io-yft with 256 recruitment deviations as random effects, plus opakapaka, EPO bigeye, NPO swordfish and WCPO bigeye). Every number below was measured by a script on a sandbox branch; the full account is in the study's report.
 
-**What made the default random-effect fit fail (3.8 h, then an error).** Not the optimiser and not the Laplace approximation. `opal_fit()`'s final attach rebuilds the model with the deviations at 0, and at the Laplace optimum that start removes more fish than exist because the harvest cap's capped value is discarded; the objective is NaN. From the fitted modes the same objective takes 4.5 s. The attach retry is its own milestone 1 issue; the harvest cap is a stage 1b design item.
+**What made the default random-effect fit fail (3.8 h, then an error).** Not the optimiser and not the Laplace approximation. `opal_fit()`'s final attach rebuilds the model with the deviations at 0, and at the Laplace optimum that start removes more fish than exist because the harvest cap's capped value is discarded; the objective is NaN. From the fitted modes the same objective takes 4.5 s. The attach retry is #350 (milestone 1); the harvest cap is #351 (stage 1b design item).
 
 **Proposed Part A plan, in order:**
 
@@ -15,7 +15,7 @@ Results of the sandbox engine study (opal 361e3e9; io-yft with 256 recruitment d
 
 **Measured costs on io-yft for planning**: penalised fit 95 s; Laplace fit with items 1-3 about 8 min; corrected SEs about 2 min (sdreport about 50 min); NUTS (dense metric from the fitted Hessian, 4 x 1500, adapt_delta 0.9) 87 min on 4 cores.
 
-**Scale.** With log recruitment deviations as the random effects the inner Hessian is 99% dense, and on the io-yft tape the Laplace gradient grows as about k^1.5 in the number of random effects (0.7 s at 32, 15.2 s at 256). About 1000 such random effects is not shown to be practical; larger models need a sparser formulation (stage 1b). WCPO bigeye (268 random effects, 3.7M tape) costs 2-3 min per outer iteration, an estimated 2-3 h per fit.
+**Scale.** With log recruitment deviations as the random effects the inner Hessian is 99% dense, and on the io-yft tape the Laplace gradient grows as about k^1.5 in the number of random effects (0.7 s at 32, 15.2 s at 256). About 1000 such random effects is not shown to be practical, and the back end is untested beyond about 300; larger models need a sparser formulation (stage 1b). WCPO bigeye (268 random effects, 3.7M tape) costs 2-3 min per outer iteration, an estimated 2-3 h per fit.
 
 **Bias adjustment** must follow the estimation mode (separate issue): b = 1 for Laplace and MCMC; SS3 ramps carried into random-effect fits move B0 by 2-9% at the model's sigma_R.
 

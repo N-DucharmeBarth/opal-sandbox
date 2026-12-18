@@ -15,7 +15,7 @@ Design item for the stage 1b engine, with a cost target of at most 5% tape. Not 
 | bundled opakapaka, `log_B0` lowered by 3 | NaN | 19.9 | 1373 |
 | io-yft at its Laplace optimum, recruitment deviations at 0 | NaN | 6.66 | 701 |
 
-Effect on fitted models today: none. Across 25 bundled and case-study fits the largest harvest rate is 0.42, and no number at age is negative. In stage 1a the visible effect is the attach failure fixed by the attach-retry issue. The cap matters for:
+Effect on fitted models today: none. Across 25 bundled and case-study fits the largest harvest rate is 0.42, and no number at age is negative. In stage 1a the visible effect is the attach failure fixed by #350 (attach retry). The cap matters for:
 * random-effect inner solves that start far from the modes;
 * unbounded MCMC draws (the MCMC issue lists it as a dependency).
 

@@ -14,7 +14,7 @@ Measured on io-yft (Indian Ocean yellowfin, 256 recruitment deviations as random
 | inner start at the fitted conditional modes | 12429.26447272 | 4.5 s |
 | `opal_attach_fit(x, list(par = theta*, ...))` | error "`obj` returned a non-finite objective at `opt$par` ... inner optimisation failed" | 188 s |
 
-This is how a 3.8 h random-effect fit of io-yft failed. From deviations of 0, the dynamics at the optimum remove more fish than exist. The harvest-rate cap adds a penalty but does not cap (`R/dynamics.R:281`, `:397`; tracked separately as a stage 1b design item). The result is harvest rates up to 6.66, 701 negative numbers at age, and a NaN objective.
+This is how a 3.8 h random-effect fit of io-yft failed. From deviations of 0, the dynamics at the optimum remove more fish than exist. The harvest-rate cap adds a penalty but does not cap (`R/dynamics.R:281`, `:397`; tracked as #351, a stage 1b design item). The result is harvest rates up to 6.66, 701 negative numbers at age, and a NaN objective.
 
 On bundled opakapaka the attach from 0 succeeds and costs 0.6 s. The bundled random-effect examples (`phased-estimation.qmd`, `io-yft-new-interface.qmd`) succeed today.
 

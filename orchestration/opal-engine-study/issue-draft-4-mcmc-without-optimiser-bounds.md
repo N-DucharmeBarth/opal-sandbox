@@ -1,6 +1,6 @@
 opal_mcmc(): sample without optimiser bounds, require proper priors, and handle data-poor selectivity
 
-Enhancement (MCMC defaults). Found by the engine study for #340 Part A. Depends on the harvest-rate cap (stage 1b design item, draft 1b): until it caps, unbounded draws can reach the NaN region.
+Enhancement (MCMC defaults). Found by the engine study for #340 Part A. Depends on the harvest-rate cap (#351, stage 1b design item): until it caps, unbounded draws can reach the NaN region.
 
 ## Problem
 

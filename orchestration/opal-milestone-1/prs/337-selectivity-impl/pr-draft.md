@@ -25,6 +25,7 @@ The `selectivity` rows of the `parameters` table now hold each slot's **natural 
 * **Values the engine cannot take.** A finite natural value (or prior centre or spread) that is not finite on the engine's slot scale, such as a subnormal width, is a `setup_parameter_value` (or `setup_prior`) problem naming the slot, not an unclassed error in `opal_obj()`.
 * **Partition groups.** Rows of a group other than `"all"` (stage 11a offsets) are not checked or described as natural values.
 * **`opal_estimates()`.** It checks `cfg` against the fit (fleets, forms, bases, length bins, and the age classes the engine evaluates, `seq(min_age, length n_age)`) before computing standard errors; `sdreport = FALSE` skips them; the width guard looks at every version that uses an estimated element, shared ones included.
+* **NA bounds.** Rows with an NA `lower` or `upper` are left to the existing bounds check, so setup reports only those problems and the later checks still run.
 * **Messages name slots.** Setup problems, `form()` messages and `summary()` name the slot (`peak`, `descending_width`), and age versions show `A50`-style names in `summary()`.
 
 ## Numerical impact
@@ -51,7 +52,7 @@ A configuration in natural units has the objective of the engine-slot configurat
 | io_yft build, s | 15.84, 15.95 | 15.27, 16.40 |
 | io_yft setup, s, five interleaved rounds | 6.77, 6.85, 6.09, 7.08, 8.23 (median 6.85) | 7.89, 6.78, 6.97, 7.11, 7.82 (median 7.11, +3.8%) |
 
-An `Rprof` of one branch `opal_setup()` call on io_yft (7.76 s) puts all the selectivity conversion code at about 0.03 s (0.4%), so no grid cache is needed. A reviewer's separate runs put io_yft setup at +7 to +8% on the median with a minimum ratio of 1.03 and 0.97; a CI timing A/B should confirm that it stays under the +10% gate. The branch has not been re-measured since the review and Gemini fixes; the finite-value check adds one vector conversion per `opal_setup()` call.
+An `Rprof` of one branch `opal_setup()` call on io_yft (7.76 s) puts all the selectivity conversion code at about 0.03 s (0.4%), so no grid cache is needed. A reviewer's separate runs put io_yft setup at +7 to +8% on the median with a minimum ratio of 1.03 and 0.97; a CI timing A/B should confirm that it stays under the +10% gate. A reviewer's measurement on the merge with dev 8ee5dd9 (15 `bench::mark` iterations, alternating dev and branch) found setup time unchanged within about 10% noise and memory +2.6% on opakapaka (17.80 to 18.26 MB, legacy record), +1.0% from the tables, and +0.06% on io_yft. The branch itself was not re-measured by the author after the review fixes.
 
 **Test time.** The natural-unit objective identity runs opakapaka in the default tier; io_yft and opal_baseline (about a minute more) are behind `OPAL_EXTENDED_TESTS` (`skip_unless_extended()`) and pass with it, and so is the io_yft half of the `init_from()` objective test in `test-opal-legacy.R` (it took the file from 157 s to 273 s on a Windows run). Locally `test-opal-setup.R` takes about 180 s, `test-opal-legacy.R` about 158 s and `test-selectivity-units.R` about 19 s (it now fits and reads real fits). `tests/testthat/_test-times.csv` has updated rows for `test-opal-setup.R`, `test-opal-legacy.R` and `test-selectivity-units.R` that are local R 4.6.2 measurements, not from a hosted run; refresh them from the PR's `test-times` artifact. Test-time rationale: the new default-tier tests are the opakapaka identity (a few seconds), the setup message and review-fix tests (about 20 s together) and the units file (19 s, of which about 15 s are the real-fit tests of `opal_estimates()`).
 
@@ -59,14 +60,14 @@ An `Rprof` of one branch `opal_setup()` call on io_yft (7.76 s) puts all the sel
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally: `R CMD check` with the full test suite (vignettes skipped, `quarto` is not installed in the session) gives 0 errors, 0 warnings and 2 notes, run on the head of the Gemini fixes (the hidden `.renvignore`; `head` and `tail` without an import in the composition code), none from this change. The full suite gives 0 failures and 13 skips; the extended tier (`test-opal-setup.R`, `test-opal-legacy.R`, the IO yellowfin article tests and the developer article's objective test) passes with `OPAL_EXTENDED_TESTS=true` (1780 expectations, 0 failures).
+- [x] `devtools::check()` passes locally: `R CMD check` with the full test suite (vignettes skipped, `quarto` is not installed in the session) gives 0 errors, 0 warnings and 2 notes, run on the rebased head (the hidden `.renvignore`; `head` and `tail` without an import in the composition code), none from this change. The full suite on the head (rebased onto dev 8ee5dd9, #342 merged) gives 0 failures and 20 skips (the skips include #342's tests moved to the extended tier); the extended tier (`test-opal-setup.R`, `test-opal-legacy.R`, the IO yellowfin article tests and the developer article's objective test) passed with `OPAL_EXTENDED_TESTS=true` before the rebase (1780 expectations, 0 failures) and was not rerun on the rebased head.
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded: no output changes; see "Changed assertions"
 - [x] Backward compatibility considered, and any breaking change documented: a stored `opal_config` of format 1 must be rebuilt; stored fits and model contract v6 are unaffected
 - [x] Roxygen documentation regenerated if signatures changed
 
-## Deferred until #342 merges
+## Deferred to a follow-up on #342's metadata
 
-#342 keeps the minimum metadata under `configuration$setup` of `opal_obj(opal_setup())`. These follow it and are not in this PR: `opal_estimates(fit, cfg = NULL)` reading that metadata (it takes `cfg` explicitly now, and checks it against the fit), the `opal_compare()` relabel, and the slot names in `summary.opal_obj()`.
+#342 (merged) keeps the minimum metadata under `configuration$setup` of `opal_obj(opal_setup())`. These follow it and are not in this PR: `opal_estimates(fit, cfg = NULL)` reading that metadata (it takes `cfg` explicitly now, and checks it against the fit), the `opal_compare()` relabel, and the slot names in `summary.opal_obj()`.
 
 ## NEWS
 

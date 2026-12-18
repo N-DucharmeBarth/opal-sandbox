@@ -126,3 +126,17 @@ Triage: `gemini-review.md` on the orchestrator branch. Head fb019e0 (three commi
 | N4 | "still rising" wording, A95 for age, "1 selectivity slot ... lies", the stale `.opal_selectivity_forms` comment, tests for each width-guard branch |
 | DQ1 | natural-value checks, `summary()` and the guards ignore groups other than "all" |
 | DQ2, DQ3 | routed |
+
+## Gemini fix check (FG1-FG5) and the rebase onto dev 8ee5dd9
+
+Fork branches: `tmp-337-final` (fb019e0 plus one commit) and `tmp-337-rebased2` (8503613, 11 commits on upstream/dev 8ee5dd9; clean rebase). The full suite on 8503613: 0 failures, 20 skips; R CMD check with tests: 0 errors, 0 warnings, 2 notes.
+
+| Item | Fix |
+|---|---|
+| FG1 | test that `.opal_estimates_table()` passes every cell (not the de-duplicated table) and the fit's `par_sel` to the width guard: a mocked `opal_par_index` gives one estimated element to two versions, and fleet_2's fixed `l50` is read from the fit (shifted in the test copy). Fails under both mutants |
+| FG2 | the finite-value check skips rows with an NA `lower` or `upper` (left to the NA-bound check); test fails on fb019e0 |
+| FG3 | tests: validation before `sdreport()` (mocked to fail), no warning leaks, a prior centred on the sentinel claims no change |
+| FG4 | CONFIG-SPEC `config_default_priors` row matches the message |
+| FG5 | "its natural unit" in the singular clamp messages, the spec row and 5.12a |
+
+Test-time rows (local measurements): `test-opal-setup.R` 180.2 s, `test-opal-legacy.R` 157.5 s, `test-selectivity-units.R` 18.7 s (before FG1/FG3 tests, which add under 3 s).

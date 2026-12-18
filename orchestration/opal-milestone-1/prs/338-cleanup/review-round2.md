@@ -236,3 +236,112 @@ Verdict: **ready**.
   and `.renvignore` is a file already on dev. The other is undefined `head`
   and `tail` in the composition functions, which predates #338 on dev
   (1f80f58); #338 touches neither function.
+
+## Gemini fix check (rebase `tmp-338-rebased` d119a15 on dev 8ee5dd9; fixes `tmp-338-gemini-fixes` f0f92f7)
+
+Verdict: **not ready, one should-fix (F1, a few lines)**. Every triaged item
+is fixed and tested; F1 is a regression the DQ3 fix introduces.
+
+### Rebase
+
+`git range-diff` against d8ed699: every #338 commit is unchanged except
+7710955 -> 9c58dfd, the one with the conflict. In `.opal_model_input()`
+(`R/plots.R`), #342's `meta <- .opal_plot_meta(data)` and its `meta` return
+are kept, and the build is `.opal_build(data, catch = FALSE)`. d119a15 adds a
+test, which I read: it stores a configured object with `-Inf` catch and a
+build record of the `-Inf` data, and checks that `opal_build()` refuses and
+`plot_cpue`, `plot_biomass_spawning` and `plot_recruitment` draw. That is
+sound.
+
+### Items (verified unless marked)
+
+- **B1:** fixed. With a random flag on a fixed `rdev_y` row and a non-default
+  bound, the adapter returns bounds for every fixed-effect element, and
+  `opal_build()` succeeds (the test now builds). `is_random` is decided once,
+  before the bounds branch.
+- **B2:** fixed. On `wcpo_bet` (no `n_index`), a `log_cpue_q` of length 0 or 2
+  is refused with `opal_obj_index_q_length`, and the message reads "the model
+  has 1 index (`data$n_index` is not set)". `.opal_index_count()` follows
+  `get_lambdas()` (`max(c(n_index, index, 1L))`).
+- **S1:** fixed. The baseline defaults on data cut to one index now build with
+  one q, whose gradient is not zero (-3.1e-5). Supplied parameters are checked
+  as before: `opal_baseline_parameters` on that data is refused. Side effect
+  (nit F2 below): default parameters plus a supplied map of the bundled
+  length now stop with a bare "Invalid map for `log_cpue_q`".
+- **S2:** fixed. Upper bounds with reversed names raise `opal_bounds_layout`;
+  unnamed upper bounds still build.
+- **S3:** fixed. `test-cleanup-338.R`'s `_test-times.csv` row is now
+  8.9 s for 82 expectations. The baseline-build test is in the extended tier
+  (`skip_unless_extended()`), and the other tests use `small_opal_object()`
+  and opakapaka. The spec rows were refreshed too.
+- **S4:** fixed. A first run gets `measurement_runs = list(run)` and
+  `cpu_models`.
+- **N1-N5:** fixed. N1: no empty "()" with 0 estimated parameters. N2: the
+  comment above `.opal_catch_remedies` is current. N3: `bounds_layout`
+  wording in `?opal_build`, `?opal_obj` and CONFIG-SPEC. N4: "once those are
+  dropped" for several targets. N5: the unused local is removed.
+- **DQ1:** fixed. On an unbuilt object `plot_catch()` refuses NA and +Inf with
+  `opal_data_catch_invalid`, and `-Inf` goes through (d119a15's test and the
+  DQ1 test).
+- **DQ2:** fixed. Both legacy remedies say `x$parameters` are the estimates
+  under the invalid catch.
+- **DQ3:** done. `list(r = TRUE, ri = FALSE)` is refused at `opal_obj()`.
+  `list(ridge.correct = TRUE, r = FALSE)` is accepted, correctly: `r` then
+  matches no formal and goes to `...`. On the class: every other
+  `makeadfun_args` error in the same validator (ambiguous name, reserved
+  names, unsupported arguments) is an unclassed `stop()`, so there is no
+  existing class to reuse. Unclassed is consistent; a shared class for all of
+  them would be a later, separate change.
+- **DQ5:** documented in `dev/update-benchmark-baseline.R`.
+
+### New findings
+
+**F1 (should-fix, verified).** The DQ3 check runs in object validation, so a
+stored object or legacy fit whose `makeadfun_args` hold two abbreviations of
+one supported argument can no longer be read. `opal_read()` and
+`opal_from_fit()` stop with the unclassed "names `ridge.correct` more than
+once" error and give no recovery advice. On tmp-338-rebased the same
+`opal_obj` file (`list(r = TRUE, ri = FALSE)`) reads, and `summary()` works;
+only the build fails. This goes against the PR's rule that inspection keeps
+working on a stored object. When the file also holds an unsupported entry
+(`list(r = TRUE, ri = FALSE, intern = TRUE)`), the existing advice names
+the duplicate, and its snippet runs. Fix: in `.opal_read_check_args()`, also
+give the advice when there are duplicates (`again`) and no unsupported entry.
+Or run the duplicate check only in `opal_obj()` and `opal_update()`, not in
+`validate_opal_obj()`, which leaves the build to refuse it. Test: a stored
+file and a legacy fit with `list(r = TRUE, ri = FALSE)`.
+
+**F2 (nit, verified).** `opal_build(opal_obj(d, map = opal_baseline_map, model
+= "baseline"))`, with `d` cut to one index, stops with "Invalid map for
+`log_cpue_q`.": the default q was sized to 1 but the supplied map has 4
+levels. Supplying a map with default parameters is unusual. A message saying
+that the default `log_cpue_q` was sized to the index count would explain it.
+
+### Mutations
+
+I put all seven fixes back to their pre-fix code in one copy: B1 (the rebased
+`opal-legacy.R`), B2 (NULL `n_index` skipped), S1 (no default sizing), S2
+(lower names only), S4 (`return(run)`), DQ1 (`catch = FALSE` skips all) and
+DQ3 (no duplicate check). The default tier then fails the B1, B2, S2, S4,
+DQ1 and DQ3 tests, plus the spec test "C: log_cpue_q ... every bundled model"
+and the older subset-metadata test. The S1 test is extended-only; it fails
+with `OPAL_EXTENDED_TESTS=true`.
+
+### Gemini's reproductions
+
+I had the triaged descriptions only, not Gemini's scripts. I rebuilt each from
+its description: B1 (flag on a fixed rdev row plus a non-default bound, then
+build), B2 (wcpo_bet with q of length 0 and 2), S1 (baseline defaults on
+one-index data: q count and gradient), S2 (reversed upper names) and DQ1 (NA,
++Inf and -Inf through `plot_catch()`). All behave as the rulings say.
+
+### Suite and check (f0f92f7, which contains dev 8ee5dd9)
+
+- **Full suite with the extended tier** (`NOT_CRAN=true`,
+  `OPAL_EXTENDED_TESTS=true`, `OPAL_SOURCE_ROOT` set): no failures, 5 skips
+  (benchmark 1, self-tests 2, the R CMD check-only fresh-process test 1, and
+  one wcpo_bet data skip).
+- **R CMD check** (no vignettes, no manual): 0 errors, 0 warnings, 2 notes,
+  as before. One is hidden `.git` (my worktree) and `.renvignore` (on dev).
+  The other is undefined `head`/`tail` in the composition functions, which
+  predates #338 (dev 1f80f58).

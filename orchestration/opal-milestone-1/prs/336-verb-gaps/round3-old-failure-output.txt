@@ -1,0 +1,80 @@
+Saving _problems/test-verb-gaps-463.R
+Saving _problems/test-verb-gaps-479.R
+Saving _problems/test-verb-gaps-496.R
+Saving _problems/test-verb-gaps-497.R
+Saving _problems/test-verb-gaps-508.R
+Saving _problems/test-verb-gaps-511.R
+Saving _problems/test-verb-gaps-513.R
+Saving _problems/test-verb-gaps-533.R
+Saving _problems/test-verb-gaps-534.R
+Saving _problems/test-verb-gaps-546.R
+Saving _problems/test-verb-gaps-548.R
+[ FAIL 11 | WARN 0 | SKIP 0 | PASS 125 ]
+
+══ Failed tests ════════════════════════════════════════════════════════════════
+── Failure ('test-verb-gaps.R:463:3'): a legacy import with a fleet already left out maps its dispersion off (round 3 B2) ──
+Expected `is.na(s$inputs$map$log_lf_tau[3])` to be TRUE.
+Differences:
+`actual`:       
+`expected`: TRUE
+
+── Failure ('test-verb-gaps.R:479:3'): a fleet is fished when it has positive catch on a model step (round 3 B3) ──
+Expected `.opal_setup_fished_fleets(cfg)` to have the same values as `c("x", "a")`.
+Actual: "x", "b"
+Expected: "x", "a"
+Needs: "b"
+Absent: "a"
+── Failure ('test-verb-gaps.R:496:3'): a first composition row takes the preset's distribution, whatever the order (round 3 S1) ──
+Expected `tab(a)$lk$distribution` to be identical to `rep("dirichlet_multinomial", 2L)`.
+Differences:
+`actual`:   "multinomial"           "multinomial"          
+`expected`: "dirichlet_multinomial" "dirichlet_multinomial"
+
+── Failure ('test-verb-gaps.R:497:3'): a first composition row takes the preset's distribution, whatever the order (round 3 S1) ──
+Expected `tab(a)$th$target` to be identical to `c("ll", "ps")`.
+Differences:
+`actual`:            
+`expected`: "ll" "ps"
+
+── Failure ('test-verb-gaps.R:508:3'): the setup_dispersion_unused text claims a constant prior term only when there is one (round 3 S2) ──
+Expected `text(none)` not to match regexp "constant".
+Actual text:
+x | Dispersion parameter length_comp_theta of 'ps' is not estimated: the compositions of the fleet are left out (use = FALSE), so the likelihood does not depend on it. It is held at its start value (its prior still adds a constant to the objective, which does not move the estimates); set use = TRUE to estimate it again.
+  | 
+── Failure ('test-verb-gaps.R:511:3'): the setup_dispersion_unused text claims a constant prior term only when there is one (round 3 S2) ──
+Expected `text(zero)` not to match regexp "constant".
+Actual text:
+x | Dispersion parameter length_comp_theta of 'ps' is not estimated: the compositions of the fleet are left out (use = FALSE), so the likelihood does not depend on it. It is held at its start value (its prior still adds a constant to the objective, which does not move the estimates); set use = TRUE to estimate it again.
+  | 
+── Failure ('test-verb-gaps.R:513:3'): the setup_dispersion_unused text claims a constant prior term only when there is one (round 3 S2) ──
+Expected `text(noterm)` not to match regexp "constant".
+Actual text:
+x | Dispersion parameter length_comp_theta of 'ps' is not estimated: the compositions of the fleet are left out (use = FALSE), so the likelihood does not depend on it. It is held at its start value (its prior still adds a constant to the objective, which does not move the estimates); set use = TRUE to estimate it again.
+  | 
+── Failure ('test-verb-gaps.R:533:3'): the message names the group of a row that is off (round 3 DQ1a) ──
+Expected `msg` to match regexp "length_comp_theta of 'ps' in group 'female' is not estimated".
+Actual text:
+x | Dispersion parameter length_comp_theta of 'ps' is not estimated: the compositions of the fleet are left out (use = FALSE), so the likelihood does not depend on it. It is held at its start value (its prior still adds a constant to the objective, which does not move the estimates); set use = TRUE to estimate it again.
+  | 
+── Failure ('test-verb-gaps.R:534:3'): the message names the group of a row that is off (round 3 DQ1a) ──
+Expected `msg` to match regexp "the fleet in that group".
+Actual text:
+x | Dispersion parameter length_comp_theta of 'ps' is not estimated: the compositions of the fleet are left out (use = FALSE), so the likelihood does not depend on it. It is held at its start value (its prior still adds a constant to the objective, which does not move the estimates); set use = TRUE to estimate it again.
+  | 
+── Failure ('test-verb-gaps.R:545:3'): round 3 nits: vector checks, unnamed-vector hint, init_from() names and old fits ──
+Expected `init_from(cfg, structure(list(1, 2), names = c("rdev_y", "rdev_y")))` to throw a error with class <opal_legacy_argument>.
+── Error ('test-verb-gaps.R:547:3'): round 3 nits: vector checks, unnamed-vector hint, init_from() names and old fits ──
+<opal_legacy_argument/opal_condition/error/condition>
+Error: init_from(): unknown parameter(s) .
+Backtrace:
+    ▆
+ 1. ├─testthat::expect_error(...) at test-verb-gaps.R:547:3
+ 2. │ └─testthat:::expect_condition_matching_(...)
+ 3. │   └─testthat:::quasi_capture(...)
+ 4. │     ├─testthat (local) .capture(...)
+ 5. │     │ └─base::withCallingHandlers(...)
+ 6. │     └─rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
+ 7. └─opal::init_from(...)
+ 8.   └─opal:::.opal_abort(...) at opal/R/opal-legacy.R:1778:5
+
+[ FAIL 11 | WARN 0 | SKIP 0 | PASS 125 ]

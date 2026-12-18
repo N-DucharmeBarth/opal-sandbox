@@ -14,7 +14,7 @@ Revision of the shared report's sections, for the parent to fold into the Claude
 
 All on opal upstream `dev` 361e3e9 (B also on 8ee5dd9: identical files and numbers), R 4.6.2, RTMB 2.0, TMB 1.9.25, SparseNUTS 1.0.2, 4 cores, 15 GB. Wall times taken while other jobs shared the cores are marked "under load"; iteration and call counts are load-free.
 
-Status: the independent review (Opus, unanchored) is running; verdicts that change a conclusion will be marked here before this goes into the doc. The WCPO bigeye diagnostic paragraph (§6) is pending.
+Status: the independent review (Opus, unanchored) is running; verdicts that change a conclusion will be marked here before this goes into the doc. 
 
 ## 1. Summary
 
@@ -119,7 +119,7 @@ Checks:
 
 With sigma_R and bias adjustment matched, B0 and MSY agree to about 1% across penalised, Laplace and sampled fits; terminal depletion differs by 3-4% (mode against mean for a skewed posterior). The sigma_R-fixed NUTS run behind the NUTS rows is the earlier, unconverged run (R-hat 1.48); its B0 and MSY are stable enough to compare at this precision only if the review confirms it [review claim 10 pending]; a converged rerun (§4 row 2) can replace it.
 
-WCPO bigeye: [pending V's diagnostic: big tape, ill-conditioned or bad start].
+**WCPO bigeye (`opal_baseline`, 268 random effects): big tape, not a bad start or an ill-conditioned random-effect problem** (measured, run alone at load 0.4; V `10-wcpo-diagnostic.R`, its log, `results.md`). The start is right: the Laplace path's `rdev_y` equals the stored values (-0.69 to 1.09), the stored objective 4087.164083 is reproduced and no harvest rate exceeds 0.42. The random-effect Hessian at the mode is well conditioned (eigenvalues 0.87 to 526, condition 607) and plain Newton solves the inner problem in 6 iterations. The fixed-effect problem is badly scaled but not hard: Schur-complement condition 3.8e6, its five worst directions each essentially one selectivity parameter (`par_sel` 16, 19, 3, 9, 18), which a diagonal scale handles. The cost is the tape: 3.70M lines against 1.02M for io-yft, 14 s per random-effect Hessian (169 s the first time, taping), 40-66 s per objective call and 45 s per outer gradient, so 2-3 min per outer iteration and an estimated 2-3 h for a 60-70 iteration fit on a quiet machine (4-10 min per gradient under the load of the original runs). The earlier variant (c) also failed on a solver bug: its absolute inner tolerance sits below the rounding floor (gradient stalls at 4.6e-7), so it spent 43 Hessians per inner solve; variant (c) is not proposed. As on io-yft, the joint objective at `rdev_y` = 0 is NaN, so the attach retry (draft 1a) applies here too.
 
 ## 7. Where the computation goes
 
@@ -129,7 +129,7 @@ WCPO bigeye: [pending V's diagnostic: big tape, ill-conditioned or bad start].
 
 ## 8. Scaling and back end (estimated)
 
-Cost model (estimated from the io-yft measurements): a Laplace outer iteration costs one inner Hessian of the deviations (dense when log R is the random effect, so about one reverse sweep per random effect) plus a gradient; the number of outer iterations depends on conditioning (13 to 150 above), not on size; sdreport is a further one-off cost of the same order as a fit. NUTS cost per draw grows with tree depth (126 leapfrog steps per draw at 304 parameters with adapt_delta 0.9). Extrapolation to about 1000 random effects keeps RTMB workable; beyond a few thousand a state-space formulation (log N, log F as random effects with a banded Hessian) is needed. [Review claim 12 pending; the WCPO bigeye diagnostic will test the cost model at 268 random effects with a 3.5-3.9M tape.]
+Cost model (estimated from the io-yft measurements): a Laplace outer iteration costs one inner Hessian of the deviations (dense when log R is the random effect, so about one reverse sweep per random effect) plus a gradient; the number of outer iterations depends on conditioning (13 to 150 above), not on size; sdreport is a further one-off cost of the same order as a fit. NUTS cost per draw grows with tree depth (126 leapfrog steps per draw at 304 parameters with adapt_delta 0.9). Extrapolation to about 1000 random effects keeps RTMB workable; beyond a few thousand a state-space formulation (log N, log F as random effects with a banded Hessian) is needed. At 268 random effects and a 3.7M tape (WCPO bigeye, §6) the per-iteration cost is 2-3 min, dominated by the tape, consistent with the cost model: tape size, not the number of random effects alone, sets the cost at this scale. [Review claim 12 pending.]
 
 ## 9. Ranked changes
 

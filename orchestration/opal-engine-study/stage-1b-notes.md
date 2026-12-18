@@ -10,4 +10,4 @@ Short notes for the stage 1b engine design (opal `dev/DESIGN.md` roadmap). Tags 
 6. **Build purpose as an engine concept.** Estimation, diagnosis (OSA, simulation) and reporting builds can differ: zero-count cells skipped only for estimation; full density for diagnosis. Make the purpose an explicit argument of the runtime builder, not an option or a class check (zero-cell issue).
 7. **Bounds versus priors.** Keep optimiser bounds out of the model contract. Priors, including truncation, are declared in the configuration and used by every estimation mode. MCMC uses priors only (MCMC issue).
 
-[Pending: WCPO bigeye diagnostic (tape, conditioning or start) as the test of items 1, 4 and 5 at 268 random effects.]
+WCPO bigeye (268 random effects) confirms items 4 and 5: its random-effect Hessian is well conditioned (condition 607, Newton in 6 iterations) and the start is right; the cost is the 3.7M tape (14 s per inner Hessian, 2-3 min per outer iteration, an estimated 2-3 h per fit). Tape reduction (zero cells, cheaper F) and parallel Hessian columns are the levers there, not the optimiser.

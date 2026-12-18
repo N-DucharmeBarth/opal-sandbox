@@ -380,3 +380,45 @@ below that touch one of its decisions say so.
 | N6 slot+index wording | new |
 | N7 pr-draft 1e-12 | new |
 | D1-D5 | new (D2 is near spec DQ1 on deviations, but about `share`) |
+
+## Fix check 1 (fork `tmp-337-review-fixes` at `afe8ff3`, one commit on `ec833ff`)
+
+**Verdict: not ready, for documentation only.** Every code fix works and has a
+test that kills its mutant. Four CONFIG-SPEC §9 catalogue rows (F1) do not yet
+describe the new triggers and messages. The code needs no change. `afe8ff3`
+contains dev `361e3e9`, so the merge with dev is the branch itself.
+
+### Per finding
+
+| Item | Re-run of my pass-1 snippet on `afe8ff3` | Mutation (revert the fix, run its test) |
+|---|---|---|
+| S1 | width + DN width sharing 'w': `setup_share_conflict` "Selectivity rows sharing 'w' are of different slot kinds ('fishing_ll_1:l95_minus_l50' and 'fishing_bb_1:ascending_width'); ..."; two DN widths still share (setup passes); length `l50` with age `l50`: the existing "used by 'selectivity_length' and 'selectivity_age'" error | kind check off: "sharing a label must be of the same slot kind (S1)" fails 3 |
+| S2 | article fit `opal_estimates(fit_r, cfg_r)`: 0 duplicated `engine_name`, 0 duplicated labels | dedupe removed: S2/S3 test fails 2 |
+| S3 | `opal_estimates(fit_r, cfg1)`: "opal_estimates(): `cfg` is not the configuration of this fit (the selectivity forms differ)." class `opal_estimates_config` | check call removed: S2/S3 test fails 2 |
+| S4 | refused as ruled. None of these lists is refused: opal_baseline, opakapaka, wcpo_bet, io_yft, the stored opaka quickstart and `io_yft_age_sf_fit` data; also all 23 data lists embedded in the committed sandbox caches (`case-studies/*/vignettes/data/*.rds`, `io-yft/opal-export`), whose `len_mid` is the uniform grid | refusal off: S4 test fails 1 |
+| S5 | `upper = 1.5` and `lower = -0.2` on `plateau_fraction`: "... is outside [0, 1] on its logit scale (bounds ... to 1.5); use values in [0, 1] (0 and 1, or -Inf and Inf, mean no limit)."; 0/1 and -Inf/Inf accepted | check off: S5 test fails 2 |
+| S6 | -999 sentinel with a `normal(0, 2)` prior: message adds "For 1 of them the prior is not centred on the sentinel, so once the tables are recomputed (any edit of the configuration) the objective changes by -63500."; measured after an edit: 128905.2937 - 192405.4187 = -63500.12 | size formula halved: S6 test fails 1 |
+| S7 | tolerances 1e-13 in the three places | my surviving mutants: **dnwidth slope 2 -> 1** killed (test-opal-setup.R, slope test, fails 1); **age grid in steps** killed ("age selectivity converts on the grid in years", fails 1); **format-1 branch removed** killed (fails 2); **logit range 15 -> 37** killed (range pin fails 2; init_from clamp test fails 1); **init_from without clamp** killed (fails 1) |
+| N1 | `init = c(200, 5)`: "... the curve never reaches 95% within the grid." | n/a (text) |
+| N2 | `form.Rd`: 0.000123 | n/a |
+| N3 / D5 | article rendered on `afe8ff3` with no errors. The width text now reads "a half-width of the descending limb, measured from the end of the plateau". The new `summary(cfg_r)$selectivity` line prints `peak 57.5 cm* [normal 57.5 +- 114 cm], ..., descending_width 5.989 cm [lognormal 5.989 x/ 2.718], ...`, consistent with the table above it (row 4, 5.98891876, fixed). The D5 paragraph's "114 cm" matches 2 s = 2 x 57.01 | n/a |
+| N4 | "Prior on 'selectivity' (slot 'plateau_fraction' of version 'fishing_bb_1') is logitnormal with centre 0; ..." | n/a |
+| N5 | one-bin grid: one problem, `setup_selectivity_no_grid`, "Selectivity version 'fishing_gi_1', ... and 11 more needs at least two model length bins ..." (grammar: "versions ... need" when there are several; nit) | n/a |
+| N6 | "parameter_values(): give `slot` or `index`, not both." | n/a |
+| N7 | pr-draft says 1e-13 (notes) | n/a |
+
+### Wider checks
+
+* Objective identity unchanged on `afe8ff3`. Default `io_yft_obs` 18391.851305280594, age double normal 18440.216679175959, age logistic 18418.990298194163, Richards with `year_start_month = 7` 18234.655991743886, all equal to dev. Legacy opal_baseline, opakapaka and io_yft are bit for bit with and without the record.
+* R CMD check on `afe8ff3` (built without vignettes, `NOT_CRAN=true`, full suite): Status 2 NOTEs, both pre-existing: the hidden `.renvignore`, and `head`/`tail` without an import in the composition code. testthat: `[ FAIL 0 | WARN 36 | SKIP 37 | PASS 12674 ]`. The skip count is higher than the worker's 11 because quarto-dependent and extended tests skip under R CMD check.
+* Extended tests (`OPAL_EXTENDED_TESTS=true`): test-io-yft-matches-0.2.0.R 37, test-io-yft-new-interface-part1.R 26, test-io-yft-new-interface-refined.R 15 expectations. 0 failures, 0 skips.
+
+### F1 (should-fix, docs only): §9 catalogue rows behind the code
+
+* `setup_share_conflict` (§9.4, CONFIG-SPEC line 2475): its trigger and message cover only "differ in estimate, bounds, transform or phases" and the quantity case. Add the slot-kind case and its message ("Selectivity rows sharing '{share}' are of different slot kinds ({version:slot list}); ...").
+* `setup_selectivity_no_grid` (§9.4): the trigger still reads "a selectivity version with rows and no grid". It now also fires from the row-count check for versions without rows, with one problem per quantity that lists the versions.
+* `config_selectivity_clamped` (§9.4): the message column lacks the new off-centre sentence.
+* `legacy_not_imported` (§9.6, line 2581): no message for the `len_mid` refusal. §8.3's `len_mid` row ("derived from the length settings") could say that a list with another grid is not imported.
+* `opal_estimates_config` is registered nowhere in the spec. Add it to 5.12a "Fit outputs", or to §9 beside the other function errors. The catalogue test (`test-opal-setup-catalogue.R`) needs no change: `setup_share_conflict` is already listed, and `opal_estimates_config` is not a setup id.
+
+New nit: N5 grammar (above).

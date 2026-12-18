@@ -28,3 +28,4 @@ Budget: three Sonnet workers (V continuing, A, B) and one Opus review, as in the
   bias-adjustment and estimation-mode checks), then management quantities
   (B0, depletion, MSY) as the comparison across estimation modes. Section
   order of the revision changes accordingly.
+* 2026-12-18 21:20: parent asks for the zero-cell draft: (1) verify OSA (`opal_residuals()`) and opal's simulation path are identical with and without the patch on a DM and a multinomial bundled model; (2) state the constraint (zero cells off the tape, so tape-based Gaussian OSA cannot be used on compositions); (3) always on except OSA/simulation, with an equality test against `RTMBdist::ddirmult` and the multinomial density. Draft updated for (2) and (3); (1) given to worker Z (Sonnet subagent, worktree /home/user/wt-z, branch claude/opal-engine-study-zero-cell; brief-z-zero-cell-osa-sim.md). Workers: A, B, V, Z plus the review: at the top of the budget.

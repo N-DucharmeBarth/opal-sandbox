@@ -16,14 +16,14 @@ Consequence: setup-built objects saved before this PR have no `configuration$set
 * `plot_cpue()`: configured models get one panel per index and season (one per index when there is one step a year), strips `"<index> | Season k (Jan-Mar)"` (index label carries `(version)` only when setup split one index into several engine indices), x = calendar time, the predicted line grouped by panel. Faceting by season, not catchability version: versions are a parameter concept; a fleet with one version would still zigzag through its quarters, and the article's model has one.
 * `plot_biomass_spawning()`, `plot_recruitment()`, `plot_catch()`, `plot_hrate()`: calendar time (state series have `n_step + 1` points, the last at the end of the final step); fleet names (catch); no season panels when the model has one engine season; age in years (`plot_hrate()`, `plot_initial_numbers()`).
 * Existing bug fixed on the way: `plot_hrate()` and `plot_initial_numbers()` failed on objects built through the adapter (`data$min_age`/`max_age` absent): `.opal_plot_age_classes()` uses `min_age` (default 1) and `n_age`.
-* Article `io-yft-new-interface.qmd`: only the plotting chunks and the text next to them. C2 is rebuilt as a configuration with `opal_from_legacy(io_yft_data, list(first_year = 1952, dt = 0.25), cache$c2$parameters, io_yft_map)`, then `opal_obj(opal_setup(.))`, no fit; its `B0` is 4095647, the table's C2 value. A bare `opal_obj(io_yft_data, params, map)` would put C2 on step numbers, not on the calendar of the other two, so the overlay needs it configured. One `plot_biomass_spawning(list(fit1, fit_r, c2), labels = )` and a recruitment overlay (three lines through a small `ggplot()`; `plot_recruitment()` takes one model). Figures: `article-*.png` here.
+* Article `io-yft-new-interface.qmd`: only the plotting chunks and the text next to them. C2 is rebuilt as a configuration with `opal_from_legacy(io_yft_data, list(first_year = 1952, dt = 0.25), cache$c2$parameters, io_yft_map)`, then `opal_obj(opal_setup(.))`, no fit; its `B0` is 4095647, the table's C2 value. A bare `opal_obj(io_yft_data, params, map)` would put C2 on step numbers, not on the calendar of the other two, so the overlay needs it configured. One `plot_biomass_spawning(list(fit1, fit_r, c2), labels = )` and a recruitment overlay (three lines through a small `ggplot()`; `plot_recruitment()` takes a list of models with `labels =` and `colours =`). Figures: `article-*.png` here.
 
 ## Style requirements added by the user (same PR)
 
 * **Opal plot style** (`R/plot-style.R`, #256): `.opal_theme()` on every `plot_*()` I touched (`plot_catch`, `plot_cpue`, `plot_biomass_spawning`, `plot_recruitment`, `plot_hrate`, `plot_initial_numbers`, `plot_natural_mortality`) and, as one-line changes, on `plot_composition`, `plot_prior_posterior`, `plot_osa_sdnr`, `plot_osa_residuals` and `plot_opal_profile` (their `theme_bw()`). Discrete colours come from the brand palette (turbo beyond six), through the new `.opal_label_colours()` / `.opal_scale_colour_labels()`. This changes the 0.2.0 objects' colours and theme too (the style is applied to every plot); their data, axes, panels and strips are as before.
 * **Consistent labels and colours:** `plot_recruitment(data, object = NULL, labels = NULL)` takes a list of fits like `plot_biomass_spawning()`. Colours are a named vector mapped by label (position in `labels`), so the same `labels` vector gives the same colours in every plot (tested for biomass, recruitment and CPUE, and for order). A subset of the models needs its own `labels` of that length: colour follows the label's position in the vector given, not the string, so pass the same vector (the article does).
 * **`plot_cpue()`:** observations (points and ranges) are dark grey (`truth`, `#4D4D4D`); the fit is a line in the first brand colour (teal), labelled "Predicted"; `plot_cpue(list_of_fits, labels = )` draws one coloured line per model on the first model's observations. Legacy objects keep their `season / fishery / index` strips, now as one text strip `1 / 17 / 1` in the same order.
-* Recruitment: solid trend line, dotted mean (R0), both in the model's colour. `plot_cpue()` of several models matches rows across models by fleet and step, so models that split an index differently (the refined model's quarterly catchabilities) share panels.
+* Recruitment: solid trend line, dotted mean (R0), both in the model's colour. `plot_cpue()` of several models matches rows across models (see the review fixes), (see the review fixes below for the matching rules).
 * The article uses one `labels` vector for the biomass, recruitment and CPUE overlays (`plot_cpue(models, labels = labels)`). Test: the same labels give the same colours in `plot_cpue()` and `plot_recruitment()`.
 
 ## Audit of every exported `plot_*()`
@@ -40,6 +40,30 @@ Consequence: setup-built objects saved before this PR have no `configuration$set
 ## Tests
 
 `tests/testthat/test-plots-configured.R` (about 10 s, most of it building the setup once): the tables on the object and the identity, `opal_save()`/`opal_read()`, calendar axis for biomass and recruitment, overlay labels, `plot_cpue()` panels, strips, per-panel line and times, catch/hrate/initial numbers, the annual case, and a 0.2.0 object unchanged. No `vdiffr` is in use, so assertions are on plot data, facets and labels.
+
+## Review fixes (branch `tmp-342-review-fixes`, from b681e07; review at 78e389d)
+
+| Item | Fix | Test (fails on b681e07) |
+| --- | --- | --- |
+| B1 | Several models match on index name and step. A model whose index names differ (0.2.0-built, like C2) matches on the step alone only when both models have one series per step. Anything else stops with `opal_plot_series_unmatched`, naming the model, the rows and the series; no row is dropped (the legacy path and a final guard follow the same rule). Put the model with the most series first. | two-index, one-index and fewer-years models; C2-like quarterly split; the reviewer's M2 and M4 now fail |
+| S1 | `.opal_plot_check_kinds()` in `plot_biomass_spawning()`, `plot_recruitment()` and `plot_cpue()`: `opal_plot_model_mix`, pointing to `opal_from_legacy()` | all three functions, both orders |
+| S2 | the setup tables keep the fleets table's `label` (the id when unset; ids when labels repeat); `plot_catch()` strips use it | `fleets$label` set |
+| S3 | tests for multi-model panel sharing and the `plot_hrate()` first-catch filter (M3); the article's `r-plot` chunk with C2 through `opal_from_legacy()`, then the three plots, is in the **extended** tier: it takes about 2.5 minutes (three tapes per plot for 310-parameter models), far over a few seconds. The default tier has the small C2-like split instead | |
+| N1 | `plot_hrate(years = )` matches `floor(year)` for a configured model (documented): every quarter of those years | yes |
+| N2 | `labels` must be unique, not missing or empty | yes |
+| N3 | the label "Observed" is rejected in `plot_cpue()` | yes |
+| N4 | `.opal_plot_fleets()` removed | |
+| N5 | pr-draft and NEWS: strips and line types changed for 0.2.0 objects, new arguments listed | |
+| N6 | NEWS names the `plot_hrate()`/`plot_initial_numbers()` fix for 0.2.0 objects; stale notes lines corrected above | |
+| N7 | `opal_update(x, data = )` drops `configuration$setup` when the data changed (plots then use the engine's numbers until `opal_setup()` is run again); unchanged data and other updates keep it | yes |
+
+None of the nits was wrong.
+
+### Design questions (answers and proposals; nothing implemented)
+
+* **Q1 (partitions, seasons).** Agreed: `number_ysa[, 1, 1]` and `[1, 1, ]` are the one engine season and partition of stage 1a. Proposal: stage 3 replaces them with `get_*()` calls that take season and partition arguments and return the tables the plots draw (a `get_number()`/`get_recruitment()` with `partition` and `step`), so the plots do not index arrays.
+* **Q2 (annual outputs from a quarterly model).** Per step is the intended display until stage 3, because that is what the engine reports and what the quarterly calendar axis shows (recruitment is per step by construction: `recruitment: per_step`). Proposal: stage 3 adds an `annual = TRUE` option to the plots, summing recruitment and catch over the steps of a year and taking spawning biomass at a stated step of the year, and keeps the per-step plot the default for a quarterly model. `plot_hrate()` keeps one ridge per step (a sum of harvest rates is not a rate; an annual version would be 1 - prod(1 - h)).
+* **Q3 (decision 7).** The copy is a stopgap for the 0.2.0 engine, which keeps no configuration. Proposal: in stage 1b the saved model holds the configuration tables themselves (calendar, fleets, versions), `.opal_plot_meta()` is derived from them (its one reader), and `configuration$setup` and the `opal_update()` drop of N7 go away; until then N7's drop keeps the copy from going stale.
 
 ## Verification
 

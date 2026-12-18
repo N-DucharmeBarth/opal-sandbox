@@ -106,3 +106,23 @@ Decision for the orchestrator: none needed. The Richards `descending_offset` imp
 ## Head 54a3d39
 
 Round 2 fixes (f7cfc52, `tmp-337-round2-fixes`) and the two tests of `tmp-337-tests` (54a3d39) are on `337-selectivity-impl`; `pr-draft.md` describes that head.
+
+## Gemini review fixes (fork branch `tmp-337-gemini-fixes`, from 54a3d39)
+
+Triage: `gemini-review.md` on the orchestrator branch. Head fb019e0 (three commits). Each test fails on 54a3d39 (checked by running the new tests against a worktree of it); B1, B2, S1 call the exported `opal_estimates()` on the bundled fits (opakapaka, `io_yft_age_sf_fit`) and a fresh double Richards fit.
+
+| Item | Fix |
+|---|---|
+| B1 | the age check compares `seq(min_age, length n_age)` (what `opal_model()` evaluates) and gives a classed error when `cfg` has no `n_age` or `min_age` |
+| B2 | the width guard runs per version before de-duplication, takes the slots the fit does not estimate from `fit$fit$parameters$par_sel`, and shares `.opal_sel_width_findings()` with `opal_setup()`; descending_offset says "still rising" |
+| B3 | `.opal_setup_check_selectivity()` converts every selectivity row with a grid and reports non-finite engine init (`setup_parameter_value`) and prior parameters (`setup_prior`) |
+| S1 | `opal_estimates()` validates `cfg` (and the fit) before the sdreport and the empty-selectivity return, accepts `sdreport = FALSE`, classes bad arguments (`estimates_argument`), suppresses the NaN warning; tests on real fits |
+| S2 | the clamp message's objective change includes `lambdas$prior`, `prior_mapped_only` (fixed slots) and a clamped prior centre |
+| S3 | the io_yft half of the `init_from()` objective test is extended-tier; csv rows refreshed (local) |
+| S4 | `config_format` 2 in the docs and CONFIG-SPEC 5.2; `config_default_priors` and `verb_form_values` rows; 5.12a "Fit outputs" says what waits for the #342 follow-up; `estimates_argument` row; NEWS stays in the PR text |
+| N1 | `len_mid` without the bin fields is `legacy_not_imported` (the check moved before the first use) |
+| N2 | `slot` on a form without named slots says so |
+| N3 | age data-derived starts add `min_age / dt - 1` steps (the class positions were read as engine ages); test with `min_age` three steps later |
+| N4 | "still rising" wording, A95 for age, "1 selectivity slot ... lies", the stale `.opal_selectivity_forms` comment, tests for each width-guard branch |
+| DQ1 | natural-value checks, `summary()` and the guards ignore groups other than "all" |
+| DQ2, DQ3 | routed |

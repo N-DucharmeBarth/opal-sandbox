@@ -345,3 +345,41 @@ one-index data: q count and gradient), S2 (reversed upper names) and DQ1 (NA,
   as before. One is hidden `.git` (my worktree) and `.renvignore` (on dev).
   The other is undefined `head`/`tail` in the composition functions, which
   predates #338 (dev 1f80f58).
+
+## Final check (fork `tmp-338-final` 069be83, one commit on f0f92f7)
+
+Verdict: **ready**.
+
+- **F1:** fixed. A stored `opal_obj` file with `makeadfun_args = list(r =
+  TRUE, ri = FALSE)` now reads with a warning carrying the recovery advice
+  ("The file reads, but its runtime cannot be built"), and the advice's
+  snippet runs (it gives `list(ridge.correct = TRUE)`). `summary()`,
+  `opal_save()`, `opal_update(metadata = )` and `opal_update(data = )` (the
+  stored arguments are not re-checked) work. Paths that need a runtime
+  (`opal_build()`, `opal_read(rebuild = TRUE)`, `opal_report()`,
+  `opal_diagnose()`, `plot_cpue()`) fail inside MakeADFun, as on
+  tmp-338-rebased before DQ3. New duplicates are still refused by `opal_obj()`
+  and `opal_update(makeadfun_args = )`. A legacy fit warns with the advice,
+  then fails at conversion.
+- **Callers:** `.opal_check_makeadfun_duplicates()` is called only from
+  `opal_obj()` (unless the skip flag is set) and from `opal_update()` (only
+  when `makeadfun_args` is supplied). Object validation no longer checks
+  duplicates. The only internal `opal_obj()` calls are the legacy conversion
+  (under the flag) and the setup route (new arguments). No inspection path is
+  blocked by the check. The flag is restored with `on.exit()` and is NULL
+  after a failed conversion.
+- **F2:** fixed. Default parameters with a supplied bundled map, on data cut
+  to one index, now raise `opal_obj_index_q_length` naming `map$log_cpue_q`
+  and the three ways out.
+- **Mutations:**
+  - Read path stops instead of warning: the F1 test fails.
+  - F2 map check removed: the F2 test fails.
+  - `opal_obj()` duplicate check removed: the DQ3 test fails.
+  - Skip flag never set: nothing fails.
+- **Nit:** the `.opal_dup_state` skip flag is unreachable in practice.
+  `.opal_from_fit()` builds the runtime with `opal_fit_object()` before its
+  internal `opal_obj()` call, and that build already fails on duplicates. The
+  package-level flag could be dropped; harmless if kept.
+- **Full suite** with the extended tier: no failures, 5 skips (as before).
+- **R CMD check** (no vignettes, no manual): 0 errors, 0 warnings, the same 2
+  notes, both from dev or my worktree, not #338.

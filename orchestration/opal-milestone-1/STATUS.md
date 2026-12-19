@@ -805,3 +805,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 10:01: sub-orch: P3 follow-up (~1.5 h) for the skipped deviation-window items; P4 archived; waiting on P1 final + P3 follow-up before signalling Fable.
 - 10:11: P1 final (results.md on claude/opal-engine-study-p1-reduced-rank). Waiting on P3 follow-up, then Fable.
 - 10:12: decided to wait for P3 follow-up (<= ~2 h) before Fable, so the deviation-window evidence is in one pass.
+- 10:54: sources ready (claude/opal-engine-study 0ae9f6e; window rule: cohorts seen by <= 20 composition obs = last 6-7 quarters; sigma_R is what makes WCPO converge; tie-vs-map not run). Phase 2 workers ~25 USD. Fable synthesis session started.

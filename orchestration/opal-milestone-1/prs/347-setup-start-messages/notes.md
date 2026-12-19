@@ -14,3 +14,7 @@
 * `R CMD check` (no tests, no vignettes, no manual): 0 errors; 1 warning (tests' unstated-dependency check needs CRAN/Bioconductor, blocked here) and notes (`.renvignore`, `dev`, `head`/`tail` imports in old code, clock), none from this change.
 * `opal_setup()` on io_yft, median of 7 runs, alternating runs: dev 2.79-3.00 s, branch 2.78-3.10 s (noise); the new check alone 13 ms.
 * `devtools::document()` run; man pages for `priors`, `parameter_values`, `opal_estimates` updated.
+
+## Review fixes (tmp-347-review-fixes, on 5cc4bbed)
+* B1 opal_diagnose returns the list with `passes = FALSE`, `start_finite` FALSE and `start` lines. B2 report failing: retried with multinomial compositions; B0 line needs no report (tested on io_yft B0/20 and a DM opakapaka). B3 key includes sex. B4: 5cc4bbed has the roxygen and CONFIG-SPEC text (git show --stat 5cc4bbed). S1 sum over fleets of the per-fleet maximum harvest rate, top fleets named. S2/S4 labels from the calendar (derived by `.opal_plot_meta()`; storing it failed the plots memory gate test). S3 `years`/`step_in_year` refuse a deviation map other than per_step. N1 one problem per fleet and type; N2 argument named; N3 origin wording; N4 guard kept with a comment; N5 `setup_dm_integerization` classed with a catalogue row; N6 doc sentence.
+* Full suite run on aaba78e: only failure was the plots-configured memory-gate test, fixed in the next commit and re-run (passes), plus catalogue test; R CMD check 0 errors, same warning/notes as before.

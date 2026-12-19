@@ -233,3 +233,43 @@ Every snippet was run against `dc6f960d`. "record = cfg" means
 | N3 cheap tests skip without `NOT_CRAN` | not raised (suite run with `devtools::test()`) | new |
 | D1 reference's labels for every fit | N6 (plausible there; reproduced here) | repeat |
 | D2 loose version-map read | N1 | repeat |
+
+## Fix check (2026-12-19): `tmp-337-followup-round2` at `76106542`
+
+One commit on `dc6f960d` ("Round-2 review fixes for the #337 follow-up"):
+`git diff --stat dc6f960d 76106542` touches the refined-model test,
+`test-selectivity-units.R` and the two io-yft articles only (no `R/` change).
+
+| Finding | Change | Check |
+| --- | --- | --- |
+| B1 | line 48 evaluates `"r-cpue"` (which builds `c2`, `models`, `labels`, `colours`); comment updated | `OPAL_EXTENDED_TESTS=true`, `testthat::test_file()` of `test-io-yft-new-interface-refined.R`: all three tests pass, no failure (was `object 'models' not found`). Default tier: in the full suite below, the extended test skips as before |
+| other chunk readers | none changed | `grep -rn "io_yft_chunk_code\|io_yft_eval_chunks\|chunk_code\|read_chunk\|ref.label"`: only `helper-io-yft-new-interface.R` (`data`, `biology`, `config`, `switch-multinomial`, `r-biology` ... `r-bias`, `c2-*`) and `data-raw/generate-io-yft-new-interface-cache.R` (the same labels). None of them was renamed or moved, and each still exists in the articles. `r-cpue` is the only reader of a moved chunk |
+| N0 | option (b): the "Stock status" lead now says the bridge and minima have already shown B0 and depletion by fit, and that this section gives the stored fit's trajectory against SS3 and the truth | true of the rendered article; the order is unchanged (Fit / Fits to the data / How we got here / Multiple minima / Stock status / Summary) |
+| N1 | "(described in the section on multiple minima below)"; `@sec-minima` stays only in the Summary (backward) | read |
+| N2 | `r-compare` and its sentence moved after `r-recruitment`; "its `B0` is the one in the table below" | rendered order: "the table below" < CPUE overlay < spawning biomass < recruitment < "The refined model has the 310" < "The two are close" (positions in the HTML: 100048, 100065, 102656, 103526, 104277, 105478) |
+| N3 | `skip_on_cran()` removed from "a fit without the record gives engine names"; the old-object half of the summary test is its own test with no skip | read; both run in the suite |
+
+**Articles rendered.** The fix head was installed into a separate library
+(`R CMD INSTALL`) and both articles were rendered with `quarto render --to
+html` and `R_LIBS` set to that library: exit 0 for each, no error text in the
+HTML. Headings in the rendered order:
+`io-yft-ss3-comparison`: The three models / Building AGE-SF / Fit / Fits to
+the data (Index, Length compositions, Index size compositions, Selectivity) /
+How we got here / Multiple minima / Stock status / Summary / Credit and
+references. `io-yft-new-interface`: unchanged headings; within "Setup, fit
+and comparison with C2" the plots come before the comparison table, as above.
+Both read diagnostics-forward. The bridge and minima tables still precede
+"Stock status", and the new lead says so (accepted as option (b)).
+
+**Full suite.** `devtools::test()` with `NOT_CRAN=true` and
+`OPAL_SOURCE_ROOT` set to the checkout: 1301 tests, 0 failed, 0 errors,
+21 skipped. That is one more test than the first fix check's 1300, from
+splitting the summary test (N3), and the same skip count.
+
+**New nits (not blocking).**
+* `vignettes/io-yft-new-interface.qmd:446` is 87 characters (the rewrapped
+  paragraph was not reflowed). `io-yft-ss3-comparison.qmd:443` is 82.
+* `test-io-yft-new-interface-refined.R:47`, the new comment, is 129
+  characters. Lines 5, 36, 50 and 54 of that file are already over 100.
+
+**Verdict: ready** at `76106542`.

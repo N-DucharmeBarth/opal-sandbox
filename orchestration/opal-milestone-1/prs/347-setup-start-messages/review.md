@@ -398,3 +398,16 @@ Other checks:
   expectations were rewritten for the new wording, not dropped.
 * Merge: b69f483b is an ancestor of 713d1d7d; `git merge-tree --write-tree b69f483b 713d1d7d`
   is clean. upstream `dev` is still b69f483b.
+
+### Head update: e7bb9934 (docs only, on 713d1d7d)
+
+* `git diff 713d1d7d e7bb9934`: four files (`R/likelihoods.R` roxygen, the two `.Rd` files, the
+  CONFIG-SPEC `add_to_comp` row). No code line changed, so the fix check above holds unchanged
+  for e7bb9934: tests, mutations, memory, time and real cases.
+* N7 done: the row now says the constant is also added to the observed proportions in the data
+  preparation (`R/composition-schemes.R`), unit-free.
+* N8 done: "the model's number unit (`count_units`: individuals in 0.2.0 models, thousands from
+  `opal_setup()`)". The roxygen and the `.Rd` files agree (`\code{count_units}`).
+* `git merge-tree --write-tree b69f483b e7bb9934` is clean.
+* Verdict unchanged: **ready** at e7bb9934. Still open, both nits: N1's grouping has no test,
+  and N9 (the unreachable calendar branch in `.opal_start_findings()`).

@@ -75,3 +75,28 @@ done
 [wcpo-spl-020-est-sc 230s] gr 26 fn 35 best 4025.8917 maxgr 2.34
 [wcpo-spl-020-est-sc 279s] gr 31 fn 41 best 4025.7806 maxgr 2.19
 [wcpo-spl-020-est-sc 331s] gr 36 fn 48 best 4025.4944 maxgr 1.43
+[wcpo-spl-020-est-sc 383s] gr 41 fn 55 best 4025.4594 maxgr 5.56
+[wcpo-spl-020-est-sc 412s] gr 46 fn 60 best 4025.4434 maxgr 0.856
+[wcpo-spl-020-est-sc 445s] gr 51 fn 65 best 4025.4389 maxgr 0.0671
+[wcpo-spl-020-est-sc 474s] gr 56 fn 70 best 4025.4387 maxgr 0.159
+[wcpo-spl-020-est-sc 499s] gr 61 fn 75 best 4025.4385 maxgr 0.0467
+[wcpo-spl-020-est-sc 526s] gr 66 fn 80 best 4025.4382 maxgr 0.0624
+[wcpo-spl-020-est-sc 550s] gr 71 fn 85 best 4025.4382 maxgr 0.088
+[wcpo-spl-020-est-sc 576s] gr 76 fn 90 best 4025.4382 maxgr 0.00303
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[wcpo-spl-020-est-sc] nlminb: obj 4025.4382 conv 0 it 75 sec 576 max free grad 0.00303
+[wcpo-spl-020-est-sc-restart 3s] gr 1 fn 1 best 4025.4382 maxgr 0.00303
+[wcpo-spl-020-est-sc] restart: obj 4025.4382 max free grad 0.00303 (6 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[wcpo-spl-020-est-sc] pdHess FALSE eig range -0.00093 6.52e+03 (281 s)
+done
+[wcpo-ar9-020-est-sc] built 20.7s fixed 27 k_re 20 load 4.6
+[wcpo-ar9-020-est-sc] start objective 4034.1259
+[wcpo-ar9-020-est-sc 3s] gr 1 fn 1 best 4034.1259 maxgr 15.4
+[wcpo-ar9-020-est-sc 44s] gr 6 fn 7 best 4031.6023 maxgr 13.4
+[wcpo-ar9-020-est-sc 106s] gr 11 fn 16 best 4026.8284 maxgr 6.08
+[wcpo-ar9-020-est-sc 144s] gr 16 fn 23 best 4026.6659 maxgr 2.76

@@ -375,3 +375,29 @@ Warning messages:
 [yft-ar5-080-est-sc 454s] gr 51 fn 61 best 12401.2773 maxgr 0.0594
 [yft-ar5-080-est-sc 487s] gr 56 fn 66 best 12401.2772 maxgr 0.0465
 [yft-ar5-080-est-sc 520s] gr 61 fn 71 best 12401.2771 maxgr 0.0282
+[yft-ar5-080-est-sc 549s] gr 66 fn 76 best 12401.2769 maxgr 0.029
+[yft-ar5-080-est-sc 581s] gr 71 fn 81 best 12401.2769 maxgr 0.0336
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-ar5-080-est-sc] nlminb: obj 12401.2769 conv 0 it 72 sec 594 max free grad 0.00458
+[yft-ar5-080-est-sc-restart 4s] gr 1 fn 1 best 12401.2769 maxgr 0.00458
+[yft-ar5-080-est-sc] restart: obj 12401.2769 max free grad 0.00458 (7 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Warning messages:
+1: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+2: In O - P :
+  longer object length is not a multiple of shorter object length
+3: In O - P :
+  longer object length is not a multiple of shorter object length
+[yft-ar5-080-est-sc] pdHess TRUE eig range 0.358 2.42e+04 (597 s)
+done
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-ar9-020-fixed-sc] built 14.7s fixed 52 k_re 20 load 4.3
+[yft-ar9-020-fixed-sc] start objective 12457.0356
+[yft-ar9-020-fixed-sc 1s] gr 1 fn 1 best 12457.0356 maxgr 34.9

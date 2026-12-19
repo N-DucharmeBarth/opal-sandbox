@@ -14,7 +14,7 @@ Short names: **RUN** the original io-yft random-effect/MCMC run; **V** engine va
 | R | `claude/opal-engine-study-review` | `opal-engine-study/r-review/` | 361e3e9 and 8ee5dd9 |
 | S | `claude/opal-engine-study-scaling` (copy on `claude/opal-engine-study`) | `opal-engine-study/s-scaling/` | b69f483b (+ zero-cell patch) |
 | W | `claude/opal-engine-study-wcpo-levers` (copy without two 4 MB rds on `claude/opal-engine-study`) | `opal-engine-study/w-wcpo-levers/` | b69f483b + zero-cell patch |
-| P1, PY | `claude/opal-engine-study-p1-reduced-rank` | `opal-engine-study/p1-reduced-rank/` | b69f483b + zero-cell patch + `p1-basis.patch` |
+| P1, PY | `claude/opal-engine-study-p1-reduced-rank` (copy on `claude/opal-engine-study`) | `opal-engine-study/p1-reduced-rank/` | b69f483b + zero-cell patch + `p1-basis.patch` |
 | P2 | `claude/opal-engine-study-p2-state-space` (copy on `claude/opal-engine-study`) | `opal-engine-study/p2-state-space/` | standalone RTMB prototype, not opal |
 | P3 | `claude/opal-engine-study-p3-tape-wcpo` (copy on `claude/opal-engine-study` when final) | `opal-engine-study/p3-tape-wcpo/` | b69f483b + zero-cell patch + `p3-*.patch` |
 | P4 | `claude/opal-engine-study-p4-wcpo-mcmc` (copy on `claude/opal-engine-study`) | `opal-engine-study/p4-wcpo-mcmc/` | b69f483b + zero-cell patch |
@@ -117,7 +117,10 @@ Short names: **RUN** the original io-yft random-effect/MCMC run; **V** engine va
 
 | claim | source | what it shows |
 |---|---|---|
-| reduced-rank bases (AR(1) eigenbasis, B-spline, MFCL-style orthogonal polynomials penalised and Laplace): cost, convergence on io-yft and WCPO, smoothing loss, AIC, quantities | P1 `results.md`, `p1-basis.patch`, `scripts/`, `output/` (pending final) | reduced-rank option |
+| reduced-rank cost: outer iteration about k^1.16 (r = 20) / k^1.07 (r = 40) vs k^2.2 full rank; r = k/12 back to k^2.1; build time not helped (k^2.2-2.4) | P1 `results.md` (section 8b "Cost"), `scripts/02-cost-yft.R`, `03-cost-synth.R`, `05-analyse-cost.R`, `run-cost-scan*.sh`, `output/cost-table.csv`, `cost-exponents.csv`, figure `fig-cost-vs-k.png` | linear in k at fixed r |
+| reduced-rank fits on io-yft (all converged; smoothing loss 43-51% at r = 40/20; B0 +9-18% at sigma_R 0.6, about 3% at r >= 40 with sigma_R estimated; AIC) | P1 `results.md` ("Fits"), `scripts/04-fit.R`, `06-fullrank-ref.R`, `07-analyse-fits.R`, `run-fit-queue*.sh`, `output/fit-table.csv`, `output/fit-*.rds`, figure `fig-recruitment.png`; inputs `input/01-fit-fixed.rds`, `02b-*.rds`, `s02b-laplace-sigma06.rds` (copies of RUN and R outputs) | statistical cost |
+| MFCL-style polynomials: random vs penalised fixed coefficients (fixed: 1 s io-yft, 6-7 s WCPO; B0 within 0-6% of random); year x season tensor worse | P1 `results.md` ("Polynomial bases"), `output/fit-table.csv` | MFCL precedent (see factual-notes for how P1's form differs from MFCL) |
+| build effort (patch: `R/model.R`, 3 hunks; feature about 3-4 weeks; penalised-fixed route about 1 week; contract v7) | P1 `results.md` ("Build effort"), `p1-basis.patch` | effort estimate |
 | state-space prototype: T^1.04 per outer iteration; current form k^2; sparse Cholesky confirmed; compression off for sparse; fits in seconds; opal change assessment | P2 `results.md` (section 8b), `scripts/model.R`, `00-simdata.R`, `01-measure.R`, `02-analyse.R`, `03-fit.R`, `output/table.csv`, `exponents.csv`, `sparsity-T256.csv`, `fit-*.rds`, figures `output/cost-vs-T.png`, `output/sparsity-T256.png` | state-space option (prototype, not opal) |
 | tape profile by component (WCPO: weight compositions 58.6%, length 14.5%, dynamics/growth/selectivity 26.4%) and exact reductions (WCPO tape -44%, io-yft -58%; WCPO outer iteration 108 -> 61 s, memory 3.0 -> 1.6 GB) | P3 `results.md` (P3b), `p3-pre-fixed-parameters.patch`, `p3-lik-multinomial.patch`, `p3-sel-batched-pla.patch`, `p3-dyn-vectorised.patch` (`p3-comp-batch-rebin.patch` negligible, not kept), `scripts/32-*`, `33-*`, `34-figure.R`, `38-summarise-timing.R`, figure `fig-tape-share-by-component.png` | tape diet buys about half of each Laplace call; not the iteration count or the k^2 order |
 
@@ -128,8 +131,8 @@ Short names: **RUN** the original io-yft random-effect/MCMC run; **V** engine va
 | near-singular inner directions are within-year recruitment contrasts (2004 Q1/Q2, 2002, 1999-2000), none terminal or early; negative data curvature; sigma_R scan (minimum near 0.65-0.70, inner problem breaks above 0.75-0.8); flat Schur directions par_sel 16 and 19 | P3 `results.md` (P3a), `scripts/31-eigen.R`, `41-sigma-scan.R`, `36-dircheck.R`, `37-roughness.R`, `39-jump.R`, `40-eigjump.R`, `43-fdcheck.R` | why WCPO fails |
 | WCPO Laplace converges with the last 8 deviations at 0, par_sel 16 and 19 fixed and sigma_R fixed 0.6 (31 iterations; max gradient 2.7e-5 after a Newton step; B0 775,520, depletion 0.187); not with sigma_R free | P3 `results.md` (refit table), `scripts/31-laplace-fit.R`, `31-post.R`, `42-fit-table.R`, `35-newton-*.R`, `logs/` | conditional convergence |
 | informativeness per deviation, data-driven window rule, separating the three fixes | P3 follow-up subsection "Deviation window evidence" (pending) | issue input |
-| reduced-rank WCPO fits converge | P1 `results.md` (pending final) | basis as a fix |
-| one deviation per year | PY: P1 `results.md` subsection "per-year deviations" (pending) | per-year option |
+| every reduced-rank WCPO fit converged (r = 10-80; 7-37 min; best AIC spline r = 40, 8091.1); B0 706-906k, depletion 0.164-0.233 | P1 `results.md` ("WCPO bigeye"), `output/fit-wcpo-*.rds`, `output/fit-table.csv` | basis as a fix |
+| one deviation per year (67): converged, 70 iterations, 2179 s, objective 4025.865, sigma_R 0.419, B0 790k, depletion 0.198; smallest inner eigenvalue 4.06 (loads on the first, unobserved years) | PY: P1 `results.md` ("Per-year deviations"), `output/fit-wcpo-yr*.rds` | per-year option |
 
 ## 12. Recommendations and design notes
 

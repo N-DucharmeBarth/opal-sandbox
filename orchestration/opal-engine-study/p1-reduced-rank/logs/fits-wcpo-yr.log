@@ -1,0 +1,28 @@
+[wcpo-yr-067-est-sc] built 26.4s fixed 27 k_re 67 load 4.8
+[wcpo-yr-067-est-sc] start objective 4031.7354
+[wcpo-yr-067-est-sc 12s] gr 1 fn 1 best 4031.7354 maxgr 20.7
+[wcpo-yr-067-est-sc 262s] gr 6 fn 8 best 4027.3873 maxgr 10.7
+[wcpo-yr-067-est-sc 496s] gr 11 fn 16 best 4026.1361 maxgr 3.49
+[wcpo-yr-067-est-sc 642s] gr 16 fn 23 best 4026.0861 maxgr 2.1
+[wcpo-yr-067-est-sc 819s] gr 21 fn 30 best 4026.0689 maxgr 0.49
+[wcpo-yr-067-est-sc 970s] gr 26 fn 37 best 4026.0407 maxgr 3.7
+[wcpo-yr-067-est-sc 1134s] gr 31 fn 43 best 4025.9808 maxgr 2.67
+[wcpo-yr-067-est-sc 1335s] gr 36 fn 53 best 4025.9154 maxgr 1.84
+[wcpo-yr-067-est-sc 1523s] gr 41 fn 60 best 4025.8706 maxgr 0.958
+[wcpo-yr-067-est-sc 1638s] gr 46 fn 65 best 4025.8680 maxgr 0.16
+[wcpo-yr-067-est-sc 1746s] gr 51 fn 70 best 4025.8676 maxgr 0.971
+[wcpo-yr-067-est-sc 1862s] gr 56 fn 75 best 4025.8653 maxgr 0.346
+[wcpo-yr-067-est-sc 1969s] gr 61 fn 80 best 4025.8649 maxgr 0.095
+[wcpo-yr-067-est-sc 2076s] gr 66 fn 85 best 4025.8649 maxgr 0.0943
+[wcpo-yr-067-est-sc 2179s] gr 71 fn 90 best 4025.8648 maxgr 0.0971
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[wcpo-yr-067-est-sc] nlminb: obj 4025.8648 conv 0 it 70 sec 2179 max free grad 0.00314
+[wcpo-yr-067-est-sc-restart 11s] gr 1 fn 1 best 4025.8648 maxgr 0.0971
+[wcpo-yr-067-est-sc] restart: obj 4025.8648 max free grad 0.0246 (33 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[wcpo-yr-067-est-sc] pdHess TRUE eig range 0.34 4.05e+03 (864 s)
+done

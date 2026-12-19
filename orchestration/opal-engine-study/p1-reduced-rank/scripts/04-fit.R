@@ -12,11 +12,13 @@ d0 <- x$parameters$rdev_y; k <- length(d0); B <- make_basis(type, k, r); r <- nc
 proj_var_lost <- var(d0) - var(as.vector(B %*% z0)); R <- list(label = lab, k = k, r = r, type = type, sigma = sg, share = attr(B, "share"), var_full = var(d0), var_lost = proj_var_lost, rdev_full = d0, rdev_proj = as.vector(B %*% z0), load_start = load1())
 x <- with_basis(x, B, z0)
 if (FZ) x$random <- NULL   # coefficients as penalised fixed effects (MFCL style): the N(0, sigma_R^2) prior is the penalty
-R$build <- tm(obj <- mk_obj(x)); b <- if (model == "yft") bounds_for(obj, x) else wcpo_bounds(obj, x)
+R$build <- tm(obj <- mk_obj(x)); b <- if (FZ) { fake <- list(par = obj$par[names(obj$par) != "rdev_z"]); if (model == "yft") list(lower = x$bounds$lower, upper = x$bounds$upper) else wcpo_bounds(fake, x) } else if (model == "yft") bounds_for(obj, x) else wcpo_bounds(obj, x)
 if (FZ) { isz <- names(obj$par) == "rdev_z"; stopifnot(sum(isz) == r); L <- U <- numeric(length(obj$par)); L[!isz] <- b$lower; U[!isz] <- b$upper; L[isz] <- -Inf; U[isz] <- Inf; b <- list(lower = L, upper = U) }
 R$n_fixed <- length(obj$par); cat(sprintf("[%s] built %.1fs fixed %d k_re %d load %.1f\n", lab, R$build, R$n_fixed, length(obj$env$random), load1())); flush.console()
 th0 <- pmin(pmax(obj$par, b$lower), b$upper); obj$par[] <- th0
-R$f_start <- obj$fn(th0); cat(sprintf("[%s] start objective %.4f\n", lab, R$f_start))
+R$f_start <- obj$fn(th0)
+if (!is.finite(R$f_start) && !FZ) { rr <- obj$env$random; obj$env$last.par[rr] <- 0; obj$env$last.par.best[rr] <- 0; R$f_start <- obj$fn(th0); R$z_start_zero <- TRUE }   # projection start failed: z = 0
+ cat(sprintf("[%s] start objective %.4f\n", lab, R$f_start))
 scl <- if (SC) { nm <- names(obj$par); se <- ifelse(nm == "log_sigma_r", 0.1, se_fixed[match(nm, names(se_fixed))]); se[!is.finite(se)] <- 0.1; se[nm == "rdev_z"] <- 0.5; 1 / pmin(pmax(se, 1e-4), 1e3) } else NULL
 fit <- laplace_fit(obj, b$lower, b$upper, cap = cap, lab = lab, scale = scl); o <- fit$opt; R$fit1 <- fit[c("sec", "nf", "ng", "capped", "load")]; R$fit1$opt <- o[c("objective", "convergence", "message", "iterations", "evaluations")]
 th <- o$par; f <- obj$fn(th); g <- obj$gr(th); gm <- max_free_grad(g, th, b$lower, b$upper); R$maxgr_after_fit <- gm

@@ -85,3 +85,5 @@ In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
 Warning message:
 In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
   number of items to replace is not a multiple of replacement length
+[wcpo-pty-020-est-sc] pdHess TRUE eig range 0.26 1.59e+04 (283 s)
+done

@@ -188,3 +188,15 @@ SCAN-DONE
 [syn-0512-ar5-021 118s hwm 2.10GB load 3.0] outer 1: fn 2.2s gr 1.7s
 [syn-0512-ar5-021 124s hwm 2.10GB load 3.0] outer 2: fn 1.9s gr 3.5s
 [syn-0512-ar5-021 124s hwm 2.10GB load 3.0] done
+[syn-1024-ar5-020 821s hwm 1.44GB load 4.1] built 355.9s k_re=20 fixed=54 tape 3129469
+[syn-1024-ar5-020 846s hwm 3.74GB load 4.1] first Hessian 25.04s density 1.000
+[syn-1024-ar5-020 850s hwm 3.74GB load 4.0] steady Hessian 0.92s
+[syn-1024-ar5-020 860s hwm 3.74GB load 3.8] outer 1: fn 5.9s gr 3.6s
+[syn-1024-ar5-020 870s hwm 3.74GB load 3.7] outer 2: fn 3.0s gr 6.6s
+[syn-1024-ar5-020 870s hwm 3.74GB load 3.7] done
+[syn-1024-ar5-040 478s hwm 1.35GB load 3.0] built 428.4s k_re=40 fixed=54 tape 3149989
+[syn-1024-ar5-040 521s hwm 3.41GB load 3.0] first Hessian 41.65s density 1.000
+[syn-1024-ar5-040 527s hwm 3.41GB load 3.0] steady Hessian 1.87s
+[syn-1024-ar5-040 548s hwm 3.41GB load 3.0] outer 1: fn 11.8s gr 8.3s
+[syn-1024-ar5-040 571s hwm 3.41GB load 3.0] outer 2: fn 7.9s gr 14.4s
+[syn-1024-ar5-040 571s hwm 3.41GB load 3.0] done

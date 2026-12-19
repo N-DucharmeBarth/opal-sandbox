@@ -34,7 +34,7 @@ with_basis <- function(x, B, z0 = NULL) {
   x$data$rdev_basis <- unclass(B)[, , drop = FALSE]; attr(x$data$rdev_basis, "share") <- NULL
   z <- if (is.null(z0)) rep(0, ncol(B)) else z0
   names(x$parameters)[names(x$parameters) == "rdev_y"] <- "rdev_z"; x$parameters$rdev_z <- z  # same position: priors index parameters by position
-  x$random <- "rdev_z"
+  x$random <- "rdev_z"; x$map$rdev_y <- NULL
   x
 }
 tape_lines <- function(obj) { tp <- tempfile(); sink(tp); RTMB::GetTape(obj)$print(); sink(); n <- length(readLines(tp)) - 1L; unlink(tp); n }

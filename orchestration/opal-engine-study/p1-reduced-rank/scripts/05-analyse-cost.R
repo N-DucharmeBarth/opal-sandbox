@@ -11,10 +11,11 @@ fitexp <- function(k, y) { ok <- is.finite(y) & y > 0; if (sum(ok) < 3) return(c
 ex <- list(); costs <- c("tape_lines", "build_s", "hess_first_s", "hess_steady_s", "gr_s", "outer_s", "hwm_gb")
 Sx <- data.frame(k = S$k, tape_lines = S$tape_lines, build_s = S$build_s, hess_first_s = S$hess_first_s, hess_steady_s = S$hess_steady_s, gr_s = S$gr_s, outer_s = S$outer_s, hwm_gb = S$hwm_end_gb)
 for (cn in costs) ex[[length(ex) + 1]] <- data.frame(series = "full rank (S, zero-cell)", cost = cn, t(fitexp(Sx$k, Sx[[cn]])))
-sy <- tab[tab$src == "syn", ]; sy$kr <- sy$k / sy$r
+sy <- tab[tab$src == "syn", ]
 for (bs in unique(sy$basis)) for (rr in c(20, 40)) { d <- sy[sy$basis == bs & sy$r == rr, ]; d <- rbind(d, tab[tab$src == "yft" & tab$basis == bs & tab$r == rr, names(d)]); d <- d[order(d$k), ]
   for (cn in costs) ex[[length(ex) + 1]] <- data.frame(series = sprintf("%s r = %d", bs, rr), cost = cn, t(fitexp(d$k, d[[cn]]))) }
-prop <- sy[round(sy$k / sy$r) %in% 11:13, ]; prop <- rbind(prop, tab[tab$src == "yft" & tab$basis == "ar5" & tab$r == 20, names(prop)][0, ])   # r = k/12 series (k >= 512)
+prop <- sy[round(sy$k / sy$r) %in% 11:13, ]; # r = k/12 series (k >= 512; the k = 256 point is r = 21, io-yft run at r = 20 is used)
+prop <- rbind(tab[tab$src == "yft" & tab$basis == "ar5" & tab$r == 20, names(prop)], prop)
 for (cn in costs) ex[[length(ex) + 1]] <- data.frame(series = "ar5 r = k/12", cost = cn, t(fitexp(prop$k, prop[[cn]])))
 EX <- do.call(rbind, ex); rownames(EX) <- NULL; write.csv(EX, file.path(P1, "output/cost-exponents.csv"), row.names = FALSE); print(tab, digits = 3); print(EX, digits = 3)
 # figure

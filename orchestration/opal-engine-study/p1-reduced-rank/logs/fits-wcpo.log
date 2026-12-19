@@ -1,0 +1,29 @@
+[wcpo-ar5-020-est-sc] built 23.1s fixed 27 k_re 20 load 4.3
+[wcpo-ar9-020-est-sc] built 24.6s fixed 27 k_re 20 load 4.2
+[wcpo-ar5-020-est-sc] start objective 4028.8757
+[wcpo-ar5-020-est-sc 3s] gr 1 fn 1 best 4028.8757 maxgr 18.1
+[wcpo-ar9-020-est-sc] start objective 4034.1259
+[wcpo-ar9-020-est-sc 3s] gr 1 fn 1 best 4034.1259 maxgr 15.4
+[wcpo-ar5-020-est-sc 52s] gr 6 fn 8 best 4028.4206 maxgr 3.01
+[wcpo-ar5-020-est-sc 104s] gr 11 fn 16 best 4028.3657 maxgr 3.2
+[wcpo-ar5-020-est-sc 148s] gr 16 fn 24 best 4027.3472 maxgr 2.36
+[wcpo-ar5-020-est-sc 187s] gr 21 fn 32 best 4027.3331 maxgr 2.82
+[wcpo-ar5-020-est-sc 230s] gr 26 fn 40 best 4027.1983 maxgr 3.48
+[wcpo-ar5-020-est-sc 268s] gr 31 fn 47 best 4027.0393 maxgr 3.06
+[wcpo-ar5-020-est-sc 308s] gr 36 fn 54 best 4026.9824 maxgr 1.38
+[wcpo-ar5-020-est-sc 342s] gr 41 fn 61 best 4026.9345 maxgr 0.805
+[wcpo-ar5-020-est-sc 371s] gr 46 fn 66 best 4026.9195 maxgr 0.734
+[wcpo-ar5-020-est-sc 401s] gr 51 fn 71 best 4026.9135 maxgr 0.775
+[wcpo-ar5-020-est-sc 431s] gr 56 fn 76 best 4026.9115 maxgr 0.174
+[wcpo-ar5-020-est-sc 455s] gr 61 fn 81 best 4026.9105 maxgr 0.393
+[wcpo-ar5-020-est-sc 480s] gr 66 fn 86 best 4026.9079 maxgr 0.173
+[wcpo-ar5-020-est-sc 505s] gr 71 fn 91 best 4026.9078 maxgr 0.172
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[wcpo-ar5-020-est-sc] nlminb: obj 4026.9078 conv 0 it 73 sec 519 max free grad 0.00202
+[wcpo-ar5-020-est-sc-restart 3s] gr 1 fn 1 best 4026.9078 maxgr 0.172
+[wcpo-ar5-020-est-sc] restart: obj 4026.9078 max free grad 0.00202 (5 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length

@@ -1,0 +1,58 @@
+# Engine study: factual notes for the synthesis
+
+Known caveats per run, things a reader could misread, and where sources disagree. Paths and branches are in `sources-index.md`. "Superseded" means a later source replaces the number; use the later one.
+
+## Engines and patches (they differ between runs)
+
+* Phase 1 (RUN, V, A, B, Z, R) ran on opal upstream `dev` **361e3e9** (B and R also on 8ee5dd9, with identical files and numbers). S, W and phase 2 (P1, P3, P4, PY) ran on **b69f483b** (0.2.3) plus `dm-zero-cell.patch`; P1 adds `p1-basis.patch`, P3 its `p3-*.patch`. P2 is a standalone RTMB model, not opal.
+* No run used the harvest-cap patch (0001) except B's own tests and timings. The attach retry (0002, #350) was not in any later engine.
+* The zero-cell patch is switched by an option; W, S and P-runs state when it was on. V Task 4's numbers (tape -7 to -25%) are on 361e3e9; W's WCPO -22.7% is on b69f483b.
+
+## Load and timing (most wall times are noisy)
+
+* Phase 1 ran several workers on 4 shared cores (load 2-6): wall times are about ±30-50%; iteration counts, call counts and tape sizes are the reliable comparisons. A container restart around 22:43 on 2026-12-18 killed some A and B runs, which were rerun.
+* S: 4 shared cores, load 1.7-4.6 (2.0 at k = 2048); the same k = 256 gradient varied 9.6-29.6 s across repeats; timings ±30%. Exponents are fitted over a factor of 8 in k and are steadier.
+* W: idle machine, load about 1.0, one job at a time (the most reliable WCPO timings). P2: one run at a time, load 1.0-1.5.
+* io-yft per-iteration time measured by S (35-41 s at k = 256 from fn + gr) agrees with the io-yft fits (36-38 s per iteration).
+
+## Stopped, capped or partial runs (read as lower bounds or stopping points)
+
+* RUN's default random-effect fit: 3.8 h, then the attach error; its own end point (`opt$par`) was not saved, so the failure is reproduced at the Laplace optimum, not at its last iterate (R).
+* V Task 2 part A: 60 min cap from the default start (51 gradient calls, not converged).
+* EPO bigeye Laplace: variant (a) capped at 90 min; variant (d) stopped on relative convergence in a flat valley 0.56 above (b, c); A's fixed-sigma ramp fit capped at 60 min. Its numbers are approximate.
+* NPO swordfish's sigma-estimated Laplace fit sits at the sigma_R lower bound.
+* The stan-metric MCMC with bounds reached warm-up 100 of 400 in 33 min; "about 8 h" is an extrapolation.
+* S at k = 2048: build, tape, memory, both Hessians and the inner solve measured; gradient, outer iteration and the zero-skip variant **not** measured (estimated; the gradient estimate, about 27-32 min, sits at the stop rule). k = 1000 and 2000 fit times are extrapolations that assume iteration counts do not grow with k.
+* W: no WCPO Laplace fit converged. (d) was stopped by W's judgement after 36 iterations (2.0 h) with its gradient growing for 9 calls; the default driver stopped at its 12-iteration cap; d' hit its 50-min cap. B0, depletion, sigma_R and MSY at those points are not estimates. W's MSY uses catch-share fleet weights chosen by W.
+* P2: the current-formulation run at T = 2000 stopped after the steady Hessian; T = 4000 not run for it. One seed, one data set.
+
+## Things a reader could misread
+
+* **Scaling exponent.** "About k^1.5" (R `s12`, k = 32-256) is superseded by "about k^2" (S, k = 256-2048): the smaller range is before the Hessian dominates. Report-revision.md was updated; early drafts and the first devlog entry (2026-12-18) still say k^1.5.
+* **"About 1000 random effects workable"** was withdrawn; S gives k about 500 practical, 1000 only with the fast driver (about 2.2 h, estimated).
+* **Depletion differences** between penalised/Laplace and MCMC are plug-in at the modes vs marginal posterior, not "mode vs mean".
+* **Methot-Taylor ramp** targets the Laplace mode (1.1-1.2% below it on io-yft), not the NUTS mean; "within 0.5% of the NUTS mean" was two offsets cancelling (R).
+* **Decomposition of the B0 shift** into sigma_R and ramp is order-dependent (sigma first 4.0/5.1%; ramp first 7.4/1.7%).
+* **MCMC reversals after review**: out-of-bounds draws (22.7%) move B0 and depletion by at most 0.02 posterior SD; the earlier MCMC's B0 and depletion are usable (R-hat 1.001-1.002) with a 5.2% divergence caveat. V had said the opposite on both.
+* **Schur SEs**: 30% too large for log sigma_R only; the 2-gradient correction gives 0.0806 vs sdreport 0.0814.
+* **Driver (d)**: io-yft's variant (a) had bounds on only 2 of 53 parameters (names matched unexpanded), so "(a) vs (d)" there is also "almost unbounded vs bounded". (d) cut io-yft from 133 to 13 iterations but gave no gain on NPO swordfish and none on WCPO bigeye (W), and stopped early on EPO bigeye.
+* **Compression setting depends on the Hessian**: on is required for the dense (current) formulation (memory); P2 shows off is far better for a sparse (state-space) Hessian (first Hessian 20 s vs 1,756 s at T = 2000). Do not carry "compression on by default" into a state-space engine.
+* **P2's absolute times are the prototype's**: Baranov catch with log-F random walk, 12 ages, about 600 tape lines per step (io-yft about 3,700). Exponents transfer; times do not (estimated several times larger per step in opal, still linear). Pope/known-catch with posfun under random states was **not** prototyped and is P2's flagged main risk.
+* **P2's state-space k counts states**: k = 15 T (12 ages + 3 F per step), so "60,000 random effects at T = 4000" is not comparable to S's k (deviations).
+* **WCPO's (d) gradient at its end point is not trustworthy**: analytic -2843 vs central difference +306, in a region with inner Hessian minimum eigenvalue 0.0088.
+* **Per-year deviations (PY)** are an engine-level equivalent (year-indicator basis in P1's patch, prior once per year), because b69f483b does not run `recruitment(deviations = "per_year")`.
+* **init_bias_adj_a** default 0 vs bias_adj_y default 1 is latent: every model with free initial deviations supplies its own values (draft 6).
+
+## Where sources disagree (and which to use)
+
+| topic | earlier | later | use |
+|---|---|---|---|
+| Laplace cost exponent | k^1.5 (R `s12`) | k^2 (S) | S, over 256-2048 |
+| WCPO fit time | 2-3 h estimated (V diagnostic) | not converged in 2 h (W) | W |
+| WCPO cause | big tape, well conditioned at the start (V) | iteration count and an ill-posed region (W); adjacent-quarter contrasts (P3) | W and P3; V's start diagnostics still hold |
+| out-of-bounds MCMC draws | distort results (V) | <= 0.02 SD (R) | R |
+| earlier MCMC usability | unusable (V) | B0/depletion usable (R) | R |
+| ramp vs NUTS | close to the NUTS mean (second-opinion review; A's first reading) | targets the Laplace mode; the closeness was two offsets cancelling (R) | R |
+| SEs without sdreport | Schur SEs proposed as they are | log sigma_R 30% too big; 2-gradient fix (R) | R |
+
+Phase 2 entries (P1, P3, P4, PY) to be added when their results are in.

@@ -1,0 +1,10 @@
+[ss-T2000-F1-c1 17s hwm 0.61GB load 1.0] built 1.8s k=30000 fixed=12 tape 1190566
+[ss-T2000-F1-c1 1773s hwm 1.60GB load 1.0] first Hessian 1755.7s class dsCMatrix nnz(lower) 359940 density 0.0008 bandwidth(natural order) 24005
+[ss-T2000-F1-c1 1773s hwm 1.60GB load 1.0] steady Hessian 0.24s
+[ss-T2000-F1-c1 1776s hwm 1.60GB load 1.0] inner from truth: 9 its 2.5s val 278307.11
+[ss-T2000-F1-c1 1776s hwm 1.60GB load 1.0] Cholesky class dCHMsuper nnz(L) 899960 (lower H nnz 359940; ratio 2.50) super=FALSE
+[ss-T2000-F1-c1 1780s hwm 1.60GB load 1.0] inner from default init: 13 its 3.6s val 278307.11 err FALSE
+[ss-T2000-F1-c1 1782s hwm 1.60GB load 1.0] outer 1: fn 0.8s gr 0.9s
+[ss-T2000-F1-c1 1784s hwm 1.60GB load 1.0] outer 2: fn 0.8s gr 1.5s
+[ss-T2000-F1-c1 1787s hwm 1.60GB load 1.0] outer 3: fn 0.8s gr 1.5s
+[ss-T2000-F1-c1 1787s hwm 1.60GB load 1.0] done

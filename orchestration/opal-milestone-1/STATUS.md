@@ -784,3 +784,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 03:59: #350 round-2 fixes at tmp-350-round2 afe74f64 (build outside tryCatch + gc; attach_retried in compare/multistart; classed inform). Fix check sent to KJPBB; worker updating pr-draft.
 - 04:00: #350 pr-draft updated for round 2 (sandbox fa5b58d).
 - 04:35: #350 round-2 fix check READY at afe74f64 (fba29c3) with F1 test-only (inform class not asserted). Worker adding class assertion + N4 test + Rd line; I check the tests-only diff.
+- 04:40: #350 F1 test-only diff checked by me (class assertion, first-line test, roxygen line; mutation reported caught). Force-with-lease 350-attach-retry 45e327ea -> 3dd4f8a3. Reviews complete; waits for user to open. pr-draft fa5b58d.

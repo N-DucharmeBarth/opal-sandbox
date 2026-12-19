@@ -227,3 +227,52 @@ although the values came from a fit), consider an origin value for
 * **Tests**: `test-setup-start-messages.R` (15), `test-opal-setup-catalogue.R`
   (4), `test-random-effect-validation.R` (24), `test-runtime-cache.R` (12),
   `test-selectivity-units.R` (22): all pass with `NOT_CRAN=true`.
+
+## Fix check: fork `tmp-347-round2` at `db77548a` (on `e7bb9934`)
+
+Verdict: **not ready, one item open.** The direct-edit case of S1 is still
+wrong. Everything else is resolved and verified.
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| S1, `opal_update(parameters = )` | fixed | io_yft default preset, `log_B0 - log(20)`: "B0 starts at 750570." (no origin) |
+| S1, `opal_profile()` | fixed | opakapaka (origin set to `"data"`), profile at `log_B0 = 0`: table error ends "B0 starts at 1." |
+| S1, unchanged start keeps its origin | yes | io_yft, rdev -5: "B0 starts at 15011400 (derived from the data by opal's default)."; opakapaka import: "(the preset's value, ...)" |
+| S1, `parameter_values()` | correct | "B0 starts at 750570 (set with parameter_values() or priors())." |
+| **S1, direct `cfg$parameters$init` edit** | **open** | `c1$parameters$init[pb] <- init / 20`: "B0 starts at 750570 (derived from the data by opal's default)." |
+| Setup record size | small | `object.size(x$configuration$setup)` 4896 bytes, including `b0_origin = "data"` and `b0_init = 15011402` (one character and one double added) |
+| S2 (CONFIG-SPEC:1693) | fixed | now "The width message is `opal_setup()`'s only (#347) ..."; `grep "width guard" dev/CONFIG-SPEC.md` is empty |
+| N-a (penalty wording) | fixed | comment now "close to ... exact where each selectivity peaks at 1" |
+| N-b (non-finite rates) | fixed | the synthetic all-NA case gives "The harvest rates are not finite in step 1." |
+| N-c ("calendar" vs "model" years) | fixed | roxygen and CONFIG-SPEC now say "model years" (`1e+10` formatting left alone, fine) |
+| N-d (skips in plain run) | informational | unchanged, as expected |
+| N-e (`opal_diagnose()` doc) | fixed | roxygen and `man/opal_diagnose.Rd` qualified for fixed effects |
+
+Why the direct edit is still open: `b0_init` is read from the configuration
+that reaches `opal_obj()`, which is already the edited table. The start
+therefore equals the recorded init, and the stale `origin = "data"` is
+printed. My S1 text said the `init` comparison "covers it"; it does not,
+because the comparison needs the value the origin describes, not the
+table's current value. That route is the one the `setup_defaults` message
+recommends ("or by editing cfg$parameters"). Smallest fixes:
+
+* reword the origin as the table's record, which is then always true:
+  `B0 starts at 750570 (its parameters row has origin "data": derived from the data by opal's default).`; or
+* compare with the data-derived default where the origin is `"data"` (the
+  value `opal_config()` writes) and drop the origin when they differ.
+
+Either takes a one-line test with `cfg$parameters$init[...] <- init / 20`.
+If the project lead accepts the table-origin reading as intended, this
+becomes a nit and the branch is ready.
+
+Mutation checks (each fix reverted on a copy, branch tests with
+`NOT_CRAN=true`):
+* removing the `origin <- NULL` line: 2 expectations fail, in "the B0
+  origin is not printed once the start has been changed";
+* `if (is.finite(total...))` -> `if (TRUE)`: "a harvest rate that is not
+  finite is not called an excess" fails.
+
+Tests: `test-setup-start-messages.R` 17 of 17 pass with `NOT_CRAN=true`.
+Full suite, plain run (`NOT_CRAN` unset, `OPAL_SOURCE_ROOT` set): 0 failed,
+0 errors, 64 skipped, 1309 tests. `roxygenise(roclets = "rd")` on a copy
+gives no diff.

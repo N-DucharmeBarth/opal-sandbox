@@ -274,3 +274,31 @@ The behaviour change is reached only through `opal_fit(<opal_obj>)` →
 ## Earlier reviews
 
 No earlier review file exists for this PR (only `brief.md`): every finding above is **new**.
+
+## Addendum (2026-12-19, after the orchestrator's request): opakapaka OSA
+
+The full `opal_osa()` on the opakapaka random-effect fit did not finish in
+75 min. The CPUE-only `oneStepPredict()` over all rows did not finish in
+25 min either: it takes about 13 s per observation. So I compared the same
+call that `opal_osa()` makes for random-effect CPUE (`oneStepPredict(...,
+"cpue_log_obs", method = "oneStepGeneric")` on `opal_rtmb(x, fresh = TRUE)`)
+on the first 3 CPUE observations, plain fit against retried fit
+(`review-scripts/24.R`):
+
+| obs | plain | retried |
+| --- | --- | --- |
+| 1 | 0.1332819 | 0.1332819 |
+| 2 | 0.1683015 | 0.1683015 |
+| 3 | 0.3176129 | 0.3176129 |
+
+Max |difference| 2.8e-13 (relative 1.7e-12). Together with the small
+model's full `opal_osa()` (identical residuals) and the report comparison
+(relative 1.7e-9), the OSA invariant holds after a retry. The composition
+OSA residuals of opakapaka were not compared (too slow).
+
+Simulation: the random-effect `simulate()` failure is pre-existing on dev and
+explained in `orchestration/opal-milestone-1/issue-draft-35-simulate-random-effects.md`
+(cause: the random deviations are used in the dynamics before the `dnorm()`
+that fills them under `simulate()`; a fix that moves the recruitment priors
+up was verified in the sandbox). With that fix applied, simulation of a
+retried fit could be compared; this was not done here.

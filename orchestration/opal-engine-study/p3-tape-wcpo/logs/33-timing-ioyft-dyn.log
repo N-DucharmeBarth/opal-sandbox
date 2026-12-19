@@ -1,0 +1,9 @@
+ioyft dyn flags 11 load 1.00
+joint: build 8.3 s, objective 14920.5694, gradient median 0.0090 s (0.01 0.009 0.009 0.008 0.008), load 1.00
+tape lines 496756 
+Laplace: build 7.1 s, first objective call 26.4 s (value 14866.538970, load 1.00)
+Laplace call 1: objective incl. inner solve 4.8 s, gradient 6.7 s, max|g| 1235, load 1.00
+Laplace call 2: objective incl. inner solve 5.2 s, gradient 11.4 s, max|g| 1235, load 1.15
+inner Hessian (spHess): first 1.3 s, then 1.2 s, 1.2 s
+peak resident set 995 MB, load 1.13
+Laplace tape lines 496950 

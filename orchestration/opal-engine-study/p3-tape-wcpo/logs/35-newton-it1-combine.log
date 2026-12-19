@@ -1,0 +1,4 @@
+it 1: f 4030.407716, max|g| 4.701; outer Hessian (free 23) eig 0.2888 .. 2020, positive definite: TRUE
+  trust radius 1 (mu 0): f 4031.110532 (7.028e-01), predicted -9.113e-02
+  trust radius 0.3 (mu 0): f 4031.110532 (7.028e-01), predicted -9.113e-02
+  trust radius 0.1 (mu 0): f 4031.110532 (7.028e-01), predicted -9.113e-02

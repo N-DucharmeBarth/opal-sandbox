@@ -59,3 +59,4 @@ Budget: three Sonnet workers (V continuing, A, B) and one Opus review, as in the
 ## Phase 2: stage 1b changes of order (user request via parent, 2026-12-19 05:40)
 
 * 2026-12-19 05:55: plan set. P1 reduced-rank recruitment basis inside opal (brief-p1-reduced-rank.md; branch claude/opal-engine-study-p1-reduced-rank, 5 h stop); P2 standalone SAM-like state-space prototype (brief-p2-state-space.md; branch claude/opal-engine-study-p2-state-space, 4.5 h stop). Separate containers: briefs sent to the parent to create the sessions (lineage limit). Then report section + decision-memo-stage-1b.md, then an independent Opus check (brief to parent). Estimate sent to parent.
+* 2026-12-19 06:00: parent created P1 session_01DnfY2JJ7Y5rQKUX5KKvMsD and P2 session_01DnfY2H2RSTZez5n91XzgeC (own containers); archive after taking results. Opus check approved in principle; brief due with the memo.

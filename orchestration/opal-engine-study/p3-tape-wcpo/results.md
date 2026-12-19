@@ -150,3 +150,23 @@ Reading. (i) The composition rewrite (`lik`) shortens WCPO's tape by 25 % and cu
 
 `p3-*.patch` (made on top of `dm-zero-cell.patch`, which is in branch `claude/opal-milestone-1-engine-validation`; apply in the order pre, lik, sel, dyn; comp is separate and not kept): `p3-pre-fixed-parameters.patch` (`R/model.R`), `p3-lik-multinomial.patch` and `p3-comp-batch-rebin.patch` (`R/likelihoods.R`), `p3-sel-batched-pla.patch` (`R/selectivity.R`), `p3-dyn-vectorised.patch` (`R/dynamics.R`). The patches are gated by options (`opal.p3_fixed`, `opal.p3_fast_lik`, `opal.p3_sel`, `opal.p3_dyn`, `opal.p3_skip0`), off by default, set by the scripts through environment variables (`P3_FIXED`, `P3_LIK`, `P3_SEL`, `P3_DYN`, `P3_SKIP0`).
 `scripts/`: `31-common.R` (set-up), `31-eigen.R`, `31-laplace-fit.R` (drivers d, e, default), `31-post.R`, `31-run-final-fits.sh`, `35-newton-*.R` and `35-run-newton.sh` (finite-difference Newton), `36-dircheck.R`, `37-roughness.R`, `39-jump.R`, `40-eigjump.R`, `41-sigma-scan.R`, `43-fdcheck.R`, `42-fit-table.R`; `32-tape-profile.R`, `32-tape-ops.R`, `32-run-*.sh`, `33-timing.R`, `33-run-*.sh`, `34-figure.R`, `38-summarise-timing.R`. `output/` (all small), `logs/`, `fig-tape-share-by-component.png`.
+
+## Addendum: how well do the data inform each deviation (brief P3a step 4; partial, added after the main write-up)
+
+Measured at the penalised point (sigma_R 0.6, all 268 deviations random), `scripts/44-informedness.R`, `logs/44-informedness.log`, `output/44-informedness.rds`, `fig-deviation-informedness.png`. Data curvature = inner-Hessian diagonal minus the prior 1/sigma_R^2 = 2.78.
+
+| steps | median data curvature | minimum | loading in the 5 smallest eigenvectors |
+|---|---|---|---|
+| 1952 Q1-1956 Q4 | 0.51 | 0.41 | 1.00 (the 1954 Q3/Q4 contrast) |
+| 1957-1986 (six blocks) | 1.6-3.8 | 1.1-3.4 | about 0 |
+| 1987-1996 | 6.2-8.5 | 3.9-4.3 | about 0 |
+| 1997-2006 | 11.9-15.9 | 6.8-7.8 | 1.0 and 2.0 (1999-2000, 2002, 2004) |
+| 2007-2011 | 16.6 | 11.5 | 0.17 |
+| 2012-2016 | 13.1 | 2.0 | 0.83 (2011 Q4-2012 Q3) |
+| 2017 Q1-2018 Q4 | 0.54 | 0 | about 0 |
+
+* Data curvature falls below 1 only in the first 12 steps (0.41-0.6 from 1952 Q1 to 1954 Q4, where only CPUE informs the cohorts) and in the last 6 (2017 Q3 to 2018 Q4: 0.77, 0.56, 0.52, 0.21, 0.07, 0.00); the last two quarters are uninformed (< 0.1). The last-year values rise to 12-17 in 2015 and fall steadily through 2016 (4-7) and 2017 (1.4-1.8 to 0.8).
+* Coverage (m): every composition and CPUE series runs to the last step (268) except length fishery 13 (last 218); first composition steps: weight fishery 15 at 4, 1/4 at 21, 6 at 24, length 13 at 53, the rest 70-183; CPUE of all four indices covers 1952-2018. So no cohort lacks a later observation by construction; the data information in the last years comes from fish too young to be selected, not from missing years.
+* **The small-eigenvalue directions do not match the poorly informed years** (they sit at 1999-2004 and 2011-12, where data curvature is largest, 8-17), apart from the one early contrast. Poor information at the ends and ill-posedness of the inner problem are different things here: the ends have little data curvature but the prior holds them (eigenvalue about 2.8), the ill-posed contrasts have strongly negative data curvature in the middle.
+* **Rule that would pick the ends (e):** fix or tie a deviation when its data curvature (inner-Hessian diagonal minus 1/sigma_R^2) is below about 1: this picks the first 12 quarters and the last 6 on WCPO. It does not pick the eigenvector-evidence years, and fixing the last 8 (stage 1) did not help convergence (stage 3, which also fixed sigma_R, did).
+* **Not done (time):** the comparison of treatments (tied to the neighbouring deviation, tighter prior) as refits, the per-fleet table of which source sees which cohort at which age, and the same rule on io-yft. Only treatment (i), mapping the last 8 quarters to 0, was run (stages 1-3).

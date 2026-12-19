@@ -1,0 +1,23 @@
+[1] 4029.144
+attr(,"logarithm")
+[1] TRUE
+sigma_R 0.6 
+wcpo: 268 deviations, selectivity threshold 0.10
+rule n_comp <= 0: picks 1: 2018 Q4 ... 2018 Q4
+   steps: 268 
+rule n_comp <= 5: picks 2: 2018 Q3 ... 2018 Q4
+   steps: 267 268 
+rule n_comp <= 20: picks 6: 2017 Q3 ... 2018 Q4
+   steps: 263 264 265 266 267 268 
+data curvature < 0.5: 13 deviations: 1 2 3 4 5 6 7 8 9 10 266 267 268
+data curvature < 1.0: 26 deviations: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 263 264 265 266 267 268
+data curvature < 2.0: 43 deviations: 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 260 261 262 263 264 265 266 267 268
+rank correlation of data curvature with n_comp: 0.7414403  with n_cpue: -0.1886705 
+largest loading in small eigenvectors at steps: 202 209 12 242 11 210 194 193 241 201 
+Warning messages:
+1: In xy.coords(x, y, xlabel, ylabel, log = log, recycle = TRUE) :
+  55 y values <= 0 omitted from logarithmic plot
+2: In xy.coords(x, y, xlabel, ylabel, log) :
+  44 y values <= 0 omitted from logarithmic plot
+null device 
+          1 

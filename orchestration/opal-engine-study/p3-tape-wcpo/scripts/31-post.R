@@ -28,7 +28,7 @@ obj$fn(th); full <- obj$env$last.par.best; r <- obj$env$random
 Hr <- as.matrix(forceSymmetric(obj$env$spHess(full, random = TRUE), "L")); e <- eigen(Hr, symmetric = TRUE); n <- length(e$values)
 out$inner <- list(min = min(e$values), max = max(e$values), cond = max(e$values) / min(e$values), eig5 = rev(e$values)[1:5])
 cat(sprintf("inner Hessian at the end point: eig %.4g .. %.4g, condition %.3g\n", min(e$values), max(e$values), max(e$values) / min(e$values)))
-ti <- seq_len(D0$n_year)[-st$term]; for (j in n:(n - 2)) { v <- rep(0, D0$n_year); v[ti] <- e$vectors[, j]; cat(sprintf("  eig %.4g : %s\n", e$values[j], blocks(v))) }
+ti <- setdiff(seq_len(D0$n_year), st$term); for (j in n:(n - 2)) { v <- rep(0, D0$n_year); v[ti] <- e$vectors[, j]; cat(sprintf("  eig %.4g : %s\n", e$values[j], blocks(v))) }
 # Schur complement of the joint Hessian at the Laplace mode (W's pdHess construction), fixed effects other than sigma_R
 { pj <- obj$env$parList(par = full); oj <- st_pen_obj(st, P = pj); Hj <- oj$he(oj$par); Hj <- (Hj + t(Hj)) / 2; u <- which(names(oj$par) == "rdev_y")
   S <- Hj[-u, -u] - Hj[-u, u] %*% solve(Hj[u, u], Hj[u, -u]); S <- (S + t(S)) / 2; ix <- which(names(th) != "log_sigma_r"); stopifnot(length(ix) == nrow(S))

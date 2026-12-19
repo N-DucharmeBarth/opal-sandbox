@@ -170,3 +170,26 @@ Measured at the penalised point (sigma_R 0.6, all 268 deviations random), `scrip
 * **The small-eigenvalue directions do not match the poorly informed years** (they sit at 1999-2004 and 2011-12, where data curvature is largest, 8-17), apart from the one early contrast. Poor information at the ends and ill-posedness of the inner problem are different things here: the ends have little data curvature but the prior holds them (eigenvalue about 2.8), the ill-posed contrasts have strongly negative data curvature in the middle.
 * **Rule that would pick the ends (e):** fix or tie a deviation when its data curvature (inner-Hessian diagonal minus 1/sigma_R^2) is below about 1: this picks the first 12 quarters and the last 6 on WCPO. It does not pick the eigenvector-evidence years, and fixing the last 8 (stage 1) did not help convergence (stage 3, which also fixed sigma_R, did).
 * **Not done (time):** the comparison of treatments (tied to the neighbouring deviation, tighter prior) as refits, the per-fleet table of which source sees which cohort at which age, and the same rule on io-yft. Only treatment (i), mapping the last 8 quarters to 0, was run (stages 1-3).
+
+## Deviation window evidence (follow-up requested by the orchestrator; no-fit part measured, fits below)
+
+Data and code: `scripts/45-window.R`, `output/45-window-wcpo.csv` and `-ioyft.csv` (one row per deviation: data curvature at the penalised point, at the stage-3 optimum (WCPO), the number of observations that see the cohort from each length fleet, weight fleet and CPUE index), `fig-window-wcpo.png`, `fig-window-ioyft.png`, `logs/45-window-*.log`. Deviation `rdev_y[t]` is the cohort that enters at age 1 in step t+1. A source "sees" it at an observation step s when the cohort's age s - t (capped at the plus group; cohorts older than the oldest age are not counted) has fleet selectivity above 0.1 (selectivity at the penalised point, constant in time). Data curvature = inner-Hessian diagonal minus 1/sigma_R^2 (sigma_R = 0.6). All m.
+
+| | WCPO (268 steps) | io-yft (256 steps) |
+|---|---|---|
+| data curvature < 0.5 | steps 1-10 and 266-268 (13) | steps 2, 4, 6, 7 and 254-256 (7) |
+| data curvature < 1 | steps 1-20 (1952 Q1-1956 Q4) and 263-268 (2017 Q3-2018 Q4) (26) | 19, mostly 253-256 and scattered early steps (2, 3, 4, 6, 7, 9, 12, 13, 15-17, 28, 30, 36, 52) |
+| data curvature < 2 | steps 1-34 and 260-268 (43) | 66, steps 1-65 scattered and 251-256 |
+| rule R0: no composition observation sees the cohort (n_comp = 0) | 1 deviation: step 268 (2018 Q4) | 3: steps 254-256 (2015 Q2-Q4) |
+| rule R5: n_comp <= 5 | steps 267-268 | steps 252-256 (2014 Q4-2015 Q4) |
+| rule R20: n_comp <= 20 | steps 263-268 (2017 Q3-2018 Q4) | steps 250-256 (2014 Q2-2015 Q4) |
+| Spearman correlation, data curvature against n_comp | 0.74 | 0.62 |
+| stage-3 optimum against the penalised point (data curvature) | correlation 0.997; last quarters 13.98, 19.67, 15.12, 9.01, 6.91, 7.63, 4.82, 2.16 (steps 253-260) | not computed |
+
+Reading.
+* **The terminal rule works and matches the low-curvature end on both stocks.** On WCPO, R20 (cohorts seen by 20 or fewer composition observations) picks 2017 Q3-2018 Q4, exactly the quarters whose data curvature is below 1 (263-268); on io-yft R20 picks 2014 Q2-2015 Q4 and the data curvature falls below 1 at 253-256 (R5 picks 252-256). So **io-yft's terminal years are picked too**, with the same size of window (6-7 quarters). A cohort that no composition sees at a selected age is the last 1-3 quarters; with n_comp <= 20 the window is 6-7 quarters.
+* **The early end is not covered by the composition rule.** WCPO's first 20 steps have data curvature 0.4-0.6 although 45-53 weight observations count them as seen: they are seen only when old (near the plus group and with little biomass left), so the count of observations overstates what they tell; only CPUE (35 observations) and these old-age weight observations inform them. A count of observations at "selected age" is a weak proxy there; the data curvature itself is the better measure. io-yft's first steps are scattered low values (0.38-1.04), not a clean window.
+* **The ill-posed inner directions are a different set** (mid-series and unrelated to either rule): the largest loadings of the five smallest eigenvectors are at WCPO steps 202, 209, 12, 242, 11, 210 (2002, 2004, 1954-55, 2012 Q2) and at io-yft steps 13, 79, 5, 70, 72, 112 (see the CSV `load_small_eig`). So a rule for tying start and end deviations addresses poor information, not the inner Hessian's small eigenvalues, which the stage runs show are harmless at sigma_R = 0.6.
+* The proposed rule for an option: fix (or tie) deviations whose data curvature at the penalised optimum is below about 1 (equivalently, cohorts seen by 20 or fewer composition observations at selectivity above 0.1 at the end of the series). Window sizes on WCPO: first 20, last 6 quarters; on io-yft last 4-7.
+
+@@FOLLOWUPFITS@@

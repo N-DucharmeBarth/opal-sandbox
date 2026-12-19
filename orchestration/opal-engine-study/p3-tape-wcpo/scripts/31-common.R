@@ -44,10 +44,11 @@ blocks <- function(v, thr = 0.1) { # contiguous runs of steps with |loading| > t
 # stage 1: rdev_y of the last N_TERM steps mapped to 0; stage 2: + par_sel active elements 16 and 19 fixed at the penalised values; stage 3: + log_sigma_r fixed at log(0.6)
 stage_setup <- function(stage, n_term = as.integer(Sys.getenv("S3_NTERM", "8")), drop_sel = c(16L, 19L)) {
   pen <- readRDS(file.path(WIN, "11-pen-summary.rds")); P <- pen$parameters; M <- M0; nt <- D0$n_year
-  term <- seq.int(nt - n_term + 1L, nt); P$rdev_y[term] <- 0
+  if (stage >= 4) { n_term <- 0L; if (stage == 5) drop_sel <- integer(0) }   # 4: sigma_R and par_sel[16],[19] fixed, all deviations free; 5: sigma_R fixed alone
+  term <- if (n_term > 0) seq.int(nt - n_term + 1L, nt) else integer(0); P$rdev_y[term] <- 0
   M$rdev_y <- factor(ifelse(seq_len(nt) %in% term, NA, seq_len(nt)), levels = setdiff(seq_len(nt), term))
   dsel <- integer(0)
-  if (stage >= 2) { lv <- levels(M0$par_sel); M$par_sel <- factor(as.character(M0$par_sel), levels = setdiff(lv, as.character(drop_sel))); dsel <- drop_sel }
+  if (stage >= 2 && length(drop_sel)) { lv <- levels(M0$par_sel); M$par_sel <- factor(as.character(M0$par_sel), levels = setdiff(lv, as.character(drop_sel))); dsel <- drop_sel }
   sig_free <- stage < 3
   list(P = P, M = M, term = term, dsel = dsel, sig_free = sig_free, penM = M)
 }

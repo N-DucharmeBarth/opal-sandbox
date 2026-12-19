@@ -62,3 +62,4 @@ Execution halted
 [wcpo-pty-020-est-sc] start objective 4043.0438
 [wcpo-pty-020-est-sc 3s] gr 1 fn 1 best 4043.0438 maxgr 20.1
 [wcpo-pty-020-est-sc 74s] gr 6 fn 8 best 4042.2286 maxgr 11.8
+[wcpo-pty-020-est-sc 166s] gr 11 fn 18 best 4041.8493 maxgr 11.8

@@ -14,6 +14,10 @@ Milestone 1 handover review, findings 4, 9, 10 and 15. No change to any objectiv
 
 CONFIG-SPEC: catalogue rows `setup_composition_samples`, `start_not_finite`; `setup_composition_n` and the width message reworded; the two verbs' signatures; the step index paragraph in 5.9.
 
+## Documentation
+
+Documents #352: `lf_addtocomp` and `wf_addtocomp` are added to the predicted catch in number units before normalising, not to proportions, so the floor depends on the catch units (roxygen of `get_length_like()` and `get_weight_like()`, CONFIG-SPEC `add_to_comp`). No code or objective change; the fix is stage 1b.
+
 ## Tests
 
 `tests/testthat/test-setup-start-messages.R` (each block fails on `dev`). Existing tests changed: `test-opal-setup.R` (the baseline's own `var_adjust` of 10000-40000 now gives a small effective n, so the test resets it to 1 to see the message), `test-selectivity-units.R` (the estimates table issues no width message), `test-random-effect-validation.R` and `test-runtime-cache.R` (mocks of `.opal_runtime_start_check()` take `...`; the fixed-effects message is matched by its first line).

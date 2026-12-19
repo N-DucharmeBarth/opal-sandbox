@@ -1,12 +1,14 @@
 # #347 pre-PR review (reviewer prompt v2)
 
-Branch `347-setup-start-messages` (fork) at 5ab39f62, base upstream `dev` b69f483b.
+Branch `347-setup-start-messages` (fork) at 5ab39f62, base upstream `dev` b69f483b; updated for
+5cc4bbed (one docs-only commit on top: the #352 `add_to_comp` text, section "Update for 5cc4bbed").
 Reviewer session, 2026-12-19. R 4.6.2 (`/opt/renv46`), the head and `dev` installed side by side
 (`/opt/opal-pr-lib`, `/opt/opal-dev-lib`); real cases from
 `orchestration/opal-milestone-1/handover-review/scripts/` (handover-review branch) run against both.
 Findings were written before the worker's notes and pr-draft were read (pass 2 below).
 
-Counts: **4 blocking, 4 should-fix, 6 nits**, 4 design questions. All findings are new (no
+Counts at 5ab39f62: **4 blocking, 4 should-fix, 6 nits**, 4 design questions. At 5cc4bbed:
+**3 blocking** (B4 resolved), 4 should-fix, 8 nits (N7, N8 added). All findings are new (no
 earlier review of this PR).
 
 ## Blocking
@@ -80,7 +82,7 @@ opal_setup(cfg)
 samples per fleet, type, sex and step; or skip the check when the stage checks will reject the
 configuration (run it after them). Add the sexed case to the test.
 
-### B4. The #352 documentation is not in the branch, though the pr-draft says it is
+### B4. The #352 documentation is not in the branch, though the pr-draft says it is (resolved at 5cc4bbed)
 The pr-draft's "Documentation" section says the PR documents `lf_addtocomp`/`wf_addtocomp`
 (roxygen of `get_length_like()` and `get_weight_like()`, CONFIG-SPEC `add_to_comp`). At
 5ab39f62 neither file changed:
@@ -192,6 +194,32 @@ and io_yft at `dt = 1` (seasons, no month):
   order" for `index`, but with years it reads as a pairing; either pair values with `years`
   or say "in table order" in the `years` doc.
 
+## Update for 5cc4bbed (docs-only commit, #352)
+
+`git diff 5ab39f62 5cc4bbed`: roxygen of `lf_addtocomp` (`get_length_like()`) and
+`wf_addtocomp` (`get_weight_like()`), their `.Rd` files and CONFIG-SPEC's `add_to_comp` row; no
+code line changed, so the findings above stand as they are. B4 is resolved.
+
+Against the code: `R/likelihoods.R:213` (`pred <- pred + lf_addtocomp; pred <- pred / sum(pred)`)
+acts on `pred_yl = catch_ya %*% t(pla)` (`:189`), the predicted catch at length in the
+model's number unit, after the tail pooling; the weight side (`:358`) on `pred_yw =
+catch_ya %*% t(rebin_pla)` (`:345`), also numbers per weight bin. The new roxygen says this
+correctly ("added to the predicted catch in number units (not to proportions) before the
+prediction is normalised"). Two nits:
+
+* **N7. The CONFIG-SPEC row tells half of it.** The same `add_to_comp` value is also added to
+  the **observed** proportions when the compositions are prepared
+  (`R/composition-schemes.R:272`, `p <- p + add; p / sum(p) * n[i]`, and `:318` for
+  `obs_prop`), where it is unit-free. The row now reads as if the constant acts only on the
+  prediction. Add: "and to the observed proportions (unit-free) when the compositions are
+  prepared". (`prep_lf_data()`'s own `lf_addtocomp` doc already describes the observed side,
+  `R/prep-lf.R:77`.)
+* **N8. "catch units" should be "number units".** Roxygen and the row say the effect depends
+  on "the catch units"; it depends on the model's count unit (`count_units`: individuals in
+  0.2.0/legacy models, thousands from `opal_setup()`), whatever the catch's unit (a fleet
+  with catch in tonnes still has its catch at length in thousands of fish). Say "the model's
+  number unit (`count_units`)".
+
 ## Design questions (non-blocking; DESIGN §2, 6, 7, 8)
 
 * **Which parameters are step-indexed** is a name regex (`_deviation$` minus
@@ -297,7 +325,7 @@ and io_yft at `dt = 1` (seasons, no month):
   line; it adds a `expect_no_match` for the random-effects text, which is adequate.
   `test-selectivity-units.R` deletes the FG1 test of the estimates width guard (shared elements,
   the fit's own fixed slots); consistent with decision 4, but the guard's code stays (N4).
-* Claims: "Documents #352 ..." (pr-draft) is false at 5ab39f62 (B4). "if the report itself
+* Claims: "Documents #352 ..." (pr-draft) is false at 5ab39f62 (B4), true at 5cc4bbed. "if the report itself
   cannot be evaluated, the old message stands" is true, and is the default-preset case (B2).
   "the first fleet and step whose catch exceeds" (pr-draft, NEWS) is inaccurate (S1). Notes'
   `opal_diagnose()` stop is acknowledged by the worker and contradicts decision 5 (B1). Timing

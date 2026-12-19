@@ -63,3 +63,15 @@ In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
 Warning message:
 In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
   number of items to replace is not a multiple of replacement length
+[wcpo-ar5-040-est-sc] pdHess TRUE eig range 0.000135 8.99e+03 (524 s)
+done
+[wcpo-spl-020-est-sc] built 18.9s fixed 27 k_re 20 load 4.5
+[wcpo-spl-020-est-sc] start objective 4027.8504
+[wcpo-spl-020-est-sc 3s] gr 1 fn 1 best 4027.8504 maxgr 19.2
+[wcpo-spl-020-est-sc 62s] gr 6 fn 10 best 4026.9028 maxgr 2.86
+[wcpo-spl-020-est-sc 97s] gr 11 fn 15 best 4026.7213 maxgr 1.77
+[wcpo-spl-020-est-sc 147s] gr 16 fn 22 best 4026.4584 maxgr 11.6
+[wcpo-spl-020-est-sc 192s] gr 21 fn 28 best 4026.0073 maxgr 4.17
+[wcpo-spl-020-est-sc 230s] gr 26 fn 35 best 4025.8917 maxgr 2.34
+[wcpo-spl-020-est-sc 279s] gr 31 fn 41 best 4025.7806 maxgr 2.19
+[wcpo-spl-020-est-sc 331s] gr 36 fn 48 best 4025.4944 maxgr 1.43

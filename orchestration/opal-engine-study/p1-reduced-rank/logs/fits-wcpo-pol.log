@@ -87,3 +87,94 @@ In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
   number of items to replace is not a multiple of replacement length
 [wcpo-pty-020-est-sc] pdHess TRUE eig range 0.26 1.59e+04 (283 s)
 done
+[wcpo-pol-020-fixed-fz-sc] built 25.4s fixed 46 k_re 0 load 4.1
+[wcpo-pol-020-fixed-fz-sc] start objective 4028.9294
+[wcpo-pol-020-fixed-fz-sc 0s] gr 1 fn 1 best 4028.9294 maxgr 2.04e+03
+[wcpo-pol-020-fixed-fz-sc 0s] gr 6 fn 7 best 3998.4279 maxgr 41.3
+[wcpo-pol-020-fixed-fz-sc 0s] gr 11 fn 16 best 3996.4410 maxgr 66.2
+[wcpo-pol-020-fixed-fz-sc 1s] gr 16 fn 22 best 3995.2449 maxgr 71.9
+[wcpo-pol-020-fixed-fz-sc 1s] gr 21 fn 28 best 3994.4427 maxgr 32.8
+[wcpo-pol-020-fixed-fz-sc 1s] gr 26 fn 34 best 3993.9469 maxgr 37.4
+[wcpo-pol-020-fixed-fz-sc 1s] gr 31 fn 42 best 3993.0480 maxgr 16.8
+[wcpo-pol-020-fixed-fz-sc 2s] gr 36 fn 50 best 3992.8488 maxgr 3.32
+[wcpo-pol-020-fixed-fz-sc 2s] gr 41 fn 56 best 3992.5259 maxgr 68.3
+[wcpo-pol-020-fixed-fz-sc 2s] gr 46 fn 63 best 3992.3009 maxgr 16.1
+[wcpo-pol-020-fixed-fz-sc 2s] gr 51 fn 68 best 3992.2055 maxgr 24.5
+[wcpo-pol-020-fixed-fz-sc 2s] gr 56 fn 73 best 3992.1694 maxgr 3.84
+[wcpo-pol-020-fixed-fz-sc 2s] gr 61 fn 78 best 3992.1570 maxgr 0.402
+[wcpo-pol-020-fixed-fz-sc 3s] gr 66 fn 83 best 3992.1546 maxgr 0.546
+[wcpo-pol-020-fixed-fz-sc 3s] gr 71 fn 88 best 3992.1516 maxgr 1.26
+[wcpo-pol-020-fixed-fz-sc 3s] gr 76 fn 93 best 3992.1509 maxgr 1.2
+[wcpo-pol-020-fixed-fz-sc 3s] gr 81 fn 98 best 3992.1503 maxgr 1.19
+[wcpo-pol-020-fixed-fz-sc 3s] gr 86 fn 103 best 3992.1491 maxgr 4.36
+[wcpo-pol-020-fixed-fz-sc 4s] gr 91 fn 108 best 3992.1479 maxgr 1.42
+[wcpo-pol-020-fixed-fz-sc 4s] gr 96 fn 113 best 3992.1449 maxgr 0.427
+[wcpo-pol-020-fixed-fz-sc 4s] gr 101 fn 118 best 3992.1412 maxgr 2.27
+[wcpo-pol-020-fixed-fz-sc 4s] gr 106 fn 123 best 3992.1175 maxgr 3.08
+[wcpo-pol-020-fixed-fz-sc 4s] gr 111 fn 128 best 3992.0991 maxgr 0.876
+[wcpo-pol-020-fixed-fz-sc 4s] gr 116 fn 133 best 3992.0809 maxgr 5.36
+[wcpo-pol-020-fixed-fz-sc 5s] gr 121 fn 138 best 3992.0783 maxgr 1.7
+[wcpo-pol-020-fixed-fz-sc 5s] gr 126 fn 144 best 3992.0684 maxgr 2.03
+[wcpo-pol-020-fixed-fz-sc 5s] gr 131 fn 149 best 3992.0201 maxgr 2.38
+[wcpo-pol-020-fixed-fz-sc 5s] gr 136 fn 154 best 3992.0196 maxgr 0.157
+[wcpo-pol-020-fixed-fz-sc 5s] gr 141 fn 159 best 3992.0178 maxgr 4.28
+[wcpo-pol-020-fixed-fz-sc 6s] gr 146 fn 164 best 3992.0008 maxgr 1.33
+[wcpo-pol-020-fixed-fz-sc 6s] gr 151 fn 169 best 3991.9761 maxgr 3.57
+[wcpo-pol-020-fixed-fz-sc 6s] gr 156 fn 175 best 3991.9717 maxgr 0.0927
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[wcpo-pol-020-fixed-fz-sc] nlminb: obj 3991.9717 conv 0 it 158 sec 6 max free grad 0.00518
+[wcpo-pol-020-fixed-fz-sc-restart 0s] gr 1 fn 1 best 3991.9717 maxgr 0.00518
+[wcpo-pol-020-fixed-fz-sc] restart: obj 3991.9717 max free grad 0.00518 (0 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[wcpo-pol-020-fixed-fz-sc] pdHess TRUE eig range 0.0418 1.93e+05 (4 s)
+done
+[wcpo-pol-040-fixed-fz-sc] built 22.1s fixed 66 k_re 0 load 4.3
+[wcpo-pol-040-fixed-fz-sc] start objective 3999.9930
+[wcpo-pol-040-fixed-fz-sc 0s] gr 1 fn 1 best 3999.9930 maxgr 885
+[wcpo-pol-040-fixed-fz-sc 0s] gr 6 fn 10 best 3985.4800 maxgr 51.2
+[wcpo-pol-040-fixed-fz-sc 1s] gr 11 fn 21 best 3982.7762 maxgr 11.5
+[wcpo-pol-040-fixed-fz-sc 1s] gr 16 fn 27 best 3981.6190 maxgr 32.8
+[wcpo-pol-040-fixed-fz-sc 1s] gr 21 fn 32 best 3980.6455 maxgr 13.5
+[wcpo-pol-040-fixed-fz-sc 1s] gr 26 fn 38 best 3980.2826 maxgr 4.21
+[wcpo-pol-040-fixed-fz-sc 1s] gr 31 fn 44 best 3980.0938 maxgr 32.2
+[wcpo-pol-040-fixed-fz-sc 2s] gr 36 fn 49 best 3979.8616 maxgr 5.16
+[wcpo-pol-040-fixed-fz-sc 2s] gr 41 fn 54 best 3979.7498 maxgr 13
+[wcpo-pol-040-fixed-fz-sc 2s] gr 46 fn 60 best 3979.6571 maxgr 14.1
+[wcpo-pol-040-fixed-fz-sc 2s] gr 51 fn 65 best 3979.5925 maxgr 6.03
+[wcpo-pol-040-fixed-fz-sc 2s] gr 56 fn 70 best 3979.5649 maxgr 6.01
+[wcpo-pol-040-fixed-fz-sc 3s] gr 61 fn 75 best 3979.5536 maxgr 1.51
+[wcpo-pol-040-fixed-fz-sc 3s] gr 66 fn 80 best 3979.5487 maxgr 1.79
+[wcpo-pol-040-fixed-fz-sc 3s] gr 71 fn 85 best 3979.5463 maxgr 0.464
+[wcpo-pol-040-fixed-fz-sc 3s] gr 76 fn 90 best 3979.5455 maxgr 1.33
+[wcpo-pol-040-fixed-fz-sc 3s] gr 81 fn 95 best 3979.5429 maxgr 1.1
+[wcpo-pol-040-fixed-fz-sc 4s] gr 86 fn 100 best 3979.5360 maxgr 4.07
+[wcpo-pol-040-fixed-fz-sc 4s] gr 91 fn 105 best 3979.4373 maxgr 12.3
+[wcpo-pol-040-fixed-fz-sc 4s] gr 96 fn 110 best 3979.3810 maxgr 0.598
+[wcpo-pol-040-fixed-fz-sc 4s] gr 101 fn 115 best 3979.3260 maxgr 2.35
+[wcpo-pol-040-fixed-fz-sc 4s] gr 106 fn 120 best 3979.3035 maxgr 1.99
+[wcpo-pol-040-fixed-fz-sc 4s] gr 111 fn 125 best 3979.2766 maxgr 2.47
+[wcpo-pol-040-fixed-fz-sc 5s] gr 116 fn 130 best 3979.2698 maxgr 1.29
+[wcpo-pol-040-fixed-fz-sc 5s] gr 121 fn 135 best 3979.2665 maxgr 1.51
+[wcpo-pol-040-fixed-fz-sc 5s] gr 126 fn 140 best 3979.2627 maxgr 4.31
+[wcpo-pol-040-fixed-fz-sc 5s] gr 131 fn 145 best 3979.2607 maxgr 2.04
+[wcpo-pol-040-fixed-fz-sc 5s] gr 136 fn 150 best 3979.2593 maxgr 1.33
+[wcpo-pol-040-fixed-fz-sc 6s] gr 141 fn 155 best 3979.2577 maxgr 2.17
+[wcpo-pol-040-fixed-fz-sc 6s] gr 146 fn 160 best 3979.2511 maxgr 3.64
+[wcpo-pol-040-fixed-fz-sc 6s] gr 151 fn 165 best 3979.2263 maxgr 6.65
+[wcpo-pol-040-fixed-fz-sc 6s] gr 156 fn 170 best 3979.2027 maxgr 0.571
+[wcpo-pol-040-fixed-fz-sc 6s] gr 161 fn 175 best 3979.1914 maxgr 3.01
+[wcpo-pol-040-fixed-fz-sc 6s] gr 166 fn 180 best 3979.1875 maxgr 4.19
+[wcpo-pol-040-fixed-fz-sc 7s] gr 171 fn 185 best 3979.1808 maxgr 4.35
+[wcpo-pol-040-fixed-fz-sc 7s] gr 176 fn 190 best 3979.1747 maxgr 1.46
+[wcpo-pol-040-fixed-fz-sc 7s] gr 181 fn 195 best 3979.1729 maxgr 0.0917
+[wcpo-pol-040-fixed-fz-sc 7s] gr 186 fn 200 best 3979.1729 maxgr 0.00452
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[wcpo-pol-040-fixed-fz-sc] nlminb: obj 3979.1729 conv 0 it 186 sec 7 max free grad 0.000706
+[wcpo-pol-040-fixed-fz-sc] pdHess TRUE eig range 0.0567 2.29e+05 (6 s)
+done

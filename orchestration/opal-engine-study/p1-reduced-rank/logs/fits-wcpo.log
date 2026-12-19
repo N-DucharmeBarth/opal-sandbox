@@ -165,3 +165,23 @@ done
 [wcpo-ar5-080-est-sc 1743s] gr 46 fn 68 best 4023.2174 maxgr 0.638
 [wcpo-ar5-080-est-sc 1849s] gr 51 fn 73 best 4023.2169 maxgr 0.096
 [wcpo-ar5-080-est-sc 1954s] gr 56 fn 78 best 4023.2163 maxgr 0.0856
+[wcpo-ar5-080-est-sc 2065s] gr 61 fn 83 best 4023.2156 maxgr 0.112
+[wcpo-ar5-080-est-sc 2176s] gr 66 fn 88 best 4023.2154 maxgr 0.0723
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[wcpo-ar5-080-est-sc] nlminb: obj 4023.2154 conv 0 it 65 sec 2176 max free grad 0.00158
+[wcpo-ar5-080-est-sc-restart 13s] gr 1 fn 1 best 4023.2154 maxgr 0.0723
+[wcpo-ar5-080-est-sc] restart: obj 4023.2154 max free grad 0.00158 (26 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Error: unexpected ';' in "q <- quantities(oar <- th;"
+Execution halted
+[wcpo-spl-040-est-sc] built 20.3s fixed 27 k_re 40 load 4.0
+[wcpo-spl-040-est-sc] start objective 4022.4615
+[wcpo-spl-040-est-sc 6s] gr 1 fn 1 best 4022.4615 maxgr 15.2
+[wcpo-spl-040-est-sc 89s] gr 6 fn 7 best 4021.4106 maxgr 6.47
+[wcpo-spl-040-est-sc 159s] gr 11 fn 12 best 4021.0940 maxgr 5.82
+[wcpo-spl-040-est-sc 268s] gr 16 fn 21 best 4020.1475 maxgr 5.56
+[wcpo-spl-040-est-sc 359s] gr 21 fn 28 best 4019.6019 maxgr 6.2

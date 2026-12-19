@@ -723,3 +723,41 @@ $vectors
 
 Error: unexpected '}' in " R$re_hess_minvec_top <- order(-abs(v))[1:3] }"
 Execution halted
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-spl-040-fixed-sc] built 22.9s fixed 52 k_re 40 load 4.3
+[yft-spl-040-fixed-sc] start objective 12426.6096
+[yft-spl-040-fixed-sc 2s] gr 1 fn 1 best 12426.6096 maxgr 35.2
+[yft-spl-040-fixed-sc 30s] gr 6 fn 8 best 12425.6726 maxgr 13.1
+[yft-spl-040-fixed-sc 57s] gr 11 fn 15 best 12425.4320 maxgr 11.3
+[yft-spl-040-fixed-sc 87s] gr 16 fn 21 best 12425.3046 maxgr 2.5
+[yft-spl-040-fixed-sc 123s] gr 21 fn 28 best 12425.2623 maxgr 1.81
+[yft-spl-040-fixed-sc 159s] gr 26 fn 35 best 12425.2508 maxgr 1.02
+[yft-spl-040-fixed-sc 184s] gr 31 fn 40 best 12425.2428 maxgr 0.609
+[yft-spl-040-fixed-sc 207s] gr 36 fn 45 best 12425.2319 maxgr 0.129
+[yft-spl-040-fixed-sc 229s] gr 41 fn 50 best 12425.2300 maxgr 0.233
+[yft-spl-040-fixed-sc 247s] gr 46 fn 55 best 12425.2287 maxgr 0.257
+[yft-spl-040-fixed-sc 267s] gr 51 fn 60 best 12425.2273 maxgr 0.239
+[yft-spl-040-fixed-sc 289s] gr 56 fn 65 best 12425.2264 maxgr 0.0569
+[yft-spl-040-fixed-sc 307s] gr 61 fn 70 best 12425.2256 maxgr 0.0299
+[yft-spl-040-fixed-sc 325s] gr 66 fn 75 best 12425.2253 maxgr 0.13
+[yft-spl-040-fixed-sc 342s] gr 71 fn 80 best 12425.2251 maxgr 0.028
+[yft-spl-040-fixed-sc 359s] gr 76 fn 85 best 12425.2250 maxgr 0.0119
+[yft-spl-040-fixed-sc 377s] gr 81 fn 90 best 12425.2249 maxgr 0.0101
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-spl-040-fixed-sc] nlminb: obj 12425.2249 conv 0 it 82 sec 383 max free grad 0.00778
+[yft-spl-040-fixed-sc-restart 2s] gr 1 fn 1 best 12425.2249 maxgr 0.00778
+[yft-spl-040-fixed-sc] restart: obj 12425.2249 max free grad 0.0127 (5 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Warning messages:
+1: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+2: In O - P :
+  longer object length is not a multiple of shorter object length
+3: In O - P :
+  longer object length is not a multiple of shorter object length

@@ -21,6 +21,7 @@ logm("first Hessian %.1fs class %s nnz(lower) %d density %.4f bandwidth(natural 
 if (T == 256 && comp == 1) { png(file.path(here, "output", paste0("sparsity-", form, "-F", as.integer(Frand), ".png")), 800, 800); print(Matrix::image(Hs != 0, main = sprintf("%s, T=256, k=%d, density %.3f", form, k, R$density), sub = "")); dev.off() }
 nh <- if (R$hess_first < 60) 3L else if (R$hess_first < 400) 2L else 1L
 R$hess_steady <- median(sapply(seq_len(nh), function(i) { pp <- p0; pp[r] <- pp[r] + rnorm(k, 0, 1e-4); tm(obj$env$spHess(pp, random = TRUE)) })); logm("steady Hessian %.2fs", R$hess_steady); sv()
+if (form == "cur" && T >= 2000 && Sys.getenv("FULL") != "1") { R$stopped_after_steady_hessian <- TRUE; R$hwm_end <- hwm(); R$load_end <- load1(); sv(); logm("stopped after steady Hessian (inner solve and outer steps would exceed the time budget)"); quit(save = "no") }
 fr <- environment(obj$fn); fr$inner.control$trace <- 1
 inner <- function(start) { obj$env$last.par[r] <- start; obj$env$last.par.best[r] <- start; out <- character()
   t <- tm(out <- capture.output(v <- try(obj$fn(theta), silent = TRUE))); list(its = sum(grepl("^iter:", out)), sec = t, value = if (inherits(v, "try-error")) NA_real_ else v, err = inherits(v, "try-error")) }

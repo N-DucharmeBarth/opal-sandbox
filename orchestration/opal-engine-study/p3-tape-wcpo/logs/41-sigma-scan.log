@@ -1,2 +1,9 @@
 sigma_R scan (m): sigma_R | Laplace objective | 0.5 logdet | min inner eig | inner |grad|
 0.60 | 4031.9568 | 183.4932 | 0.8665 | 6.2e-12   (1/sigma^2 = 2.778)
+0.65 | 4030.9169 | 166.6756 | 0.6122 | 1.6e-09   (1/sigma^2 = 2.367)
+0.70 | 4031.0129 | 151.6675 | 0.4401 | 3.7e-09   (1/sigma^2 = 2.041)
+0.75 | 4031.8499 | 137.7074 | 0.3291 | 2.3e-09   (1/sigma^2 = 1.778)
+Error in eigen(Hr, symmetric = TRUE, only.values = TRUE) : 
+  infinite or missing values in 'x'
+Calls: eigen -> eigen
+Execution halted

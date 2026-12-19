@@ -4,6 +4,7 @@ source("/home/user/opal-sandbox/orchestration/opal-engine-study/p3-tape-wcpo/scr
 STAGE <- as.integer(Sys.getenv("S3_STAGE", "1")); DRV <- Sys.getenv("S3_DRIVER", "d"); CAP <- as.numeric(Sys.getenv("S3_CAP", "3600"))
 TAG <- sprintf("31-stage%d-%s", STAGE, DRV)
 st <- stage_setup(STAGE); { Mx <- st$M; if (st$sig_free) Mx$log_sigma_r <- NULL; p3_set_fixed(st$P, Mx) }; obj <- st_obj(st); th0 <- obj$par; b <- st_bounds(st, obj)
+if (nzchar(Sys.getenv("S3_RESUME"))) { ck <- readRDS(Sys.getenv("S3_RESUME")); th0 <- ck$par; names(th0) <- names(obj$par); obj <- st_obj(st, P = obj$env$parList(par = ck$full)); TAG <- paste0(TAG, "-resumed"); cat("resuming from", Sys.getenv("S3_RESUME"), "at", ck$ng, "gradient calls\n") }
 stopifnot(all(th0 >= b$lower - 1e-8 & th0 <= b$upper + 1e-8)); th0 <- pmin(pmax(th0, b$lower), b$upper)
 se <- if (DRV %in% c("d", "e")) st_scale_se(st, obj) else NULL
 cat(sprintf("%s: stage %d driver %s cap %.0f s; n outer %d, n random %d, terminal rdev fixed %d, par_sel fixed %s, sigma_R free %s; load %.2f\nSE range %s\n", TAG, STAGE, DRV, CAP, length(th0), length(obj$env$random), length(st$term), paste(st$dsel, collapse = ","), st$sig_free, load1(), paste(signif(range(se %||% NA), 3), collapse = " .. ")))

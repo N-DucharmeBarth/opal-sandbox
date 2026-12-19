@@ -29,6 +29,12 @@ Hr <- as.matrix(forceSymmetric(obj$env$spHess(full, random = TRUE), "L")); e <- 
 out$inner <- list(min = min(e$values), max = max(e$values), cond = max(e$values) / min(e$values), eig5 = rev(e$values)[1:5])
 cat(sprintf("inner Hessian at the end point: eig %.4g .. %.4g, condition %.3g\n", min(e$values), max(e$values), max(e$values) / min(e$values)))
 ti <- seq_len(D0$n_year)[-st$term]; for (j in n:(n - 2)) { v <- rep(0, D0$n_year); v[ti] <- e$vectors[, j]; cat(sprintf("  eig %.4g : %s\n", e$values[j], blocks(v))) }
+# Schur complement of the joint Hessian at the Laplace mode (W's pdHess construction), fixed effects other than sigma_R
+{ pj <- obj$env$parList(par = full); oj <- st_pen_obj(st, P = pj); Hj <- oj$he(oj$par); Hj <- (Hj + t(Hj)) / 2; u <- which(names(oj$par) == "rdev_y")
+  S <- Hj[-u, -u] - Hj[-u, u] %*% solve(Hj[u, u], Hj[u, -u]); S <- (S + t(S)) / 2; ix <- which(names(th) != "log_sigma_r"); stopifnot(length(ix) == nrow(S))
+  atb <- (th[ix] <= b$lower[ix] + 1e-8) | (th[ix] >= b$upper[ix] - 1e-8); fr <- !atb; es <- eigen(S[fr, fr], symmetric = TRUE)$values
+  out$schur <- list(eig_all = eigen(S, symmetric = TRUE)$values, eig_free = es, n_at_bound = sum(atb), at_bound = nmx[ix][atb])
+  cat(sprintf("Schur Hessian (%d fixed effects; %d at a bound excluded: %s): eig %.4g .. %.4g, positive definite: %s, condition %.3g\n", nrow(S), sum(atb), paste(nmx[ix][atb], collapse = ","), min(es), max(es), all(es > 0), max(es) / min(es))) }
 rep <- obj$report(full); ssb <- rep$spawning_biomass_y; B0 <- rep$B0
 out$quant <- list(objective = f, B0 = B0, sigma_R = exp(if (st$sig_free) th[names(th) == "log_sigma_r"] else log(0.6)), terminal_ssb = tail(ssb, 1), depletion_terminal = tail(ssb, 1) / B0, rdev_sd = sd(full[r]), maxgr = max(abs(gp)), par = th, nm = nmx)
 cat(sprintf("B0 %.5g, terminal SSB %.5g, depletion %.4f, sigma_R %.4f, sd(rdev) %.4f\n", B0, tail(ssb, 1), tail(ssb, 1) / B0, out$quant$sigma_R, sd(full[r])))

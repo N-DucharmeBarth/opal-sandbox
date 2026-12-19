@@ -189,7 +189,8 @@ although the values came from a fit), consider an origin value for
   18391.85131, and the same three as 0.2.0 objects without a configuration,
   identical. `wcpo_bet` fails on both base and branch with
   `object 'len_lower' not found` in the test helper's legacy sources
-  (pre-existing, not this PR). Setup messages differ only by the intended
+  (pre-existing, not this PR: `wcpo_bet` is the raw MFCL inputs, not buildable as
+  bundled; see `../../issue-draft-36-wcpo-bet-raw-inputs.md`). Setup messages differ only by the intended
   removal of `setup_composition_n` on `opal_baseline` (its own
   `var_adjust` 10000-40000).
 * **Other entry paths**: a 0.2.0 object (`opal_obj(data, parameters)`, no

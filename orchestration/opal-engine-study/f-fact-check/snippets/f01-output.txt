@@ -1,0 +1,149 @@
+== ref-fullrank-yft
+List of 2
+ $ fixed:List of 12
+  ..$ objective   : num 12435
+  ..$ par         : Named num [1:52] 14.65 10.67 3.21 3.93 4.46 ...
+  ..$ rdev        : num [1:256] -0.073 -0.0901 -0.1145 -0.1078 -0.0177 ...
+  ..$ B0          : num 2305310
+  ..$ sigma_R     : num 0.6
+  ..$ depletion   : num 0.238
+  ..$ ssb         : num [1:257] 2305306 2301474 2297640 2293340 2286484 ...
+  ..$ comp        : Named num [1:1422] 235.49 0 153.5 0 -1.02 ...
+  ..$ n_fixed     : int 52
+  ..$ aic         : num 24974
+  ..$ report_names: chr [1:43] "catch_pred_ysf" "catch_pred_fya" "hrate_ysa" "hrate_ysfa" ...
+  ..$ resid       :List of 4
+ $ est  :List of 12
+  ..$ objective   : num 12429
+  ..$ par         : Named num [1:53] 14.631 -0.785 10.669 3.204 3.917 ...
+  ..$ rdev        : num [1:256] -0.0475 -0.0611 -0.0796 -0.08 -0.0328 ...
+  ..$ B0          : num 2260518
+  ..$ sigma_R     : num 0.456
+  ..$ depletion   : num 0.244
+  ..$ ssb         : num [1:257] 2260513 2256678 2252865 2248799 2243205 ...
+  ..$ comp        : Named num [1:1422] 235.47 0 93.38 0 -1.26 ...
+  ..$ n_fixed     : int 53
+  ..$ aic         : num 24965
+  ..$ report_names: chr [1:43] "catch_pred_ysf" "catch_pred_fya" "hrate_ysa" "hrate_ysfa" ...
+  ..$ resid       :List of 4
+== fit-wcpo-ar5-040-fixed-sc
+List of 42
+ $ label             : chr "wcpo-ar5-040-fixed-sc"
+ $ k                 : int 268
+ $ r                 : int 40
+ $ type              : chr "ar5"
+ $ sigma             : chr "fixed"
+ $ share             : num 0.395
+ $ var_full          : num 0.0966
+ $ var_lost          : num 0.0228
+ $ rdev_full         : num [1:268] 0.12 0.159 0.211 0.268 0.317 ...
+ $ rdev_proj         : num [1:268] 0.0966 0.1472 0.2005 0.2558 0.3115 ...
+ $ load_start        : num 3.24
+ $ build             : num 20.7
+ $ n_fixed           : int 26
+ $ f_start           : num 4025
+ $ fit1              :List of 6
+ $ maxgr_after_fit   : num 0.000263
+ $ par               : Named num [1:26] 13.6826 0.0725 -0.1205 -0.0951 0.0803 ...
+ $ names             : chr [1:26] "log_B0" "log_cpue_q" "log_cpue_q" "log_cpue_q" ...
+ $ objective         : num 4025
+ $ maxgr             : num 0.000263
+ $ lower             : num [1:26] 12 -2.3 -2.3 -2.3 -2.3 ...
+ $ upper             : num [1:26] 22 2.3 2.3 2.3 2.3 ...
+ $ sec_total         : num 858
+ $ z                 : Named num [1:40] -0.731 -2.225 -0.366 0.235 0.386 ...
+ $ rdev              : num [1:268] 0.0318 0.056 0.0914 0.1389 0.1977 ...
+ $ B0                : num 875526
+ $ sigma_R           : num 0.6
+ $ depletion         : num 0.185
+ $ ssb               : num [1:269] 875526 870500 867241 865376 858077 ...
+ $ comp              : Named num [1:2034] 0 0.0113 29.1754 0 0.2529 ...
+ $ aic               : num 8102
+ $ n_free            : int 23
+ $ hess_eig_range    : num [1:2] 2.44e-01 1.38e+04
+ $ pdHess            : logi TRUE
+ $ hess_sec          : num 463
+ $ se_sigma          : logi NA
+ $ re_hess_eig       : num [1:5] 4.32 4.5 5.28 6.64 7.01
+ $ re_hess_cond      : num 891
+ $ re_hess_minvec_z  : num [1:40] 0.07238 0.05087 -0.01645 0.03739 -0.00331 ...
+ $ re_hess_minvec_top: int [1:3] 38 36 37
+ $ load_end          : num 2
+ $ hwm               : num 2.75
+== names of fit-wcpo-ar5-040-est-sc
+ [1] "label"               "k"                   "r"                  
+ [4] "type"                "sigma"               "share"              
+ [7] "var_full"            "var_lost"            "rdev_full"          
+[10] "rdev_proj"           "load_start"          "build"              
+[13] "n_fixed"             "f_start"             "fit1"               
+[16] "maxgr_after_fit"     "maxgr_after_restart" "fit2"               
+[19] "par"                 "names"               "objective"          
+[22] "maxgr"               "lower"               "upper"              
+[25] "sec_total"           "z"                   "rdev"               
+[28] "B0"                  "sigma_R"             "depletion"          
+[31] "ssb"                 "comp"                "aic"                
+[34] "n_free"              "hess_eig_range"      "pdHess"             
+[37] "hess_sec"            "se_sigma"            "load_end"           
+[40] "hwm"                
+
+== fixed-sigma WCPO fit: convergence record
+no restart stored (fit2 absent): TRUE ; maxgr after fit 0.0002625125 
+n_fixed 26 n_free (not at a bound) 23 ; at bounds: par_sel, par_sel, par_sel 
+est fit: n_free 26 maxgr after fit / restart 0.04790628 0.01027058 
+inner Hessian at optimum (fixed fit): smallest eigenvalues 4.32125 4.49612 5.28422 6.63874 7.012758 condition 890.6864 
+
+== io-yft B0 change against full rank (B0 sigma 0.6: 2305310 ; estimated: 2260518 )
+                   label   sigma_R      B0 dB0_pct       depl
+      yft-ar5-010-est-sc 0.9262349 8745471   286.9 0.05420183
+      yft-ar5-020-est-sc 0.6290896 2804143    24.0 0.16916535
+      yft-ar5-040-est-sc 0.4569636 2316783     2.5 0.22246664
+      yft-ar5-080-est-sc 0.4264379 2233088    -1.2 0.24425556
+      yft-ar9-020-est-sc 0.3172350 2325640     2.9 0.22161958
+      yft-ar9-040-est-sc 0.2865956 2193155    -3.0 0.22437171
+      yft-spl-020-est-sc 1.1843028 5599111   147.7 0.09275306
+      yft-spl-040-est-sc 0.6701357 2862331    26.6 0.17494606
+    yft-ar5-010-fixed-sc 0.6000000 4881312   111.7 0.09487842
+       yft-ar5-020-fixed 0.6000000 2729548    18.4 0.17401222
+    yft-ar5-020-fixed-sc 0.6000000 2729512    18.4 0.17401351
+    yft-ar5-040-fixed-sc 0.6000000 2503535     8.6 0.20547660
+    yft-ar9-010-fixed-sc 0.6000000 7355656   219.1 0.06280963
+    yft-ar9-020-fixed-sc 0.6000000 3035567    31.7 0.17037887
+    yft-ar9-040-fixed-sc 0.6000000 2702120    17.2 0.18442979
+    yft-ar9-080-fixed-sc 0.6000000 2640377    14.5 0.19697350
+ yft-pol-020-fixed-fz-sc 0.6000000 3040110    31.9 0.17920305
+    yft-pol-020-fixed-sc 0.6000000 2946695    27.8 0.18493585
+ yft-pol-040-fixed-fz-sc 0.6000000 2590423    12.4 0.21619971
+    yft-pol-040-fixed-sc 0.6000000 2594196    12.5 0.21688337
+    yft-pty-040-fixed-sc 0.6000000 2575456    11.7 0.22212487
+    yft-spl-020-fixed-sc 0.6000000 2895892    25.6 0.17956401
+    yft-spl-040-fixed-sc 0.6000000 2680562    16.3 0.18640412
+
+== WCPO converged reduced-rank fits: B0 range 670200.4 905790.6 ; depletion range 0.1642101 0.2334249 
+                    label   sigma_R       B0      depl objective        maxgr
+      wcpo-ar5-010-est-sc 0.8185149 863777.2 0.1715077  4033.965 0.0030798731
+      wcpo-ar5-020-est-sc 0.6042346 905790.6 0.1948894  4026.908 0.0020234719
+      wcpo-ar5-040-est-sc 0.5241710 871164.7 0.1947178  4023.102 0.0102705801
+      wcpo-ar9-020-est-sc 0.2978905 733411.1 0.1992416  4025.994 0.0025871972
+      wcpo-pol-020-est-sc 0.3285966 782626.6 0.2059443  4028.157 0.0075801012
+      wcpo-pol-040-est-sc 0.3503798 786820.7 0.1992510  4023.740 0.0123903731
+      wcpo-pty-020-est-sc 0.5231846 870134.1 0.2334249  4040.514 0.0013184105
+      wcpo-spl-020-est-sc 0.6277982 709339.7 0.1897099  4025.438 0.0030301112
+      wcpo-spl-040-est-sc 0.4556968 670200.4 0.1809790  4018.546 0.0019704212
+       wcpo-yr-067-est-sc 0.4191304 790241.5 0.1977893  4025.865 0.0245881252
+    wcpo-ar5-040-fixed-sc 0.6000000 875526.4 0.1854906  4024.767 0.0002625125
+ wcpo-pol-020-fixed-fz-sc 0.6000000 739044.3 0.1808389  3991.972 0.0051750354
+ wcpo-pol-040-fixed-fz-sc 0.6000000 706932.4 0.1642101  3979.173 0.0007063106
+ pdHess
+  FALSE
+   TRUE
+   TRUE
+  FALSE
+  FALSE
+  FALSE
+   TRUE
+  FALSE
+   TRUE
+   TRUE
+   TRUE
+   TRUE
+   TRUE

@@ -302,3 +302,55 @@ explained in `orchestration/opal-milestone-1/issue-draft-35-simulate-random-effe
 that fills them under `simulate()`; a fix that moves the recruitment priors
 up was verified in the sandbox). With that fix applied, simulation of a
 retried fit could be compared; this was not done here.
+
+## Fix check (2026-12-19): fork `tmp-350-review-fixes` at `45e327ea`
+
+The branch is rebased on dev `b69f483b` (dev is an ancestor). Scripts:
+`review-scripts/mut.py`, `30.R`-`32.R`.
+
+**Verdict: ready.** Every finding is fixed or answered in the PR text; each
+fix's mutation is caught; the full suite is green; fits without a retry are
+unchanged in content, identity and memory.
+
+| Finding | Fix | Check |
+| --- | --- | --- |
+| S1 no trace | `fit$diagnostics$optimisation$attach = list(retried = TRUE, error = <first error>)`, only after a retry; docs in `opal_fit()` and `opal_attach_fit()` | natural retry (opakapaka, inner maxit 2) stores it; it survives `opal_save()`/`opal_read()`; `opal_compare()` and `opal_phase_records()` accept the fit. Mutation (line removed): caught |
+| S2 docs/comments | comment at the `.opal_optimise_attach()` call, the `.opal_attach_fit()` comment, test title and `opal_fit()` roxygen corrected; Rd regenerated | `roxygen2::roxygenise()` on the branch: no diff |
+| S3 wiring untested | new test through `opal_fit(small_opal_object(TRUE))`, mock fails the first attempt only | mutations caught: `random_start = NULL` and retry from zeros |
+| S4 PR text | `pr-draft.md` (cbc3f208) | claims now match the measurements (1.65e-9/1.76e-9 "about 1.7e-9"; length error from the retry; io-yft 114-193 s) |
+| N1 message | "... failed: <msg> Retrying from the fitted random effects." | seen in a natural retry; mutation (old text): caught |
+| N2 both failed | the retry's error is re-raised naming both attempts | mutation (wrap removed): caught. Minor: the re-raised error is a plain `simpleError` (the original class is not kept; nothing reads it today) |
+| N3 any error | comment now says "errors (the inner optimisation fails ..., say)"; PR text states it | ok |
+| N4 length check | test comment corrected; the check still runs in the retry (internal only) | ok |
+| N5 message leak | `suppressMessages()` added | no output from the test file |
+| N6 cost | PR text gives the measured times | ok |
+
+Removing the retry entirely is caught too, and the unmutated file gives 0
+failures out of 19 expectations.
+
+**Fits without a retry, `opal_fit()` on opakapaka, fix branch against dev
+`b69f483b`** (`30.R`/`31.R`; `elapsed` excluded from the comparison):
+
+| model | `fit` identical | identity identical | `attach` field | `object.size` | serialized bytes | time | max memory |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| fixed effects | TRUE | TRUE | absent | 183648 = 183648 | 108753 = 108753 | 2.0 s vs 2.0 s | 336 vs 336 Mb |
+| `rdev_y` random | TRUE | TRUE | absent | 161288 = 161288 | 96943 = 96943 | 97.9 s vs 90.3 s (dev first) | 345 vs 335 Mb |
+
+The random-effect time and memory differences are run-to-run noise in this
+shared container (the fix branch was faster).
+
+**Tests**
+* `test-attach-random-start.R`: 19 expectations pass.
+* Full suite, plain `devtools::test()` without environment variables:
+  13739 expectations, 0 failures, 0 errors. The 21 skipped tests are all
+  opt-in gates (16 extended, 2 self-test, 1 benchmark, 1 installed-package,
+  1 wcpo_bet data), none in the touched files.
+* R CMD check: not re-run here (the worker reports 0/0/2 NOTEs already on
+  dev).
+
+The worker's 58-skip count and mine differ because of what is counted
+(expectations against tests), not because of a failure.
+
+Open (not blocking): the PR text could point to the simulate issue draft
+(`orchestration/opal-milestone-1/issue-draft-35-simulate-random-effects.md`)
+instead of only saying the failure is pre-existing.

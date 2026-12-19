@@ -11,6 +11,7 @@ Revision of the shared report's sections, for the parent to fold into the Claude
 | A | `claude/opal-engine-study-bias-adj` | `orchestration/opal-engine-study/a-bias-adjustment/` |
 | B | `claude/opal-engine-study-engine-bugs` | `orchestration/opal-engine-study/b-engine-bugs/` |
 | Z | `claude/opal-engine-study-zero-cell` | `orchestration/opal-engine-study/z-zero-cell-osa-sim/` |
+| W | `claude/opal-engine-study-wcpo-levers` | `orchestration/opal-engine-study/w-wcpo-levers/` (WCPO bigeye levers; opal `dev` b69f483b + zero-cell patch; the two 4 MB penalised-fit `.rds` files only on W's branch) |
 | S | `claude/opal-engine-study-scaling` | `orchestration/opal-engine-study/s-scaling/` (synthetic scaling, k = 256-2048) |
 | R | `claude/opal-engine-study-review` | `orchestration/opal-engine-study/r-review/` (independent review: `review.md`, `snippets/`, `output/`) |
 
@@ -28,6 +29,7 @@ Status: checked by the independent review (R; Opus, unanchored, reproducing each
 6. Management quantities agree across estimation modes once sigma_R and bias adjustment are matched: B0 and MSY within about 1-2%. Terminal depletion from penalised and Laplace fits is 3-7% below the NUTS posterior: a plug-in at the modes of the deviations against a marginal summary, not mode against mean (the posterior is nearly symmetric); a marginal estimate from a Laplace fit needs TMB's epsilon method or draws (measured; A, review).
 7. **Standard errors without the 50-min sdreport**: the Schur-complement SE of log sigma_R is 30% too large, but replacing its row and column with a central difference of the Laplace gradient (2 gradient calls, about 2 min) brings all 53 SEs within 0.89-1.06 of sdreport's (measured; review).
 8. **Scaling**: every Hessian-based cost of a Laplace fit grows as about k^2 in the number of log-recruitment random effects over k = 256-2048 (first and steady inner Hessian k^2.01 and k^1.99; tape k^0.98; memory k^0.86, 8.4 GB at 2048; measured, S); the earlier k^1.5 was fitted over 32-256. A Laplace fit is practical to about k = 500 (outer iteration 3 min); at k = 1000 only with the fast driver (about 2.2 h for 13 iterations; estimated); k = 2000 is not practical (about 9 h fast, 4 days default; estimated). The zero-cell skip cuts the constant (outer iteration -16 to -24%), not the exponent; only a sparser formulation changes the order (§8).
+9. **WCPO bigeye is not fittable by Laplace today** (measured; W): compression and the zero-cell skip make one outer iteration affordable (about 3.4 min, 2.8 GB; without compression the build exceeds 13 GB), but no driver converged: (d) stopped after 36 iterations and 2.0 h with its gradient diverging, the default driver at its 12-iteration cap. The limit is the number of iterations, not their cost; the diagonal scaling showed no benefit on this model (§8a).
 
 ## 2. Model and set-up
 
@@ -61,7 +63,7 @@ Variants: (a) `nlminb` on TMB's objective with opal's bounds; (d) warm start, `n
 | opaka | 75 | 60, 29 s | 14, 5.7 s | same | |
 | NPO swordfish | 46 | 153, 58 s | 154 | 2455.989 / 2455.860 | 7 of 47 parameters without curvature, 4-5 at bounds; up to 0.43 SE apart in those |
 | EPO bigeye | 187 | cap 90 min (not converged), 6172.676 | 70, 3128 s (load 6) | (d) 6173.209 vs 6172.650 for (b, c) | (d) stopped on relative convergence, max gradient 0.018, in a flat valley |
-| WCPO bigeye | 268 | not finished | not run | | §6 |
+| WCPO bigeye | 268 | capped at 12, 2917 s, 4025.279 (not converged; W) | 36, 7330 s, 4022.819 (stopped, gradient diverging; W) | no optimum reached | §8a; d' (scales capped at 1): 17, 3007 s, 4024.930 |
 
 Reading: the scaling removes the outer problem's bad conditioning where the penalised Hessian is a good guide to the Laplace one (io-yft, opaka). Where the objective is flat in several directions (NPO, EPO) it does not, and convergence criteria matter more than the driver: EPO's (d) fit stopped on "relative convergence" with the objective changing 0.0009 over its last 20 gradients (review): diagonal scaling is a sound default only with a final gradient check and a Newton polish or restart when it fails. Unbounded scaling is invalid: on NPO it took sigma_R to 3e-7 and a selectivity parameter to -576, objective 2280.6 (V Task 1, first attempt).
 
@@ -125,7 +127,7 @@ Checks:
 
 With sigma_R and bias adjustment matched, B0 and MSY agree to 1-2% across penalised (Methot-Taylor), Laplace and sampled fits: the ramped penalised fit is 1.1-1.2% below the Laplace mode at the same sigma_R, and the Laplace mode 0.7% above the NUTS mean (review). Terminal depletion differs more (penalised and Laplace 0.238-0.253 against NUTS 0.256-0.261): the penalised and Laplace values are plug-ins at the modes of the deviations, not summaries of the marginal posterior, which is nearly symmetric (mode, median, mean within 0.002; review `s04`); a Laplace-world marginal estimate needs `sdreport(bias.correct = TRUE)` or draws. The sigma_R-fixed NUTS rows come from the earlier run; its B0 and depletion are well mixed (R-hat 1.001-1.002, ESS 2000-3100; §4).
 
-**WCPO bigeye (`opal_baseline`, 268 random effects): big tape, not a bad start or an ill-conditioned random-effect problem** (measured, run alone at load 0.4; V `10-wcpo-diagnostic.R`, its log, `results.md`). The start is right: the Laplace path's `rdev_y` equals the stored values (-0.69 to 1.09), the stored objective 4087.164083 is reproduced and no harvest rate exceeds 0.42. The random-effect Hessian at the mode is well conditioned (eigenvalues 0.87 to 526, condition 607) and plain Newton solves the inner problem in 6 iterations. The fixed-effect problem is badly scaled but not hard: Schur-complement condition 3.8e6, its five worst directions each essentially one selectivity parameter (`par_sel` 16, 19, 3, 9, 18), which a diagonal scale handles. The cost is the tape: 3.70M lines against 1.02M for io-yft, 14 s per random-effect Hessian (169 s the first time, taping), 40-66 s per objective call and 45 s per outer gradient, so 2-3 min per outer iteration and an estimated 2-3 h for a 60-70 iteration fit on a quiet machine (4-10 min per gradient under the load of the original runs). The earlier variant (c) also failed on a solver bug: its absolute inner tolerance sits below the rounding floor (gradient stalls at 4.6e-7), so it spent 43 Hessians per inner solve; variant (c) is not proposed. As on io-yft, the joint objective at `rdev_y` = 0 is NaN, so the attach retry (#350) applies here too.
+**WCPO bigeye (`opal_baseline`, 268 random effects): big tape, not a bad start or an ill-conditioned random-effect problem** (measured, run alone at load 0.4; V `10-wcpo-diagnostic.R`, its log, `results.md`). The start is right: the Laplace path's `rdev_y` equals the stored values (-0.69 to 1.09), the stored objective 4087.164083 is reproduced and no harvest rate exceeds 0.42. The random-effect Hessian at the mode is well conditioned (eigenvalues 0.87 to 526, condition 607) and plain Newton solves the inner problem in 6 iterations. The fixed-effect problem is badly scaled but not hard: Schur-complement condition 3.8e6, its five worst directions each essentially one selectivity parameter (`par_sel` 16, 19, 3, 9, 18), which a diagonal scale handles. The cost is the tape: 3.70M lines against 1.02M for io-yft, 14 s per random-effect Hessian (169 s the first time, taping), 40-66 s per objective call and 45 s per outer gradient, so 2-3 min per outer iteration and an estimated 2-3 h for a 60-70 iteration fit on a quiet machine (4-10 min per gradient under the load of the original runs). The earlier variant (c) also failed on a solver bug: its absolute inner tolerance sits below the rounding floor (gradient stalls at 4.6e-7), so it spent 43 Hessians per inner solve; variant (c) is not proposed. As on io-yft, the joint objective at `rdev_y` = 0 is NaN, so the attach retry (#350) applies here too. The lever run (W, §8a) found the 2-3 h estimate optimistic: no Laplace fit converged in 2 h, so WCPO bigeye gives no Laplace management quantities in this study.
 
 ## 7. Where the computation goes
 
@@ -154,11 +156,51 @@ Practicality (estimated from the per-iteration cost and io-yft's 13 iterations w
 
 The earlier statement that about 1000 random effects remain workable is replaced by the figures above. The density is a property of the log R formulation, not of RTMB: a state-space formulation (log N, log F as random effects, banded Hessian) or a reduced-rank recruitment basis changes the order; parallel Hessian columns divide the constant by the core count. "Stay on RTMB" remains a separate decision that these measurements do not test (no other back end was run). NUTS cost per draw grows with tree depth (126 leapfrog steps per draw at 304 parameters, adapt_delta 0.9).
 
+## 8a. WCPO bigeye with the engine levers (measured, W)
+
+opal `dev` b69f483b plus the zero-cell patch, no harvest cap; one job at a time on an idle 4-core, 15 GB machine (load about 1.0, recorded per timing). The penalised refit with the SC22 bounds reproduces the stored fit (objective 4087.164083, sigma_R 0.6 fixed; 75 s, peak 1.9 GB); `bias_adj_y` = 1 (the data carry none). Laplace: `rdev_y` random from the penalised deviations, `log_sigma_r` free, compression on. Full account `w-wcpo-levers/results.md`.
+
+**Answer: not practical today.** One outer iteration is affordable; the fit did not converge in any of three runs.
+
+**Diagnostics at the stopping points** (none is an optimum):
+
+| | (d), stopped | d' (scales capped at 1) | start (V) |
+|---|---|---|---|
+| outer iterations, gradient calls, wall | 36, 37, 7330 s | 17, 18, 3007 s (cap) | |
+| Laplace objective | 4022.819 | 4024.930 | 4029.144 |
+| max gradient | 2843 (`par_sel[12]`), growing over its last 9 calls | 10.5 | 23.3 |
+| analytic vs central-difference gradient | -2843 vs +306: disagree | -10.486 vs -10.481 | agree (6 digits) |
+| RE Hessian condition (min eigenvalue) | 1.2e5 (0.0088) | 2.3e3 (0.35) | 607 (0.87) |
+| fixed-effect Schur Hessian | indefinite | indefinite | positive definite |
+
+The default driver stopped at its 12-iteration cap at 4025.279 (max gradient 7.1). The gradient is exact at the start, so the slow progress is the optimiser's; (d) then reached a region where the inner Hessian is nearly singular (minimum eigenvalue 0.0088 against the prior curvature 1.5) and its gradient stopped being consistent with the objective. Candidate causes, not established: the five flat selectivity directions of the penalised Schur complement (condition 3.8e6) and that near-singular inner problem.
+
+**Time, memory and tape per lever:**
+
+| lever | without | with | change |
+|---|---|---|---|
+| zero-cell skip: tape | 3.70 M lines | 2.86 M lines | -22.7% |
+| zero-cell skip: Laplace gradient | 46.0 s | 35.0 s | -24% |
+| zero-cell skip: Laplace objective call (inner solve) | 102 s | 74 s | -27% |
+| zero-cell skip: peak memory | 3.82 GB | 2.97 GB | -22% |
+| Hessian compression: peak memory, build + one call | over 13 GB (NaN at the cap; killed at 15 GB uncapped) | 2.77 GB | at least 4.7x |
+| driver: one outer iteration | default 243 s | (d) 204 s | -16% |
+| driver: 36 outer iterations | default 2.4 h (est.) | (d) 2.0 h; without zero-cell skip 2.7 h (est.) | |
+| time to a converged fit | not reached | not reached | |
+
+![Wall time for 36 outer iterations and peak memory with and without compression (W).](w-wcpo-levers/fig-time-per-configuration.png)
+
+From the same warm start the unscaled default was ahead of (d) at equal gradient calls (4025.28 vs 4025.62 at 13): the diagonal scaling that cut io-yft from 133 to 13 iterations gave nothing here. Compression decides whether the model fits in memory at all; the zero-cell skip saves a quarter of every call; neither touches the iteration count.
+
+**Quantities at the stopping points (orientation only, not estimates):** B0 873k penalised, 772k (d), 791k d'; terminal depletion 0.197, 0.160, 0.174; sigma_R 0.6 (fixed), 0.80, 0.72; MSY (W's equilibrium calculation, catch-share fleet weights) 25.6k, 23.1k, 23.3k. Both runs were moving to a larger sigma_R and a lower B0.
+
+**Practicality.** For WCPO bigeye the Part A plan needs more than the three levers: a fit that converges. What to try next (not run): fix or bound the flat selectivity parameters (or the data-poor selectivity priors of draft 4), a full-Newton polish from the default driver's end point, and a final-gradient check that restarts instead of following (d) into the inconsistent region.
+
 ## 9. Ranked changes
 
 1. Attach retry from the fitted modes when the fresh-start attach fails (#350; milestone 1, user decision). The harvest cap is a stage 1b design item with a cost target of at most 5% tape (#351; user decision: the measured +10-49% tape is too costly for an F method 1b rewrites); it is a prerequisite for unbounded MCMC.
 2. Mode-aware bias adjustment and a Methot-Taylor helper (issue draft 2).
-3. Fast Laplace driver: warm start with the penalised deviations as the random effects' starting values, diagonal outer scaling with a final gradient check, exact bounds, Hessian compression; SEs from the Schur complement with a 2-gradient correction for variance parameters instead of sdreport (#340 comment, draft 3).
+3. Fast Laplace driver: warm start with the penalised deviations as the random effects' starting values, diagonal outer scaling with a final gradient check that also catches an inconsistent gradient and restarts (WCPO bigeye, §8a), exact bounds, Hessian compression; SEs from the Schur complement with a 2-gradient correction for variance parameters instead of sdreport (#340 comment, draft 3).
 4. MCMC: no optimiser bounds, proper priors on every sampled parameter, draws-outside-bounds diagnostic, dense metric from the fitted Hessian, data-poor selectivity (fleets without compositions; logistic widths below one bin) (draft 4).
 5. Skip zero-count composition cells in estimation builds only (draft 5).
 6. Stage 1b: state-space sparsity (the k^2 growth is the formulation's), reduced-rank bases, CPUE centring, parallel Hessian columns, a cost model including SEs (`stage-1b-notes.md`).
@@ -168,6 +210,7 @@ The earlier statement that about 1000 random effects remain workable is replaced
 * Most wall times were taken on 4 shared cores (load 2-6); counts of iterations, calls and tape sizes are the reliable comparisons.
 * EPO bigeye's Laplace fits stopped on relative convergence in a flat valley (variant d 0.56 above variants b and c; A's fixed-sigma ramp fit capped at 60 min, not converged): its numbers are approximate.
 * NPO swordfish's sigma-estimated Laplace fit is at the sigma_R lower bound.
+* WCPO bigeye has no converged Laplace fit (W stopped (d) by judgment after its gradient diverged for 9 calls; d' hit its 50-min cap); its Laplace quantities are stopping points, not estimates. Its zero-cell timings were taken at the default-bounds penalised point (objective 0.02 different).
 * Two conclusions changed after the independent review, against the validation run: the share of MCMC draws outside the optimiser bounds (22.7%) does not distort B0 or depletion (at most 0.02 posterior SD), and the earlier MCMC run's B0 and depletion summaries are usable (their R-hat is 1.001-1.002; the caveat is its 5.2% divergences).
 * MCMC diagnostics rest on one seed per configuration; NUTS was not run on a ramped model.
 * The 3.8 h run's end point (`opt$par`) was not saved; its failure is reproduced at the Laplace optimum theta*, not at its own last iterate (review).

@@ -1,0 +1,3 @@
+it 1: f 4030.345532, max|g| 0.0008681; outer Hessian (free 24) eig -640.3 .. 1.187e+04, positive definite: FALSE
+  trust radius 1 (mu 0): f 4030.345532 (-3.872e-08), predicted -1.256e-09
+after step: f 4030.345532, max|g| 0.0008326

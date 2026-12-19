@@ -1,0 +1,14 @@
+dataset wcpo label prelik load 1.49
+full                         tape  2160055 lines  build 15.1 s  objective 4087.16408  load 1.25
+dynamics only                tape   756213 lines  build 9.6 s  objective 145.256123  load 1.19
+dynamics + cpue              tape   781675 lines  build 10.5 s  objective -4.58573084  load 1.14
+dynamics + length comp       tape  1012025 lines  build 9.7 s  objective 1158.88979  load 1.10
+dynamics + weight comp       tape  1888460 lines  build 11.4 s  objective 3223.37227  load 1.06
+growth + PLA + selectivity   tape   312250 lines
+                        variant tape_lines build_s    objective
+full                       full    2160055  15.091  4087.164083
+dyn               dynamics only     756213   9.650   145.256123
+cpue            dynamics + cpue     781675  10.524    -4.585731
+lf       dynamics + length comp    1012025   9.699  1158.889787
+wf       dynamics + weight comp    1888460  11.388  3223.372274
+sel  growth + PLA + selectivity     312250   5.676 53946.101065

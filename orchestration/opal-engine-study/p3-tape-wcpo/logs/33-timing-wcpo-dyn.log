@@ -1,0 +1,9 @@
+wcpo dyn flags 11 load 1.02
+joint: build 11.5 s, objective 4087.16408, gradient median 0.0320 s (0.029 0.032 0.033 0.032 0.032), load 1.02
+tape lines 2406927 
+Laplace: build 10.7 s, first objective call 93.5 s (value 4029.144252, load 1.00)
+Laplace call 1: objective incl. inner solve 28.9 s, gradient 62.0 s, max|g| 23.32, load 1.00
+Laplace call 2: objective incl. inner solve 32.9 s, gradient 60.2 s, max|g| 23.31, load 1.00
+inner Hessian (spHess): first 6.8 s, then 7.8 s, 7.5 s
+peak resident set 2732 MB, load 1.00
+Laplace tape lines 2405959 

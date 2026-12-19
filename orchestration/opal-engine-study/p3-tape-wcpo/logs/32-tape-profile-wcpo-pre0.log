@@ -1,0 +1,14 @@
+dataset wcpo label pre0 load 1.63
+full                         tape  2863869 lines  build 22.9 s  objective 4087.16408  load 2.21
+dynamics only                tape   756213 lines  build 10.2 s  objective 145.256123  load 2.16
+dynamics + cpue              tape   781675 lines  build 16.1 s  objective -4.58573084  load 2.10
+dynamics + length comp       tape  1170555 lines  build 10.9 s  objective 1158.88979  load 2.07
+dynamics + weight comp       tape  2433755 lines  build 14.3 s  objective 3223.37227  load 2.38
+growth + PLA + selectivity   tape   312250 lines
+                        variant tape_lines build_s    objective
+full                       full    2863869  22.941  4087.164083
+dyn               dynamics only     756213  10.153   145.256123
+cpue            dynamics + cpue     781675  16.109    -4.585731
+lf       dynamics + length comp    1170555  10.921  1158.889787
+wf       dynamics + weight comp    2433755  14.310  3223.372274
+sel  growth + PLA + selectivity     312250   5.600 53946.101065

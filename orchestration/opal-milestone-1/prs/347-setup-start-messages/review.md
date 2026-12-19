@@ -331,3 +331,70 @@ prediction is normalised"). Two nits:
   `opal_diagnose()` stop is acknowledged by the worker and contradicts decision 5 (B1). Timing
   claim (noise) agrees with my measurements. Full-suite and `R CMD check` claims not re-run
   here (touched files only).
+
+## Fix check: tmp-347-review-fixes at 713d1d7d (on 5cc4bbed)
+
+Verdict: **ready**. Every blocking and should-fix finding is fixed and has a test that fails
+when the fix is reverted. Nothing remains open except nits (N7, N8 not done; see below).
+
+Two commits: aaba78e (the fixes) and 713d1d7 (the start diagnosis derives the calendar from the
+stored settings, so nothing new is stored for the plots). Head installed in `/opt/opal-fix-lib`;
+mutation checks in a separate worktree. Each check uses `test-setup-start-messages.R` (failures/errors).
+
+| Finding | Fix | Real or edge case re-run at 713d1d7d | Mutation (revert) |
+| --- | --- | --- | --- |
+| B1 `opal_diagnose()` stops | catches `opal_start_not_finite`, returns the list with `passes = FALSE`, check `start_finite = FALSE`, `start` lines | albacore quarterly: `passes FALSE`, `start` = the three lines of the error | `stop(object)` instead of the list: 0 failures / 2 errors |
+| B2 empty under the Dirichlet-multinomial | report re-evaluated with `lf_switch`/`wf_switch` = 1; B0 from `log_B0`, which needs no report | io_yft default (DM), B0/20: terms line "(the composition likelihoods evaluated as multinomial)", harvest line, B0 line | no retry: 4 failures; B0 only from the report: 1 failure |
+| B3 sexed compositions | sex in the key | io_yft by sex: `opal_stage_sex` again, as on `dev` | sex out of the key: 2 failures |
+| B4 #352 docs | 5cc4bbed (checked earlier) | — | — |
+| S1 one fleet at a time | sum over fleets of each fleet's maximum rate (the engine's `sum(F_f)`); top fleets named | albacore: "step 56 (model year 1967, step 4 of 4): the fleets' harvest rates sum to 1.6 ('LL_DWFN_1b' 0.74, ...)", i.e. the true first step | `max` instead of `sum`: 2 failures |
+| S2 fractional year | `.opal_step_label()` from the calendar | as above | label without step-in-year: 2 failures |
+| S3 per_year / per_event rows | `verb_value` unless the deviation map is `per_step` (also for `recruitment_bias_adjustment`) | `years = 2001` under `per_year`: error that names the map and says "Use `index`" | check removed: 1 failure |
+| S4 labels | step from the calendar, samples by `.opal_comp_time()` | albacore `HR_ALB_LF=quarterly`: "step 12 (model year 1965) has 2: year 1965, month 5; year 1965, month 8"; io_yft `dt = 1`: "year 1983, season 1; ..." | times replaced: 1 failure |
+| N1 flood | one problem per fleet and type | albacore 216 → 9 problems; io_yft `dt = 1` 344 → 15 | grouping per step again: **0 failures** (no test; nit) |
+| N2 | names the argument given | `step_in_year` with `slot`: "`step_in_year` must be NULL with `slot`" | — |
+| N3 | origin wording per origin | "derived from the data by opal's default", "set with parameter_values() or priors()" | — |
+| N5 | `setup_dm_integerization` classed, catalogue row | — | class renamed: 1 failure |
+
+Other checks:
+* Swordfish: `years = 2021` still `identical()` to `index = 47`.
+* A 0.2.0 object with no configuration (`opal_obj(quick$data, p, quick$map)`, `log_B0 = 0`):
+  the error and `opal_diagnose()$start` give the three lines with fleet numbers, "step 1" and no
+  origin. No error from `.opal_plot_meta()` (it returns NULL there).
+* N7 and N8 (my docs nits) **not done**. The CONFIG-SPEC `add_to_comp` row still omits the
+  observed-side constant; roxygen still says "catch units" (`R/likelihoods.R:132, 286`). Nits,
+  not blocking.
+* New nit N9: `.opal_start_findings()` has an unreachable branch
+  (`else x$configuration$setup$calendar`; `R/opal-object.R`, the `calendar <-` line): nothing
+  stores a calendar now. Remove it.
+* Memory gate: `test-plots-configured.R` is unchanged from b69f483b (`git diff --quiet`), and so
+  are `test-performance-gates.R` and `helper-benchmark.R`. The assertion `expect_null(s$calendar)`
+  ("only raw scalars and short vectors are stored") is the test the stored calendar failed; the
+  fix removes the stored calendar, so no test or gate was weakened. The only addition to
+  `configuration$setup` is the `b0_origin` string.
+* Memory and time against b69f483b (both trees through `pkgload::load_all`, two alternating
+  rounds; `peak` = `gc()` maximum after a reset):
+
+  | | b69f483b | 713d1d7d |
+  | --- | --- | --- |
+  | io_yft `opal_setup()` median of 7 | 5.37 / 5.67 s | 5.27 / 5.81 s |
+  | io_yft `opal_obj()` | 0.030 / 0.032 s | 0.029 / 0.033 s |
+  | io_yft `opal_obj()` object size (serialized) | 1 904 816 B (1 795 526) | 1 904 992 B (1 795 563) |
+  | io_yft peak, `opal_obj()` / `opal_setup()` | 325.3 / 527.8 MB | 325.8 / 527.8 MB |
+  | io_yft start (`opal_rtmb(fresh = TRUE)`) median of 3 | 13.0 / 9.4 s | 11.7 / 12.0 s |
+  | opakapaka `opal_setup()` median of 30 | 0.176 / 0.160 s | 0.161 / 0.160 s |
+  | opakapaka `opal_obj()` | 0.010 / 0.008 s | 0.0085 / 0.009 s |
+  | opakapaka object size (serialized) | 121 744 B (79 098) | 121 920 B (79 137) |
+  | opakapaka peak, `opal_obj()` / `opal_setup()` | 314.3 / 466.1 MB | 314.8 / 467.1 MB |
+  | opakapaka start median of 10 | 0.353 / 0.325 s | 0.355 / 0.379 s |
+
+  The object is 176 bytes larger (`b0_origin`). Times are within this container's noise: the io_yft
+  start varies 9.4-13 s on the base alone. CI's gate is the authority.
+* Tests: the full suite at 713d1d7d, plain `devtools::test()` (`env -i`, no `NOT_CRAN`/`OPAL_*`):
+  13 773 expectations, 0 failures, 0 errors, 21 skips. All skips are pre-existing extended-tier
+  or data skips (e.g. `test-plots-configured.R`'s six `skip_unless_extended()`, unchanged from
+  b69f483b). No weakened assertion in the test diff since 5cc4bbed: the finite-start
+  no-message check is kept (now also on `opal_diagnose()`'s result), and the opakapaka
+  expectations were rewritten for the new wording, not dropped.
+* Merge: b69f483b is an ancestor of 713d1d7d; `git merge-tree --write-tree b69f483b 713d1d7d`
+  is clean. upstream `dev` is still b69f483b.

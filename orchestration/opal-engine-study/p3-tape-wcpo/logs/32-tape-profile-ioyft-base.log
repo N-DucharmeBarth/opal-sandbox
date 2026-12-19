@@ -1,0 +1,14 @@
+dataset ioyft label base load 2.00
+full                         tape   823023 lines  build 15.9 s  objective 14920.5694  load 2.00
+dynamics only                tape   471954 lines  build 13.2 s  objective 612.956021  load 2.00
+dynamics + cpue              tape   484455 lines  build 13.9 s  objective 418.085662  load 2.00
+dynamics + length comp       tape   810522 lines  build 13.0 s  objective 15115.4397  load 2.00
+dynamics + weight comp       tape   471954 lines  build 9.1 s  objective 612.956021  load 2.00
+growth + PLA + selectivity   tape   195339 lines
+                        variant tape_lines build_s  objective
+full                       full     823023  15.863 14920.5694
+dyn               dynamics only     471954  13.160   612.9560
+cpue            dynamics + cpue     484455  13.860   418.0857
+lf       dynamics + length comp     810522  12.982 15115.4397
+wf       dynamics + weight comp     471954   9.067   612.9560
+sel  growth + PLA + selectivity     195339   5.663 82927.2685

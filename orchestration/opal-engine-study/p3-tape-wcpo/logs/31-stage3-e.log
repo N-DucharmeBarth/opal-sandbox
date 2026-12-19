@@ -1,0 +1,6 @@
+31-stage3-e: stage 3 driver e cap 3600 s; n outer 24, n random 260, terminal rdev fixed 8, par_sel fixed 16,19, sigma_R free FALSE; load 1.94
+SE range 0.0233 .. 1.88
+(e) initial Hessian eig 0.282 .. 2.02e+03
+31-stage3-e gr 1 fn 1 85s obj 4031.956844 best 4031.956844 maxgr 19.1 proj 19.1 sigma_R 0.6000
+31-stage3-e gr 2 fn 2 165s obj 4030.540169 best 4030.540169 maxgr 8.23 proj 8.23 sigma_R 0.6000
+(e) it 1 step 1 f 4031.956844 -> 4030.540169

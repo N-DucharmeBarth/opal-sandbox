@@ -12,3 +12,4 @@ Chain 2: Gradient evaluation took 0.042012 seconds
 Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 420.12 seconds.
 Chain 2: Adjust your expectations accordingly!
 Chain 2: Iteration:   1 / 400 [  0%]  (Warmup)
+Chain 2: Iteration:  50 / 400 [ 12%]  (Warmup)

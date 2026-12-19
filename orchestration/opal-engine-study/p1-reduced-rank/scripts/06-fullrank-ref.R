@@ -3,7 +3,7 @@ source("/home/user/opal-sandbox/orchestration/opal-engine-study/p1-reduced-rank/
 out <- list()
 for (sg in c("fixed", "est")) {
   x <- suppressMessages(yft_x(sg == "fixed"))
-  rd <- if (sg == "fixed") readRDS(file.path(P1, "input/s02b-laplace-sigma06.rds"))$rdev else { w <- readRDS(file.path(P1, "input/02b-re-warm-sd.rds"))$par; unname(w[names(w) == "rdev_y"]) }
+  rd <- if (sg == "fixed") readRDS(file.path(P1, "input/s02b-laplace-sigma06.rds"))$rdev else readRDS(file.path(P1, "input/02b-rdev.rds"))  # rdev_y of the sigma_R-estimated Laplace fit (extract of 02b-re-warm-sd.rds, 8.5 MB, not kept)
   stopifnot(length(rd) == 256); x$parameters$rdev_y <- as.numeric(rd); obj <- mk_obj(x)
   par <- if (sg == "fixed") readRDS(file.path(P1, "input/s02b-laplace-sigma06.rds"))$opt$par else readRDS(file.path(P1, "input/02b-re-warm.rds"))$opt$par
   stopifnot(length(par) == length(obj$par)); t <- tm(f <- obj$fn(par)); cat(sg, "objective", format(f, digits = 10), "inner solve s", t, "\n")

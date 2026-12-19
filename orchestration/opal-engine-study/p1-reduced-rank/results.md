@@ -75,7 +75,7 @@ Residuals first. Index and composition fit are essentially unchanged from r = 20
 | pol r = 20 / 40 (penalised fixed, joint objective) | 12439.3 / 12383.3 | 3.04e6 / 2.59e6 | 0.179 / 0.216 |
 | pty r = 40 | 12493.4 | 2.58e6 | 0.222 |
 
-sigma_R estimated (ar5 r = 10 / 20 / 40 / 80): sigma_R 0.93 / 0.63 / 0.46 / 0.43, B0 8.7e6 / 2.8e6 / 2.32e6 / 2.23e6, depletion 0.054 / 0.169 / 0.222 / 0.244; objective 12539.7 / 12458.0 / 12424.6 / 12401.3. ar9 r = 20 / 40: sigma_R 0.32 / 0.29 (the ar9 basis's high-frequency share is larger and the estimate drops). B-spline r = 20: sigma_R 1.18 and B0 5.6e6 (the estimate of sigma_R wandered; r = 40: 0.67, 2.86e6). Full rank (estimated): sigma_R 0.456, B0 2.261e6, depletion 0.244. **At r >= 40 with sigma_R estimated, B0 and depletion are within about 3-5 % of full rank; at r = 20 they are 10-25 % off; at r = 10 not usable.** The B0 bias with sigma_R fixed at 0.6 is upward and shrinks as r grows. (The io-yft ar5 r = 80 fixed-sigma fit is quoted from the log: objective 12405.86, 75 iterations, 608 s, max gradient 0.0058; its rds was lost when an analysis edit hit a running script.)
+sigma_R estimated (ar5 r = 10 / 20 / 40 / 80): sigma_R 0.93 / 0.63 / 0.46 / 0.43, B0 8.7e6 / 2.8e6 / 2.32e6 / 2.23e6, depletion 0.054 / 0.169 / 0.222 / 0.244; objective 12539.7 / 12458.0 / 12424.6 / 12401.3. ar9 r = 80 (sigma_R fixed 0.6): objective 12401.6, AIC 24907.2 (the lowest AIC with ar5 r = 80, 12405.9 / 24913.7). ar9 r = 20 / 40: sigma_R 0.32 / 0.29 (the ar9 basis's high-frequency share is larger and the estimate drops). B-spline r = 20: sigma_R 1.18 and B0 5.6e6 (the estimate of sigma_R wandered; r = 40: 0.67, 2.86e6). Full rank (estimated): sigma_R 0.456, B0 2.261e6, depletion 0.244. **At r >= 40 with sigma_R estimated, B0 and depletion are within about 3-5 % of full rank; at r = 20 they are 10-25 % off; at r = 10 not usable.** The B0 bias with sigma_R fixed at 0.6 is upward and shrinks as r grows. (The io-yft ar5 r = 80 fixed-sigma fit is quoted from the log: objective 12405.86, 75 iterations, 608 s, max gradient 0.0058; its rds was lost when an analysis edit hit a running script.)
 
 **Model choice across r** (Laplace objective; AIC = 2 x objective + 2 x fixed parameters, 53 with sigma_R; the number of random effects is not counted; the full-rank row is iid deviations):
 
@@ -86,7 +86,7 @@ sigma_R estimated (ar5 r = 10 / 20 / 40 / 80): sigma_R 0.93 / 0.63 / 0.46 / 0.43
 | ar9 r = 20 / 40 | 12450.9 / 12416.7 | 25007.9 / 24939.4 |
 | spl r = 20 / 40 | 12453.8 / 12425.1 | 25013.5 / 24956.1 |
 
-AIC keeps improving to r = 80 for ar5 (the correlated prior is a better recruitment model than iid, so r = 40-80 beat the full-rank iid model by 9-56 AIC units); the objective and AIC are **not** a test of "reduced rank vs full rank" because the basis also changes the prior (autocorrelated deviations). They say the data prefer some autocorrelation, and that r = 10-20 is too small. With sigma_R fixed 0.6: ar5 r = 20 / 40 AIC 25020.0 / 24956.8, ar9 25013.9 / 24956.4, pol (random) 25068.7 / 24994.2 against 24973.9 full rank.
+The best WCPO AIC is the B-spline r = 40 (8091.1, 9 units below ar5 r = 40; the longest fit at 131 iterations). AIC keeps improving to r = 80 for ar5 (the correlated prior is a better recruitment model than iid, so r = 40-80 beat the full-rank iid model by 9-56 AIC units); the objective and AIC are **not** a test of "reduced rank vs full rank" because the basis also changes the prior (autocorrelated deviations). They say the data prefer some autocorrelation, and that r = 10-20 is too small. With sigma_R fixed 0.6: ar5 r = 20 / 40 AIC 25020.0 / 24956.8, ar9 25013.9 / 24956.4, pol (random) 25068.7 / 24994.2 against 24973.9 full rank.
 
 ### WCPO bigeye (k = 268; SC22 bounds; sigma_R estimated; `output/fit-wcpo-*.rds`)
 
@@ -98,6 +98,7 @@ Full rank did not converge in any of W's runs (best stopping points: Laplace obj
 | ar5 r = 20 | 4026.9 | 8107.8 | 73 | 524 | 0.0020 | yes | 0.60 | 906k | 0.195 |
 | ar5 r = 40 | 4023.1 | 8100.2 | 82 | 1500 | 0.0103 | yes | 0.52 | 871k | 0.195 |
 | ar5 r = 80 | 4023.2 (from the log; the rerun's rds was not finished at the stop) | 8100.4 | 65 | 1852 | 0.0016 | not computed | | | |
+| spl r = 40 | **4018.5** | **8091.1** | 131 | 1850 | 0.0020 | yes | 0.46 | 670k | 0.181 |
 | ar9 r = 20 | 4026.0 | 8106.0 | 60 | 518 | 0.0026 | no | 0.30 | 733k | 0.199 |
 | spl r = 20 | 4025.4 | 8104.9 | 75 | 582 | 0.0030 | no | 0.63 | 709k | 0.190 |
 | pol r = 20 / 40 (random) | 4028.2 / 4023.7 | 8110.3 / 8101.5 | 66 / 65 | 505 / 974 | 0.0076 / 0.0124 | no / no | 0.33 / 0.35 | 783k / 787k | 0.206 / 0.199 |

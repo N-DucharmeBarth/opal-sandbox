@@ -34,3 +34,14 @@ Execution halted
 [wcpo-ar5-040-est-sc] built 23.5s fixed 27 k_re 40 load 4.2
 [wcpo-ar5-040-est-sc] start objective 4025.3874
 [wcpo-ar5-040-est-sc 6s] gr 1 fn 1 best 4025.3874 maxgr 9.41
+[wcpo-ar5-040-est-sc 130s] gr 6 fn 9 best 4023.7285 maxgr 10.4
+[wcpo-ar5-040-est-sc 222s] gr 11 fn 17 best 4023.6550 maxgr 5.16
+[wcpo-ar5-040-est-sc 313s] gr 16 fn 27 best 4023.4020 maxgr 1.42
+[wcpo-ar5-040-est-sc 400s] gr 21 fn 35 best 4023.3753 maxgr 0.788
+[wcpo-ar5-040-est-sc 475s] gr 26 fn 43 best 4023.2242 maxgr 4.18
+[wcpo-ar5-040-est-sc 584s] gr 31 fn 52 best 4023.1851 maxgr 3.05
+[wcpo-ar5-040-est-sc 651s] gr 36 fn 58 best 4023.1788 maxgr 2.54
+[wcpo-ar5-040-est-sc 706s] gr 41 fn 63 best 4023.1743 maxgr 2.15
+[wcpo-ar5-040-est-sc 819s] gr 46 fn 75 best 4023.1273 maxgr 3.48
+[wcpo-ar5-040-est-sc 892s] gr 51 fn 82 best 4023.1076 maxgr 1.18
+[wcpo-ar5-040-est-sc 950s] gr 56 fn 88 best 4023.1065 maxgr 1.23

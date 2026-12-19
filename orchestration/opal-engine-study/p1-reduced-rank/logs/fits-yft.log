@@ -208,3 +208,76 @@ Warning messages:
 [yft-ar5-080-fixed-sc 4s] gr 1 fn 1 best 12407.3193 maxgr 20.6
 [yft-ar5-080-fixed-sc 51s] gr 6 fn 8 best 12407.0765 maxgr 13
 [yft-ar5-080-fixed-sc 101s] gr 11 fn 16 best 12405.9540 maxgr 11.7
+[yft-ar5-080-fixed-sc 147s] gr 16 fn 21 best 12405.8867 maxgr 2.23
+[yft-ar5-080-fixed-sc 192s] gr 21 fn 28 best 12405.8782 maxgr 1.48
+[yft-ar5-080-fixed-sc 229s] gr 26 fn 34 best 12405.8680 maxgr 0.608
+[yft-ar5-080-fixed-sc 262s] gr 31 fn 39 best 12405.8641 maxgr 0.827
+[yft-ar5-080-fixed-sc 303s] gr 36 fn 44 best 12405.8597 maxgr 0.0831
+[yft-ar5-080-fixed-sc 339s] gr 41 fn 49 best 12405.8591 maxgr 0.208
+[yft-ar5-080-fixed-sc 376s] gr 46 fn 54 best 12405.8586 maxgr 0.177
+[yft-ar5-080-fixed-sc 416s] gr 51 fn 59 best 12405.8583 maxgr 0.157
+[yft-ar5-080-fixed-sc 456s] gr 56 fn 64 best 12405.8580 maxgr 0.0259
+[yft-ar5-080-fixed-sc 493s] gr 61 fn 69 best 12405.8578 maxgr 0.0339
+[yft-ar5-080-fixed-sc 533s] gr 66 fn 74 best 12405.8577 maxgr 0.0902
+[yft-ar5-080-fixed-sc 570s] gr 71 fn 79 best 12405.8577 maxgr 0.0166
+[yft-ar5-080-fixed-sc 608s] gr 76 fn 84 best 12405.8576 maxgr 0.00579
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-ar5-080-fixed-sc] nlminb: obj 12405.8576 conv 0 it 75 sec 608 max free grad 0.00579
+[yft-ar5-080-fixed-sc-restart 4s] gr 1 fn 1 best 12405.8576 maxgr 0.00579
+[yft-ar5-080-fixed-sc] restart: obj 12405.8576 max free grad 0.00579 (8 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Warning messages:
+1: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+2: In O - P :
+  longer object length is not a multiple of shorter object length
+3: In O - P :
+  longer object length is not a multiple of shorter object length
+Error: unexpected ';' in "if (R$sec_total < cap) { t0 <- Sys.time(); Hn <- matrix(0, length(fre0 <- q$B0;"
+Execution halted
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-ar5-020-est-sc] built 19.7s fixed 53 k_re 20 load 4.2
+[yft-ar5-020-est-sc] start objective 12459.8557
+[yft-ar5-020-est-sc 1s] gr 1 fn 1 best 12459.8557 maxgr 31.5
+[yft-ar5-020-est-sc 17s] gr 6 fn 8 best 12458.8372 maxgr 22.1
+[yft-ar5-020-est-sc 34s] gr 11 fn 15 best 12458.1784 maxgr 11.2
+[yft-ar5-020-est-sc 47s] gr 16 fn 21 best 12458.0522 maxgr 3.28
+[yft-ar5-020-est-sc 60s] gr 21 fn 28 best 12458.0099 maxgr 1.38
+[yft-ar5-020-est-sc 69s] gr 26 fn 33 best 12457.9998 maxgr 1.34
+[yft-ar5-020-est-sc 78s] gr 31 fn 38 best 12457.9818 maxgr 0.36
+[yft-ar5-020-est-sc 86s] gr 36 fn 43 best 12457.9777 maxgr 0.176
+[yft-ar5-020-est-sc 95s] gr 41 fn 48 best 12457.9755 maxgr 0.063
+[yft-ar5-020-est-sc 103s] gr 46 fn 53 best 12457.9739 maxgr 0.125
+[yft-ar5-020-est-sc 111s] gr 51 fn 58 best 12457.9727 maxgr 0.0402
+[yft-ar5-020-est-sc 120s] gr 56 fn 63 best 12457.9720 maxgr 0.0478
+[yft-ar5-020-est-sc 128s] gr 61 fn 68 best 12457.9716 maxgr 0.0946
+[yft-ar5-020-est-sc 136s] gr 66 fn 73 best 12457.9714 maxgr 0.0665
+[yft-ar5-020-est-sc 146s] gr 71 fn 78 best 12457.9712 maxgr 0.0121
+[yft-ar5-020-est-sc 154s] gr 76 fn 83 best 12457.9712 maxgr 0.00724
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-ar5-020-est-sc] nlminb: obj 12457.9712 conv 0 it 76 sec 156 max free grad 0.00595
+[yft-ar5-020-est-sc-restart 1s] gr 1 fn 1 best 12457.9712 maxgr 0.00595
+[yft-ar5-020-est-sc] restart: obj 12457.9712 max free grad 0.00595 (2 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Warning messages:
+1: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+2: In O - P :
+  longer object length is not a multiple of shorter object length
+3: In O - P :
+  longer object length is not a multiple of shorter object length
+[yft-ar5-020-est-sc] pdHess TRUE eig range 0.376 2.46e+04 (149 s)
+done
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 

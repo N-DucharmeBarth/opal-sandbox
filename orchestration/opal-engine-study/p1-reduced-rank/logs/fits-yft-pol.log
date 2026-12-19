@@ -11,3 +11,74 @@ Warning messages:
 [yft-pol-020-fixed-sc 79s] gr 26 fn 32 best 12482.3510 maxgr 0.646
 [yft-pol-020-fixed-sc 88s] gr 31 fn 37 best 12482.3429 maxgr 0.187
 [yft-pol-020-fixed-sc 99s] gr 36 fn 42 best 12482.3373 maxgr 0.287
+[yft-pol-020-fixed-sc 110s] gr 41 fn 47 best 12482.3361 maxgr 0.23
+[yft-pol-020-fixed-sc 121s] gr 46 fn 52 best 12482.3349 maxgr 0.208
+[yft-pol-020-fixed-sc 132s] gr 51 fn 57 best 12482.3341 maxgr 0.136
+[yft-pol-020-fixed-sc 142s] gr 56 fn 62 best 12482.3332 maxgr 0.0214
+[yft-pol-020-fixed-sc 151s] gr 61 fn 67 best 12482.3327 maxgr 0.0737
+[yft-pol-020-fixed-sc 161s] gr 66 fn 72 best 12482.3325 maxgr 0.0707
+[yft-pol-020-fixed-sc 170s] gr 71 fn 77 best 12482.3324 maxgr 0.0213
+[yft-pol-020-fixed-sc 179s] gr 76 fn 82 best 12482.3323 maxgr 0.0115
+[yft-pol-020-fixed-sc 189s] gr 81 fn 87 best 12482.3323 maxgr 0.0085
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-pol-020-fixed-sc] nlminb: obj 12482.3323 conv 0 it 81 sec 190 max free grad 0.00612
+[yft-pol-020-fixed-sc-restart 1s] gr 1 fn 1 best 12482.3323 maxgr 0.00612
+[yft-pol-020-fixed-sc] restart: obj 12482.3323 max free grad 0.0248 (3 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Warning messages:
+1: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+2: In O - P :
+  longer object length is not a multiple of shorter object length
+3: In O - P :
+  longer object length is not a multiple of shorter object length
+[yft-pol-020-fixed-sc] pdHess TRUE eig range 0.372 2.49e+04 (144 s)
+done
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+Error in bounds_for(obj, x) : 
+  nrow(x$bounds) == length(obj$par) is not TRUE
+Calls: bounds_for -> stopifnot
+Execution halted
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-pol-040-fixed-sc] built 15.1s fixed 52 k_re 40 load 4.2
+[yft-pol-040-fixed-sc] start objective 12446.3140
+[yft-pol-040-fixed-sc 2s] gr 1 fn 1 best 12446.3140 maxgr 26.7
+[yft-pol-040-fixed-sc 22s] gr 6 fn 7 best 12445.7551 maxgr 19.1
+[yft-pol-040-fixed-sc 55s] gr 11 fn 15 best 12445.2107 maxgr 3.74
+[yft-pol-040-fixed-sc 73s] gr 16 fn 20 best 12445.1485 maxgr 1.83
+[yft-pol-040-fixed-sc 93s] gr 21 fn 25 best 12445.1353 maxgr 1.85
+[yft-pol-040-fixed-sc 115s] gr 26 fn 31 best 12445.1160 maxgr 1.08
+[yft-pol-040-fixed-sc 134s] gr 31 fn 36 best 12445.1104 maxgr 0.463
+[yft-pol-040-fixed-sc 152s] gr 36 fn 41 best 12445.1067 maxgr 0.121
+[yft-pol-040-fixed-sc 170s] gr 41 fn 46 best 12445.1052 maxgr 0.1
+[yft-pol-040-fixed-sc 189s] gr 46 fn 51 best 12445.1043 maxgr 0.053
+[yft-pol-040-fixed-sc 208s] gr 51 fn 56 best 12445.1034 maxgr 0.107
+[yft-pol-040-fixed-sc 223s] gr 56 fn 61 best 12445.1031 maxgr 0.0298
+[yft-pol-040-fixed-sc 239s] gr 61 fn 66 best 12445.1028 maxgr 0.0795
+[yft-pol-040-fixed-sc 255s] gr 66 fn 71 best 12445.1027 maxgr 0.0685
+[yft-pol-040-fixed-sc 270s] gr 71 fn 76 best 12445.1026 maxgr 0.0127
+[yft-pol-040-fixed-sc 284s] gr 76 fn 81 best 12445.1025 maxgr 0.00412
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-pol-040-fixed-sc] nlminb: obj 12445.1025 conv 0 it 76 sec 287 max free grad 0.00386
+[yft-pol-040-fixed-sc-restart 2s] gr 1 fn 1 best 12445.1025 maxgr 0.00386
+[yft-pol-040-fixed-sc] restart: obj 12445.1025 max free grad 0.00386 (4 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Warning messages:
+1: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+2: In O - P :
+  longer object length is not a multiple of shorter object length
+3: In O - P :
+  longer object length is not a multiple of shorter object length

@@ -17,7 +17,7 @@ Short names: **RUN** the original io-yft random-effect/MCMC run; **V** engine va
 | P1, PY | `claude/opal-engine-study-p1-reduced-rank` | `opal-engine-study/p1-reduced-rank/` | b69f483b + zero-cell patch + `p1-basis.patch` |
 | P2 | `claude/opal-engine-study-p2-state-space` (copy on `claude/opal-engine-study`) | `opal-engine-study/p2-state-space/` | standalone RTMB prototype, not opal |
 | P3 | `claude/opal-engine-study-p3-tape-wcpo` | `opal-engine-study/p3-tape-wcpo/` | b69f483b + zero-cell patch + `p3-*.patch` |
-| P4 | `claude/opal-engine-study-p4-wcpo-mcmc` | `opal-engine-study/p4-wcpo-mcmc/` | b69f483b + zero-cell patch |
+| P4 | `claude/opal-engine-study-p4-wcpo-mcmc` (copy on `claude/opal-engine-study`) | `opal-engine-study/p4-wcpo-mcmc/` | b69f483b + zero-cell patch |
 | study | `claude/opal-engine-study` | `opal-engine-study/` | report, issue drafts, briefs, STATUS |
 
 ## 1. Model set-up
@@ -74,7 +74,7 @@ Short names: **RUN** the original io-yft random-effect/MCMC run; **V** engine va
 | out-of-bounds draws move B0/depletion by <= 0.02 SD; earlier run's B0/depletion usable | R `snippets/s09-mcmc-diagnostics.R`, `s09b-bounds-conditioning.R`, `s10-earlier-mcmc.R`, `review.md` | the two reversals after review |
 | opakapaka NUTS (about 1 min) | A `scripts/05b-opaka-nuts.R`, `output/05b-opaka-nuts-fixed.rds`, `05b-opaka-nuts-re.rds` | small-model MCMC |
 | issue texts | study `issue-draft-4-mcmc-without-optimiser-bounds.md`, `issue-draft-7-prior-sampling-pushforward.md` | MCMC proposals |
-| WCPO bigeye MCMC pilot | P4 `results.md` and outputs (pending) | cost per draw, early mixing on WCPO |
+| WCPO bigeye MCMC pilot: no draws in 2 h (warm-up 150/400 in 106 min, about 10-30 s per warm-up iteration, 250-700 gradients each); gradient 23 ms (42 ms in-chain); dense Hessian 17 s, PD, condition 5.3e7; 26 sampled parameters without a proper prior | P4 `results.md`, `scripts/12-pen-fit.R`, `13-costs.R`, `14-nuts.R` (`15-analyse.R` unrun), `output/13-costs.rds`, `14-summary-probe.rds`, `logs/12-pen-fit.log`, `13-costs.log`, `14-nuts-t1.log`, `14-probe.log` | joint NUTS on WCPO not viable as configured; deep trees in warm-up |
 
 ## 6. Bias adjustment by estimation mode
 

@@ -55,4 +55,9 @@ Known caveats per run, things a reader could misread, and where sources disagree
 | ramp vs NUTS | close to the NUTS mean (second-opinion review; A's first reading) | targets the Laplace mode; the closeness was two offsets cancelling (R) | R |
 | SEs without sdreport | Schur SEs proposed as they are | log sigma_R 30% too big; 2-gradient fix (R) | R |
 
-Phase 2 entries (P1, P3, P4, PY) to be added when their results are in.
+## Phase 2 runs
+
+* **P2** (state-space prototype): see "Things a reader could misread" (prototype times, k counts states, compression off, Pope/posfun untested). Load 1.0-1.5, one run at a time; one seed.
+* **P4** (WCPO MCMC pilot): **no draws**. Stopped at the 2 h cap with both chains at warm-up iteration 150 of 400 (load about 3 with 2 chains). No R-hat, ESS, divergences, out-of-bounds or #351-region numbers; the wide-prior rerun was not done. The "250-700 gradients per warm-up iteration" is inferred from wall time and the in-chain gradient time (0.042 s), not counted. A 1-chain 30 + 10 probe (all 10 draws divergent, step 0.0039, 41 leapfrogs) is too short to adapt and not representative. sigma_R was fixed at 0.6 (as in `opal_baseline_map`), so the sigma_R funnel was not exercised. 26 sampled parameters (log_B0, 4 log_cpue_q, 21 par_sel) have no proper prior (`priors` empty), so the posterior may be improper in those directions. The fixed-effect metric came from the penalised Hessian with condition 5.3e7.
+
+P1, P3 and PY entries to be added when their results are in.

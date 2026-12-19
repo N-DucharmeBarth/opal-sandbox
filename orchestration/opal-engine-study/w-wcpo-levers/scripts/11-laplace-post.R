@@ -11,13 +11,18 @@ obj <- re_obj(pl); th <- pmin(pmax(th, b$lower), b$upper)
 t0 <- now(); f <- obj$fn(th); cat(sprintf("objective at end point %.6f (first call %.0f s)\n", f, now() - t0))
 t0 <- now(); g <- obj$gr(th); gp <- proj_grad(g, th, b); cat(sprintf("gradient %.0f s; max|g| %.3g, projected %.3g\n", now() - t0, max(abs(g)), max(abs(gp))))
 out <- list(objective_end = f, maxgr_end = max(abs(g)), maxgr_proj_end = max(abs(gp)), grad_end = g, at_bound = names(th)[th <= b$lower + 1e-8 | th >= b$upper - 1e-8], polish = "none")
-if (max(abs(gp)) > 1e-3) {
+names(out$grad_end) <- opal:::.opal_expand_parameter_names(names(th)); cat("largest |gradient| components:\n"); print(head(sort(abs(out$grad_end), decreasing = TRUE), 6))
+if (max(abs(gp)) > 1e-3 && isTRUE(res$finished)) {
   cat("projected max gradient > 1e-3: restarting nlminb from the end point (polish)\n"); se <- res$se_scale %||% scale_se(pen$parameters, obj0)
   o <- nlminb(th, function(p) obj$fn(p), function(p) { gg <- obj$gr(p); cat(sprintf("polish gr: proj %.3g\n", max(abs(proj_grad(gg, p, b))))); flush.console(); gg }, lower = b$lower, upper = b$upper, scale = 1 / se, control = list(iter.max = 50, eval.max = 100))
   th <- o$par; f <- o$objective; g <- obj$gr(th); gp <- proj_grad(g, th, b)
   out$polish <- "nlminb restart from the end point"; out$polish_opt <- o[c("objective", "convergence", "iterations", "evaluations", "message")]
   out$objective_final <- f; out$maxgr_final <- max(abs(g)); out$maxgr_proj_final <- max(abs(gp)); cat(sprintf("after polish: obj %.6f max|g| %.3g projected %.3g\n", f, max(abs(g)), max(abs(gp))))
-} else { out$objective_final <- f; out$maxgr_final <- max(abs(g)); out$maxgr_proj_final <- max(abs(gp)) }
+} else { out$polish <- if (isTRUE(res$finished)) "none needed" else "none: the fit was stopped at its time cap (not converged)"; out$objective_final <- f; out$maxgr_final <- max(abs(g)); out$maxgr_proj_final <- max(abs(gp)) }
+# finite-difference check of the Laplace gradient on its largest component (central difference, h = 1e-3 in that parameter), to tell a driver problem from a gradient problem
+k <- which.max(abs(g)); h <- 1e-3; tp <- th; tm <- th; tp[k] <- tp[k] + h; tm[k] <- tm[k] - h; t0 <- now(); fp <- obj$fn(tp); fm <- obj$fn(tm); fd <- (fp - fm) / (2 * h)
+out$fd_check <- list(parameter = names(out$grad_end)[k], analytic = g[k], central_difference = fd, h = h, sec = now() - t0); cat(sprintf("FD check on %s: analytic %.4f, central difference %.4f (%.0f s)\n", names(out$grad_end)[k], g[k], fd, now() - t0))
+obj$fn(th)  # restore the inner modes at th
 out$par <- th; out$bounds <- b
 full <- obj$env$last.par.best; r <- obj$env$random
 # random-effect Hessian at the mode

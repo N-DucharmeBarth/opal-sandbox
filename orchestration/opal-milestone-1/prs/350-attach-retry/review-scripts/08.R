@@ -1,0 +1,6 @@
+lib <- commandArgs(TRUE)[1]; library(opal, lib.loc = lib)
+f <- readRDS("/tmp/rv/fit-lib-pr.rds"); g <- readRDS("/tmp/rv/fit-opaka-retried.rds")
+of <- opal_rtmb(f)
+r1 <- tryCatch({set.seed(1); of$simulate()}, error = function(e) conditionMessage(e)); cat("simulate() no args:", if (is.character(r1)) r1 else "ok", "\n")
+r2 <- tryCatch({set.seed(1); of$simulate(par = of$env$last.par.best)}, error = function(e) conditionMessage(e)); cat("simulate(last.par.best):", if (is.character(r2)) r2 else "ok", "\n")
+r3 <- tryCatch({set.seed(1); of$simulate(par = f$fit$opt$par)}, error = function(e) conditionMessage(e)); cat("simulate(opt$par):", if (is.character(r3)) r3 else "ok", "\n")

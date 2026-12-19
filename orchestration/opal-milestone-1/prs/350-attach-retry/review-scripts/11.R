@@ -1,0 +1,13 @@
+library(opal, lib.loc = "/tmp/lib-pr")
+inputs <- opaka_quickstart_inputs()
+y <- opal_obj(inputs$data, inputs$parameters, inputs$map, random = "rdev_y",
+              makeadfun_args = list(inner.control = list(maxit = 2L)))
+fit <- suppressWarnings(opal_fit(y, check = FALSE))
+cat("retried fit objective", fit$fit$opt$objective, " retry recorded in diagnostics?", any(grepl("retr|attach", names(unlist(fit$fit$diagnostics)))), "\n")
+r1 <- tryCatch(suppressWarnings(opal_attach_fit(fit, fit$fit$opt, check = FALSE)), error = function(e) conditionMessage(e))
+cat("reattach to the fitted object:", if (is.character(r1)) paste("ERROR:", r1) else "ok", "\n")
+r2 <- tryCatch(suppressWarnings(opal_attach_fit(y, fit$fit$opt, check = FALSE)), error = function(e) conditionMessage(e))
+cat("attach stored opt to a fresh object (vignette cache pattern):", if (is.character(r2)) paste("ERROR:", r2) else "ok", "\n")
+f <- tempfile(fileext = ".rds"); opal_save(fit, f); opal_clear_cache()
+r3 <- tryCatch(opal_read(f), error = function(e) conditionMessage(e))
+cat("opal_read of retried fit:", if (is.character(r3)) paste("ERROR:", r3) else "ok", "\n")

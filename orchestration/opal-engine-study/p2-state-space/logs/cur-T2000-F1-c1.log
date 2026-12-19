@@ -1,0 +1,4 @@
+[cur-T2000-F1-c1 15s hwm 0.55GB load 1.0] built 2.0s k=8000 fixed=12 tape 1006520
+[cur-T2000-F1-c1 1140s hwm 10.45GB load 1.0] first Hessian 1124.5s class dsCMatrix nnz(lower) 32004000 density 1.0000 bandwidth(natural order) 7999
+[cur-T2000-F1-c1 1291s hwm 10.45GB load 1.0] steady Hessian 150.25s
+[cur-T2000-F1-c1 1291s hwm 10.45GB load 1.0] stopped after steady Hessian (inner solve and outer steps would exceed the time budget)

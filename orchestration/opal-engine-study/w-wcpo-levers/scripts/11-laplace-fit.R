@@ -6,7 +6,7 @@ CAP <- as.numeric(Sys.getenv("W_CAP", "10800")); TAG <- Sys.getenv("W_TAG", "11-
 cat("zero-cell skip", getOption("opal.skip_zero_cells"), " compress", Sys.getenv("W_COMPRESS", "1"), " cap s", CAP, " load", load1(), "\n")
 pen <- readRDS(file.path(OUT, "11-pen-summary.rds")); P <- pen$parameters
 obj <- re_obj(P); th0 <- obj$par; b <- re_bounds(obj); stopifnot(all(th0 >= b$lower - 1e-8 & th0 <= b$upper + 1e-8)); th0 <- pmin(pmax(th0, b$lower), b$upper)
-se <- scale_se(P, obj); cat("n fixed (outer)", length(th0), " n random", length(obj$env$random), "\nSE range", range(se), "\n")
+se <- scale_se(P, obj); if (nzchar(Sys.getenv("W_SECAP"))) { se <- pmin(se, as.numeric(Sys.getenv("W_SECAP"))); cat("SE capped at", Sys.getenv("W_SECAP"), "(variant d-prime, not the brief)\n") }; cat("n fixed (outer)", length(th0), " n random", length(obj$env$random), "\nSE range", range(se), "\n")
 start_res <- if (file.exists(file.path(OUT, paste0(TAG, "-checkpoint.rds")))) readRDS(file.path(OUT, paste0(TAG, "-checkpoint.rds"))) else NULL
 if (!is.null(start_res) && identical(Sys.getenv("W_RESUME"), "1")) { th0 <- start_res$par; cat("resuming from checkpoint\n") }
 csv <- file.path(OUT, paste0(TAG, "-trajectory.csv")); if (!identical(Sys.getenv("W_RESUME"), "1")) unlink(csv)

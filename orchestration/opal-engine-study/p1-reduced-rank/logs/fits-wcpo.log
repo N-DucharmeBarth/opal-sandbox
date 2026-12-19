@@ -127,3 +127,30 @@ FITS-WCPO-DONE
 [wcpo-ar5-010-est-sc 36s] gr 6 fn 10 best 4036.8845 maxgr 14.1
 [wcpo-ar5-010-est-sc 78s] gr 11 fn 20 best 4036.2792 maxgr 117
 [wcpo-ar5-010-est-sc 115s] gr 16 fn 28 best 4034.7794 maxgr 10.8
+[wcpo-ar5-010-est-sc 154s] gr 21 fn 38 best 4034.6412 maxgr 6.78
+[wcpo-ar5-010-est-sc 183s] gr 26 fn 43 best 4034.4792 maxgr 3.89
+[wcpo-ar5-010-est-sc 214s] gr 31 fn 49 best 4034.2425 maxgr 6.84
+[wcpo-ar5-010-est-sc 244s] gr 36 fn 57 best 4034.1472 maxgr 5.18
+[wcpo-ar5-010-est-sc 267s] gr 41 fn 62 best 4034.0778 maxgr 2.17
+[wcpo-ar5-010-est-sc 289s] gr 46 fn 67 best 4034.0326 maxgr 2.81
+[wcpo-ar5-010-est-sc 311s] gr 51 fn 72 best 4034.0158 maxgr 2.09
+[wcpo-ar5-010-est-sc 335s] gr 56 fn 78 best 4033.9801 maxgr 1.23
+[wcpo-ar5-010-est-sc 357s] gr 61 fn 84 best 4033.9699 maxgr 0.832
+[wcpo-ar5-010-est-sc 377s] gr 66 fn 89 best 4033.9681 maxgr 0.447
+[wcpo-ar5-010-est-sc 396s] gr 71 fn 94 best 4033.9653 maxgr 0.0774
+Warning messages:
+1: In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+2: In nlminb(obj$par, fn, gr, lower = lo, upper = up, control = ctl) :
+  NA/NaN function evaluation
+[wcpo-ar5-010-est-sc] nlminb: obj 4033.9653 conv 0 it 73 sec 407 max free grad 0.00308
+[wcpo-ar5-010-est-sc-restart 2s] gr 1 fn 1 best 4033.9653 maxgr 0.00308
+[wcpo-ar5-010-est-sc] restart: obj 4033.9653 max free grad 0.00308 (4 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[wcpo-ar5-010-est-sc] pdHess FALSE eig range -79.1 1.39e+04 (178 s)
+done
+[wcpo-ar5-080-est-sc] built 26.3s fixed 27 k_re 80 load 5.3
+[wcpo-ar5-080-est-sc] start objective 4025.8297
+[wcpo-ar5-080-est-sc 15s] gr 1 fn 1 best 4025.8297 maxgr 36.1

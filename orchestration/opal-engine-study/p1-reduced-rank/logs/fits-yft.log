@@ -281,3 +281,37 @@ done
 Warning messages:
 1: The model implementation checksum differs from the saved object. 
 2: The model implementation checksum differs from the saved object. 
+[yft-ar5-040-est-sc] built 15.1s fixed 53 k_re 40 load 4.2
+[yft-ar5-040-est-sc] start objective 12427.2609
+[yft-ar5-040-est-sc 2s] gr 1 fn 1 best 12427.2609 maxgr 17.8
+[yft-ar5-040-est-sc 31s] gr 6 fn 8 best 12426.5395 maxgr 15.4
+[yft-ar5-040-est-sc 71s] gr 11 fn 17 best 12424.8077 maxgr 16.5
+[yft-ar5-040-est-sc 95s] gr 16 fn 24 best 12424.6884 maxgr 6.97
+[yft-ar5-040-est-sc 111s] gr 21 fn 29 best 12424.6742 maxgr 0.6
+[yft-ar5-040-est-sc 130s] gr 26 fn 36 best 12424.6622 maxgr 0.78
+[yft-ar5-040-est-sc 148s] gr 31 fn 41 best 12424.6454 maxgr 0.115
+[yft-ar5-040-est-sc 165s] gr 36 fn 46 best 12424.6428 maxgr 0.116
+[yft-ar5-040-est-sc 179s] gr 41 fn 51 best 12424.6415 maxgr 0.214
+[yft-ar5-040-est-sc 193s] gr 46 fn 56 best 12424.6399 maxgr 0.341
+[yft-ar5-040-est-sc 208s] gr 51 fn 61 best 12424.6392 maxgr 0.226
+[yft-ar5-040-est-sc 223s] gr 56 fn 66 best 12424.6387 maxgr 0.0911
+[yft-ar5-040-est-sc 239s] gr 61 fn 71 best 12424.6382 maxgr 0.0326
+[yft-ar5-040-est-sc 256s] gr 66 fn 76 best 12424.6380 maxgr 0.14
+[yft-ar5-040-est-sc 273s] gr 71 fn 81 best 12424.6379 maxgr 0.0537
+[yft-ar5-040-est-sc 288s] gr 76 fn 86 best 12424.6379 maxgr 0.01
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-ar5-040-est-sc] nlminb: obj 12424.6379 conv 0 it 75 sec 288 max free grad 0.01
+[yft-ar5-040-est-sc-restart 2s] gr 1 fn 1 best 12424.6379 maxgr 0.01
+[yft-ar5-040-est-sc] restart: obj 12424.6379 max free grad 0.01 (4 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Warning messages:
+1: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+2: In O - P :
+  longer object length is not a multiple of shorter object length
+3: In O - P :
+  longer object length is not a multiple of shorter object length

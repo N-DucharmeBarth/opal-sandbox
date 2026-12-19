@@ -1,0 +1,11 @@
+[wcpo-pol-020-est-sc] built 21.2s fixed 27 k_re 20 load 4.3
+[wcpo-pol-020-est-sc] start objective 4034.7214
+[wcpo-pol-020-est-sc 3s] gr 1 fn 1 best 4034.7214 maxgr 19.9
+[wcpo-pol-020-est-sc 58s] gr 6 fn 8 best 4031.9112 maxgr 20.7
+[wcpo-pol-020-est-sc 108s] gr 11 fn 14 best 4029.5908 maxgr 18.7
+[wcpo-pol-020-est-sc 147s] gr 16 fn 20 best 4029.1957 maxgr 7.2
+[wcpo-pol-020-est-sc 187s] gr 21 fn 26 best 4028.9626 maxgr 3.46
+[wcpo-pol-020-est-sc 230s] gr 26 fn 36 best 4028.8938 maxgr 2.54
+[wcpo-pol-020-est-sc 276s] gr 31 fn 42 best 4028.4199 maxgr 1.85
+[wcpo-pol-020-est-sc 317s] gr 36 fn 47 best 4028.2990 maxgr 1.04
+[wcpo-pol-020-est-sc 352s] gr 41 fn 52 best 4028.2126 maxgr 2.94

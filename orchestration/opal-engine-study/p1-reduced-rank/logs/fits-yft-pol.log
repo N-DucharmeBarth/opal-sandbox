@@ -82,3 +82,12 @@ Warning messages:
   longer object length is not a multiple of shorter object length
 3: In O - P :
   longer object length is not a multiple of shorter object length
+[yft-pol-040-fixed-sc] pdHess TRUE eig range 0.353 2.41e+04 (292 s)
+done
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+Error in bounds_for(obj, x) : 
+  nrow(x$bounds) == length(obj$par) is not TRUE
+Calls: bounds_for -> stopifnot
+Execution halted

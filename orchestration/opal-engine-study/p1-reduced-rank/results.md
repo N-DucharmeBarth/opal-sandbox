@@ -97,7 +97,7 @@ Full rank did not converge in any of W's runs (best stopping points: Laplace obj
 | ar5 r = 10 | 4034.0 | 8121.9 | 73 | 412 | 0.0031 | no | 0.82 | 864k | 0.172 |
 | ar5 r = 20 | 4026.9 | 8107.8 | 73 | 524 | 0.0020 | yes | 0.60 | 906k | 0.195 |
 | ar5 r = 40 | 4023.1 | 8100.2 | 82 | 1500 | 0.0103 | yes | 0.52 | 871k | 0.195 |
-| ar5 r = 80 | 4023.2 (log) | | 65 | 2176 | 0.0016 | (rerun, see end) | | | |
+| ar5 r = 80 | 4023.2 (from the log; the rerun's rds was not finished at the stop) | 8100.4 | 65 | 1852 | 0.0016 | not computed | | | |
 | ar9 r = 20 | 4026.0 | 8106.0 | 60 | 518 | 0.0026 | no | 0.30 | 733k | 0.199 |
 | spl r = 20 | 4025.4 | 8104.9 | 75 | 582 | 0.0030 | no | 0.63 | 709k | 0.190 |
 | pol r = 20 / 40 (random) | 4028.2 / 4023.7 | 8110.3 / 8101.5 | 66 / 65 | 505 / 974 | 0.0076 / 0.0124 | no / no | 0.33 / 0.35 | 783k / 787k | 0.206 / 0.199 |
@@ -150,6 +150,6 @@ Total about 3-4 weeks of one developer *(estimated)*; the Laplace and engine par
 * Timings under shared load (3-7 jobs); exponents from four sizes; k = 2048 at r = 20/40/171 once each.
 * io-yft and WCPO bigeye only; one data set per size for the synthetic models (mirror-tiled; k = 2048 with simulated data).
 * Final gradients 0.001-0.03, not below 1e-3 for most fits (the noise of the Laplace gradient); pdHess false for several WCPO fits because of flat fixed-effect directions (the selectivity ones).
-* Several fits were run with edits to `04-fit.R` while earlier runs were still reading it; two outputs were lost (io-yft ar5 r = 80 fixed, from the log; WCPO ar5 r = 80, rerun).
+* Several fits were run with edits to `04-fit.R` while earlier runs were still reading it; two outputs were lost (io-yft ar5 r = 80 fixed, and WCPO ar5 r = 80 whose rerun was still in its Hessian check at the stop): both are quoted from the logs, without B0, depletion or pdHess. The WCPO unscaled-driver ablation, the WCPO B-spline r = 40, ar9 r = 40 and fixed-sigma runs of the second queue were not completed.
 * AIC compares different priors; it is a model comparison, not a test of the approximation.
 * No residual diagnostics beyond objective components for WCPO bigeye.

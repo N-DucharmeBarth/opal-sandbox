@@ -241,3 +241,23 @@ done
 [wcpo-ar5-020-est] built 20.6s fixed 27 k_re 20 load 2.0
 [wcpo-ar5-020-est] start objective 4028.8757
 [wcpo-ar5-020-est 3s] gr 1 fn 1 best 4028.8757 maxgr 18.1
+[wcpo-ar5-020-est 61s] gr 6 fn 9 best 4028.4255 maxgr 4.12
+[wcpo-ar5-020-est 105s] gr 11 fn 16 best 4028.3754 maxgr 3.49
+[wcpo-ar5-020-est 157s] gr 16 fn 25 best 4027.3659 maxgr 3.35
+[wcpo-ar5-020-est 192s] gr 21 fn 31 best 4027.3379 maxgr 1.44
+[wcpo-ar5-020-est 224s] gr 26 fn 38 best 4027.3262 maxgr 1.56
+[wcpo-ar5-020-est 258s] gr 31 fn 44 best 4027.3194 maxgr 6.75
+[wcpo-ar5-020-est 309s] gr 36 fn 55 best 4027.2487 maxgr 2.45
+[wcpo-ar5-020-est 350s] gr 41 fn 64 best 4027.1931 maxgr 9.81
+[wcpo-ar5-020-est 386s] gr 46 fn 70 best 4027.0669 maxgr 3.16
+[wcpo-ar5-020-est 426s] gr 51 fn 78 best 4027.0205 maxgr 1.75
+[wcpo-ar5-020-est 457s] gr 56 fn 85 best 4027.0017 maxgr 2.32
+[wcpo-ar5-020-est 493s] gr 61 fn 93 best 4026.9828 maxgr 0.826
+[wcpo-ar5-020-est 528s] gr 66 fn 100 best 4026.9702 maxgr 0.748
+[wcpo-ar5-020-est 557s] gr 71 fn 106 best 4026.9583 maxgr 1.67
+[wcpo-ar5-020-est 584s] gr 76 fn 111 best 4026.9485 maxgr 1.83
+[wcpo-ar5-020-est 610s] gr 81 fn 116 best 4026.9412 maxgr 0.336
+[wcpo-ar5-020-est 653s] gr 86 fn 125 best 4026.9217 maxgr 0.382
+[wcpo-ar5-020-est 685s] gr 91 fn 131 best 4026.9200 maxgr 0.316
+[wcpo-ar5-020-est 720s] gr 96 fn 138 best 4026.9163 maxgr 0.294
+[wcpo-ar5-020-est 750s] gr 101 fn 143 best 4026.9137 maxgr 0.333

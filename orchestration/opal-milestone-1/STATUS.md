@@ -777,3 +777,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 02:42: #347 round 2 (FHKph, e42062a): 0 blocking, 2 should-fix (stale b0_origin after update/profile; CONFIG-SPEC:1693 width guard text), 5 nits. No objective change on bundled models. Fixes -> tmp-347-round2. Reviewer checking a pre-existing wcpo_bet helper error.
 - 02:44: issue draft 36 (wcpo_bet raw inputs: get_data('wcpo_bet') not build-ready, len_lower missing; start not finite) promoted to orchestrator branch; low priority, for the next user batch.
 - 02:47: #350 fix check READY (9e62909). Force-with-lease 350-attach-retry e268f7ec -> 45e327ea. Open-PR command to user. Opus stand-in round 2 started (output claude/opal-milestone-1-350-round2).
+- 03:13: #347 round-2 fixes at tmp-347-round2 db77548a; fix check sent to FHKph.

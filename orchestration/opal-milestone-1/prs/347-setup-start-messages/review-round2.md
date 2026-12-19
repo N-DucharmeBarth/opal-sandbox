@@ -276,3 +276,41 @@ Tests: `test-setup-start-messages.R` 17 of 17 pass with `NOT_CRAN=true`.
 Full suite, plain run (`NOT_CRAN` unset, `OPAL_SOURCE_ROOT` set): 0 failed,
 0 errors, 64 skipped, 1309 tests. `roxygenise(roclets = "rd")` on a copy
 gives no diff.
+
+## Final check: fork `tmp-347-round2` at `c32965f4` (fast-forward on `db77548a`)
+
+Verdict: **ready.** S1's direct-edit case is resolved with option (a), as
+ruled: the origin is now worded as the parameters row's record.
+
+Wording per origin (`.opal_start_findings()` with `b0_init` equal to the
+start):
+
+```
+data     B0 starts at 250 (its parameters row has origin "data": the data-derived default unless the row was edited).
+default  B0 starts at 250 (its parameters row has origin "default": opal's default unless the row was edited).
+preset   B0 starts at 250 (its parameters row has origin "preset": the preset's value, e.g. the 0.2.0 parameters of an import, unless the row was edited).
+user     B0 starts at 250 (its parameters row has origin "user": set with parameter_values() or priors()).
+other    B0 starts at 250 (origin "other").
+NA       B0 starts at 250.
+changed  B0 starts at 1.            (b0_init 250: the origin is dropped)
+```
+
+End to end (io_yft default preset unless noted):
+* `parameter_values()`: "(its parameters row has origin "user": set with parameter_values() or priors())".
+* Direct `cfg$parameters$init` edit: "(its parameters row has origin "data": the data-derived default unless the row was edited)". This is now true as worded.
+* `opal_profile()` at `log_B0 = 0`: "B0 starts at 1." (no origin).
+* Untouched starts keep their origin (opakapaka "preset", io_yft "data").
+
+Mutation: reverting the `data` wording to "(derived from the data by
+opal's default)" fails 3 expectations in 2 tests, including the new
+direct-edit expectation.
+
+Nits, not blocking:
+* An unknown origin still prints the old short form `(origin "x")`, not
+  the "its parameters row has origin" form.
+* `user` has no "unless the row was edited". It is also the origin of
+  rows `init_from()` writes (D1).
+
+Tests: `test-setup-start-messages.R` 17 of 17 with `NOT_CRAN=true`. Full
+suite in a plain run (`NOT_CRAN` unset): 0 failed, 0 errors, 64 skipped,
+1309 tests. No R, spec or Rd text still carries the old wording.

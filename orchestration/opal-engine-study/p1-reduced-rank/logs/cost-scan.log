@@ -135,3 +135,56 @@ Warning messages:
 [yft-ar9-080 64s hwm 1.22GB load 2.3] steady Hessian 0.48s
 [yft-spl-020 49s hwm 0.72GB load 2.5] built 14.6s k_re=20 fixed=52 tape 775354
 [yft-ar9-080 74s hwm 1.22GB load 2.5] outer 1: fn 6.5s gr 3.1s
+[yft-spl-020 55s hwm 1.22GB load 2.5] first Hessian 5.26s density 1.000
+[yft-spl-020 56s hwm 1.22GB load 2.5] steady Hessian 0.20s
+[yft-ar9-080 81s hwm 1.22GB load 2.5] outer 2: fn 3.1s gr 2.7s
+[yft-ar9-080 81s hwm 1.22GB load 2.5] done
+[yft-spl-020 60s hwm 1.22GB load 2.4] outer 1: fn 2.0s gr 0.8s
+[yft-spl-020 63s hwm 1.22GB load 2.4] outer 2: fn 0.8s gr 1.6s
+[yft-spl-020 63s hwm 1.22GB load 2.4] done
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-spl-040 50s hwm 0.72GB load 2.2] built 14.7s k_re=40 fixed=52 tape 778040
+[yft-spl-020 55s hwm 0.72GB load 2.2] built 17.3s k_re=20 fixed=52 tape 775354
+[yft-spl-020 60s hwm 1.22GB load 2.1] first Hessian 4.71s density 1.000
+[yft-spl-040 57s hwm 1.23GB load 2.1] first Hessian 7.05s density 1.000
+[yft-spl-020 62s hwm 1.22GB load 2.1] steady Hessian 0.20s
+[yft-spl-040 59s hwm 1.23GB load 2.1] steady Hessian 0.38s
+[yft-spl-020 65s hwm 1.22GB load 2.1] outer 1: fn 2.1s gr 0.8s
+[yft-spl-040 64s hwm 1.23GB load 2.1] outer 1: fn 2.6s gr 1.5s
+[yft-spl-020 68s hwm 1.22GB load 2.1] outer 2: fn 0.8s gr 1.6s
+[yft-spl-020 68s hwm 1.22GB load 2.1] done
+[yft-spl-040 67s hwm 1.23GB load 2.1] outer 2: fn 1.1s gr 1.2s
+[yft-spl-040 67s hwm 1.23GB load 2.1] done
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-spl-040 58s hwm 0.73GB load 2.0] built 17.3s k_re=40 fixed=52 tape 778040
+[yft-spl-040 66s hwm 1.22GB load 2.0] first Hessian 8.03s density 1.000
+[yft-spl-040 69s hwm 1.22GB load 2.0] steady Hessian 0.43s
+[yft-spl-040 74s hwm 1.22GB load 2.0] outer 1: fn 3.4s gr 1.7s
+[yft-spl-040 78s hwm 1.22GB load 2.0] outer 2: fn 1.6s gr 1.6s
+[yft-spl-040 78s hwm 1.22GB load 2.0] done
+[syn-0512-ar5-020 167s hwm 0.97GB load 2.0] built 64.8s k_re=20 fixed=54 tape 1592214
+[syn-0512-ar5-020 177s hwm 1.99GB load 2.0] first Hessian 10.29s density 1.000
+[syn-0512-ar5-020 180s hwm 1.99GB load 2.0] steady Hessian 0.45s
+[syn-0512-ar5-020 184s hwm 1.99GB load 2.0] outer 1: fn 2.4s gr 1.6s
+[syn-0512-ar5-020 190s hwm 1.99GB load 2.0] outer 2: fn 1.7s gr 3.2s
+[syn-0512-ar5-020 190s hwm 1.99GB load 2.0] done
+SCAN-DONE
+[syn-0512-ar5-040 160s hwm 0.98GB load 2.0] built 63.3s k_re=40 fixed=54 tape 1660052
+[syn-0512-ar5-040 178s hwm 2.15GB load 2.0] first Hessian 17.47s density 1.000
+[syn-0512-ar5-040 182s hwm 2.15GB load 2.0] steady Hessian 0.98s
+[syn-0512-ar5-040 192s hwm 2.15GB load 2.0] outer 1: fn 5.0s gr 3.9s
+[syn-0512-ar5-040 204s hwm 2.15GB load 2.1] outer 2: fn 4.1s gr 7.2s
+[syn-0512-ar5-040 204s hwm 2.15GB load 2.5] done
+[syn-0512-ar5-021 100s hwm 0.90GB load 3.0] built 74.1s k_re=21 fixed=54 tape 1592614
+[syn-0512-ar5-021 111s hwm 2.10GB load 3.0] first Hessian 10.85s density 1.000
+[syn-0512-ar5-021 113s hwm 2.10GB load 3.0] steady Hessian 0.43s
+[syn-0512-ar5-021 118s hwm 2.10GB load 3.0] outer 1: fn 2.2s gr 1.7s
+[syn-0512-ar5-021 124s hwm 2.10GB load 3.0] outer 2: fn 1.9s gr 3.5s
+[syn-0512-ar5-021 124s hwm 2.10GB load 3.0] done

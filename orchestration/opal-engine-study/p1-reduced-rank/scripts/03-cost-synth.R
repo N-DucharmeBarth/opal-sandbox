@@ -4,6 +4,7 @@ Sys.setenv(OPAL_LIB = "/home/user/p1-lib")
 S <- "/home/user/opal-sandbox/orchestration/opal-engine-study/s-scaling/scripts/00-build.R"
 invisible(capture.output(suppressMessages(source(S))))
 a <- commandArgs(TRUE); m <- as.integer(a[1]); type <- a[2]; r <- as.integer(a[3]); set.seed(1)
-x <- simulate_obs(build_tiled(m)); k <- 256L * m; stopifnot(length(x$parameters$rdev_y) == k)
+cf <- sprintf("/tmp/claude-0/s/779657093568/scratchpad/syn-x-%d.rds", m)   # cache of the simulated model inputs (simulation needs a full-rank build)
+x <- if (file.exists(cf)) readRDS(cf) else { y <- simulate_obs(build_tiled(m)); saveRDS(y, cf); y }; k <- 256L * m; stopifnot(length(x$parameters$rdev_y) == k)
 B <- make_basis(type, k, r); x <- with_basis(x, B, project(B, x$parameters$rdev_y))
 cost_measure(x, sprintf("syn-%04d-%s-%03d", k, type, r), reps_outer = 2L)

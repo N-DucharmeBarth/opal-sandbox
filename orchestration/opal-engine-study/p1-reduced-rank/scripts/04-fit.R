@@ -20,7 +20,7 @@ fit <- laplace_fit(obj, b$lower, b$upper, cap = cap, lab = lab, scale = scl); o 
 th <- o$par; f <- obj$fn(th); g <- obj$gr(th); gm <- max_free_grad(g, th, b$lower, b$upper); R$maxgr_after_fit <- gm
 cat(sprintf("[%s] nlminb: obj %.4f conv %s it %s sec %.0f max free grad %.3g\n", lab, f, o$convergence, o$iterations, fit$sec, gm)); flush.console()
 if (!fit$capped && gm > 1e-3) {   # restart from the end point (once) with the remaining time
-  fit2 <- laplace_fit(obj, b$lower, b$upper, cap = max(300, cap - fit$sec), lab = paste0(lab, "-restart"), scale = scl); obj$par[] <- fit2$opt$par
+  obj$par[] <- th; fit2 <- laplace_fit(obj, b$lower, b$upper, cap = max(300, cap - fit$sec), lab = paste0(lab, "-restart"), scale = scl)
   th <- fit2$opt$par; f <- obj$fn(th); g <- obj$gr(th); R$maxgr_after_restart <- max_free_grad(g, th, b$lower, b$upper); R$fit2 <- fit2[c("sec", "nf", "ng", "capped")]; R$fit2$opt <- fit2$opt[c("objective", "convergence", "iterations")]
   cat(sprintf("[%s] restart: obj %.4f max free grad %.3g (%.0f s)\n", lab, f, R$maxgr_after_restart, fit2$sec)) }
 R$par <- th; R$names <- names(obj$par); R$objective <- f; R$maxgr <- max_free_grad(g, th, b$lower, b$upper); R$lower <- b$lower; R$upper <- b$upper
@@ -28,6 +28,7 @@ R$sec_total <- fit$sec + if (!is.null(R$fit2)) R$fit2$sec else 0
 last <- obj$env$last.par.best; zhat <- last[obj$env$random]; R$z <- zhat; R$rdev <- as.vector(B %*% zhat)
 q <- quantities(obj, last); R$B0 <- q$B0; R$sigma_R <- q$sigma_R; R$depletion <- q$depletion; R$ssb <- q$ssb; R$comp <- q$comp
 R$aic <- 2 * f + 2 * R$n_fixed
+if (model == "yft") R$resid <- diag_resid(obj$report(last), x$data)
 # pdHess of the fixed-effect Hessian (finite differences of the Laplace gradient, free coordinates only; 2 gradients per coordinate)
 free <- which(th > b$lower + 1e-8 & th < b$upper - 1e-8); R$n_free <- length(free)
 if (R$sec_total < cap) { t0 <- Sys.time(); Hn <- matrix(0, length(free), length(free)); for (j in seq_along(free)) { h <- 1e-4 * max(1, abs(th[free[j]])); tp <- th; tm_ <- th; tp[free[j]] <- tp[free[j]] + h; tm_[free[j]] <- tm_[free[j]] - h

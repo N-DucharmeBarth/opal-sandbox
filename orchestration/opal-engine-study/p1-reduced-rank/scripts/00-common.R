@@ -111,3 +111,11 @@ quantities <- function(obj, par = obj$env$last.par.best) {
   list(B0 = rp$B0, sigma_R = rp$sigma_r, depletion = tail(sb, 1) / rp$B0, ssb = sb,
        comp = c(lp_prior = rp$lp_prior_w, lp_penalty = rp$lp_penalty_w, lp_rec = rp$lp_rec_w, lp_init_rec = rp$lp_init_rec_w, lp_cpue = rp$lp_cpue_w, lp_lf = rp$lp_lf_w, lp_wf = rp$lp_wf_w))
 }
+
+# residual summaries from a report (io-yft): RMSE of log CPUE residuals; RMSE of composition proportions (all cells; rows weighted equally)
+diag_resid <- function(rp, d) {
+  rc <- log(d$cpue_data$value) - log(rp$cpue_pred)
+  O <- d$lf_obs_prop; if (is.list(O) && !is.matrix(O)) O <- do.call(rbind, O); P <- do.call(rbind, rp$lf_pred_row)
+  if (!all(dim(O) == dim(P))) return(list(cpue_rmse = sqrt(mean(rc^2)), cpue_resid = rc, lf_rmse = NA_real_, lf_dim = c(dim(O), dim(P))))
+  list(cpue_rmse = sqrt(mean(rc^2)), cpue_resid = rc, lf_rmse = sqrt(mean((O - P)^2)), lf_row_rmse = sqrt(rowMeans((O - P)^2)))
+}

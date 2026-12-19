@@ -1,0 +1,104 @@
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-ar5-020-fixed-sc] built 14.0s fixed 52 k_re 20 load 2.7
+[yft-ar5-020-fixed-sc] start objective 12459.8557
+[yft-ar5-020-fixed-sc 1s] gr 1 fn 1 best 12459.8557 maxgr 31.5
+[yft-ar5-020-fixed-sc 15s] gr 6 fn 8 best 12458.8670 maxgr 22.9
+[yft-ar5-020-fixed-sc 33s] gr 11 fn 17 best 12458.1462 maxgr 16.4
+[yft-ar5-020-fixed-sc 46s] gr 16 fn 23 best 12458.0515 maxgr 1.35
+[yft-ar5-020-fixed-sc 54s] gr 21 fn 29 best 12458.0349 maxgr 0.87
+[yft-ar5-020-fixed-sc 62s] gr 26 fn 34 best 12458.0171 maxgr 0.881
+[yft-ar5-020-fixed-sc 69s] gr 31 fn 39 best 12458.0075 maxgr 0.294
+[yft-ar5-020-fixed-sc 76s] gr 36 fn 44 best 12458.0036 maxgr 0.0874
+[yft-ar5-020-fixed-sc 84s] gr 41 fn 49 best 12458.0021 maxgr 0.119
+[yft-ar5-020-fixed-sc 91s] gr 46 fn 54 best 12458.0002 maxgr 0.0996
+[yft-ar5-020-fixed-sc 97s] gr 51 fn 59 best 12457.9993 maxgr 0.204
+[yft-ar5-020-fixed-sc 104s] gr 56 fn 64 best 12457.9989 maxgr 0.11
+[yft-ar5-020-fixed-sc 110s] gr 61 fn 69 best 12457.9984 maxgr 0.023
+[yft-ar5-020-fixed-sc 116s] gr 66 fn 74 best 12457.9980 maxgr 0.0315
+[yft-ar5-020-fixed-sc 122s] gr 71 fn 79 best 12457.9979 maxgr 0.0486
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-ar5-020-fixed-sc] nlminb: obj 12457.9979 conv 0 it 73 sec 125 max free grad 0.00751
+[yft-ar5-020-fixed-sc-restart 0s] gr 1 fn 1 best Inf maxgr NaN
+[yft-ar5-020-fixed-sc] restart: obj NaN max free grad NaN (0 s)
+Warning messages:
+1: In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+2: In nlminb(obj$par, fn, gr, lower = lo, upper = up, control = ctl) :
+  NA/NaN function evaluation
+Error in eigen(Hn, symmetric = TRUE, only.values = TRUE) : 
+  infinite or missing values in 'x'
+Calls: eigen -> eigen
+Execution halted
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-ar5-020-fixed] built 15.5s fixed 52 k_re 20 load 2.0
+[yft-ar5-020-fixed] start objective 12459.8557
+[yft-ar5-020-fixed 1s] gr 1 fn 1 best 12459.8557 maxgr 31.5
+[yft-ar5-020-fixed 16s] gr 6 fn 9 best 12458.8881 maxgr 34.4
+[yft-ar5-020-fixed 27s] gr 11 fn 16 best 12458.6002 maxgr 18.2
+[yft-ar5-020-fixed 45s] gr 16 fn 25 best 12458.1885 maxgr 16.7
+[yft-ar5-020-fixed 57s] gr 21 fn 32 best 12458.1327 maxgr 6.62
+[yft-ar5-020-fixed 69s] gr 26 fn 38 best 12458.1020 maxgr 6.05
+[yft-ar5-020-fixed 79s] gr 31 fn 43 best 12458.0804 maxgr 8.68
+[yft-ar5-020-fixed 88s] gr 36 fn 48 best 12458.0568 maxgr 2.65
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-ar5-040-fixed-sc] built 20.5s fixed 52 k_re 40 load 2.8
+[yft-ar5-040-fixed-sc] start objective 12427.2609
+[yft-ar5-040-fixed-sc 2s] gr 1 fn 1 best 12427.2609 maxgr 17.8
+[yft-ar5-040-fixed-sc 22s] gr 6 fn 8 best 12426.8786 maxgr 10.7
+[yft-ar5-040-fixed-sc 55s] gr 11 fn 17 best 12426.5059 maxgr 1.62
+[yft-ar5-040-fixed-sc 79s] gr 16 fn 24 best 12426.4525 maxgr 1.25
+[yft-ar5-040-fixed-sc 100s] gr 21 fn 31 best 12426.4435 maxgr 0.384
+[yft-ar5-040-fixed-sc 119s] gr 26 fn 38 best 12426.4240 maxgr 0.219
+[yft-ar5-040-fixed-sc 135s] gr 31 fn 43 best 12426.4186 maxgr 0.305
+[yft-ar5-040-fixed-sc 148s] gr 36 fn 48 best 12426.4170 maxgr 0.233
+[yft-ar5-040-fixed-sc 160s] gr 41 fn 53 best 12426.4146 maxgr 0.0701
+[yft-ar5-040-fixed-sc 172s] gr 46 fn 58 best 12426.4138 maxgr 0.0907
+[yft-ar5-040-fixed-sc 183s] gr 51 fn 63 best 12426.4132 maxgr 0.0563
+[yft-ar5-040-fixed-sc 195s] gr 56 fn 68 best 12426.4128 maxgr 0.165
+[yft-ar5-040-fixed-sc 208s] gr 61 fn 73 best 12426.4126 maxgr 0.0681
+[yft-ar5-040-fixed-sc 221s] gr 66 fn 78 best 12426.4123 maxgr 0.0096
+[yft-ar5-040-fixed-sc 236s] gr 71 fn 83 best 12426.4122 maxgr 0.0229
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-ar5-040-fixed-sc] nlminb: obj 12426.4122 conv 0 it 73 sec 245 max free grad 0.00671
+[yft-ar5-040-fixed-sc-restart 2s] gr 1 fn 1 best 12426.4122 maxgr 0.00671
+[yft-ar5-040-fixed-sc] restart: obj 12426.4122 max free grad 0.00671 (3 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-ar5-040-fixed-sc] pdHess TRUE eig range 0.374 2.42e+04 (273 s)
+done
+Error: unexpected ')' in "ile.path(P1, "output", paste0("fit-", lab, ".rds")))"
+Execution halted
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-ar5-010-fixed-sc] built 14.4s fixed 52 k_re 10 load 3.4
+[yft-ar5-010-fixed-sc] start objective 12615.9068
+[yft-ar5-010-fixed-sc 1s] gr 1 fn 1 best 12615.9068 maxgr 233
+[yft-ar5-010-fixed-sc 8s] gr 6 fn 8 best 12562.1725 maxgr 212
+[yft-ar5-010-fixed-sc 14s] gr 11 fn 14 best 12548.6587 maxgr 17.6
+[yft-ar5-010-fixed-sc 20s] gr 16 fn 21 best 12545.7634 maxgr 22.9
+[yft-ar5-010-fixed-sc 26s] gr 21 fn 28 best 12545.0380 maxgr 7.16
+[yft-ar5-010-fixed-sc 30s] gr 26 fn 35 best 12544.8103 maxgr 7.86
+[yft-ar5-010-fixed-sc 34s] gr 31 fn 41 best 12544.6250 maxgr 1.65
+[yft-ar5-010-fixed-sc 38s] gr 36 fn 46 best 12544.5910 maxgr 0.391
+[yft-ar5-010-fixed-sc 42s] gr 41 fn 51 best 12544.5750 maxgr 0.494
+[yft-ar5-010-fixed-sc 45s] gr 46 fn 56 best 12544.5662 maxgr 1.1
+[yft-ar5-010-fixed-sc 49s] gr 51 fn 61 best 12544.5562 maxgr 0.391
+[yft-ar5-010-fixed-sc 52s] gr 56 fn 66 best 12544.5550 maxgr 0.348
+[yft-ar5-010-fixed-sc 56s] gr 61 fn 71 best 12544.5538 maxgr 0.534
+[yft-ar5-010-fixed-sc 61s] gr 66 fn 76 best 12544.5529 maxgr 0.176
+[yft-ar5-010-fixed-sc 64s] gr 71 fn 81 best 12544.5520 maxgr 0.0449
+[yft-ar5-010-fixed-sc 68s] gr 76 fn 86 best 12544.5517 maxgr 0.159
+[yft-ar5-010-fixed-sc 72s] gr 81 fn 91 best 12544.5516 maxgr 0.117
+[yft-ar5-010-fixed-sc 76s] gr 86 fn 96 best 12544.5514 maxgr 0.00873

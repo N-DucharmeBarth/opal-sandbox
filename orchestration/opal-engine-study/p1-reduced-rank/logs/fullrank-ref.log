@@ -1,0 +1,21 @@
+fixed objective 12434.9474 inner solve s 31.323 
+cpue rmse 0.0659 lf rmse 0.07777
+est objective 12429.26447 inner solve s 33.52 
+cpue rmse 0.0655 lf rmse 0.07767
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+3: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+4: In O - P :
+  longer object length is not a multiple of shorter object length
+5: In O - P :
+  longer object length is not a multiple of shorter object length
+6: The model implementation checksum differs from the saved object. 
+7: The model implementation checksum differs from the saved object. 
+8: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+9: In O - P :
+  longer object length is not a multiple of shorter object length
+10: In O - P :
+  longer object length is not a multiple of shorter object length

@@ -90,3 +90,24 @@ yft_x <- function(sigma_fixed = TRUE) {
   x$parameters$log_sigma_r <- log(0.6); x$data$bias_adj_y[] <- 1
   x
 }
+
+# ---- WCPO bigeye (worker W's set-up: opal_baseline_*, SC22 bounds, penalised fit in input/) ---------------------
+wcpo_x <- function(sigma_fixed = TRUE) {
+  pen <- readRDS(file.path(P1, "input", "11-pen-summary.rds"))
+  M <- opal_baseline_map; if (!sigma_fixed) M$log_sigma_r <- NULL
+  b <- opal_baseline_bounds; keep <- names(b$lower) != "rdev_y"
+  list(data = opal_baseline_data, parameters = pen$parameters, map = M, random = "rdev_y",
+       bounds = data.frame(lower = unname(b$lower[keep]), upper = unname(b$upper[keep])), sigma_fixed = sigma_fixed, bnames = names(b$lower)[keep])
+}
+# bounds for the RE objective's active parameters (names of obj$par); sigma_R as in W: log 0.1 .. log 2
+wcpo_bounds <- function(obj, x) {
+  nm <- names(obj$par); s <- nm == "log_sigma_r"; L <- U <- numeric(length(nm))
+  if (any(s)) { L[s] <- log(0.1); U[s] <- log(2) }
+  stopifnot(identical(nm[!s], x$bnames)); L[!s] <- x$bounds$lower; U[!s] <- x$bounds$upper; list(lower = L, upper = U)
+}
+# quantities at the end of a fit (obj with random effects, after obj$fn(par))
+quantities <- function(obj, par = obj$env$last.par.best) {
+  rp <- obj$report(par); sb <- rp$spawning_biomass_y
+  list(B0 = rp$B0, sigma_R = rp$sigma_r, depletion = tail(sb, 1) / rp$B0, ssb = sb,
+       comp = c(lp_prior = rp$lp_prior_w, lp_penalty = rp$lp_penalty_w, lp_rec = rp$lp_rec_w, lp_init_rec = rp$lp_init_rec_w, lp_cpue = rp$lp_cpue_w, lp_lf = rp$lp_lf_w, lp_wf = rp$lp_wf_w))
+}

@@ -212,3 +212,4 @@ SCAN-DONE
 [syn-2048-ar5-020 3402s hwm 6.97GB load 5.4] outer 1: fn 16.0s gr 9.7s
 [syn-2048-ar5-020 3423s hwm 6.97GB load 5.3] outer 2: fn 10.3s gr 9.3s
 [syn-2048-ar5-020 3423s hwm 6.97GB load 5.3] done
+[syn-2048-ar5-040 2131s hwm 2.34GB load 5.4] built 1979.3s k_re=40 fixed=54 tape 6245870

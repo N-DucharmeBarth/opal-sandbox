@@ -516,3 +516,38 @@ Warning messages:
 1: The model implementation checksum differs from the saved object. 
 2: The model implementation checksum differs from the saved object. 
 [yft-ar9-040-est-sc] built 21.3s fixed 53 k_re 40 load 5.2
+[yft-ar9-040-est-sc] start objective 12427.7284
+[yft-ar9-040-est-sc 2s] gr 1 fn 1 best 12427.7284 maxgr 27.5
+[yft-ar9-040-est-sc 47s] gr 6 fn 9 best 12424.9544 maxgr 129
+[yft-ar9-040-est-sc 92s] gr 11 fn 15 best 12417.7789 maxgr 57.6
+[yft-ar9-040-est-sc 132s] gr 16 fn 22 best 12416.8306 maxgr 24.9
+[yft-ar9-040-est-sc 166s] gr 21 fn 29 best 12416.7607 maxgr 4.98
+[yft-ar9-040-est-sc 192s] gr 26 fn 34 best 12416.7437 maxgr 1.27
+[yft-ar9-040-est-sc 217s] gr 31 fn 39 best 12416.7251 maxgr 0.424
+[yft-ar9-040-est-sc 240s] gr 36 fn 44 best 12416.7202 maxgr 0.48
+[yft-ar9-040-est-sc 263s] gr 41 fn 49 best 12416.7187 maxgr 0.498
+[yft-ar9-040-est-sc 287s] gr 46 fn 54 best 12416.7171 maxgr 0.349
+[yft-ar9-040-est-sc 310s] gr 51 fn 59 best 12416.7160 maxgr 0.138
+[yft-ar9-040-est-sc 333s] gr 56 fn 64 best 12416.7152 maxgr 0.0222
+[yft-ar9-040-est-sc 356s] gr 61 fn 69 best 12416.7146 maxgr 0.244
+[yft-ar9-040-est-sc 376s] gr 66 fn 74 best 12416.7144 maxgr 0.189
+[yft-ar9-040-est-sc 396s] gr 71 fn 79 best 12416.7143 maxgr 0.0771
+[yft-ar9-040-est-sc 416s] gr 76 fn 84 best 12416.7143 maxgr 0.00855
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-ar9-040-est-sc] nlminb: obj 12416.7143 conv 0 it 75 sec 416 max free grad 0.00855
+[yft-ar9-040-est-sc-restart 2s] gr 1 fn 1 best 12416.7143 maxgr 0.00855
+[yft-ar9-040-est-sc] restart: obj 12416.7143 max free grad 0.00855 (5 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Warning messages:
+1: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+2: In O - P :
+  longer object length is not a multiple of shorter object length
+3: In O - P :
+  longer object length is not a multiple of shorter object length
+[yft-ar9-040-est-sc] pdHess TRUE eig range 0.376 2.42e+04 (378 s)
+done

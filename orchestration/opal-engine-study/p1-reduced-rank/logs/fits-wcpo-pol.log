@@ -63,3 +63,25 @@ Execution halted
 [wcpo-pty-020-est-sc 3s] gr 1 fn 1 best 4043.0438 maxgr 20.1
 [wcpo-pty-020-est-sc 74s] gr 6 fn 8 best 4042.2286 maxgr 11.8
 [wcpo-pty-020-est-sc 166s] gr 11 fn 18 best 4041.8493 maxgr 11.8
+[wcpo-pty-020-est-sc 237s] gr 16 fn 28 best 4041.8011 maxgr 1.24
+[wcpo-pty-020-est-sc 298s] gr 21 fn 35 best 4041.6444 maxgr 9.98
+[wcpo-pty-020-est-sc 363s] gr 26 fn 42 best 4041.1481 maxgr 6.86
+[wcpo-pty-020-est-sc 436s] gr 31 fn 49 best 4040.8563 maxgr 3.99
+[wcpo-pty-020-est-sc 514s] gr 36 fn 62 best 4040.7556 maxgr 6.49
+[wcpo-pty-020-est-sc 575s] gr 41 fn 69 best 4040.5548 maxgr 1.52
+[wcpo-pty-020-est-sc 617s] gr 46 fn 74 best 4040.5180 maxgr 0.665
+[wcpo-pty-020-est-sc 655s] gr 51 fn 79 best 4040.5168 maxgr 0.651
+[wcpo-pty-020-est-sc 692s] gr 56 fn 84 best 4040.5156 maxgr 0.681
+[wcpo-pty-020-est-sc 728s] gr 61 fn 89 best 4040.5143 maxgr 0.696
+[wcpo-pty-020-est-sc 764s] gr 66 fn 94 best 4040.5139 maxgr 0.678
+[wcpo-pty-020-est-sc 796s] gr 71 fn 99 best 4040.5138 maxgr 0.685
+[wcpo-pty-020-est-sc 828s] gr 76 fn 104 best 4040.5137 maxgr 0.682
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[wcpo-pty-020-est-sc] nlminb: obj 4040.5137 conv 0 it 76 sec 835 max free grad 0.00132
+[wcpo-pty-020-est-sc-restart 4s] gr 1 fn 1 best 4040.5137 maxgr 0.682
+[wcpo-pty-020-est-sc] restart: obj 4040.5137 max free grad 0.00132 (7 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length

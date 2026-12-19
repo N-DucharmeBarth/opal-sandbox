@@ -154,3 +154,7 @@ done
 [wcpo-ar5-080-est-sc] built 26.3s fixed 27 k_re 80 load 5.3
 [wcpo-ar5-080-est-sc] start objective 4025.8297
 [wcpo-ar5-080-est-sc 15s] gr 1 fn 1 best 4025.8297 maxgr 36.1
+[wcpo-ar5-080-est-sc 318s] gr 6 fn 9 best 4023.8452 maxgr 5.34
+[wcpo-ar5-080-est-sc 589s] gr 11 fn 18 best 4023.5565 maxgr 6.39
+[wcpo-ar5-080-est-sc 803s] gr 16 fn 25 best 4023.4533 maxgr 2.22
+[wcpo-ar5-080-est-sc 987s] gr 21 fn 32 best 4023.4061 maxgr 12.7

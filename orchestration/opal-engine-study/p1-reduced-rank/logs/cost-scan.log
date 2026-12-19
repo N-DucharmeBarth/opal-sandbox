@@ -222,3 +222,6 @@ SCAN-DONE
 [syn-2048-ar5-171 2093s hwm 6.56GB load 3.0] first Hessian 294.26s density 1.000
 [syn-2048-ar5-171 2128s hwm 6.56GB load 3.0] steady Hessian 17.58s
 [syn-2048-ar5-171 2275s hwm 6.56GB load 3.0] outer 1: fn 81.0s gr 65.4s
+[syn-2048-ar5-171 2468s hwm 6.56GB load 3.1] outer 2: fn 63.5s gr 128.3s
+[syn-2048-ar5-171 2468s hwm 6.56GB load 3.1] done
+SCAN-DONE

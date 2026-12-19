@@ -104,3 +104,26 @@ done
 [wcpo-ar9-020-est-sc 222s] gr 26 fn 36 best 4026.2048 maxgr 2.6
 [wcpo-ar9-020-est-sc 276s] gr 31 fn 45 best 4026.1561 maxgr 2.73
 [wcpo-ar9-020-est-sc 324s] gr 36 fn 50 best 4026.0300 maxgr 0.712
+[wcpo-ar9-020-est-sc 368s] gr 41 fn 55 best 4025.9978 maxgr 0.0638
+[wcpo-ar9-020-est-sc 405s] gr 46 fn 60 best 4025.9966 maxgr 0.185
+[wcpo-ar9-020-est-sc 441s] gr 51 fn 65 best 4025.9955 maxgr 0.0901
+[wcpo-ar9-020-est-sc 477s] gr 56 fn 70 best 4025.9938 maxgr 0.209
+[wcpo-ar9-020-est-sc 511s] gr 61 fn 75 best 4025.9935 maxgr 0.00259
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[wcpo-ar9-020-est-sc] nlminb: obj 4025.9935 conv 0 it 60 sec 511 max free grad 0.00259
+[wcpo-ar9-020-est-sc-restart 4s] gr 1 fn 1 best 4025.9935 maxgr 0.00259
+[wcpo-ar9-020-est-sc] restart: obj 4025.9935 max free grad 0.00259 (7 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[wcpo-ar9-020-est-sc] pdHess FALSE eig range -0.00119 4.76e+03 (350 s)
+done
+FITS-WCPO-DONE
+[wcpo-ar5-010-est-sc] built 30.8s fixed 27 k_re 10 load 5.2
+[wcpo-ar5-010-est-sc] start objective 4037.6687
+[wcpo-ar5-010-est-sc 2s] gr 1 fn 1 best 4037.6687 maxgr 17
+[wcpo-ar5-010-est-sc 36s] gr 6 fn 10 best 4036.8845 maxgr 14.1
+[wcpo-ar5-010-est-sc 78s] gr 11 fn 20 best 4036.2792 maxgr 117
+[wcpo-ar5-010-est-sc 115s] gr 16 fn 28 best 4034.7794 maxgr 10.8

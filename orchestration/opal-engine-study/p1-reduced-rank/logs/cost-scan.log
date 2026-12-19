@@ -206,3 +206,9 @@ SCAN-DONE
 [syn-1024-ar5-085 531s hwm 3.75GB load 4.4] outer 1: fn 25.5s gr 14.9s
 [syn-1024-ar5-085 578s hwm 3.75GB load 4.2] outer 2: fn 15.0s gr 30.9s
 [syn-1024-ar5-085 578s hwm 3.75GB load 4.2] done
+[syn-2048-ar5-020 3301s hwm 2.36GB load 5.0] built 1296.6s k_re=20 fixed=54 tape 6205453
+[syn-2048-ar5-020 3369s hwm 6.97GB load 5.3] first Hessian 66.32s density 1.000
+[syn-2048-ar5-020 3375s hwm 6.97GB load 5.3] steady Hessian 2.65s
+[syn-2048-ar5-020 3402s hwm 6.97GB load 5.4] outer 1: fn 16.0s gr 9.7s
+[syn-2048-ar5-020 3423s hwm 6.97GB load 5.3] outer 2: fn 10.3s gr 9.3s
+[syn-2048-ar5-020 3423s hwm 6.97GB load 5.3] done

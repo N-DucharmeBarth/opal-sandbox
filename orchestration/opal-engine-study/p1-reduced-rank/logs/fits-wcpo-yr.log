@@ -1,1 +1,6 @@
 [wcpo-yr-067-est-sc] built 26.4s fixed 27 k_re 67 load 4.8
+[wcpo-yr-067-est-sc] start objective 4031.7354
+[wcpo-yr-067-est-sc 12s] gr 1 fn 1 best 4031.7354 maxgr 20.7
+[wcpo-yr-067-est-sc 262s] gr 6 fn 8 best 4027.3873 maxgr 10.7
+[wcpo-yr-067-est-sc 496s] gr 11 fn 16 best 4026.1361 maxgr 3.49
+[wcpo-yr-067-est-sc 642s] gr 16 fn 23 best 4026.0861 maxgr 2.1

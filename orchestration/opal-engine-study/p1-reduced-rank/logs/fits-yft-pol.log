@@ -91,3 +91,32 @@ Error in bounds_for(obj, x) :
   nrow(x$bounds) == length(obj$par) is not TRUE
 Calls: bounds_for -> stopifnot
 Execution halted
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-pty-020-fixed-sc] built 21.5s fixed 52 k_re 20 load 5.9
+[yft-pty-020-fixed-sc] start objective NaN
+[yft-pty-020-fixed-sc 0s] gr 1 fn 1 best Inf maxgr NaN
+Warning messages:
+1: In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+2: In nlminb(obj$par, fn, gr, lower = lo, upper = up, control = ctl) :
+  NA/NaN function evaluation
+[yft-pty-020-fixed-sc] nlminb: obj NaN conv 99 it NA sec 0 max free grad NaN
+Error in if (!fit$capped && gm > 0.001) { : 
+  missing value where TRUE/FALSE needed
+Execution halted
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-pty-040-fixed-sc] built 20.2s fixed 52 k_re 40 load 5.0
+[yft-pty-040-fixed-sc] start objective 12494.4429
+[yft-pty-040-fixed-sc 2s] gr 1 fn 1 best 12494.4429 maxgr 8.2
+[yft-pty-040-fixed-sc 38s] gr 6 fn 9 best 12493.9424 maxgr 47.4
+[yft-pty-040-fixed-sc 70s] gr 11 fn 15 best 12493.5393 maxgr 3.78
+[yft-pty-040-fixed-sc 95s] gr 16 fn 20 best 12493.4447 maxgr 1.33
+[yft-pty-040-fixed-sc 116s] gr 21 fn 27 best 12493.4191 maxgr 3.36
+[yft-pty-040-fixed-sc 140s] gr 26 fn 33 best 12493.3971 maxgr 0.561
+[yft-pty-040-fixed-sc 161s] gr 31 fn 38 best 12493.3882 maxgr 0.38
+[yft-pty-040-fixed-sc 183s] gr 36 fn 43 best 12493.3835 maxgr 0.416
+[yft-pty-040-fixed-sc 205s] gr 41 fn 48 best 12493.3809 maxgr 0.217

@@ -761,3 +761,42 @@ Warning messages:
   longer object length is not a multiple of shorter object length
 3: In O - P :
   longer object length is not a multiple of shorter object length
+[yft-spl-040-fixed-sc] pdHess TRUE eig range 0.38 2.45e+04 (285 s)
+done
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-spl-040-est-sc] built 17.7s fixed 53 k_re 40 load 3.2
+[yft-spl-040-est-sc] start objective 12426.6096
+[yft-spl-040-est-sc 2s] gr 1 fn 1 best 12426.6096 maxgr 35.2
+[yft-spl-040-est-sc 29s] gr 6 fn 8 best 12425.6635 maxgr 13.2
+[yft-spl-040-est-sc 53s] gr 11 fn 15 best 12425.2561 maxgr 7.87
+[yft-spl-040-est-sc 76s] gr 16 fn 21 best 12425.1503 maxgr 9.9
+[yft-spl-040-est-sc 112s] gr 21 fn 27 best 12425.1033 maxgr 3.21
+[yft-spl-040-est-sc 148s] gr 26 fn 34 best 12425.0745 maxgr 0.535
+[yft-spl-040-est-sc 168s] gr 31 fn 39 best 12425.0644 maxgr 1.04
+[yft-spl-040-est-sc 188s] gr 36 fn 44 best 12425.0595 maxgr 0.107
+[yft-spl-040-est-sc 211s] gr 41 fn 49 best 12425.0568 maxgr 0.115
+[yft-spl-040-est-sc 228s] gr 46 fn 54 best 12425.0553 maxgr 0.378
+[yft-spl-040-est-sc 246s] gr 51 fn 59 best 12425.0543 maxgr 0.232
+[yft-spl-040-est-sc 265s] gr 56 fn 64 best 12425.0536 maxgr 0.276
+[yft-spl-040-est-sc 284s] gr 61 fn 69 best 12425.0533 maxgr 0.143
+[yft-spl-040-est-sc 301s] gr 66 fn 74 best 12425.0528 maxgr 0.0163
+[yft-spl-040-est-sc 319s] gr 71 fn 79 best 12425.0527 maxgr 0.0338
+[yft-spl-040-est-sc 335s] gr 76 fn 84 best 12425.0526 maxgr 0.0361
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-spl-040-est-sc] nlminb: obj 12425.0526 conv 0 it 79 sec 346 max free grad 0.0105
+[yft-spl-040-est-sc-restart 2s] gr 1 fn 1 best 12425.0526 maxgr 0.0105
+[yft-spl-040-est-sc] restart: obj 12425.0526 max free grad 0.0105 (3 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Warning messages:
+1: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+2: In O - P :
+  longer object length is not a multiple of shorter object length
+3: In O - P :
+  longer object length is not a multiple of shorter object length

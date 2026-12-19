@@ -32,7 +32,9 @@ basis_poly <- function(k, r) { Q <- qr.Q(qr(legendre(seq(-1, 1, length.out = k),
 basis_poly_season <- function(k, r) { nd <- r %/% 4; stopifnot(nd * 4 == r); yr <- ceiling(seq_len(k) / 4); Py <- legendre(seq(-1, 1, length.out = max(yr))[yr], nd)
   S <- qr.Q(qr(cbind(1, contr.helmert(4))))[(seq_len(k) - 1) %% 4 + 1, ]; T <- do.call(cbind, lapply(seq_len(nd), function(i) Py[, i] * S))
   structure(qr.Q(qr(T)) * sqrt(k / r), share = NA_real_) }
-make_basis <- function(type, k, r) switch(type, ar5 = basis_ar1(k, r, 0.5), ar9 = basis_ar1(k, r, 0.9), spl = basis_spline(k, r), pol = basis_poly(k, r), pty = basis_poly_season(k, r))
+# Basis 5: one deviation per model year (indicator matrix; every quarter of a year gets that year'"'"'s deviation; quarter 1 of the series = first quarter of a year)
+basis_year <- function(k) { yr <- ceiling(seq_len(k) / 4); B <- matrix(0, k, max(yr)); B[cbind(seq_len(k), yr)] <- 1; structure(B, share = NA_real_) }
+make_basis <- function(type, k, r) switch(type, yr = basis_year(k), ar5 = basis_ar1(k, r, 0.5), ar9 = basis_ar1(k, r, 0.9), spl = basis_spline(k, r), pol = basis_poly(k, r), pty = basis_poly_season(k, r))
 # least-squares projection of full-rank deviations onto B
 project <- function(B, d) as.vector(qr.solve(B, d))
 

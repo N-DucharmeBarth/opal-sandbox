@@ -100,3 +100,7 @@ done
 [wcpo-ar9-020-est-sc 44s] gr 6 fn 7 best 4031.6023 maxgr 13.4
 [wcpo-ar9-020-est-sc 106s] gr 11 fn 16 best 4026.8284 maxgr 6.08
 [wcpo-ar9-020-est-sc 144s] gr 16 fn 23 best 4026.6659 maxgr 2.76
+[wcpo-ar9-020-est-sc 184s] gr 21 fn 30 best 4026.3158 maxgr 6.19
+[wcpo-ar9-020-est-sc 222s] gr 26 fn 36 best 4026.2048 maxgr 2.6
+[wcpo-ar9-020-est-sc 276s] gr 31 fn 45 best 4026.1561 maxgr 2.73
+[wcpo-ar9-020-est-sc 324s] gr 36 fn 50 best 4026.0300 maxgr 0.712

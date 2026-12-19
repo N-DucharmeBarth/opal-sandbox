@@ -401,3 +401,22 @@ Warning messages:
 [yft-ar9-020-fixed-sc] built 14.7s fixed 52 k_re 20 load 4.3
 [yft-ar9-020-fixed-sc] start objective 12457.0356
 [yft-ar9-020-fixed-sc 1s] gr 1 fn 1 best 12457.0356 maxgr 34.9
+[yft-ar9-020-fixed-sc 12s] gr 6 fn 7 best 12455.9179 maxgr 14.5
+[yft-ar9-020-fixed-sc 28s] gr 11 fn 14 best 12455.1777 maxgr 9.68
+[yft-ar9-020-fixed-sc 41s] gr 16 fn 20 best 12455.0151 maxgr 2.4
+[yft-ar9-020-fixed-sc 53s] gr 21 fn 25 best 12455.0045 maxgr 0.593
+[yft-ar9-020-fixed-sc 67s] gr 26 fn 31 best 12454.9889 maxgr 0.428
+[yft-ar9-020-fixed-sc 79s] gr 31 fn 36 best 12454.9754 maxgr 0.253
+[yft-ar9-020-fixed-sc 90s] gr 36 fn 41 best 12454.9708 maxgr 0.397
+[yft-ar9-020-fixed-sc 102s] gr 41 fn 46 best 12454.9692 maxgr 0.269
+[yft-ar9-020-fixed-sc 115s] gr 46 fn 51 best 12454.9672 maxgr 0.0662
+[yft-ar9-020-fixed-sc 127s] gr 51 fn 56 best 12454.9661 maxgr 0.11
+[yft-ar9-020-fixed-sc 137s] gr 56 fn 61 best 12454.9653 maxgr 0.0296
+[yft-ar9-020-fixed-sc 148s] gr 61 fn 66 best 12454.9649 maxgr 0.126
+[yft-ar9-020-fixed-sc 159s] gr 66 fn 71 best 12454.9646 maxgr 0.0816
+[yft-ar9-020-fixed-sc 170s] gr 71 fn 76 best 12454.9643 maxgr 0.0184
+[yft-ar9-020-fixed-sc 181s] gr 76 fn 81 best 12454.9642 maxgr 0.00872
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-ar9-020-fixed-sc] nlminb: obj 12454.9642 conv 0 it 77 sec 185 max free grad 0.00669

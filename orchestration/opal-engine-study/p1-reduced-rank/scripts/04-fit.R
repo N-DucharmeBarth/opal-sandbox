@@ -8,7 +8,7 @@ x <- if (model == "yft") suppressMessages(yft_x(sg == "fixed")) else wcpo_x(sg =
 se_fixed <- NULL
 if (SC) { po <- mk_obj(x, random = NULL); H <- po$he(po$par); H <- (H + t(H)) / 2; ev <- eigen(H, symmetric = TRUE); ev$values <- pmax(ev$values, 1e-8 * max(ev$values))
   V <- ev$vectors %*% (t(ev$vectors) / ev$values); se_all <- sqrt(diag(V)); names(se_all) <- names(po$par); se_fixed <- se_all[names(se_all) != "rdev_y"]; rm(po, H, ev, V); invisible(gc()) }
-d0 <- x$parameters$rdev_y; k <- length(d0); B <- make_basis(type, k, r); z0 <- project(B, d0)
+d0 <- x$parameters$rdev_y; k <- length(d0); B <- make_basis(type, k, r); r <- ncol(B); z0 <- project(B, d0)
 proj_var_lost <- var(d0) - var(as.vector(B %*% z0)); R <- list(label = lab, k = k, r = r, type = type, sigma = sg, share = attr(B, "share"), var_full = var(d0), var_lost = proj_var_lost, rdev_full = d0, rdev_proj = as.vector(B %*% z0), load_start = load1())
 x <- with_basis(x, B, z0)
 if (FZ) x$random <- NULL   # coefficients as penalised fixed effects (MFCL style): the N(0, sigma_R^2) prior is the penalty
@@ -38,4 +38,6 @@ if (R$sec_total < cap) { t0 <- Sys.time(); Hn <- matrix(0, length(free), length(
   Hn <- (Hn + t(Hn)) / 2; ev <- eigen(Hn, symmetric = TRUE, only.values = TRUE)$values; R$hess_eig_range <- range(ev); R$pdHess <- all(ev > 0); R$hess_sec <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
   R$se_sigma <- tryCatch({ V <- solve(Hn); s <- which(names(th)[free] == "log_sigma_r"); if (length(s)) sqrt(V[s, s]) else NA }, error = function(e) NA)
   cat(sprintf("[%s] pdHess %s eig range %.3g %.3g (%.0f s)\n", lab, R$pdHess, ev[length(ev)], ev[1], R$hess_sec)) }
+if (!FZ) tryCatch({ H <- as.matrix(obj$env$spHess(obj$env$last.par.best, random = TRUE)); H <- (H + t(H)) / 2; e <- eigen(H, symmetric = TRUE); R$re_hess_eig <- rev(e$values)[1:min(5, r)]; R$re_hess_cond <- max(e$values) / min(e$values)
+  v <- e$vectors[, ncol(e$vectors)]; R$re_hess_minvec_z <- v; R$re_hess_minvec_top <- order(-abs(v))[1:3] }, error = function(e) NULL)
 R$load_end <- load1(); R$hwm <- hwm(); saveRDS(R, file.path(P1, "output", paste0("fit-", lab, ".rds"))); cat("done\n")

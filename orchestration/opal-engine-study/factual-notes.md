@@ -60,4 +60,14 @@ Known caveats per run, things a reader could misread, and where sources disagree
 * **P2** (state-space prototype): see "Things a reader could misread" (prototype times, k counts states, compression off, Pope/posfun untested). Load 1.0-1.5, one run at a time; one seed.
 * **P4** (WCPO MCMC pilot): **no draws**. Stopped at the 2 h cap with both chains at warm-up iteration 150 of 400 (load about 3 with 2 chains). No R-hat, ESS, divergences, out-of-bounds or #351-region numbers; the wide-prior rerun was not done. The "250-700 gradients per warm-up iteration" is inferred from wall time and the in-chain gradient time (0.042 s), not counted. A 1-chain 30 + 10 probe (all 10 draws divergent, step 0.0039, 41 leapfrogs) is too short to adapt and not representative. sigma_R was fixed at 0.6 (as in `opal_baseline_map`), so the sigma_R funnel was not exercised. 26 sampled parameters (log_B0, 4 log_cpue_q, 21 par_sel) have no proper prior (`priors` empty), so the posterior may be improper in those directions. The fixed-effect metric came from the penalised Hessian with condition 5.3e7.
 
-P1, P3 and PY entries to be added when their results are in.
+* **P3** (WCPO convergence and tape diet):
+  * The converged WCPO fit (stage 3) holds the last 8 deviations at 0, `par_sel[16]` and `[19]` at their penalised values and sigma_R at 0.6: it is **not** the free Laplace fit. Which of the three holds is necessary was not separated in the main run (follow-up pending). Its B0 775,520 and depletion 0.187 are at sigma_R 0.6.
+  * The stage 2-3 fits ran three at a time (load 3-6): their wall times (2764 s for stage 3) are not quiet-machine times; per-iteration time alone is about 65 s on the reduced engine.
+  * All fits except stage 1 used the reduced (tape-diet) engine; objective identical to 1e-12, so same problem.
+  * "Converged" passes the gradient check only at h <= 1e-5 and the finite-difference Hessian is positive definite only at h = 1e-5 (indefinite at 1e-4): the Laplace objective is very curved; the cause (0.5 log det jumping by 0.27 for a 3e-3 step) was not found.
+  * The sigma_R scan is at one set of fixed effects (the penalised optimum).
+  * Terminal deviations are not among the near-singular directions; mapping them to 0 does not remove the small eigenvalues. This corrects the earlier expectation (parent's and the P3 brief's) that terminal or early deviations were the ill-posed directions.
+  * Tape timings: this container's Laplace gradient on the base engine (72.5 s) is twice W's (35 s); compare ratios within P3 only. `p3-lik` covers the multinomial likelihood only (both datasets use it), not Dirichlet or DM; `p3-dyn` assumes time-invariant selectivity and weights.
+  * MakeTape per step (in the brief) was not tried: the vectorised loop already leaves the population part at 8.7% of WCPO's tape.
+
+P1 and PY entries to be added when their results are in.

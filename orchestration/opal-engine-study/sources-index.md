@@ -16,7 +16,7 @@ Short names: **RUN** the original io-yft random-effect/MCMC run; **V** engine va
 | W | `claude/opal-engine-study-wcpo-levers` (copy without two 4 MB rds on `claude/opal-engine-study`) | `opal-engine-study/w-wcpo-levers/` | b69f483b + zero-cell patch |
 | P1, PY | `claude/opal-engine-study-p1-reduced-rank` | `opal-engine-study/p1-reduced-rank/` | b69f483b + zero-cell patch + `p1-basis.patch` |
 | P2 | `claude/opal-engine-study-p2-state-space` (copy on `claude/opal-engine-study`) | `opal-engine-study/p2-state-space/` | standalone RTMB prototype, not opal |
-| P3 | `claude/opal-engine-study-p3-tape-wcpo` | `opal-engine-study/p3-tape-wcpo/` | b69f483b + zero-cell patch + `p3-*.patch` |
+| P3 | `claude/opal-engine-study-p3-tape-wcpo` (copy on `claude/opal-engine-study` when final) | `opal-engine-study/p3-tape-wcpo/` | b69f483b + zero-cell patch + `p3-*.patch` |
 | P4 | `claude/opal-engine-study-p4-wcpo-mcmc` (copy on `claude/opal-engine-study`) | `opal-engine-study/p4-wcpo-mcmc/` | b69f483b + zero-cell patch |
 | study | `claude/opal-engine-study` | `opal-engine-study/` | report, issue drafts, briefs, STATUS |
 
@@ -119,13 +119,15 @@ Short names: **RUN** the original io-yft random-effect/MCMC run; **V** engine va
 |---|---|---|
 | reduced-rank bases (AR(1) eigenbasis, B-spline, MFCL-style orthogonal polynomials penalised and Laplace): cost, convergence on io-yft and WCPO, smoothing loss, AIC, quantities | P1 `results.md`, `p1-basis.patch`, `scripts/`, `output/` (pending final) | reduced-rank option |
 | state-space prototype: T^1.04 per outer iteration; current form k^2; sparse Cholesky confirmed; compression off for sparse; fits in seconds; opal change assessment | P2 `results.md` (section 8b), `scripts/model.R`, `00-simdata.R`, `01-measure.R`, `02-analyse.R`, `03-fit.R`, `output/table.csv`, `exponents.csv`, `sparsity-T256.csv`, `fit-*.rds`, figures `output/cost-vs-T.png`, `output/sparsity-T256.png` | state-space option (prototype, not opal) |
-| tape profile by component and reductions | P3 `results.md`, `p3-*.patch` (pending final) | tape diet |
+| tape profile by component (WCPO: weight compositions 58.6%, length 14.5%, dynamics/growth/selectivity 26.4%) and exact reductions (WCPO tape -44%, io-yft -58%; WCPO outer iteration 108 -> 61 s, memory 3.0 -> 1.6 GB) | P3 `results.md` (P3b), `p3-pre-fixed-parameters.patch`, `p3-lik-multinomial.patch`, `p3-sel-batched-pla.patch`, `p3-dyn-vectorised.patch` (`p3-comp-batch-rebin.patch` negligible, not kept), `scripts/32-*`, `33-*`, `34-figure.R`, `38-summarise-timing.R`, figure `fig-tape-share-by-component.png` | tape diet buys about half of each Laplace call; not the iteration count or the k^2 order |
 
 ## 11. WCPO convergence and the deviation window
 
 | claim | source | what it shows |
 |---|---|---|
-| near-singular inner directions (adjacent-quarter contrasts), informativeness per deviation, treatments, data-driven rule | P3 `results.md` (pending final) | ill-posed directions |
+| near-singular inner directions are within-year recruitment contrasts (2004 Q1/Q2, 2002, 1999-2000), none terminal or early; negative data curvature; sigma_R scan (minimum near 0.65-0.70, inner problem breaks above 0.75-0.8); flat Schur directions par_sel 16 and 19 | P3 `results.md` (P3a), `scripts/31-eigen.R`, `41-sigma-scan.R`, `36-dircheck.R`, `37-roughness.R`, `39-jump.R`, `40-eigjump.R`, `43-fdcheck.R` | why WCPO fails |
+| WCPO Laplace converges with the last 8 deviations at 0, par_sel 16 and 19 fixed and sigma_R fixed 0.6 (31 iterations; max gradient 2.7e-5 after a Newton step; B0 775,520, depletion 0.187); not with sigma_R free | P3 `results.md` (refit table), `scripts/31-laplace-fit.R`, `31-post.R`, `42-fit-table.R`, `35-newton-*.R`, `logs/` | conditional convergence |
+| informativeness per deviation, data-driven window rule, separating the three fixes | P3 follow-up subsection "Deviation window evidence" (pending) | issue input |
 | reduced-rank WCPO fits converge | P1 `results.md` (pending final) | basis as a fix |
 | one deviation per year | PY: P1 `results.md` subsection "per-year deviations" (pending) | per-year option |
 

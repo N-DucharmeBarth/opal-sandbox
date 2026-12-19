@@ -783,3 +783,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 03:53: #347 final check READY at c32965f4 (84cc3d7). Force-with-lease 347-setup-start-messages e7bb9934 -> c32965f4. Reviews complete; waits for the user to open.
 - 03:59: #350 round-2 fixes at tmp-350-round2 afe74f64 (build outside tryCatch + gc; attach_retried in compare/multistart; classed inform). Fix check sent to KJPBB; worker updating pr-draft.
 - 04:00: #350 pr-draft updated for round 2 (sandbox fa5b58d).
+- 04:35: #350 round-2 fix check READY at afe74f64 (fba29c3) with F1 test-only (inform class not asserted). Worker adding class assertion + N4 test + Rd line; I check the tests-only diff.

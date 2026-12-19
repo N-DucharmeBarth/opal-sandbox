@@ -15,7 +15,7 @@ Results of the sandbox engine study (opal 361e3e9; io-yft with 256 recruitment d
 
 **Measured costs on io-yft for planning**: penalised fit 95 s; Laplace fit with items 1-3 about 8 min; corrected SEs about 2 min (sdreport about 50 min); NUTS (dense metric from the fitted Hessian, 4 x 1500, adapt_delta 0.9) 87 min on 4 cores.
 
-**Scale.** With log recruitment deviations as the random effects the inner Hessian is 99% dense, and on the io-yft tape the Laplace gradient grows as about k^1.5 in the number of random effects (0.7 s at 32, 15.2 s at 256). About 1000 such random effects is not shown to be practical, and the back end is untested beyond about 300; larger models need a sparser formulation (stage 1b). WCPO bigeye (268 random effects, 3.7M tape) costs 2-3 min per outer iteration, an estimated 2-3 h per fit.
+**Scale.** With log recruitment deviations as the random effects the inner Hessian is 99% dense, and on the io-yft tape every Hessian-based Laplace cost grows as about k^2 in the number of random effects over k = 256-2048 (measured on a mirror-tiled io-yft; memory 8.4 GB at 2048). A fit is practical to about k = 500; at 1000 it takes about 2.2 h with the fast driver (estimated), at 2000 about 9 h. The zero-cell skip cuts the constant, not the order; larger models need a sparser formulation (stage 1b). WCPO bigeye (268 random effects, 3.7M tape) costs 2-3 min per outer iteration, an estimated 2-3 h per fit.
 
 **Bias adjustment** must follow the estimation mode (separate issue): b = 1 for Laplace and MCMC; SS3 ramps carried into random-effect fits move B0 by 2-9% at the model's sigma_R.
 

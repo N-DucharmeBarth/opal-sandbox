@@ -11,6 +11,7 @@ Revision of the shared report's sections, for the parent to fold into the Claude
 | A | `claude/opal-engine-study-bias-adj` | `orchestration/opal-engine-study/a-bias-adjustment/` |
 | B | `claude/opal-engine-study-engine-bugs` | `orchestration/opal-engine-study/b-engine-bugs/` |
 | Z | `claude/opal-engine-study-zero-cell` | `orchestration/opal-engine-study/z-zero-cell-osa-sim/` |
+| S | `claude/opal-engine-study-scaling` | `orchestration/opal-engine-study/s-scaling/` (synthetic scaling, k = 256-2048) |
 | R | `claude/opal-engine-study-review` | `orchestration/opal-engine-study/r-review/` (independent review: `review.md`, `snippets/`, `output/`) |
 
 All on opal upstream `dev` 361e3e9 (B also on 8ee5dd9: identical files and numbers), R 4.6.2, RTMB 2.0, TMB 1.9.25, SparseNUTS 1.0.2, 4 cores, 15 GB. Wall times taken while other jobs shared the cores are marked "under load"; iteration and call counts are load-free.
@@ -26,7 +27,7 @@ Status: checked by the independent review (R; Opus, unanchored, reproducing each
 5. **Skipping zero-count composition cells is exact** and cuts the tape 7-25% and gradient time up to 39%; OSA residuals and simulation are unchanged (measured; V Task 4, Z).
 6. Management quantities agree across estimation modes once sigma_R and bias adjustment are matched: B0 and MSY within about 1-2%. Terminal depletion from penalised and Laplace fits is 3-7% below the NUTS posterior: a plug-in at the modes of the deviations against a marginal summary, not mode against mean (the posterior is nearly symmetric); a marginal estimate from a Laplace fit needs TMB's epsilon method or draws (measured; A, review).
 7. **Standard errors without the 50-min sdreport**: the Schur-complement SE of log sigma_R is 30% too large, but replacing its row and column with a central difference of the Laplace gradient (2 gradient calls, about 2 min) brings all 53 SEs within 0.89-1.06 of sdreport's (measured; review).
-8. **Scaling**: on the same tape the Laplace gradient grows as about k^1.5 in the number of random effects (0.7 to 15.2 s from 32 to 256), so about 1000 log-recruitment random effects is not shown to be workable; the cost comes from the dense log R formulation, and the back end itself was not tested (measured; review).
+8. **Scaling**: every Hessian-based cost of a Laplace fit grows as about k^2 in the number of log-recruitment random effects over k = 256-2048 (first and steady inner Hessian k^2.01 and k^1.99; tape k^0.98; memory k^0.86, 8.4 GB at 2048; measured, S); the earlier k^1.5 was fitted over 32-256. A Laplace fit is practical to about k = 500 (outer iteration 3 min); at k = 1000 only with the fast driver (about 2.2 h for 13 iterations; estimated); k = 2000 is not practical (about 9 h fast, 4 days default; estimated). The zero-cell skip cuts the constant (outer iteration -16 to -24%), not the exponent; only a sparser formulation changes the order (§8).
 
 ## 2. Model and set-up
 
@@ -132,11 +133,26 @@ With sigma_R and bias adjustment matched, B0 and MSY agree to 1-2% across penali
 * **Zero-count composition cells** (V Task 4, `06-task4-zero-cells.R`, `t4-zero-cells.rds`): identical objective (relative 3e-15) and gradient (3e-12); tape -24% (io-yft, DM), -25% (bundled `io_yft_data`, DM), -23% (WCPO bigeye), -7% to -15% (other multinomial models); gradient time -37% and -39% (DM), -8% to -26% elsewhere, 0 where too small to time. `opal_osa()` residuals max difference 0 and simulation identical (Z). The class guard in the sandbox patch keeps the full density during OSA's re-tape but not in `opal_osa()`'s initial build; the proposal makes the shortcut depend on the build's purpose (estimation only), with no extra build or re-optimisation (full build 12.7 s on io-yft; Z `05-build-cost.R`).
 * **Harvest-cap candidate fix cost** (B `06-timing.R`): tape +49% opaka, +28% io-yft (age-based fit 899,982 -> 1,154,144, near the 1.2e6 gate in `test-atomic-matmul.R`), +9.6% WCPO bigeye; gradient +5-25% under load. User decision: not in stage 1a; a 1b design item with a target of at most 5% tape, decided with the catch equation (Baranov scope).
 
-## 8. Scaling and back end (estimated)
+## 8. Scaling and back end (measured to k = 2048, S; extrapolations estimated)
 
 Cost model: a Laplace outer iteration costs one inner Hessian of the deviations plus a gradient; with log R as the random effect the Hessian is 99.2% dense at the optimum (measured; review `s05`), so it costs about one reverse sweep of the tape per random effect. Measured on the io-yft tape with the last k deviations random (review `s12`): Laplace gradient 0.7, 1.7, 5.5, 15.2 s and first random-effect Hessian 2.7, 6.0, 13.4, 38.1 s at k = 32, 64, 128, 256, about k^1.5; peak memory 1.0-1.3 GB. The number of outer iterations depends on conditioning (13 to 154 above), not on size; fixed-effect SEs need 2 extra gradients (§3.3), not a 50-min sdreport. At 268 random effects and a 3.7M tape (WCPO bigeye, §6) an outer iteration costs 2-3 min.
 
-Estimated consequences: with the tape also growing with the series, about 1000 log-recruitment random effects means several minutes per gradient and hours to a day per fit; the earlier statement that about 1000 random effects remain workable is withdrawn: the Laplace gradient grows about k^1.5, and the back end is untested beyond about 300 random effects. Proposed follow-up (not run): a synthetic scaling run at 500, 1000 and 2000 deviations (a longer simulated series, or several stocks), timing build, first Hessian, gradient and memory with and without compression, on RTMB and, if available, one alternative back end. The density is a property of the log R formulation, not of RTMB: a state-space formulation (log N, log F as random effects, banded Hessian) is the route to larger models, and "stay on RTMB" is a separate decision that these measurements do not test (no other back end was run). NUTS cost per draw grows with tree depth (126 leapfrog steps per draw at 304 parameters, adapt_delta 0.9).
+**Synthetic scaling (S, `s-scaling/results.md`).** io-yft extended by mirror-tiling its time series (k = 256, 512, 1024, 2048; per-step data density unchanged, observations simulated from the bundled estimates; the k = 256 build reproduces the bundled objective), opal `dev` b69f483b, compression on, b = 1, every cost measured at fixed parameters (no fits). 4 shared cores, load 1.7-4.6: timings ±30%, exponents fitted over a factor of 8 in k.
+
+| k | tape lines | peak mem GB | first Hessian s | steady Hessian s | gradient s | outer iteration s | RE Hessian density |
+|---|---|---|---|---|---|---|---|
+| 256 | 948,691 | 1.43 | 41 | 3.9 | 22.9 | 34.5 | 0.992 |
+| 512 | 1,842,986 | 2.36 | 146 | 14.7 | 109 | 185 | 0.965 |
+| 1024 | 3,731,971 | 4.49 | 659 | 63.0 | 449 | 675 | 0.983 |
+| 2048 | 7,208,136 | 8.35 | 2,548 | 235 | ~1,600 (est.) | ~2,400 (est.) | 0.991 |
+
+Exponents (log-log, 95% interval): first Hessian 2.01 (1.82-2.19), steady Hessian 1.99 (1.87-2.11), build 2.09, tape 0.98, memory 0.86 (four sizes); gradient 2.15 and outer iteration 2.14 (three sizes, wide intervals, but tied to the steady Hessian by a stable ratio: gradient about 7 and outer iteration about 11.5 steady Hessians at every size). Inner Newton iterations do not grow with k (11-13) and converged from rdev = 0 here. The k^1.5 above was fitted over 32-256, before the Hessian dominates; over 256-2048 the order is k^2: about k reverse sweeps of a tape proportional to k, building a dense matrix.
+
+![Cost and peak memory against k (S). Filled points measured; open circles at 2000 estimated.](s-scaling/output/scaling.png)
+
+Practicality (estimated from the per-iteration cost and io-yft's 13 iterations with the fast driver, 133 with the default): **k about 500** practical (outer iteration 3 min, fit about 40 min fast, 6.8 h default); **k = 1000** about 10 min per iteration, 2.2 h (1.9-2.6) fast, 23 h default, so workable only with the fast driver and an overnight budget; **k = 2000** about 30 min per gradient, 9 h (7-10) fast, 4 days default, not practical. Memory binds next at about k = 4000 (15 GB; estimated). Iteration counts are assumed not to grow with k; SEs by sdreport would add far more (the 2-gradient Schur route of §3.3 avoids that). The zero-cell skip (applies cleanly to b69f483b; objective identical) changes the constant by a factor that does not trend with k (tape 0.86, steady Hessian 0.66-0.74, outer iteration 0.76-0.84; measured to k = 1024), not the exponent.
+
+The earlier statement that about 1000 random effects remain workable is replaced by the figures above. The density is a property of the log R formulation, not of RTMB: a state-space formulation (log N, log F as random effects, banded Hessian) or a reduced-rank recruitment basis changes the order; parallel Hessian columns divide the constant by the core count. "Stay on RTMB" remains a separate decision that these measurements do not test (no other back end was run). NUTS cost per draw grows with tree depth (126 leapfrog steps per draw at 304 parameters, adapt_delta 0.9).
 
 ## 9. Ranked changes
 
@@ -145,7 +161,7 @@ Estimated consequences: with the tape also growing with the series, about 1000 l
 3. Fast Laplace driver: warm start with the penalised deviations as the random effects' starting values, diagonal outer scaling with a final gradient check, exact bounds, Hessian compression; SEs from the Schur complement with a 2-gradient correction for variance parameters instead of sdreport (#340 comment, draft 3).
 4. MCMC: no optimiser bounds, proper priors on every sampled parameter, draws-outside-bounds diagnostic, dense metric from the fitted Hessian, data-poor selectivity (fleets without compositions; logistic widths below one bin) (draft 4).
 5. Skip zero-count composition cells in estimation builds only (draft 5).
-6. Stage 1b: state-space sparsity (the k^1.5 growth is the formulation's), reduced-rank bases, CPUE centring, parallel Hessian columns, a cost model including SEs (`stage-1b-notes.md`).
+6. Stage 1b: state-space sparsity (the k^2 growth is the formulation's), reduced-rank bases, CPUE centring, parallel Hessian columns, a cost model including SEs (`stage-1b-notes.md`).
 
 ## 10. Caveats
 

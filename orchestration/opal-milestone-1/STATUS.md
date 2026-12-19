@@ -804,3 +804,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 10:00: P3 done: WCPO Laplace converges only with sigma_R also fixed (stage 3); exact tape patches -44% WCPO / -58% io-yft tape, outer iteration -44%/-31%, iterations unchanged (p3-tape-wcpo/results.md). MFCL-vs-P1 polynomial differences sent to sub-orch for factual-notes.
 - 10:01: sub-orch: P3 follow-up (~1.5 h) for the skipped deviation-window items; P4 archived; waiting on P1 final + P3 follow-up before signalling Fable.
 - 10:11: P1 final (results.md on claude/opal-engine-study-p1-reduced-rank). Waiting on P3 follow-up, then Fable.
+- 10:12: decided to wait for P3 follow-up (<= ~2 h) before Fable, so the deviation-window evidence is in one pass.

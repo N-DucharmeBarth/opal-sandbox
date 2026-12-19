@@ -1,0 +1,235 @@
+# #337 follow-up: round-2 review (Opus stand-in for the Gemini round)
+
+Branch `337-followup` (fork) at `dc6f960d`, base upstream `dev` `b69f483b`.
+Scope: `git diff b69f483b...dc6f960d` and its callers, and the reordered
+articles. R 4.6.2 from the sandbox's prebuilt `/opt/renv46`, opal loaded with
+`pkgload::load_all()` from the checkout, `NOT_CRAN=true`,
+`OPAL_SOURCE_ROOT` set. Every finding was reproduced (verified) unless it
+says otherwise. Not re-reported: F1 and F2 of the fix check.
+
+Counts: blocking 1, should-fix 0, nit 4 (N0-N3), design questions 0 new
+(D1 and D2 repeat the first review's N6 and N1; kept for the record). See
+"New or repeat" at the end.
+
+## Blocking
+
+### B1. The extended overlay test now fails: chunk `r-plot` no longer defines `c2`, `models`, `labels`, `colours`
+
+`tests/testthat/test-io-yft-new-interface-refined.R:48` runs the article's
+chunk `r-plot` to build C2 and the three-model list. The reorder in
+`vignettes/io-yft-new-interface.qmd:465-479` moved that set-up into the new
+first chunk `r-cpue`; `r-plot` is now the single line
+`plot_biomass_spawning(models, labels = labels, colours = colours)`. The test
+is extended tier (`skip_unless_extended()`), so neither the default suite nor
+PR CI sees it.
+
+```r
+# chunk code as the test reads it
+env <- new.env(parent = globalenv())
+io_yft_chunk_code("r-plot")
+#> [1] "plot_biomass_spawning(models, labels = labels, colours = colours)"
+tryCatch(io_yft_eval_chunks("r-plot", env), error = function(e) conditionMessage(e))
+#> [1] "object 'models' not found"
+```
+
+The test file itself, `OPAL_EXTENDED_TESTS=true`, via `testthat::test_file()`:
+
+```
+── 1. Error ('test-io-yft-new-interface-refined.R:48:3'): the article's overlays
+Error in `eval(parse(text = io_yft_chunk_code(label)), env)`: object 'models' not found
+ 8.       └─opal::plot_biomass_spawning(models, labels = labels, colours = colours)
+```
+
+(the two other tests in the file pass.) Fix: evaluate `"r-cpue"` (which now
+holds C2's set-up) instead of `"r-plot"` at line 48, and update the comment
+"C2 through opal_from_legacy(), then the three plots". Then run the file with
+`OPAL_EXTENDED_TESTS=true` (about 2.5 min). The article renders, since the
+chunks run in order; only the test is affected.
+
+## Should-fix
+
+None.
+
+## Nits
+
+### N0. `io-yft-ss3-comparison.qmd`: stock-status numbers still come before "Stock status", and the new lead sentence says otherwise
+
+(Was S1 in my draft; downgraded after reading the first review, whose S1
+moved "Fits to the data" up and judged the lead sentence still reads. The
+fits now lead, which was the ask; what remains is wording and an optional
+move.)
+
+The new order is Fit → Fits to the data → How we got here → Multiple minima →
+Stock status → Summary. Before "Stock status" the reader already gets:
+
+* the bridge table (`bridge` chunk, line 612): "B0 / SS3 B0" and "Terminal
+  SSB / B0" for every bridge fit, SS3 and the truth, and the bullets after it
+  ("Held at SS3's selectivity, opal reproduces SS3's stock size", "move opal's
+  depletion from ... to ...");
+* `minima-table` (680) and the AGE-SF-NP and `arm-table` tables (853, 877):
+  B0 and terminal depletion by minimum;
+* `minima-trajectories` (781): "Spawning biomass (top) and static depletion
+  SSB / B0 (bottom) at AGE-SF's two minima, against SS3 and the simulated
+  truth" — the article's first SSB and depletion figure, before the main one
+  (`trajectories`, 899).
+
+Then the new "Stock status" opening (line 894) reads "The fits to the data
+above are the diagnostics of the model; the stock status it gives, and how it
+compares with SS3 and the simulated truth, follows", which is not true by
+then. Located with:
+
+```
+$ grep -n "^# \|label: bridge\|label: minima-trajectories\|label: trajectories" vignettes/io-yft-ss3-comparison.qmd
+437:# Fit
+477:# Fits to the data
+604:# How we got here
+612:#| label: bridge
+655:# Multiple minima {#sec-minima}
+781:#| label: minima-trajectories
+892:# Stock status
+899:#| label: trajectories
+951:# Summary
+```
+
+The other text checks out: no moved chunk uses a variable defined later
+(`sf_pred` and `ss3_like` are defined at 418-419, the rest in `setup`), and no
+later chunk reads a name the moved section now overwrites (`width` at 774 is
+an argument).
+
+Suggested fix: the user's choice; either
+(a) move "Stock status" to straight after "Fits to the data" (Fit → Fits to the
+data → Stock status → How we got here → Multiple minima → Summary), so the
+bridge and the minima read as sensitivity of a status already shown, and drop
+or reword the new opening sentence; or
+(b) keep the order and reword the opening to say that the bridge and the
+minima have already shown B0 and depletion by fit, and that this section
+compares the stored fit's trajectory with SS3's and the truth's.
+(a) puts the bridge's and the minima's diagnostics after status, (b) keeps
+stock-status numbers before the status section; the brief's "data, fits and
+diagnostics before stock status" does not settle which.
+
+### N1. Forward reference to `@sec-minima` in the Fit section
+
+`io-yft-ss3-comparison.qmd:444`: "(see the section on multiple minima,
+@sec-minima)" points two sections ahead; it was there before this PR, but the
+brief asks for no forward references. Either "(described in the section on
+multiple minima below)" or move the sentence to the minima section. Verified by
+reading (line shown by `grep -n "@sec-" vignettes/io-yft-ss3-comparison.qmd`:
+444, 978).
+
+### N2. `io-yft-new-interface.qmd`: the C2 comparison table (B0, depletion) precedes the fits to the data
+
+In "Setup, fit and comparison with C2", `r-compare` (line 447,
+`cache$refined$comparison`: likelihood terms, `B0` and depletion) still comes
+before the new CPUE-first overlays (`r-cpue`, 465). The prose leading into the
+plots now says "the fits to the data come first". Minor: moving `r-compare`
+after `r-recruitment`, or noting that the table's B0 and depletion are read
+against the plots, would make the section consistently diagnostics-forward.
+Verified by reading.
+
+### N3. Three cheap new tests skip in a plain local run
+
+The seven new tests in `test-selectivity-units.R` (from line 472) call
+`skip_on_cran()`. A plain `testthat::test_file()` without `NOT_CRAN`:
+
+```
+NOT_CRAN= Rscript ... test_file("tests/testthat/test-selectivity-units.R")
+#> tests 23-29: skipped = TRUE; the last new test ("the recorded selectivity
+#>   versions equal the adapter's") runs (2 expectations)
+```
+
+Fine for the fit-based ones (repository convention). "a fit without the record
+gives engine names, not an error" and the old-object half of "summary() names
+parameters at bounds" only read the bundled fit; they could drop the skip so
+the engine-label fallback runs everywhere. Optional.
+
+## Design questions (never blocking)
+
+### D1 (repeat of first review N6). `opal_compare()` labels every fit with the reference's record
+
+Documented in the new `@details`, but worth a decision: with fits whose
+selectivity versions differ (renamed, or a different form on the same estimated
+cells), the label is the reference's, not the fit's.
+
+```r
+# b: the same model with fleet_3's selectivity version renamed "fleet_3_alt",
+# par_sel[3] shifted by 1 from a's optimum
+as.data.frame(opal_compare(a = fit_a, b = fit_b, parameters = TRUE))[, c("fit", "largest_diff", "largest_diff_label")]
+#>   fit largest_diff largest_diff_label
+#> 1   a         <NA>               <NA>
+#> 2   b   par_sel[3]       fleet_3:peak
+.opal_sel_labels(fit_b)[["par_sel[3]"]]
+#> [1] "fleet_3_alt:peak"
+```
+
+Labelling each row from its own fit's record (`.opal_sel_labels(fits[[i]])`)
+costs one `opal_par_index()` per fit and would also cover a reference without a
+record. Either is defensible; the layout check already guarantees the same
+cells.
+
+### D2 (repeat of first review N1). `.opal_sel_active_versions()` reads the version map more loosely than the adapter
+
+It takes every selectivity row of a fleet, step-0 and month rows included;
+`.opal_version_lookup()` drops those. A fleet with a step-0 selectivity row of
+another version (or a fill row overridden in every step) gets `NULL` for the
+whole record: engine labels for all fleets, silently. Not a wrong label (the
+code comment says so), so not a bug; whether stage 5 should record per-fleet
+`NA` rather than dropping the whole vector is a forward-compatibility question
+for CONFIG-SPEC 5.12a. Plausible (not built: no verb writes such a map today).
+
+## Checked and found clean
+
+Every snippet was run against `dc6f960d`. "record = cfg" means
+`opal_estimates(fit)` was identical (or `all.equal`) to `opal_estimates(fit, cfg)`.
+
+* **Entry paths.** `opal_save()`/`opal_read()` round trip keeps the record
+  and the same table. An object from `dev` (#342 record without
+  `sel_versions`/`length_units`, simulated by removing them) gives engine
+  labels without `cfg` and full labels with `cfg` (the versions check is
+  skipped when there is no record). The bundled legacy fit gives engine labels.
+  `opal_update(x, map = , bounds = NULL)` keeps the record, and labels follow
+  the new map; `opal_update(x, data = )` drops the record
+  (`opal-lifecycle.R:49`), so stale versions cannot label new data.
+* **Shapes.** Mirror (`vary(cfg, "selectivity_length", "fleet_3",
+  by_mirror("fleet_1"))`): record `c("fleet_1", "fleet_2", "fleet_1")` equals
+  the adapter's; `par_sel[1]` covers `par_sel[1, 1]` and `par_sel[3, 1]` and is
+  one row, `fleet_1:l50`; record = cfg. One fleet (an `opal_config()` of
+  fleet_3 only): record = cfg, labels and `summary()` strings right. One
+  estimated element (opt name `par_sel`, not `par_sel[1]`): estimates,
+  `.opal_sel_labels()`, `.opal_sel_label_bounds()` and `opal_compare()` agree
+  on the name `par_sel`. Age basis on one fleet (`form(..., "selectivity_age",
+  "fleet_1", "logistic")` with length `"none"`): `sel_basis_f = c(2, 1, 1)`,
+  units `yr` for fleet_1 and `cm` for fleet_3, record = cfg. `length_units =
+  "mm"`: units `mm`, record = cfg. Sub-annual age grid: engine `min_age` is
+  the configuration's `min_age / dt` (`opal-legacy.R:1131, 1439`), so
+  `(min_age + 0:(n_age-1)) * dt` equals `.opal_sel_grid()`'s
+  `(min_age / dt + 0:(n_age-1)) * dt` for any `min_age`, `dt`.
+* **Other readers of `configuration$setup`.** Only `.opal_plot_meta()`
+  (`plot-meta.R:110`) and the new code read it, by field name; nothing
+  compares whole records, so the two new fields cannot change overlays.
+* **Extreme values.** At the engine bounds (±7) through
+  `opal_attach_fit()`: peak −129.2 / 224.2 cm, descending width 0.6348 /
+  696.1 cm, end 0.000911 / 0.9991, each printed by `summary()` as
+  `fleet_3:<slot> <value> [cm] (par_sel[k])`. (A peak of −129 cm at the lower
+  bound is #337's natural-range matter, not this PR's.)
+* **opal_compare schema.** `largest_diff_label` is present and `NA` for a
+  reference without a record, and absent without `parameters = TRUE`, as
+  documented.
+* **Articles.** `quickstart.qmd` (diagnostics section before spawning
+  biomass, no dangling text at the end) and the other user articles
+  (`opakapaka-fit-review`, `phased-estimation`, `projections`,
+  `assessment-tools`, `seasonal-cpue-impact`) put no stock status before
+  their diagnostics. No moved chunk in either io-yft article depends on a later
+  one (B1 is the test, not the render).
+
+## New or repeat (after reading `review.md` on `claude/opal-milestone-1-337-followup-review`)
+
+| Here | First review | Status |
+| --- | --- | --- |
+| B1 extended overlay test | S2's fix moved C2's set-up into `r-cpue`; the fix check ran plain `devtools::test()` (extended tests skipped) | **new** |
+| N0 stock status before "Stock status" | S1 (fits before status), fixed; lead sentence judged fine | follow-on, wording only |
+| N1 `@sec-minima` forward reference | noted as an existing link in S1 | repeat, low value |
+| N2 `r-compare` before the overlays | not raised | new |
+| N3 cheap tests skip without `NOT_CRAN` | not raised (suite run with `devtools::test()`) | new |
+| D1 reference's labels for every fit | N6 (plausible there; reproduced here) | repeat |
+| D2 loose version-map read | N1 | repeat |

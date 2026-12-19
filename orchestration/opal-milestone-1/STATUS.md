@@ -778,3 +778,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 02:44: issue draft 36 (wcpo_bet raw inputs: get_data('wcpo_bet') not build-ready, len_lower missing; start not finite) promoted to orchestrator branch; low priority, for the next user batch.
 - 02:47: #350 fix check READY (9e62909). Force-with-lease 350-attach-retry e268f7ec -> 45e327ea. Open-PR command to user. Opus stand-in round 2 started (output claude/opal-milestone-1-350-round2).
 - 03:13: #347 round-2 fixes at tmp-347-round2 db77548a; fix check sent to FHKph.
+- 03:35: #347 round-2 fix check: not ready, S1 direct-edit case (origin read from edited table). Ruling: option (a), table-origin wording + test. Sent to worker.

@@ -198,3 +198,13 @@ Warning messages:
   longer object length is not a multiple of shorter object length
 3: In O - P :
   longer object length is not a multiple of shorter object length
+[yft-ar5-020-fixed] pdHess TRUE eig range 0.374 2.46e+04 (139 s)
+done
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-ar5-080-fixed-sc] built 15.8s fixed 52 k_re 80 load 3.9
+[yft-ar5-080-fixed-sc] start objective 12407.3193
+[yft-ar5-080-fixed-sc 4s] gr 1 fn 1 best 12407.3193 maxgr 20.6
+[yft-ar5-080-fixed-sc 51s] gr 6 fn 8 best 12407.0765 maxgr 13
+[yft-ar5-080-fixed-sc 101s] gr 11 fn 16 best 12405.9540 maxgr 11.7

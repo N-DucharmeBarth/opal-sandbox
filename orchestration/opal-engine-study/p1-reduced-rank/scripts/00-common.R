@@ -24,7 +24,15 @@ basis_spline <- function(k, r, eps = 1e-2) {
   S <- S / mean(diag(Bs %*% S %*% t(Bs))); L <- t(chol(S))
   structure(Bs %*% L, share = NA_real_)
 }
-make_basis <- function(type, k, r) switch(type, ar5 = basis_ar1(k, r, 0.5), ar9 = basis_ar1(k, r, 0.9), spl = basis_spline(k, r))
+# Basis 3: orthonormalised Legendre polynomials in step (as MULTIFAN-CL: variable scaled to [-1,1], Gram-Schmidt), degree r-1,
+# columns scaled by sqrt(k/r) so that the average marginal variance of B z is sigma_R^2 when z ~ N(0, sigma_R^2 I).
+legendre <- function(x, n) { P <- matrix(1, length(x), n); if (n > 1) P[, 2] <- x; if (n > 2) for (j in 2:(n - 1)) P[, j + 1] <- ((2 * j - 1) * x * P[, j] - (j - 1) * P[, j - 1]) / j; P }
+basis_poly <- function(k, r) { Q <- qr.Q(qr(legendre(seq(-1, 1, length.out = k), r))); structure(Q * sqrt(k / r), share = NA_real_) }
+# Basis 4: year polynomial (degree d, d + 1 = r / 4) x season (4 quarters, orthonormal Helmert contrasts), tensor product, orthonormalised
+basis_poly_season <- function(k, r) { nd <- r %/% 4; stopifnot(nd * 4 == r); yr <- ceiling(seq_len(k) / 4); Py <- legendre(seq(-1, 1, length.out = max(yr))[yr], nd)
+  S <- qr.Q(qr(cbind(1, contr.helmert(4))))[(seq_len(k) - 1) %% 4 + 1, ]; T <- do.call(cbind, lapply(seq_len(nd), function(i) Py[, i] * S))
+  structure(qr.Q(qr(T)) * sqrt(k / r), share = NA_real_) }
+make_basis <- function(type, k, r) switch(type, ar5 = basis_ar1(k, r, 0.5), ar9 = basis_ar1(k, r, 0.9), spl = basis_spline(k, r), pol = basis_poly(k, r), pty = basis_poly_season(k, r))
 # least-squares projection of full-rank deviations onto B
 project <- function(B, d) as.vector(qr.solve(B, d))
 

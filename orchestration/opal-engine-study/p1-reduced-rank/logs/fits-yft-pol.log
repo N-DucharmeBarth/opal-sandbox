@@ -1,0 +1,13 @@
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-pol-020-fixed-sc] built 16.7s fixed 52 k_re 20 load 4.1
+[yft-pol-020-fixed-sc] start objective 12483.8078
+[yft-pol-020-fixed-sc 1s] gr 1 fn 1 best 12483.8078 maxgr 22.1
+[yft-pol-020-fixed-sc 13s] gr 6 fn 7 best 12483.2786 maxgr 27.8
+[yft-pol-020-fixed-sc 36s] gr 11 fn 15 best 12482.4708 maxgr 5.87
+[yft-pol-020-fixed-sc 52s] gr 16 fn 20 best 12482.3782 maxgr 0.69
+[yft-pol-020-fixed-sc 68s] gr 21 fn 27 best 12482.3664 maxgr 0.852
+[yft-pol-020-fixed-sc 79s] gr 26 fn 32 best 12482.3510 maxgr 0.646
+[yft-pol-020-fixed-sc 88s] gr 31 fn 37 best 12482.3429 maxgr 0.187
+[yft-pol-020-fixed-sc 99s] gr 36 fn 42 best 12482.3373 maxgr 0.287

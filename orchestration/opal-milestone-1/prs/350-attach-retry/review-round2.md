@@ -231,3 +231,67 @@ retry through `opal_fit()`, save and read, `opal_compare()`, refit),
 | `stopifnot()` length check inside the retry | N4, answered (internal only) | dropped as a repeat |
 | D1 finite, non-reproducing first attempt accepted silently | none | new |
 | D2 reuse the optimised runtime | Q2 | repeat |
+
+## Fix check (2026-12-19): fork `tmp-350-round2` at `afe74f64` (one commit on `45e327ea`)
+
+**Verdict: ready.** S1, S2, N2 and N4 are fixed. One test tightening is
+recommended but not blocking (F1).
+
+| Finding | Fix | Check |
+| --- | --- | --- |
+| S1 build inside the retry | `build_runtime()` / `attach_runtime()` split. The first build runs outside the `tryCatch()`. In the handler: `first <<- NULL`, `gc()`, then the second build. The double-failure error now says "(the second attach evaluation)" | New test: a `.opal_refit_runtime()` error propagates unchanged and the runtime is built once. Mutation M1 (build retried) caught. A build error in the *second* build propagates raw after the retry message; acceptable. M2 (`gc()` removed) survives; that is not testable and is fine |
+| S2 compare | `attach_retried` column: `NA` without a record, else `isTRUE(o$attach$retried)`; documented | New test `c(FALSE, TRUE)`; the existing `expect_named()` test is extended, not weakened. M4 caught |
+| S2 multistart | `.opal_inform("fit_attach_retry", ...)`; `.opal_multistart_one()` catches the class, records `retried` (also for starts that error), muffles the message. `attach_retried` column, in `.opal_multistart_core_columns` (reserved for `summarise()`) and in the docs | New test (kept and dropped starts, `expect_silent`). M5 (record FALSE) and M7 (no muffle) caught. Real path (mocked legacy attach, jitter starts, `keep = "best"`): every row `TRUE`, 0 messages printed (`fix1.R`) |
+| Reserved names | `attach_retried` added to the list and to the `summarise` docs | The existing clash tests are unchanged and pass. A user `summarise()` column named `attach_retried` now errors; nobody can depend on it yet |
+| N2 docs | `opal_fit()` roxygen and the internal comment name both triggers | Read; Rd regenerated |
+| N4 record | first line of the first error only | Real path: "first attach fails (mock)\nsecond line" is stored as its first line. M6 (full text) survives: no test has a multi-line error |
+
+### F1 (should-fix, test only; not blocking). The class of the retry message is not asserted on the real path
+
+Mutation M3 replaces `.opal_inform("fit_attach_retry", message_text)` with
+`message(message_text)`. All of `attach-random-start`, `multistart` and
+`opal-compare` still pass (290 expectations). The multistart test mocks
+`opal_fit()` and raises the classed condition itself. The real-path tests
+match only the text or suppress the message. Under that mutation, a real
+`opal_multistart()` would report `attach_retried = FALSE` for every start
+and print the message once per start.
+
+Fix (one line): in "opal_fit() retries a failed final attach ..."
+(`test-attach-random-start.R`), add `class = "opal_fit_attach_retry"` to
+the `expect_message()`.
+
+Optional, nit: one mocked error with a second line would cover N4 (M6).
+
+Nit: the class `opal_fit_attach_retry` is not named in any Rd. Mention it
+in `opal_fit()`'s details so users can muffle the message with
+`withCallingHandlers()`.
+
+### Mutations (`attach-random-start|multistart|opal-compare`, 290 expectations; unmutated: 0 failures)
+
+| Mutation | Result |
+| --- | --- |
+| M1 build retried on error | caught |
+| M2 `gc()` removed | survives (accepted) |
+| M3 `.opal_inform()` -> `message()` | **survives** (F1) |
+| M4 compare column always FALSE | caught |
+| M5 multistart records FALSE | caught |
+| M6 full error text recorded | survives (nit) |
+| M7 multistart does not muffle | caught |
+
+### Suite, size, time and memory
+
+- Full plain `devtools::test()` (no environment variables): 1298 tests,
+  13744 expectations, 0 failures, 0 errors, 21 skips (the same opt-in gates
+  as before).
+- Plain `opal_fit()` on opakapaka, fix (`afe74f64`) against dev
+  (`b69f483b`). Separate libraries, one process each, sequential, after the
+  suite finished:
+
+| model | `fit` identical (no `elapsed`) | identity identical | `attach` | `object.size` | serialized bytes | time | peak RSS (VmHWM) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| fixed effects | TRUE | TRUE | absent | 172808 = 172808 | 106414 = 106414 | 1.35 s / 1.44 s | 446 / 445 MB |
+| `rdev_y` random | TRUE | TRUE | absent | 150576 = 150576 | 94732 = 94732 | 57.4 s / 59.8 s | 3046 / 3045 MB |
+
+The time differences are within run-to-run noise in this container.
+
+Not re-run: R CMD check, and io-yft.

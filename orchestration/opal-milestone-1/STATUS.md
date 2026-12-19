@@ -810,3 +810,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 11:04: Opus fact-check of engine-study-final.md started (brief-f-fact-check.md e5363c4; ~1.5 h, 6-8 USD; output claude/opal-engine-study-fact-check).
 - 11:12: fact-check F done: 40 corrections, none changing a conclusion. Sub-orch applying them to engine-study-final.md; then I build the shared doc.
 - 11:15: engine-study-final.md final at claude/opal-engine-study-final e967bc0 (40 corrections applied). F and Fable archived; phase 2 devlog on main (26814ea). Subagent rebuilding the shared Claude Doc from it.
+- 11:35: shared Claude Doc rebuilt from engine-study-final.md (rev 42), retitled 'opal's estimation engine: random effects, MCMC and options for stage 1b'; 12 figures; diagnostics-forward; dated 2026-12-19. Link sent to user for review before sharing. Phase 2 complete.

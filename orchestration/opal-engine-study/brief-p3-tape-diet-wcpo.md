@@ -20,6 +20,10 @@ R: `bash shared/setup/install-r-opal-fast.sh > /tmp/install-r.log 2>&1`, environ
    * plus the flat selectivity parameters fixed at their penalised values;
    * plus `log_sigma_r` fixed at 0.6 (to see whether sigma_R is the free direction).
 3. Diagnostics first (convergence, inner Hessian condition, Schur pdHess, gradient check), then B0, terminal depletion and sigma_R against the penalised fit and W's stopping points.
+4. **Evidence for an opal issue** (the user wants an option to not estimate, or to tie, deviations at the start and end of the series where data do not inform them): report
+   * per deviation (year/quarter) a measure of how well the data inform it: the inner-Hessian diagonal (data part, i.e. minus the prior's 1/sigma_R^2) and its share (loading) in the small-eigenvalue directions, plus which data sources (each composition fleet, each index) see that cohort at selected ages; one table and one figure along the series;
+   * which treatment makes WCPO converge, comparing for the same years: (i) mapped off at 0, (ii) tied to the neighbouring estimated deviation (shared parameter via the map), (iii) tied to the stock-recruit curve with sigma_R shrinkage (i.e. kept random but with a tighter prior, say what);
+   * a simple data-driven rule that would have picked those years (e.g. cohorts born before the first, or after the last, composition observation that sees them at an age with selectivity above some threshold), and whether it matches the eigenvector evidence; check the same rule on io-yft (does it pick io-yft's terminal years too?).
 
 ## P3b: tape composition and reduction (WCPO and bundled `io_yft_data`)
 
@@ -32,7 +36,7 @@ R: `bash shared/setup/install-r-opal-fast.sh > /tmp/install-r.log 2>&1`, environ
 
 ## Order, budget and stop
 
-Set-up 30 min; P3a 2-2.5 h (fits capped); P3b 1.5-2 h; write-up 30 min. **Hard stop 5 h wall time from your start**; report what was reached. Commit and push after each stage.
+Set-up 30 min; P3a 2.5-3 h (fits capped); P3b 1.5-2 h; write-up 30 min. **Hard stop 5 h wall time from your start**; report what was reached. Commit and push after each stage.
 
 ## Output
 

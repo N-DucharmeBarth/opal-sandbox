@@ -1,3 +1,13 @@
 [wcpo-ar5-080-est-sc] built 22.8s fixed 27 k_re 80 load 3.1
 [wcpo-ar5-080-est-sc] start objective 4025.8297
 [wcpo-ar5-080-est-sc 13s] gr 1 fn 1 best 4025.8297 maxgr 36.1
+[wcpo-ar5-080-est-sc 247s] gr 6 fn 9 best 4023.8452 maxgr 5.34
+[wcpo-ar5-080-est-sc 451s] gr 11 fn 18 best 4023.5565 maxgr 6.39
+[wcpo-ar5-080-est-sc 622s] gr 16 fn 25 best 4023.4533 maxgr 2.22
+[wcpo-ar5-080-est-sc 775s] gr 21 fn 32 best 4023.4061 maxgr 12.7
+[wcpo-ar5-080-est-sc 944s] gr 26 fn 41 best 4023.3988 maxgr 1.24
+[wcpo-ar5-080-est-sc 1063s] gr 31 fn 47 best 4023.3958 maxgr 0.495
+[wcpo-ar5-080-est-sc 1220s] gr 36 fn 57 best 4023.2643 maxgr 5.13
+[wcpo-ar5-080-est-sc 1352s] gr 41 fn 63 best 4023.2234 maxgr 2.45
+[wcpo-ar5-080-est-sc 1467s] gr 46 fn 68 best 4023.2174 maxgr 0.638
+[wcpo-ar5-080-est-sc 1567s] gr 51 fn 73 best 4023.2169 maxgr 0.096

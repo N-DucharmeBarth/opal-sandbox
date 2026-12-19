@@ -218,3 +218,26 @@ In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
   number of items to replace is not a multiple of replacement length
 [wcpo-spl-040-est-sc] pdHess TRUE eig range 0.0282 2.02e+03 (519 s)
 done
+[wcpo-ar5-040-fixed-sc] built 20.7s fixed 26 k_re 40 load 3.3
+[wcpo-ar5-040-fixed-sc] start objective 4025.3874
+[wcpo-ar5-040-fixed-sc 5s] gr 1 fn 1 best 4025.3874 maxgr 8.98
+[wcpo-ar5-040-fixed-sc 124s] gr 6 fn 12 best 4025.1356 maxgr 1.71
+[wcpo-ar5-040-fixed-sc 196s] gr 11 fn 20 best 4025.1270 maxgr 2.44
+[wcpo-ar5-040-fixed-sc 297s] gr 16 fn 27 best 4025.0744 maxgr 6.06
+[wcpo-ar5-040-fixed-sc 396s] gr 21 fn 34 best 4024.8810 maxgr 4.73
+[wcpo-ar5-040-fixed-sc 489s] gr 26 fn 42 best 4024.7759 maxgr 0.739
+[wcpo-ar5-040-fixed-sc 571s] gr 31 fn 50 best 4024.7729 maxgr 0.154
+[wcpo-ar5-040-fixed-sc 626s] gr 36 fn 55 best 4024.7697 maxgr 0.149
+[wcpo-ar5-040-fixed-sc 682s] gr 41 fn 60 best 4024.7687 maxgr 0.378
+[wcpo-ar5-040-fixed-sc 734s] gr 46 fn 65 best 4024.7667 maxgr 0.14
+[wcpo-ar5-040-fixed-sc 786s] gr 51 fn 70 best 4024.7667 maxgr 0.14
+[wcpo-ar5-040-fixed-sc 837s] gr 56 fn 75 best 4024.7666 maxgr 0.139
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[wcpo-ar5-040-fixed-sc] nlminb: obj 4024.7666 conv 0 it 57 sec 858 max free grad 0.000263
+[wcpo-ar5-040-fixed-sc] pdHess TRUE eig range 0.244 1.38e+04 (463 s)
+done
+[wcpo-ar5-020-est] built 20.6s fixed 27 k_re 20 load 2.0
+[wcpo-ar5-020-est] start objective 4028.8757
+[wcpo-ar5-020-est 3s] gr 1 fn 1 best 4028.8757 maxgr 18.1

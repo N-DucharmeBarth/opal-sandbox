@@ -1,0 +1,9 @@
+[cur-T0064-F1-c1 2s hwm 0.25GB load 1.0] built 0.1s k=256 fixed=12 tape 32321
+[cur-T0064-F1-c1 3s hwm 0.29GB load 1.0] first Hessian 0.8s class dsCMatrix nnz(lower) 32896 density 1.0000 bandwidth(natural order) 255
+[cur-T0064-F1-c1 3s hwm 0.29GB load 1.0] steady Hessian 0.07s
+[cur-T0064-F1-c1 4s hwm 0.29GB load 1.0] inner from truth: 10 its 0.7s val 8726.67
+[cur-T0064-F1-c1 4s hwm 0.29GB load 1.0] Cholesky class dCHMsuper nnz(L) 65536 (lower H nnz 32896; ratio 1.99) super=FALSE
+[cur-T0064-F1-c1 5s hwm 0.29GB load 1.0] inner from default init: 10 its 0.7s val 8726.67 err FALSE
+[cur-T0064-F1-c1 6s hwm 0.29GB load 1.0] outer 1: fn 0.3s gr 0.3s
+[cur-T0064-F1-c1 7s hwm 0.29GB load 1.0] outer 2: fn 0.3s gr 0.5s
+[cur-T0064-F1-c1 7s hwm 0.29GB load 1.0] done

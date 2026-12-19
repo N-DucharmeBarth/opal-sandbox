@@ -355,3 +355,90 @@ Earlier reviews of PR 345:
 | N1, N3, N4, N5, N6 | new |
 | N2 | new. Related to PR 345 review S2 (one row per element), which fixed duplicates; this one is about missing rows |
 | Design questions | new |
+
+## Fix check (2026-12-19): `tmp-337-followup-fixes` at `dc6f960d`
+
+This checks one fix commit on `tmp-337-followup-rebased` `e4c3399`, which is
+`a57bda0c` rebased onto dev `b69f483b` (#346 merged).
+
+**Verdict: ready** (two new nits, neither blocking).
+
+### The rebase
+
+I compared `git diff 12864ad3 a57bda0c` with `git diff b69f483b e4c3399`.
+Apart from hunk offsets, the only difference is the `summary.opal_obj()`
+`@return` text and its `.Rd`. That text merges #346's list of fields with
+this PR's `at_bounds_labelled` sentence, and it reads correctly. No other
+content changed.
+
+### Each finding
+
+| Finding | Fix | Mutation check (revert the fix, run `test-selectivity-units.R`) |
+| --- | --- | --- |
+| S1 io-yft-ss3-comparison order | "Fits to the data" moved to just after "# Fit", before "How we got here" and "Multiple minima". Removed and added lines are identical apart from rewrapping the Stock status lead sentence, so it is a pure move | article. Rendered order: Fit / Fits to the data / How we got here / Multiple minima / Stock status / Summary. The moved section has no reference to minima, bridge models (SS3-SEL, LEN, AGE-SF-NP), "above"/"below" or `@sec` |
+| S2 io-yft-new-interface | `fit1-plots`: CPUE, then spawning biomass. Comparison: `r-cpue` (it now builds `c2`, `models`, `labels` and `colours`), then `r-plot` (SSB), then `r-recruitment`. The `colours` sentence moved to the first plot, and "as above" was removed | article. It renders (exit 0), and no text refers forward |
+| S3 compare schema | `largest_diff_label` is always present with `parameters = TRUE`: `NA` without the record or for non-selectivity elements. Roxygen, `.Rd` and CONFIG-SPEC were updated | **caught**: putting back the conditional column fails 1 test (plus 1 error) |
+| S4 tautology | removed | n/a |
+| S4 compare branch | deterministic: `opal_attach_fit()` with `par_sel[3]` + 5 gives `fleet_3:peak`, `log_B0` + 0.05 gives `NA`, the two results `rbind()`, and a reference without the record gives an `NA` column | covered by the S3 row |
+| S4 summary print | new test of `summary()` and its print, with `.opal_validation_current` mocked | **caught**: printing `x$at_bounds` fails 1 test |
+| S4 age path | new test on `io_yft_age_sf_fit.rds` via `opal_from_legacy()`: record equals `cfg`, unit `yr`, grid `mu` 3.625 | **caught**: dropping `* s$dt` fails 1 test |
+| N1 | comment in `.opal_sel_active_versions()` (the alternative chosen) | n/a |
+| N2 missing rows | a cell with no grid or no named slots gets an engine row. The `p4.R` probe with the record's `dt` removed now gives 49 of 49 rows (was 16) | **survives**: putting back `return(NULL)` fails no test (new nit F2) |
+| N3 | CONFIG-SPEC 5.12a now says only `summary()` and `opal_compare()` name the slots | n/a |
+| N4 | `@return` describes the engine-row fall-back | see new nit F1 |
+| N5 | quickstart lines rewrapped | n/a |
+| N6 | roxygen says the reference's record is used for the other fits | n/a |
+| Design questions | CONFIG-SPEC 5.12a: one version per fleet until stage 5, and stage-5 forms must register in `.opal_option_names()` | n/a |
+
+### New nits
+
+* **F1** (verified): the new `@return` says that for an engine row
+  "`version`, `slot` and `unit` are `NA`". For an element whose grid is
+  missing but whose version is known, the code (`R/opal-estimates.R:107-112`)
+  sets `version = version[k]`:
+
+  ```r
+  # p4f.R (fix head), io_yft with 10 age fleets, record's dt removed
+  #        label  version slot unit   estimate se engine_name
+  # 1 par_sel[1] fleet_01 <NA> <NA> -0.6075569 NA  par_sel[1]
+  ```
+
+  Keeping the version is the more useful behaviour, so say in `@return` that
+  `version` is `NA` only when it is not known.
+* **F2**: the N2 fix has no test. Add one: remove `dt` from a fitted age
+  model's record, as `p4f.R` does, and expect one row per estimated element.
+
+### Articles rendered
+
+All three render (quarto, fix-head library) with exit 0 and no error
+output: `quickstart.qmd`, `io-yft-ss3-comparison.qmd` and
+`io-yft-new-interface.qmd`. The heading orders are as above, and quickstart
+is unchanged from the first review apart from the rewrapping.
+
+### Tests
+
+The full suite was run with plain `devtools::test()`, no environment
+variables, on both the base and the fix head:
+
+| Tree | Tests | Failed | Errors | Skipped |
+| --- | --- | --- | --- | --- |
+| base `b69f483b` | 1292 | 0 | 0 | 21 |
+| fix `dc6f960d` | 1300 | 0 | 0 | 21 |
+
+The two skip lists are identical. The 21st skip, compared with the worker's
+earlier 20 on `12864ad3`, is `test-cleanup-338.R` "the default parameters of
+a data list cut to one index build with one q, each with a gradient (Gemini
+S1)". It calls `skip_unless_extended()` and was added on dev by #346. It is
+expected and does not come from this PR.
+
+### Memory (decision 4)
+
+Against `b69f483b`: `bench::mark(opal_obj(setup))`, alternating
+base and fix processes, three rounds each. `mem_alloc` is deterministic:
+
+| Model | base | fix | change |
+| --- | --- | --- | --- |
+| opakapaka (legacy cfg) | 1,535,904 B | 1,565,944 B | +2.0% |
+| io_yft (`opal_config(io_yft_obs)`) | 9,580,064 B | 9,590,560 B | +0.1% |
+
+The identity hashes are equal between base and fix for both models.

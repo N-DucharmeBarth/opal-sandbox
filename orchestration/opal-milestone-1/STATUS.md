@@ -781,3 +781,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 03:35: #347 round-2 fix check: not ready, S1 direct-edit case (origin read from edited table). Ruling: option (a), table-origin wording + test. Sent to worker.
 - 03:37: #350 round 2 (KJPBB, 3d0dda7): 0 blocking, 2 should-fix (retry wraps runtime build, no gc; attach record unread by compare/multistart). Fixes -> tmp-350-round2. #347 last fix c32965f4 sent to FHKph for check.
 - 03:53: #347 final check READY at c32965f4 (84cc3d7). Force-with-lease 347-setup-start-messages e7bb9934 -> c32965f4. Reviews complete; waits for the user to open.
+- 03:59: #350 round-2 fixes at tmp-350-round2 afe74f64 (build outside tryCatch + gc; attach_retried in compare/multistart; classed inform). Fix check sent to KJPBB; worker updating pr-draft.

@@ -1,0 +1,2 @@
+sigma_R scan (m): sigma_R | Laplace objective | 0.5 logdet | min inner eig | inner |grad|
+0.60 | 4031.9568 | 183.4932 | 0.8665 | 6.2e-12   (1/sigma^2 = 2.778)

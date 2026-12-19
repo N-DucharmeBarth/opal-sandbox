@@ -1,0 +1,9 @@
+top gradient components:
+[1]  4.701  3.159  2.419  1.315 -1.137
+[1] "par_sel[4]"    "log_B0"        "par_sel[1]"    "par_sel[7]"   
+[5] "log_cpue_q[1]"
+h +0e+00: Laplace 4030.4077 | joint, old modes 4089.1173 | joint, new modes 4089.1173 | 0.5 logdet 180.2145 | min eig 0.676 | max harvest rate 0.426 | max|dmode| 0.000
+h +1e-03: Laplace 4030.4018 | joint, old modes 4089.1356 | joint, new modes 4089.1234 | 0.5 logdet 180.2025 | min eig 0.673 | max harvest rate 0.427 | max|dmode| 0.002
+h +2e-03: Laplace 4030.4215 | joint, old modes 4089.1887 | joint, new modes 4089.1300 | 0.5 logdet 180.2156 | min eig 0.670 | max harvest rate 0.427 | max|dmode| 0.004
+h +3e-03: Laplace 4030.7003 | joint, old modes 4089.3162 | joint, new modes 4089.1373 | 0.5 logdet 180.4871 | min eig 0.667 | max harvest rate 0.428 | max|dmode| 0.006
+h +1e-02: Laplace 4031.3417 | joint, old modes 4092.7886 | joint, new modes 4089.2202 | 0.5 logdet 181.0455 | min eig 0.645 | max harvest rate 0.430 | max|dmode| 0.063

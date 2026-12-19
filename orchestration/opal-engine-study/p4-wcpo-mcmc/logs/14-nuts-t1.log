@@ -13,3 +13,8 @@ Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 420.
 Chain 2: Adjust your expectations accordingly!
 Chain 2: Iteration:   1 / 400 [  0%]  (Warmup)
 Chain 2: Iteration:  50 / 400 [ 12%]  (Warmup)
+Chain 1: Iteration:  50 / 400 [ 12%]  (Warmup)
+Chain 1: Iteration: 100 / 400 [ 25%]  (Warmup)
+Chain 2: Iteration: 100 / 400 [ 25%]  (Warmup)
+Chain 1: Iteration: 150 / 400 [ 37%]  (Warmup)
+Chain 2: Iteration: 150 / 400 [ 37%]  (Warmup)

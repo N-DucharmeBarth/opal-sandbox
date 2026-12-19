@@ -7,9 +7,15 @@ The follow-up to #337 step (b) (PR 345), on the plot record #342 added. Everythi
 * **The record.** `opal_obj(opal_setup(cfg))` already keeps a small record under `x$configuration$setup` (#342). It gains two entries: `sel_versions` (the active selectivity version of each fleet) and `length_units`. No table, form or grid is stored: the forms, bases and grids are in the engine's own data (`sel_type_f`, `sel_basis_f`, `len_mid`, `min_age`, `n_age`) and `dt` is already in the record.
 * **`opal_estimates(fit, cfg = NULL)`.** `cfg` is now optional: the versions come from the record and the forms and grids from the fit's data. A fit without the record (saved before this change, or made from a data list) and no `cfg` gives the engine's names (`par_sel[k]`) and values with no unit, not an error. A supplied `cfg` is still checked against the fit (`opal_estimates_config`), now including its selectivity versions against the record.
 * **`summary()`** of an `opal_obj` names a selectivity parameter at its bound by version and slot with its natural value (`fleet_3:peak 19.03 cm (par_sel[3])`) in `at_bounds_labelled` and in the printed fit check; `at_bounds` keeps the engine names.
-* **`opal_compare(parameters = TRUE)`** adds `largest_diff_label` (`fleet_3:peak`) when the reference fit has the record and the largest difference is a selectivity element; `largest_diff` and the differences stay on the engine scale.
+* **`opal_compare(parameters = TRUE)`** adds `largest_diff_label` (`fleet_3:peak`) always (the schema depends on the arguments only): it is `NA` where the reference fit has no record or the largest difference is not a selectivity element; `largest_diff` and the differences stay on the engine scale.
 * **CONFIG-SPEC 5.12a "Fit outputs"** now says what holds.
-* **Articles (text moves only).** `io-yft-ss3-comparison.qmd`: "Fits to the data" now comes before "Stock status", so stock status closes the article just before the summary (the comparison with SS3 still shows the management quantities). `quickstart.qmd`: the diagnostics section comes before "Inspect spawning biomass", with a lead sentence on each. The other user articles (io-yft-new-interface, opakapaka-fit-review, phased-estimation, assessment-tools, projections, seasonal-cpue-impact) already put fits and diagnostics before status. Both changed articles render.
+* **Articles (text moves only).** `io-yft-ss3-comparison.qmd`: "Fits to the data" now comes right after the fit (before "How we got here" and "Multiple minima", which show B0, depletion and trajectories) and so before "Stock status". `io-yft-new-interface.qmd`: CPUE is plotted before the spawning biomass, for the first model and for the three-model overlay (the `colours` sentence moved to the first overlay plot). `quickstart.qmd`: the diagnostics section comes before "Inspect spawning biomass", with a lead sentence on each. The other user articles (opakapaka-fit-review, phased-estimation, assessment-tools, projections, seasonal-cpue-impact) were checked by chunk order and already put fits and diagnostics before status. The three changed articles render.
+
+Closes #337.
+
+## Tests added or changed (review S4)
+
+The tautology is gone. New tests: the compare label with a second fit whose `par_sel[3]` is shifted by a known amount (`fleet_3:peak`), `NA` when the largest difference is `log_B0` or the reference has no record, the same columns in every case (rbind-able); `summary()` and its print with a current at-bounds record (mocked validation); the age-selectivity record path on the legacy io-yft age fit (`dt` 0.25, grid mean 3.625 yr, `opal_estimates(fit)` equals `opal_estimates(fit, cfg)`). Mutants checked: age grid without `* dt`, print back to engine names, label set to `NA` each fail a test.
 
 ## Numerical impact
 
@@ -29,7 +35,7 @@ My first version looked the versions up with `.opal_version_lookup()`, which exp
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally: `R CMD check` with the full test suite (vignettes skipped, `quarto` is not an installed R package here) gives 0 errors, 0 warnings and 2 notes, none from this change; the full suite gives 0 failures and 20 skips. The two changed articles were rendered with `quarto render`.
+- [x] `devtools::check()` passes locally: `R CMD check` with the full test suite (vignettes skipped, `quarto` is not an installed R package here) gives 0 errors, 0 warnings and 2 notes, none from this change; the full suite gives 0 failures and 20 skips. The three changed articles were rendered with `quarto render`.
 - [x] Regression / golden-output tests updated if outputs changed: no output changes
 - [x] Backward compatibility considered: fits and objects without the record keep working (engine labels)
 - [x] Roxygen documentation regenerated if signatures changed
@@ -46,10 +52,11 @@ Under `# opal (development version)`:
   `cfg` given is checked against the fit.
 - `summary()` of a fit made from a configuration names selectivity
   parameters at their bounds by slot, with their value in natural units, and
-  `opal_compare(parameters = TRUE)` adds `largest_diff_label` for a
-  selectivity element.
+  `opal_compare(parameters = TRUE)` always adds `largest_diff_label` (`NA`
+  where it does not apply).
 - Articles: the yellowfin cross-model comparison shows the fits to the data
-  before the stock status, and the quickstart puts the diagnostics before the
+  before B0 and stock status, the yellowfin interface article plots CPUE
+  before spawning biomass, and the quickstart puts the diagnostics before the
   spawning biomass.
 ```
 

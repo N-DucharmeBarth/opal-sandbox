@@ -779,3 +779,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 02:47: #350 fix check READY (9e62909). Force-with-lease 350-attach-retry e268f7ec -> 45e327ea. Open-PR command to user. Opus stand-in round 2 started (output claude/opal-milestone-1-350-round2).
 - 03:13: #347 round-2 fixes at tmp-347-round2 db77548a; fix check sent to FHKph.
 - 03:35: #347 round-2 fix check: not ready, S1 direct-edit case (origin read from edited table). Ruling: option (a), table-origin wording + test. Sent to worker.
+- 03:37: #350 round 2 (KJPBB, 3d0dda7): 0 blocking, 2 should-fix (retry wraps runtime build, no gc; attach record unread by compare/multistart). Fixes -> tmp-350-round2. #347 last fix c32965f4 sent to FHKph for check.

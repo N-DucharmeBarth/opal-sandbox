@@ -1,0 +1,2 @@
+"model","label","ref","test","fn_ref","fn_test","fn_rel","gr_rel_max","adrep_rel_max","n_adrep","n_dyn_depl","inf_fn_ref","inf_fn_test","inf_gr_nonfinite","simulate","load"
+"ioyft","adrep-baranov-ioyft","fixed=TRUE sel=batched zero_cells=TRUE dyn=walk catch=baranov_solve","fixed=TRUE sel=batched zero_cells=TRUE lik=lean dyn=ops catch=baranov_lean","14906.274781584","14906.274781584",1.22028436359773e-16,2.69631486992421e-16,449.249208679256,1028,257,1.78442106412832e+36,1.78442121898286e+36,0,TRUE,1

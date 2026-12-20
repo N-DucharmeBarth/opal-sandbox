@@ -1,0 +1,3 @@
+"model","label","ref","test","fn_ref","fn_test","fn_rel","gr_rel_max","adrep_rel_max","n_adrep","n_dyn_depl","inf_fn_ref","inf_fn_test","inf_gr_nonfinite","simulate","load"
+"wcpo","adrep-rec-vs-dev-wcpo","","fixed=TRUE sel=batched zero_cells=TRUE lik=lean dyn=ops catch=pope_cap_scalar dyn_skip0=FALSE","4087.1640833919","4087.1640833919",0,3.20755184565757e-12,1.66570081365479e-15,1076,269,NA,12884347.9929273,0,TRUE,1
+"wcpo","adrep-rec-vs-dev-wcpo","","fixed=TRUE sel=batched zero_cells=TRUE lik=lean dyn=ops catch=pope_cap_scalar dyn_skip0=TRUE","4087.1640833919","4087.1640833919",0,3.20755184565757e-12,1.25506874961735e-15,269,0,NA,12884347.9929273,0,TRUE,1

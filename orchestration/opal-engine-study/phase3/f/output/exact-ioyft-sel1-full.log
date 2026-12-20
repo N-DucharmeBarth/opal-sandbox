@@ -1,0 +1,52 @@
+Warning messages:
+1: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+2: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+ioyft: fn 14904.3986211938 |g|max 1530.4 inf_fn 1.78436e+36 nonfinite_inf_gr 0 sim TRUE load 1.00
+Warning messages:
+1: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+2: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+ioyft: fn 14904.3986211938 |g|max 1530.4 inf_fn 1.78436e+36 nonfinite_inf_gr 0 sim TRUE load 1.00
+Warning messages:
+1: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+2: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+ioyft: fn 14904.3986211938 |g|max 1530.4 inf_fn 1.78436e+36 nonfinite_inf_gr 0 sim TRUE load 1.00
+Warning messages:
+1: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+2: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+ioyft: fn 14904.3986211938 |g|max 1530.4 inf_fn 1.78437e+36 nonfinite_inf_gr 0 sim TRUE load 1.24
+Warning messages:
+1: In max(abs(x$adrep - ref$adrep)/pmax(abs(ref$adrep), 1e-08)) :
+  no non-missing arguments to max; returning -Inf
+2: In max(abs(x$adrep - ref$adrep)/pmax(abs(ref$adrep), 1e-08)) :
+  no non-missing arguments to max; returning -Inf
+3: In max(abs(x$adrep - ref$adrep)/pmax(abs(ref$adrep), 1e-08)) :
+  no non-missing arguments to max; returning -Inf
+ model           label
+ ioyft ioyft-sel1-full
+ ioyft ioyft-sel1-full
+ ioyft ioyft-sel1-full
+                                                                              ref
+ fixed=TRUE sel=batched zero_cells=TRUE purpose=full dyn=walk catch=baranov_solve
+ fixed=TRUE sel=batched zero_cells=TRUE purpose=full dyn=walk catch=baranov_solve
+ fixed=TRUE sel=batched zero_cells=TRUE purpose=full dyn=walk catch=baranov_solve
+                                                                             test
+  fixed=TRUE sel=batched zero_cells=TRUE purpose=full dyn=walk catch=baranov_lean
+ fixed=TRUE sel=batched zero_cells=TRUE purpose=full dyn=ops catch=baranov_solve 
+  fixed=TRUE sel=batched zero_cells=TRUE purpose=full dyn=ops catch=baranov_lean 
+          fn_ref         fn_test fn_rel   gr_rel_max adrep_rel_max   inf_fn_ref
+ 14904.398621194 14904.398621194      0 0.000000e+00          -Inf 1.784363e+36
+ 14904.398621194 14904.398621194      0 0.000000e+00          -Inf 1.784363e+36
+ 14904.398621194 14904.398621194      0 2.971434e-16          -Inf 1.784363e+36
+  inf_fn_test inf_gr_nonfinite simulate load
+ 1.784363e+36                0     TRUE 1.00
+ 1.784363e+36                0     TRUE 1.00
+ 1.784367e+36                0     TRUE 1.24
+EXACT PASS (<= 1e-10)

@@ -834,3 +834,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 08:23: D folded (fb328cb5). Told sub-orch F and T already running; no separate F2.
 - 09:35: asked monitor for stage-1b-issues.md snapshot (open issues by milestone with body heads, open PRs, closed since 12-01, milestones) on claude/opal-milestone-1-handover-review, input to handover part 2.
 - 09:40: snapshot delivery rerouted: monitor sends the full snapshot directly to the handover reviewer (GHXWB), which saves stage-1b-issues.md and replies 'saved'; my part-1 draft (with the 'not yet posted' list) kept in scratchpad to add at part-2 start.
+- 2026-12-20 11:47 T done (claude/opal-engine-study-p3t 49e6123, phase3/t/results.md): io-yft Laplace 96.8 -> 13.1 min (7.4x, dev+default vs recommended+fast driver); WCPO per-year map 75.8 -> 19.9 min (3.8x); no Laplace fit reaches max|grad| < 1e-3. Details sent to the engine-study orchestrator. Waiting on F.

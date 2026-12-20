@@ -30,10 +30,15 @@ adjustment computed from M.
 * Bias adjustment per settlement event from the map,
   `sigma_R^2 diag(M M')`, 0 for a deviation fixed at 0; by estimation mode
   (b = 1 when z is a random effect or sampled; the ramp only for penalised
-  fits). The initial-age deviations follow the same rule.
-* The specification (#296) states which step a deviation is indexed by. The
-  proposal: the step its recruits enter, with `years =` addressing in the
-  verbs (#347).
+  fits). The initial-age deviations follow the same rule. This is where the
+  reset to b = 1 lands, with contract v7 (decided 2026-12-20); 0.2.x gets
+  the Methot-Taylor helper, the aligned `init_bias_adj_a` default and a
+  warning only.
+* A deviation is indexed by its spawning step, as in stage 1a and as SS3
+  and MFCL do (decided 2026-12-20). CONFIG-SPEC and the verb documentation
+  say so in one sentence (the recruits of the deviation at step s enter at
+  step s + 1 under the legacy timing), and `years =` in the verbs (#347)
+  addresses the spawning year.
 * Contract v7: the estimated vector is z; lands before #309.
 
 ### Acceptance
@@ -242,13 +247,20 @@ configuration; no issue builds it); `opal_estimates()` and
 bounds on a configured object is an error naming the verbs. The purpose and
 Hessian compression are per-build settings.
 
+**#305 (cubic-spline selectivity).** Moves out of stage 1b (decided
+2026-12-20), to the stage DESIGN §8.2 gives it (after the April release).
+Its reason for being in 1b was to exercise slot counts set by option rows;
+#297's acceptance already registers a toy form that does. Remove it from
+the dependencies of #306, and from #296's list of stage messages lifted in
+1b (`stage_selectivity_form` keeps naming stage 5 for splines).
+
 **#307 (reference harness).** The comparison covers reported quantities:
 spawning biomass, the unfished trajectory, both depletions, recruitment,
 predicted catch and the ADREPORT values, not only objective, gradient and
 estimates. A phase 3 bug moved dynamic depletion by up to 96% with every
 objective test passing.
 
-**#308 (seasonal import).** Reword the mapping: `dt = 1` with catch pulses
+**#308 (seasonal import).** Decided 2026-12-20. Reword the mapping: `dt = 1` with catch pulses
 and season-dated observations at `(s - 1) / n_season`, annual ageing and
 recruitment, start-of-year biology. `dt = 1 / n_season` would turn a
 four-season model with annual ages into a quarterly-age model. Setup lifts
@@ -269,6 +281,16 @@ for variance parameters (#340 Part A, fast standard errors), with finite
 differences as fallback and check. A finite-difference Hessian is about
 twice the number of fixed effects in Laplace gradients per step: 106 on IO
 yellowfin, at 14-36 s each.
+
+**#351 (harvest-rate cap).** The full comment is in
+`proposed-refreshes.md` (B). In short: the scalar cap on fishing mortality
+is the form; milestone "Stage 1b: new engine"; built in #299 with the bound
+from #298. The scale of the penalty for infeasible catch is settled inside
+this issue (decided 2026-12-20), with an MCMC test as acceptance: a run
+without optimiser bounds whose draws reach infeasible catch stays finite,
+and its divergences and the share of infeasible draws are reported. No
+number is fixed in advance. MCMC without optimiser bounds (engine draft 4)
+is scheduled after this issue.
 
 **#352 (composition floor).** Milestone "Stage 1b: new engine", after #300,
 before #309. Proportion units under the default preset; the legacy preset

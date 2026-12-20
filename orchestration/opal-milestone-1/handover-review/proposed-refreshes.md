@@ -91,10 +91,10 @@ table 2.1.
 
 ### A8. Bias adjustment: no change
 
-The last paragraph stands. If the project lead takes the split proposed in
-`report-part2.md` section 4.5 (helper, aligned default and a warning now;
-the reset to b = 1 with contract v7), add: "For the Part A reference fits,
-b = 1 is set by hand and stated."
+The last paragraph stands, with one sentence added (decided 2026-12-20:
+the helper, the aligned default and a warning now; the reset to b = 1 with
+contract v7): "The reset comes with the stage 1b deviation map; for the
+Part A reference fits, b = 1 is set by hand and stated."
 
 ## B. A comment for #351 (harvest-rate cap)
 
@@ -129,8 +129,8 @@ superseded. Proposed comment:
 > * The penalty's scale. With infeasible catch the objective is finite but
 >   very large (about 4e6 to 1e24), because the penalty is on the uncapped
 >   demand while the capped stock keeps shrinking. A compressed penalty was
->   not tried. This is to settle before MCMC without bounds is described as
->   clean.
+>   not tried. It is settled inside this issue, with no number fixed in
+>   advance.
 > * It caps the largest rate at age: where it binds, ages below the bound
 >   are scaled too.
 > * The original failure point (largest rate 6.66 on the study's IO
@@ -138,6 +138,11 @@ superseded. Proposed comment:
 >   lowering log B0.
 > * The cap was not run through an inner solve started from an infeasible
 >   state.
+>
+> **Acceptance for the penalty scale.** An MCMC run without optimiser
+> bounds, on a model whose draws reach infeasible catch, stays finite; its
+> divergences and the share of draws with infeasible catch are reported.
+> MCMC without optimiser bounds is scheduled after this issue.
 >
 > **Where it lands.** With the stage 1b engine core (#299), the bound built
 > by setup (#298). Proposed milestone: "Stage 1b: new engine". Stage 1a's

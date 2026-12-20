@@ -388,6 +388,27 @@ go first.
    (today) or the step its recruits enter (N1).
 6. Whether #308's seasonal mapping is `dt = 1` with pulses (section 4.2).
 
+### Decisions (2026-12-20)
+
+The project lead accepted all six, relayed by the orchestrator:
+
+1. Bias adjustment: the helper, the `init_bias_adj_a` default and a warning
+   now. The reset to b = 1 for random-effect and MCMC fits comes with v7,
+   computed from the deviation map in N1. #340's reference fits set b = 1 by
+   hand and say so.
+2. #305 leaves stage 1b.
+3. Item 8 (MCMC without bounds) is scheduled after the cap.
+4. The penalty scale for infeasible catch is settled inside the #351 work,
+   with an MCMC test as acceptance. No number is fixed now.
+5. A recruitment deviation is indexed by its spawning step, as today and as
+   in SS3 and MFCL. N1 states this.
+6. #308 maps the old seasonal models as `dt = 1`, with catch pulses at
+   `(s - 1) / n_season`.
+
+Sections 4.2, 4.5 and 5 above are written as proposals; these decisions
+confirm them. `issue-drafts-part2.md`, `proposed-refreshes.md` and
+`design-amendments.md` carry the decided wording.
+
 ## 8. What I did not do
 
 * No runs. Every number is quoted from the engine report or the

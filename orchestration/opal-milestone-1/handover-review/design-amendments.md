@@ -65,6 +65,10 @@ already hold `recruitment.deviations` (`"per_step"`, `"per_year"`,
 `"per_event"`), and `estimate = FALSE` and `share` on the deviation rows
 express "fixed" and "tied" without a new column.
 
+**Also, §9, a new row** (decided 2026-12-20). "A recruitment deviation is
+indexed by its spawning step | As opal 0.2.0, SS3 and MULTIFAN-CL; the verbs
+address it by year."
+
 **Also.** §8.1 stage 7 ("L, the deviation map and `get_survivorship()`"):
 the deviation map moves to stage 1b; L stays in stage 7.
 
@@ -318,8 +322,6 @@ builds. Report §2.2 for the cap and the map.
   the series is the default: fixed at 0, tied to a neighbour, or left with
   the prior? A count rule finds the window; the treatments were not
   compared."
-* "Is a recruitment deviation indexed by the step of spawning or the step
-  its recruits enter? Stage 1a uses the first; users think in cohorts."
 * "When is the state-space mode worth building? Inside opal it works with
   known catch and stays sparse, but the Hessian build needs about 16 MB per
   composition observation (estimated), which stops IO yellowfin at about
@@ -331,8 +333,9 @@ untested.", by the same sentence followed by "Baranov with catch
 conditioned on is tested for penalised fits; a Laplace fit did not converge
 in the time allowed."
 
-**Evidence.** Report §3.1 "What keeps it open", §3.2, §3.3, §5.3; part 1
-finding 10.
+**Evidence.** Report §3.1 "What keeps it open", §3.2, §3.3, §5.3. The
+penalty scale is to be settled in #351 with an MCMC test as acceptance
+(decided 2026-12-20); the question stays until then.
 
 ## 11. §2 and §5.7: the age of the first age class
 

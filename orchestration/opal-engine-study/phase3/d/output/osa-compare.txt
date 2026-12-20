@@ -1,0 +1,26 @@
+rows 1989 1989 ; finite 1050 1050 
+max |residual difference| 1.963207e-12 ; same NA pattern TRUE 
+  dataset      family            source excluded failures   n     sdnr
+1    LF 4 multinomial RTMB marginal OSA      532        0 365 1.071934
+2    LF 5 multinomial RTMB marginal OSA      133        0  62 1.164743
+3    LF 7 multinomial RTMB marginal OSA      274        0 623 1.160396
+      lower    upper      mean       mar
+1 0.9994032 1.155903 0.4180531 0.6703631
+2 0.9897542 1.415480 0.3027453 0.6989625
+3 1.0993449 1.228681 0.4216891 0.6511483
+  dataset      family            source excluded failures   n     sdnr
+1    LF 4 multinomial RTMB marginal OSA      532        0 365 1.071934
+2    LF 5 multinomial RTMB marginal OSA      133        0  62 1.164743
+3    LF 7 multinomial RTMB marginal OSA      274        0 623 1.160396
+      lower    upper      mean       mar
+1 0.9994032 1.155903 0.4180531 0.6703631
+2 0.9897542 1.415480 0.3027453 0.6989625
+3 1.0993449 1.228681 0.4216891 0.6511483
+simulated cpue identical: TRUE  lf max diff: 0 
+    fit_objective fit_iter  fit_maxgrad fit_s      B0       dep   osa_s
+off      876.2017       30 0.0008932064 4.314 5118572 0.9828511 867.796
+rec      876.2017       30 0.0008932064 2.457 5118572 0.9828511 712.149
+    osa_load refit_objective refit_iter refit_maxgrad refit_B0 refit_dep
+off     4.96        905.6759         31  6.051852e-05  4829864 0.9851301
+rec     4.38        905.6759         31  6.051852e-05  4829864 0.9851301
+runtime proto (rec): purpose,zero_cells,rdev,bias_adj,fixed,sel,lik,dyn,dyn_skip0,state,catch,ops_schedule,fixed_values,version 

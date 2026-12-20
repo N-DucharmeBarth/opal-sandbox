@@ -821,3 +821,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 01:02: K done (fork tmp-engine-proto d2306d9; identity with options off; each option exact <= 3.2e-12). Started A session_01DnfY2KWsXD4yng3sV1RyJ2, B session_01DnfY2JHiinVj5iPEtMEJRR, C session_01DnfY2H2RBt2vxSsa9LFuPm.
 - 01:03: K archived (contract on claude/opal-engine-study-p3k ec65153, phase3/README.md). A-C already running.
 - 01:10: USER added worker E (operator-style schedule-driven walk, dyn='ops', DESIGN 5.1-5.3/5.8): session_01DnfY2JtSGaFBDvEHX9qnNq, brief prs/engine-synthesis/brief-p3e-operators.md. D gains walk-vs-ops dimension. Phase total ~65-90 USD.
+- 01:20: USER: D to run on Opus (not Sonnet); handover review part 2 widened (reconciled 1b plan across interface + engine streams, conflicts, DESIGN.md amendments in design-amendments.md; reads engine study now; ~3-4 h). Brief updated. Told sub-orch D is Opus.

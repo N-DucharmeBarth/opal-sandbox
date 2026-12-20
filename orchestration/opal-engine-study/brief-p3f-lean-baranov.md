@@ -1,5 +1,7 @@
 # Worker F2: lean catch-conditioned Baranov in opal (phase 3 follow-up)
 
+**Superseded (2026-12-20 08:21):** the parent started worker F from its own brief (`orchestration/opal-milestone-1/prs/engine-synthesis/brief-p3f-lean-baranov.md` on `claude/opal-milestone-1-orchestrator`, 4.5 h); this brief's random-state check and fallback rule were sent to F as additions. Kept for the record.
+
 Report to the engine-study orchestrator (session_01DnfY2J5J6dvSoQcfPPtUSm) with one short `send_message` when done or blocked, leading with the result. Read `CLAUDE.md`, `orchestration/opal-engine-study/phase-3-plan.md`, the contract `orchestration/opal-engine-study/phase3/README.md` (branch `claude/opal-engine-study-p3k`), and the results of B (`phase3/b/results.md` on `claude/opal-engine-study-p3b`: `baranov_solve`, x2.35 tape of lean Pope) and D (`phase3/d/results.md` on `claude/opal-engine-study-p3d`: rule 1(b), a removal declares whether it owns an interval; D3). You run alone in your own container: one job at a time; record the load average with every timing.
 
 **Fork rules**: `add_repo` N-DucharmeBarth/opal with push. Work on `tmp-engine-proto-f`, branched from the fork's `tmp-engine-proto-int` (b3b4047); push only that branch. Never push `dev` or `main`; never write upstream. Before each push `git fetch origin` and `git merge --ff-only origin/tmp-engine-proto-f`. Options off must stay bit-identical to dev (the contract's identity test before every push). Sandbox results on `claude/opal-engine-study-p3f`, folder `orchestration/opal-engine-study/phase3/f/`.

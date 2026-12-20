@@ -828,3 +828,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 04:23: A done (fork tmp-engine-proto-a; claude/opal-engine-study-p3a). Waiting on B, then D (Opus).
 - 04:50: B done (claude/opal-engine-study-p3b): recommends pope_cap_scalar, tape +0.5-2.6% (meets #351's <= 5%), exact when slack, finite when infeasible. D (Opus) started.
 - 05:00: USER: add timing worker T after D (end-to-end fit wall times dev vs fast driver vs tape savings vs both; io-yft and WCPO per-year; Laplace and penalised; unloaded). Brief prs/engine-synthesis/brief-p3t-timing.md; created when D finishes.
+- 06:05: USER DECISION: production lean loop must allow time-varying selectivity, keep the unfished trajectory (no skip0), and work with Baranov as well as Pope. Sent to D (gains with skip0 off + per-step sel; lean Baranov if feasible) and sub-orch (binding notes; T recommended set).

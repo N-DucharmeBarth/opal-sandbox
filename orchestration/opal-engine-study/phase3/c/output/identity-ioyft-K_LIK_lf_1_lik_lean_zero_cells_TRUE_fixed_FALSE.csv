@@ -1,0 +1,2 @@
+"model","label","options","fn_dev","fn_proto","fn_identical","gr_identical","fn_rel","gr_rel_max","same_par_names","load"
+"ioyft","ioyft-K_LIK_lf_1_lik_lean_zero_cells_TRUE_fixed_FALSE","lik=lean;zero_cells=TRUE;fixed=FALSE","14920.5693622637","14920.5693622637",FALSE,FALSE,2.43823055190688e-16,7.94739287998779e-17,TRUE,1

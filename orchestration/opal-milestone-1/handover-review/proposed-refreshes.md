@@ -124,13 +124,33 @@ superseded. Proposed comment:
 > * The per-age forms, the earlier candidate among them, cost +3% to +57%
 >   of tape and are not recommended.
 >
+> **Against this issue's four design choices and its acceptance.**
+>
+> 1. What is capped: the largest total harvest rate at age, not `sum F`, as
+>    choice 1 asks. Slack exactness was checked on Opakapaka, IO yellowfin
+>    and WCPO bigeye; NPO blue shark O2, the case choice 1 names (`sum F`
+>    1.001 with a largest rate at age of 0.12), was not run and should be a
+>    test.
+> 2. Residual stock: the largest capped rate was 0.9993.
+> 3. Bit-identity: kept, within the 5% target, so the cheaper rounding-level
+>    alternative of choice 3 is not needed.
+> 4. Baranov: built beside it with a smooth bound on F and a penalty; the
+>    two are decided together in the engine core.
+>
+> Acceptance: the first and third points are met; the tape target is met on
+> IO yellowfin (+2.6%, +3.2% with per-step selectivity) and Opakapaka
+> (+1.8%), measured by the study's scripts, not yet by the benchmark.
+>
 > **Still open.**
 >
 > * The penalty's scale. With infeasible catch the objective is finite but
 >   very large (about 4e6 to 1e24), because the penalty is on the uncapped
 >   demand while the capped stock keeps shrinking. A compressed penalty was
 >   not tried. It is settled inside this issue, with no number fixed in
->   advance.
+>   advance. Whether the penalty stays on `sum F` or moves to the capped
+>   quantity (choice 1's last sentence) is part of the same decision: on
+>   blue shark O2 the `sum F` penalty is 0.0075 at the optimum of a fit
+>   that is nowhere near the limit.
 > * It caps the largest rate at age: where it binds, ages below the bound
 >   are scaled too.
 > * The original failure point (largest rate 6.66 on the study's IO

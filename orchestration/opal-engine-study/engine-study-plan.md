@@ -1,6 +1,50 @@
 # opal engine study: plan and evidence
 
-2026-12-19; revised 2026-12-20 with phase 3. For the project lead and colleagues. The study asked what opal needs so that recruitment deviations can be fitted as random effects (Laplace approximation) and sampled by MCMC at assessment size, and what should be built in which order. The plan comes first (sections 1-3). Section 4, added with phase 3, reports whether the stage 1b pieces work together when built inside opal. The evidence behind the plan follows by question (section 5), then what was not tested (section 6), the figures (section 7) and where each experiment's files are (section 8).
+2026-12-19; revised 2026-12-20 with phase 3. For the project lead and colleagues.
+
+The study asked what opal needs so that recruitment deviations can be fitted as random effects (Laplace approximation) and sampled by MCMC at assessment size, and what should be built in which order. Section 1 summarises the whole report. The plan comes next: the work plan (section 2) and the design questions it leaves open (section 3). Section 4, added with phase 3, reports whether the stage 1b pieces work together when built inside opal; it tests the plan's design as a whole, so it sits before the evidence for the single levers (section 5). Section 6 lists what was not tested, section 7 the figures and section 8 where each experiment's files are. Conventions, models and terms are in the reading notes after the summary.
+
+## 1. Summary
+
+**In brief.** At the size of today's models opal can fit recruitment deviations as random effects once a handful of computational changes are made, and io-yft can already be sampled by MCMC. WCPO bigeye with quarterly deviations does not fit, for a statistical reason and not a computational one. The pieces planned for the stage 1b engine work together inside opal, and none of the three open design questions blocks the plan.
+
+### 1.1 What was measured, and the main results
+
+1. **A handful of computational changes are clear wins, with little or no downside** (sections 5.1 and 5.2): restarting the final model build from the fitted deviations (#350), Hessian compression (io-yft random-effect build 1.4 GB instead of at least 12.8 GB), skipping zero-count composition cells, three rewrites of the likelihood and dynamics code (objective identical, WCPO tape a further -44%), a fast Laplace driver (io-yft 13 outer iterations and 493 s against 133 and 4764 s) and fast standard errors. Put together inside opal in phase 3, the tape changes and the fast driver took a Laplace fit of the bundled io-yft data from 96.8 to 13.1 min. The driver's gain is model-dependent, though, and no Laplace fit in that comparison reached a maximum gradient below 1e-3 (section 4.5).
+2. **That puts opal in a reasonably good place computationally for today's models** (about 250-400 recruitment deviations; section 5.1). Cost grows as about k^2 in the number of deviations k, but at 300-400 time steps a fit takes 15 min to 2 h (estimated). The k^2 order would bite in future models with several sets of random effects (spatial recruitment, two-dimensional selectivity deviations, time-varying parameters; section 5.5).
+3. **WCPO bigeye is an identifiability problem, not a computational one** (section 5.3). With quarterly deviations and sigma_R estimated no Laplace fit converged: the data curvature of some within-year contrasts between adjacent quarters is negative, so only the prior keeps the inner problem well posed, and only below a sigma_R of about 0.75-0.8. Two selectivity parameters are flat as well. One deviation per year lets the optimiser converge with sigma_R estimated, as does every reduced-rank basis tried. Phase 3 showed that per-year fit to be a reproducible stopping point of the default driver on a flat objective, not a verified optimum (the fast driver ended 5.5e-3 lower with B0 0.9% lower; section 4.5), and no WCPO configuration it ran met strict convergence criteria.
+4. **Bayesian capability is within reach** (section 5.6). io-yft MCMC works today (4 chains x 1500 iterations in 87 min, max R-hat 1.042, 0.95% divergences). The WCPO pilot produced no draws in 2 h, for the same identifiability reason and because 26 of its sampled parameters have no proper prior. Needed: a proper prior on everything sampled and no optimiser bounds; simulation fixed for models with random effects; and prior sampling, pushforward and prior predictive checks.
+5. **Recruitment bias correction must change** (section 5.7). The Methot-Taylor ramp is right for penalised fits only; Laplace and MCMC fits need b = 1, and a deviation fixed at 0 needs b = 0. On io-yft the three estimation modes then agree: B0 within about 1%, MSY within 2.5%.
+6. **The stage 1b pieces work together** (section 4). Built as options inside opal, 116 combinations plus 5 deviation-map combinations were run: 79 work, 37 work with a caveat and none conflicts once six failures were fixed. Two of the six were real design conflicts and give rules for the 1b contract. One further bug, in a reported quantity, was invisible to every test of the objective, so the 1b reference tests should compare reported quantities too.
+
+### 1.2 The work plan in brief
+
+Section 2 has the full tables.
+
+* **Now (items 1-9; a 0.2.x release or a stage 1a follow-up, model contract unchanged):** the restart from the fitted deviations, simulation for models with random deviations, bias adjustment by estimation mode, the zero-cell skip, the fast driver with fast standard errors and an identifiability diagnostic, MCMC without optimiser bounds, and priors on, or fixing of, flat selectivity parameters.
+* **Stage 1b, the new engine (items 10-16, 22 and 23):** tape-lean likelihoods and loop, a build-purpose argument, the dynamics as an operator walk over an event schedule, a scalar cap on fishing mortality, a recruitment deviation map (one deviation per year first), Baranov catch beside the Pope-type rule, reference tests on reported quantities, the composition floor in proportion units, and the prior machinery.
+* **Later or optional, each behind a gate (items 17-21):** smooth reduced-rank recruitment bases, MULTIFAN-CL-style polynomial recruitment, a state-space mode, parallel inner-Hessian columns and another back end.
+
+### 1.3 The design questions and their current answers
+
+All three are narrower after phase 3, and none blocks (section 3).
+
+* **The harvest-rate cap (#351).** Recommended: a scalar cap on fishing mortality, which is bit-identical when slack, finite where the current code gives NaN, and costs 0.5-2.6% of tape. Open: the scale of its penalty for infeasible catch.
+* **State-space.** Recommended: keep the door open through the form of the dynamics, and build the mode later. Numbers at age as random effects work inside opal with the known-catch rule and the cap, and the inner Hessian stays sparse, but the memory of the Hessian build stops it at about 192 io-yft steps on a 15 GB machine.
+* **Baranov as a second catch equation.** An exact tape-lean form exists and penalised fits with it are fine, but its inner Hessian costs 5.1 times the Pope-type one's and a Laplace fit did not finish in 45 min. Open: whether stage 1b needs it on the Laplace path at once.
+
+### 1.4 What remains untested
+
+Section 6 has the full list. The main gaps:
+
+* **Convergence.** No free quarterly WCPO Laplace fit with sigma_R estimated converged, so WCPO has no like-for-like benchmark for any alternative. No Hessian of the phase 3 end-to-end fits was checked.
+* **The Laplace approximation.** It was checked against NUTS on one data set; no simulation test was run.
+* **Diagnostics.** No OSA residuals or simulation for a full random-effect fit.
+* **MCMC.** Nothing on WCPO with proper priors, with sigma_R sampled or with per-year deviations; one seed per configuration.
+* **The design questions.** State-space in opal at full length, a Baranov Laplace fit to convergence, and a compressed penalty for infeasible catch.
+* **Timings.** Wall times are mostly from shared cores (±30-50%), and phase 3 timings are single runs.
+
+## Reading notes: numbers, models, engines, terms
 
 **How to read the numbers.** Every number is measured (printed by a script whose output is stored on a sandbox branch, section 8) unless it is marked *estimated*, in which case its basis is given. Wall times were mostly taken with several jobs sharing a 4-core, 15 GB machine and are good to ±30-50%; iteration counts, call counts, tape sizes and ratios within one experiment are the reliable comparisons. The WCPO lever runs and the state-space prototype ran one job at a time. In phase 3, tape lengths, Hessian nonzero counts and exactness differences do not depend on load; the compatibility-matrix timings were taken at load 2-6 and the end-to-end fit times with two or three jobs running at once.
 
@@ -10,30 +54,24 @@
 
 **Terms.** *Penalised fit*: deviations estimated as fixed effects with a penalty, sigma_R fixed. *Laplace fit*: deviations integrated out as random effects; the "inner" problem is the solve for the deviations, the "outer" iterations move the other parameters. *Tape*: the recorded sequence of operations that automatic differentiation works on; its length drives time and memory. *k*: the number of recruitment deviations. *Pope-type catch*: opal's present rule, in which each fishery's harvest rate is solved from known catch and applied at one instant. *Baranov catch*: fishing and natural mortality act together over the step. *Unfished trajectory*: the numbers at age the same recruitment would give without catch, from which dynamic depletion is reported.
 
-## 1. Summary
-
-1. **A handful of computational changes are clear wins.** They were established by prototyping and have little or no downside: restart the final model build from the fitted deviations instead of from zero (#350; this, with the harvest-rate cap, is why the default random-effect fit of io-yft failed after 3.8 h); Hessian compression for the dense Laplace Hessian (io-yft random-effect build 1.4 GB instead of at least 12.8 GB); skipping zero-count composition cells (objective identical, tape -7 to -25%); three rewrites of the likelihood and dynamics code (objective identical, WCPO tape a further -44%, one outer iteration 108 -> 61 s); a fast Laplace driver (io-yft 13 outer iterations and 493 s against 133 and 4764 s); and fast standard errors (about 2 min instead of about 50, estimated). Two caveats belong with them. The zero-cell skip needs a build-purpose argument so that OSA residuals and simulation keep the full likelihood. The fast driver's gain is model-dependent (about 10 times fewer iterations on the study's io-yft model, 2.2 times on the bundled io-yft data, none on quarterly WCPO bigeye) and it needs a final gradient check. Put together inside opal in phase 3, the tape changes and the fast driver took a Laplace fit of the bundled io-yft data from 96.8 to 13.1 min, with the same objective to 1e-6 for the same driver; no Laplace fit in that comparison reached a maximum gradient below 1e-3 (section 4.6).
-2. **With those done, opal is in a reasonably good place computationally for today's models** (about 250-400 recruitment deviations). Cost with dense recruitment random effects grows as about k^2, but at 300-400 time steps one outer iteration is about 50-100 s (estimated, ±30%, before the rewrites), so a fit takes 15 min to 2 h. Future models with several sets of random effects (spatial recruitment, two-dimensional selectivity deviations, time-varying parameters) are where k^2 would bite: in the prototype, four random processes per step cost 15.9 s per iteration at 256 steps and 93 s at 500, against 1.5 s and 4.2 s with one.
-3. **WCPO bigeye is an identifiability problem, not a computational one.** With quarterly deviations and sigma_R estimated no Laplace fit converged, and the cause is not the tape size. The data curvature of some within-year contrasts between adjacent quarters is negative, so only the prior keeps the inner problem well posed, and only below a sigma_R of about 0.75-0.8; two selectivity parameters are flat as well. One deviation per year lets the optimiser converge with sigma_R estimated, as does every reduced-rank basis tried; priors on, or fixing of, the flat selectivity parameters address the second problem. Phase 3 changed none of this: no WCPO configuration it ran met strict convergence criteria, and its rerun of the per-year fit reached the same objective and quantities but with an indefinite Hessian of the free parameters, three selectivity parameters being at bounds (section 5.3). The per-year fit is therefore a reproducible stopping point of the default driver on a flat objective, not a verified optimum: the fast driver ended 5.5e-3 lower with one selectivity parameter off its bound and B0 0.9% lower (section 5.3).
-4. **Bayesian capability is within reach.** io-yft MCMC works today (4 chains x 1500 iterations in 87 min, max R-hat 1.042, 0.95% divergences). The WCPO pilot produced no draws in 2 h, for the same identifiability reason and because 26 of its sampled parameters have no proper prior. What is needed: priors formalised (a proper prior on everything sampled, no optimiser bounds), simulation fixed for models with random effects, and prior sampling, pushforward and prior predictive checks.
-5. **Recruitment bias correction must change.** The Methot-Taylor ramp is right for penalised fits only; Laplace and MCMC fits need b = 1; the default for the initial deviations must be aligned with the main one; and the adjustment must follow the deviation structure (a deviation fixed at 0 needs b = 0). On io-yft the three estimation modes then agree: B0 within about 1%, MSY within 2.5%.
-6. **The design questions are narrower after phase 3, and none blocks** (section 3). The cap: a scalar cap on fishing mortality is bit-identical when it is slack (largest rate below about 0.96), finite where the current code gives NaN, and costs 0.5-2.6% of tape; the scale of its penalty for infeasible catch is still open. State-space: numbers at age as random effects work inside opal with the known-catch rule and the cap, and the inner Hessian stays sparse, but the memory of the Hessian build stops it at about 192 io-yft steps on a 15 GB machine. Baranov: an exact tape-lean form exists and penalised fits with it are fine, but its inner Hessian costs 5.1 times the Pope-type one's and a Laplace fit did not finish in 45 min.
-7. **The stage 1b pieces work together** (section 4; it sits between the plan and the evidence because it tests the plan's design as a whole, not one lever). Built as options inside opal, with all options off bit-identical to the current development version on three models, 116 combinations plus 5 deviation-map combinations were run: 79 work, 37 work with a caveat and none conflicts once six failures were fixed. Two of the six were real design conflicts and give rules for the 1b contract; one further bug, in a reported quantity, was invisible to every test of the objective, so comparison of reported quantities belongs in the 1b reference tests.
-
 ## 2. Work plan
+
+This section turns the results into a list of what to build, in three groups by when. The item numbers are cited in the issue drafts and do not change.
 
 "Now" means a 0.2.x maintenance release or a stage 1a follow-up, with no change to the model contract (v6). "To be filed" means no opal issue exists yet; text is drafted for items 2, 3, 4, 8 and 16 and for the comment on #340 (section 8).
 
 ### 2.1 Now: 0.2.x or stage 1a
 
+These nine items need no new engine.
+
 | # | item | what changes | evidence | downside or cost | depends on | issue |
 |---|---|---|---|---|---|---|
-| 1 | Attach retry from the fitted modes | `opal_fit()`'s final build starts from the fitted deviations, not from 0 | the io-yft reproduction at the Laplace optimum: NaN from deviations at 0, 12429.26447 from the modes (section 5.1) | none: identical by construction whenever the attach succeeds | | #350 |
+| 1 | Attach retry from the fitted modes | `opal_fit()`'s final build starts from the fitted deviations, not from 0 | section 5.1: at the io-yft Laplace optimum the objective is NaN from deviations at 0 and finite from the modes | none: identical by construction whenever the attach succeeds | | #350 |
 | 2 | Simulation for models with random deviations | `simulate()` works when deviations are random effects | it errors for every such model on b69f483b | none known; it is the prerequisite of self-tests of the Laplace approximation and of prior predictive checks | | to be filed |
 | 3 | Bias adjustment by estimation mode | a Methot-Taylor helper for penalised fits; random-effect and MCMC fits with a ramp below 1 warn and reset to b = 1; `init_bias_adj_a` default aligned with `bias_adj_y` | the io-yft fits by mode, the independent review's toy model with known truth, and the four models that carry SS3 ramps (section 5.7) | random-effect fits of the four ramped models move B0 by 2-9%; NEWS entry and re-rendered vignettes; penalised fits unchanged unless the helper is used | | to be filed (two drafts) |
-| 4 | Zero-count composition cells skipped in estimation builds | cells with zero observed count leave the tape; OSA and simulation always build the full likelihood | the zero-cell checks on five models and the WCPO lever runs: objective identical (relative 3e-15), tape -7 to -25% (section 5.2) | exact only while predicted compositions are renormalised to sum to one (keep a test); needs the build-purpose switch | | to be filed |
-| 5 | Fast Laplace driver | warm start from the penalised fit with its deviations as the inner start, scaled `nlminb` with exact bounds, Hessian compression on, a final gradient check on the unscaled problem with a restart | the driver comparison on five models (section 5.2); the phase 3 end-to-end fits (section 4.6) | gain is model-dependent: io-yft 133 -> 13 iterations on the study model and 186 -> 86 on the bundled data, none on NPO swordfish or quarterly WCPO bigeye; EPO bigeye stopped early; it can stop at a different point from the default driver | 1 | #340 (comment to be posted) |
-| 6 | Fast standard errors | Schur-complement SEs with a two-gradient correction for variance parameters | the independent review's comparison with sdreport on io-yft: all 53 SEs within 0.89-1.06 | without the correction log sigma_R is 30% too large | 5 | with 5 |
+| 4 | Zero-count composition cells skipped in estimation builds | cells with zero observed count leave the tape; OSA and simulation always build the full likelihood | section 5.2: objective identical on five models and in the WCPO lever runs, tape -7 to -25% | exact only while predicted compositions are renormalised to sum to one (keep a test); needs the build-purpose switch | | to be filed |
+| 5 | Fast Laplace driver | warm start from the penalised fit with its deviations as the inner start, scaled `nlminb` with exact bounds, Hessian compression on, a final gradient check on the unscaled problem with a restart | section 5.2 (driver comparison on five models); section 4.5 (phase 3 end-to-end fits) | gain is model-dependent, from about 10 times fewer iterations on the study's io-yft model to none on NPO swordfish or quarterly WCPO bigeye; EPO bigeye stopped early; it can stop at a different point from the default driver | 1 | #340 (comment to be posted) |
+| 6 | Fast standard errors | Schur-complement SEs with a two-gradient correction for variance parameters | section 5.2: on io-yft all 53 SEs within 0.89-1.06 of sdreport's | without the correction log sigma_R is 30% too large | 5 | with 5 |
 | 7 | Identifiability diagnostic | report the inner Hessian's smallest eigenvalues and each deviation's data curvature | the WCPO convergence work (section 5.3) | would have named the WCPO problem in minutes (estimated; assumes one steady inner Hessian plus a 268 x 268 eigen-decomposition) | 5 | with 5 |
 | 8 | MCMC without optimiser bounds | no bounds; a classed error for a sampled parameter without a proper prior; dense metric from the fitted Hessian; the share of draws outside the fit's bounds reported with its effect on B0 and depletion | the io-yft MCMC runs and the WCPO MCMC pilot (section 5.6) | until the harvest cap lands, draws that reach infeasible catch give NaN, which NUTS records as divergences (say so in the output); data-poor selectivity needs priors or fixing first | 1 | to be filed |
 | 9 | Priors on, or fixing of, flat selectivity parameters | model set-up, not engine: WCPO bigeye's `par_sel[16]` and `[19]`; fleets without compositions; logistic widths below a bin | the WCPO convergence work and the io-yft MCMC runs | a modelling choice per stock | | none needed |
@@ -42,21 +80,23 @@ Until the deviation map of stage 1b exists, the practical advice for a quarterly
 
 ### 2.2 Stage 1b (new engine), in this order
 
-Phase 3 built items 10-14, 19 and 23 as options inside opal and ran them in combination (section 4). **The recommended stage 1b combination** is: a deterministic state by default; the operator walk (item 12); a scalar cap on fishing mortality with a bound computed from data (item 13); the lean multinomial, with the Dirichlet-multinomial kept in its plain form (item 10); the tape diet (mapped-out parameters as constants, batched length-to-age conversion, zero-cell skip); and state-space as an option (item 19). **Three decisions of the project lead bind the production population loop**: selectivity may vary by time step; the unfished trajectory is kept; and the loop serves the Baranov catch equation as well as the Pope-type one. Items 22 and 23 are new with phase 3 and are numbered so that earlier item numbers stand.
+These items change the population loop, the likelihood code or the model contract, so they belong with the new engine. Phase 3 built items 10-14, 19 and 23 as options inside opal and ran them in combination (section 4). **The recommended stage 1b combination** is: a deterministic state by default; the operator walk (item 12); a scalar cap on fishing mortality with a bound computed from data (item 13); the lean multinomial, with the Dirichlet-multinomial kept in its plain form (item 10); the tape diet (mapped-out parameters as constants, batched length-to-age conversion, zero-cell skip); and state-space as an option (item 19). **Three decisions of the project lead bind the production population loop**: selectivity may vary by time step; the unfished trajectory is kept; and the loop serves the Baranov catch equation as well as the Pope-type one. Items 22 and 23 are new with phase 3 and are numbered so that earlier item numbers stand.
 
 | # | item | what changes | evidence | downside or cost | depends on | issue |
 |---|---|---|---|---|---|---|
-| 10 | Tape-lean observation likelihoods and loop | lean multinomial (one matrix product per fishery with constants built in R); Dirichlet-multinomial in its plain form with the zero-cell skip; batched length-to-age conversion; catch at age only where a composition uses it; selectivity allowed to vary by step; the plain form kept as a reference test | the WCPO tape-reduction work (section 5.2); phase 3: the recommended combination's tape is 0.38 of the development version's on io-yft and 0.44 on WCPO, and exact in every combination run (section 4.1) | a lean Dirichlet-multinomial is exact but saves nothing beyond the zero-cell skip; a lean Dirichlet saves tape (io-yft 0.54 of the unmodified tape against 0.66 without it) but was not in the combinations; lean forms are off in full-likelihood builds. Dropping the unfished trajectory while taping, used in phase 2, is removed from the plan: it saves nothing on the objective tape (section 4.5). The lean multinomial alone (-25% WCPO tape) remains a candidate for 0.2.x if WCPO work cannot wait | | to be filed |
-| 11 | Build-purpose argument | estimation, diagnosis or reporting is an explicit argument of the runtime builder and carries the zero-cell skip and the lean forms; Hessian compression is a per-build setting chosen from the Hessian's density; constants derived from the parameter map at build are recomputed whenever the map changes | the zero-cell checks; the state-space prototype (first Hessian 20 s with compression off against 1,756 s on at 2,000 steps); phase 3: with the recommended combination, OSA residuals, simulated data and a refit equal the unmodified code's (largest residual difference 2.0e-12; first 32 steps of io-yft) | none; protects the invariant that OSA and simulation use the full likelihood. Without the recomputation rule a fit harness silently held sigma_R at 0.6 (section 4.2) | 4 | to be filed |
+| 10 | Tape-lean observation likelihoods and loop | lean multinomial (one matrix product per fishery with constants built in R); Dirichlet-multinomial in its plain form with the zero-cell skip; batched length-to-age conversion; catch at age only where a composition uses it; selectivity allowed to vary by step; the plain form kept as a reference test | section 5.2 (the WCPO tape-reduction work); section 4.1 (phase 3): the recommended combination's tape is 0.38 of the development version's on io-yft and 0.44 on WCPO, and exact in every combination run | a lean Dirichlet-multinomial saves nothing beyond the zero-cell skip, and a lean Dirichlet saves tape but was not in the combinations (section 5.2); lean forms are off in full-likelihood builds. Dropping the unfished trajectory while taping, used in phase 2, is removed from the plan: it saves nothing on the objective tape (section 4.4). The lean multinomial alone (-25% WCPO tape) remains a candidate for 0.2.x if WCPO work cannot wait | | to be filed |
+| 11 | Build-purpose argument | estimation, diagnosis or reporting is an explicit argument of the runtime builder and carries the zero-cell skip and the lean forms; Hessian compression is a per-build setting chosen from the Hessian's density; constants derived from the parameter map at build are recomputed whenever the map changes | the zero-cell checks; the state-space prototype (compression slows a sparse Hessian, section 5.5); phase 3: with the recommended combination, OSA residuals, simulated data and a refit equal the unmodified code's (largest residual difference 2.0e-12; first 32 steps of io-yft) | none; protects the invariant that OSA and simulation use the full likelihood. Without the recomputation rule a fit harness silently held sigma_R at 0.6 (section 4.2) | 4 | to be filed |
 | 12 | Operator walk over a per-step event schedule | the dynamics are a schedule, built in R, of survival, removal, record, transition, inflow and state operators acting on one step of state; a removal declares whether it is instantaneous or owns an interval; tape-lean outputs are the walk's own taping mode; the terminal state is an explicit record; process deviations are addressable by a density | phase 3: exact against the current loop and the same tape as the lean loop (section 4.3); the state-space prototype (section 5.5); the design document's event walk | none; it is what keeps the state-space option open (section 3.2) | | part of the stage 1b engine issues |
-| 13 | Catch equation with a cap that caps | a scalar cap on fishing mortality: one factor per step scales every fishery's rate so that the largest harvest rate at age stays below 1; with selectivity varying by step the largest selectivity is replaced by a bound computed from data | phase 3 (sections 3.1 and 4.5): bit-identical when slack, finite where the current code gives NaN, tape +0.5-2.6% (+3.2% on io-yft and +0.7% on WCPO with per-step selectivity); the engine-bug reproductions (section 5.1) | it caps the largest rate at age, so where it binds it also scales ages below the bound; the penalty for infeasible catch is finite but very large and its scale is to be settled here | catch-equation design | #351 |
-| 14 | Recruitment deviation map | `rdev = M z`, with M built in R from the configuration and a density on z: per step (identity), per year (indicator), per event; a window option (chosen deviations tied to a neighbour or year, or fixed at 0); bias adjustment computed from the map (sigma_R^2 diag(M M'); 0 for a deviation fixed at 0) | the WCPO one-deviation-per-year fit and the data-curvature maps (sections 5.3, 5.4); phase 3: the identity map is exact (difference 0) and the per-year map carried the WCPO end-to-end fits (section 4.6) | the random-effect vector changes length and name, so model contract v7 (align with the bump planned for the new engine); which window treatment is best was not compared; under state-space the map is inert and a per-year structure belongs on the recruit states (section 4.2). Per year is what lets a WCPO Laplace fit run to a stopping point and should ship first | 12 | to be filed |
-| 22 | Reported quantities in the reference tests | the 1b reference tests compare reported quantities (spawning biomass, unfished spawning biomass, depletion and their ADREPORT values) between the plain and the optimised forms, not only objective and gradient | phase 3: under the operator walk a Baranov removal skipped natural mortality on the unfished numbers; every objective test passed while reported dynamic depletion was off by up to 96% (section 4.5) | none | 12 | with the stage 1b engine issues |
+| 13 | Catch equation with a cap that caps | a scalar cap on fishing mortality: one factor per step scales every fishery's rate so that the largest harvest rate at age stays below 1; with selectivity varying by step the largest selectivity is replaced by a bound computed from data | section 3.1 (phase 3): bit-identical when slack, finite where the current code gives NaN, tape +0.5-2.6%, a little more with per-step selectivity; section 5.1 (the engine-bug reproductions) | it caps the largest rate at age, so where it binds it also scales ages below the bound; the penalty for infeasible catch is finite but very large and its scale is to be settled here | catch-equation design | #351 |
+| 14 | Recruitment deviation map | `rdev = M z`, with M built in R from the configuration and a density on z: per step (identity), per year (indicator), per event; a window option (chosen deviations tied to a neighbour or year, or fixed at 0); bias adjustment computed from the map (sigma_R^2 diag(M M'); 0 for a deviation fixed at 0) | the WCPO one-deviation-per-year fit and the data-curvature maps (sections 5.3, 5.4); phase 3: the identity map is exact (difference 0) and the per-year map carried the WCPO end-to-end fits (section 4.5) | the random-effect vector changes length and name, so model contract v7 (align with the bump planned for the new engine); which window treatment is best was not compared; under state-space the map is inert and a per-year structure belongs on the recruit states (section 4.2). Per year is what lets a WCPO Laplace fit run to a stopping point and should ship first | 12 | to be filed |
+| 22 | Reported quantities in the reference tests | the 1b reference tests compare reported quantities (spawning biomass, unfished spawning biomass, depletion and their ADREPORT values) between the plain and the optimised forms, not only objective and gradient | phase 3: under the operator walk a Baranov removal skipped natural mortality on the unfished numbers; every objective test passed while reported dynamic depletion was off by up to 96% (section 4.4) | none | 12 | with the stage 1b engine issues |
 | 23 | Baranov catch beside the Pope-type rule | Baranov catch with fishing mortality solved from known catch by a fixed number of Newton steps, in its tape-lean form | phase 3 (section 3.3): the lean form equals the plain one to about 1e-15; tape 2.3 times and inner Hessian 5.1 times the lean Pope-type loop's on io-yft | a Laplace fit on io-yft stopped unconverged at 45 min; penalised fits are fine; the Newton steps needed differ by model | 12, 13 | to be filed (catch-equation design) |
 | 15 | Composition floor in proportion units | `lf_addtocomp` added after normalisation | found outside this study; listed because it changes the same normalisation step that item 4 relies on | objectives of existing fits change slightly | 10 | #352 |
 | 16 | Prior machinery | priors formalised; `opal_prior_sample()`; prior pushforward of B0, depletion, MSY and trajectories with the share of draws in which catch exceeds the stock; prior predictive checks; prior-posterior contraction | the WCPO MCMC pilot (26 parameters without a proper prior) | one dynamics pass per draw | 2, 8, 13, 14 | to be filed |
 
 ### 2.3 Later or optional, each behind a gate
+
+None of these is needed for today's models. The gate is the condition to meet before the item is built.
 
 | # | item | gate | why optional | issue |
 |---|---|---|---|---|
@@ -68,16 +108,18 @@ Phase 3 built items 10-14, 19 and 23 as options inside opal and ran them in comb
 
 ## 3. The design questions
 
+The work plan leaves three design questions open. Each is set out in the same way: the question, what was measured, the options, what keeps it open and when it must be decided. Most measurements are from phase 3, which built each piece inside opal behind an option; section 4.1 describes that work and the loops named here. None of the questions blocks the "now" items.
+
 ### 3.1 The harvest-rate cap (#351)
 
-**The problem.** opal solves each fishery's harvest rate from known catch and penalises 1 - sum F with `posfun()`. The penalty is added but the capped value is discarded, so when catch demands more than the stock, harvest rates pass 1, numbers at age go negative and the objective is NaN. At io-yft's Laplace optimum with deviations set to 0 the largest harvest rate is 6.66 and 701 numbers at age are negative. Fitted models are not affected (a candidate fix changes none of 25 stored fits; objective difference exactly 0). It matters for inner solves started far from the modes, for MCMC without bounds and for any state-space mode.
+**The problem.** opal solves each fishery's harvest rate from known catch and penalises 1 - sum F with `posfun()`. The penalty is added but the capped value is discarded, so when catch demands more than the stock, harvest rates pass 1, numbers at age go negative and the objective is NaN. Section 5.1 reproduces this on io-yft and shows that fitted models are not affected. It matters for inner solves started far from the modes, for MCMC without bounds and for any state-space mode, which is why it comes first of the three questions.
 
 **What phase 3 measured** (in opal, each form behind an option; tape costs are against the same tape-lean loop without a cap). This replaces the earlier position that the only measured form was over the 5% target.
 
 | option | what it does | measured |
 |---|---|---|
-| Scalar cap on fishing mortality (recommended) | one factor per step scales every fishery's rate so that the largest harvest rate at age stays below 1; the penalty is unchanged | objective bit-identical when slack (three models); with infeasible catch a finite objective and gradient, largest rate 0.9993, no negative numbers; tape +0.5% (WCPO), +1.8% (opakapaka), +2.6% (io-yft); io-yft Laplace fit unchanged (objective 14393.15 with and without) |
-| the same with selectivity varying by step | the largest selectivity per fishery is needed each step | +15-17% tape as first written; +3.2% (io-yft) and +0.7% (WCPO) once it is replaced by a bound computed from data, still exact when slack |
+| Scalar cap on fishing mortality (recommended) | one factor per step scales every fishery's rate so that the largest harvest rate at age stays below 1; the penalty is unchanged | objective bit-identical when slack (largest rate below about 0.96; three models); with infeasible catch a finite objective and gradient, largest rate 0.9993, no negative numbers; tape +0.5% (WCPO), +1.8% (opakapaka), +2.6% (io-yft); io-yft Laplace fit unchanged (objective 14393.15 with and without) |
+| the same with selectivity varying by step | the largest selectivity per fishery is needed each step | as first written, +16.8% tape on io-yft and +5.3% on WCPO (+15-17% across the combinations of section 4.1); with the largest selectivity of each step replaced by a bound computed from data, +3.2% (io-yft) and +0.7% (WCPO), still exact when slack |
 | Per-age caps (three forms, one of them the phase 1 candidate) | each age's rate is capped | exact when slack; tape +3 to +57% |
 | Baranov with catch conditioned on | a catch equation, not a cap (section 3.3) | survivors cannot go negative; an infeasible catch still needs a bound on F and a penalty |
 | Baranov with F estimated | survival is an exponential; the Baranov design specifies a smooth cap on F and a catch penalty | not built |
@@ -94,6 +136,8 @@ Phase 3 built items 10-14, 19 and 23 as options inside opal and ran them in comb
 **When it must be decided.** The form of the cap no longer waits for anything. The penalty scale is settled with item 13, before unbounded MCMC is described as clean. It does not block the "now" items. Until it lands, the prior pushforward (item 16) flags infeasible draws through the share of draws in which catch exceeds the stock, and the MCMC output should say that such draws appear as divergences.
 
 ### 3.2 State-space
+
+The cap matters most when the numbers at age are themselves random effects. Whether stage 1b should allow for that is the second question.
 
 **The question.** In a state-space formulation the numbers at age are random effects with process error, so each step depends only on the previous one and the inner Hessian is banded instead of dense. In the phase 2 prototype the cost is linear in the number of steps (exponent 1.04) where the present form is quadratic (about 2). That prototype had Baranov catch with estimated F; whether opal's known-catch rule and cap survive random states was the main risk.
 
@@ -120,7 +164,7 @@ Phase 3 built items 10-14, 19 and 23 as options inside opal and ran them in comb
 
 ### 3.3 Baranov as a second catch equation
 
-The project lead's decision is that the stage 1b loop serves Baranov catch as well as the Pope-type rule. Phase 3 built it with catch conditioned on: fishing mortality by fishery is solved from the known catch by a fixed number of Newton steps (4 in the runs here), with a smooth bound on F and a penalty.
+The third question is the catch equation itself. The project lead's decision is that the stage 1b loop serves Baranov catch as well as the Pope-type rule. Phase 3 built it with catch conditioned on: fishing mortality by fishery is solved from the known catch by a fixed number of Newton steps (4 in the runs here), with a smooth bound on F and a penalty.
 
 * **Exact lean form.** A tape-lean form (active fisheries only, weight applied to the age vector, no reporting arrays on the tape) equals the plain one: objective within 3.7e-16 and gradient within 5.8e-15 relative, under the operator walk (under the hooked loop the option falls back to the plain form), for both build purposes, constant and per-step selectivity, on opakapaka, io-yft and WCPO.
 * **Cost on io-yft.** Tape 816,129 lines (plain Baranov 1,015,977; lean Pope-type with the cap 360,178, so 2.3 times); Laplace gradient 35.7 s against 18.6 s (1.9 times); steady inner Hessian 9.6 s against 1.9 s (5.1 times). The lean form does not reduce the inner Hessian time (plain 9.5 s); the suspected cause, the matrix products inside the Newton steps, was not tested. On WCPO only the joint tape was measured: 2,301,557 lines against 1,614,794.
@@ -131,7 +175,7 @@ The project lead's decision is that the stage 1b loop serves Baranov catch as we
 
 ## 4. Compatibility with the stage 1b design
 
-Phases 1 and 2 tested the stage 1b pieces one at a time. Phase 3 asked whether they work together.
+Phases 1 and 2 tested the stage 1b pieces one at a time (section 5). Phase 3 asked whether they work together, by building all of them inside opal and running them in combination. The subsections give the test and its result, the failures found on the way, the operator walk that carries the design, two checks on reported quantities, and the fit times of the whole.
 
 ### 4.1 What was tested, and how
 
@@ -147,7 +191,7 @@ Each combination then had to build for both purposes and simulate; give objectiv
 | WCPO, deterministic, multinomial: catch x form x loop | 12 | 2.3e-12 / 1.8e-14 | | 19 of 20 | 6 of 6 | 11 / 1 |
 | deviation map on the recommended combination (5 more) | 5 | identity map: 0 | unchanged under random states | | finite | not counted |
 
-Of the 116 combinations, 79 work and 37 work with a caveat; none conflicts once the failures of section 4.2 were fixed. Timings were taken at load 2-6 and are not used here. The caveats are three recurring ones: the lean Dirichlet-multinomial has the same tape as the plain form (the zero-cell skip had already taken the saving); the scalar cap cost +15-17% tape with per-step selectivity (since reduced, section 4.5); and on WCPO the cap looks relatively dearer in the lean loop (+6.3% against +4.7% alone) only because the same 130,515 lines are added to a smaller tape. Not in the product: Baranov (checked separately), the per-age caps, the Dirichlet, per-step selectivity on WCPO, and random states on WCPO or the full io-yft series (memory). The records of these runs do not say whether the unfished trajectory was on the tape; section 4.5 shows the tape is the same either way.
+Of the 116 combinations, 79 work and 37 work with a caveat; none conflicts once the failures of section 4.2 were fixed. Timings were taken at load 2-6 and are not used here. The caveats are three recurring ones: the lean Dirichlet-multinomial has the same tape as the plain form (the zero-cell skip had already taken the saving); the scalar cap cost +15-17% tape with per-step selectivity (since reduced, section 3.1); and on WCPO the cap looks relatively dearer in the lean loop (+6.3% against +4.7% alone) only because the same 130,515 lines are added to a smaller tape. Not in the product: Baranov (checked separately), the per-age caps, the Dirichlet, per-step selectivity on WCPO, and random states on WCPO or the full io-yft series (memory). The records of these runs do not say whether the unfished trajectory was on the tape; section 4.4 shows the tape is the same either way.
 
 ### 4.2 The six failures before the fixes
 
@@ -164,30 +208,30 @@ Of the 116 combinations, 79 work and 37 work with a caveat; none conflicts once 
 
 A seventh slip was in a fit script, not in opal: mapped-out parameters became constants at build, sigma_R was freed afterwards, and the first "sigma_R estimated" fits were in fact fits at 0.6 (hence the rule in item 11).
 
-### 4.3 The operator walk as the 1b event architecture
+### 4.3 The operator walk: event architecture, state and readability
 
-The operator walk writes the dynamics as the design document's sections 5.2 and 5.3 describe them: a schedule table built in R before taping, one row per event with its fraction of the step, and a loop that applies survival over each gap and dispatches removal, record, transition, inflow and state operators. Its working state is one vector of numbers at age.
+The operator walk (item 12) is the piece the rest of the design hangs on. It writes the dynamics as the design document's sections 5.2 and 5.3 describe them: a schedule table built in R before taping, one row per event with its fraction of the step, and a loop that applies survival over each gap and dispatches removal, record, transition, inflow and state operators. Its working state is one vector of numbers at age.
 
 * **Exact.** Against the development version, relative objective differences are at most 2e-16 and gradient differences at most 3.2e-12 on the three models, and at most 6.4e-16 in every io-yft combination of section 4.1.
 * **Same tape as the lean loop**, to the line (io-yft 347,035; WCPO 1,603,223) once its removal uses the lean catch form while taping. Dropping the time-indexed numbers array does not by itself shorten the tape.
 * **It reads like the model's timeline.** The schedule is the model's year, each operator is a function of 3-14 lines, and moving the catch to mid-step is a change of schedule, not of code (tried without refitting).
 
-### 4.4 State without a time dimension, and readability
-
 **Design document section 5.1** says the state has no time dimension; under state-space the history of numbers at age is the random effect. The two do not conflict: "no time dimension" is a property of the operator's working state, not of the parameter vector. The history lives in the parameters and each state operator reads one row. The state-space combinations with the operator walk equal the hooked loop's (within 3.4e-16) with the same Hessian nonzeros. Two consequences for 1b: design the state as one step plus a per-step slot for a random effect, so that both modes share the operators; and, if spawning output is to be recorded from the states and not from the predicted numbers, split the state operator into a survivor part and a recruit part.
 
 **Readability** (design principle 2). The whole set is +788 -34 lines of R against the hooked base (operator walk 271, state-space states 180, lean likelihood forms 114), and each optimised form keeps its plain form beside it as the tested reference. The dynamics still read like the model. The observation side under state-space does not: row-local products, an uncentred index catchability and a second lean multinomial exist only to keep the Hessian banded, which is why that rule belongs in the observation operator's contract.
 
-### 4.5 Reported quantities, the unfished trajectory, the cap and Baranov
+### 4.4 Reported quantities and the unfished trajectory
+
+The tests above compared objective and gradient. Two checks of what the model reports follow; the first added item 22 to the plan.
 
 * **A bug no objective test could see.** The fix for Baranov under the operator walk skipped the survival step on the unfished numbers as well as the fished ones, so the unfished trajectory lost natural mortality in every step with a removal. Objective and gradient do not read the unfished numbers, and every exactness test passed. Comparing the reported quantities caught it: on opakapaka dynamic depletion was off by up to 96% and unfished spawning biomass by up to a factor of 23. The fix (3 lines) applies survival to the unfished numbers whenever they are not part of the removal; the two loops then agree on every reported value to 5.3e-16 (opakapaka). **Comparison of reported quantities therefore belongs in the 1b reference tests** (item 22).
 * **The unfished trajectory costs nothing on the tape.** With it kept, the recommended combination's tape is 360,178 lines on io-yft, the same as without it, and 1,614,794 against 1,614,786 on WCPO; Laplace gradient, inner Hessian and memory are within noise. Its reported values equal the development version's to 1.8e-14 (io-yft, 1,028 values) and 1.7e-15 (WCPO). Dropping it is removed from the plan.
-* **The cap with per-step selectivity.** A bound computed from data, in place of the largest selectivity of each step, brings the cap's extra tape from +16.8% to +3.2% on io-yft and from +5.3% to +0.7% on WCPO, still exact when slack.
-* **Lean Baranov** is exact, but its inner Hessian takes 5.1 times the lean Pope-type loop's and a Laplace fit on io-yft stopped unconverged at 45 min; penalised fits are fine (section 3.3).
 
-### 4.6 End-to-end fit times
+Two further phase 3 measurements on the recommended combination are reported with their design questions: the cap with per-step selectivity in section 3.1 and the lean Baranov form in section 3.3.
 
-Whole fits, with the unfished trajectory kept. "Recommended" is the combination of section 2.2 with a deterministic state; the fast driver is that of item 5, its time including the penalised fit and Hessian. Convergence first: **no Laplace fit here reached a maximum gradient below 1e-3** (projected values 0.006-0.055 on io-yft and 0.008-0.014 on WCPO's free parameters; the io-yft penalised fits stopped at 0.017-0.019), and no Hessian was checked.
+### 4.5 End-to-end fit times
+
+The last test is of whole fits, with the unfished trajectory kept. "Recommended" is the combination of section 2.2 with a deterministic state; the fast driver is that of item 5, its time including the penalised fit and Hessian. Convergence first: **no Laplace fit here reached a maximum gradient below 1e-3** (projected values 0.006-0.055 on io-yft and 0.008-0.014 on WCPO's free parameters; the io-yft penalised fits stopped at 0.017-0.019), and no Hessian was checked.
 
 | fit | development version, default driver | development version, fast driver | recommended, default driver | recommended, fast driver |
 |---|---|---|---|---|
@@ -205,11 +249,13 @@ A separate io-yft fit with a Newton step and a Hessian agrees: the recommended c
 
 ## 5. Evidence by question
 
+This section gives the evidence of phases 1 and 2, one question at a time. The questions build on each other: the cost of a Laplace fit, the levers that reduce it, why WCPO bigeye fails all the same, what the recruitment parametrisations that fix it cost, then state-space, MCMC and bias adjustment. Phase 3 results are cited where they qualify a result.
+
 ### 5.1 Is Laplace fast enough, and for how many random effects?
 
-**Why the default io-yft fit failed** (engine validation; engine-bug reproductions; independent review). From the default start the random-effect fit ran 3.8 h and then failed in the final model build. At the Laplace optimum, the objective evaluated from deviations at 0 is NaN (largest harvest rate 6.66, 701 negative numbers at age); from the fitted modes it is 12429.26447 in about 4 s. `opal_fit()`'s final attach rebuilds from 0. The failure is two engine bugs, not the Laplace approximation: the attach restart (#350) and the harvest-rate cap that adds its penalty but discards its capped value (#351). The 3.8 h run's own end point was not saved, so the failure is reproduced at the optimum, not at its last iterate. From the default start the outer path is slow in any case: after 60 min and 51 gradient calls, log B0 was still 20 SE from the optimum. The cap fix changes none of 25 stored fits (objective difference exactly 0); the attach retry is identical by construction whenever the attach succeeds.
+The rest depends on this question: can the present formulation, with one random effect per recruitment deviation, be fitted at assessment size at all?
 
-**With a warm start and a scaled optimiser the io-yft Laplace fit takes 13 outer iterations and 493 s** (driver comparison in section 5.2).
+**Why the default io-yft fit failed** (engine validation; engine-bug reproductions; independent review). From the default start the random-effect fit ran 3.8 h and then failed in the final model build. The failure is two engine bugs, not the Laplace approximation: `opal_fit()`'s final attach rebuilds from deviations at 0 (#350), and the harvest-rate cap adds its penalty but discards its capped value (#351). At the Laplace optimum, the objective evaluated from deviations at 0 is NaN (largest harvest rate 6.66, 701 negative numbers at age); from the fitted modes it is 12429.26447 in about 4 s. The 3.8 h run's own end point was not saved, so the failure is reproduced at the optimum, not at its last iterate. Fitted models are not affected: the cap fix changes none of 25 stored fits (objective difference exactly 0), and the attach retry is identical by construction whenever the attach succeeds. From the default start the outer path is slow in any case: after 60 min and 51 gradient calls, log B0 was still 20 SE from the optimum. With a warm start and a scaled optimiser the same fit takes 13 outer iterations and 493 s (section 5.2).
 
 **Scaling with the number of deviations k** (synthetic scaling runs: io-yft extended by mirror-tiling its series, costs at fixed parameters, no fits).
 
@@ -226,11 +272,13 @@ Reading (estimated, from the scaling runs): practical to about k = 500; at 1000 
 
 **At the expected horizon of 300-400 steps** (estimated; interpolated between the 256 and 512 points): about 50 s (300) to 100 s (400) per outer iteration on an io-yft-like model, ±30%, before the tape rewrites. A 15-70 iteration fit is then 15 min to 2 h. The rewrites cut an iteration by 31% on io-yft and 44% on WCPO. Cost order is not the binding limit at this horizon; iteration count and well-posedness are.
 
-**Several random processes per step** (state-space prototype's present-form runs, section 5.5): with four random processes (k = 4 T) an outer iteration takes 15.9 s at 256 steps and 93 s at 500, against 1.5 s and 4.2 s with one; a full fit with four took 57 iterations and 741 s. These are times of a light prototype model; in opal the tape per step is about 6 times larger.
+**Several random processes per step** are where the k^2 order would bite. One and four random processes per step were compared with the state-space prototype's present form (section 5.5). Those are times of a light prototype model; in opal the tape per step is about 6 times larger.
 
 Figures here: cost and memory against k (`scaling.png`); memory of the random-effect build with and without compression (`fig2-memory-re-build.png`).
 
 ### 5.2 Which levers help, and are they exact?
+
+Section 5.1 gave the cost of the present formulation; this section lists the changes that reduce it without changing the model.
 
 | lever | exact? | effect | experiment |
 |---|---|---|---|
@@ -243,7 +291,7 @@ Figures here: cost and memory against k (`scaling.png`); memory of the random-ef
 
 Timings of the WCPO lever runs and of the tape-reduction work come from different machines (the second is about 2 times slower); compare ratios only.
 
-**Limits of the exact reductions.** The zero-cell skip is exact only while predicted compositions are renormalised to sum to one. In the WCPO tape before the rewrites, weight compositions are 58.6%, length compositions 14.5% and dynamics, growth and selectivity 26.4%; after them the compositions are 90%. About 4 tape lines per composition cell remain, so models with many composition cells stay large. As written in phase 2, the likelihood rewrite covered the multinomial only and the population-loop rewrite assumed selectivity constant over years. Phase 3 lifted both: lean forms exist for the Dirichlet-multinomial (no saving beyond the zero-cell skip), the Dirichlet and an estimated length-at-age key, and the loop takes selectivity that varies by step (sections 2.2 and 4). Neither lever changes iteration counts or the k^2 order; together they are worth about half of each Laplace call.
+**Limits of the exact reductions.** The zero-cell skip is exact only while predicted compositions are renormalised to sum to one. In the WCPO tape before the rewrites, weight compositions are 58.6%, length compositions 14.5% and dynamics, growth and selectivity 26.4%; after them the compositions are 90%. About 4 tape lines per composition cell remain, so models with many composition cells stay large. As written in phase 2, the likelihood rewrite covered the multinomial only and the population-loop rewrite assumed selectivity constant over years. Phase 3 lifted both: lean forms exist for the Dirichlet-multinomial (no saving beyond the zero-cell skip), the Dirichlet (io-yft tape 0.54 of the unmodified tape against 0.66 without it; not in the phase 3 combinations) and an estimated length-at-age key, and the loop takes selectivity that varies by step (sections 2.2 and 4). Neither lever changes iteration counts or the k^2 order; together they are worth about half of each Laplace call.
 
 **OSA and simulation under the zero-cell skip** (zero-cell checks; independent review). OSA residuals were checked only for equality with and without the skip, on two composition rows, through the building block of the random-effect branch (`oneStepPredict`) on a fixed-effect model. The build-purpose switch is therefore defensive: it guarantees the invariant instead of relying on that check.
 
@@ -257,15 +305,17 @@ Timings of the WCPO lever runs and of the tape-reduction work come from differen
 | EPO bigeye | 187 | capped at 90 min | 70, 3128 s | fast driver stopped 0.56 above the best objective, max gradient 0.018 |
 | WCPO bigeye | 268 | capped at 12 iterations (default driver) | 36, 7330 s, stopped | no optimum (section 5.3) |
 
-The scaling helps where the penalised Hessian is a good guide (io-yft, opakapaka) and not elsewhere. A scaled driver needs a final gradient check on the unscaled problem and a restart or Newton step when it fails. Final gradients of Laplace fits in this study are 0.001-0.03 (one fit 0.10): the Laplace gradient carries noise of about 0.01 from the inner tolerance, so a criterion of 1e-3 is not met without tightening the inner solve. On the bundled io-yft data in phase 3 the same fast driver cut iterations 2.2 times (186 to 86), not 10 times, and stopped 6.5e-5 higher in objective than the default driver (on WCPO it stopped 5.5e-3 lower; section 4.6).
+The scaling helps where the penalised Hessian is a good guide (io-yft, opakapaka) and not elsewhere. A scaled driver needs a final gradient check on the unscaled problem and a restart or Newton step when it fails. Final gradients of Laplace fits in this study are 0.001-0.03 (one fit 0.10): the Laplace gradient carries noise of about 0.01 from the inner tolerance, so a criterion of 1e-3 is not met without tightening the inner solve. On the bundled io-yft data in phase 3 the same fast driver cut iterations 2.2 times (186 to 86), not 10 times, and the two drivers stopped at slightly different points (section 4.5).
 
 **Standard errors** (independent review). Schur-complement SEs take seconds and are within 9% of sdreport's for 52 of 53 parameters, but 30% too large for log sigma_R (0.1055 against 0.0814). Replacing that row and column by a central difference of the Laplace gradient (2 gradient calls, 106 s) gives 0.0806, and all 53 SEs within 0.89-1.06 of sdreport's. sdreport took about 50 min (estimated, from the first io-yft run).
 
-**Compression is a per-build choice.** It is needed for the dense Hessian of the present formulation (memory) and harmful for a sparse one: in the state-space prototype the first Hessian took 20 s with compression off against 1,756 s with it on at 2,000 steps.
+**Compression is a per-build choice.** It is needed for the dense Hessian of the present formulation (memory) and harmful for a sparse one (section 5.5), hence the per-build setting of item 11.
 
 Figures here: WCPO and io-yft tape share by component, before and after the rewrites (`fig-tape-share-by-component.png`); WCPO time per configuration and memory with and without compression (`fig-time-per-configuration.png`).
 
 ### 5.3 Why does WCPO bigeye fail, and what fixes it?
+
+The levers of section 5.2 make each WCPO bigeye call cheaper, but the quarterly fit still does not converge. This section diagnoses the cause and separates the changes that do let a fit converge.
 
 **With the levers, no quarterly fit with sigma_R estimated converged** (WCPO lever runs, idle machine). The penalised refit reproduces the stored fit (objective 4087.164083, sigma_R 0.6 fixed, 75 s). Laplace with sigma_R free, compression and zero-cell skip on: one outer iteration about 3.4 min and 2.8 GB.
 
@@ -284,6 +334,8 @@ At the fast driver's end the analytic gradient (-2843) and a central difference 
 * A sigma_R scan at the penalised fixed effects: Laplace objective 4031.957, 4030.917, 4031.013, 4031.850 at sigma_R 0.60, 0.65, 0.70, 0.75; smallest inner eigenvalue 0.867, 0.612, 0.440, 0.329; non-finite Hessian at 0.80. The profile minimum (0.65-0.70) lies close to where the inner problem breaks down, so a fit with sigma_R free drifts there.
 * The Laplace objective is sharply curved in the fixed effects: a step of 3e-3 along the gradient changes 0.5 log det of the inner Hessian by 0.27; finite-difference checks hold only at h <= 1e-5 (both measured with sigma_R fixed). The cause was not found.
 * The fixed-effect Schur complement has two flat directions, `par_sel[16]` and `[19]` (eigenvalues 0.00074 and 0.0029; condition 2.7e6). They are not what stops convergence (the refit with sigma_R alone fixed, below, reached the same objective without them, at its cap).
+
+**How well the data inform each deviation.** Data curvature (inner-Hessian diagonal minus 1/sigma_R^2) is below 1 only at the ends: WCPO steps 1-20 (1952-1956) and 263-268 (2017 Q3-2018 Q4); io-yft the last 4 steps and scattered early ones (one early WCPO contrast, 1954 Q3/Q4, with data curvature about 0.5, is the exception to the ends-only pattern). A count rule (cohorts seen by 20 or fewer composition observations at selectivity above 0.1) picks a terminal window of 6 quarters on WCPO and 7 on io-yft (curvature below 1: 6 and 4) but misses WCPO's early window. These poorly informed deviations are held by the prior and are not the ill-posed directions, which sit where data curvature is largest (block medians 8-17; 22-48 at the largest loadings). A window option therefore addresses poor information, not WCPO's convergence; sigma_R, or tying quarters within a year, addresses convergence.
 
 **Refits that separate the fixes** (WCPO convergence work; fast driver, reduced-tape engine except the first row, run side by side at load 2-6).
 
@@ -328,17 +380,15 @@ B0 ranges from 670k to 906k and depletion 0.172-0.233 across the Laplace reduced
 * Quarterly deviations, sigma_R fixed at 0.6: a plateau at 4027.326 (B0 751,474, depletion 0.184), the objective of the phase 2 refits with sigma_R fixed, with the gradient at about 0.1 for 30 calls and an indefinite Hessian of the free parameters (eigenvalue -15.4).
 * One deviation per year, sigma_R estimated: the phase 2 point again (objective 4025.865, B0 790,209, depletion 0.198, sigma_R 0.419) at about 15 s per gradient call, with a projected gradient of 0.004 on the free parameters. A finite-difference Hessian of the Laplace gradient over the free parameters has an eigenvalue of -167, where phase 2's Schur-complement Hessian was positive definite; the two checks were not reconciled.
 * Three selectivity parameters were at their bounds in every run of the combined-options rerun (section 4), and the holds of phase 2's strictly converged refit (eight deviations and two selectivity parameters) were not repeated.
-* The end-to-end per-year fits of section 4.6 stopped at projected gradients of 0.008-0.014; the fast driver ended 5.5e-3 lower in objective, with B0 783,379 against 790,215.
+* The end-to-end per-year fits stopped at projected gradients of 0.008-0.014, and the two drivers ended at different points in objective and B0 (section 4.5).
 
 The convergence problem is a property of the model and its information. The engine options roughly halve the cost per call and leave it as it was.
-
-**How well the data inform each deviation.** Data curvature (inner-Hessian diagonal minus 1/sigma_R^2) is below 1 only at the ends: WCPO steps 1-20 (1952-1956) and 263-268 (2017 Q3-2018 Q4); io-yft the last 4 steps and scattered early ones (one early WCPO contrast, 1954 Q3/Q4, with data curvature about 0.5, is the exception to the ends-only pattern). A count rule (cohorts seen by 20 or fewer composition observations at selectivity above 0.1) picks a terminal window of 6 quarters on WCPO and 7 on io-yft (curvature below 1: 6 and 4) but misses WCPO's early window. These poorly informed deviations are held by the prior and are not the ill-posed directions, which sit where data curvature is largest (block medians 8-17; 22-48 at the largest loadings). A window option therefore addresses poor information, not WCPO's convergence; sigma_R, or tying quarters within a year, addresses convergence.
 
 Figures here: data curvature per recruitment deviation, WCPO (`fig-deviation-informedness.png`); deviation windows by rule (`fig-window-wcpo.png`, `fig-window-ioyft.png`).
 
 ### 5.4 What do alternative recruitment parametrisations cost statistically?
 
-The reduced-rank fits write `rdev = M z`, z ~ N(0, sigma_R^2 I), with a k x r matrix M in the data: the leading eigenvectors of an AR(1) correlation (0.5 or 0.9), cubic B-splines with a random-walk prior, orthonormal Legendre polynomials in time, a year-by-season polynomial tensor, and the year indicator of section 5.3. The prototype patch is 7 lines in `R/model.R`.
+Section 5.3 showed that tying or smoothing the deviations lets WCPO fits converge; this section asks what that costs. The reduced-rank fits write `rdev = M z`, z ~ N(0, sigma_R^2 I), with a k x r matrix M in the data: the leading eigenvectors of an AR(1) correlation (0.5 or 0.9), cubic B-splines with a random-walk prior, orthonormal Legendre polynomials in time, a year-by-season polynomial tensor, and the year indicator of section 5.3. The prototype patch is 7 lines in `R/model.R`.
 
 **Convergence and data fits first.** All io-yft fits that started converged (`nlminb` code 0, 72-117 iterations, max gradient 0.004-0.025, one B-spline rank-20 fit 0.10, Hessian positive definite). On io-yft, index and composition fits are unchanged from rank 20 up: log-CPUE residual RMSE 0.065-0.081 (0.065-0.075 for the AR(1) and spline bases) against 0.066 at full rank (0.097-0.100 at rank 10); composition RMSE 0.0776-0.0778 against 0.0778. WCPO convergence is in section 5.3.
 
@@ -384,6 +434,8 @@ Figures here: reduced-rank cost against k (`fig-cost-vs-k.png`); recruitment ser
 
 ### 5.5 Is state-space worth it?
 
+A state-space formulation is the other way out of the k^2 order of section 5.1. This section reports the phase 2 prototype; what phase 3 then measured inside opal is in section 3.2.
+
 The prototype is a purpose-built RTMB model, not opal: log numbers at age are random effects with process error. Quarterly steps, 12 ages, three fleets, Baranov catch with a random walk in log F, age compositions, simulated data, one seed. The "present form" (deviations random, numbers deterministic) is the same model for comparison.
 
 **Fits.** State-space: 30 iterations, 3.2 s at 256 steps. Present form with four random processes: 57 iterations, 741 s. The state-space fits at 1000 steps and more recover the simulation truth within about 0.15 on the log scale.
@@ -410,15 +462,17 @@ The prototype is a purpose-built RTMB model, not opal: log numbers at age are ra
 
 Set-up cost is small at this horizon if compression is off; with it on, the first Hessian is 21 s at 256 steps and 100 s at 500.
 
-At 300-400 steps the state-space form is roughly 20-30 times cheaper per iteration than the present form with recruitment as the only random process (like for like, fishing mortality fixed in both: 0.065 against 1.5 s at 256 steps, 0.14 against 4.2 s at 500), and over 100 times with four random processes per step (first against last column). These are the prototype's times. In opal the tape per step is about 6 times larger (about 3,700 lines against 600) and the state has 28 or more ages against 12, so a state-space opal would cost several times more per step (estimated), still linear.
+At 300-400 steps the state-space form is roughly 20-30 times cheaper per iteration than the present form with recruitment as the only random process (like for like, fishing mortality fixed in both: second against fourth column), and over 100 times with four random processes per step (first against last column). These are the prototype's times. In opal the tape per step is about 6 times larger (about 3,700 lines against 600) and the state has 28 or more ages against 12, so a state-space opal would cost several times more per step (estimated), still linear.
 
-**The answer.** Not for recruitment deviations alone at 300-400 steps, where the present form is affordable. Yes, in principle, for several random processes per step, where it is the only route measured here that stays linear. Phase 3 removed the doubt about the catch equation: the mode works inside opal with the known-catch rule and the cap. In opal one outer iteration took 0.70 s at 64 steps and 4.22 s at 192 (section 3.2).
+**The answer.** Not for recruitment deviations alone at 300-400 steps, where the present form is affordable. Yes, in principle, for several random processes per step, where it is the only route measured here that stays linear. Phase 3 removed the doubt about the catch equation: the mode works inside opal with the known-catch rule and the cap (section 3.2).
 
-**What opal's dynamics need** is now measured in opal and listed in section 3.2; it replaces phase 2's reading of the code. Two points of that reading were wrong: the index likelihood centres each index on the mean of its predictions, and the composition likelihoods multiply the catch at age of all years in one product; both couple every state to every other (section 3.2). Still unmeasured are bias adjustment under random states, sampling of io-yft's 7,196 states and composition OSA.
+**What opal's dynamics need** is now measured in opal and listed in section 3.2, which replaces phase 2's reading of the code. Two points of that reading were wrong, both in the observation code: the index likelihood and the composition likelihoods each couple every state to every other. Still unmeasured are bias adjustment under random states, sampling of io-yft's 7,196 states and composition OSA.
 
 Figures here: state-space cost against steps (`cost-vs-T.png`); sparsity pattern at 256 steps (`sparsity-T256.png`).
 
 ### 5.6 Is MCMC viable?
+
+Sections 5.1-5.5 concern the Laplace fit; this section asks the same of sampling.
 
 **io-yft: yes, with a dense metric and no optimiser bounds** (first io-yft MCMC run; engine validation; independent review). Joint NUTS over deviations and other parameters, SparseNUTS, sigma_R fixed at 0.6 unless stated.
 
@@ -466,15 +520,15 @@ The Laplace SEs are within 3% of the posterior SDs. The depletion gap is not mod
 
 Extensions, none run: with the tape rewrites the WCPO joint gradient falls 23% (31 -> 24 ms). With per-year or reduced-rank deviations the latent vector is 67 or r instead of 268. With a state-space formulation it is about 40 x 268, about 10,700 states (estimated).
 
-**What the prior machinery must provide.** The rule "no optimiser bounds; a proper prior on every sampled parameter; report the share of draws outside the bounds" is supported by the io-yft results and shown to be necessary by the WCPO pilot. It creates a need the package cannot meet today: seeing what the priors imply. The proposal is `opal_prior_sample()`, a prior pushforward of B0, depletion, MSY and trajectories with the share of draws in which catch exceeds the stock, prior predictive checks, and prior-posterior contraction, at one dynamics pass per draw. It depends on the MCMC change (item 8) and on the simulation fix (item 2). The catch-exceeds-stock share is a direct measure of how much unbounded sampling needs the harvest cap (#351).
+**What the prior machinery must provide.** The rule "no optimiser bounds; a proper prior on every sampled parameter; report the share of draws outside the bounds" is supported by the io-yft results and shown to be necessary by the WCPO pilot. It creates a need the package cannot meet today: seeing what the priors imply. That is the prior machinery of item 16, which depends on the MCMC change (item 8) and on the simulation fix (item 2). Its share of draws in which catch exceeds the stock is a direct measure of how much unbounded sampling needs the harvest cap (#351).
 
 Figures here: MCMC traces of the slow selectivity parameters (`fig3-trace-slow-parameters.png`) and of sigma_R (`fig4-trace-sigma-r.png`).
 
 ### 5.7 What does bias adjustment need?
 
-opal computes recruitment as `BH(SSB) * exp(rdev - b * sigma_R^2 / 2)`; b (`bias_adj_y`) is data, default 1, the same in every estimation mode.
+The last question applies to every estimation mode above: what should the lognormal bias correction of recruitment be in each mode and under each deviation structure? opal computes recruitment as `BH(SSB) * exp(rdev - b * sigma_R^2 / 2)`; b (`bias_adj_y`) is data, default 1, the same in every estimation mode.
 
-**Diagnostics of the fits compared.** The Laplace fits are those of section 5.2 (13 outer iterations with the fast driver); the NUTS runs are those of section 5.6. The Laplace estimates of log B0 and log sigma_R are within 0.13-0.17 posterior SD of the NUTS marginal modes.
+**The fits compared.** The Laplace fits are those of section 5.2 and the NUTS runs those of section 5.6. The Laplace estimates of log B0 and log sigma_R are within 0.13-0.17 posterior SD of the NUTS marginal modes.
 
 **io-yft quantities by estimation mode** (bias-adjustment runs; independent review).
 
@@ -502,21 +556,21 @@ Figure here: io-yft recruitment and depletion by estimation mode (`fig1-recruitm
 
 ## 6. Untested items and caveats
 
-**Data-fit diagnostics are thin.** The study has few residual diagnostics for random-effect fits. What exists: on io-yft the full-rank Laplace fit has log-CPUE residual RMSE 0.066 and composition RMSE 0.0778 (sigma_R fixed 0.6), and the OSA equality check of section 5.2. No OSA residual set of a full random-effect fit was produced.
+This section collects what the study did not test and the caveats on what it measured, so that no result above is read as firmer than it is. The open points of the three design questions are also listed with them (sections 3.1-3.3).
+
+**Data-fit diagnostics are thin.** The study has few residual diagnostics for random-effect fits. What exists is the io-yft residual RMSEs of the full-rank Laplace fit (section 5.4) and the OSA equality check of section 5.2. No OSA residual set of a full random-effect fit was produced.
 
 **Not tested.**
 
-* OSA residuals and simulation for a full random-effect fit. The phase 1 OSA evidence is two composition rows per method; simulation with random deviations fails on b69f483b (item 2). In phase 3, `opal_osa()`, `simulate()` at the fit and a refit ran on a random-effect fit of the first 32 steps of io-yft (1,989 residual rows) and gave the same results with and without the options. That simulation held the deviations at their fitted modes (a fixed-effect build), so it does not exercise the random-effect simulation that fails on b69f483b (item 2). The full series was not run (OSA took 868 s for 32 steps).
+* OSA residuals and simulation for a full random-effect fit. The phase 1 OSA evidence is two composition rows per method; simulation with random deviations fails on b69f483b (item 2). In phase 3, `opal_osa()`, `simulate()` at the fit and a refit ran on a random-effect fit of the first 32 steps of io-yft (1,989 residual rows) and gave the same results with and without the options. That simulation held the deviations at their fitted modes (a fixed-effect build), so it does not exercise the failing case. The full series was not run (OSA took 868 s for 32 steps).
 * A simulation test of the Laplace approximation; the check is one data set against NUTS.
 * Window treatments compared as refits (tied, fixed at 0, tighter prior); only "last 8 at 0" was fitted, with b = 1. The b = 0 point for fixed deviations is an inference from theory.
 * A free quarterly WCPO Laplace fit with sigma_R estimated: none converged, so WCPO has no like-for-like benchmark for any alternative, and no Laplace-against-NUTS comparison.
 * MCMC on WCPO with proper priors, with sigma_R sampled, or with per-year deviations; NUTS under a bias ramp; more than one seed anywhere.
 * The reduced-rank patch with OSA, simulation, projections, MCMC or the configuration layer; the per-year fit through opal's own `recruitment(deviations = "per_year")`.
-* State-space in opal at full length (io-yft's 256 steps, WCPO, the synthetic long series: memory); its composition OSA; a converged MCMC; simulation beyond one opakapaka replicate; bias adjustment under random states.
-* A compressed penalty for infeasible catch; the cap at the study io-yft model's failure point; the per-age caps, the Dirichlet and Baranov inside the combination matrix.
-* A Baranov Laplace fit to convergence, from a cold start, on WCPO or with random states; the Baranov inner Hessian without atomic matrix products.
+* The open points of the three design questions (sections 3.1-3.3) and the options left out of the combination matrix (section 4.1). Beyond those lists: state-space simulation beyond one opakapaka replicate, and a Baranov Laplace fit from a cold start or on WCPO.
 * Selectivity that varies by step given as a data-only array: the lean loop would then silently fall back to the plain one (a hazard read from the code, not reached by any run). Per-step tape reuse beyond one standalone measurement (tape 0.39 of the plain form's, but Laplace gradient and inner Hessian about 2 times slower: not worth it for the Laplace path).
-* A Hessian check of the end-to-end fits of section 4.6; a refit with catch at mid-step.
+* A Hessian check of the end-to-end fits of section 4.5; a refit with catch at mid-step.
 * Parallel Hessian columns; CPUE centring; any other back end.
 * MFCL's per-level penalties on a year-by-season basis.
 
@@ -531,9 +585,8 @@ Figure here: io-yft recruitment and depletion by estimation mode (`fig1-recruitm
 * The per-year fit assumes the first quarter of the series is season 1; its sigma_R is an annual SD.
 * The WCPO MCMC pilot measured the pace of warm-up only; the gradients per iteration are inferred.
 * The effort figures (reduced-rank feature 3-4 weeks, penalised-polynomial route about 1 week) are the prototype authors' estimates, not measurements.
-* The WCPO quantities are for comparing formulations of a bundled evaluation model; none is an assessment result.
-* Phase 3 used the bundled io-yft data, not the study's io-yft model; its fits, quantities and iteration counts are not comparable with those of section 5.
-* Phase 3 timings are single runs: combination-matrix and pipeline runs at load 2-6, end-to-end fits at load 2.0-3.6. The per-step selectivity pair of section 4.6 ran at a higher load than the constant-selectivity rows. No phase 3 Laplace fit met a 1e-3 gradient criterion.
+* As the reading notes say, no WCPO quantity is an assessment result, and phase 3's io-yft fits, quantities and iteration counts are not comparable with those of section 5.
+* Phase 3 timings are single runs: combination-matrix and pipeline runs at load 2-6, end-to-end fits at load 2.0-3.6. The per-step selectivity pair of section 4.5 ran at a higher load than the constant-selectivity rows. No phase 3 Laplace fit met a 1e-3 gradient criterion.
 * "No conflict" in section 4 is the state after the fixes. The fix for the unfished trajectory under Baranov is on a later prototype branch than the integration branch, which still has the bug (section 8).
 * The state-space exponents in opal (1.20-1.46) mix the number of steps with an observation density that rises along the series; the 16 MB per composition is an estimate from three sizes.
 

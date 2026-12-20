@@ -1,0 +1,2 @@
+"model","metric","warmup","samples","chains","time_s","grad_s","max_rhat","min_neff","leapfrog_mean","divergences","load"
+"opaka","sparse",250,250,2,360.709,0.00300000000000011,2.48205720372201,2.50998227131582,92.295,9,2.17

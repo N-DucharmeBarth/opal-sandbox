@@ -145,3 +145,21 @@ Short names: **RUN** the original io-yft random-effect/MCMC run; **V** engine va
 | Part A plan for #340 | study `issue-draft-3-comment-340.md` |
 | caveats per run, disagreements | study `factual-notes.md` |
 | event log | study `STATUS.md` |
+
+## 13. Phase 3: do the pieces work together? (opal itself, option-gated patches on fork `tmp-engine-proto*` branches)
+
+All copied to `claude/opal-engine-study` under `orchestration/opal-engine-study/phase3/` (each worker's own branch is `claude/opal-engine-study-p3<x>`). Engine: upstream `dev` b69f483b plus option-gated patches; fork `N-DucharmeBarth/opal` branches `tmp-engine-proto` (d2306d9), `-a` (266057f), `-b` (d9e9bfe), `-c` (e100ab6), `-e`, `-int` (b3b4047).
+
+| claim | source | what it shows |
+|---|---|---|
+| interface contract; options `opal.proto.*`; hooks per worker | `phase3/README.md`; K `phase3/k/README.md`, `base-commits.md` | how the options compose |
+| base: identity (all options off `identical()` to dev on opaka, io_yft_data, opal_baseline); existing patches exact (<= 3.2e-12); WCPO tape 3.70M -> 1,603,223, Laplace gradient 106.6 -> 47.7 s; io-yft 954k -> 347k, 19.3 -> 11.3 s | K `phase3/k/results.md`, `identity.R`, `cost.R`, `output/` | the base |
+| state-space states in opal: feasible; inner Hessian nnz and nnz(L) linear in T (1.00 vs 2.02); cap on random states PD; outer iteration T^1.46 vs 2.11; 12.3 GB at T = 192, out of memory at 256; 3 out-of-contract observation changes needed; fits on opaka and io-yft T = 128 | A `phase3/a/results.md`, `03-limit.R` - `08-mcmc.R`, `output/` | state-space in opal |
+| catch and cap: `pope_cap_scalar` +0.5-2.6% tape, bit-identical when slack, finite when infeasible; per-age forms +3-57%; `baranov_solve` 4-8 Newton steps, x2.35 tape | B `phase3/b/results.md`, `01-exact.R` - `11-baranov-pen-fit.R`, `output/` | #351 candidate |
+| lean likelihoods and dynamics: P3 + C 0.41-0.43x tape, WCPO 0.39x Laplace gradient, all exact; DM lean no gain beyond zero cells; Dirichlet 0.66 -> 0.54x; per-step selectivity by guard; MakeTape per step 0.39x tape but about 2x slower | C `phase3/c/results.md`, `exact-compare.R`, `cost.R`, `option5-tape-reuse.R`, `output/` | tape diet extended |
+| operator walk `dyn = "ops"`: exact vs dev and walk (objective <= 2e-16, gradient <= 3.2e-12); tape = walk; mid-step catch schedule | E `phase3/e/results.md`, `proto-ops.R`, `schedule-direction.R` | 1b event architecture |
+| compatibility matrix: 116 cells + 5 deviation-map cells, 79 work, 37 with caveat, 0 conflict at the tip; 6 failures before fixes (2 design conflicts D3 Baranov x ops, D5 deviation map x random states; 4 patch artefacts M1, D1, D2, D4); recommended combination; DESIGN 5.1 row; readability | D `phase3/d/results.md`, `output/matrix.csv`, `matrix.md`, `matrix-summary.md`, `gains.csv`, `cells*/`, `table.R`, `cell.R`, `run-matrix.sh` | works together |
+| pipeline on the recommended combination: io-yft fit = options-off optimum (14393.1497, pdHess, B0 3,685,922) in 0.44 of the time, gradient stalls at 5.6e-3; OSA, simulation, refit = options off (2e-12); MCMC pilot not converged (5 ms gradient, 264-471 leapfrog per iteration); WCPO not converged with sigma_R estimated (52 min), sigma_R 0.6 and per-year plateau with indefinite Hessian | D `phase3/d/results.md`, `fit.R`, `polish*.R`, `osa-*.R`, `mcmc*.R`, `run-wcpo.sh`, `output/fit-*.rds`, `osa-*`, `mcmc-*` | pipeline |
+| scaling: state space 1.20, deterministic 2.17 (io-yft prefixes); S's series not run with random states (about 16 MB per composition in the Hessian build) | D `phase3/d/results.md`, `scaling.R`, `run-scaling.sh` | scaling in opal |
+| lean Baranov (binding requirement) | F2 `phase3/f/results.md` (pending) | lean loop with Baranov |
+| end-to-end fit wall times: dev / fast driver / tape savings / both | T (pending) | do driver and tape savings compound |

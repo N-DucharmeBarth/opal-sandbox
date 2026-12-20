@@ -1,0 +1,18 @@
+simulated objects: cpue_log_obs, lf_obs_flat, mu_ta, sd_ta, catch_pred_ysf, catch_pred_fya, hrate_ysa, hrate_ysfa, number0_ysa, spawning_biomass_y, spawning_biomass0_y, static_depletion_y, dynamic_depletion_y, lp_state, cpue_pred, cpue_sigma, lf_pred, lf_pred_row, number_ysa, sel_fya, lp_prior, lp_penalty, lp_init_penalty, lp_rec, lp_init_rec, lp_cpue, lp_lf, lp_wf, lambdas, lp_prior_w, lp_penalty_w, lp_rec_w, lp_init_rec_w, lp_cpue_w, lp_lf_w, lp_wf_w, B0, R0, alpha, beta, sigma_r, maturity_a, fecundity_a, spawning_potential_a, M_a, weight_fya_mod, init_F_f, init_rdev_a 
+sim: 2.1 s for 76 state rows; true B0 8103, final depletion 0.893, min depletion 0.647
+refit: 36 iterations, 60.9 s, conv 0, max grad 0.0206
+          par     est    true
+1      log_B0   8.578   9.000
+2  log_cpue_q -11.965 -12.472
+3  log_cpue_q -13.374 -12.472
+4     par_sel  -0.420  -0.452
+5     par_sel  -1.651  -0.452
+6     par_sel  -1.123  -0.452
+7     par_sel  -1.735  -0.452
+8     par_sel  -1.787  -0.452
+9 log_sigma_N  -2.111  -2.303
+B0 est 5315 true 8103; final depletion est 0.800 true 0.893; corr(log SSB) 0.984
+[1] 1850.762
+attr(,"logarithm")
+[1] TRUE
+OSA cpue (index 1, 30 obs): 243.2 s, mean -0.006, sd 0.767, Shapiro p 0.838

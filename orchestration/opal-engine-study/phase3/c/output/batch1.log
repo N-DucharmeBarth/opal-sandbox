@@ -1,0 +1,12 @@
+ioyft o1-lf3-off K_LIK=lf=3  : exit 0 load 1.04
+ioyft o1-lf3-lik K_LIK=lf=3 fixed=TRUE zero_cells=TRUE lik=lean : exit 0 load 1.00
+ioyft o1-lf3-p3 K_LIK=lf=3 fixed=TRUE zero_cells=TRUE sel=batched dyn=lean dyn_skip0=TRUE : exit 0 load 1.08
+ioyft o1-lf3-p3lik K_LIK=lf=3 fixed=TRUE zero_cells=TRUE sel=batched dyn=lean dyn_skip0=TRUE lik=lean : exit 0 load 1.07
+ioyft o1-lf2-off K_LIK=lf=2  : exit 0 load 1.00
+ioyft o1-lf2-lik K_LIK=lf=2 fixed=TRUE zero_cells=TRUE lik=lean : exit 0 load 1.74
+ioyft o1-lf2-p3 K_LIK=lf=2 fixed=TRUE zero_cells=TRUE sel=batched dyn=lean dyn_skip0=TRUE : exit 0 load 1.11
+ioyft o1-lf2-p3lik K_LIK=lf=2 fixed=TRUE zero_cells=TRUE sel=batched dyn=lean dyn_skip0=TRUE lik=lean : exit 0 load 1.00
+ioyft o1-lf1-off K_LIK=lf=1  : exit 0 load 1.00
+ioyft o1-lf1-lik K_LIK=lf=1 fixed=TRUE zero_cells=TRUE lik=lean : exit 0 load 1.00
+ioyft o1-lf1-p3 K_LIK=lf=1 fixed=TRUE zero_cells=TRUE sel=batched dyn=lean dyn_skip0=TRUE : exit 0 load 1.19
+ioyft o1-lf1-p3lik K_LIK=lf=1 fixed=TRUE zero_cells=TRUE sel=batched dyn=lean dyn_skip0=TRUE lik=lean : exit 0 load 1.06

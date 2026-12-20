@@ -1,0 +1,27 @@
+Warning message:
+In par[lfixed()] <- x :
+  number of items to replace is not a multiple of replacement length
+                [,1]                                                                                                        
+model           "trunc32"                                                                                                   
+label           "rec"                                                                                                       
+options         "fixed=TRUE;sel=batched;zero_cells=TRUE;lik=lean;dyn=ops;catch=pope_cap_scalar"                             
+lib_sha         "0c8fd8a"                                                                                                   
+load_start      "4.32"                                                                                                      
+fit_objective   "876.2017"                                                                                                  
+fit_iter        "30"                                                                                                        
+fit_maxgrad     "0.0008932064"                                                                                              
+fit_s           "2.457"                                                                                                     
+B0              "5118572"                                                                                                   
+dep             "0.9828511"                                                                                                 
+runtime_proto   "purpose,zero_cells,rdev,bias_adj,fixed,sel,lik,dyn,dyn_skip0,state,catch,ops_schedule,fixed_values,version"
+osa_s           "712.149"                                                                                                   
+osa_load        "4.38"                                                                                                      
+osa             "ok"                                                                                                        
+simulate        "cpue_log_obs,lf_obs_flat"                                                                                  
+refit_objective "905.6759"                                                                                                  
+refit_iter      "31"                                                                                                        
+refit_maxgrad   "6.051852e-05"                                                                                              
+refit_s         "2.191"                                                                                                     
+refit_B0        "4829864"                                                                                                   
+refit_dep       "0.9851301"                                                                                                 
+load_end        "4.27"                                                                                                      

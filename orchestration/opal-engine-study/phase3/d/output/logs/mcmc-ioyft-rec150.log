@@ -1,0 +1,45 @@
+Warning message:
+In par[lfixed()] <- x :
+  number of items to replace is not a multiple of replacement length
+log-posterior at inits=(-14223.39,-14223.39)
+Starting MCMC sampling...
+Preparing parallel workspace...
+Chain 1: Gradient evaluation took 0.007282 seconds
+Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 72.82 seconds.
+Chain 1: Adjust your expectations accordingly!
+Chain 1: Iteration:   1 / 300 [  0%]  (Warmup)
+Chain 2: Gradient evaluation took 0.007671 seconds
+Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 76.71 seconds.
+Chain 2: Adjust your expectations accordingly!
+Chain 2: Iteration:   1 / 300 [  0%]  (Warmup)
+Chain 2: Iteration: 100 / 300 [ 33%]  (Warmup)
+Chain 1: Iteration: 100 / 300 [ 33%]  (Warmup)
+Chain 2: Iteration: 151 / 300 [ 50%]  (Sampling)
+Chain 1: Iteration: 151 / 300 [ 50%]  (Sampling)
+Chain 2: Iteration: 250 / 300 [ 83%]  (Sampling)
+Chain 2: Iteration: 300 / 300 [100%]  (Sampling)
+Chain 2:  Elapsed Time: 426.023 seconds (Warm-up)
+Chain 2:                190.093 seconds (Sampling)
+Chain 2:                616.116 seconds (Total)
+Chain 1: Iteration: 250 / 300 [ 83%]  (Sampling)
+Chain 1: Iteration: 300 / 300 [100%]  (Sampling)
+Chain 1:  Elapsed Time: 452.262 seconds (Warm-up)
+Chain 1:                338.712 seconds (Sampling)
+Chain 1:                790.974 seconds (Total)
+
+
+Model 'RTMB' has 311 pars and was fit using SNUTS with a 'stan' metric
+2 chain(s) of 300 total iterations (150 warmup) were used
+Run time per chain: average= 11.73 and max= 13.18 minutes 
+Min bulk ESS=60.8 (20.27%) [lp__] and maximum Rhat=1.055 [rdev_y[247]]
+!! Warning: Signs of non-convergence found. Do not use for inference !!
+There were 5 divergences after warmup
+Warning messages:
+1: In max(mon$Rhat, na.rm = TRUE) :
+  no non-missing arguments to max; returning -Inf
+2: In min(mon$Bulk_ESS, na.rm = TRUE) :
+  no non-missing arguments to min; returning Inf
+Error in h(simpleError(msg, call)) : 
+  error in evaluating the argument 'x' in selecting a method for function 'print': error in evaluating the argument 'x' in selecting a method for function 't': arguments imply differing number of rows: 1, 0
+Calls: print ... as.data.frame -> as.data.frame.list -> do.call -> <Anonymous>
+Execution halted

@@ -2,6 +2,13 @@
 
 Known caveats per run, things a reader could misread, and where sources disagree. Paths and branches are in `sources-index.md`. "Superseded" means a later source replaces the number; use the later one.
 
+## Binding user decisions for the production lean population loop (2026-12-20, via the parent)
+
+These constrain every recommendation and every timing of "recommended options" from phase 3 on:
+* **Time-varying (per-step) selectivity is allowed**: the lean loop must not assume selectivity constant over time (P3's `p3-dyn` assumption and C's guard are not acceptable as production behaviour).
+* **The unfished trajectory is kept**: no `skip0` (`opal.proto.dyn_skip0` / `opal.p3_skip0` off); gains quoted with skip0 on are not production gains.
+* **Baranov as well as Pope**: the lean loop must work with the Baranov catch equation as well as the Pope-type known-catch harvest rate.
+
 ## Engines and patches (they differ between runs)
 
 * Phase 1 (RUN, V, A, B, Z, R) ran on opal upstream `dev` **361e3e9** (B and R also on 8ee5dd9, with identical files and numbers). S, W and phase 2 (P1, P3, P4, PY) ran on **b69f483b** (0.2.3) plus `dm-zero-cell.patch`; P1 adds `p1-basis.patch`, P3 its `p3-*.patch`. P2 is a standalone RTMB model, not opal.

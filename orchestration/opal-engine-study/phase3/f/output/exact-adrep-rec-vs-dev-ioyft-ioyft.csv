@@ -1,0 +1,3 @@
+"model","label","ref","test","fn_ref","fn_test","fn_rel","gr_rel_max","adrep_rel_max","n_adrep","n_dyn_depl","inf_fn_ref","inf_fn_test","inf_gr_nonfinite","simulate","load"
+"ioyft","adrep-rec-vs-dev-ioyft","","fixed=TRUE sel=batched zero_cells=TRUE lik=lean dyn=ops catch=pope_cap_scalar dyn_skip0=FALSE","14920.569362264","14920.569362264",0,4.76843572799268e-16,1.82076888719606e-14,1028,257,NA,1.88075180603414e+24,0,TRUE,0.96
+"ioyft","adrep-rec-vs-dev-ioyft","","fixed=TRUE sel=batched zero_cells=TRUE lik=lean dyn=ops catch=pope_cap_scalar dyn_skip0=TRUE","14920.569362264","14920.569362264",0,4.76843572799268e-16,1.81877002152996e-14,257,0,NA,1.88075180603414e+24,0,TRUE,0.98

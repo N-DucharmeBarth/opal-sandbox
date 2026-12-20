@@ -1,0 +1,4 @@
+"model","label","ref","test","fn_ref","fn_test","fn_rel","gr_rel_max","adrep_rel_max","inf_fn_ref","inf_fn_test","inf_gr_nonfinite","simulate","load"
+"opaka","t1","fixed=TRUE sel=batched zero_cells=TRUE dyn=walk catch=baranov_solve","fixed=TRUE sel=batched zero_cells=TRUE dyn=ops catch=baranov_solve","67670.982286794","67670.982286794",0,0,-Inf,2.57862038337358e+32,2.57862038337358e+32,0,TRUE,0.92
+"opaka","t1","fixed=TRUE sel=batched zero_cells=TRUE dyn=walk catch=baranov_solve","fixed=TRUE sel=batched zero_cells=TRUE dyn=ops catch=baranov_lean","67670.982286794","67670.982286794",0,4.07587812132996e-18,-Inf,2.57862038337358e+32,2.57861504224492e+32,0,TRUE,0.93
+"opaka","t1","fixed=TRUE sel=batched zero_cells=TRUE dyn=walk catch=baranov_solve","fixed=TRUE sel=batched zero_cells=TRUE dyn=ops lik=lean catch=baranov_lean","67670.982286794","67670.982286794",2.15039219715991e-16,3.26070249706396e-17,-Inf,2.57862038337358e+32,2.57861504224492e+32,0,TRUE,0.93

@@ -1,5 +1,10 @@
 # Posting kit, 2026-12-20: new opal issues, issue comments and three PRs
 
+> **Wave plan of 2026-12-20 (supersedes round 1 / round 2 below).** The user split the posting into three parts:
+> 1. `wave3-wrap.sh`: opens the three reviewed PRs, posts `comment-320.md`, moves #351 and #352 to "Stage 1b: new engine".
+> 2. `maintenance.sh`: creates the "0.2.4 maintenance" milestone, posts D35, D36, D6 and D2 into it (`{{N1}}` becomes a plain "to be posted" phrase), and moves #338 and #349 there.
+> 3. Held for stage 1b planning: N1, N1b, N2, N3, D5, D4, D7 and every comment (including #340, which names N1, N1b, D2 and D4). `round1.sh` and round 2 will be regenerated for that batch; do not run them now.
+
 Everything here gets posted to `N-DucharmeBarth-NOAA/opal` by the user, from
 their own terminal. No session posts anything. Each file has the title on
 line 1 (`# <title>`, or `# comment on #NNN` for a comment), a blank line 2

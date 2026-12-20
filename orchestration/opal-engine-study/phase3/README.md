@@ -91,3 +91,12 @@ The model's call sequence with the hooks, in order. "Owner" = the only worker wh
 * `p3-dyn` assumed time-invariant selectivity and weight; the base walk hoists only when `ctx$sel_time_invariant` (weight at age is always time-invariant in `opal_model()`).
 * Lean multinomial and zero-cell skip are off under `purpose = "full"`; anything new must say the same or be exact with OBS-marked data.
 * P1's lessons for parameter plumbing: priors index parameters by position, so the new parameter takes the replaced one's position; drop `map$<old>`; bounds and names of the old parameter do not apply.
+* `opal_model()`'s text changed, so stored fits rebuilt with `rebuild_opal_object()` / `opal_read()` warn "implementation checksum differs" (a warning, not an error); B's stored-fit test should expect it.
+* The state hook is called with `what = "init"` at (1, 1) on `get_initial_numbers()`'s `Ninit`; `lp_state` enters the objective only when `state != "deterministic"`, so the deterministic walk adds nothing to the tape.
+* A module's own option values go in its `.opal_proto_values_<module>()`; its in-model functions in its `.opal_proto_globals_<module>()` (`opal_globals()` collects them).
+* Under `dyn = "lean"` the catch hook is `.opal_proto_catch_pope_lean()` (hoists `sel * weight` when time-invariant); B's forms need a lean and a plain variant, or must say that they force the plain walk.
+* `opal.proto.fixed` needs the map at stamp time: it works through opal objects and the harness (`proto_inputs()`), not when the option is set after the data were stamped.
+
+## 6. Status of the base (K, 2026-12-20)
+
+Fork `tmp-engine-proto` at d2306d9 (K5 6d6c653 plus the fork's documentation commit; commits and per-option exactness in `k/base-commits.md`). Identity: PASS after every commit. Every K option exact (≤ 3.3e-12 relative gradient, m). Baseline cost rows in `k/output/cost.csv` (summary in `k/results.md`).

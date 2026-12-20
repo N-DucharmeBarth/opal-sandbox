@@ -71,6 +71,7 @@ Inputs, in addition to the 1b issue snapshot and your part 1 report:
 * The engine report: `orchestration/opal-engine-study/engine-study-plan.md` on sandbox branch `claude/opal-engine-study-plan` (work plan: now / stage 1b / optional; the two design questions), and its phase 3 revision with the compatibility table when it exists (the orchestrator will tell you the path).
 * The phase 3 interface contract and results: `orchestration/opal-engine-study/phase3/` (branches `claude/opal-engine-study-p3k`, `-p3e` and the integration branch), fork branches `tmp-engine-proto*` (read only).
 * The #320 replication: `orchestration/opal-milestone-1/replication/summary.md` on `claude/opal-milestone-1-orchestrator`, and the per-case-study reports it names.
+* The engine study handover summary: `orchestration/opal-engine-study/HANDOVER.md` on `claude/opal-engine-study` (deliverables, issue status, open threads).
 * Posted issues the orchestrator lists in `stage-1b-issues.md` (including #347-#352 and the engine drafts).
 Report (`report-part2.md`):
 1. One reconciled stage 1b plan: sequencing and dependencies across both streams (e.g. the derived-table builder and event schedule vs the catch equation and cap, the deviation map, state-space readiness, build purpose, priors), what must precede the engine swap, what can wait or be cut (keep 1b lean), and a recommended issue sequence (existing issues plus drafts for gaps, as short issue texts in an appendix).

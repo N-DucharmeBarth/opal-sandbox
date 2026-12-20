@@ -43,6 +43,11 @@ inputs <- function(purpose) {
     for (f in seq_len(d$n_fishery)) for (a in seq_len(d$n_age)) mult[f, , a] <- 1 + 0.2 * sin(2 * pi * fy / 40 + f) * (a / d$n_age)
     inp$data$sel_mult_fya <- mult
   }
+  if (identical(getOption("opal.proto.rdev"), "matrix")) {   # deviation map: D_RDEV_MAP = identity | year4 (default)
+    ny <- inp$data$n_year
+    M <- if (Sys.getenv("D_RDEV_MAP", "year4") == "identity") diag(ny) else opal:::opal_proto_rdev_map_year((seq_len(ny) - 1L) %/% 4L)
+    inp <- opal:::opal_proto_rdev_setup(inp, M)
+  }
   if (state == "random") inp <- opal:::opal_proto_state_setup(inp, log_sigma_N = log(0.1))
   inp$data <- opal:::opal_proto_stamp_data(inp$data, inp$map, inp$parameters)
   inp
@@ -74,7 +79,7 @@ r$inf_max_h <- if (is.null(rep_inf$hrate_ysa)) NA else max(rep_inf$hrate_ysa)
 invisible(oj$fn(th)); rm(oj); invisible(gc())
 # ---- sparse (Laplace) ----
 if (Sys.getenv("D_SPARSE", "0") == "1") {
-  re <- if (state == "random") "logN_ta" else "rdev_y"
+  re <- if (state == "random") "logN_ta" else intersect(c("rdev_z", "rdev_y"), names(inp$parameters))[1]
   t0 <- now(); ol <- mk(inp, random = re); r$lap_fn <- ol$fn(ol$par); r$lap_first_s <- now() - t0
   full <- ol$env$last.par.best
   t0 <- now(); H <- ol$env$spHess(full, random = TRUE); r$inner_hess_s <- now() - t0

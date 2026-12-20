@@ -44,12 +44,26 @@ H <- po$he(o1$par); H <- (H + t(H)) / 2; ev <- eigen(H, symmetric = TRUE)
 ev$values <- pmax(ev$values, 1e-8 * max(ev$values)); V <- ev$vectors %*% (t(ev$vectors) / ev$values); se_pen <- sqrt(diag(V))
 # 2. Laplace, with the cap: fn/gr wrappers keep the best point and stop the optimiser after cap_s
 inp2 <- inp; inp2$parameters <- P
+# Re-stamp with the Laplace stage's map (D): with fixed = TRUE the record holds the values of every mapped
+# parameter as constants, so freeing log_sigma_r after stamping would leave sigma_R fixed (zero gradient; k/fit.R).
+if (!is.null(inp$data$opal_proto) && Sys.getenv("K_SIGMA", "free") != "map") {
+  M_lap <- inp$map; M_lap$log_sigma_r <- NULL
+  d0 <- inp$data; d0$opal_proto <- NULL
+  inp2$data <- opal:::opal_proto_stamp_data(d0, M_lap, P)
+}
+res$sigma_r_constant <- "log_sigma_r" %in% names(inp2$data$opal_proto$fixed_values)
 orr <- proto_obj(inp2, random = TRUE, keep_sigma_map = Sys.getenv("K_SIGMA", "free") == "map")
 res$n_random <- length(orr$env$random); res$n_fixed <- length(orr$par)
 th <- names(orr$par); pn <- names(po$par); se <- rep(0.1, length(th))
 fix_pen <- which(pn != re_name)
 m <- match(th, pn[fix_pen]); se[!is.na(m)] <- se_pen[fix_pen][m[!is.na(m)]]
 b2 <- bnd(orr, TRUE); start <- pmin(pmax(orr$par, b2$lower), b2$upper)
+# D_START: warm start of the Laplace stage from the best point saved by an earlier (capped) run, matched by name
+if (nzchar(Sys.getenv("D_START"))) {
+  prev <- readRDS(Sys.getenv("D_START")); bp <- prev$best$par %||% prev$par
+  for (nm in unique(names(start))) { i <- which(names(start) == nm); j <- which(names(bp) == nm); if (length(i) == length(j)) start[i] <- bp[j] }
+  start <- pmin(pmax(start, b2$lower), b2$upper); res$warm_start <- Sys.getenv("D_START")
+}
 best <- list(f = Inf, par = start); n_fn <- 0; n_gr <- 0; trace <- list()
 fn_w <- function(p) {
   if (now() - t_start > cap_s) stop("D_CAP reached")

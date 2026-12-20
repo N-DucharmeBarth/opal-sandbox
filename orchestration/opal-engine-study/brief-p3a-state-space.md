@@ -19,6 +19,13 @@ Can opal's population block take random log N states with process error (state-s
 7. **Simulation** (recursive process error; full build purpose) and one refit of a simulated data set; **OSA** on a subset (one index, one composition fleet).
 8. **Short MCMC pilot** (last): 2 chains, about 1 h cap, sparse or diagonal metric; cost per gradient, leapfrog steps, divergences, early R-hat.
 
+## Design constraints (opal `dev/DESIGN.md`; read §2, §5 from opal's `dev` and the contract's summary)
+
+* **Readability first, performance where measured** (§2 principle 2): every optimised piece keeps its plain form close by: a comment with the maths, or a reference implementation tested for equality. Parameter-free work is done in R before taping.
+* **§5 design goals**: no parameter-dependent branching; fixed iteration counts (e.g. the Baranov solve); precomputation in R; no large copied arrays; state-space capable.
+* **Mirror the stage 1b operator and event architecture**: inflow, survival, record and transition hooks, and a per-step event list, as the contract maps them onto opal's code.
+* Report for each patch: lines changed per file, and whether the dynamics still read like the model (a short honest judgement with an example).
+
 ## Budget and stop
 
 Hard stop 5 h; order 1 (or 2), 3, 4, 5, 6, 7, 8. Commit and push after each step.

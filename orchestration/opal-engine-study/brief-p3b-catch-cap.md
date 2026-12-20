@@ -25,6 +25,13 @@ Which catch module and cap form should stage 1b use in opal: exact when the cap 
 * For `baranov_solve`: Newton steps needed for a catch residual below 1e-8 relative over the data range; cost per step.
 * When `tmp-engine-proto-a` has A's state-space option: the recommended cap with random states (build, cap binding, inner solve).
 
+## Design constraints (opal `dev/DESIGN.md`; read §2, §5 from opal's `dev` and the contract's summary)
+
+* **Readability first, performance where measured** (§2 principle 2): every optimised piece keeps its plain form close by: a comment with the maths, or a reference implementation tested for equality. Parameter-free work is done in R before taping.
+* **§5 design goals**: no parameter-dependent branching; fixed iteration counts (e.g. the Baranov solve); precomputation in R; no large copied arrays; state-space capable.
+* **Mirror the stage 1b operator and event architecture**: inflow, survival, record and transition hooks, and a per-step event list, as the contract maps them onto opal's code.
+* Report for each patch: lines changed per file, and whether the dynamics still read like the model (a short honest judgement with an example).
+
 ## Budget and stop
 
 Hard stop 4.5 h; order 1, 3, 2 (exactness and tape), smoothness and infeasible catch, fits, 4, then the state-space check. Commit and push after each stage.

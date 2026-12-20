@@ -10,7 +10,9 @@ Models: io-yft (length compositions, DM), `opal_baseline` (WCPO bigeye: weight c
 
 Dimensions: state mode (deterministic, state-space or A's fallback) x catch option (dev's `posfun` cap; B's recommended option) x likelihood (multinomial, DM; lean and plain) x selectivity (constant, per step), each built for both purposes (estimation, full). If the full product is too large for the budget, run every two-way pair, then the full product for the recommended combination and its neighbours; say which cells ran.
 
-For each cell, the plan's criteria: builds (both purposes); options off bit-identical; exact where meant to be (lean vs plain, cap when slack, zero-cell skip); sparse (state-space: bandwidth and nnz(L) as A measured); gains kept (each option's gain within 20% of its gain alone, from A-C); cap finite at an infeasible-catch point (B's test); verdict **works / works with caveat / conflicts** with the reason.
+For each cell, the plan's criteria: builds (both purposes); options off bit-identical; exact where meant to be (lean vs plain, cap when slack, zero-cell skip); sparse (state-space: bandwidth and nnz(L) as A measured); gains kept (each option's gain within 20% of its gain alone, from A-C); cap finite at an infeasible-catch point (B's test); **readability** (lines changed by the combination; do the dynamics still read like the model); verdict **works / works with caveat / conflicts** with the reason.
+
+Add one row on the **DESIGN §5.1 tension**: the state has no time dimension, but under state-space the N history is the random effect. How did A's patch reconcile it (or not), what does that imply for the 1b design, and does it conflict with any other option?
 
 ## Whole-pipeline checks on the recommended combination (and options-off for contrast)
 
@@ -19,6 +21,13 @@ For each cell, the plan's criteria: builds (both purposes); options off bit-iden
 * `opal_osa()` on a subset and `simulate()` (full build purpose), one refit of a simulated data set.
 * A short MCMC pilot (2 chains, 1 h cap): cost per gradient, leapfrog steps, divergences, early R-hat.
 * State-space scaling on S's synthetic series with the recommended combination: cost per outer iteration and exponent.
+
+## Design constraints (opal `dev/DESIGN.md`; read §2, §5 from opal's `dev` and the contract's summary)
+
+* **Readability first, performance where measured** (§2 principle 2): every optimised piece keeps its plain form close by: a comment with the maths, or a reference implementation tested for equality. Parameter-free work is done in R before taping.
+* **§5 design goals**: no parameter-dependent branching; fixed iteration counts (e.g. the Baranov solve); precomputation in R; no large copied arrays; state-space capable.
+* **Mirror the stage 1b operator and event architecture**: inflow, survival, record and transition hooks, and a per-step event list, as the contract maps them onto opal's code.
+* Report for each patch: lines changed per file, and whether the dynamics still read like the model (a short honest judgement with an example).
 
 ## Budget and stop
 

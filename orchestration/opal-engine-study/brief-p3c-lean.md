@@ -20,6 +20,13 @@ Can the tape diet that halved WCPO's Laplace call (P3: multinomial only, time-in
 
 For each option, on io-yft (length compositions; the study model uses DM) and `opal_baseline` (weight compositions, multinomial), plus one model with Dirichlet compositions if any opal model has one (otherwise io-yft switched to Dirichlet, stated): exactness (both purposes), tape lines, joint gradient, Laplace gradient, steady inner Hessian, peak memory, against options-off; then all of P3's and your options together against options-off (do the gains add up?). Note any interaction with the zero-cell skip (DM and Dirichlet treat zero cells differently).
 
+## Design constraints (opal `dev/DESIGN.md`; read §2, §5 from opal's `dev` and the contract's summary)
+
+* **Readability first, performance where measured** (§2 principle 2): every optimised piece keeps its plain form close by: a comment with the maths, or a reference implementation tested for equality. Parameter-free work is done in R before taping.
+* **§5 design goals**: no parameter-dependent branching; fixed iteration counts (e.g. the Baranov solve); precomputation in R; no large copied arrays; state-space capable.
+* **Mirror the stage 1b operator and event architecture**: inflow, survival, record and transition hooks, and a per-step event list, as the contract maps them onto opal's code.
+* Report for each patch: lines changed per file, and whether the dynamics still read like the model (a short honest judgement with an example).
+
 ## Budget and stop
 
 Hard stop 4 h; order 1, 4 (constant then per-step selectivity), 2, 3, combined, 5. Commit and push after each option.

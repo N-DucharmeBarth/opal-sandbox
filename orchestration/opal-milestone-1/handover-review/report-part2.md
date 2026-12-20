@@ -10,7 +10,11 @@ labels, milestones); the messages with the issue bodies did not arrive. I
 read the bodies from the stage 1b orchestrator's drafts
 (`orchestration/opal-stage-1b/issue-draft-*.md` and `STATUS.md` on
 `claude/opal-stage-1b-orchestrator`, e4435f3), which are what was posted on
-2026-12-15; edits made on GitHub since are not reflected. And nothing here
+2026-12-15. Messages 2 and 3 arrived later the same day (now in
+`stage-1b-issues.md`, the first 25 lines or so of each body) and the issue
+comments were checked against them: the posted bodies match the drafts,
+except that #303 has gained post-fit reporting, which relies on a
+configuration hash stored with the fit. And nothing here
 was run: this part is a reading of results, not a measurement.
 
 Companion files: `design-amendments.md`, `issue-drafts-part2.md` (four new
@@ -413,6 +417,7 @@ confirm them. `issue-drafts-part2.md`, `proposed-refreshes.md` and
 
 * No runs. Every number is quoted from the engine report or the
   replication summary; the one calculation of mine is marked.
-* The upstream issue bodies were not read (see the top of this file).
+* The upstream issue bodies were read only as the snapshot's first 25 lines
+  or so each (see the top of this file).
 * The phase 3 per-worker results and the fork branches were not read; the
   report's sections 2-4 and the contract were.

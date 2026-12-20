@@ -596,3 +596,427 @@ None in this milestone; before #299's equality tests and before #309.
 ## Design note
 
 Invariant 4 (the legacy preset reproduces 0.2.0 exactly: the check needs a reference); principle 2 (one mechanism with the benchmark harness).
+
+Stage-1b issue snapshot, message 3 of 3 (continues message 2; read-only, from N-DucharmeBarth-NOAA/opal, 2026-12-20). First ~25 lines of each open issue body, verbatim, #306 to #134. #316 is in message 2, not here.
+
+### #306 | Stage 1b validation: timing, case studies on the new engine, docs and DESIGN.md
+Part of milestone "Stage 1b: new engine" (dev/DESIGN.md §8.1, principle 2, §12).
+
+## Goal
+
+Close stage 1b: show the new engine is correct and no slower on real models, and bring the documentation up to date.
+
+## Scope
+
+* Timing against 0.2.0 on the benchmark models (`benchmark.yaml` smoke and a full profile; tape size, gradient time, MakeADFun time, sdreport), through the harness #301 moves onto the new engine; a baseline refresh (`update_baseline`); a `Performance rationale:` line and the `performance-accepted` label if a timing change is deliberate.
+* Sandbox case studies (io-yft, epo-bet, npo-swo, swpo-alb) rebuilt on the new engine through the legacy preset: objective, gradient, estimates and derived series equal to their stored fits, or within a stated tolerance with the reason. This repeats milestone 1's post-milestone case-study replication on the new engine, so it follows it. The sandbox's `check_opal_contract()` and opal pins (`OPAL_REF`, `renv.lock`, `tests.yaml`) learn the development contract label.
+* Articles and README: what changed for users (one engine; v6 fits rebuilt on reading; `config_format` 2 and `catchability_unit`; the `get_*()` outputs and rebuilt plots; the 0.2.x line for users who need the 0.2.0 engine).
+* DESIGN.md: §8.1 progress and the stage 2-4 items done in 1b (v7 contract, projections at 0.2.0 scope, `get_*()` outputs and plots), §8.3 schedule, §9 decisions from #293, #294, #295, §11 updates; CONFIG-SPEC §9.5 rows lifted.
+* NEWS entries collected from the stage 1b PR drafts (one release-prep PR).
+
+Timing and case studies can start once #309 merges; docs and NEWS last.
+
+## Acceptance
+
+* Benchmark comparison posted on the PR; no unexplained regression.
+* Case-study replication table committed in opal-sandbox and linked here.
+* `R CMD check` and pkgdown clean.
+
+## Dependencies
+
+#301-#305, #309-#312; milestone 1's case-study replication.
+
+### #305 | Cubic-spline selectivity with any number of knots
+Part of milestone "Stage 1b: new engine" (dev/DESIGN.md §7 "cubic-spline selectivity", §8.2; reservation R6).
+
+## Goal
+
+Cubic-spline selectivity with any number of knots, forms `"cubic_spline"` and `"cubic_spline_monotone"`, on the length and age components.
+
+## Context
+
+* Reservation R6 (milestone 1): form options are fixed `parameters` rows of the version (knot positions, gradients at the ends, zero below/above, constant above); values at the knots are the parameters. #243's registry and CONFIG-SPEC §9.5 hold the forms with stage 5; DESIGN §8.2/§8.3 place them after April.
+* §8.2 lists cubic-spline selectivity after April (blue shark, IOTC yellowfin). It is planned here because it is the only form that exercises slot counts set by option rows (#297); without it that path is untested until stage 5.
+
+## Scope
+
+* `"cubic_spline"`: SS3 pattern 27 as the reference (a cubic spline of log selectivity through the knots, with set end gradients, scaled to a maximum of 1). `"cubic_spline_monotone"`: a monotone cubic Hermite (Fritsch-Carlson) interpolant of the same knots, non-decreasing.
+* Registry entries moved to stage 1b; `form()` writes knots from the data (e.g. quantiles of the composition bins) by default.
+* Docs updated in this PR: CONFIG-SPEC §9.5 (`stage_selectivity_form` no longer names stage 5 for splines) and a proposed DESIGN §8.2/§8.3 change for the project lead.
+* Setup checks: knots increasing, inside the grid, at least three.
+
+## Acceptance
+
+* `"cubic_spline"` matches an SS3 pattern 27 selectivity vector stored under `tests/` to 1e-8; `"cubic_spline_monotone"` is non-decreasing on a fine grid for random knot values.
+* A model with spline selectivity fits on the new engine; versions with different knot counts in one model.
+* Documented with an example (principle 3).
+
+## Dependencies
+
+### #304 | Setting for length-at-age tails beyond the model length grid
+Part of milestone "Stage 1b: new engine" (dev/DESIGN.md §11 Data, "Should the model length grid get a plus group?"; CONFIG-SPEC §10 Q6).
+
+## Goal
+
+A setting for how the length distribution at age treats fish beyond the model length grid.
+
+## Context
+
+0.2.0 truncates each age's length distribution to the grid and renormalises it (`get_pla()`), so fish beyond the grid are spread over it. SS3 puts them in the end bins. Stage 1a keeps 0.2.0's rule and warns when the grid ends below the largest fish (`setup_bins_grid_short`).
+
+## Proposal (project lead to confirm on this issue)
+
+* Setting (name proposed `length_grid_tails`): `"renormalise"` (0.2.0) or `"accumulate"` (tails into the first and last bins, as SS3).
+* Legacy preset `"renormalise"` (invariant 4). Default preset `"accumulate"`, since the default preset is not yet released; if the project lead prefers, both presets stay on `"renormalise"` until the contract bump (stage 4).
+
+## Acceptance
+
+* Legacy unchanged (golden test); `"accumulate"` matches an SS3 length-at-age matrix stored under `tests/` (from a converted sandbox case study) to 1e-8.
+* Vignette and article caches that show default-preset fits regenerated.
+* Setting documented with its default, message and example (principle 3); `setup_bins_grid_short` reworded for each value.
+
+## Dependencies
+
+#300.
+
+
+### #303 | outputs table sets the reported quantities on the new engine
+Part of milestone "Stage 1b: new engine" (dev/DESIGN.md §5.7 outputs, §7 interfaces; CONFIG-SPEC §5.11, reservation R8, `stage_outputs`).
+
+## Goal
+
+The `outputs` table sets the reported (ADREPORTed) quantities on the new engine; `stage_outputs` is lifted except for the stage 3 F options.
+
+## Scope
+
+* Default rows: opal 0.2.0's four series (unchanged).
+* `adreport` on or off for each of the table's quantities, including `recruitment` and `numbers` (DESIGN §5.7: opt-in), and off for a default row.
+* `age_lower`, `age_upper` on `numbers` and `recruitment`; `target` (fleet, index, pool); `vulnerable_biomass` by fishery and index at the observation time (§7 interfaces; swordfish MSE).
+* `by_partition = TRUE` accepted (one partition in 1b, so the same values; tested with the internal two-partition builder of #299).
+* `fishing_mortality_*` rows stay rejected with `stage_outputs` naming stage 3.
+* `sdreport()` cost stays proportional to what is asked (a fixed re-tape of about 10-17 s plus about 2 ms per reported value; io-yft prototype, December 2026); a message when a row adds many values.
+* Post-fit reporting: a function (name to be settled, e.g. `opal_report_outputs(fit, ...)`) takes a fitted object and extra `outputs` rows (or the verb that writes them), rebuilds the model with them, and runs `sdreport()` at the stored optimum without re-optimising (random effects: inner mode only). It refuses, with a message, when the configuration differs from the fitted one in anything but `outputs`, or when the objective at the stored parameters differs. The many-values message points to it. Store the fixed-effect Hessian with the fit (identical SEs between sessions); the configuration hash excluding `outputs` is the primary guard, the objective check secondary.
+
+## Acceptance
+
+* Default outputs give the same `sdreport()` as 0.2.0 on the bundled models.
+* Each accepted row kind is tested (value against the report, SE present); rejected kinds give the stage message.
+* Post-fit reporting of a row gives the same estimates and SEs as a fit with that row on from the start (bundled model, tolerance on SEs), and refuses a changed configuration.
+
+## Dependencies
+
+#301.
+
+### #302 | Uncentred catchability: catchability_unit, config_format 2, migration and start rule
+Part of milestone "Stage 1b: new engine" (dev/CONFIG-SPEC.md §5.12 "Catchability unit", reservation D5 narrowed; #285, PR #291).
+
+## Goal
+
+The stored catchability can be the uncentred q (the index's prediction is q times its vulnerable biomass or numbers), as CONFIG-SPEC §5.12 reserves for stage 1b, with a `config_format` bump and a migration (#294).
+
+## Scope
+
+* Setting `catchability_unit`, `"centred"` (0.2.0) or `"uncentred"`; the stored q, its bounds and prior parameters are in that unit. Legacy preset `"centred"`, default preset `"uncentred"`.
+* Engine: index predictions centred or not by that setting (resolved in R).
+* `config_format` 2. Migration of a format 1 configuration: legacy preset -&gt; `"centred"`, q unchanged; default preset with every catchability row estimated and used by one index -&gt; converted at its start values (`log q = log_cpue_q - centre`, bounds and prior parameters shifted with it) to `"uncentred"`, with a message; a fixed q, or a q shared by several indices -&gt; stays `"centred"` with a message saying how to switch and that switching changes the model. This is a q-specific migration inside 1b; CONFIG-SPEC §5.2's stage 4 migration sentence is reworded.
+* Start rule where start values cannot be evaluated (CONFIG-SPEC §5.12): `q = exp(mean(log index)) / V`, V the unfished equilibrium vulnerable quantity at the start values; bounds 0.001 to 10 times the start; q = 1 with a message without B0 or per-recruit quantities. `opal_config()`'s data-driven q start (#246) uses it under `"uncentred"`.
+* `opal_catchability(fit)` reads q directly under `"uncentred"`; computes it from the report under `"centred"`.
+* Messages and spec rows (CONFIG-SPEC §9); #243's `setup_catchability_centred` message reworded.
+* Regenerate vignette and article caches that show q or default-preset fits (#248's IO yellowfin vignette; #246's recorded default-preset objectives).
+
+## Acceptance
+
+* Legacy configuration migrated from format 1: identical engine inputs (golden).
+* Default preset, estimated unshared q: format 1 and migrated format 2 give the same objective at the start values (tolerance stated) and the same MLE fit; fixed and shared q: not converted, message tested.
+* Start rule on the bundled models: start within a factor of 3 of the fitted q (or the PR states the factor reached and why).
+* Default priors on q (#246) written in the uncentred unit.
+
+## Dependencies
+
+
+### #301 | Object workflow on the new engine; adapter off the engine's path
+Part of milestone "Stage 1b: new engine" (dev/DESIGN.md §8.1 "adapter removed"; §5.6 random effects; invariants 4, 5).
+
+## Goal
+
+Run the portable object workflow on the new engine for every configuration. The 0.2.0 engine, the adapter and the 0.2.0 call form are removed afterwards by #309; downstream functions are ported by #310-#312.
+
+## Scope
+
+* `opal_obj(setup, ...)` dispatches on `setup$engine` (`"event_walk"`) and builds the new engine's tape; `opal_fit()`, `opal_mcmc()`, `opal_multistart()`, phases (`opal_phases()`, with #281's rule), `opal_profile()`, `opal_sensitivity()`, `opal_residuals()`, `opal_compare()`, `opal_data_weights()`, `opal_save()` / `opal_read()` work on new-engine objects.
+* Until #309 merges, the 0.2.0 engine still serves v6 objects and the 0.2.0 call form; new-engine objects carry contract v7 from #296. Projections, plots, sensitivity and validation work on new-engine objects once #310-#312 merge (`dev` is unreleased meanwhile).
+* `cfg$legacy` is removed (CONFIG-SPEC §8.4); `opal_from_legacy()` writes tables only; the `setup_legacy_recomputed` path goes; configurations no longer reach the adapter.
+* Table-keyed `init_from()`: a data-frame method keyed by quantity, parameter, version, target, group and index (#242 review D1), alongside the list method for 0.2.0 names.
+* `opal_globals()` covers the new engine for MCMC workers.
+* Benchmark harness (`tests/testthat/helper-*.R`, `dev/run-benchmark-ab.R`) builds configurations through `opal_setup()` and the new engine, with the 0.2.0 path kept as a reference, so `benchmark.yaml`'s timing A/B measures the new engine.
+* Keep the 0.2.1-0.2.2 behaviours (milestone 1 hand-off): the random-effect start check only for unfitted objects; refits start from the configured random effects; `makeadfun_args` restrictions; the bounded runtime cache (`opal_clear_cache()`, #270).
+
+## Acceptance
+
+* `opal_fit()`, `opal_mcmc()`, `opal_multistart()`, phases, profile, save/read, data weights and `init_from()` on a new-engine object of each bundled model give results equal to the 0.2.0 object's (tolerances as #300).
+* `opal_fit(newton_steps = )` polishes new-engine fits with the exact Hessian as it does on the 0.2.0 engine: same steps, same stopping reason and the same final maximum gradient on each bundled model (and on random-effect models once #314 merges).
+* No configuration reaches the adapter; no reference to `cfg$legacy` in the package.
+
+## Dependencies
+
+#300; after #281 merges (both touch `R/opal-phases.R`).
+
+### #300 | Likelihoods by observation event on the new engine; golden tests under the legacy preset
+Part of milestone "Stage 1b: new engine" (dev/DESIGN.md §5.6 observations, §8.1 key test; invariants 4, 6).
+
+## Goal
+
+Likelihoods, priors and penalties on the new engine, indexed by observation event, and the golden tests under the legacy preset.
+
+## Scope
+
+* Index likelihood (lognormal; creep, extra SD, hyperstability; centred under `catchability_unit = "centred"`, #294).
+* Length and weight compositions: multinomial, Dirichlet, Dirichlet-multinomial (linear), with 0.2.0's rebinning, tail pooling and sample sizes; evaluated after the walk, batched per fleet and composition scheme (sandbox prototype P1: per-event evaluation costs 1.5-1.7 times the gradient time), each term keyed to its observation record.
+* Priors (table units converted to the estimation scale), recruitment-deviation penalty and bias adjustment, the initial-recruitment term, the harvest-rate penalty.
+* The report's likelihood components, per observation record and summed by component and fleet (the seven terms `opal_data_weights()` reads).
+* A bare optimiser fit (`nlminb` on the internal tape builder of #299) for the golden comparison.
+
+## Acceptance
+
+* Golden Opakapaka test under the legacy preset: objective, gradient and fitted estimates identical to 0.2.0 (invariant 4). Other bundled models: identical, except CONFIG-SPEC §8.5's recompute exceptions (`opal_baseline` compositions about 1e-6 relative; `io_yft` integer counts read only by the Dirichlet-multinomial), with the tolerance stated.
+* Objective equals the sum of the reported weighted likelihood, prior and penalty terms within tolerance for every bundled model (invariant 6).
+* Each likelihood form tested on a configuration that switches only that form (verbs and direct edits give the same objective).
+
+## Dependencies
+
+#299. May be stacked on #299's branch.
+
+## Design note
+
+### #299 | New engine core: N[age, p] state and the event-walk loop
+Part of milestone "Stage 1b: new engine" (dev/DESIGN.md §5.1-5.3, §5.6, §5.8; invariants 1, 2, 11).
+
+## Goal
+
+The new engine: state `N[age, p]` on one flat partition axis (length one in 1b) with no time dimension, walking each step's event list from #298 and dispatching by operator type.
+
+## Scope
+
+* Operators: inflow (settlement through L at the legacy timing, f = 1), survival (M over each gap; catch removal by `"harvest_rate"`, the only catch method in 1b), record (index and composition predictions, spawning output through W), transition (ageing with the plus group at the step end).
+* Legacy initial equilibrium; one survivorship calculation for the initial state, the unfished state and reference points (invariant 11).
+* Biology versions computed once per version, selectivity per version pair used by an event (§5.5); atomic age-length-key products where 0.2.0 has them.
+* Observation accumulators (snapshot or catch-weighted windows, #293) kept for the likelihood (#300); no history on the tape (outputs rebuild it after the fit, #311).
+* An internal tape builder (`MakeADFun` on the engine inputs) used by the tests until #301 wires `opal_obj(setup)`.
+* Fixed iteration counts, no branching on parameter values (invariant 2); `obj$fn(obj$par)` finite (invariant 1).
+
+## Acceptance
+
+* At the start values and at a perturbed vector, numbers at age, spawning output, recruitment, harvest rates and predicted catch equal `opal_model()`'s (live, or through the 0.2.1 reference harness #307): identical for Opakapaka and `wcpo_bet`; for `opal_baseline` and `io_yft` identical except CONFIG-SPEC §8.5's recompute exceptions, with the tolerance stated.
+* Flexible time step: a quarterly model with `dt = 1/4` (ages counted in quarters, every event at `f = 0` or `f = 1`) built from the tables equals 0.2.0 running the same model with quarters as model years (objective, gradient, numbers at age, spawning output), so the step length is exercised before stages 5-7 add within-step timing (work plan Task 1).
+* Two identical partitions (the group duplicated, recruitment halved each), built with the internal builder, reproduce the one-partition results (§7; the axis is exercised before stages 11a/11b).
+* Laplace inner state independent of evaluation history: on a random-effects model, `obj$fn(par)` after any earlier sequence of evaluations equals a fresh tape's (#232 note).
+* Tape size and gradient time no worse than 0.2.0 beyond noise on the benchmark models (principle 2; method from sandbox prototype P1).
+
+## Dependencies
+
+
+### #298 | opal_setup() builds the new engine's inputs: events, versions, biology, observation records
+Part of milestone "Stage 1b: new engine" (dev/DESIGN.md §5.2-5.5, §5.8; invariant 3).
+
+## Goal
+
+`opal_setup()` builds the stage 1b engine's inputs from the configuration tables in plain R, as specified in #296: the event list per step, partition index sets, versions and the version map, biology versions and selectivity-biology pairs, observation records, and the RTMB parameter list, map, bounds, priors, random set and phases.
+
+## Scope
+
+* Events from `calendar` and `timing` rows in CONFIG-SPEC §4.4's order: within a fraction in [0, 1) settlement, records, catch; at the step boundary (f = 1) movement, ageing, spawning records, settlement.
+* Version parameter vectors of the registry's lengths (#297) and the map target x step x group -&gt; version; `parameters.share` across versions as #296 decides.
+* Observation records: one per index row and composition sample, with its event, likelihood component and form, weights and data on the model grid (the composition mapping of #241/#243).
+* Parameters converted from table units to engine scales (CONFIG-SPEC §5.12).
+* Stored as `setup$engine_inputs`; `setup$engine` becomes `"event_walk"` (#243's field, `"0.2.0"` today); `print.opal_setup()` summarises the inputs.
+* Lifts `stage_year_start`: model years split by `year_start_month` (October-September models), with #296's rule for annual index and composition rows that span two model years.
+* Lifts `stage_vector_basis` (#243): biology vectors at length on a grid with as many bins as age classes, told apart by the version's basis.
+
+## Acceptance
+
+* For every bundled model under the legacy preset the inputs carry the same numbers as the adapter's 0.2.0 data list (a test maps each field), identical except CONFIG-SPEC §8.5's recompute exceptions; the record-guarded entries of §8.4 (`values`, `derived`, `weights`) derived from the tables.
+* A unit test of the legacy preset's event table: ageing, then spawning at f = 1, then settlement.
+* Built and tested without AD (invariant 3); no RTMB call.
+* A MULTIFAN-CL-style calendar (`year_start_month` 10) with an annual index row gives the stated steps and events; a length-basis vector on an `n_age`-bin grid equals the explicit basis.
+
+## Dependencies
+
+
+### #297 | Form registry as the single source for verbs, setup, defaults, docs and the engine
+Part of milestone "Stage 1b: new engine" (dev/DESIGN.md §7 "room for new named forms"; invariant 9; CONFIG-SPEC §5.12, §7.2).
+
+## Goal
+
+One form registry (`.opal_forms`, `R/opal-forms.R`, added by #243 for setup's checks) as the single source of each functional form's facts, read by the verbs, setup, the data-driven defaults, the documentation and the stage 1b engine. Slot counts come from the registry, never a fixed six.
+
+## Context
+
+The same facts live today in `.opal_quantities`, `.opal_selectivity_forms`, `.opal_form_parameters` (`R/opal-verbs-form.R`), the data-driven defaults (#246), the adapter's form-to-code map (`.opal_legacy_sel_forms`) and CONFIG-SPEC §5.12/§7.2; #243 keeps them in step with a test and names moving them onto the registry "the first task of stage 1b". Proposal recorded at the end of milestone 1's wave 3 (form registry; selectivity not limited to six parameters, proposals 1-4).
+
+## Scope
+
+* Each entry: quantity, form name, parameter names and slot count (fixed, per grid, or set by option rows such as spline knots), option rows, default estimated slots, bounds and default values, engine function, the stage it runs from, the options it needs.
+* `form()` and the other verbs, `opal_config()`'s defaults and `biology()` read the registry; the duplicate lists are removed.
+* Per-version parameter vectors of any length: setup checks counts against the registry; the engine takes the vector as given (#298, #299).
+* The reference documentation of forms is generated from, or tested against, the registry.
+
+## Acceptance
+
+* No list of forms or slot counts outside the registry (a test greps the package).
+* Verbs, defaults and setup give identical tables and messages before and after on every bundled model and the test configurations.
+* A form registered in a test (a toy two-slot selectivity, and a toy form whose slot count is set by option rows) is accepted by `form()`, defaults and setup without other code changes.
+
+## Dependencies
+
+
+### #296 | Stage 1b specification: engine inputs, loop, likelihoods and migration (dev/ENGINE-SPEC.md)
+Part of milestone "Stage 1b: new engine" (dev/DESIGN.md §5, §8.1 stage 1b).
+
+## Goal
+
+`dev/ENGINE-SPEC.md`: the stage 1b counterpart of `dev/CONFIG-SPEC.md`. CONFIG-SPEC stays the contract of the tables; ENGINE-SPEC says how `opal_setup()` turns them into engine inputs and what the engine computes. Every stage 1b pull request is checked against it, as CONFIG-SPEC was for stage 1a (#237).
+
+## Scope
+
+1. Scope and status: what 1b runs, which stage messages (CONFIG-SPEC §9.5) it lifts (`stage_outputs`, `stage_year_start`, `stage_vector_basis` from #243, spline selectivity forms, random effects free before the last phase from #281) and which stay; the contract label of new-engine objects until stage 4 (#293).
+2. Layers: `opal_config` -&gt; `opal_setup()` -&gt; engine inputs (`setup$engine_inputs`; `setup$engine` becomes `"event_walk"`) -&gt; `opal_obj(setup, ...)`; the adapter, `cfg$legacy` and the 0.2.0 engine are removed by the end of the stage (#293, #309).
+3. Engine inputs (#293; P1's accumulator tables): event list per step (CONFIG-SPEC §4.4 order, including the f = 1 boundary order), partition index sets, versions and map, biology versions, observation records, parameter list, map, bounds, priors, random set, phases.
+4. The loop: state `N[age, p]`, operators, legacy initial state, one survivorship calculation (invariant 11).
+5. Likelihoods by observation event; objective = reported terms (invariant 6); an internal tape builder and a bare optimiser fit used by the engine issues before the object workflow (#301).
+   Rules to settle here: annual index and composition rows in a model year split by `year_start_month` (placement, as `config_year_start` places moved rows); `parameters.share` across versions after 1b (keep honouring it as map levels, or migrate to `version_map` mirrors with a message; io_yft's shared selectivity levels must keep working).
+6. Catchability: `catchability_unit` (`"centred"` / `"uncentred"`), `config_format` 2 migration (a q-specific migration inside 1b; §5.2's stage 4 migration function reworded), start rule (#294).
+7. Outputs (#295): the `get_*()` long tables (columns including sex and area for later partitions, aggregation rule per kind of quantity, DESIGN §5.7), the projection interface at 0.2.0's scope, and the ADREPORT set from `outputs`.
+7a. Removal of the 0.2.0 engine (#293): contract v7, detection and rebuild of v6 fits through `opal_from_legacy()`, the reference harness against opal 0.2.1 (#307). Which stage 2-4 items DESIGN §8.1 moves into 1b.
+8. New settings with default, fishery-term name, message and example: `catchability_unit`, length-grid tails (#304), spline forms (#305).
+9. Migration `config_format` 1 -&gt; 2.
+10. Tests that define done: golden Opakapaka identical under the legacy preset (invariant 4); other bundled models identical except CONFIG-SPEC §8.5's recompute exceptions, with tolerances; engine inputs against the adapter's data list; Laplace history independence; timing against 0.2.0. Which steps of the numerical-change protocol (CONTRIBUTING.md) the default-preset changes defer to stage 4.
+11. Open questions carried (default spawning fraction, fishery-term selectivity, split catch parts, analytic q).
+
+An outline is in opal-sandbox `orchestration/opal-stage-1b/spec-outline.md`.
+
+## Acceptance
+
+### #295 | Decision: the 0.2.0 data list and report for downstream functions in stage 1b
+Decision for milestone "Stage 1b: new engine" (dev/DESIGN.md §5.1, §5.7 outputs, §8.1 stages 2-3; §7 "return shapes and table layouts are a public interface"; CONFIG-SPEC Appendix A "Time").
+
+## Decision (project lead, 2026-12-15)
+
+**Option 3**: port the downstream functions to the new engine in stage 1b, with no 0.2.0 view: projections (#310), the `get_*()` long outputs and the plots rebuilt on them (#311), and sensitivity, validation, catchability, MSY, residuals and compare (#312). The output table shapes are specified in #296 with the partition columns, so stages 11a/11b add rows, not a breaking change (DESIGN §7). The options below are kept for the record.
+
+## Question
+
+When the stage 1a adapter stops feeding the engine, where do the functions downstream of a fit get the 0.2.0 data list and report they read, until stages 2 and 3 replace them?
+
+## Context
+
+* The consumers read both the 0.2.0 **data list** (`data$n_season`, `data$n_fishery`, ...: about 50 uses in `R/plots.R`, 22 in `R/projections.R`, more in validation and `opal_catchability()`) and the 0.2.0 **report** (`number_ysa`, `sel_fya`, `weight_fya`, harvest rates).
+* Stage 2 rebuilds projections on the new engine; stage 3 adds `get_*()` long outputs and rebuilds the plots on them.
+* The new engine's state has no time dimension (D1, DESIGN §5.1); App. A: history is rebuilt after the fit in plain R, on request.
+
+## Options
+
+| Option | For | Against |
+|---|---|---|
+| 1. **Proposed:** an internal **0.2.0 view** for one-partition models: the 0.2.0 data list built from the engine inputs (the adapter's builders, renamed and no longer on the engine's path), and the 0.2.0 report fields built by one plain-R replay of the state at the fitted (or given) parameters, off the tape. Deleted in stages 2-3 | Every exported function works on new-engine objects, testable against 0.2.0; the tape stays history-free (App. A) | Temporary code kept for a few months; plotting a fit costs one replay (sub-second on the bundled models) |
+| 2. As 1, but the report fields come from a year-season history stored on the tape | No replay | Tape and build cost for every model (milestone 1 prototype: in-place history adds 7-38% build) |
+| 3. Port each consumer to new outputs in 1b | No temporary layer | Pulls stage 2-3 work onto the critical path of 1b |
+
+Projections (`project_dynamics()`) keep working through the view, unchanged, until stage 2.
+
+### #294 | Decision: stored catchability unit and centring under the legacy preset in stage 1b
+Decision for milestone "Stage 1b: new engine" (dev/CONFIG-SPEC.md §5.12 "Catchability unit"; dev/DESIGN.md invariants 4, 5, 9).
+
+## Decision (project lead, 2026-12-15)
+
+**Option 1**: the string setting `catchability_unit` (`"centred"` / `"uncentred"`), legacy `"centred"`, default `"uncentred"`, with the migration below. The options below are kept for the record.
+
+## Question
+
+When stage 1b removes the centring of index predictions, what unit does the stored catchability have, and does the legacy preset keep centring?
+
+## Context
+
+* 0.2.0 centres each index's log predictions (`get_cpue_like()`): `log pred_i = log(adjust_i) + omega log(sum_n_i) - centre + log_cpue_q`, `centre` the log mean of the index's unscaled predictions, one centre per index. Stage 1a stores q in this centred unit (#285, PR #291).
+* CONFIG-SPEC §5.12 reserves for stage 1b: the stored unit becomes the uncentred q, with a `config_format` bump and a migration at the starting values (#302).
+* For an **estimated** q of one index, centred and uncentred q are the same model (same maximum likelihood, same fitted values), but the optimiser's path, the bounds and 0.2.0's prior on `log_cpue_q` are in different units, so the golden Opakapaka test would no longer match bit for bit. For a **fixed** q, or a q **shared** by several indices (one value, one centre per index), no uncentred value reproduces the centred model: converting them changes the model.
+
+## Options
+
+| Option | For | Against |
+|---|---|---|
+| 1. **Proposed:** a string setting `catchability_unit`, `"centred"` (0.2.0) or `"uncentred"`; the stored q is in that unit. Legacy preset `"centred"`, default preset `"uncentred"` | Invariant 4 stays exact; no numerical-change protocol in 1b; legacy bounds and priors keep their meaning; a model is never changed silently | One more branch in the index likelihood (resolved in R, not on the tape) |
+| 2. Remove centring everywhere; the golden test changes under the numerical-change protocol | One index likelihood | A numerical change before stage 4's v7; every legacy fit moves slightly; fixed and shared q change meaning |
+
+Migration from `config_format` 1 under option 1 (#302): a legacy-preset configuration gets `"centred"` and keeps its q unchanged; a default-preset configuration whose catchability rows are all estimated and unshared is converted at its start values to `"uncentred"` with a message; one with a fixed or shared q stays `"centred"`, with a message saying how to switch and that switching changes the model.
+
+
+### #293 | Decision: stage 1b engine inputs, and the 0.2.0 engine until stage 4
+Decision for milestone "Stage 1b: new engine" (dev/DESIGN.md §5.2-5.3, §5.8, §8.1; invariants 2-5).
+
+## Decision (project lead, 2026-12-15)
+
+**Part 1: option 1.** The new engine replaces `opal_model()` in stage 1b. The 0.2.0 engine is removed, the contract moves to v7, and v6 saved fits and the 0.2.0 call form `opal_obj(data, parameters, map)` are rebuilt through `opal_from_legacy()` (#309). Equality tests run against opal 0.2.1 from a separate library (#307); `opal_from_legacy()` learns seasonal models and fixed selectivity at age (#308). Users who need the 0.2.0 engine stay on the 0.2.x line. **Part 2: the proposed input format** (P1 findings below). The options below are kept for the record.
+
+## Question
+
+What does `opal_setup()` hand the stage 1b engine, and what happens to the 0.2.0 engine (`opal_model()`) during stage 1b?
+
+## Context
+
+* §8.1 stage 1b: "the event-walk loop in operator form, with the state carrying a partition axis; likelihoods indexed by observation event; adapter removed". Key test: golden tests match under the legacy preset.
+* Stage 4 owns the contract bump to `opal_model_contract_v7` and the rebuild path for saved fits (§8.1). Saved v6 fits store 0.2.0 data lists; invariant 5 forbids reinterpreting them silently.
+* Stage 1a keeps the 0.2.0 call form `opal_obj(data, parameters, map)` unchanged (#243).
+* Sandbox prototype P1 ([report](https://github.com/N-DucharmeBarth/opal-sandbox/blob/claude/opal-stage-1b-orchestrator/orchestration/opal-stage-1b/prototypes/engine-loop/report.md)): an event-walk engine against `opal_model()` on bundled models: equality, tape size, gradient and build time, per-event versus batched composition records. Its findings are summarised below.
+
+## Part 1: the fate of the 0.2.0 engine
+
+| Option | For | Against |
+|---|---|---|
+| 1. Replace `opal_model()` in 1b; the 0.2.0 call form and v6 fits go through `opal_from_legacy()` and the new engine | One engine from 1b | Pulls stage 4's saved-fit rebuild into 1b; no reference engine left for equality tests in stages 1b-3 |
+| 2. **Proposed:** keep `opal_model()` frozen (no new features) for v6 objects and the 0.2.0 call form until stage 4; every configuration runs on the new engine | Golden and equality tests keep their reference; stage 4 keeps its scope; v6 fits are never reinterpreted | Two engines in the package for a few months |
+
+Under option 2, objects built on the new engine carry a development contract label until stage 4; stage 4 rebuilds them from their stored configuration (a saved model is its configuration, DESIGN §5.7), so no 1b-3 fit is stranded.
+
+### #281 | Phased fits with random effects: estimate them as penalised fixed effects in earlier phases, then as random effects in the last
+Follow-up to #186/#187 (phases) and #261 (refit inner start). Design question
+for phases (DESIGN §6, §7) before stage 5 adds more random-effect blocks.
+
+## Current behaviour
+
+In a phased fit, random-effect parameters can be free only in the last phase
+(`.opal_phase_sets()`, R/opal-phases.R, errors otherwise). Phases 1, ..., K-1
+are fixed-effect tapes without random effects, and the random effects are
+**held constant**: at the starting values for an unfitted object, at the
+stored fit's values for a fitted one (`.opal_phase_parameters()`). The last
+phase is the Laplace fit; since #261 its inner optimisation starts from the
+configured random effects.
+
+Consequences:
+
+- Earlier phases estimate the fixed effects (R0, selectivity, ...) with, e.g.,
+  recruitment deviations held at 0, so phase K can start far from its optimum.
+- A refit with `phases` is not a first fit from `start`: earlier phases hold
+  the old fit's random effects while phase K ignores them (#261 review, D1).
+  Without phases a refit is a first fit from `start`.
+
+## Proposal (option 1): penalised fixed effects first, random effects last
+
+- Allow random-effect parameters to be free in earlier phases. There they are
+  estimated as fixed effects of the joint objective, which already contains
+
+### #142 | [Request]: Create an SS3 to opal skill
+### Describe the problem, idea, or request and, if possible, provide a solution.
+
+This will help people to move from SS3 to opal.
+
+### Additional context
+
+_No response_
+
+### #134 | Adding selectivity time blocks
+Dear Opal developers,
+
+I want to test Opal using the model inputs for EPO bigeye tuna. In the current assessment models for EPO tropical tuna, some fisheries with high catch amounts and rich composition data are specified to have a few time blocks for their selectivity curves. In this way, fish can be removed at the right sizes (fishery selectivity in nature varies over time) and the length composition data from those important fisheries won't have a very large impact on the estimated scale of the population. Considering that the number of model time steps for tuna assessments is usually large, having selectivity time blocks balances model complexity and model stability. I am wondering whether your team is considering adding this feature to Opal?
+
+Best,
+Haikun

@@ -35,8 +35,8 @@ adjustment computed from M.
   the Methot-Taylor helper, the aligned `init_bias_adj_a` default and a
   warning only.
 * A deviation is indexed by its spawning step, as in stage 1a and as SS3
-  and MFCL do (decided 2026-12-20). CONFIG-SPEC and the verb documentation
-  say so in one sentence (the recruits of the deviation at step s enter at
+  and MFCL do (decided 2026-12-20). CONFIG-SPEC (the sentence #347 adds) and
+  the verb documentation say so (the recruits of the deviation at step s enter at
   step s + 1 under the legacy timing), and `years =` in the verbs (#347)
   addresses the spawning year.
 * Contract v7: the estimated vector is z; lands before #309.
@@ -238,11 +238,15 @@ not in the 0.2.0 engine) and the batched length-to-age conversion, each
 equal to the plain form to 1e-10 on objective, gradient and reported
 quantities; the purpose argument of the tape builder; one record per
 composition sample, which lifts the stage 1a limit of one sample per fleet
-and step (#347).
+and step (#347). The scope's "Dirichlet-multinomial (linear)" names the
+form opal runs, which is the saturating one (concentration theta times the
+predicted proportions; SS3 CompError 2): use the corrected name from the
+milestone 1 cleanup.
 
 **#301 (object workflow).** Add: the object stores its configuration
 tables, and the identity hash includes them (#293 and #309 assume a stored
-configuration; no issue builds it); `opal_estimates()` and
+configuration, and #303's post-fit reporting guards on "the configuration
+hash excluding `outputs`"; no issue builds either); `opal_estimates()` and
 `opal_data_weights()` read it; `opal_update()` of data, parameters, map or
 bounds on a configured object is an error naming the verbs. The purpose and
 Hessian compression are per-build settings.
@@ -251,8 +255,9 @@ Hessian compression are per-build settings.
 2026-12-20), to the stage DESIGN §8.2 gives it (after the April release).
 Its reason for being in 1b was to exercise slot counts set by option rows;
 #297's acceptance already registers a toy form that does. Remove it from
-the dependencies of #306, and from #296's list of stage messages lifted in
-1b (`stage_selectivity_form` keeps naming stage 5 for splines).
+the dependencies of #306 ("#301-#305"), and from #296's scope items 1
+(stage messages lifted in 1b) and 8 (new settings): `stage_selectivity_form`
+keeps naming stage 5 for splines.
 
 **#307 (reference harness).** The comparison covers reported quantities:
 spawning biomass, the unfished trajectory, both depletions, recruitment,

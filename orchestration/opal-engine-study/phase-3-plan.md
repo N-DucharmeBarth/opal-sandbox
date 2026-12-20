@@ -16,7 +16,7 @@ User-approved theme (via the parent): the stage 1b pieces must work together, no
 | A | state-space states | Sonnet | `tmp-engine-proto-a` | `claude/opal-engine-study-p3a` (`a/`) | 5 h | 8-12 USD |
 | B | catch and cap | Sonnet | `tmp-engine-proto-b` | `claude/opal-engine-study-p3b` (`b/`) | 4.5 h | 7-10 USD |
 | C | lean likelihoods and dynamics | Sonnet | `tmp-engine-proto-c` | `claude/opal-engine-study-p3c` (`c/`) | 4 h | 6-9 USD |
-| D | integration, compatibility matrix | Sonnet | `tmp-engine-proto-int` | `claude/opal-engine-study-p3d` (`d/`) | 5 h | 9-13 USD |
+| D | integration, compatibility matrix | Opus (user decision: must tell design conflicts from patch artefacts) | `tmp-engine-proto-int` | `claude/opal-engine-study-p3d` (`d/`) | 5 h | 9-13 USD |
 | | orchestration, index and notes | | | `claude/opal-engine-study` | | 3-5 USD |
 | | Fable revision of the report | Fable | | | | 7-9 USD |
 | | narrow Opus fact-check | Opus | | | | 8-10 USD |

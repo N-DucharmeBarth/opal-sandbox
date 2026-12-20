@@ -1,0 +1,4 @@
+"model","label","options","fn_identical","gr_identical","fn_rel","gr_rel_max","load"
+"opaka","pope_cap_full-lean","catch=pope_cap_full;dyn=lean;lik=lean;zero_cells=TRUE;sel=batched",TRUE,TRUE,0,0,1.16
+"ioyft","pope_cap_full-lean","catch=pope_cap_full;dyn=lean;lik=lean;zero_cells=TRUE;sel=batched",TRUE,TRUE,0,0,1.16
+"wcpo","pope_cap_full-lean","catch=pope_cap_full;dyn=lean;lik=lean;zero_cells=TRUE;sel=batched",TRUE,TRUE,0,0,1.16

@@ -1,0 +1,37 @@
+Warning message:
+In .local(A, ...) :
+  CHOLMOD warning 'not positive definite' at file 'Cholesky/t_cholmod_rowfac_worker.c', line 449
+                 [,1]                                                                                                                                                             
+model            "trunc64"                                                                                                                                                        
+label            "ran-cpope-lf1-lean-s0-ops"                                                                                                                                      
+state            "random"                                                                                                                                                         
+lf               "1"                                                                                                                                                              
+selstep          "0"                                                                                                                                                              
+options          "state=random;catch=pope;lik=lean;dyn=ops"                                                                                                                       
+lib_sha          "b6240bc"                                                                                                                                                        
+load_start       "5.03"                                                                                                                                                           
+build_est_s      "4.239"                                                                                                                                                          
+proto            "purpose=estimation;zero_cells=TRUE;rdev=step;bias_adj=data;fixed=TRUE;sel=batched;lik=lean;dyn=ops;dyn_skip0=FALSE;state=random;catch=pope;ops_schedule=default"
+fn_est           "1809837"                                                                                                                                                        
+gr_finite        "TRUE"                                                                                                                                                           
+grad_s           "0.002"                                                                                                                                                          
+grad_load        "5.03"                                                                                                                                                           
+tape_est         "94370"                                                                                                                                                          
+inf_fn           "1804085"                                                                                                                                                        
+inf_fn_finite    "TRUE"                                                                                                                                                           
+inf_gr_nonfinite "0"                                                                                                                                                              
+inf_max_h        "0.2303021"                                                                                                                                                      
+lap_fn           NA                                                                                                                                                               
+lap_first_s      "144.811"                                                                                                                                                        
+inner_hess_s     "0.086"                                                                                                                                                          
+inner_nnz        "76188"                                                                                                                                                          
+inner_bw         "1756"                                                                                                                                                           
+n_random         "1820"                                                                                                                                                           
+nnz_L            NA                                                                                                                                                               
+lap_load         "4.86"                                                                                                                                                           
+build_full_s     "2.161"                                                                                                                                                          
+fn_full          "1809837"                                                                                                                                                        
+gr_full_finite   "TRUE"                                                                                                                                                           
+simulate_ok      "TRUE"                                                                                                                                                           
+peak_mb          "2886.992"                                                                                                                                                       
+load_end         "4.79"                                                                                                                                                           

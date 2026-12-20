@@ -4,6 +4,13 @@ Report to the engine-study orchestrator (session_01DnfY2J5J6dvSoQcfPPtUSm) with 
 
 **Fork rules**: `add_repo` N-DucharmeBarth/opal with push. Create `tmp-engine-proto-int` from the fork's `tmp-engine-proto` and merge `tmp-engine-proto-a`, `-b`, `-c` and `-e` (E: the operator-style, schedule-driven event walk `opal.proto.dyn = "ops"` in `R/proto-ops.R`, including its own one-line dispatch hook; report conflicts and how you resolved them; a conflict is itself a compatibility finding). Push only `tmp-engine-proto-int`. Never push `dev` or `main`; never write upstream. Identity test (all options off = dev) after the merge. Sandbox results on `claude/opal-engine-study-p3d`, folder `orchestration/opal-engine-study/phase3/d/`.
 
+## What A-C and E found that the merge must carry (orchestrator's notes; read their results for detail)
+
+* **A** (`tmp-engine-proto-a` 266057f): random states work with the known-catch cap and stay sparse, but only with **three changes outside the contract** (CPUE log q centring, atomic matrix product in the composition likelihoods, lean multinomial); without them the inner Hessian is dense. **Memory**: 12.3 GB at T = 192, out of memory at T = 256 (15 GB container). So run state-space cells on opakapaka and on io-yft prefixes (T <= 128-192, as A did) and on S's series only at sizes that fit; full io-yft and WCPO with random states are expected not to fit; record that as a finding (and measure memory per step to say why).
+* **B** (`tmp-engine-proto-b` d9e9bfe): recommended `pope_cap_scalar` (one scalar cap per step on F); `pope_cap_survivors` as the per-age alternative. `baranov_solve` is a catch equation (x2.35 tape), not a cap: include it as a third catch value only where cheap. With A's random states B could not run a Laplace fit (A's inner solve NaN and out of memory in B's container): first priority among the state-space cells.
+* **C** (`tmp-engine-proto-c` e100ab6): edited one line outside its files (`X_prop` added to the slot-13 input in `R/likelihoods.R`): check it against A's likelihood change. Hazard: the lean walk is disabled silently when selectivity is a data-only 3-D array (`ctx$taping` derives from `sel_fya`). Not done by C: WCPO rows for per-step selectivity, the check with A's states.
+* **E** (`tmp-engine-proto-e`): `dyn = "ops"` exact; its dispatch hook is in the same commit as the walk (lines marked `# E:`); the lean saving with `ops` needs `ctx$lean` set for ops in `.opal_proto_ctx()`.
+
 ## Compatibility matrix (real opal models)
 
 Models: io-yft (length compositions, DM), `opal_baseline` (WCPO bigeye: weight compositions, quarterly), and S's synthetic long series (state-space scaling, 2-3 sizes). Recruitment deviations per year (the deviation-map option) unless the cell tests the map.

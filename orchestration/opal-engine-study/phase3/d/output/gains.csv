@@ -178,6 +178,16 @@
 "wcpo","deterministic",1,0,"pope","lean","walk","lean_lik",-0.254535814927757,-0.254535814927757,TRUE
 "wcpo","deterministic",1,0,"pope","plain","lean","dyn_lean",-0.165805698447509,-0.165805698447509,TRUE
 "wcpo","deterministic",1,0,"pope","plain","ops","dyn_ops",-0.165805698447509,-0.165805698447509,TRUE
+"wcpo","deterministic",1,0,"pope_cap_scalar","lean","lean","cap",0.00721733657763135,0.0471421689744762,TRUE
+"wcpo","deterministic",1,0,"pope_cap_scalar","lean","lean","lean_lik",-0.303460710603845,-0.254535814927757,TRUE
+"wcpo","deterministic",1,0,"pope_cap_scalar","lean","lean","dyn_lean",-0.263257020140058,-0.165805698447509,TRUE
+"wcpo","deterministic",1,0,"pope_cap_scalar","lean","ops","cap",0.00721733657763135,0.0471421689744762,TRUE
+"wcpo","deterministic",1,0,"pope_cap_scalar","lean","ops","lean_lik",-0.303460710603845,-0.254535814927757,TRUE
+"wcpo","deterministic",1,0,"pope_cap_scalar","lean","ops","dyn_ops",-0.263257020140058,-0.165805698447509,TRUE
+"wcpo","deterministic",1,0,"pope_cap_scalar","lean","walk","cap",0.0633172689282322,0.0471421689744762,FALSE
+"wcpo","deterministic",1,0,"pope_cap_scalar","lean","walk","lean_lik",-0.243020704503641,-0.254535814927757,TRUE
 "wcpo","deterministic",1,0,"pope_cap_scalar","plain","lean","cap",0.00506192139715278,0.0471421689744762,TRUE
 "wcpo","deterministic",1,0,"pope_cap_scalar","plain","lean","dyn_lean",-0.199328465247455,-0.165805698447509,TRUE
+"wcpo","deterministic",1,0,"pope_cap_scalar","plain","ops","cap",0.00506192139715278,0.0471421689744762,TRUE
+"wcpo","deterministic",1,0,"pope_cap_scalar","plain","ops","dyn_ops",-0.199328465247455,-0.165805698447509,TRUE
 "wcpo","deterministic",1,0,"pope_cap_scalar","plain","walk","cap",0.0471421689744762,0.0471421689744762,TRUE

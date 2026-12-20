@@ -1,30 +1,28 @@
-# Worker 3A: state-space module in the shared skeleton (phase 3)
+# Worker A: state-space random states in opal (phase 3)
 
-Report to the engine-study orchestrator (session_01DnfY2J5J6dvSoQcfPPtUSm) with one short `send_message` when done or blocked, leading with the result. Sandbox only; standalone RTMB prototype, not opal. Read `CLAUDE.md`, `orchestration/opal-engine-study/phase-3-plan.md`, then the skeleton's contract `orchestration/opal-engine-study/skeleton/README.md` (branch `claude/opal-engine-study-skeleton`). You run alone in your own container: one job at a time; record the load average with every timing.
+Report to the engine-study orchestrator (session_01DnfY2J5J6dvSoQcfPPtUSm) with one short `send_message` when done or blocked, leading with the result. Read `CLAUDE.md`, `orchestration/opal-engine-study/phase-3-plan.md`, then the contract `orchestration/opal-engine-study/phase3/README.md` (branch `claude/opal-engine-study-p3k`). You run alone in your own container: one job at a time; record the load average with every timing.
 
-## Rules for working in the skeleton
-
-Create branch `claude/opal-engine-study-p3a-state-space` from `claude/opal-engine-study-skeleton`. Add only `skeleton/modules/state_ss.R` (and helpers named `state_ss_*`) plus your folder `orchestration/opal-engine-study/phase3-a/` (scripts, output, logs, `results.md`). Do not edit the reference modules, the assembler or the harnesses; if one needs a fix, message the orchestrator with the smallest change and wait.
+**Fork rules**: `add_repo` N-DucharmeBarth/opal with push. Work on `tmp-engine-proto-a`, branched from the fork's `tmp-engine-proto`; push only that branch. Never push `dev` or `main`; never write upstream. Before each push `git fetch origin` and `git merge --ff-only origin/tmp-engine-proto-a`. Commits only for your option(s) and in the hook regions the contract assigns you; options off must stay bit-identical to dev (run the contract's identity test before every push). Sandbox results on branch `claude/opal-engine-study-p3a`, folder `orchestration/opal-engine-study/phase3/a/`.
 
 ## Question
 
-Does a state-space state (log N random, process error) keep its sparsity and linear cost with opal's own catch rule, i.e. known catch through a Pope-type harvest rate with the cap acting on random states, and with length compositions? P2 showed it with Baranov and estimated F (`p2-state-space/results.md`); its flagged main risk is exactly this.
+Can opal's population block take random log N states with process error (state-space) behind an option, keeping opal's own known-catch harvest rate with its cap acting on random states and its length or weight compositions, and do sparsity and linear cost survive? P2's prototype (`p2-state-space/results.md`) showed sparsity and T^1.04 with Baranov and estimated F; its flagged main risk is exactly opal's known-catch rule.
 
-## Work
+## Work (each step a commit or a measurement)
 
-1. `state_ss` module per the contract: log N_{a,t} random; recruitment around BH(SSB) with sigma_R; survivors with sigma_N (estimated, and a run with it fixed small); initial ages around equilibrium; the same event walk as the deterministic state; catch from the skeleton's reference catch module (known catch, harvest rate, `posfun` cap as opal does it).
-2. **Exactness in the limit**: with sigma_N -> small and the process errors at 0, the state-space objective's data part matches the deterministic state's at the same parameters (say how close, and at which sigma_N).
-3. **Sparsity and cost** at T = 256 (io-yft-like) and two larger T (e.g. 512, 1024; mirror-extend the series as S did, or simulate longer): inner Hessian nnz and bandwidth, nnz(L), first and steady inner Hessian, Laplace gradient, outer iteration, peak memory; the same for the deterministic state at the same T (compression on for deterministic, off for state-space; record both settings at T = 256). Exponents if three sizes.
-4. **Inner solve when the cap binds**: choose fixed effects where some trial states make the harvest rate approach or exceed the cap (e.g. a lower log R0, or a large catch year); record inner Newton iterations, failures, the penalty's size and whether the inner Hessian stays positive definite; does the `posfun` penalty on random states break or slow the inner solve?
-5. **Laplace fit** at T = 256 from a perturbed start (harness-fit): iterations, time, final gradient after a Newton polish, pdHess; recovery of the OM truth.
-6. **Short MCMC pilot**: joint NUTS with a sparse metric if available (SparseNUTS as installed; otherwise diagonal), 2 chains, about 200 + 200 or 1 h cap; leapfrog steps per draw, divergences, early R-hat, cost per gradient.
-7. **OSA on a subset** (one index and one composition fleet, full build purpose) with RTMB's `oneStepPredict` (or the skeleton's OSA helper if the contract has one): runs, time, residuals look standard normal.
-8. **Recursive simulation**: `simulate()` with the process error drawn step by step (time loop), full build purpose; check a simulated data set can be refitted (one fit).
+1. **Patch** `do_dynamics()` (and `get_recruitment()`, `get_initial_numbers()`, the parameter plumbing: parameters, map, bounds, random-effect names, `opal_obj()`/`opal_rtmb()` as needed) so that, with the option on, log N_{y,s,a} are random effects: recruitment around BH(SSB) with sigma_R (bias adjustment as the contract defines for this mode), survivors with sigma_N, initial ages around equilibrium; harvest rates still from known catch and the current state with the `posfun` cap (opal's reference behaviour, and B's catch module when merged). The step must read only the previous step's state.
+2. **If the full patch is not feasible in about 2.5 h**, say so with the reason and fall back to the smallest in-opal version (e.g. random states for the population block only, with catch and observations unchanged, or random states for ages 0-k only); that finding is a result.
+3. **Limit check**: with sigma_N small and process errors at 0, the data part of the objective matches the deterministic engine at the same parameters (how close, at which sigma_N).
+4. **Sparsity and cost** on io-yft (256 steps) and S's synthetic series at two or three larger sizes: inner Hessian nnz and bandwidth, nnz(L), first and steady inner Hessian, Laplace gradient, outer iteration, peak memory, against the deterministic engine at the same size (compression on for deterministic, off for state-space; record both at 256); exponents if three sizes.
+5. **Inner solve when the cap binds**: fixed effects where trial states push the harvest rate to the cap (lower R0, a large-catch year): Newton iterations, failures, penalty size, inner Hessian positive definite?
+6. **Laplace fit** on io-yft (and WCPO if time): iterations, time, final gradient after a Newton polish, pdHess; B0 and depletion against the deterministic Laplace fit (sigma_R 0.6: B0 2.305e6, depletion 0.238; review `s02b`).
+7. **Simulation** (recursive process error; full build purpose) and one refit of a simulated data set; **OSA** on a subset (one index, one composition fleet).
+8. **Short MCMC pilot** (last): 2 chains, about 1 h cap, sparse or diagonal metric; cost per gradient, leapfrog steps, divergences, early R-hat.
 
 ## Budget and stop
 
-Hard stop 4.5 h; order 1, 2, 3, 4, 5, 8, 7, 6 (MCMC last). Commit and push after each step.
+Hard stop 5 h; order 1 (or 2), 3, 4, 5, 6, 7, 8. Commit and push after each step.
 
 ## Output
 
-`phase3-a/results.md`: a section ready for the report, diagnostics first; tables for exactness, cost (with exponents), cap behaviour, fit, MCMC, OSA, simulation; every number marked measured or estimated; what D must know to combine this module with B's catch modules and C's likelihoods. Final message: a few lines leading with whether sparsity and linear cost survive the known-catch cap, and whether the fit converges.
+`phase3/a/results.md`: a section ready for the report, diagnostics first; which opal functions changed and how much (lines), whether the full patch was feasible (or the fallback and why); tables for the limit check, cost and sparsity (with exponents), cap behaviour, fit, simulation, OSA, MCMC; what D must know to combine it with B and C. Every number marked measured or estimated. Final message: a few lines leading with whether sparsity and linear cost survive opal's known-catch cap, and whether the fit converges.

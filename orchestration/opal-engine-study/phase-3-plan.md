@@ -1,36 +1,42 @@
-# Engine study phase 3: do the pieces work together? (plan)
+# Engine study phase 3: do the pieces work together? (plan, revised 2026-12-20)
 
-User-approved theme (via the parent, 2026-12-20): the stage 1b pieces must work together, not only one at a time. Sandbox only, standalone RTMB prototype (not opal). Branches below; every worker reports to the engine-study orchestrator (session_01DnfY2J5J6dvSoQcfPPtUSm).
+User-approved theme (via the parent): the stage 1b pieces must work together, not only one at a time. **Revision (user, via the parent): the skeleton is opal itself**: current upstream `dev`, patched behind options, on throwaway fork branches; not a standalone RTMB model. Every worker reports to the engine-study orchestrator (session_01DnfY2J5J6dvSoQcfPPtUSm).
+
+## Where the code lives
+
+* Engine: the user's fork `N-DucharmeBarth/opal` (workers: `add_repo` N-DucharmeBarth/opal with push). Throwaway branches only: `tmp-engine-proto` (base), `tmp-engine-proto-a`, `-b`, `-c` (module workers, from the base), `tmp-engine-proto-int` (integration). **Never** push to the fork's `dev` or `main`; **never** write to upstream `N-DucharmeBarth-NOAA/opal` (no PRs, comments, labels, dispatches). Base: upstream `dev` b69f483b (its tip on 2026-12-20). Before every push: `git fetch origin` and `git merge --ff-only origin/<branch>` (the fork's `document.yaml` may push to it; report an "Update documentation" commit).
+* Text, measurements and results: this sandbox, `orchestration/opal-engine-study/phase3/` on per-worker sandbox branches (below).
+* Each module is **one commit (or a short series) gated by an option, off by default**. With every option off the objective must be bit-identical to `dev` on opakapaka, `io_yft_data` and `opal_baseline` (the identity test, run by every worker before pushing).
 
 ## Order and sessions
 
-| step | worker | model | branch (folder `orchestration/opal-engine-study/`) | wall cap | estimate |
-|---|---|---|---|---|---|
-| 0 | K skeleton + interface contract | Opus (interfaces decide everything after) | `claude/opal-engine-study-skeleton` (`skeleton/`) | 2 h | 6-8 USD |
-| A | state-space module | Sonnet | `claude/opal-engine-study-p3a-state-space` (`skeleton/modules/state_ss.R`, `phase3-a/`) | 4.5 h | 7-10 USD |
-| B | cap and catch modules | Sonnet | `claude/opal-engine-study-p3b-catch` (`skeleton/modules/catch_*.R`, `phase3-b/`) | 4 h | 6-9 USD |
-| C | lean likelihood and dynamics modules | Sonnet | `claude/opal-engine-study-p3c-lean` (`skeleton/modules/obs_*.R`, `dyn_*.R`, `phase3-c/`) | 4 h | 6-9 USD |
-| D | integration and compatibility matrix | Sonnet | `claude/opal-engine-study-p3d-integration` (`phase3-d/`), merging A-C | 5 h | 8-12 USD |
-| | orchestration, index and notes | | `claude/opal-engine-study` | | 3-5 USD |
-| | Fable revision of the report | Fable | | | 7-9 USD |
-| | narrow Opus fact-check | Opus | | | 8-10 USD |
-| | **total** | | | | **51-72 USD (central about 58)** |
+| step | worker | model | fork branch | sandbox branch (folder `orchestration/opal-engine-study/phase3/`) | wall cap | estimate |
+|---|---|---|---|---|---|---|
+| 0 | K: contract + base assembly | Opus (the contract decides everything after) | `tmp-engine-proto` | `claude/opal-engine-study-p3k` (`README.md`, `k/`) | 2.5 h | 7-9 USD |
+| A | state-space states | Sonnet | `tmp-engine-proto-a` | `claude/opal-engine-study-p3a` (`a/`) | 5 h | 8-12 USD |
+| B | catch and cap | Sonnet | `tmp-engine-proto-b` | `claude/opal-engine-study-p3b` (`b/`) | 4.5 h | 7-10 USD |
+| C | lean likelihoods and dynamics | Sonnet | `tmp-engine-proto-c` | `claude/opal-engine-study-p3c` (`c/`) | 4 h | 6-9 USD |
+| D | integration, compatibility matrix | Sonnet | `tmp-engine-proto-int` | `claude/opal-engine-study-p3d` (`d/`) | 5 h | 9-13 USD |
+| | orchestration, index and notes | | | `claude/opal-engine-study` | | 3-5 USD |
+| | Fable revision of the report | Fable | | | | 7-9 USD |
+| | narrow Opus fact-check | Opus | | | | 8-10 USD |
+| | **total** | | | | | **55-77 USD (central about 63)** |
 
-The upper end exceeds the 45-60 guide, mainly through D and the two document passes; phase 2's actuals (P3 13 USD against 5-7, fact-check 9.6 against 6-8) suggest the upper half. Levers if needed: D on a smaller matrix (drop the Dirichlet column and the per-step selectivity dimension for one catch module), or A without the MCMC pilot.
+Working inside opal costs more than a standalone skeleton (parameter plumbing, the identity test, real models), so the estimate is above the 45-60 guide; phase 2 ran in the upper half of its estimates. Levers: D runs two-way pairs plus the recommended cell only (its fallback already); C drops the Dirichlet form; A drops its MCMC pilot; A or B take the smallest in-opal fallback early when a patch is not feasible in the time box.
 
-A, B and C start only after K's interface contract (`skeleton/README.md`) and reference modules are pushed; each runs in its own container, one job at a time (timings matter), and adds files only under its own module names so D can merge the three branches without conflicts. Each must leave the reference modules and the exactness and cost harnesses unchanged (a fix to the skeleton goes back through the orchestrator).
+A, B and C start when K reports (contract and base pushed), in their own containers, one job at a time. Each adds commits only for its own options and its own new functions/files, so D can merge the three branches; edits to shared functions (`do_dynamics()`, `get_harvest_rate()`, parameter handling) follow the contract's rules for where hooks go, to keep merges mechanical.
 
-## Engine baseline everyone uses
+## Models
 
-* R 4.6.2, RTMB 2.0, TMB 1.9.25 (`bash shared/setup/install-r-opal-fast.sh`; `--no-init-file`).
-* Dimensions and biology from opal's bundled `io_yft_data` / `io_yft_parameters` at upstream `dev` b69f483b (28 ages, 17 fisheries in the study model; the bundled data's fishery count as it is; 256 quarterly steps; length compositions through a length-at-age key). Observations simulated from the skeleton's own operating model (seeded), as S and P2 did.
-* A WCPO-like configuration (quarterly, 40 ages, weight compositions through a weight-at-age key, about 268 steps) is a second data set of the same skeleton, used by D (and by A-C only if cheap).
-* Phase 1-2 numbers to compare against are in `sources-index.md` and `factual-notes.md` on `claude/opal-engine-study`.
+* io-yft: the study model (`orchestration/opal-milestone-1/prototypes/io-yft-re-mcmc/scripts/00-setup.R` on `claude/opal-milestone-1-io-yft-re-mcmc`) and the bundled `io_yft_data` (length compositions).
+* WCPO bigeye: `opal_baseline_*` with the SC22 bounds (weight compositions, quarterly, 268 steps).
+* Synthetic long series for state-space scaling: S's mirror-tiled io-yft (`s-scaling/scripts/00-build.R`, k = 512-2048).
+* opakapaka (`opaka_quickstart_inputs()`): identity test and quick checks.
 
-## What "works together" is measured by (D's table, defined now so A-C produce it)
+## What "works together" means (D's table; A-C produce the inputs)
 
-For each combination: builds; exact (objective and gradient equal to the plain reference composition of the same modules to 1e-10 relative, where a reference exists); sparse (state-space: inner Hessian bandwidth and nnz(L) linear in T); gains kept (tape and gradient time against the plain reference, each module's gain within 20% of its gain measured alone); estimation vs simulation/OSA build purposes both run; a Laplace fit converges (max gradient < 1e-3 after a Newton polish, pdHess) on io-yft-like, and on WCPO-like for the recommended combination. Verdict: works / works with caveat / conflicts, with the reason.
+For each combination of options: builds; with options off, bit-identical to dev; exact where the option is meant to be exact (lean forms, zero-cell skip, cap when slack: objective and gradient to 1e-10 relative); sparse (state-space: inner Hessian bandwidth, nnz(L) linear in T); gains kept (each option's tape and gradient gain within 20% of its gain alone); estimation and full (simulation/OSA) build purposes both run; Laplace fit converges (max gradient < 1e-3 after a Newton polish, pdHess) on io-yft, and on WCPO for the recommended combination. Verdict: works / works with caveat / conflicts, with the reason. A patch that was not feasible in the time box, and its fallback, is itself a result.
 
 ## After D
 
-Fold A-D into `sources-index.md` and `factual-notes.md`; Fable revises the plan-first report with a "Compatibility with the stage 1b design" section built on D's table; narrow Opus fact-check; the parent updates the shared document; phase 3 devlog entry.
+Fold A-D into `sources-index.md` and `factual-notes.md`; Fable revises the plan-first report with a "Compatibility with the stage 1b design" section built on D's table; narrow Opus fact-check; the parent updates the shared document; phase 3 devlog; the fork's `tmp-engine-proto*` branches are listed, and deleted only when the user says so.

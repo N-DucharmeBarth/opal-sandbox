@@ -1,0 +1,4 @@
+"model","label","options","fn_dev","fn_proto","fn_identical","gr_identical","fn_rel","gr_rel_max","same_par_names","load"
+"opaka","e-ops-allon","dyn=ops;fixed=TRUE;sel=batched;lik=lean;zero_cells=TRUE","67665.4722335359","67665.4722335359",FALSE,FALSE,2.150567305308e-16,2.8897360368494e-16,TRUE,1
+"ioyft","e-ops-allon","dyn=ops;fixed=TRUE;sel=batched;lik=lean;zero_cells=TRUE","14920.5693622637","14920.5693622637",TRUE,FALSE,0,1.98684821999695e-16,TRUE,1
+"wcpo","e-ops-allon","dyn=ops;fixed=TRUE;sel=batched;lik=lean;zero_cells=TRUE","4087.16408339187","4087.16408339187",TRUE,FALSE,0,3.16189067116335e-12,TRUE,1

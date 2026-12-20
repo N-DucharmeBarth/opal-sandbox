@@ -35,4 +35,4 @@ Hard stop 5 h; order: merge and identity test, build all cells, exactness, gains
 
 ## Output
 
-`phase3/d/results.md`: the compatibility table (one row per cell run: dimensions, builds, identity, exact, sparse, gains, cap, verdict, reason), merge conflicts, the pipeline checks, the WCPO result, the scaling, and a short recommendation for the stage 1b combination with its caveats; list the fork branches and SHAs used. Every number marked measured or estimated. Final message: a few lines leading with the recommended combination, how many cells work, work with caveat or conflict, and whether WCPO converges.
+`phase3/d/results.md`: the compatibility table (one row per cell run: dimensions, builds, identity, exact, sparse, gains, cap, readability, verdict, reason; plus the DESIGN §5.1 row), merge conflicts, the pipeline checks, the WCPO result, the scaling, and a short recommendation for the stage 1b combination with its caveats; list the fork branches and SHAs used. Every number marked measured or estimated. Final message: a few lines leading with the recommended combination, how many cells work, work with caveat or conflict, and whether WCPO converges.

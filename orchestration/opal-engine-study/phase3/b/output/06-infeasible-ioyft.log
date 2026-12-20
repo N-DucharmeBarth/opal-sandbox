@@ -1,0 +1,28 @@
+ form joint_obj_rdev0  max_hrate n_neg min_number lp_penalty laplace_from_rdev0
+  dev        18946.71 0.09245656     0   223.6226          0           14393.15
+ laplace_from_rdev0_s load
+               66.085 2.92
+ form joint_obj_rdev0  max_hrate n_neg min_number lp_penalty laplace_from_rdev0
+ pope        18946.71 0.09245656     0   223.6226          0           14393.15
+ laplace_from_rdev0_s load
+               63.861 2.98
+ form joint_obj_rdev0  max_hrate n_neg min_number lp_penalty laplace_from_rdev0
+ full        18946.71 0.09245656     0   223.6226          0           14393.15
+ laplace_from_rdev0_s load
+               92.934    3
+      form joint_obj_rdev0  max_hrate n_neg min_number lp_penalty
+ survivors        18946.71 0.09245656     0   223.6226          0
+ laplace_from_rdev0 laplace_from_rdev0_s load
+           14393.15               70.854    3
+    form joint_obj_rdev0  max_hrate n_neg min_number lp_penalty
+ softmin        18946.71 0.09245656     0   223.6226          0
+ laplace_from_rdev0 laplace_from_rdev0_s load
+           14393.15               95.015    3
+   form joint_obj_rdev0  max_hrate n_neg min_number lp_penalty
+ scalar        18946.71 0.09245656     0   223.6226          0
+ laplace_from_rdev0 laplace_from_rdev0_s load
+           14393.15               85.317    3
+    form joint_obj_rdev0 max_hrate n_neg min_number    lp_penalty
+ baranov        18946.65 0.0984576     0   185.4764 1.447391e-135
+ laplace_from_rdev0 laplace_from_rdev0_s load
+           14393.95               149.86 3.11

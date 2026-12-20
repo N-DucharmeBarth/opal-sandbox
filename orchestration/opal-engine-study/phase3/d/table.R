@@ -4,8 +4,8 @@ D <- "/home/user/opal-sandbox/orchestration/opal-engine-study/phase3/d/output"
 T <- read.csv(file.path(D, "matrix.csv")); G <- read.csv(file.path(D, "gains.csv"))
 fmt <- function(x) ifelse(is.na(x), "", ifelse(x == 0, "0", sprintf("%.0e", x)))
 # lines each module adds to opal (git diff --numstat d2306d9..a4d9737, R/ only; + = added, - = removed)
-mod_lines <- c(A = "A +190/-7 (state)", B = "B +20 (scalar cap of +157/-5)", C = "C +131/-5 (lik forms)",
-               Csel = "C +20/-1 (per-step sel)", E = "E +271 (ops, incl. D2-D4 +20)", K = "K lean walk")
+mod_lines <- c(A = "A +189/-8 (state; D1, D5 +11/-2)", B = "B ~20 of +155/-5 (scalar cap, e)", C = "C +133/-3 (lik forms)",
+               Csel = "C +20/-1 (per-step sel)", E = "E +258 (ops; D2-D4 +20/-5)", K = "K lean walk (base)")
 rows <- lapply(seq_len(nrow(T)), function(i) {
   r <- T[i, ]
   g <- G[G$model == r$model & G$state == r$state & G$lf == c(multinom = 1, DM = 3)[r$lf] & G$sel == (r$sel == "step") &

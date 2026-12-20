@@ -1,0 +1,17 @@
+Warning message:
+In par[lfixed()] <- x :
+  number of items to replace is not a multiple of replacement length
+log-posterior at inits=(-14223.39,-14223.39)
+Starting MCMC sampling...
+Preparing parallel workspace...
+Chain 1: Gradient evaluation took 0.007282 seconds
+Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 72.82 seconds.
+Chain 1: Adjust your expectations accordingly!
+Chain 1: Iteration:   1 / 300 [  0%]  (Warmup)
+Chain 2: Gradient evaluation took 0.007671 seconds
+Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 76.71 seconds.
+Chain 2: Adjust your expectations accordingly!
+Chain 2: Iteration:   1 / 300 [  0%]  (Warmup)
+Chain 2: Iteration: 100 / 300 [ 33%]  (Warmup)
+Chain 1: Iteration: 100 / 300 [ 33%]  (Warmup)
+Chain 2: Iteration: 151 / 300 [ 50%]  (Sampling)

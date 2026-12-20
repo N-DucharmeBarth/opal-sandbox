@@ -825,3 +825,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 01:22: approved sub-orch HANDOVER.md after the fact-check (input to handover part 2).
 - 02:13: E done (fork tmp-engine-proto-e; claude/opal-engine-study-p3e phase3/e/results.md): dyn=ops exact vs dev/walk (obj <= 2e-16, grad <= 3.2e-12) on 3 models incl. K options; identity passes; mid-step catch schedule changes WCPO obj 4087->4473, depletion 0.18->0.10; tape identical to walk (plain catch hook; lean needs ctx$lean for ops); WCPO 6-27% slower (single run); all A/B/C hooks fit unchanged.
 - 04:00: C done (fork tmp-engine-proto-c; claude/opal-engine-study-p3c phase3/c/results.md). Waiting on A, B.
+- 04:23: A done (fork tmp-engine-proto-a; claude/opal-engine-study-p3a). Waiting on B, then D (Opus).

@@ -116,6 +116,8 @@
 
 * 2026-12-22: PR C check at 5272f824: 0 blocking, 2 should-fix (texts), 2 nits; `methot_taylor_ramp()` refusing is agreed. Shared deviations integrated or sampled need 1/m, not 1 (the engine's prior counts each copy; checked by hand: mean recruitment 6.5% too low for m = 2 at sigma_R 0.52 with b = 1). The 1.8% given to the user assumed a true SD of sigma_R; under the model's own prior it is 6.2%: tell the parent. No bundled model shares deviations. Same nuance in PR A's `opal_check()` message ("need 1", PR 370): goes with a later push or the release text. Worker C on the texts.
 
+* 2026-12-22: PR D (#369): worker D done, branch `369-dm-rounding-message` on dev 3c0a5322. Reconciliation: 3 of 24 spec tests had samples ten times too large; the code is right (131 passed after the correction). Rulings on the open questions: the message says only what applies (no "too narrow" and no "combine bins" for a left-out sample alone); the way out names the cap too; fleets with lambda 0 as in 354. The swordfish figures sent to the parent included `addtocomp`: 57, 42, 7.4 and 35% are right; same fisheries. Next: wording, then Opus review.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

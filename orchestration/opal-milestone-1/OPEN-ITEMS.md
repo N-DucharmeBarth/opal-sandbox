@@ -6,8 +6,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Done when |
 | --- | --- |
-| Merge PRs 370, 371, 372, 374 when their checks are green | merged |
-| Gemini review of ENGINE-SPEC (#296, 14d5618c), started 2026-12-22 | report pasted |
+| Merge PRs 371, 372, 374, 375, 376 when their checks are green | merged |
 | What blue shark needs in April from the initial state over one cycle (stage 9) and MSY for two sexes | decided after 0.2.4 (DESIGN section 11) |
 | Credit audit of existing opal code (below): scope | proposed by the orchestrator, agreed |
 
@@ -15,10 +14,10 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Where it is now | Done when |
 | --- | --- | --- |
-| CONFIG-SPEC docs PR (decisions, lifecycle condition ids, Appendix A) | fork `config-spec-wave-3`, being written | merged |
-| Workflow re-evaluation, project README, status update | being written | sent to the user |
+| **#348 starts as soon as 372, 374 and 376 are all merged**, whatever the date (user, 2026-12-22): worker, separate test author, memory cases and extended tests, Claude review, Gemini | brief to be written before then; `comment-348.md` has the `a50` names | merged |
+| **#320 starts as soon as #348 is merged**, whatever the date (user, 2026-12-22): replication on the finished interface; closes stage 1a | first runs in `replication/` | milestone 1 closed |
 | Benchmark baseline refresh: several measures improved beyond tolerance | CI messages on `dev` | decided and, if needed, run |
-| #320 gaps and the remaining part 1 findings as issues of the last stage 1a wave | `replication/summary.md`, `handover-review/report-part1.md` | posted or marked as covered |
+| #320 gaps and the remaining part 1 findings as issues of the last stage 1a wave: sorted while #348 runs | `replication/summary.md`, `handover-review/report-part1.md` | posted or marked as covered |
 | Engine report and shared document repeat the wrong #364 attribution and have a stray comma in the intro | `engine-study-plan.md`, Claude Doc | both corrected |
 | Board dates of #340 (reference fits by 12 February, before #309) | `schedule/dates.tsv` changed | `set-dates.sh` run by the user |
 | Credit audit: which existing functions and texts of opal came from SS3, MULTIFAN-CL, papers or packages without a citation (user rule, 2026-12-22) | not started | issue or docs PR |

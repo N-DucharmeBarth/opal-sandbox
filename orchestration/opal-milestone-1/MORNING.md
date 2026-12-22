@@ -33,3 +33,16 @@ The user wants: a short summary of what happened, then actions and decisions wor
 * The PR monitor's messages wait for the user's approval in its session; I read its transcript instead, so nothing is lost. It is also very long (650k tokens): replace it with a fresh Haiku reader.
 * 0.2.4: the second PR (#356 simulate() with random deviations, #358 message) is reviewed and ready to open. #359 and #368 are written and being tested.
 * 0.2.4: the last PR (#359 bias-adjustment helper and warning, #368 warning for samples without catch) is reviewed and ready to open. All 0.2.4 code is written.
+
+## Update 2026-12-22, for the user's return
+
+Decisions, one at a time, in this order (recommendation first):
+1. New engine: fit unrounded composition data with the Dirichlet-multinomial? (yes) Then: a setup message about rounding now, in 0.2.4? (yes, draft in issue-draft-dm-rounding.md)
+2. Bias adjustment of a deviation fixed at a value other than 0: keep the value supplied for it? (yes) Needed by #359 and ENGINE-SPEC.
+3. `opal_bias_adjust()`: repeat until settled? (yes) Refuse shared deviations for now? (yes) Needed by #359.
+4. Prior of a shared value counted once? (yes)
+5. Penalty for infeasible catch reads the largest harvest rate at age, as the cap does? (yes)
+6. `A50` or `l50` in the outputs (with #348).
+Later, not blocking: what blue shark needs from stage 9 in April; steepness on a limited scale before MCMC without bounds; penalty for Pope catch; order of spawning and settlement.
+
+Merging: 354 when its checks are green. 367 stays unmerged until announced. 307, 356, 357 and 359 are being fixed after Gemini.

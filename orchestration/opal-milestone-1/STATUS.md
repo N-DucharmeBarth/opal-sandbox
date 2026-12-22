@@ -876,3 +876,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 Independent Opus check of design-wave-3: 0 blocking, 8 should-fix, 11 nits; all accepted, author applying them. No invented decisions, numbers all trace.
 - 2026-12-22 design-wave-3 pushed to the fork at d080cdc8: 19 review fixes applied, #360 marked proposed. Open command sent. User approval needed for invariant 4 (reported quantities).
 - 2026-12-22 #296: eight decisions for the user received and relayed. Joiners: I change my recommendation to stage 5. #364 attribution correction drafted by the 1b orchestrator; the engine report and shared doc need the same fix (OPEN-ITEMS).
+- 2026-12-22 design-wave-3 -> efd2d07d: data.frame outputs, cap per removal event, measured cap costs (from the #296 comparison). PR not yet opened by the user.

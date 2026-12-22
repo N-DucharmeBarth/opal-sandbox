@@ -1,6 +1,6 @@
 # PR C: #359, 0.2.x part (`359-bias-adjustment`)
 
-Issue text: `orchestration/opal-milestone-1/posting-2026-12-20/issue-D2-bias-adjustment-by-mode.md` (`{{D6}}` = #358, `{{N1}}` = the stage 1b deviation-map issue; do not cite N1 by number). Helper sketch and results: branch `claude/opal-engine-study`, `orchestration/opal-engine-study/a-bias-adjustment/` (`07-methot-taylor-ramp.R`, `results.md`). Start from `upstream/dev` as it is then; PR A (#356, #358) comes first.
+Issue text: `orchestration/opal-milestone-1/posting-2026-12-20/issue-D2-bias-adjustment-by-mode.md` (`{{D6}}` = #358, `{{N1}}` = the stage 1b deviation-map issue; do not cite N1 by number). Helper sketch and results: branch `claude/opal-engine-study-bias-adj`, `orchestration/opal-engine-study/a-bias-adjustment/` (`07-methot-taylor-ramp.R`, `results.md`). Start from `upstream/dev` as it is then; PR A (#356, #358) comes first.
 
 ## Decisions
 * **Values are never changed by default.** The reset to b = 1 is stage 1b.

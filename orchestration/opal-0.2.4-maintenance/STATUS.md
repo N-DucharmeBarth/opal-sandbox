@@ -26,6 +26,8 @@
 
 * 2026-12-22: #349 reconciled: tmp-349-reconcile da6593f0 (8 spec tests to add as their own commit once the worker has amended PR B).
 
+* 2026-12-22: PR C design accepted with changes (`prs/359-bias-adjustment/design-accepted.md`): parameters at bounds follow `opal_check()`; error for a first fit that has not converged. Spec-test author next.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

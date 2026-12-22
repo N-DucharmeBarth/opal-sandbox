@@ -1,8 +1,8 @@
 # Notes: #296, `dev/ENGINE-SPEC.md`
 
-* Base: `upstream/dev` b69f483b. Head after the review fixes: 0c32572b801980a739c3ac37db22303d93116ae4 on the fork branch `tmp-296-review-fixes`; `296-engine-spec` is still at the reviewed 8e859753 and moves after the fix check.
+* Base: `upstream/dev` b69f483b. Head after the review fixes: 21ced34a9ee5c9a347aacf8926b8b2257c40b782 on the fork branch `tmp-296-review-fixes`; `296-engine-spec` is still at the reviewed 8e859753 and moves after the fix check.
 * Files: `dev/ENGINE-SPEC.md` (new; 54 rules; R51-R54 were added after the review and stand where they belong, so the numbers are not in order), `dev/CONFIG-SPEC.md` (two pointer lines: section 9.5, Appendix A), `.Rbuildignore` (one line).
-* Words: 7,937 by `wc -w`, which counts table bars and pseudocode; about 6,800 without them. Before the review: 6,718 and 5,646. The additions could not be paid for in full: the `do_dynamics()` table, repeated reasons and half of 13.1 were cut.
+* Words: 8,432 by `wc -w`, which counts table bars and pseudocode; 7,255 without them. The *(proposed, #n)* markers and the decided/proposed tables of 13.1 added about 500. Before the review: 6,718 and 5,646. The additions could not be paid for in full: the `do_dynamics()` table, repeated reasons and half of 13.1 were cut.
 * Issue numbers of the held batch filled in: #360 `min_age`, #361 deviation map, #362 deviation window, #363 `opal_simulate()`, #364 zero-count cells, #365 MCMC without bounds, #366 prior machinery.
 
 ## For the project lead
@@ -82,7 +82,13 @@ All accepted: B1, B2, S1-S18, N1-N8, P1-P3, D1-D3. Two are met in part:
 | #248 usability review (default priors, origin of rows, argument names) | not for this document |
 | `sdreport` cost | R45, superseded list of section 1 |
 
-No conflict found. The readability check of the pseudocode renamed two clashes: `b` was both the bias factor and the biology version (now `v`), and `M` both the deviation map and natural mortality (now `M_a`). Nothing in the pseudocode is a step for setup; the centred q and the constant in numbers are named forms that setup selects (R4).
+No conflict found with this list. The revised DESIGN.md (`design-wave-3`, d080cdc8) differs from the specification in three places:
+
+* DESIGN 5.6 (proposed text) has one cap factor per step; R26 has one per removal event. They differ only with several pulses in a step (imported seasons). Per event is what a pulse needs: each solves its rates from the numbers at its own time.
+* DESIGN 5.7 says the `get_*()` functions return `data.table`s; R44 says `data.frame`, as CONFIG-SPEC does for every table.
+* DESIGN 5.6 quotes 0.5% to 2.6% for the cap with constant selectivity. `cap-form/` gives +2.1, +3.8 and +0.7% against the same lean loop. The per-step figures (3.2% and 0.7%) agree. "Exact forms of the cap cost more tape" (DESIGN 11) holds: +1.4% to +14.1%, within 5% on IO yellowfin and WCPO bigeye but not on Opakapaka.
+
+The readability check of the pseudocode renamed two clashes: `b` was both the bias factor and the biology version (now `v`), and `M` both the deviation map and natural mortality (now `M_a`). Nothing in the pseudocode is a step for setup; the centred q and the constant in numbers are named forms that setup selects (R4).
 
 ## Decisions where the inputs were silent or disagreed
 
@@ -115,7 +121,7 @@ No conflict found. The readability check of the pseudocode renamed two clashes: 
 * Run by the reviewer: the pseudocode on a two-season Opakapaka (difference 0), and the likelihood formulas of section 6 (index 3e-13; compositions 6e-14; skipping zero cells 5e-15).
 * Not run: any fit; the uncentred q, the proportion-unit constant and the per-year map, which 0.2.0 has nothing to compare with.
 * `test-opal-setup-catalogue.R` and `test-spec-338-rename.R` (they parse CONFIG-SPEC): pass (12 and 99 expectations, re-run after the fixes). The full test suite and R CMD check were not run (no code change).
-* `git merge-tree --write-tree` of the head: clean with `origin/337-followup` (7610654), `origin/347-setup-start-messages` (c32965f) and `origin/350-attach-retry` (3dd4f8a).
+* `git merge-tree --write-tree` of the head: clean with `origin/337-followup` (7610654), `origin/347-setup-start-messages` (c32965f) and `origin/350-attach-retry` (3dd4f8a) and `origin/design-wave-3` (d080cdc8).
 * `.Rbuildignore` now excludes the file, as it does the two other `dev/` specifications.
 
 ## Sources of the numbers in the specification
@@ -133,6 +139,6 @@ No conflict found. The readability check of the pseudocode renamed two clashes: 
 
 ## Left for other pull requests
 
-* DESIGN.md sections 9 and 11 (the decisions; the stock-recruit question of `design-note-stock-recruit.md`) and the pending amendments: the later amendments PR.
+* DESIGN.md: the design pull request (`design-wave-3`), merged before this one.
 * CONFIG-SPEC: the `share` sentence (5.9), "one per settlement step" (5.7), and `config_format` 3 (5.2): with the issues that implement them.
 * CONFIG-SPEC section 10, question 9 (double-normal joiners) is "routed to the stage 1b engine", but no 1b issue holds it.

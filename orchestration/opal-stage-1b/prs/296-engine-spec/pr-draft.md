@@ -6,7 +6,7 @@ Adds `dev/ENGINE-SPEC.md`, the stage 1b counterpart of `dev/CONFIG-SPEC.md`: how
 
 It covers the event table and its order, the walk (with pseudocode), catch and the harvest-rate cap, likelihoods, the recruitment deviation map and bias adjustment, catchability, settings and migration, seasonal models, outputs, the removal of the 0.2.0 engine under contract v7, and the tests that define done for each issue.
 
-It records the decisions on #293 (the new engine replaces `opal_model()`), #294 (`catchability_unit`) and #295 (downstream functions are ported), and those of 2026-12-17 to 2026-12-20 (engine readability, R51; simulation and residuals for every model, R52). Where it cites `dev/DESIGN.md` it means the version amended by the design pull request of December 2026, which should be merged first. It also settles:
+It records the decisions on #293 (the new engine replaces `opal_model()`), #294 (`catchability_unit`) and #295 (downstream functions are ported), and those of 2026-12-17 to 2026-12-20 (engine readability, R51; simulation and residuals for every model, R52). It follows the design pull request (`design-wave-3`), which should be merged first. As there, *(proposed, #n)* marks what is not decided yet; section 13.1 lists both kinds, and section 13.2 the open questions. It also settles:
 
 * **Annual index and composition rows when model years do not start in January:** a row belongs to the model year that contains its midpoint and is not split (R14).
 * **`parameters.share` across versions:** stays valid after stage 1b (R16). In `io_yft`, merging the versions that share values would drop prior terms and change the objective.
@@ -21,7 +21,7 @@ Please check these in particular:
 
 The scale of the infeasible-catch penalty stays open and is settled in #351.
 
-`dev/CONFIG-SPEC.md` gains one pointer line in section 9.5 and one in Appendix A; the sentences that this document supersedes are listed in its section 1. `.Rbuildignore` excludes the new file from the package. The `dev/DESIGN.md` entries that #296 asks for (section 9, the decisions; section 11, the stock-recruit question) are not here: they go in the design pull request.
+`dev/CONFIG-SPEC.md` gains one pointer line in section 9.5 and one in Appendix A; the sentences that this document supersedes are listed in its section 1. `.Rbuildignore` excludes the new file from the package. The `dev/DESIGN.md` entries that #296 asks for (section 9, the decisions; section 11, the stock-recruit question) are not here: they are in the design pull request.
 
 **Checked:** the pseudocode, written out in plain R, reproduces `opal_model()`'s spawning biomass, unfished trajectory, numbers and catch at age on Opakapaka, IO yellowfin and WCPO bigeye to rounding (7e-15 relative) at the start values. The two test files that read `CONFIG-SPEC.md` pass. In review, the likelihood formulas were run against `R/likelihoods.R` with 0.2.0's data: index to 3e-13, compositions to 6e-14; and the pseudocode reproduced a two-season Opakapaka exactly.
 

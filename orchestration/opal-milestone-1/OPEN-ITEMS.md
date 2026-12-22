@@ -6,7 +6,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Done when |
 | --- | --- |
-| Merge PRs 371, 372, 374, 375, 376 when their checks are green | merged |
+| Merge PRs 375, then 376, when announced | merged |
 | What blue shark needs in April from the initial state over one cycle (stage 9) and MSY for two sexes | decided after 0.2.4 (DESIGN section 11) |
 | Credit audit of existing opal code (below): scope | proposed by the orchestrator, agreed |
 
@@ -14,7 +14,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Where it is now | Done when |
 | --- | --- | --- |
-| **#348 starts as soon as 372, 374 and 376 are all merged**, whatever the date (user, 2026-12-22): worker, separate test author, memory cases and extended tests, Claude review, Gemini | brief written: `prs/348-fit-outputs-by-name/brief.md` | merged |
+| **#348 starts as soon as 376 is merged** (372 and 374 are in), whatever the date (user, 2026-12-22): worker, separate test author, memory cases and extended tests, Claude review, Gemini | brief written: `prs/348-fit-outputs-by-name/brief.md` | merged |
 | **#320 starts as soon as #348 is merged**, whatever the date (user, 2026-12-22): replication on the finished interface; closes stage 1a | first runs in `replication/` | milestone 1 closed |
 | Benchmark baseline refresh: several measures improved beyond tolerance | CI messages on `dev` | decided and, if needed, run |
 | #320 gaps and the remaining part 1 findings as issues of the last stage 1a wave: sorted while #348 runs | `replication/summary.md`, `handover-review/report-part1.md` | posted or marked as covered |

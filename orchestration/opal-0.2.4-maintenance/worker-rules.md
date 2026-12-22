@@ -10,3 +10,8 @@
 * The fork's `document.yaml` may push an "Update documentation" commit to your branch: report it.
 * Write `prs/<branch>/notes.md` (base, head, what changed, verification with real counts, decisions, conflicts, open questions) and `prs/<branch>/pr-draft.md` (line 1 `# title`, blank line, body: "Closes #n", Changes, Numerical impact, Verification, NEWS). Plain, short sentences. The body ends with the attribution lines in your prompt.
 * Report once, briefly: branch, head, verification, open questions. Report failures as failures.
+
+## Shared container
+Workers and reviewers of this wave run as subagents of the orchestrator session (it is at the session-creation depth limit), in one container.
+* Use only your own checkout (named in your prompt). Do not touch another worktree, `/home/user/opal` or the sandbox's git state (no commit, checkout or stash there): write your notes files and leave the committing to the orchestrator.
+* `/opt/renv46` is shared: never install into it. Use `devtools::load_all()`, or install opal into your own library (e.g. `/tmp/lib-<letter>`) and set `R_LIBS`.

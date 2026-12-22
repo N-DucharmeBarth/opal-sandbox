@@ -19,3 +19,6 @@ Kickoff: `../opal-milestone-1/kickoff/maintenance-0.2.4.md`. Milestone "0.2.4 ma
 
 ## Release (as 0.2.3)
 Branch from `upstream/main`; `git cherry-pick -m 1 -x` of the merge commits; one "Release-only" commit; port of #338's points from #346 (that PR is mostly stage 1a, so by hand, not by cherry-pick); release commit (version, NEWS, README); Opus over-arching review; release PR; `gh release create v0.2.4 --target <merge sha>`; `main-into-dev-0.2.4`. Setup messages are stage 1a and stay on dev. **The parent confirms this plan before the version bump.**
+
+## Workflow per code PR
+Worker (Sonnet; A and B are Opus, started before the correction) and spec-test author (Sonnet) in parallel -> reconciliation -> agreed spec tests as their own commit -> Opus pre-PR review (reviewer prompt v2, checks the reconciliation table) -> fixes on `tmp-*` -> fix check -> PR branch moves -> parent. No spec tests for #357.

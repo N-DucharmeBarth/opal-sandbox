@@ -1,6 +1,6 @@
 # Notes: #296, `dev/ENGINE-SPEC.md`
 
-* Base: `upstream/dev` b69f483b. Head after the review fixes: f6a923314298ceb8c24b34a79f18f8d17b0ee96c on the fork branch `tmp-296-review-fixes`; `296-engine-spec` is still at the reviewed 8e859753 and moves after the fix check.
+* Base: `upstream/dev` b69f483b. Head after the fix check: 7e05b9c188ba79bf77910f9077b4b428c0cd4379, on `296-engine-spec` and `tmp-296-review-fixes`.
 * Files: `dev/ENGINE-SPEC.md` (new; 54 rules; R51-R54 were added after the review and stand where they belong, so the numbers are not in order), `dev/CONFIG-SPEC.md` (two pointer lines: section 9.5, Appendix A), `.Rbuildignore` (one line).
 * Words: 8,563 by `wc -w`, which counts table bars and pseudocode; 7,381 without them. The *(proposed, #n)* markers and the decided/proposed tables of 13.1 added about 500. Before the review: 6,718 and 5,646. The additions could not be paid for in full: the `do_dynamics()` table, repeated reasons and half of 13.1 were cut.
 * Issue numbers of the held batch filled in: #360 `min_age`, #361 deviation map, #362 deviation window, #363 `opal_simulate()`, #364 zero-count cells, #365 MCMC without bounds, #366 prior machinery.
@@ -68,7 +68,7 @@ All accepted: B1, B2, S1-S18, N1-N8, P1-P3, D1-D3. Two are met in part:
 * N8, length: see the top.
 * D2: `biology_timing` allows `"auto"`, `"exact"` and `"interpolated"`, so setup has no value for "start of step" to record. The gap is a row of 13.2.
 
-Fix check (21ced34a): F1-F5 and F7-F9 done. F6 is open: `version_index` holds the versions of quantities (growth among them) by partition, not rows of `biology`, so the text does not yet say how an event or a composition record finds one biology row per partition. Stage 1b has one partition, so nothing there depends on it.
+Fix check (21ced34a): F1-F5 and F7-F9 done. F6, settled by the orchestrator in 3.3 (one partition group in stage 1b; stage 11a says the rest): `version_index` holds the versions of quantities (growth among them) by partition, not rows of `biology`, so the text did not say how an event or a composition record finds one biology row per partition. Stage 1b has one partition, so nothing there depends on it.
 
 ## Wave 3 list of DESIGN.md proposals against this document
 

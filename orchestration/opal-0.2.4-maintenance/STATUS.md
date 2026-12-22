@@ -82,6 +82,8 @@
 
 * 2026-12-22: PR C Gemini fixes at tmp-359-gemini-fixes 83a30aec (rebased on dev 0163d856). Rule for b on fixed deviations implemented for both blocks; three spec tests of #359 changed to follow it, one of #368 corrected. Fix check 2 (reviewer C) and the full suite (103 files) running. merge-tree clean with 354, 356, 357.
 
+* 2026-12-22: PR A ready: fix check 3 clean (1 nit, wording, done by me); PR branch at 1261c5fb, merge-tree clean with 354, 357 and tmp-359. Sent to the parent.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

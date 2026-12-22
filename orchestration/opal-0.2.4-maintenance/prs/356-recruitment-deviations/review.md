@@ -299,3 +299,31 @@ Installed package, `NOT_CRAN=true`: 0 failed, 0 errors, 0 skipped.
 | `test-opal-fit.R` (not touched) | 47, 2 warnings |
 
 The full suite was left to the coordinator. Scripts: `g1.R` to `g11.R` in the scripts folder named above.
+
+## Fix check 3 (G1)
+
+2026-12-22. `7204ac15..4bbf3e9a` (ac57e5b5, 4bbf3e9a). **Clean: 0 blocking, 0 should-fix, 1 nit.** G1 is fixed for every configuration imported with this version.
+
+### 1. The reproduction
+
+io_yft import, `lf_switch = 3`, initial deviations free, all commands run as printed, `values` all 0: 35078.4448993 before and after. `opal_setup()` now names only the parameters as changed since import.
+
+### 2. Real changes are still found
+
+* On io_yft, for each of the five hashes, I edited a value, added a row, removed a row and swapped two rows, with the row names reset after the last two. All 20 are found, both against a new record and against one written by 0163d856. Changing row names alone is not a change for a new record.
+* Wider comparison: four imports (io_yft, opakapaka, wcpo_bet, opal_baseline). In each of the twelve configuration and data tables that has rows, I edited every column in up to 40 rows, and removed, added and reversed rows. That gives 42045 comparisons of the hash with and without row names. No edit, removal or reordering was found only with row names. The cases found only with row names are all added rows outside the rows that the entry hashes, where `rbind()` renamed the rows that it does.
+* Accepting either hash hides nothing. Both cover the same tables, columns and row order; the older one also covers row names, so a match with it is the stricter one. No changed entry was accepted in the 42045 comparisons.
+
+### 3. Records written by 0163d856
+
+The four imports were saved with 0163d856 and opened here. `opal_setup()` reports nothing recomputed, and its inputs are `identical()` to those 0163d856 gave.
+
+### 4. Texts
+
+* CONFIG-SPEC 8.3: the half-integer exception is right. I get 15 of 1114 sample sizes and 15 of 43446 cells of `lf_obs_ints` differing, by at most 1. This also corrects my G1 text: the 25% there was the mean relative difference of the samples that differ, not of all samples.
+* `main` has no `opal_from_legacy()`, so "no release has the import" and the missing NEWS entry are right.
+* The `pr-draft.md` paragraph on row names and its G2 sentence are right, apart from the nit.
+
+**Nit, G4: an old record still has G1 (verified).** `dev/CONFIG-SPEC.md:2302-2304`, `R/opal-legacy.R:786-790`, and "Hashes that earlier `dev` versions recorded still match" in `pr-draft.md`. An old hash matches only while the row names are unchanged too. The same io_yft configuration, saved by 0163d856, gives 35136.9041 after the printed commands, with the message that parameters and compositions were recomputed. The record does not say which row names it had, so I see no simple repair. It affects only configurations saved by `dev` versions, and importing again avoids it. Suggested: add "while the row names are unchanged" to the two texts.
+
+Not repeated: the test files listed as already run, the full suite and the check. Scripts: `h0.R`, `h1.R`, `h2.R` in the scripts folder named above.

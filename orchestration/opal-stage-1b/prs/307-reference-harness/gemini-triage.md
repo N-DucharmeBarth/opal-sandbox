@@ -45,3 +45,5 @@ Not fixed: `Rscript dev/install-reference-library.R`, as documented, starts renv
 | 7 | "a tolerance for an unknown quantity is an error with the stored values too" |
 
 The runs on 13aaad5e are in `notes.md`, round 4.
+
+**After the fix check of 13aaad5e:** the fix of finding 4 let a quantity named in `quantities` pass when it was empty on both sides; closed in b8568bf3, with clearer messages on the library and on a missing callr. Checked by the same reviewer: ready.

@@ -206,3 +206,81 @@ Correct, and no new way to pass wrongly beyond the two mappings above. The defau
 ### After the fix check (orchestrator, 0d096b8b)
 
 F1-F5 done, tests and comments only: `skip_on_cran()` and one point in the random-effects test (the two helpers are gone, so it now differs from the specification test in its first lines), the skip scan looks inside `if`, `for` and `local()` but not `test_that()`, the call scan uses `all.names()`, the comment on non-finite gradients is right, and the comment of `reference_record()` tells later authors to use the default points with objective and gradient. The reader that sets random effects to 0 still fails the test. All four models live: 39 tests, 0 failed, 0 skipped. CRAN setting: 1.4 s.
+
+## Fix check (13aaad5e)
+
+`git diff 0d096b8b` and `git diff 089b6096 0d096b8b` read in full. Own 0.2.1 library. The full suite, `R CMD check` and the four-model run were not repeated. The `^reference` tests with Opakapaka only were: with the library 44 tests, 317 expectations, 0 failed, 3 skipped (the heavy models); without it 311, 0 failed, 9 skipped; CRAN setting 204, 0 failed, 25 skipped.
+
+**Verdict: ready for the pull request after one small fix (G1).** 0 blocking, 1 should-fix, 3 nits. All seven Gemini findings and design question 2 are fixed. F1-F5 are done as described above.
+
+### The Gemini findings
+
+| # | State | Evidence |
+|---|---|---|
+| 1 | fixed, by reading | R's source (`utils/R/packages2.R`): on Windows only, a package on `search()` of the calling session is dropped with a warning. The `callr` child has no opal attached, so it is installed. If the installation fails for another reason, the test still fails, with `No installed opal package in library` |
+| 2 | fixed; Windows by reading | see below |
+| 3 | fixed | empty is 1e-6; `x` is an error that names the variable, before the model is built |
+| 4 | fixed, with a side effect | G1 and G2 |
+| 5 | fixed | a library without `RemoteSha`, or with the commit in `GithubSHA1`, is refused by `reference_run(library = )`; for the message see G3 |
+| 6 | fixed | the text matches the code |
+| 7 | fixed | `c(typo = 1)` with `quantities = "all"` and the stored values is an error |
+| Q2 | fixed | CONTRIBUTING gives year, season, fishery |
+
+**Finding 2 on Windows**, from R's source (current trunk, not the 4.6.2 tag):
+
+* **`R` found.** `R.home("bin")` holds `R.exe`, and `system2()` quotes the command.
+* **`--no-init-file` before `CMD`.** `R.exe` looks for `CMD` at any position, and for `--no-init-file` before it sets `R_PROFILE_USER`, as on Linux.
+* **renv.** `R CMD` sets `R_CMD` and the function sets `R_LIBS`. `renv/activate.R` does not load when both are set, so the profile is switched off twice.
+* **Quoting.** `shQuote()` uses double quotes on Windows. `--library="C:\a b"` is one argument, and `R.exe` quotes it again for `Rterm.exe`.
+* **`R_LIBS`.** Separated by `.Platform$path.sep`, `;` on Windows. It is set in the process because `system2(env = )` only pastes the variable into the command there. It is restored on exit, also after an error.
+* **Failure.** A failed install gives a status other than 0, so the script stops with `R CMD INSTALL failed: <package folder>`. R's own output, with the reason, is printed above it.
+
+### New findings
+
+* **G1, should-fix. A quantity that is NULL on both sides now passes, also when it is named in `quantities`.** `helper-reference.R:479-492`. Reproduced: a `read()` with a misspelt element, `list(msy = obj$report()$msy_typo)`, used for the current engine and, through `reference_run()`, for 0.2.1. `reference_compare(a, b, "msy")` gives `n = 1`, `pass = TRUE` and an empty note at both points. On 0d096b8b this was `missing in reference`. `expect_matches_reference()` is not affected: its reference comes from `reference_read()` or the stored file, which leave such a quantity out. But #309-#312 compare records or values they read themselves (design section 9), and there a misspelt name looks like a pass.
+  Fix: let NULL equal NULL only for `quantities = "all"`, which is Gemini's case. A quantity named by the author that is empty in the reference (NULL or length 0) fails with a note such as `empty in reference`. With `"all"` and a reader of one's own the misspelling still passes, so the comment on `read` should say that a missing element must be left out, not returned as NULL.
+* **G2, nit. NULL in `current` only gives an unclear message.** `helper-reference.R:416-420`. It fails, live and stored, but as `start recruitment: 1 of 1 values differ (max abs NA, max rel NA)`; before it was `missing in current`. This is what the author of a new `read()` sees after a misspelt element. A note `NULL in current` would say it.
+* **G3, nit. The message for a library installed another way does not lead to the solution.** `helper-reference.R:131-134` and `:47-49`. Reproduced:
+  * `reference_run(library = )` says what is wrong (`opal 0.2.1 without the v0.2.1 commit`), not what to do.
+  * `OPAL_REFERENCE_LIBRARY` says to run `Rscript dev/install-reference-library.R`. Without an argument that installs in the default folder, and the variable still points to the refused one. With the same folder the script stops and asks for an empty folder.
+  
+  One sentence in both: `Run Rscript dev/install-reference-library.R <empty folder> and set OPAL_REFERENCE_LIBRARY to it.`
+* **G4, nit. The install script needs one line for a missing callr.** `dev/install-reference-library.R:29`. Simulated by making the child process fail as it does without callr: after a complete installation the script ends with `there is no package called 'callr'`. That does not say that 0.2.1 is installed, nor that the project's packages are missing, and running it again ends the same way. Check at the start of `install_reference_library()`, before anything is fetched:
+
+  ```r
+  if (!requireNamespace("callr", quietly = TRUE)) {
+    stop("The callr package is not installed; restore the project's packages first ",
+         "(Rscript .github/scripts/setup-r-env.R).", call. = FALSE)
+  }
+  ```
+
+### No other new false pass
+
+**Finding 4**, Opakapaka with `recruitment` changed, each asked for with the default quantities, with `"all"` and by name:
+
+| Case | Live | Stored |
+|---|---|---|
+| NULL in `current` | fails (G2) | fails (G2) |
+| Absent from `current` | fails, `missing in current` | the same |
+| Absent from both, or from the reference only | fails, `missing in reference` (the branch's tests) | not among the stored values: named in the skip |
+| NULL in both | passes (G1), only with a reader of one's own | not possible: the stored file must hold all 14 names with finite values |
+
+An element of the report that is NULL in 0.2.1 and absent from `current` fails under `"all"`.
+
+**Finding 7, order**, with a `current` that stops if it is built and an unknown name in `tolerance`:
+
+1. `NOT_CRAN=false`: the CRAN skip, nothing built.
+2. `OPAL_REFERENCE_REQUIRED=true` without a library: the error, nothing built.
+3. A heavy model without `OPAL_EXTENDED_TESTS`: the skip, nothing built.
+4. Nothing requested is stored: the skip, nothing built.
+5. Then the input hash, `OPAL_REFERENCE_TOL`, `current`, and the names in `tolerance`.
+
+This is the order of design section 12. With quantities given by name, a wrong `tolerance` name is still an error before `current` is built.
+
+### Not checked
+
+Windows itself, and a clone whose renv library was never restored (CRAN is blocked here; G4 is simulated).
+
+### After the second fix check (b8568bf3)
+
+G1-G4 are right; **ready for the pull request**. A quantity asked for by name that is NULL or of length 0 on both sides now fails with `empty in reference`, also through `expect_matches_reference()`; with `"all"` it is still equal, as intended. Every element of the Opakapaka report passes when named, so no comparison there is refused. The rule goes by length: a table without rows, or `list(NULL)`, equal on both sides still passes by name. The harness itself never makes one, but an author who compares tables (#309-#312) should check that they have rows.

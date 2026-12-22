@@ -1,6 +1,6 @@
 # Dirichlet-multinomial: rounding to integer counts distorts small composition samples
 
-**Type:** warning in 0.2.4 or stage 1a (no change of results); the likelihood itself is a stage 1b question (ENGINE-SPEC section 13.2, before #300).
+**Type:** warning in 0.2.4 or stage 1a (no change of results); for the likelihood itself it is decided (2026-12-22): from stage 1b the default preset does not round, the legacy preset does (ENGINE-SPEC R56, #300).
 
 ## Problem
 
@@ -34,7 +34,7 @@ None of the bundled models and none of these stored fits uses the Dirichlet-mult
 | **A. Say what rounding does (recommended).** `opal_setup()` issues one message per component when the Dirichlet-multinomial is used and, for some fleet, the median sample loses more than 5% of its fish to emptied bins, or any sample is left out. It names the fleets, the median n and the share left out, and the three ways out: give the number of fish measured as n and leave `var_adjust` at 1 (theta then sets the weight); pool bins; or `weights(distribution = "multinomial")` | no | low: one message in setup, computed from data it already holds |
 | B. A warning on n against the number of bins only | no | low, but it misfires: the bins of a sample that hold no fish do not matter. NP swordfish (median n 118, 51 bins) is narrowed, `wcpo_bet_lf` (10% below 20) is not |
 | C. The default preset takes the multinomial for fleets with small n | yes | the likelihood would depend on the data; reopens #246 |
-| D. Fit unrounded data now | yes | the stage 1b question; residuals and simulation need integers |
+| D. Fit unrounded data now | yes | decided for stage 1b (#300); residuals and simulation use whole counts |
 
 The 5% limit of A is a proposal. It flags `io_yft_obs` and EPO bigeye as a whole. NP swordfish (2.9%) needs the check by fleet, which has not been run.
 

@@ -159,3 +159,12 @@ After #309 removes `opal_model()`, `reference_objective()` still works in the ch
 5. `perturbed` step: **0.05 on every estimated parameter**, finite for all four models. It ignores bounds.
 6. A stored-values mismatch when bundled inputs change: **fail with `Stored 0.2.1 values are for other inputs (<model>); run Rscript dev/update-reference-values.R.`**, from the input hash.
 7. #309-#312 need a common skip for `reference_run()`: **add `skip_if_no_reference(what)` with section 3's texts now**, used by `expect_matches_reference()` too?
+
+## 11. Accepted (orchestrator, 2026-12-22)
+
+Accepted as written, with every default of section 10 (1 to 7). In addition:
+
+* `skip_if_no_reference(what)` (question 7): skips with section 3's "no library, no stored values" text; errors under `OPAL_REFERENCE_REQUIRED=true` or an unusable `OPAL_REFERENCE_LIBRARY`; returns `invisible(TRUE)` otherwise. On CRAN it gives the CRAN text.
+* The CI job failing when the library cannot be built departs from the text of #307 (skip). `pr-draft.md` says so and why; the skip remains for local runs.
+* `reference_record()` keeps `objective` and `gradient` first and evaluates `read()` at the same parameters; a test covers a `read` that is called after another point was evaluated.
+* `notes.md` gives the measured time the tests add to `test-coverage.yaml` (`OPAL_EXTENDED_TESTS` is true there, without the library). If it is more than 3 minutes, leave the heavy current-engine tests out of that job and say how.

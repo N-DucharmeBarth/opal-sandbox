@@ -26,7 +26,7 @@ The user wants: a short summary of what happened, then actions and decisions wor
 * #307 reference harness: finished and reviewed (0d096b8b); all four models equal to opal 0.2.1.
 * PR 355: READY TO MERGE. f8adf92b, all checks green (09:04).
 * 0.2.4: a worker started on #359 and #368 (one PR); set-status.sh updated for the board.
-* PR 354: final version pushed (ad91297e, on top of 353). CI running. Not ready until its checks are green.
+* PR 354: READY TO MERGE (ad91297e, every check green, memory included). `gh pr merge 354 --repo N-DucharmeBarth-NOAA/opal --merge`
 * PRs 353 and 355: MERGED 2026-12-22.
 * 0.2.4: the first PR (#357 wcpo_bet inputs, #349 OSA flag) is reviewed and ready to open.
 * PR 367 (design): READY TO MERGE. 52b9f1d4, all checks green.

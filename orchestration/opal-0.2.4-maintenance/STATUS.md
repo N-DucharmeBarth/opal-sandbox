@@ -66,6 +66,8 @@
 
 * 2026-12-22: Gemini on PR C: 3 blocking, 5 should-fix, 6 nits, 3 questions (`gemini-review.md`, `gemini-triage.md`); fixes on `tmp-359-gemini-fixes`, rebased on dev. DECISION (orchestrator, from DESIGN 5.6; the reviewer checks it): b = 0 for a deviation fixed at 0, the supplied b for one fixed at another value, in both blocks. Home: `?opal_bias_adjust`, `?methot_taylor_ramp`, NEWS. All suites wait for the fixes.
 
+* 2026-12-22: PR A Gemini fixes at tmp-356-gemini-fixes 7204ac15, rebased on dev 0163d856 (range-diff: the seven earlier commits unchanged). CONFIG-SPEC has no gap list: the catalogue of `opal_check()` conditions goes to the parent. Fix check and full suite running.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

@@ -64,6 +64,17 @@ The optional self-test was not added: one random-effect opakapaka fit took about
 * N5: objective and gradient are compared separately. The gradient tolerance is 1e-4 relative (2e-8 absolute), because the value is near zero and depends on the inner solve.
 * Touched files: 35, 17, 17 and 17 expectations pass; `test-opal-fit.R` (47, 2 warnings) and `test-assessment-tools.R` (76) pass. Check without tests: 0 errors, 0 warnings, 2 NOTEs. `git merge-tree` is clean with the four open branches.
 
+## Gemini fixes (`tmp-356-gemini-fixes`, 7204ac15, on dev 0163d856)
+
+* Two commits on the rebased branch: ba35b5c7 (#356), 7204ac15 (#358). The PR branch has not moved.
+* All findings reproduced: S1 (first deviation -0.376 from the caller's object, 0.3 rebuilt), S2 (SDs 0.1 and 0.5 used instead of 0.5 and 2), S3 (`parameter_values()` errors), N1, N2, and three messages from three starts. Each new test failed before its fix.
+* S3: `initial_state(deviations = TRUE)` is used only as the source of the `initial_bias_adjustment` rows, which are bound to `cfg$parameters`. Map (with shared levels), random blocks, bounds and phases are identical afterwards; `par_sel` moves by 2e-16 because the edited configuration is converted again. The commands are given only when the object was built from a configuration.
+* N1: whether the block is simulated is recorded before the prior, which fills it.
+* `opal_multistart()`: a handler of its own collects the message; it is given after the last start, and not at all with `check = FALSE`.
+* Question 2: `dev/CONFIG-SPEC.md` has no gap list. "gap U5" etc. refer to a separate review; section 10 is "Open questions" and section 9 the setup messages. Left alone.
+* Question 4: factor checked by simulation with `get_recruitment()` and `get_initial_numbers()` at b = 0, 0.4 and 1.
+* `git merge-tree` is clean with 347-setup-start-messages (ad91297e), 357-raw-inputs-osa-include and the local tmp-357-gemini-fixes (both a4654576), 359-bias-adjustment (c6fe6d5f).
+
 ## Conflicts
 
 `git merge-tree` of the head is clean with 337-followup (05256d34), 347-setup-start-messages (c32965f4) and 350-attach-retry (f8adf92b).

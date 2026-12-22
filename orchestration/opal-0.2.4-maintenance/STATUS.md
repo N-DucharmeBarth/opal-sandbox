@@ -64,6 +64,8 @@
 
 * 2026-12-22: Gemini on PR A: 0 blocking, 3 should-fix, 5 nits, 4 questions (`gemini-review.md`, `gemini-triage.md`); fixes on `tmp-356-gemini-fixes`, rebased on dev. Its suite is rerun after the fix check.
 
+* 2026-12-22: Gemini on PR C: 3 blocking, 5 should-fix, 6 nits, 3 questions (`gemini-review.md`, `gemini-triage.md`); fixes on `tmp-359-gemini-fixes`, rebased on dev. DECISION (orchestrator, from DESIGN 5.6; the reviewer checks it): b = 0 for a deviation fixed at 0, the supplied b for one fixed at another value, in both blocks. Home: `?opal_bias_adjust`, `?methot_taylor_ramp`, NEWS. All suites wait for the fixes.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

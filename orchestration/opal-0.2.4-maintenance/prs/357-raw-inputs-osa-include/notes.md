@@ -1,0 +1,50 @@
+# 357-raw-inputs-osa-include: notes
+
+* Base: `upstream/dev` b69f483b. Head: a2658c7f.
+* Commits: 2952d634 (#357), a2658c7f (#349). They share no file, so they can be cherry-picked separately.
+
+## What changed
+
+**#357**
+* New `R/length-grid.R`: `.opal_uniform_length_grid()` (the code taken out of the adapter in `R/opal-legacy.R`, which now calls it) and `.opal_fill_length_grid()`.
+* The fill is called in `opal_obj()` and `.opal_build()` (one line each in `R/opal-object.R`), `opal_update(data = )` (one line in `R/opal-lifecycle.R`) and `.opal_runtime_data()` (`R/lambdas.R`). The last is for `opal_rtmb()` on a stored, unbuilt object, which does not go through `opal_build()`.
+* Docs: `get_data()`, `wcpo_bet_data`, `wcpo_bet_parameters`, two lines in `opal_obj()`. One new row in the CONFIG-SPEC message catalogue.
+* `test-opal-setup.R`: one comment corrected (it said `wcpo_bet` cannot run for lack of `len_lower`; the skip stays, because its bundled start is not finite).
+
+**#349**
+* `R/opal-residuals.R`: `include` is `reason == ""`, set after the residuals are known.
+* A failed index residual is now `NA`, as for compositions; it was `NaN` or infinite.
+
+## Decisions
+
+* Some of the three grid vectors given:
+  * both edges, no `len_mid`: `len_mid` is the mean of the edges, uniform grid or not. Such a list builds today when the midpoints are not read (weight and selectivity at age supplied), so it must not become an error;
+  * any other combination: the given vectors must be on the uniform grid (tolerance 1e-8), then the rest are filled; else the classed error. Those lists fail today;
+  * a complete grid is never checked or changed.
+* Reading a stored object does not change it or fail: the grid is filled when it is built.
+* `opal_setup()` still returns an unchanged legacy record as stored, without the grid; `opal_obj()` fills it.
+* The issue's text says to add compositions with `prep_wf_data()`. Running it showed that the raw list also lacks the weight bins (`wt_bin_start`, `wt_bin_width`, `n_wt`), so the docs and the example set them, as `bet.qmd` does.
+
+## Readers of `include` (#349 sweep)
+
+* SDNR summary (`excluded`, `failures`, `n`): counts `reason` and finite residuals. Unchanged.
+* `plot_osa_residuals()`, `plot_osa_sdnr()`: filter on finite residuals / use the summary. Unchanged.
+* `plot_composition()` and the rounding message use the per-row flag of `.opal_composition_rows()`, not the table. Unchanged, on purpose: a fitted row is still a fitted row.
+* Vignettes and `bet.qmd`: use `is.finite(residual)` or the summary. Unchanged.
+* So no count or plot was wrong; only the table's `include` was. Checked against `dev` on the test fixture, three distributions with exhausted counts: summary, every other residual column and the built plot data are equal.
+
+## Verification
+
+@VERIFY@
+* Tests fail with the fix reverted: `test-length-grid.R` with each of the four calls removed in turn, and with the fill disabled; the first new OSA test and the numerical-failure test on the old `opal-residuals.R` (28 failed expectations).
+* `?get_data` example run in full, including the build in `\donttest{}`.
+
+## Merge check
+
+`git merge-tree --write-tree` of the head, clean with each: `337-followup` 76106542, `347-setup-start-messages` c32965f4, `350-attach-retry` 3dd4f8a3.
+
+## Open questions
+
+* `inst/extdata/assessment_example.rds` stores OSA results made before this change: 48 of its 192 residual rows have `include = TRUE` and no residual. No document or test uses that column. Refresh the file here, or with the next regeneration (`data-raw/generate-assessment-example.R`)?
+* `test-length-grid.R` adds about 75 s locally (two `wcpo_bet` builds). `_test-times.csv` needs its row from the PR's `test-times` artifact.
+* Seen, not changed: `?wcpo_bet_data` lists `n_index`, `lf_minbin` and `lf_maxbin`, which the bundled list does not hold.

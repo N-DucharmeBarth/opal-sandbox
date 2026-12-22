@@ -6,7 +6,7 @@ Kickoff: `../opal-milestone-1/kickoff/maintenance-0.2.4.md`. Milestone "0.2.4 ma
 | --- | --- | --- | --- | --- | --- |
 | A | #356, #358 | `356-recruitment-deviations` | `R/model.R`, `R/dynamics.R` | now | fits; no objective changes (#358 is a message only) |
 | B | #357, #349 | `357-raw-inputs-osa-include` | `R/opal-object.R` (small), `R/get-data.R`, `R/opal-residuals.R` | now | fits; no objective change |
-| C | #359 (0.2.x part), composition samples without catch (`issue-draft-37-...`) | `359-bias-adjustment` | new `R/bias-adjustment.R`, `R/opal-setup.R`, `R/opal-fit.R`, `R/opal-mcmc.R` | after A's head is reviewed | opt-in verb plus messages; the b = 1 reset is stage 1b (contract v7) |
+| C | #359 (0.2.x part), #368 composition samples without catch (`issue-368-...`) | `359-bias-adjustment` | new `R/bias-adjustment.R`, `R/opal-setup.R`, `R/opal-fit.R`, `R/opal-mcmc.R` | after A's head is reviewed | opt-in verb plus messages; the b = 1 reset is stage 1b (contract v7) |
 | D | release 0.2.4 | `release-0.2.4`, then `main-into-dev-0.2.4` | main | after A-C merge | below |
 
 #338 needs no dev PR: all five of its points merged into dev with #346 (checked at b69f483b: per-value catch message `R/opal-validation.R:214-218`, index-based snippet and `opal_from_fit()` advice `R/opal-io.R:36,154`, catch check on build/profile/rebuild, zero comparison `R/opal-validation.R:91`). They are not on `main` (0.2.3), so the release ports them.

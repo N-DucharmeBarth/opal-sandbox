@@ -888,3 +888,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 Dirichlet-multinomial rounding measured on the data (1b orchestrator), draft ready; first item for the user's next session.
 - 2026-12-22 DECISION (home: ORCHESTRATION.md 'Current rules', next sandbox PR): USER wants a morning summary plus actions and decisions worked through one at a time, not overwhelming. MORNING.md collects them. User asleep: no messages unless blocked.
 - 2026-12-22 07:18 #296 second review: 1 blocking (penalty reads sum of fleet rates), fixes running; decision queued in MORNING.md.
+- 2026-12-22 I reproduced the penalty finding on dev b69f483b: opal_baseline, log B0 -0.05: objective +148.6, of which penalty 109.2; largest harvest rate at age 0.487.

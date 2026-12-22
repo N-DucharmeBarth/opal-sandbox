@@ -104,6 +104,8 @@
 
 * 2026-12-22: PR D spec tests written (tmp-dm-rounding-spec-tests 50e7fe74): 24 tests, 16 fail at the base for the missing message, 8 controls pass. Three points clarified in the brief (item 7). Worker D still running.
 
+* 2026-12-22: DECISION (user, through the parent): `opal_bias_adjust()` does one refit by default (`max_refits = 1`) and says in plain words when that has not settled and how to ask for more. Home: help page, PR text and NEWS of #359. Also confirmed: a deviation fixed at a value other than 0 keeps its adjustment. Shared deviations still open. Worker C makes the change on tmp-359-gemini-fixes; the PR branch moves with the rebase after 354.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

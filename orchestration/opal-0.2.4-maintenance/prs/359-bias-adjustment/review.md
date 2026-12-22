@@ -332,3 +332,82 @@ Each change follows from the rule or from design ("once per call"). None hides a
 **Estimates.** On opakapaka from b = 1, `methot_taylor_ramp()` and the parameters, objective, b vectors, B0 (4,463.098 with `"values"`, 4,459.128 with `"ramp"`), record and validation are identical to 83a30aec (no tolerance; times left out).
 
 **Tests at 8f0ec052**: the 12 related files and 7 neighbouring ones that use the changed code pass, 0 failures. The counts in pr-draft match mine for all 12. Full suite and R CMD check not run.
+
+# Fix check 4: one refit, shared deviations, rebase (5272f824 on dev 3c0a5322)
+
+**Verdict: no blocking finding, 2 should-fix (texts on shared deviations), 2 nits.** The code does what the user decided. S5 corrects a number that came from my own first review.
+
+## Findings
+
+* **S4, should-fix. "Integrated or sampled deviations need 1" is wrong for shared deviations.** `R/bias-adjustment.R:731` (`bias_adjust_below_one`), `:100` (`bias_adjust_random`), `:456-457` (help of `methot_taylor_ramp()`), the comment at `:709`, and the matching CONFIG-SPEC rows. The worker is right: they need 1/m. **Verified**: the small model with `rdev_y` random, map `c(1, 1)` and the correct b of 0.5 is warned, and told to set 1; with the wrong b of 1 nothing is said. Derivation, wording and size are in "Question 4".
+* **S5, should-fix. "1.8% too high" depends on an assumption that no text gives, and it disagrees with 1/m.** `R/bias-adjustment.R:149` (error), `:428-435` (help), the `bias_adjust_shared` row of CONFIG-SPEC, pr-draft. The figure compares with `(1 - 2s)(1 - s)`, which I derived for true deviations with SD sigma_R while the prior miscounts them. Under the model's own prior, SD sigma_R/sqrt(m), as in S4, the adjustment is `1/m - s` (`s = SE^2 / sigma_R^2`). The settled B0 on opakapaka in pairs:
+
+  | b | B0 | Formula `1 - s` is higher by |
+  | --- | --- | --- |
+  | `1 - s` | 4,682.7 | |
+  | `(1 - 2s)(1 - s)` | 4,598.5 | 1.8% |
+  | `1/m - s` | 4,409.6 | 6.2% |
+
+  Refusing is right under both. Smallest fix: "B0 came out 2 to 6% too high, depending on whether sigma_R or sigma_R/sqrt(2) is taken as the SD of the deviations", or no number in the error message and this sentence in the help. "Set the adjustment yourself" could name `1/m - SE^2 / sigma_R^2`.
+* **H2, nit.** `tests/testthat/test-spec-359-refits.R:2` says that the default is tested in `test-bias-adjustment-defaults.R`; it is in `test-bias-adjustment-one-refit.R`.
+* **H3, nit.** pr-draft, Verification: "Head: fdf7c1e6, on `dev` 0163d856" and "not yet rebased on it" are out of date, and so is the conflict it describes.
+
+## 1. One refit
+
+On opakapaka from b = 1:
+
+| Case | Message | Result |
+| --- | --- | --- |
+| default, `"values"` | `bias_adjust_approximate`, 0.061 | B0 4,460.5, same fit as `max_refits = 1` |
+| default, `"ramp"` | the same with `form = "ramp"` in the call to copy, 0.06 | B0 4,456.8, same fit as `max_refits = 1` |
+| settled fit, both forms; or `tolerance = 0.1` | none | |
+| `max_change` NA, `max_refits` 1 or 5 | `bias_adjust_tolerance` and the failed check | stops after 1 refit |
+| `max_refits = 2`, short of the tolerance | `bias_adjust_tolerance`, 0.00407 | |
+
+`max_refits = 5` gives the parameters, objective, b vectors, record and validation of the old default at 8f0ec052 exactly, for both forms. The help example is as pr-draft says (4,499.07; 4,462.66 after one refit; 4,463.13 after two).
+
+## 2. The refusal
+
+`bias_adjust_shared` from both functions for steps in pairs, two initial ages, both blocks (both named), and one shared pair among 40 fixed steps. Fixed elements do not count: 40 fixed and 35 separate steps are accepted. With a random shared block `bias_adjust_random` comes first (its text: S4). `opal_setup()` is silent (tests, both blocks).
+
+## 3. The ruling
+
+**I agree** that `methot_taylor_ramp()` should refuse. Its only product is b, which would be wrong by a large amount: for well-informed pairs it gives about 1, where the model's own prior asks for about 0.5. A warning would leave those values ready to be copied into the data. The standard errors are still available from the fit (`opal_estimates()`).
+
+## 4. Question 4: b for a shared deviation that is integrated or sampled
+
+**Yes, 1/m, and it follows from how the engine counts the prior.**
+* `get_recruitment_prior()` (`R/recruitment.R:11`) sums `dnorm(rdev, 0, sigma_r)` over the whole vector, and `opal_model()` (`R/model.R:279`, `:281`) passes `rdev_y` and `init_rdev_a` after the map has expanded them. A deviation in m places adds `m d^2 / (2 sigma_R^2)`: N(0, sigma_R^2 / m).
+* Mean recruitment equals the curve when `b sigma_R^2 / 2` is half the variance of that prior, so b = 1/m. By the same argument a recruitment lambda L gives 1/(L m). If the engine counted a shared deviation once, b would be 1 again.
+
+Measured with `opal_model()` on opakapaka (sigma_R 0.52): the mean of recruitment over the curve, weighted by the engine's own reported prior:
+
+| m | lambda | b | Prior SD / sigma_R | Mean recruitment / curve |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | 1 | 1 | 1.000 |
+| 2 | 1 | 1 | 0.707 | 0.935 |
+| 2 | 1 | 0.5 | 0.707 | 1.000 |
+| 4 | 1 | 1 | 0.5 | 0.904 |
+| 4 | 1 | 0.25 | 0.5 | 1.000 |
+| 1 | 2 | 1 | 0.707 | 0.935 |
+| 1 | 2 | 0.5 | 0.707 | 1.000 |
+
+So b = 1 puts mean recruitment 6.5% too low for pairs at sigma_R 0.52 (8.6% at 0.6). A simulation with 4 million draws confirms 1/m for integrated deviations and `1/m - s` for penalised ones, at three levels of information, when the true deviations follow the model's prior. If their true SD is sigma_R, the integrated value lies between 1/m and 1, depending on the data.
+
+**Smallest correct wording.** Message: "Integrated or sampled deviations need 1 (1/m for one that m steps or initial ages share)", and "with those values" for "with those vectors all 1". The same bracket goes into `bias_adjust_random` and the help. The help can add that this is with a recruitment lambda of 1. Better, but optional: compare b with 1/m instead of 1 in `.opal_warn_bias_below_one()`, so that a correct 1/m is not warned about.
+
+**Bundled models**: none shares a deviation. Checked: `io_yft_map`, `opal_baseline_map`, `opaka_quickstart_inputs()`, `opal_example_inputs()`, the configurations of opakapaka, io_yft and wcpo_bet, and the stored fits in `extdata` that carry a map (`assessment_example`, `io_yft_age_sf_fit`, `opaka_quickstart_fit`). The other `extdata` files hold no map at top level. `recruitment(deviations = "per_year")` does not run on this engine yet. Sharing now needs a user's own map or the `share` column.
+
+## 5. Rebase
+
+The added and removed lines of 0163d856..fdf7c1e6 and 3c0a5322..5272f824 are the same, except that the `.opal_diagnose_tolerances()` extraction is gone from this branch. dev's version has the same rules and is the one used. The other differences in `git range-diff` are context.
+
+## 6 and 7. Texts and credit
+
+* Help, CONFIG-SPEC, pr-draft and NEWS match the code, except S4, S5, H2 and H3.
+* The two changed spec tests follow from the decisions: one expects the refusal, the other also checks which message a single short refit gives.
+* Credit is complete: Methot and Taylor (2011) for the formula, SS3 (Methot and Wetzel 2013) for the ramp, and `r4ss::SS_fitbiasramp()` for the fitting step, in the code comment, both help pages and pr-draft.
+
+## Tests at 5272f824
+
+15 files: 502 pass, 0 fail, 0 skips. The counts match pr-draft. Full suite and R CMD check not run.

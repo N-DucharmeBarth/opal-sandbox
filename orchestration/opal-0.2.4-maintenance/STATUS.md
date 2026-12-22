@@ -114,6 +114,8 @@
 
 * 2026-12-22: PR B is open as PR 372 (5908d4a2); the parent reads its CI. Its `_test-times.csv` rows go into the release PR unless it needs another push.
 
+* 2026-12-22: PR C check at 5272f824: 0 blocking, 2 should-fix (texts), 2 nits; `methot_taylor_ramp()` refusing is agreed. Shared deviations integrated or sampled need 1/m, not 1 (the engine's prior counts each copy; checked by hand: mean recruitment 6.5% too low for m = 2 at sigma_R 0.52 with b = 1). The 1.8% given to the user assumed a true SD of sigma_R; under the model's own prior it is 6.2%: tell the parent. No bundled model shares deviations. Same nuance in PR A's `opal_check()` message ("need 1", PR 370): goes with a later push or the release text. Worker C on the texts.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

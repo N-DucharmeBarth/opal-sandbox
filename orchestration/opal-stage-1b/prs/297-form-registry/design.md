@@ -137,3 +137,12 @@ Compared by hunk, as this branch has no commits yet; `git merge-tree` is run bef
 3. **Documentation tested or generated.** Tested: a generated table adds code and still needs a test for a stale page.
 4. **An option row marked `estimate = TRUE`.** Not checked here, as no form that runs has options; the spline issue adds the check and its message.
 5. **`single` column in the parameter registry**, replacing `scalar`. Included, though it is a fact of parameters rather than forms.
+
+## 9. Accepted, with these changes (orchestrator, 2026-12-22; this section overrides the ones above)
+
+1. Questions 1 to 5: the defaults are accepted. For question 2, `.opal_growth_curve()` is noted in the code as an exception that #299 removes. For question 4, the check goes into the notes for #305.
+2. **`engine` receives the options.** ENGINE-SPEC 3.3 keeps a version's options beside its values, and a spline cannot be evaluated without its knots. A form without `options` is called as `f(x, par)`; a form with `options` as `f(x, par, options)`, with `options` a named list of numeric vectors, one per option parameter, in `index` order. The toy form `toy_knots` gets such a function, and a test calls both toy functions through `.opal_form_function()`. Nothing in the package calls them yet.
+3. **Fewer fields.** `check` returning `FALSE` to skip other checks is hard to follow. Drop `width_checks` if one function per form can make both kinds of findings, with shared helpers for the 95% and flat rules; keep it only if the width findings are needed elsewhere without the others, and then say so in a comment. Messages and their order stay. Tests of the specification reach these checks through `opal_setup()` messages only.
+4. **The test for the number 6** covers only functions that handle selectivity (they name `selectivity`, `par_sel` or a slot table), so that an unrelated 6 does not fail it. Its failure message names the function and says what to use instead. The whole walk takes under 5 seconds and is skipped under covr if instrumentation disturbs it.
+5. `code` stays the adapter's: a comment says that #309 removes it, and nothing outside `R/opal-legacy.R`, `R/opal-forms.R` and the deprecated integer-code arguments reads `.opal_form_codes()`.
+6. The reference tests of #307 (PR 371) are run on this branch merged with it, before review.

@@ -58,6 +58,8 @@
 
 * 2026-12-22: PR C fix check clean (4 nits; 3 done by me, a prior of weight 0 is still refused); suite at 5ed4c82c 13986 passed, 0 failed, 21 skipped. PR branch at c6fe6d5f; merge-tree clean with 353-355, A and B. Sent to the parent. Findings by source: spec tests 2 bugs, Opus review 3 should-fix + 5 nits, fix check 4 nits. All three PRs now wait for the user (open, Gemini, merge).
 
+* 2026-12-22: PRs 353 and 355 merged (dev 0163d856). A, B and C merge without conflicts. The parent asked for the full suite on each branch merged with dev; running, plus a fourth tree with all three and 354 (ad91297e).
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

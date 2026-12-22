@@ -22,4 +22,4 @@ Workers and reviewers of this wave run as subagents of the orchestrator session 
 
 ## Credit for borrowed work (user rule, 2026-12-22; binding for workers and reviewers)
 * Credit code, equations and design ideas taken from another source (repository, paper, manual, platform) where they are used and in the PR text: the original source and the place where it was found. Reviewers check it.
-* Full text: "Credit for borrowed work" in opal's `.github/CONTRIBUTING.md` (on `tmp-367-gemini-fixes` until #367 is merged).
+* Full text: "Credit for borrowed work" in opal's `.github/CONTRIBUTING.md` (merged with #367).

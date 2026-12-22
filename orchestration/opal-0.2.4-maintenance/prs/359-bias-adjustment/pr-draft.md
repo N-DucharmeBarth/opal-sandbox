@@ -66,9 +66,10 @@ Three tests of `opal_mcmc()` in `test-converged-at-bounds.R` now raise the new w
 
 ## Verification
 
-R 4.6.2. Head: 7a2cf362, on `dev` 3c0a5322 (which has #354).
+R 4.6.2. Head: d032b966, on `dev` 3c0a5322 (which has #354).
 
-* Full test suite at 5272f824 (one commit before the head): 
+* Full test suite (`NOT_CRAN=true`) at 5272f824: 14,351 expectations pass, 0 fail, 21 skips. The two commits after it change the threshold of the `bias_adjust_below_one` warning for shared deviations, and texts; the bias adjustment files below pass after the first, and the four that cover the warning also at the head.
+* `R CMD check --no-manual --ignore-vignettes` without tests at the head: 0 errors, 0 warnings, and the 2 NOTEs of `dev`.
 
 | Test file | Expectations passing | Seconds |
 | --- | --- | --- |

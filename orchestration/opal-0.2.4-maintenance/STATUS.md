@@ -122,6 +122,8 @@
 
 * 2026-12-22: #369 wording rulings done: branch at 80fb4402 (spec file 131, start messages 143, catalogue 12 passed; one spec test changed by the ruling). Opus pre-PR review (reviewer D) started; suite follows PR C's.
 
+* 2026-12-22: PR C ready again: 359-bias-adjustment at d032b966 (user decisions in, rebased on 3c0a5322; dev has since gained only #367, documents). Suite at 5272f824: 106 files, 14351 passed, 0 failed, 21 skipped; check without tests 0/0/2 at the head; merge-tree clean with dev, 356, 357, 369. Sent to the parent.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

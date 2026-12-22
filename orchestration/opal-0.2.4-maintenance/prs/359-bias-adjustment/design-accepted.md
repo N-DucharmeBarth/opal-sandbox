@@ -15,3 +15,7 @@
 
 ### Ruling 5, continued: the interface
 Numbers in `refit-table.md`. `opal_bias_adjust(fit, form, max_refits = <default>, tolerance = 1e-3, ...)`: refit until `max_change <= tolerance` or `max_refits` is reached. `max_refits = 1` is the single refit. The provenance records the number of refits, `max_change` and whether the tolerance was met; not meeting it with `max_refits` above 1 is a message, not an error. **Only the default of `max_refits` is open (1 or 5): the user decides.** Use 5 until then (the orchestrator's recommendation, by the correctness principle).
+
+## Rulings after the reconciliation (2026-12-22)
+* **#368, fields.** A sample counts if the likelihood uses it, so the helper reads what the likelihood reads (`lf_n_fi`, `lf_n_int_fi`, `lf_year_fi` and the `wf_` ones), and the flat fields only where `opal_model()` itself falls back to them.
+* **#368, refits.** `opal_bias_adjust()` raises `composition_no_catch` at most once per call: the refits do not change the compositions or the catch.

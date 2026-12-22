@@ -48,9 +48,13 @@
 
 * 2026-12-22: PR A fix check clean (1 nit, done by me: one help sentence). PR branch at bc545787; merge-tree clean with 353-355, B and C; full suite last run at ed97863a. Sent to the parent. Findings by source: spec tests 0, Opus review 3 should-fix + 5 nits, fix check 1 nit.
 
+* 2026-12-22: #359/#368 reconciled: tmp-359-reconcile 255c6fbb. **2 bugs found by the spec tests, both #368** (samples counted from `lf_n` instead of the `lf_n_fi` the likelihood uses; the warning repeats at each refit of `opal_bias_adjust()`). Rulings in `design-accepted.md`; worker C fixes, then the Opus review.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |
 | #349 | 10 | 0 | 8 | 2 | 0 |
 | #356 | 11 | 0 | 5 | 6 | 0 |
 | #358 | 14 | 0 | 6 (and 5 guards dropped) | 3 | 0 |
+| #359 | 40 | 0 | 29 | 11 | 0 |
+| #368 | 15 | 3 (2 bugs) | 7 | 5 | 0 |

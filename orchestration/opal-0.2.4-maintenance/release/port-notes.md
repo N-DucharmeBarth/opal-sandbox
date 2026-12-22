@@ -21,3 +21,5 @@
 
 * #369 (rounding message): `main` has no `.opal_inform()`, adapter, report option, `weights()` or `opal_setup()`. Port `.opal_dm_rounding()` and the direct-call message and tests; switches are integer codes there (`lf_switch = 1` for the multinomial). Remove 0.2.3's "integerization skipped" text, which it also prints for the multinomial, and say so in NEWS.
 * #356/#358 (`opal_check()` message) and its help: integrated or sampled deviations need 1, or 1/m for one that m ages share, unless PR 370 already says so.
+* `simulate()` cuts off fractions of sample sizes (34.99997 gives 34 fish), reported by the parent 2026-12-22: make a proposal for the release PR (measure first: where the size is truncated, which bundled models have such sizes).
+* `opal_check()` message on `init_bias_adj_a` (PR 370, merged as it was): `R/lambdas.R:146` and the help in `R/opal-lifecycle.R:855` say "need 1"; add "1/m for one that m ages share". Definitely due, on `main` and on `dev`.

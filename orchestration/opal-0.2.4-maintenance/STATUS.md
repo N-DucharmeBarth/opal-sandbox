@@ -42,6 +42,8 @@
 * 2026-12-22: PR B fixes at tmp-357-review-fixes fef74b4b. My N2 ruling reversed (it refused lists that build today); worker corrects, then the fix check.
 * 2026-12-22: PR B fix check clean (2 nits, done); PR branch at a4654576; sent to the parent. Findings by source: spec tests 0, Opus review 4 should-fix + 5 nits, fix check 2 nits.
 
+* 2026-12-22: PR A review at ed97863a: 0 blocking, 3 should-fix, 5 nits (`review.md`, `review-triage.md`); suite 13738 passed, 0 failed; check 0/0/2 notes. S1 concerns `main` only (`release/port-notes.md`). Fixes by worker A on `tmp-356-review-fixes`, then the fix check. LEFTOVER (for the `opal_simulate()` issue N2, user's decision): `simulate()` draws deviations with `sigma_r` whatever `lambdas$rec` is; at lambda 0.25 the SD is half of what the density implies. Documented in PR A, behaviour unchanged.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

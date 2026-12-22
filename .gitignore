@@ -202,3 +202,5 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 !orchestration/*/posting-*/gemini/*.md
 !orchestration/*/schedule/
 !orchestration/*/schedule/*
+!orchestration/*/kickoff/
+!orchestration/*/kickoff/*.md

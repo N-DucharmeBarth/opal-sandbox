@@ -1,0 +1,3 @@
+# comment on #300
+
+Add: the plain forms first, as the reference; then the lean multinomial, the zero-cell skip ({{D5}}: build it here, not in the 0.2.0 engine) and the batched length-to-age conversion, each equal to the plain form to 1e-10 on objective, gradient and reported quantities; the purpose argument of the tape builder; one record per composition sample, which lifts the stage 1a limit of one sample per fleet and step (#347). The scope's "Dirichlet-multinomial (linear)" names the form opal runs, which is the saturating one (concentration theta times the predicted proportions; SS3 CompError 2): use the corrected name from the milestone 1 cleanup.

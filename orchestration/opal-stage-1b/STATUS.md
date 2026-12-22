@@ -63,3 +63,7 @@ Next (user): decide #293-#295 (recommendations in the issues). Then a stage 1b i
 * 2026-12-15: ss3-doc#131 (ADMB -hess_step) evaluated: opal has it since #178 (newton_steps, exact Hessian, bounded). Drafted issue-draft-21 (Newton steps for random-effect models; 1b, after #281, 01-11 to 01-20), #301 acceptance line, #296 line for the DESIGN §11 stock-recruit note (design-note-stock-recruit.md); post-newton-random-effects.sh (dry run clean). Default newton_steps question added to milestone 1 cleanup-backlog.md (1343222 on its branch).
 * 2026-12-15: user ran post-newton-random-effects.sh: R1 #314 (Newton steps for random-effect models, Todo, 01-11 to 01-20); #301 and #296 bodies rewritten (Newton acceptance line; DESIGN §11 stock-recruit note via #296).
 * 2026-12-15: devlog 2026-12-15-opal-newton-steps-random-effects.md pushed to main. Job complete; session archived at the user's request.
+
+## Restart 2026-12-22 (step 1: specification)
+
+* 2026-12-22: new orchestrator (session_01DnfY2HxAj7oAisPXT19tb8), parent session_01DnfY2KFsN352tQp3kpf3R6. Posting kit for the held 1b batch: `posting-2026-12-22/` (7 issues, 14 comments, one re-runnable script; stub-gh dry run clean). Sent to the parent.

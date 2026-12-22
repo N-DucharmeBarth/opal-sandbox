@@ -30,3 +30,16 @@ upstream.
   sessions (lineage depth limit 8). Upstream is read from a git clone; issue
   state from milestone 1's records; prototypes and the review run as in-process
   subagents.
+
+## Restart 2026-12-22: step 1, specification
+
+Brief: `orchestration/opal-milestone-1/kickoff/stage-1b-spec.md`; schedule: `orchestration/opal-milestone-1/schedule/` (both on `claude/opal-milestone-1-orchestrator`). 23 December to 13 January; step 2 starts 11 January.
+
+| Order | Issue | PR kind | Review | Starts |
+|---|---|---|---|---|
+| 0 | posting kit `posting-2026-12-22/` | none | stub-gh dry run | done |
+| 1 | #296 ENGINE-SPEC (closes #293-#295) | docs | Opus pre-PR, then Opus stand-in | first |
+| 2 | #297 form registry | code | Opus pre-PR (v2), then Gemini | when #296's structure is agreed |
+| 2 | #307 reference harness, with reported quantities | code | Opus pre-PR (v2), then Gemini | when #296's structure is agreed |
+
+Inputs, binding decisions and process: the brief. The eight rules for #296 are in `report-part2.md` §3 on `claude/opal-milestone-1-handover-review`; pending DESIGN.md amendments may be cited as pending.

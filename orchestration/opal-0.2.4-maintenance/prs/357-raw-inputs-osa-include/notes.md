@@ -43,7 +43,7 @@
 * S2: `n_len` as a function is still refused by `opal_obj()` ("non-portable state"), as at b69f483b; `numeric(0)`, `NA` and `c(3, 3)` fail at build with the same errors as there; `"3"` and `list(3L)` build as there.
 * S3: confirmed on a fit written by b69f483b: `opal_update(x, data = x$data)` keeps it there and clears it here.
 * S3 and N4 tests pass at a4654576 (they test behaviour it already had). They fail with the fill removed from `opal_update()`, and from `.opal_build()` and `.opal_runtime_data()` together.
-* Not changed, found while checking N2: `?opaka_data` and `?opaka_parameters` have older wrong statements: 22 elements (26), a data.table of 8 columns (tibble, 9), standard errors 0.2 and 0.15 (0.0001), priors "none" (normal, 0 and 0.2), and parameter values that differ in the second or third digit (`log_B0` 5.656, is 5.676; `log_cpue_q`, `par_sel`). Both also have the lost braces of N3.
+* `?opaka_data` and `?opaka_parameters` corrected against the objects in 51e73b8c (help only), with the lost braces of N3. SS3 estimates are described, not copied.
 
 ## Readers of `include` (#349 sweep)
 

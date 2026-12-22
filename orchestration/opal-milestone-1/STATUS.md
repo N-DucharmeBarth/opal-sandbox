@@ -950,3 +950,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 USER asked what Gemini should review next: ENGINE-SPEC on its own (#296, 14d5618c), prompt in prs/296-engine-spec/gemini-review-prompt.md. 357 and 359 had their review; #369 gets one when written.
 - 2026-12-22 20:09 357 rebased on dev after 354: 5908d4a2, READY TO OPEN (not open yet, checked by the user's screenshot). 359 rebased with both decisions, in review.
 - 2026-12-22 USER opened #357/#349 as PR 372 (5908d4a2) and started the Gemini review of ENGINE-SPEC (#296). Open PRs: 367, 370, 371, 372.
+- 2026-12-22 Explained the last engine decision to the user: default prior on the uncentred q (#302). Recommended lognormal SD 5 instead of 1.5: every index's q prior is also a prior on B0; with the B0 prior (SD 1) four indices at SD 1.5 tighten it to about 0.60, at SD 5 to 0.93 (algebra, stock size proportional to B0). A proper prior is needed (#365). Waiting for the answer.

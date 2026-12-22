@@ -98,6 +98,8 @@
 
 * 2026-12-22: DECISION (user, through the parent): credit borrowed work; in worker-rules.md, permanent home `.github/CONTRIBUTING.md` (#367). PR C now credits SS3 and names r4ss (tmp-359-gemini-fixes 43feb98a, help text and a comment); PRs A and B borrow nothing.
 
+* 2026-12-22: PR C ready: PR branch at 43feb98a. Combined tree (dev + 354 + 356 + 357 + 8f0ec052): 109 files, 1477 tests, 14712 passed, 0 failed, 20 skipped. Conflicts with 354 in `R/opal-validation.R`: rebase after 354. Sent to the parent.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

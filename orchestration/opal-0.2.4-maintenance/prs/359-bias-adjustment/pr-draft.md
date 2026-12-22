@@ -69,7 +69,7 @@ Three tests of `opal_mcmc()` in `test-converged-at-bounds.R` now raise the new w
 
 R 4.6.2. Head: 43feb98a, on `dev` 0163d856; its last commit adds references to two help pages and one code comment. The results "at the head" are from its parent, 8f0ec052.
 
-* Full test suite at 83a30aec (before the last review fixes): 14,204 expectations pass, 0 fail, 21 skips. Not repeated at the head; the files below were run on it or, where the last edit (a helper's name) could not affect them, on the same code before it.
+* Full test suite (`NOT_CRAN=true`) at 8f0ec052 merged with `dev` 0163d856 and the branches of #347, #356 and #357: 14,712 expectations pass, 0 fail, 20 skips. On `dev` alone, before the last review fixes (83a30aec): 14,204 pass, 0 fail, 21 skips. The files below ran on 8f0ec052 or, where the last edit (a helper's name) could not affect them, on the same code before it.
 
 * `R CMD check --no-manual --ignore-vignettes` without tests at the head: 0 errors, 0 warnings, and the 2 NOTEs of `dev`.
 

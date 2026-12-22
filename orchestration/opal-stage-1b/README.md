@@ -53,3 +53,6 @@ Inputs, binding decisions and process: the brief. The eight rules for #296 are i
 * Routine reading of CI and review comments: Haiku.
 * Gemini (user, 2026-12-22): up to 3 reviews at once, no serialising. Every Gemini prompt's setup lines say "Use R 4.6.2 (the version opal's CI and the sandbox use)".
 * Project board (user rule, 2026-12-22): an issue is "In progress" only once a worker runs on it or its PR is open. When a worker starts, send the parent one line with the issue number.
+* Recording decisions (user rule, 2026-12-22; `opal-patches/ORCHESTRATION.md`, "Recording decisions" and "Current rules", on `claude/records-to-main`): log each with the word DECISION and its home here in STATUS, and write it in that home the same day. Devlog entry to `main` after each merged PR and each set of user decisions. Items without a home go to the parent for `OPEN-ITEMS.md`.
+* Review fixes go to a `tmp-*` branch; the PR branch moves after the fix check (same reviewer for code, orchestrator for text or tests).
+* The DESIGN.md PR (both lists) is drafted by the parent now and merges before #296, which cites DESIGN.md as amended by it.

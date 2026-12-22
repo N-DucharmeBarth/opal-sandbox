@@ -43,3 +43,14 @@ All in commit 8b3a3c7 (one commit); tests in `tests/testthat/test-setup-start-me
 Not reproduced / changed differently: none not reproduced. S6's remark that `lf_addtocomp` is added to observed proportions only for Dirichlet is not what the code does (`R/composition-schemes.R` adds it to every observed row), so the observed-side text stays and the predicted-side note is added.
 
 Fix check (review-round2.md bb96e56): G1 the integerisation-report option leaked after a setup recomputing both composition types; it is now set for one `prep_*_data()` call by `.opal_prepare_reporting()` and restored by its own `on.exit` (exported signatures unchanged; test "no option is left ... (G1)"). G2 test of `opal_diagnose()` with no report at all (mocked `.opal_start_report`) and its tolerance error. Spec 5.9 states the spawning-step rule once. Commit df3bee1; full suite without failures.
+
+## Prepared on top of PR 353 (fork branch tmp-354-after-353, head 2466ffa5)
+
+The nine commits of `b69f483b..df3bee12` rebased onto `337-followup` 05256d34, plus one commit retitling #353's N3 test. PR branch not moved.
+
+Differences between `05256d34..2466ffa5` and the reviewed `b69f483b..df3bee12` (compared by their added and removed lines):
+* `dev/CONFIG-SPEC.md` "Fit outputs": #353's text, its width-guard bullet (now removed, three lines rather than one) replaced by #347's "width message is `opal_setup()`'s only" bullet (re-wrapped over two lines).
+* `tests/testthat/test-selectivity-units.R`: #353's N3 test retitled ("... and the width guard works from the record").
+* `R/opal-object.R`: both kept (`.opal_plot_tables(data$config, data$sel_versions)`, then the B0 origin lines); no difference in added or removed lines.
+
+Full suite in four parallel parts (all 92 test files): 13829 expectations passed, 0 failed, 0 errors, 21 skipped. R CMD check not re-run.

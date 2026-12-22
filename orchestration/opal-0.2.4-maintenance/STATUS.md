@@ -130,6 +130,8 @@
 
 * 2026-12-22: #369 Opus review: 1 blocking (setup stops on an old import that worked), 3 should-fix (each way out can fail the user), 6 nits. All accepted but one nit (`review-triage.md`); worker D fixes on tmp-369-review-fixes. Evidence on the 5% limit goes to the user through the parent.
 
+* 2026-12-22: #369 review findings fixed at tmp-369-review-fixes 15c67344 (on dev 2156b980); fix check by reviewer D and full suite running.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

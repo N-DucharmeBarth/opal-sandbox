@@ -45,3 +45,13 @@ Difference from the brief (NP swordfish 9-58% and 2.0-3.1%): by-fleet.R read obs
 * #<n> replaced by #369 (pr-draft.md, CONFIG-SPEC row, which cited #347). My tests had no issue references.
 * by-fleet.R: a warning at its top not to use its figures.
 * After the rulings: setup-start-messages 37, spec-369 24, setup-catalogue 4, 0 failures. Against the previous R code 4 and 1 of them fail. Full suite and R CMD check not rerun (they were run on c1edd5a0). Identity with 3c0a5322 rechecked.
+
+## Opus review (review.md, review-triage.md): commit 15c67344 on tmp-369-review-fixes (base 2156b980)
+1. Blocking: fallbacks split(n, fishery) and floor(n + .5) as opal_model(); schemes used only if rebin_s, scheme and nbins_i all exist, else minbin/maxbin; length checks and a tryCatch: no message, never an error. removal_switch_f missing is read as "none removed" (not "no message"), because a direct prep_wf_data() list has none. switch, obs_flat, obs_ints, n_f, fishery_f, minbin/maxbin have no fallback in the model: no message.
+2. theta: fixed or not is read from the engine map (inputs$map), per fleet; the printed parameter_values() call names the fixed, affected fleets as targets (without target it would also free theta of a fleet with no compositions, unidentified). Direct call: "do not fix log_lf_tau in the map". Opakapaka: after var_adjust = 1 and the call, opal_fit converges (code 0), theta 774 and 50 from a fixed 0.1.
+3. weights(cfg, "length_composition", distribution = "multinomial").
+4. "bins of the composition data". Help: "can narrow".
+* Nits: "can be too narrow"; plain numbers; the unused `fisheries` filter removed (removal_switch_f, which the likelihood reads, covers it), so the adapter silences prep by the option and reports once; the 1e-10 floor became pmax(, 0) (tested: a stored addtocomp above what was added). Each of removal filter, 5% margin, pmax, stored cap, tryCatch, n_fi fallback and theta map fails a test when removed.
+* Existing tests of mine: expected strings follow the new wording.
+* Engine inputs, objective, gradient identical() to 2156b980. The changes are to the message code only (the check, its text, and how the adapter calls it).
+* Note for the port to main: the direct text is the only one there.

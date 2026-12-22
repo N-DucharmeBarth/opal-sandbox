@@ -10,21 +10,25 @@ opal fits the Dirichlet-multinomial to whole-number counts. For small or scaled-
   - the median over its samples of the share of a sample in bins that hold fish before rounding and none after it is above 5%, or
   - a sample is left out because its size rounds to 0.
 - The bins are those the likelihood reads. "Hold fish" is before `addtocomp`. The median sample size is the effective size (after `var_adjust` and the cap) before rounding, over all the fleet's samples.
-- It names the affected fleets, says only what applies to them, and gives the ways out. With no fleet above 5% it does not say that the distribution is too narrow and does not suggest combining bins. With no sample left out it does not mention any. The first way out names the cap (`n_cap`, `lf_cap`, `wf_cap`) where one is set, or may have been applied to the stored fields of an import. It replaces the count of left-out samples.
+- It names the affected fleets, says only what applies to them, and gives the ways out: the number of fish measured as the sample size (`var_adjust` 1, and no cap where one is set or may have been applied), combining bins of the composition data (only with a fleet above 5%), or the multinomial. It replaces the count of left-out samples.
+- Where the weight theta of a named fleet is fixed (imports, the legacy preset), `opal_setup()` prints the `parameter_values()` call that estimates it. A direct call says not to fix `log_lf_tau` / `log_wf_tau` in the map (`get_map()` does).
+- Every printed call runs as printed; tests run them.
+- The check reads the prepared fields with `opal_model()`'s fallbacks. Where fields are missing or do not fit together there is no message, never an error.
 - It comes from `opal_setup()` (also for an unchanged import, from the stored fields) and from direct `prep_lf_data()` / `prep_wf_data()` calls. A direct call names fleets by number and gives the ways out as its own arguments.
-- One helper computes it from the prepared fields on every route. The data list has no new field.
+- One helper computes it from the prepared fields for both routes. A list whose switch is set to the Dirichlet-multinomial by hand and passed straight to `opal_obj()` is not checked. The data list has no new field.
 - Help for `weights()`, `prep_lf_data()` and `prep_wf_data()`; CONFIG-SPEC section 9.
 
 ## Numerical impact
 
-None. For Dirichlet-multinomial models that get the message (`io_yft_obs` with the default configuration, and an imported Opakapaka model), the engine inputs, objective and gradient are identical to the base (3c0a5322).
+None. For Dirichlet-multinomial models that get the message (`io_yft_obs` with the default configuration, and an imported Opakapaka model), the engine inputs, objective and gradient are identical to the base (2156b980).
 
 ## Verification
 
-Full suite on c1edd5a0 (before the rebase onto 3c0a5322 and the last commit), one process per test file: 92 files, 1341 tests, 0 failures, 0 errors, 21 skips (the tests' own conditions). R CMD check of the same commit without tests, manual and vignettes: 0 errors, 0 warnings, 2 NOTEs (hidden `.git` of the checkout; `head`/`tail` not imported). On 80fb4402: `test-setup-start-messages.R` 37 tests, `test-spec-369-dm-rounding.R` 24, `test-opal-setup-catalogue.R` 4, all passing.
+Full suite on 80fb4402: 14061 expectations passed, 0 failed, 21 skipped. On the head (15c67344): `test-spec-369-dm-rounding.R` 24 tests, `test-setup-start-messages.R` 45, `test-opal-legacy.R` 55 (1 skip), `test-prep-lf.R` 22, `test-prep-wf.R` 21, `test-composition-schemes-prep.R` 24, `test-opal-setup-catalogue.R` 4, all passing. R CMD check without tests, manual and vignettes: 0 errors, 0 warnings, 2 NOTEs.
 
+- Opakapaka import: following the message (`var_adjust` 1 and the printed call) the fit converges with theta estimated for both fleets (fixed at 0.1 before).
 - `test-spec-369-dm-rounding.R`: 24 tests written from the specification without the code. One expectation changed: a left-out sample alone no longer expects "narrow" or "combine".
-- New tests in `test-setup-start-messages.R`: by fleet for both triggers, one of several fleets, the silent cases (exactly 5%, multinomial, Dirichlet, unused fleet, whole fish), `addtocomp`, the direct LF and WF calls, the message's three cases, the cap, and an unchanged import.
+- New tests in `test-setup-start-messages.R`: by fleet for both triggers, one of several fleets, the silent cases (exactly 5%, multinomial, Dirichlet, unused fleet, whole fish), `addtocomp`, the direct LF and WF calls, the message's three cases, the cap, an unchanged import, an import without `lf_n_fi` / `wf_n_fi`, missing or mismatched fields, and the printed calls.
 - Four matched texts in two existing tests changed from the old wording ("integerization") to the new one.
 
 Data checked on the package's own preparation: `io_yft_obs` flags 10 of 16 fishing fleets (median share lost 6% to 40%); `opaka_lf` and `wcpo_bet_wf` none; `wcpo_bet_lf` fishery 9 (one of 88 samples left out).

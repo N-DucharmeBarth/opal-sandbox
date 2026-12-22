@@ -138,3 +138,71 @@ The "duplicate" labels are fair. The one gap that matters is among the tests mar
 * The 20 runs with several BLAS threads.
 * Changed engines on the three heavy models.
 * The values in `_test-times.csv`.
+
+## Fix check (089b6096)
+
+`git diff 5662d2c5` read in full, except the stored `.rds`, which it does not change. Own 0.2.1 library, one BLAS thread. The full suite, `R CMD check` and the four-model run were not repeated.
+
+**Verdict: ready for the pull request after one small fix (F1).** 0 blocking, 1 should-fix, 4 nits. S1-S5 are fixed; so are the nits, except N4, which stays on purpose.
+
+### The findings
+
+| Finding | State | Evidence |
+|---|---|---|
+| S1 all NaN passes | fixed | `log_B0 = 800` and a point with -800 now fail with `reference not finite`, also when only `spawning_biomass` is asked for |
+| S2 green on skips | fixed | the job's own script exits 1 for no matching file, `NOT_CRAN=false`, no `OPAL_EXTENDED_TESTS`, and `OPAL_REFERENCE_REQUIRED=1` without a library. One rare case is left, F2 |
+| S3 Windows paths | fixed | by reading, and the new test with backslash paths passes; not run on Windows |
+| S4 renamed or reordered parameters | fixed | an object with `rdev_est` and the reversed parameter list equals 0.2.1 live at tolerance 0 with `par_names` and `index` |
+| S5 random effects in the reader | fixed | the reader that sets random effects to 0 now fails the new test, on spawning biomass and recruitment, without the library |
+| N1 broken library | fixed | the script stops, gives the reason and names the folder to delete |
+| N2 zero rows | fixed | `nothing was compared` |
+| N3 partial names | fixed | `[[ ]]` throughout, by reading |
+| N4 misspelt quantity | unchanged on purpose | agreed: clarification 1 |
+| N5 file names | fixed | new test, see F3 |
+| N6 dimensions | fixed | stated in the helper and in CONTRIBUTING |
+| N7 B0 in CONTRIBUTING | fixed | |
+
+### New findings
+
+* **F1, should-fix. The new random-effects test runs on CRAN and takes 12-13 s.** `test-reference-harness.R:717`. It has no `skip_on_cran()`; every other test that builds Opakapaka has one. Reproduced with `NOT_CRAN=false`: not skipped, 13.0 s, the next slowest test 0.4 s. `pr-draft.md` says "On CRAN nothing is evaluated", which is no longer true, and design section 10 (4) wants to save that time. Fix: `skip_on_cran()` as its first line. It is also about half of the file's time everywhere else (11.7 of 24.7 s). One object is evaluated at two points and then at one again; it could be reduced to one point.
+* **F2, nit. A skip outside `test_that()` that is wrapped is not seen.** `test-reference-harness.R:645-655`. `if (TRUE) skip("x")` and `local({ skip("y") })` at the top of a file pass this test, and the CI job then exits 0 while the file's tests never run. Reproduced. The summary lists the skip, but the job is green. `skip_if(...)` alone at the top is caught. Fix: search each top-level expression for calls to `skip*`, without entering `test_that()` or function definitions; the `for` loop in `test-reference-0.2.1.R` must stay allowed.
+* **F3, nit. Both scans can misfire on ordinary code.** Reproduced:
+  * `test-reference-harness.R:676` has no word start, so a call `io_reference_values(1)` is reported. So are `reference_run()` in a string and in a comment at the end of a line. No current file does this. `all.names(parse(file))` would match exact names and ignore strings and comments.
+  * `:650` takes any top-level call whose name starts with `skip`, e.g. `skipjack_inputs()`. In an assessment package that name is possible. Match `skip`, `skip_if`, `skip_on_*` and similar: `(^|:)skip($|_)`.
+  * Not seen: `expect_matches_reference (x)` with a space.
+* **F4, nit. The two spec helpers are not needed.** `test-reference-harness.R:704-715`, see below.
+* **F5, nit. One comment says more than the code does.** `helper-reference.R:409-411`: a point where the gradient is not finite "fails, also when `quantities` leaves the objective out". A NaN gradient fails only when `gradient` is among the quantities. Reproduced: `quantities = "objective"` with a finite objective and a NaN gradient passes. That rule is reasonable; correct the comment.
+
+### Wrong mappings (`par_names`, `index`)
+
+Tried live, tolerance 0, on Opakapaka, and on Opakapaka with all recruitment deviations at 0 (equal start values):
+
+| Wrong mapping | Default points | Given points |
+|---|---|---|
+| Two deviations swapped, different values | error, `different parameters at point start` | fails on the values |
+| Two deviations swapped, equal at the start | fails: gradient at the start, objective and gradient at `perturbed` | the same with the two standard points |
+| Deviations shifted by one within the name | error; with equal start values fails as above | fails on the values |
+| `index` right, `par_names` in the object's own order | error, `different parameter names` | the same |
+
+**What the harness cannot see:**
+
+1. **Only the start point, the gradient not compared, and equal start values.** The swap and the shift both pass. With the gradient or the `perturbed` point they are caught.
+2. **Parameters that do not affect the quantities compared.** With the eight report quantities and without objective and gradient, the two `log_cpue_q` can be swapped and it passes at both points (given points). This is the subset an engine without likelihoods (#299) would use. With the default points the swap is an error, because the start values differ. With the objective or the gradient it is caught.
+
+`par_names` only states 0.2.1's names; nothing checks it against the names of the object. A wrong `index` is therefore found by the start values or by the results, never by the names. No change is needed in this pull request, but #299 should use the default points, and #300 should repeat the comparison with objective and gradient, which closes case 2. One sentence in the comment of `reference_record()` would tell them.
+
+### The two scans under R CMD check
+
+They read `reference_helper_dir()`, which is the working directory when the helper files are there. That is the case for the copied tests under R CMD check, and the clean check at 089b6096 agrees. Both also run on CRAN, where they only read files.
+
+### The two helpers of the S5 test
+
+The test is the specification test, unchanged, but `spec_opaka_inputs()` returns exactly `reference_inputs("opaka")` (`identical()` is TRUE). `spec_random_inputs()` adds `random = "rdev_y"` and removes the map entry of `rdev_y`. That entry is the identity, and the points of the record are identical with and without it. The branch's own live test already writes this in two lines. Fix: in the test, `inputs <- reference_inputs("opaka"); inputs$random <- "rdev_y"`, and drop both helpers.
+
+### The rest of the diff
+
+Correct, and no new way to pass wrongly beyond the two mappings above. The default `par_names` and `index` leave the earlier behaviour unchanged. A reader sees the object's own parameters, in its own order and with its own names.
+
+### After the fix check (orchestrator, 0d096b8b)
+
+F1-F5 done, tests and comments only: `skip_on_cran()` and one point in the random-effects test (the two helpers are gone, so it now differs from the specification test in its first lines), the skip scan looks inside `if`, `for` and `local()` but not `test_that()`, the call scan uses `all.names()`, the comment on non-finite gradients is right, and the comment of `reference_record()` tells later authors to use the default points with objective and gradient. The reader that sets random effects to 0 still fails the test. All four models live: 39 tests, 0 failed, 0 skipped. CRAN setting: 1.4 s.

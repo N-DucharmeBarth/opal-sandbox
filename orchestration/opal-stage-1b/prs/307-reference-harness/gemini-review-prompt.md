@@ -6,7 +6,7 @@ Setup (in a terminal):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-307 && cd opal-review-307
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 307-reference-harness
   git checkout fork/307-reference-harness
-  git diff origin/dev...HEAD     # issue #307, head @@HEAD@@
+  git diff origin/dev...HEAD     # issue #307, head 0d096b8b
   Rscript dev/install-reference-library.R ../opal-0.2.1-lib     # opal 0.2.1 in a library of its own
 Then, with OPAL_REFERENCE_LIBRARY set to the full path of ../opal-0.2.1-lib, NOT_CRAN=true and OPAL_EXTENDED_TESTS=true, run testthat::test_local(filter = "^reference") (about 5 minutes; without OPAL_EXTENDED_TESTS about 1 minute). Read the diff in full and reproduce any claim you make.
 

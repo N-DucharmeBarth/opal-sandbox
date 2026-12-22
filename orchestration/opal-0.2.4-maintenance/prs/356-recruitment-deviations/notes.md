@@ -54,6 +54,16 @@ The optional self-test was not added: one random-effect opakapaka fit took about
 * Opakapaka with every deviation free is now built directly with `MakeADFun()`, which does not tape it. The `opal_rtmb()` path is tested with 15 `rdev_y` and 5 `init_rdev_a` free. That test now also covers a partly fixed `init_rdev_a`.
 * The io_yft spec test has 2 free deviations instead of 8 (changed in the spec commit).
 
+## Review fixes (`tmp-356-review-fixes`, 10fbe6a4, on ed97863a)
+
+* Two commits: d714be80 (#356), 10fbe6a4 (#358). The PR branch has not moved.
+* S2: `rebuild_opal_object()` passes `fixed_deviations`. The new test fails without it. The stored data has no new field, the joint objective and gradient are identical to the original object's, and the marginal ones are equal within 1e-12 and 1e-8.
+* S3, N1, N2: limits added to "Simulation" in `?opal_build`. No behaviour change.
+* N3: the message also names `initial_bias_adjustment` (`dev/CONFIG-SPEC.md`, lines 1094 and 2194).
+* N4: one opakapaka model with all 75 `rdev_y` free through `opal_rtmb()` peaks at 1.97 GB, so it was left out of the tests.
+* N5: objective and gradient are compared separately. The gradient tolerance is 1e-4 relative (2e-8 absolute), because the value is near zero and depends on the inner solve.
+* Touched files: 35, 17, 17 and 17 expectations pass; `test-opal-fit.R` (47, 2 warnings) and `test-assessment-tools.R` (76) pass. Check without tests: 0 errors, 0 warnings, 2 NOTEs. `git merge-tree` is clean with the four open branches.
+
 ## Conflicts
 
 `git merge-tree` of the head is clean with 337-followup (05256d34), 347-setup-start-messages (c32965f4) and 350-attach-retry (f8adf92b).

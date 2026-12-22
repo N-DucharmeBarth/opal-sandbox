@@ -100,6 +100,8 @@
 
 * 2026-12-22: PR C ready: PR branch at 43feb98a. Combined tree (dev + 354 + 356 + 357 + 8f0ec052): 109 files, 1477 tests, 14712 passed, 0 failed, 20 skipped. Conflicts with 354 in `R/opal-validation.R`: rebase after 354. Sent to the parent.
 
+* 2026-12-22: 356, 357, 359 given to the user by the parent. New PR D for 0.2.4 (user decision, through the parent): a message where the Dirichlet-multinomial's rounding noticeably changes the data. Brief: `prs/dm-rounding-message/brief.md`. DECISION (orchestrator): the message also comes from direct `prep_lf_data()`/`prep_wf_data()` calls, since `main` has no `opal_setup()`; home: brief, then the PR text. By fleet, 5% flags 10 of 16 `io_yft_obs` fleets and NP swordfish 4, 6, 7, 20; no bundled whole-fish data; `wcpo_bet_lf` fishery 9 is reported for one sample of 0.23 fish. Worker D and spec-test author D (Sonnet) started, on 354's ad91297e.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

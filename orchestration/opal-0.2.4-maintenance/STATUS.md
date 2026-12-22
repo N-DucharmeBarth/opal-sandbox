@@ -3,7 +3,7 @@
 | PR | Branch | Head | State |
 | --- | --- | --- | --- |
 | A #356 #358 | `356-recruitment-deviations` | ed97863a | Opus pre-PR review running (`/home/user/opal-r2`) |
-| B #357 #349 | `357-raw-inputs-osa-include` | c418504d | Opus pre-PR review running (`/home/user/opal-r1`) |
+| B #357 #349 | `357-raw-inputs-osa-include` | c418504d | reviewed; fixes on `tmp-357-review-fixes`, then fix check |
 | C #359, #368 | `359-bias-adjustment` | | Sonnet worker running (`/home/user/opal-c`); #359 first, #368 on #354 |
 | D release | `release-0.2.4` | | waits for A-C and the parent's OK |
 
@@ -37,6 +37,7 @@
 * 2026-12-22: refits measured (`prs/359-bias-adjustment/refit-table.md`): one refit is within 0.06 % of the settled B0. Asked the parent for the user's decision on the default of `max_refits` (recommended: iterate, 5, tolerance 0.001). Not blocking.
 
 * 2026-12-22: #359/#368 spec tests updated: 4806832e (38 + 13, about 1 min per file). At the reconciliation: tighten the comparisons with first-fit b (now 0.1) to exact with `max_refits = 1`; add tests of `max_refits` and `tolerance`.
+* 2026-12-22: PR B review: 0 blocking, 4 should-fix, 5 nits (`review.md`, `review-triage.md`); suite 13931, 0 failed; check 0/0/2 notes. The port of #357 to main needs hand work (`release/port-notes.md`).
 
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |

@@ -11,7 +11,7 @@ Documentation only: no code, test or model output changes. It records decisions 
 * **Section 6**: exactness is also checked on reported quantities (invariant 4, proposed). Every model can simulate its observations and give one-step-ahead residuals (new invariant 13).
 * **Section 7**: no fixed number of parameters per form; the joint likelihood stays a pure function of one parameter vector.
 * **Section 8**: the contents of stage 1b, including what moves in from stages 2, 3, 4 and 7. Cubic splines (#305) stay out. Agreed dates: 0.2.4 by 31 December 2026, stage 1a by 15 January 2027, stage 1b by 26 February 2027.
-* **Section 9**: 34 new rows, and four existing rows updated.
+* **Section 9**: 36 new rows, and four existing rows updated.
 * **Section 11**: new open questions, including those from the stage 1b specification (#296), and the selectivity question marked as answered by #337.
 
 ## What changes in `CONTRIBUTING.md`

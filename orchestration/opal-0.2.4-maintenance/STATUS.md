@@ -94,6 +94,8 @@
 
 * 2026-12-22: PR C G1-G7 fixed at tmp-359-gemini-fixes 8f0ec052; last fix check by reviewer C and the suite on the combined tree (dev + 354 + 356 + 357 + this) running. New conflict with 354 in `R/opal-validation.R`: keep 354's side (it holds `.opal_diagnose_start()`; the shared helper is identical).
 
+* 2026-12-22: PR C fix check 3 clean at 8f0ec052 (1 nit, no change); check without tests 0/0/2 notes. The PR branch moves when the combined suite is clean.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

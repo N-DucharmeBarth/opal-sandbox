@@ -310,3 +310,25 @@ Each change follows from the rule or from design ("once per call"). None hides a
 
 * The 12 files on #359, #368 and the setup catalogue: 425 pass, 0 fail, 0 skips, 0 warnings. Full suite and R CMD check not run.
 * **Mutations**: 18 run, 17 caught (the rule in three places, the fixed-deviation message, the map index, one check and no check, the clamp, N4, N5, S2 in three places, S3, N2, B1, B3). The survivor is the upper clamp (G7).
+
+# Fix check 3: 8f0ec052 (G1 to G7)
+
+**Verdict: clean.** G1 to G7 are fixed. One new nit, on wording.
+
+* **H1, nit. "`opal_check()` would refuse" is not exact for the two biological tolerances.** `dev/CONFIG-SPEC.md` (`bias_adjust_argument` row), pr-draft and the comment at `R/bias-adjustment.R:317`. With `penalty_tolerance = -1`, `opal_check()` does not stop: it returns a failed check with a warning. `opal_bias_adjust()` stops before the first refit. The stricter behaviour is sensible and the function is new, so nothing that worked is refused. No change needed.
+
+| Point | Result |
+| --- | --- |
+| G1 | The random `catchability` reproduction gives no setup message now; nor do random `selectivity` or `B0`. The message still comes for penalised models with both blocks, with only recruitment or only initial deviations estimated, and with a lambda on a fixed block |
+| G2 | The CONFIG-SPEC rows match the code, except H1 |
+| G3 | The help says to leave out the `initial_bias_adjustment` line |
+| G4 | See below. Unknown names and invalid values stop before the first refit |
+| G5 | The help sentence is right |
+| G6 | `verbose = 1`: "done in ..." without "check not run"; with `check = FALSE` it still says so, on every refit |
+| G7 | Both moved tests use opakapaka and require a b above 0.5. The mutant without the upper clamp now fails a test |
+
+**`check_args` against 83a30aec.** The same calls on both builds: `opal_check()` and `opal_fit(check_args = )` with 24 argument sets each (short, ambiguous and unknown names, NA, NULL, Inf, text, vectors, negative and zero values, `stop_on_failure`), three more `opal_fit()` calls (a vector, NULL, and an unknown name with `check = FALSE`) and 9 calls of `opal_diagnose()`. Every result, warning, message and error is identical. In `opal_bias_adjust()`, short names such as `grad` failed at 83a30aec and now work as in `opal_check()`.
+
+**Estimates.** On opakapaka from b = 1, `methot_taylor_ramp()` and the parameters, objective, b vectors, B0 (4,463.098 with `"values"`, 4,459.128 with `"ramp"`), record and validation are identical to 83a30aec (no tolerance; times left out).
+
+**Tests at 8f0ec052**: the 12 related files and 7 neighbouring ones that use the changed code pass, 0 failures. The counts in pr-draft match mine for all 12. Full suite and R CMD check not run.

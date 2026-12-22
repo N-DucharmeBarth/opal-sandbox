@@ -8,7 +8,7 @@ Closes #368.
 #359
 
 * `methot_taylor_ramp(fit)`: `b_y = 1 - SE(rdev_y)^2 / sigma_R^2` from a penalised fit, and SS3's five-parameter ramp fitted to it.
-* `opal_bias_adjust(fit, form = c("values", "ramp"), max_refits = 5L, tolerance = 1e-3, ...)`: puts the values (or the ramp) in the data and refits until they settle. Each refit takes up to 5 Newton steps (`newton_steps = 5`, unless `...` gives it) and is judged by the gradient tolerance of the first fit's check (unless `check_args` gives one): without the Newton steps, `nlminb()` tends to stop just above the tolerance and nothing settles. The fit check runs once, on the last refit, so a problem in an earlier refit that the next one resolves is not reported. `check_args` are validated with `opal_check()`'s rules before the first refit. Initial ages follow the same rule in `init_bias_adj_a`; here SS3 instead extends its ramp back over the initial ages, so users comparing with SS3 will see different values at those ages, under either `form`. The record is in `x$fit$diagnostics$bias_adjustment`.
+* `opal_bias_adjust(fit, form = c("values", "ramp"), max_refits = 5L, tolerance = 1e-3, ...)`: puts the values (or the ramp) in the data and refits until they settle. Each refit takes up to 5 Newton steps (`newton_steps = 5`, unless `...` gives it) and is judged by the gradient tolerance of the first fit's check (unless `check_args` gives one): without the Newton steps, `nlminb()` tends to stop just above the tolerance and nothing settles. The fit check runs once, on the last refit, so a problem in an earlier refit that the next one resolves is not reported. `check_args` are validated before the first refit, with the rules of `opal_check()` and `opal_diagnose()`. Initial ages follow the same rule in `init_bias_adj_a`; here SS3 instead extends its ramp back over the initial ages, so users comparing with SS3 will see different values at those ages, under either `form`. The record is in `x$fit$diagnostics$bias_adjustment`.
 * The rule for b, in both functions, for recruitment deviations and initial ages alike: an estimated deviation gets `1 - SE^2 / sigma_R^2` (0 at a bound; under `"ramp"`, the ramp for the recruitment steps); one the map fixes at 0 gets 0; one fixed at another value keeps the b the data give it, or the engine's default when the vector is absent. `opal_bias_adjust()` says how many deviations that are not estimated had their b changed (`bias_adjust_fixed`). On a small model with all recruitment deviations fixed at 0 and b = 1, this lowers B0 by 15%: the size of a wrong b on fixed deviations.
 * `?opal_bias_adjust` shows how to carry the adjusted values into a configuration (`init_from()` copies only parameters; a verb for this is a separate issue).
 * Parameters strongly active at a bound are left out of the Hessian, by the code `opal_check()` uses. A deviation at a bound gets SE `NA` and b = 0, listed in `at_bound`.
@@ -65,6 +65,8 @@ R 4.6.2. Head: 8f0ec052, on `dev` 0163d856.
 
 * Full test suite at 83a30aec (the parent of the head): 14,204 expectations pass, 0 fail, 21 skips. Not repeated at the head; the files below were run on it or, where the last edit (a helper's name) could not affect them, on the same code before it.
 
+* `R CMD check --no-manual --ignore-vignettes` without tests at the head: 0 errors, 0 warnings, and the 2 NOTEs of `dev`.
+
 | Test file | Expectations passing | Seconds |
 | --- | --- | --- |
 | `test-spec-359-ramp.R` | 56 | 25 |
@@ -84,7 +86,7 @@ R 4.6.2. Head: 8f0ec052, on `dev` 0163d856.
 * Test-time rationale: the bias adjustment needs converged penalised fits and refits of them, so most tests use opakapaka, with one cached fit of each kind shared between the files (`helper-spec-359.R`); tests of rules and refusals use a small model (`helper-bias-small.R`). The `io_yft` warning test builds that model. Times are from a shared 4-core machine.
 * The `test-spec-` files were written from the issues and the design, without seeing the code. Some of their tests changed with the rule for b (deviations fixed at 0 now get 0, fixed elsewhere they keep their b) and one assertion was tightened. The fixed-initial-deviations and multistart tests now compare values of b that are not 0, on opakapaka.
 * `opal_bias_adjust()` with one check on the last refit gives the same estimates, `max_change`, record and validation as with a check on every refit (opakapaka, `"values"`, `"ramp"` and with phases; only the check's time stamp differs).
-* `git merge-tree`: no conflicts with `356-recruitment-deviations` 1261c5fb, `357-raw-inputs-osa-include` 8d05d4b9. With `347-setup-start-messages` ad91297e, one conflict in `R/opal-validation.R`: both extract `.opal_diagnose_tolerances()` (identical here) and #347 adds `.opal_diagnose_start()` after it; take #347's side.
+* `git merge-tree`: no conflicts with `356-recruitment-deviations` 1261c5fb and `357-raw-inputs-osa-include` 8d05d4b9. With `347-setup-start-messages` ad91297e, one conflict in `R/opal-validation.R`: both extract `.opal_diagnose_tolerances()` (identical here) and #347 adds `.opal_diagnose_start()` after it; take #347's side.
 * An independent review reproduced b_y (to 1e-14), the opakapaka column, and for the io-yft issue model the first fit, one refit and the settled B0. The C2 column and the io-yft ramp were measured once.
 
 ## NEWS

@@ -960,3 +960,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 CONFIG-SPEC docs PR ready: fork config-spec-wave-3 a12da3fa, read by me against the code (ids) and the decisions; merges cleanly with the open branches. open-pr.sh config-spec.
 - 2026-12-22 Close-out: evaluation, project README, status update and publish.sh in wave-3/. Five workflow proposals go to the user.
 - 2026-12-22 20:52 CI read: PR 370 (1261c5fb) every check green: READY TO MERGE. 371: release and renv running; 372: release and coverage running; 374: most running. No failures. Next reading scheduled (monitor events after 26354393).
+- 2026-12-22 USER gave the Gemini review of ENGINE-SPEC: 5 blocking, 7 should-fix, 2 nits, 16 rules without a test. The walk reproduces 0.2.0 to 1e-15. B1 and B2 reproduced by me. Triage in prs/296-engine-spec/; sent to the 1b orchestrator. One question to the user (B3).

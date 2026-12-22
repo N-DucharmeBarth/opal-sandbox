@@ -41,3 +41,5 @@ All in commit 8b3a3c7 (one commit); tests in `tests/testthat/test-setup-start-me
 | Design questions 1, 2 | not here: OPEN-ITEMS, stage 1b (#361) | |
 
 Not reproduced / changed differently: none not reproduced. S6's remark that `lf_addtocomp` is added to observed proportions only for Dirichlet is not what the code does (`R/composition-schemes.R` adds it to every observed row), so the observed-side text stays and the predicted-side note is added.
+
+Fix check (review-round2.md bb96e56): G1 the integerisation-report option leaked after a setup recomputing both composition types; it is now set for one `prep_*_data()` call by `.opal_prepare_reporting()` and restored by its own `on.exit` (exported signatures unchanged; test "no option is left ... (G1)"). G2 test of `opal_diagnose()` with no report at all (mocked `.opal_start_report`) and its tolerance error. Spec 5.9 states the spawning-step rule once. Commit df3bee1; full suite without failures.

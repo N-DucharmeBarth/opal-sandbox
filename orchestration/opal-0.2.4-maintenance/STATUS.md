@@ -2,7 +2,7 @@
 
 | PR | Branch | Head | State |
 | --- | --- | --- | --- |
-| A #356 #358 | `356-recruitment-deviations` | 4fd4e8c5 | reconciliation running; then Opus review |
+| A #356 #358 | `356-recruitment-deviations` | ed97863a | Opus pre-PR review running (`/home/user/opal-r2`) |
 | B #357 #349 | `357-raw-inputs-osa-include` | c418504d | Opus pre-PR review running (`/home/user/opal-r1`) |
 | C #359, #368 | `359-bias-adjustment` | | Sonnet worker running (`/home/user/opal-c`); #359 first, #368 on #354 |
 | D release | `release-0.2.4` | | waits for A-C and the parent's OK |
@@ -31,6 +31,7 @@
 * 2026-12-22: PR A ready at 4fd4e8c5 (e1bfe9d8 #356, 4fd4e8c5 #358; suite 0 failed on 691e04c4, which differs by one `@param` line; clean with 353-355 and PR B). `simulate()` had also redrawn deviations fixed by the map: fixed. LEFTOVER (for the held `opal_simulate()` issue N2): random deviations that share a map level are drawn separately, and direct `MakeADFun` builds still redraw fixed ones; both documented.
 
 * 2026-12-22: #356 and #358 reconciled, no failures: 659a8deb on the PR branch (11 spec tests). `test-simulate-random-effects.R` peaks at 5.1 GB: worker A lowers it before the review.
+* 2026-12-22: PR A final for review: ed97863a (test memory 5.1 -> 1.1 GB; the io_yft spec test frees 2 deviations instead of 8, approved). Full suite and check run again in the review.
 
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |

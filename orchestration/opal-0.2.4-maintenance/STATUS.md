@@ -120,6 +120,8 @@
 
 * 2026-12-22: PR C S4, S5, H2, H3 fixed at tmp-359-gemini-fixes 7a2cf362 (the warning compares with 1/m); short check by reviewer C and the suite at 5272f824 (89 of 106 files) running.
 
+* 2026-12-22: #369 wording rulings done: branch at 80fb4402 (spec file 131, start messages 143, catalogue 12 passed; one spec test changed by the ruling). Opus pre-PR review (reviewer D) started; suite follows PR C's.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

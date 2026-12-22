@@ -1,3 +1,7 @@
+# DO NOT USE THE FIGURES of this script (#369). It reads lf_obs_flat of stored fits
+# with `addtocomp` still in it, so bins without fish count as holding fish and the
+# share lost is overstated (NP swordfish: 9% to 58% here, 7% to 57% without it).
+# The figures to use are in notes.md (package preparation, addtocomp removed).
 int <- local({e<-new.env();sys.source("R/prep-lf.R",e);e$.opal_integerize_composition})
 row <- function(src,L){n<-vapply(L,sum,0);L<-L[n>0];n<-n[n>0];z<-floor(n+.5)==0
  l<-vapply(L[!z],function(v){y<-int(v,sum(v))$counts;sum(v[y==0])/sum(v)},0)

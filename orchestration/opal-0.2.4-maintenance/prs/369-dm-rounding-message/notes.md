@@ -1,7 +1,6 @@
 # dm-rounding-message (worker D)
 
-* Base: ad91297e (PR 354). Branch: tmp-dm-rounding-message. Head: c1edd5a0. Final branch name waits for the issue number; `<n>` is in pr-draft.md.
-* CONFIG-SPEC row cites #347 (no issue number yet for the new one).
+* Issue #369. Branch: 369-dm-rounding-message, rebased on upstream/dev 3c0a5322 (354 merged) by the orchestrator. Head: 80fb4402 (pushed).
 
 ## What changed
 * `R/composition-schemes.R`: `.opal_dm_rounding()` (the check) and `.opal_dm_rounding_message()`; prep calls the latter.
@@ -36,7 +35,13 @@ Difference from the brief (NP swordfish 9-58% and 2.0-3.1%): by-fleet.R read obs
 * clean: 337-followup, 347-setup-start-messages, 350-attach-retry, 356-recruitment-deviations.
 * 357-raw-inputs-osa-include: dev/CONFIG-SPEC.md; 359-bias-adjustment: R/opal-validation.R. Both also conflict with ad91297e alone.
 
-## Open questions (rules kept as written)
-1. wcpo_bet_lf fishery 9: one sample of 0.23 fish out of 88 is left out, share lost is negligible, but the message still says the fitted distribution is too narrow "where bins that hold fish round to 0" and offers ways out; "combine bins" does not help a left-out sample.
-2. A fleet with lambda = 0 (use = TRUE) still gets the message (as before, PR 354's "fitted").
-3. n_cap / lf_cap also scales samples down; the three ways out do not mention it.
+## Rulings on the open questions (commit 80fb4402)
+1. The message says only what applies (too narrow and combine bins only with a fleet above 5%; left-out sentence only with a left-out sample). The per-fleet item no longer repeats "size rounds to 0".
+2. The first way out names the cap where set: n_cap from the likelihood table of the named fleets, lf_cap / wf_cap on a direct call. For an unchanged import the stored fields may have been capped before import and the tables do not say, so the cap is always named there.
+3. lambda = 0 with use = TRUE: unchanged.
+
+* Spec test changed for ruling 1 (it is newer than the test): "a sample left out alone ..." expected "narrow" and "combine"; it now expects neither, and "left out of the fit", var_adjust and multinomial.
+* My own tests: two expected strings lost ", size rounds to 0"; two new tests (the three cases; the cap).
+* #<n> replaced by #369 (pr-draft.md, CONFIG-SPEC row, which cited #347). My tests had no issue references.
+* by-fleet.R: a warning at its top not to use its figures.
+* After the rulings: setup-start-messages 37, spec-369 24, setup-catalogue 4, 0 failures. Against the previous R code 4 and 1 of them fail. Full suite and R CMD check not rerun (they were run on c1edd5a0). Identity with 3c0a5322 rechecked.

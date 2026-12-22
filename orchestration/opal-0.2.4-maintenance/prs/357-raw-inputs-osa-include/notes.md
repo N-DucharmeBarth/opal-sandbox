@@ -1,7 +1,7 @@
 # 357-raw-inputs-osa-include: notes
 
-* Base: `upstream/dev` b69f483b. Head: a2658c7f.
-* Commits: 2952d634 (#357), a2658c7f (#349). They share no file, so they can be cherry-picked separately.
+* Base: `upstream/dev` b69f483b. Head: 81891f7a (was a2658c7f before the follow-ups).
+* Commits: 19129c8b (#357), 81891f7a (#349). They share no file, so they can be cherry-picked separately.
 
 ## What changed
 
@@ -9,6 +9,7 @@
 * New `R/length-grid.R`: `.opal_uniform_length_grid()` (the code taken out of the adapter in `R/opal-legacy.R`, which now calls it) and `.opal_fill_length_grid()`.
 * The fill is called in `opal_obj()` and `.opal_build()` (one line each in `R/opal-object.R`), `opal_update(data = )` (one line in `R/opal-lifecycle.R`) and `.opal_runtime_data()` (`R/lambdas.R`). The last is for `opal_rtmb()` on a stored, unbuilt object, which does not go through `opal_build()`.
 * Docs: `get_data()`, `wcpo_bet_data`, `wcpo_bet_parameters`, two lines in `opal_obj()`. One new row in the CONFIG-SPEC message catalogue.
+* `?wcpo_bet_data` checked against the object: removed `n_index`, `lf_minbin`, `lf_maxbin` and the `index` column of `cpue_data` (8 columns, not 9), 25 elements (not 26), and `A1`/`A2` are the growth reference ages.
 * `test-opal-setup.R`: one comment corrected (it said `wcpo_bet` cannot run for lack of `len_lower`; the skip stays, because its bundled start is not finite).
 
 **#349**
@@ -37,6 +38,7 @@
 
 * Full test suite (`NOT_CRAN=true`): 13817 expectations, 0 failed, 0 errors, 21 skipped, 32 warnings.
 * `R CMD check --no-manual --ignore-vignettes`: 0 errors, 0 warnings, 2 notes; its tests: 13721 passed, 0 failed, 24 skipped. The notes are not from this change: the worktree's `.git` file and `.renvignore`, and `head`/`tail` without an import in existing functions.
+* The full suite and `R CMD check` ran on a2658c7f. After that only tests, comments and the `wcpo_bet_data` documentation changed; on the new head `test-length-grid.R` (42 expectations) and `test-opal-setup.R` (767) were run again: 0 failed, 2 skipped (both in `test-opal-setup.R`).
 * Tests fail with the fix reverted: `test-length-grid.R` with each of the four calls removed in turn, and with the fill disabled; the first new OSA test and the numerical-failure test on the old `opal-residuals.R` (28 failed expectations).
 * `?get_data` example run in full, including the build in `\donttest{}`.
 
@@ -46,6 +48,5 @@
 
 ## Open questions
 
-* `inst/extdata/assessment_example.rds` stores OSA results made before this change: 48 of its 192 residual rows have `include = TRUE` and no residual. No document or test uses that column. Refresh the file here, or with the next regeneration (`data-raw/generate-assessment-example.R`)?
-* `test-length-grid.R` adds about 75 s locally (two `wcpo_bet` builds). `_test-times.csv` needs its row from the PR's `test-times` artifact.
-* Seen, not changed: `?wcpo_bet_data` lists `n_index`, `lf_minbin` and `lf_maxbin`, which the bundled list does not hold.
+* None. `inst/extdata/assessment_example.rds` keeps its old `include` (48 of 192 rows are `TRUE` without a residual); decided not to refresh it here, and the NEWS entry says so for stored results.
+* `test-length-grid.R` takes about 12 s locally (`wcpo_bet` cut to 24 steps). `_test-times.csv` needs its row from the PR's `test-times` artifact.

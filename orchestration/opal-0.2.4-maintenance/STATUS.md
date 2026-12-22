@@ -80,6 +80,8 @@
 
 * 2026-12-22: PR A G1 fixed at tmp-356-gemini-fixes 4bbf3e9a (import hashes ignore row names); last fix check by reviewer A running. Finding, older than this PR: recomputing a Dirichlet-multinomial import from unchanged tables can round half-integer sample sizes the other way (io_yft: 15 of 1114 samples, objective +53 to +58); listed as an exception in CONFIG-SPEC 8.5, now also stated in 8.3. Whether to fix it goes to the parent (dev only, not in 0.2.x).
 
+* 2026-12-22: PR C Gemini fixes at tmp-359-gemini-fixes 83a30aec (rebased on dev 0163d856). Rule for b on fixed deviations implemented for both blocks; three spec tests of #359 changed to follow it, one of #368 corrected. Fix check 2 (reviewer C) and the full suite (103 files) running. merge-tree clean with 354, 356, 357.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

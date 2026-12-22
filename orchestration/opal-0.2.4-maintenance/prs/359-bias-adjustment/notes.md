@@ -54,3 +54,11 @@ no conflicts with `337-followup` 05256d34, `347-setup-start-messages` df3bee12, 
 * New tests: `tests/testthat/test-bias-adjustment-defaults.R`.
 * N3 script: scratchpad `c/n3.R`; help example check: `c/ex.R`; run against aba5b31d: `c/taba.R` with `c/base-aba/`.
 * Open: the `opal_setup()` message still names `opal_bias_adjust()` when a lambda or prior would make it refuse. Corrected formula for lambda L and shared deviations: leftover, user decides.
+
+## Gemini review fixes (2026-12-22)
+
+* 83a30aec on `tmp-359-gemini-fixes` (c6fe6d5f rebased on dev 0163d856, then two commits). The PR branch is not moved.
+* Refusal of shared deviations (open with the user): one line in `.opal_bias_refusals()` (`R/bias-adjustment.R`), e.g. `if (anyDuplicated(stats::na.omit(as.integer(x$map[[block$parameter]])))) found <- c(found, sprintf("`%s` has shared deviations", block$parameter))`. It also silences the setup message. The default of `max_refits` is only in the signature of `opal_bias_adjust()`.
+* N6 `$` matching: changed, but no behaviour differed (`first_yr` absent partial-matches `first_yr_catch`, which also gives 1), so no test.
+* With `verbose >= 1` the refits of `opal_bias_adjust()` now print "check not run", and `check_args = list(stop_on_failure = TRUE)` stops on the last refit only.
+* Scripts in the scratchpad `c/`: `gem/repro*.R` (reproductions), `gem/q3.R` (one check against one per refit), `time.R`, `tnew.R` with `base-new/` (new tests at c6fe6d5f).

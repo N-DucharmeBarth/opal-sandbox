@@ -14,7 +14,7 @@ Kickoff: `../opal-milestone-1/kickoff/maintenance-0.2.4.md`. Milestone "0.2.4 ma
 ## Decisions (orchestrator defaults)
 * #357: fill the length grid when `len_bin_start`, `len_bin_width` and `n_len` are there; otherwise a classed error naming the missing fields and `prep_lf_data()`.
 * #349: `include = FALSE` for a bin without a residual, keeping `reason`.
-* #358: the absent default is 1, as for `bias_adj_y`.
+* #358: ON HOLD, user decides (keep 0 and add a message, or default 1).
 * #359: a verb `opal_bias_adjust()` and the helper `methot_taylor_ramp()`, not an `opal_fit()` argument (keeps `opal_fit()` clear of a two-fit mode, and of #355).
 
 ## Release (as 0.2.3)
@@ -36,7 +36,7 @@ Rules: `opal-patches/ORCHESTRATION.md`, "Recording decisions" and "Current rules
 
 | Decision | Home |
 | --- | --- |
-| #358: absent `init_bias_adj_a` is 1, or 0 when the model's map fixes every initial deviation | NEWS and `?get_initial_numbers`, `?opal_check` in PR A; `dev/CONFIG-SPEC.md` if it states a default for data lists; devlog at the merge |
+| #358 (ON HOLD, user decides): absent `init_bias_adj_a` is 1, or 0 when the model's map fixes every initial deviation | NEWS and `?get_initial_numbers`, `?opal_check` in PR A; `dev/CONFIG-SPEC.md` if it states a default for data lists; devlog at the merge |
 | #357: the length grid is filled from the bin start, width and count | NEWS and help pages in PR B |
 | #349: `include` is FALSE for a bin without a residual | NEWS and `?opal_osa` in PR B |
 | #359: `opal_bias_adjust()` is a verb, not an `opal_fit()` argument; values are never changed by default | NEWS, help pages and `dev/CONFIG-SPEC.md` (setup message) in PR C |

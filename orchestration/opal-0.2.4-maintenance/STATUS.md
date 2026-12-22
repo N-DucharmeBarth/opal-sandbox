@@ -15,6 +15,8 @@
 * 2026-12-22: user rule for the project board: an issue is "In progress" only once a worker runs on it or its PR is open. **Send the parent one line with the issue number(s) at every worker start.** Sent for #356, #358, #357, #349; still to send: #359, and #338 when the release port starts.
 * 2026-12-22: spec tests written: tmp-356-spec-tests 8862da0a (#356 10, #358 13), tmp-349-spec-tests c3ef62d6 (10). The author found an error in #358's premise before review: `io_yft_age_sf_fit.rds` has fixed initial deviations and no vector, so a plain default of 1 breaks it (confirmed). Worker A had solved it independently; ruling in `prs/356-recruitment-deviations/design-accepted.md`. Tell the parent with PR A: this departs from the issue text.
 * 2026-12-22: user rule on recording decisions (README, "Recording decisions"). DECISION (orchestrator) #358 default rule -> NEWS, help pages, devlog at PR A's merge.
+* 2026-12-22: spec tests revised (tmp-356-spec-tests bf372e26: #356 11, #358 18).
+* 2026-12-22: **#358 default change ON HOLD** (parent): user to decide. Parent recommends keeping 0 in 0.2.4 and adding only the message (estimated initial deviations, no vector); the rule by estimation mode goes to contract v7 (#361). #356 goes on alone; the default-change work is kept on tmp-358-default. If 0 is kept, #359's warning for random or sampled deviations must also cover an absent vector.
 
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |

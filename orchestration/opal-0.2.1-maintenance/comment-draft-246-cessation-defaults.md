@@ -1,0 +1,7 @@
+# Comment for #246: two default rules from the #222/#224 review (PR #266)
+
+Two points from the review of #266 (cessation growth defaults) that belong to the data-driven defaults here:
+
+1. **Growth-SD defaults per growth curve.** With `growth_sd_model = "sd"`, the CV-implied default SDs are CV1 × (the curve's length at A1) and CV2 × (the curve's length at A2) (#266 applies this to the cessation curve; under von Bertalanffy the reference lengths are L1 and L2). Once sexes or growth morphs have their own curves (the partitions reserved for model contract v7), the rule applies per curve: each version's default SDs come from that version's curve at A1 and A2. Please record it as one of the documented rules, per partition group.
+
+2. **A usable default start for cessation growth.** `get_parameters()`'s cessation start (L0 at L1, `log_rmax` from the line between L1 and L2, `log_k_gc` = 0, `t50_gc` at mid-age) puts the curve well below L2 at A2. From that start none of the bundled data sets fit (Opakapaka: non-finite start; `opal_baseline`: degenerate fit), under either `growth_sd_model`. Cessation is only usable today with user-supplied starts (as in the EPO bigeye case study, from SS3). A data-driven rule (for example `t50_gc` and `log_rmax` chosen so that the curve passes near L1 at A1 and L2 at A2) would make it usable; the acceptance criteria could include a cessation model converging from the defaults.

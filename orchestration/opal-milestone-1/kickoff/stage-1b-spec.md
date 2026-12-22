@@ -78,3 +78,18 @@ DESIGN.md amendments (`design-amendments.md`) go in a separate docs PR at the en
 Avoid conflicts with open PRs #353-#355 and the 0.2.4 maintenance branches (`git merge-tree --write-tree`).
 
 Wave end: devlog entry, archive workers, final message to the parent.
+
+## Workflow refinements (binding; added 2026-12-22)
+
+Follow "Workflow refinements (user decision, 2026-12-17)" in `orchestration/opal-milestone-1/README.md`. Where it differs, it overrides the process above:
+- **Two-worker tests for every code PR with a spec.** A Sonnet spec-test author writes tests from the issue, the spec and the accepted design message only, never from the implementation. It works on `tmp-<n>-spec-tests`, then writes `prs/<branch>/test-reconciliation.md`. The agreed spec tests go into the PR as their own commit. Record the pilot measure in STATUS.
+- **Workers run on Sonnet by default.** Use Opus only for PRs with real design choices, and tell the parent which PRs those are.
+- **Pre-PR reviewers stay on Opus** and check the reconciliation table.
+- **One worker per PR**, archived at merge. Reviewers are kept until merge for fix checks.
+- **After every merge:** conflict check (`git merge-tree`), with an immediate rebase on conflict.
+- **Routine reading** of CI and review comments goes to a Haiku reader.
+
+For this job:
+- #296 is docs only, so it gets no spec-test author.
+- #297 (form registry) and #307 (reference harness) get the two-worker tests.
+- Their workers are Opus: these are real design choices, and the parent tells the user.

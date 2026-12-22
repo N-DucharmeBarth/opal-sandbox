@@ -34,3 +34,6 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | CLAUDE.md snapshot note for DESIGN.md | CLAUDE.md says last refreshed 2026-12-10 | refreshed after the DESIGN PR | orchestrator |
 * #303 needs a comment (user posts; draft to write): `vulnerable_biomass` for a fleet has no defined time in stage 1b, so it stays a stage message; for an index it works. ENGINE-SPEC R45, Gemini S5 of 2026-12-22.
 * CONFIG-SPEC docs PR: do not edit the `share` passage of section 5.9, the #296 branch corrects it.
+* Stage 1b, #300 (from #356): recomputing the compositions of an imported Dirichlet-multinomial model from unchanged tables can round a half-integer sample size the other way (io_yft: 15 of 1114 samples, objective 35083.96 to 35136.90). In dev, not in a release; the multinomial is unaffected. Goes away for the default preset if the data are fitted unrounded (decision 1 of 2026-12-22, open); otherwise needs a fix or an issue.
+* CONFIG-SPEC section 9: the ids of `opal_check()` and other lifecycle conditions have no catalogue (Gemini on #356). Add with the CONFIG-SPEC docs PR (config-spec-gaps.md).
+* Stage 5: `simulate()` draws random deviations independently; correlated deviations with fixed elements need conditional draws (Gemini on #356).

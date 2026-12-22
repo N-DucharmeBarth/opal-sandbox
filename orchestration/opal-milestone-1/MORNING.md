@@ -55,3 +55,5 @@ cd ~ && git clone --branch 307-reference-harness https://github.com/N-DucharmeBa
 Expected: 0 failures, 3 skips. Then `bash open-pr.sh 307`.
 
 357 (with #349): ready to open at 8d05d4b9 (`bash open-pr.sh 357`). Merge 354 first, then wait for the rebase of 357.
+
+356 (with #358): ready to open at 1261c5fb (`bash open-pr.sh 356`). No conflicts with 354 or 357.

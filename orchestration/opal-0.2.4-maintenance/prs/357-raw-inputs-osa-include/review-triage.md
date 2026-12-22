@@ -13,3 +13,6 @@ Head reviewed c418504d. Fixes on fork branch `tmp-357-review-fixes`, one commit;
 | N3 help of `opal_update()`, `opal_build()` | Fix. |
 | N4 `log_L2` | Fix. |
 | N5 pr-draft | Fix: commits, counts at the final head, and the claim about reverted tests. |
+
+## Correction (orchestrator, 2026-12-22): N1 and N2
+The N2 ruling was wrong: with it, a list that builds today (weight and selectivity at age supplied, so `len_mid` is not read) is refused, and so would be a stored fit of one. The first exception in N1 (`len_upper` longer than `len_lower`) has the same fault. **Nothing that builds today may be refused.** Rule: when only `len_mid` is absent and the edges do not agree with each other or with `n_len`, the list is left as it is, without an error; a model that needs `len_mid` then fails as it does today. The classed error stays for lists that lack an edge vector, which never build. The remaining N1 exception (a stored fit is cleared when the same data are supplied again) stays in the PR text.

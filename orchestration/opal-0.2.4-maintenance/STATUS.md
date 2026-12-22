@@ -39,6 +39,8 @@
 * 2026-12-22: #359/#368 spec tests updated: 4806832e (38 + 13, about 1 min per file). At the reconciliation: tighten the comparisons with first-fit b (now 0.1) to exact with `max_refits = 1`; add tests of `max_refits` and `tolerance`.
 * 2026-12-22: PR B review: 0 blocking, 4 should-fix, 5 nits (`review.md`, `review-triage.md`); suite 13931, 0 failed; check 0/0/2 notes. The port of #357 to main needs hand work (`release/port-notes.md`).
 
+* 2026-12-22: PR B fixes at tmp-357-review-fixes fef74b4b. My N2 ruling reversed (it refused lists that build today); worker corrects, then the fix check.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

@@ -1,7 +1,7 @@
 # 357-raw-inputs-osa-include: notes
 
-* Base: `upstream/dev` b69f483b. Head: 81891f7a (was a2658c7f before the follow-ups).
-* Commits: 19129c8b (#357), 81891f7a (#349). They share no file, so they can be cherry-picked separately.
+* Base: `upstream/dev` b69f483b. PR head c418504d; review fixes at fef74b4b on `tmp-357-review-fixes` (one commit on c418504d).
+* Commits: 19129c8b (#357), 81891f7a (#349), c418504d (#349 spec tests), fef74b4b (review fixes, both issues).
 
 ## What changed
 
@@ -19,12 +19,22 @@
 ## Decisions
 
 * Some of the three grid vectors given:
-  * both edges, no `len_mid`: `len_mid` is the mean of the edges, uniform grid or not. Such a list builds today when the midpoints are not read (weight and selectivity at age supplied), so it must not become an error;
+  * both edges, no `len_mid`: `len_mid` is the mean of the edges, uniform grid or not; their number must be `n_len` where that is given. Such a list builds today when the midpoints are not read (weight and selectivity at age supplied), so it must not become an error;
   * any other combination: the given vectors must be on the uniform grid (tolerance 1e-8), then the rest are filled; else the classed error. Those lists fail today;
   * a complete grid is never checked or changed.
 * Reading a stored object does not change it or fail: the grid is filled when it is built.
 * `opal_setup()` still returns an unchanged legacy record as stored, without the grid; `opal_obj()` fills it.
 * The issue's text says to add compositions with `prep_wf_data()`. Running it showed that the raw list also lacks the weight bins (`wt_bin_start`, `wt_bin_width`, `n_wt`), so the docs and the example set them, as `bet.qmd` does.
+
+## Review fixes (fef74b4b)
+
+* S1: only `"opal_baseline"` is called ready. No new test: `test-opal-baseline.R` already builds it, from the bundled lists ("the bundled model reproduces the SC22 objective at its stored estimates") and from `get_data("opal_baseline")` ("an edited copy of the bundled data keeps its four indices (S2)").
+* S2: the article reference is dropped; the other two help pages had none.
+* S4: test of a complete, off-grid list (vectors and objective); the mocked index failure is `Inf`. Each fails with its behaviour removed.
+* N1: PR text only. N2 adds one more case to it: edges of another number than `n_len` could build before when no input is at length.
+* N2: classed error, with a test; CONFIG-SPEC row extended.
+* N3, N4: help of `opal_update()`, `opal_build()` and `wcpo_bet_parameters` (`log_L2` is the length at age 40; the example comment too).
+* S3 (port to `main`) is not here.
 
 ## Readers of `include` (#349 sweep)
 
@@ -36,15 +46,15 @@
 
 ## Verification
 
-* Full test suite (`NOT_CRAN=true`): 13817 expectations, 0 failed, 0 errors, 21 skipped, 32 warnings.
-* `R CMD check --no-manual --ignore-vignettes`: 0 errors, 0 warnings, 2 notes; its tests: 13721 passed, 0 failed, 24 skipped. The notes are not from this change: the worktree's `.git` file and `.renvignore`, and `head`/`tail` without an import in existing functions.
-* The full suite and `R CMD check` ran on a2658c7f. After that only tests, comments and the `wcpo_bet_data` documentation changed; on the new head `test-length-grid.R` (42 expectations) and `test-opal-setup.R` (767) were run again: 0 failed, 2 skipped (both in `test-opal-setup.R`).
+* Full test suite (`NOT_CRAN=true`) at c418504d: 13931 expectations, 0 failed, 0 errors, 20 skipped, 36 warnings.
+* `R CMD check --no-manual --ignore-vignettes` at c418504d: 0 errors, 0 warnings, 2 notes; its tests (without `NOT_CRAN`): 13132 passed, 0 failed, 89 skipped. The notes are not from this change: `.renvignore`, and `head`/`tail` without an import in existing functions.
+* At fef74b4b, after the review fixes: `test-length-grid.R` 48 expectations and `test-osa-residuals.R` 157, 0 failed; `R CMD check` without tests: 0 errors, 0 warnings, 2 notes. The full suite was not run again.
 * Tests fail with the fix reverted: `test-length-grid.R` with each of the four calls removed in turn, and with the fill disabled; the first new OSA test and the numerical-failure test on the old `opal-residuals.R` (28 failed expectations).
 * `?get_data` example run in full, including the build in `\donttest{}`.
 
 ## Merge check
 
-`git merge-tree --write-tree` of the head, clean with each: `337-followup` 76106542, `347-setup-start-messages` c32965f4, `350-attach-retry` 3dd4f8a3.
+`git merge-tree --write-tree` of fef74b4b, clean with each: `337-followup` 05256d34, `347-setup-start-messages` df3bee12, `350-attach-retry` f8adf92b.
 
 ## Open questions
 

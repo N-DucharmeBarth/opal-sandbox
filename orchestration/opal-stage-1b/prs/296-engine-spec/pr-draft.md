@@ -28,6 +28,8 @@ The scale of the infeasible-catch penalty and the sharpness of the cap stay open
 
 **Checked:** the pseudocode, written out in plain R, reproduces `opal_model()`'s spawning biomass, unfished trajectory, numbers and catch at age on Opakapaka, IO yellowfin and WCPO bigeye to rounding at the start values (1.8e-15 relative for spawning biomass, 1.3e-13 or better for catch at age), with the cap as written here. Numbers stay positive when catch cannot be taken, up to a demand of 1e17. The two test files that read `CONFIG-SPEC.md` pass. In review, the likelihood formulas were run against `R/likelihoods.R` with 0.2.0's data: index to 3e-13, compositions to 6e-14; and the pseudocode reproduced a two-season Opakapaka exactly.
 
+**Sources.** Section 14 lists the equations, methods and ideas taken from elsewhere, with the original source and where opal has them from: the Dirichlet-multinomial (Thorson et al. 2017, Stock Synthesis), the bias adjustment (Methot and Taylor 2011), the smooth hinge and MCMC checks (Kim 2026), `posfun()` (AD Model Builder, TMB), one-step-ahead residuals (Thygesen et al. 2017; Trijoulet et al. 2023) and others.
+
 NEWS: none.
 
 Closes #293, closes #294, closes #295, closes #296.

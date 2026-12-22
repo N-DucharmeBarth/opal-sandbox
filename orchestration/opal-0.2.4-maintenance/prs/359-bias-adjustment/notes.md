@@ -37,3 +37,12 @@ no conflicts with `337-followup` 05256d34, `347-setup-start-messages` df3bee12, 
 * `opal_mcmc()` does not raise `composition_no_catch`.
 * Initial deviations under `form = "ramp"` get per-age values, not an extrapolated ramp.
 * Shared deviation levels: the formula is not exact (documented).
+
+## Fix round after the spec tests (2026-12-22)
+
+* Head aba5b31d, on 255c6fbb (`tmp-359-reconcile`); `359-bias-adjustment` fast-forwarded and pushed. This replaces the head and test counts above.
+* Bug 1: `.opal_composition_samples()` (`R/composition-no-catch.R`) reads the fields `opal_model()` reads: `n_lf`/`n_wf`, `_fishery_f`, `_n_f`, `_year_fi`, `_n_fi`, `_n_int_fi`; flat `_year` and `_n` only when a list is absent; `floor(n + 0.5)` without `_n_int_fi` (the flat `_n_int` is no longer read). Exact name matching, as `$` would partial-match `lf_n` or `lf_year`.
+* Bug 2: `opal_bias_adjust()` lets the first `composition_no_catch` through and muffles the rest.
+* Also: one test of the year indexing (fails at 255c6fbb) and the `composition_no_catch` row of CONFIG-SPEC.
+* Checks at aba5b31d are in `pr-draft.md`. Full suite not run at this commit (left to the review).
+* Scripts in the scratchpad `c/`: `t.R` (test files), `tbase.R` (against `dev`), `n69.R` (io_yft count).

@@ -16,7 +16,15 @@ Closes #368.
 
 #368
 
-* `opal_setup()`, and a fit of an object not built from a setup, warn once about composition samples in steps where their fleet has no catch. A fleet with no catch at all is not listed. `io_yft_data` has 69 of 1,114 such length samples.
+* `opal_setup()`, and a fit of an object not built from a setup, warn once about composition samples in steps where their fleet has no catch. A sample counts if the likelihood uses it (`lf_n_fi`, `lf_n_int_fi`, `lf_year_fi` and the `wf_` ones). A fleet with no catch at all is not listed. `io_yft_data` has 69 of 1,114 such length samples.
+
+### Who is warned
+
+| Condition | Raised by | How often |
+| --- | --- | --- |
+| `setup_bias_adjustment` (message) | `opal_setup()` | once |
+| `bias_adjust_below_one` | `opal_fit()`, `opal_multistart()` (integrated deviations), `opal_mcmc()` (sampled deviations) | once per call |
+| `composition_no_catch` | `opal_setup()`; `opal_fit()` and `opal_multistart()` for an object not built from a setup; `opal_bias_adjust()`, through its refits of such an object | once per call: `opal_bias_adjust()` warns once, however many refits it makes |
 
 ## Numerical impact
 
@@ -47,12 +55,31 @@ Three tests of `opal_mcmc()` in `test-converged-at-bounds.R` now raise the new w
 
 ## Verification
 
-R 4.6.2.
+R 4.6.2. Head: aba5b31d.
+
+At aba5b31d:
+
+| Test file | Expectations | Fail | Skip |
+| --- | --- | --- | --- |
+| `test-spec-359-ramp.R` | 55 | 0 | 0 |
+| `test-spec-359-bias-adjust.R` | 71 | 0 | 0 |
+| `test-spec-359-refits.R` | 28 | 0 | 0 |
+| `test-spec-359-messages.R` | 37 | 0 | 0 |
+| `test-spec-368-composition-no-catch.R` | 31 | 0 | 0 |
+| `test-bias-adjustment.R` | 51 | 0 | 0 |
+| `test-composition-no-catch.R` | 22 | 0 | 0 |
+| `test-opal-setup-catalogue.R` | 12 | 0 | 0 |
+
+* The `spec-` files were written from the design, without the code. They replace seven weaker tests of the first version (six in `test-bias-adjustment.R`, one in `test-composition-no-catch.R`).
+* Against `dev` b69f483b (the seven new files of aba5b31d with `helper-spec-359.R`) every file has failures or errors. The expectations that pass there are cases where nothing should be raised or changed.
+* `R CMD check --no-manual --ignore-vignettes --no-tests` (`_R_CHECK_FORCE_SUGGESTS_=false`, tarball from `git archive`): 0 errors, 0 warnings, 2 notes (`.renvignore`; existing `head`/`tail` imports).
+* `io_yft_data`: the warning counts 69 of 1,114.
+* `git merge-tree`: no conflicts with `337-followup` 05256d34, `347-setup-start-messages` df3bee12, `350-attach-retry` f8adf92b, `356-recruitment-deviations` bc545787, `357-raw-inputs-osa-include` a4654576.
+
+At the first version (the code of a5401d4a, before the spec tests and the fixes), and not repeated since:
 
 * Full test suite: 13,808 expectations pass, 0 fail, 0 errors, 21 skips (tests gated by environment variables).
-* New tests: `test-bias-adjustment.R` (84), `test-composition-no-catch.R` (20). Run against `dev`, they fail.
-* R CMD check: `_R_CHECK_FORCE_SUGGESTS_=false`, `--no-manual --ignore-vignettes`: 0 errors, 0 warnings, 2 notes (the worktree's hidden `.git` file; existing `head`/`tail` imports). Tests in the check: 13,725 pass, 0 fail, 24 skips.
-* `git merge-tree`: no conflicts with `337-followup` 05256d34, `347-setup-start-messages` df3bee12, `350-attach-retry` f8adf92b, `356-recruitment-deviations` ed97863a, `357-raw-inputs-osa-include` a4654576.
+* `R CMD check` with tests: 13,725 pass, 0 fail, 24 skips.
 
 ## NEWS
 

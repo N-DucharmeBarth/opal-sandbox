@@ -50,6 +50,8 @@
 
 * 2026-12-22: #359/#368 reconciled: tmp-359-reconcile 255c6fbb. **2 bugs found by the spec tests, both #368** (samples counted from `lf_n` instead of the `lf_n_fi` the likelihood uses; the warning repeats at each refit of `opal_bias_adjust()`). Rulings in `design-accepted.md`; worker C fixes, then the Opus review.
 
+* 2026-12-22: PR C bugs fixed: PR branch at aba5b31d (touched files 0 failed; check without tests 0/0/2 notes; 69 of 1,114 unchanged; merge-tree clean with 353-355, A and B). Opus review started. Note: worker C runs on Sonnet, but my rules gave it the orchestrator's co-author line; workers use the line of their own session from now on.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

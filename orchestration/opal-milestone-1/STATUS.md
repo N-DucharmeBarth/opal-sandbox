@@ -968,3 +968,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 DECISION workflow 3 (home: ORCHESTRATION 'Current rules'): USER: a fresh coordinating session once per wave; first handover after 0.2.4 is released (about 31 December), before the stage 1a wave of 2 January. The handover includes the user's preferences. The CI reader is replaced too.
 - 2026-12-22 DECISION workflow 4 (home: unchanged rule in ORCHESTRATION): USER: keep the separate test author for ALL code PRs with a specification; the proposal to limit it is declined.
 - 2026-12-22 Workflow 5 WITHDRAWN by me: its reason was wrong (of six rebases four were in code, CONFIG-SPEC was in two). The user is told. ORCHESTRATION rules written on claude/wave-3-close-out.
+- 2026-12-22 USER approved: sandbox PR opened from claude/wave-3-close-out (39).

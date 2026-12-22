@@ -88,6 +88,8 @@
 
 * 2026-12-22: full suite of PR C at 83a30aec (on dev 0163d856): 103 files, 1399 tests, 14204 passed, 0 failed, 21 skipped. Fix check 2 still running.
 
+* 2026-12-22: combined tree (dev + 354 + 356 + 357 + tmp-359): only conflict is the known CONFIG-SPEC row (resolution tried: 354's `n_season` text in 357's row). With `init_bias_adj_a` absent: `opal_mcmc()` warns fitted and unfitted (Gemini Q1 of 356); a fit with `init_rdev_a` random gives #359's warning and not #358's message as well; with only `rdev_y` random both appear, each for its own block. Its full suite runs after PR C's fix check.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

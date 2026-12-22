@@ -11,6 +11,8 @@ Decision (2026-12-22): 0.2.4 keeps the rounding and says so where it matters. Th
 * the median sample loses more than 5% of its fish to bins that rounding empties, or
 * a sample is left out because its size rounds to 0.
 
+Direct calls of `prep_lf_data()` and `prep_wf_data()` give the same message. This is what reaches users of the 0.2.4 release, which is made from `main` and has no `opal_setup()`.
+
 The check is by fleet. The message names the fleets, their median sample size and the share lost or left out, and gives the ways out: supply the number of fish measured, with `var_adjust` at 1, and let the model estimate the weight; combine length bins; or `weights(distribution = "multinomial")`. It takes the place of the present count of samples left out for the same fleets, so that a user does not get two messages about one thing.
 
 Also: a sentence in the help of `weights()` and of `prep_lf_data()` / `prep_wf_data()`.

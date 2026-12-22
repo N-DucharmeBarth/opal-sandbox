@@ -917,3 +917,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 354 (ad91297e) merged with dev 0163d856, run here: 13547 passes, 0 failures, 19 skips (benchmark files left to CI).
 - 2026-12-22 16:30 #296 text with the design-review findings at 7189c67e (checked independently by its orchestrator's reviewer); merges cleanly with the corrected DESIGN (884edc94). Waits for 367. B3.3 is an open question there.
 - 2026-12-22 17:20 #307 READY TO OPEN at b8568bf3 (Gemini findings fixed, final-head review done). The two Windows fixes still need one run on the user's machine (about 2 minutes); command in MORNING.md.
+- 2026-12-22 17:30 #357/#349 READY TO OPEN at 8d05d4b9 (Gemini findings fixed, fix check clean, suite with dev 14056 passes). Conflicts with 354 in one CONFIG-SPEC row: merge 354 first, then its orchestrator rebases.

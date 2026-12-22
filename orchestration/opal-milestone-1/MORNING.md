@@ -53,3 +53,5 @@ Merging: 354 when its checks are green. 367 stays unmerged until announced. 307,
 cd ~ && git clone --branch 307-reference-harness https://github.com/N-DucharmeBarth/opal opal-307-check && cd opal-307-check && Rscript --no-init-file dev/install-reference-library.R ../opal-307-check-lib && OPAL_REFERENCE_LIBRARY="$(cygpath -m ~/opal-307-check-lib)" NOT_CRAN=true Rscript --no-init-file -e "testthat::test_local(filter = '^reference')"
 ```
 Expected: 0 failures, 3 skips. Then `bash open-pr.sh 307`.
+
+357 (with #349): ready to open at 8d05d4b9 (`bash open-pr.sh 357`). Merge 354 first, then wait for the rebase of 357.

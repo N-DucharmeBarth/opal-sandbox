@@ -108,6 +108,8 @@
 
 * 2026-12-22: DECISION (user, through the parent): `opal_bias_adjust()` refuses fits with shared deviations for now (classed error with the reason and the way out); `opal_setup()` does not advise it there. My ruling: `methot_taylor_ramp()` refuses as well, as for a lambda other than 1; reviewer C judges it. Home: help page, CONFIG-SPEC, PR text and NEWS of #359. To check in the same review: whether the advice "integrated deviations need 1" holds with shared deviations.
 
+* 2026-12-22: 354 merged (upstream dev 3c0a5322); #356/#358 is open as PR 370. Rounding message is #369: branch `369-dm-rounding-message`. PR B rebased: tmp-357-gemini-fixes 5908d4a2 (one row of CONFIG-SPEC; range-diff otherwise unchanged), affected files being rerun. PR C: the two user decisions made and rebased: tmp-359-gemini-fixes 5272f824 (`R/opal-validation.R` to dev's side); review of them running.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

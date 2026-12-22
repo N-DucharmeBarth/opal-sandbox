@@ -69,3 +69,9 @@ no conflicts with `337-followup` 05256d34, `347-setup-start-messages` df3bee12, 
 * G6: the refits no longer print "check not run" when the check runs at the end (supersedes the line above).
 * G2: the CONFIG-SPEC edits reported for 83a30aec never ran: they were in one command with an `rm -rf` that a safety check refused, and the re-issued command left them out. Added now. The round-4 report also said an unknown `check_args` name stopped before any refit; it did not until this commit.
 * G4: `.opal_check_thresholds()` and `.opal_diagnose_tolerances()` hold opal_check()'s rules. The second has #347's name and body; merging #347 leaves one trivial conflict (take theirs).
+
+## One refit by default; shared deviations refused (2026-12-22)
+
+* f0b08de1 and fdf7c1e6 on `tmp-359-gemini-fixes`, on 43feb98a. Both former open questions (default of `max_refits`, shared deviations) are decided by the user; earlier lines saying they are open are superseded.
+* The single-refit note has its own id, `bias_adjust_approximate`; `bias_adjust_tolerance` stays for max_refits > 1 and max_change NA.
+* Random effects with b = 1 are not suggested for shared deviations: with m copies the prior acts as N(0, sigma_R^2 / m) on the deviation, so 1 overcorrects (b = 1/m would match). The `bias_adjust_below_one` and `bias_adjust_random` messages still say integrated deviations need 1, which is not exact for shared ones.

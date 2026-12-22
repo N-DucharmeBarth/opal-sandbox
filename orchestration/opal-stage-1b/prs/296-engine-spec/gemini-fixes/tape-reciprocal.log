@@ -1,0 +1,14 @@
+     model per_step_sel tape_none first_pct reciprocal_pct fn_diff gr_rel
+ opakapaka        FALSE     51093      14.1          13.95       0      0
+     model per_step_sel tape_none first_pct reciprocal_pct fn_diff gr_rel
+ opakapaka         TRUE     70137     10.27          10.16       0      0
+  model per_step_sel tape_none first_pct reciprocal_pct fn_diff gr_rel
+ io_yft        FALSE    347035     4.949          4.875       0      0
+  model per_step_sel tape_none first_pct reciprocal_pct fn_diff gr_rel
+ io_yft         TRUE    448321     3.831          3.774       0      0
+         model per_step_sel tape_none first_pct reciprocal_pct fn_diff
+ opal_baseline        FALSE   1603223     1.554          1.532       0
+    gr_rel
+ 2.294e-14
+         model per_step_sel tape_none first_pct reciprocal_pct fn_diff gr_rel
+ opal_baseline         TRUE   1742802     1.426          1.403       0      0

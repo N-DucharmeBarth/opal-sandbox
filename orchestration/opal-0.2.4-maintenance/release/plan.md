@@ -1,0 +1,46 @@
+# Release plan, opal 0.2.4
+
+Milestone "0.2.4 maintenance" (6), due 2026-12-31. Base: `upstream/main` 898a3853 (0.2.3). Contract stays v6.
+
+## Content
+
+| Source | Issues | How it goes to `main` |
+| --- | --- | --- |
+| PR 370 | #356, #358 | cherry-pick `-m 1 -x`; adapt the message |
+| PR 372 | #357, #349 | cherry-pick with conflicts; import and setup parts stay on dev |
+| PR 374 | #359, #368 | cherry-pick with one conflict; `opal_setup()` messages stay on dev |
+| #369 | #369 | the direct-call message only, by hand where the code differs |
+| PR 346 | #338 | its three points by hand (that PR is mostly stage 1a) |
+
+Not in it: everything from stage 1a (`opal_setup()`, `opal_config()`, imports), PRs 353, 354, 355, 367, 371.
+
+## Order
+
+1. #369 merges into dev.
+2. One worker (Opus: many conflicts, and a clean cherry-pick can still break `main`) makes `release-0.2.4` on the fork:
+   cherry-picks in the order 370, 372, 374, 369; one release-only commit (`R/conditions.R`, adapted messages, tests that do not need stage 1a); one commit for #338.
+3. Also in the release-only commit: the `opal_check()` wording on shared deviations (1/m); the help sentence on `simulate()`; removal of 0.2.3's old rounding text, which #369 replaces.
+4. Checks: a search for dev-only functions in R, man, tests and NAMESPACE; full suite with the extended tests; R CMD check; stored 0.2.0-0.2.3 fits read; objectives and gradients of the bundled models identical to 0.2.3; every model that builds and fits on 0.2.3 still does.
+5. **The parent confirms this plan.** Then the version commit: DESCRIPTION 0.2.4, NEWS, README.
+6. Opus review of the whole release, Gemini review, one fix check by the same reviewer.
+7. The user opens and merges the release PR, and creates the release.
+8. `main-into-dev-0.2.4`: a merge branch from me (version, NEWS; dev's code wins in conflicts; 1/m wording and `simulate()` help also on dev; `_test-times.csv` rows of the new files). One Claude review, no Gemini unless code changes.
+
+## What the user does
+
+1. Open and merge #369's PR.
+2. Run the Gemini review of the release.
+3. Open the release PR from the command I give, wait for CI, merge with a merge commit.
+4. Create the release `v0.2.4` on that merge commit (command given).
+5. Open and merge the PR `main-into-dev-0.2.4`.
+6. Close milestone 6.
+
+## Decisions for the user
+
+* **`simulate()` and sample sizes that are not whole** (`simulate-sample-sizes.md`): recommended is a sentence in the help in 0.2.4 and the rule itself in #300 / #363.
+* **The 5% limit of #369's message**: evidence comes with its PR.
+
+## Risks
+
+* `main` lacks `R/conditions.R`: ported code installs and then fails when a message is due. Hence the search and the tests on `main` in step 4.
+* The time to 31 December depends mostly on steps 1, 6 and 7.

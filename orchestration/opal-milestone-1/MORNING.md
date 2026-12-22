@@ -5,7 +5,8 @@ The user wants: a short summary of what happened, then actions and decisions wor
 ## Decisions, in this order (one per message)
 1. Dirichlet-multinomial rounding: unrounded data in stage 1b? A message until then, and in which release?
 2. Prior of a value shared by several fleets: count it once?
-3. `A50` or `l50` for age-based selectivity (with #348).
+3. Penalty for infeasible catch: read the largest harvest rate at age, like the cap? (affects profiles and MCMC in 0.2.x too)
+4. `A50` or `l50` for age-based selectivity (with #348).
 
 ## Actions
 1. Read and merge opal PR 367 (design); ENGINE-SPEC waits for it.
@@ -14,3 +15,5 @@ The user wants: a short summary of what happened, then actions and decisions wor
 4. Delete the archived fork branches, as N-DucharmeBarth, if not done.
 
 ## Happened overnight
+
+* ENGINE-SPEC second review: pseudocode reproduces 0.2.0 exactly on three models; 1 blocking finding (decision 3), 10 should-fix, 7 nits; fixes running.

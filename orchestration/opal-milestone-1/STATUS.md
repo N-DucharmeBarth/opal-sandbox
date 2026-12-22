@@ -887,3 +887,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 USER posted #368 and the #358 comment, and gave the Gemini reviews of 353 (1 blocking, 4 should-fix), 354 (1, 7), 355 (0, 4). All accepted but one nit; triage files written; sent to the three workers.
 - 2026-12-22 Dirichlet-multinomial rounding measured on the data (1b orchestrator), draft ready; first item for the user's next session.
 - 2026-12-22 DECISION (home: ORCHESTRATION.md 'Current rules', next sandbox PR): USER wants a morning summary plus actions and decisions worked through one at a time, not overwhelming. MORNING.md collects them. User asleep: no messages unless blocked.
+- 2026-12-22 07:18 #296 second review: 1 blocking (penalty reads sum of fleet rates), fixes running; decision queued in MORNING.md.

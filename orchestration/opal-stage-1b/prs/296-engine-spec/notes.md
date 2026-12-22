@@ -101,6 +101,7 @@ All accepted.
 
   Log B0 lowered by 3: numbers positive on all three, capped rate 0.9993069. At `hmax` 1e13 and 1e17 `hmax * cap` is 0.9993069 (the earlier form: 1.0003 and 0), and no random state of 200 went negative at 1e11 to 1e17 (the earlier form: 21 at 1e13, 100 at 1e15). No bundled model breaks the 1e-10 equality. An event with `hmax` below about 3e-7 would, for its own catch: the factor differs from 1 by about 1e-16 / `hmax`.
 * Differs from the suggested form: 1e-12 is added to both sides of `cap = hcap / hmax`. Without it a selectivity that is 0 at every age gives 0 / 0; the rest is unchanged.
+* The tape percentages of R28 were measured with the earlier form of the cap, not again with this one.
 * B1 checked in the same walk: `opal_baseline` with log B0 lowered by 0.05 has a penalty of 109 from `sum(F)` and 0 from `hmax` (0.487).
 * S6 goes one clause beyond the suggestion: a legacy sample in a step without catch has `y` = 0, so `y / sum(y)` is 0 / 0, and it keeps the constant.
 * S7: R9 names the exception for deviations and keeps "phases included", because other constants (for example the key product when growth is held in an early phase) do change between phases.

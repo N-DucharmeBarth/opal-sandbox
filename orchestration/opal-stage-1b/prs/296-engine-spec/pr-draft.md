@@ -20,7 +20,7 @@ Please check these in particular:
 * 0.2.0 fits a composition sample to a uniform expectation when its fleet has no catch in that step (69 of 1,114 length samples in `io_yft_data`). The legacy preset keeps this; the default preset uses the selected numbers at age (R18), as decided on 2026-12-22.
 * The shapes of the `get_*()` tables, `get_f()` above all (section 10.1).
 
-The scale of that penalty and the sharpness of the cap stay open and are settled in #351.
+The scale of the infeasible-catch penalty and the sharpness of the cap stay open and are settled in #351.
 
 `dev/CONFIG-SPEC.md` gains one pointer line in section 9.5 and one in Appendix A, and section 5.9 now says that `share` may join elements of different versions in stage 1b too; the other sentences that this document supersedes are listed in its section 1. `.Rbuildignore` excludes the new file from the package. The `dev/DESIGN.md` entries that #296 asks for (section 9, the decisions; section 11, the stock-recruit question) are not here: they are in the design pull request.
 

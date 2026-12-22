@@ -146,6 +146,8 @@
 
 * 2026-12-22: the sigma_R issue is posted as #377: one help sentence in `?methot_taylor_ramp` and `?opal_bias_adjust` in 0.2.4 (`release/plan.md`), no change of behaviour. LEFTOVER for later, not 0.2.4 (from Gemini on 376, held by the parent): `opal_fit()` with random effects loses the class `opal_attach_eval_error` when the retry fails too; the `*_at_bounds` warnings lack `opal_condition`.
 
+* 2026-12-22: #369 at tmp-369-review-fixes 21607e32 on dev 1e212697: finding A, nits and the shorter list done. Full suite and the reviewer's last check running.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

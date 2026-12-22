@@ -55,3 +55,12 @@ Difference from the brief (NP swordfish 9-58% and 2.0-3.1%): by-fleet.R read obs
 * Existing tests of mine: expected strings follow the new wording.
 * Engine inputs, objective, gradient identical() to 2156b980. The changes are to the message code only (the check, its text, and how the adapter calls it).
 * Note for the port to main: the direct text is the only one there.
+
+## Fix check (commit 21607e32; tmp-369-review-fixes rebased on upstream/dev 1e212697, no conflicts)
+* A: a direct call says "estimate log_lf_tau only for fisheries with samples (NA in the map for the others)".
+* B: the comment above .opal_dm_rounding_message() and the PR text say when a printed call stops. No code change.
+* C: one new test (quote in a fleet name, one free fleet); it fails with plain quotes and with all affected fleets as target.
+* D: CONFIG-SPEC row says the bins the likelihood reads. E: "can be too narrow". F: "cfg <- ...".
+* List: "Affected (median sample size, median share of fish lost): name (5, 11%)"; left-out samples in words; the share legend only if a share is shown.
+* Spec tests (test-spec-369-dm-rounding.R): no match needed changing. My own tests: matched strings follow the new list, calls and direct advice; the printed-call tests take the assigned cfg.
+* Tests on 21607e32: see pr-draft.md. Full suite and R CMD check not rerun there.

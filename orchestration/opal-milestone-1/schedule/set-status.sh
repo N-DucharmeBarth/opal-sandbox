@@ -16,7 +16,7 @@ for n in $INPROG; do set_ $n "$IP" "In progress"; done
 for n in $TODO; do set_ $n "$TD" "Todo"; done
 # Closed issues and merged PRs still marked In progress -> Done
 for n in $(awk 'tolower($0) ~ /progress/ {print $1}' items.txt); do
-  case " $INPROG " in *" $n "*) continue;; esac
+  case " $INPROG $TODO " in *" $n "*) continue;; esac
   st=$(gh api repos/$R/issues/$n --jq .state | tr -d '\r'); [ "$st" = closed ] && set_ $n "$DN" "Done (closed)" || echo "#$n is in progress on the board and still open: left as is"
 done
 echo done

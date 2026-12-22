@@ -176,3 +176,68 @@ Present on main and working: `%||%`, `.opal_kkt_held()`, `.opal_kkt_gradient()`,
 * A real `opal_mcmc()` run with the new warning: only a stub sampler here, and the suite's short runs.
 * Windows and macOS: nothing in the change touches paths or encodings.
 * No earlier review of this PR exists in the folder, so all findings are new.
+
+# Fix check
+
+`git diff aba5b31d..5ed4c82c` (`tmp-359-review-fixes`), against `review-triage.md`. Private library built from 5ed4c82c; scripts in `/tmp/rev359/f2/`. Nothing was pushed.
+
+**Clean: 0 blocking, 0 should-fix, 4 nits.** S1 to S3 and N1 to N4 are fixed as ruled. N5 is fixed except for one row (F1).
+
+## Fixes
+
+| Finding | Verdict | Evidence |
+| --- | --- | --- |
+| S1 | fixed | table below |
+| S2 | fixed | The ramp with maximum 1 is silent. b = 1 throughout, and b = 1 on the initial deviations only, still give the message |
+| S3 | fixed as ruled (refusal) | A prior on `rdev_y` is refused; the new tests cover both lambdas and both blocks. `rec = 1`, `rec = 1L` with another lambda at 0.5, `rec = NULL`, `lambdas = NULL`, `priors = NULL` and `list()` are accepted. A vector for `rec` is refused earlier, by `opal_update()` |
+| N1 | fixed | The help describes the alternation |
+| N2 | fixed | Message for `max_change` NA with `max_refits = 1`, also with `check = FALSE` (new test) |
+| N3 | fixed, number confirmed | Pairs on opakapaka: 4,682.69 from the package, 4,598.49 with the corrected formula at L = 2 (settled to 1e-10), so 1.83%. b differs by up to 0.285 |
+| N4 | fixed | The weakly active mutant now fails 1 test |
+
+### S1: calls without `newton_steps` unless shown
+
+| Case | Refits | `max_change` | Check | B0 |
+| --- | --- | --- | --- | --- |
+| help example | 2 | 0.0009 | passes | 4,463.13 |
+| opakapaka from b = 1, `"values"` | 3 | 0.0003 | passes | 4,463.10 |
+| opakapaka from b = 1, `"ramp"` | 3 | 0.0003 | passes | 4,459.13 |
+| io-yft issue model, `"values"` | 3 | 0.0003 | passes | 2,277,165 |
+| io-yft issue model, `"ramp"` | not printed | 0.0004 | not printed | 2,273,400 |
+| `newton_steps = 0L` given | 1 | NA, with the message | fails | 4,460.54 |
+| `check_args` with another setting, NULL, or a NULL tolerance | 3 | 0.0003 | passes at 1e-3 | 4,463.10 |
+| `check_args` with tolerance 1e-6 | 3 | 0.0003 | passes at 1e-6 | 4,463.10 |
+| `check = FALSE` | 3 | 0.0003 | none, as asked | 4,463.10 |
+| first fit accepted at 0.05 | 3 | 0.0003 | passes at 0.05 | 4,463.10 |
+| the same with `check = FALSE, newton_steps = 0L` | 3 | 0.0004 | none | 4,463.10 |
+| first fit not checked | 3 | 0.0003 | passes at 1e-3 | 4,463.10 |
+
+An invalid `check_args` (not a named list, or a negative tolerance) still gives `opal_check()`'s own error. This run also reproduces the settled io-yft values, which the first review had not.
+
+### S3: does it refuse ordinary models?
+
+No case found.
+* `get_priors()` never puts a prior on `rdev_y` or `init_rdev_a`. Neither do `opal_config()`, `opal_from_legacy()`, `io_yft_data`, `opaka_data`, `wcpo_bet_data`, `opal_baseline_data` or the three stored `opal_obj` fits in `extdata`. None sets the two lambdas.
+* `shared/ss3-to-opal`, `shared/mfcl-to-opal` and `shared/extractors` do not set them either (read, not run). The EPO bigeye, swordfish and blue shark scripts set `prior = 0`, which is accepted.
+* The one sandbox study affected is swpo-alb (scripts 05 to 09), with `lambdas$init_rec = 0` for unpenalised initial deviations, as in MFCL. Those fits use `MakeADFun()` directly, so they cannot be given to these functions today. As an `opal_obj` with estimated initial deviations they would be refused, which is the ruling; see F3 for the advice in the error.
+
+## Nits
+
+* **F1. pr-draft: `test-bias-adjustment.R` has 49 passing expectations, not 51.** `nb` is 51, of which 2 are the `nlminb` warnings. The row says "51 (2 ... besides)". The other eight rows match.
+* **F2. A prior with no weight is refused.** `R/bias-adjustment.R:108`, `:118`. **Verified**: a prior on `rdev_y` with its own `lambda = 0`, or with `data$lambdas$prior = 0`, is refused although it adds nothing to the objective. Only a prior the user wrote on the deviations gets there. Fix: skip priors when `lambdas$prior` or the prior's own lambda is 0, or leave it; the error names the prior to remove.
+* **F3. "Use a lambda of 1" is not advice for every refused model.** From the text. With `init_rec = 0` on purpose (MFCL style), a lambda of 1 is a different model. Suggested wording: "These functions do not support this model; a lambda of 1 and no prior on the deviations would be needed."
+* **F4. No test that a tolerance in `check_args` wins over the first fit's.** The code is right (table above), but the mutant that ignores the user's value passes all tests.
+
+## Text against the code
+
+* **Help pages**: every statement and number checked holds, including "three refits", -0.06%, -0.02%, -0.09%, -0.17% and 1.8%.
+* **`pr-draft.md`**: holds, except F1. "7 failures, 1 error" of the new file against aba5b31d is confirmed, and so is `git merge-tree` without conflicts for the five branches at the listed commits. The C2 column beyond the first fit is still the worker's own. The suite count can now be updated to the one below; the check count is still from aba5b31d.
+* **NEWS** and the CONFIG-SPEC rows: hold.
+* **For the 0.2.4 cherry-pick**: the fixes add no new dev-only function. `test-bias-adjustment-defaults.R` has one test that needs dev (`setup_legacy_config()`, `opal_setup()`), so 10 of the new tests now do, not 9.
+
+## Tests at 5ed4c82c
+
+* **Full suite** (`devtools::test()`, fresh clone, no environment variables): 1,354 tests, 13,986 expectations pass, 0 fail, 0 errors, 21 skips, 37 warnings. That is the aba5b31d count plus the 24 new expectations.
+* **Touched files**, within that run: `test-bias-adjustment-defaults.R` 24, `test-bias-adjustment.R` 49 (and 2 warnings), `test-spec-359-ramp.R` 55, `-bias-adjust.R` 71, `-refits.R` 28, `-messages.R` 37, `test-spec-368-composition-no-catch.R` 31, `test-composition-no-catch.R` 22, `test-opal-setup-catalogue.R` 12. No failures or skips.
+* **Mutations of the fixes**: 10 run, 9 caught. The survivor is F4.
+* R CMD check was not repeated, as agreed.

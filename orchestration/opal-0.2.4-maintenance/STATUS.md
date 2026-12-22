@@ -56,6 +56,8 @@
 
 * 2026-12-22: PR C review fixes at tmp-359-review-fixes 5ed4c82c (nine touched files 0 failed; check without tests 0/0/2 notes). The defaults now settle. Shared deviations: B0 1.8 % high for pairs on opakapaka (documented). Fix check with a full suite run started.
 
+* 2026-12-22: PR C fix check clean (4 nits; 3 done by me, a prior of weight 0 is still refused); suite at 5ed4c82c 13986 passed, 0 failed, 21 skipped. PR branch at c6fe6d5f; merge-tree clean with 353-355, A and B. Sent to the parent. Findings by source: spec tests 2 bugs, Opus review 3 should-fix + 5 nits, fix check 4 nits. All three PRs now wait for the user (open, Gemini, merge).
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

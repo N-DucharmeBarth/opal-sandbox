@@ -59,32 +59,12 @@ Three tests of `opal_mcmc()` in `test-converged-at-bounds.R` now raise the new w
 
 ## Verification
 
-R 4.6.2. Head: 5ed4c82c.
+R 4.6.2.
 
-At 5ed4c82c:
-
-| Test file | Expectations passing | Fail | Skip |
-| --- | --- | --- | --- |
-| `test-spec-359-ramp.R` | 55 | 0 | 0 |
-| `test-spec-359-bias-adjust.R` | 71 | 0 | 0 |
-| `test-spec-359-refits.R` | 28 | 0 | 0 |
-| `test-spec-359-messages.R` | 37 | 0 | 0 |
-| `test-spec-368-composition-no-catch.R` | 31 | 0 | 0 |
-| `test-bias-adjustment.R` | 51 (2 `nlminb` NA/NaN warnings besides) | 0 | 0 |
-| `test-bias-adjustment-defaults.R` (new, review fixes) | 24 | 0 | 0 |
-| `test-composition-no-catch.R` | 22 | 0 | 0 |
-| `test-opal-setup-catalogue.R` | 12 | 0 | 0 |
-
-* The `spec-` files were written from the design, without the code. They replace seven weaker tests of the first version (six in `test-bias-adjustment.R`, one in `test-composition-no-catch.R`).
-* Against aba5b31d, `test-bias-adjustment-defaults.R` fails (7 failures, 1 error). Its test of a weakly active deviation at a bound covers code that was already right: it fails when that line is removed.
-* `R CMD check --no-manual --ignore-vignettes --no-tests` (`_R_CHECK_FORCE_SUGGESTS_=false`, tarball from `git archive`): 0 errors, 0 warnings, 2 notes (`.renvignore`; existing `head`/`tail` imports); examples pass.
-* `io_yft_data`: the composition warning counts 69 of 1,114.
-* `git merge-tree`: no conflicts with `337-followup` 05256d34, `347-setup-start-messages` df3bee12, `350-attach-retry` f8adf92b, `356-recruitment-deviations` bc545787, `357-raw-inputs-osa-include` a4654576.
-
-By the pre-PR review at aba5b31d (before the review fixes), not repeated since:
-
-* Full test suite: 13,962 expectations pass, 0 fail, 0 errors, 21 skips, 37 warnings.
-* `R CMD check` with tests, `NOT_CRAN=true` and `OPAL_SOURCE_ROOT` as in CI: 0 errors, 0 warnings, 2 notes; tests 13,919 pass, 0 fail, 24 skips. Without those variables: 13,219 pass, 0 fail, 89 skips.
+* Full test suite at 5ed4c82c: 13,986 expectations pass, 0 fail, 21 skips. The head, c6fe6d5f, differs by the wording of one error message and one added expectation; the affected test files pass there.
+* `R CMD check --no-manual --ignore-vignettes` with tests, at aba5b31d (before the review fixes): 0 errors, 0 warnings, 2 notes (`.renvignore`; existing `head`/`tail` imports). Without tests at 5ed4c82c: the same.
+* The `test-spec-` files were written from the issues and the design, without seeing the code. The new test files fail against `dev`.
+* An independent review reproduced b_y (to 1e-14), the opakapaka column, and for the io-yft issue model the first fit, one refit and the settled B0. The C2 column and the io-yft ramp were measured once.
 
 ## NEWS
 

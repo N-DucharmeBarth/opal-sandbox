@@ -142,6 +142,8 @@
 * 2026-12-22: PRs 372 (#357, #349) and 374 (#359, #368) merged; 371 (#307) too; dev 1e212697. Devlog entry on main. #369 merges cleanly with it; worker D rebases on it with the last text fixes, then suite and reviewer's check on that head.
 * 2026-12-22: release plan drafted (`release/plan.md`), with the measurement of `simulate()`'s sample sizes (`release/simulate-sample-sizes.md`: 0.4% lost for opakapaka, 5% for io_yft, 44% for `opal_baseline`).
 
+* 2026-12-22: the parent confirmed the release plan (content, order, checks), steps 1 to 4 to go ahead. Open with the user: the help sentence on `simulate()`; a help sentence on estimated sigma_R in penalised fits. Random rounding is in OPEN-ITEMS for #300.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

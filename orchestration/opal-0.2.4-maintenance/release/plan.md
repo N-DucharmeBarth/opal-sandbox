@@ -21,7 +21,7 @@ Not in it: everything from stage 1a (`opal_setup()`, `opal_config()`, imports), 
    cherry-picks in the order 370, 372, 374, 369; one release-only commit (`R/conditions.R`, adapted messages, tests that do not need stage 1a); one commit for #338.
 3. Also in the release-only commit: the `opal_check()` wording on shared deviations (1/m); the help sentence on `simulate()`; removal of 0.2.3's old rounding text, which #369 replaces.
 4. Checks: a search for dev-only functions in R, man, tests and NAMESPACE; full suite with the extended tests; R CMD check; stored 0.2.0-0.2.3 fits read; objectives and gradients of the bundled models identical to 0.2.3; every model that builds and fits on 0.2.3 still does.
-5. **The parent confirms this plan.** Then the version commit: DESCRIPTION 0.2.4, NEWS, README.
+5. The version commit (plan confirmed by the parent, 2026-12-22): DESCRIPTION 0.2.4, NEWS, README.
 6. Opus review of the whole release, Gemini review, one fix check by the same reviewer.
 7. The user opens and merges the release PR, and creates the release.
 8. `main-into-dev-0.2.4`: a merge branch from me (version, NEWS; dev's code wins in conflicts; 1/m wording and `simulate()` help also on dev; `_test-times.csv` rows of the new files). One Claude review, no Gemini unless code changes.
@@ -39,6 +39,10 @@ Not in it: everything from stage 1a (`opal_setup()`, `opal_config()`, imports), 
 
 * **`simulate()` and sample sizes that are not whole** (`simulate-sample-sizes.md`): recommended is a sentence in the help in 0.2.4 and the rule itself in #300 / #363.
 * **The 5% limit of #369's message**: evidence comes with its PR.
+
+* **Estimated sigma_R in a penalised fit** (from the parent): opal's penalty uses the full number of deviations times log(sigma_R), SS3 the sum of b (SS_popdyn.tpl:62, SS_objfunc.tpl:759), so opal's sigma_R comes out too low. Possibly a sentence in the help of `opal_bias_adjust()` or `methot_taylor_ramp()`. Check the claim on a model before writing it.
+
+Both help sentences go in one separate commit, so that they are easy to change or drop.
 
 ## Risks
 

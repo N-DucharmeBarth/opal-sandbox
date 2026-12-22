@@ -969,3 +969,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 DECISION workflow 4 (home: unchanged rule in ORCHESTRATION): USER: keep the separate test author for ALL code PRs with a specification; the proposal to limit it is declined.
 - 2026-12-22 Workflow 5 WITHDRAWN by me: its reason was wrong (of six rebases four were in code, CONFIG-SPEC was in two). The user is told. ORCHESTRATION rules written on claude/wave-3-close-out.
 - 2026-12-22 USER approved: sandbox PR opened from claude/wave-3-close-out (39).
+- 2026-12-22 USER asked whether the limits of simulate() in PR 370 will be addressed. #363 and ENGINE-SPEC did not mention lambdas or priors on random blocks, only OPEN-ITEMS did: comment-363.md written for the user to post, sent to the 1b orchestrator. The lambda rule is for the user to decide with #363.

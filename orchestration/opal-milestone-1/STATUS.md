@@ -897,3 +897,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 08:00 PR 355 branch moved to f8adf92b (Gemini fixes, fix check go, last commit checked by me). CI read asked of the monitor.
 - 2026-12-22 08:02 PR 353 fixes at tmp-353-gemini-fixes 05256d34; fix check with the round-2 reviewer.
 - 2026-12-22 08:16 PR 354 fix check NO-GO: option leak in the S4 fix (found by the Opus fix check), one test gap. Back to the worker. 353 x 354: one CONFIG-SPEC conflict, resolution in review-round2.md.
+- 2026-12-22 08:19 PR 353 fix check GO; branch moved to 05256d34. 354 is rebased onto it after the merge: conflicts R/opal-object.R:421 (keep both), CONFIG-SPEC Fit outputs (353's text, 354's width bullet), retitle 353's N3 test. Details: review-round2.md on claude/opal-milestone-1-337-followup-round2 (fe92b96c).

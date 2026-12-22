@@ -1,4 +1,4 @@
-# Open one reviewed opal PR from the fork: bash open-pr.sh 307   (or 296, 356, 357). Run as N-DucharmeBarth-NOAA.
+# Open one reviewed opal PR from the fork: bash open-pr.sh 307   (or 296, 356, 357, 359). Run as N-DucharmeBarth-NOAA.
 set -eu
 R=N-DucharmeBarth-NOAA/opal; O=N-DucharmeBarth-NOAA
 S1B="Stage 1b: new engine|orchestration/opal-stage-1b|claude/opal-stage-1b-orchestrator"
@@ -8,7 +8,8 @@ case "${1:-}" in
   307) b=307-reference-harness; j=$S1B;;
   356) b=356-recruitment-deviations; j=$M024;;
   357) b=357-raw-inputs-osa-include; j=$M024;;
-  *) echo "say which: 296, 307, 356 or 357"; exit 1;;
+  359) b=359-bias-adjustment; j=$M024;;
+  *) echo "say which: 296, 307, 356, 357 or 359"; exit 1;;
 esac
 M=${j%%|*}; j=${j#*|}; F=${j%%|*}; REF=${j#*|}
 if [ "$1" = 296 ] && [ "$(gh api repos/$R/pulls/367 --jq .merged)" != true ]; then echo "PR 367 is not merged yet; open 296 after it"; exit 1; fi

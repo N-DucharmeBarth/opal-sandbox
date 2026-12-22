@@ -8,13 +8,13 @@ The user wants: a short summary of what happened, then actions and decisions wor
 3. Penalty for infeasible catch: read the largest harvest rate at age, like the cap? (affects profiles and MCMC in 0.2.x too)
 4. `A50` or `l50` for age-based selectivity (with #348).
 
-5. #359, bias-adjustment helper: refit once, or repeat until the adjustment settles? Recommended: repeat (tolerance 0.001, at most 5 refits), under the correctness rule. One refit leaves the adjustment off by up to 0.06 (Opakapaka) and 0.14 (IO yellowfin), but B0 by only 0.02-0.06%. Settling takes 2-4 refits: seconds on Opakapaka, about 3 minutes each on IO yellowfin. Worker's numbers, not reviewed yet. Table: `prs/359-bias-adjustment/refit-table.md` on `claude/opal-0.2.4-orchestrator`.
+5. #359, bias-adjustment helper: refit once, or repeat until the adjustment settles? Recommended: repeat (tolerance 0.001, at most 5 refits), under the correctness rule. One refit leaves the adjustment off by up to 0.06 (Opakapaka) and 0.14 (IO yellowfin), but B0 by only 0.02-0.06%. Settling takes 2-4 refits: seconds on Opakapaka, about 3 minutes each on IO yellowfin. The review reproduced them. Ask with it: with shared deviations the helper runs although B0 comes out 1.8% high (Opakapaka, pairs); under the correctness rule, refuse as it does for other lambdas? Table: `prs/359-bias-adjustment/refit-table.md` on `claude/opal-0.2.4-orchestrator`.
 
 ## Actions
 1. Read and merge opal PR 367 (design); ENGINE-SPEC waits for it.
 2. Then open the ENGINE-SPEC PR (branch 296-engine-spec at 7697b614, reviewed twice; use the standard open command with prs/296-engine-spec/pr-draft.md on claude/opal-stage-1b-orchestrator, milestone 'Stage 1b: new engine'). It does not wait for the decisions.
 2a. Open the reference harness PR any time: `open-pr.sh 307` (schedule/), then its Gemini review (prompt in prs/307-reference-harness on claude/opal-stage-1b-orchestrator); a live run on the user's Windows machine is the most useful part. To confirm there: its CI job fails, not skips, when 0.2.1 cannot be installed. ENGINE-SPEC: `open-pr.sh 296`.
-2a'. 0.2.4: `open-pr.sh 357` (#357 and #349) and `open-pr.sh 356` (#356 and #358), then their Gemini reviews (prompts in prs/<branch>/ on claude/opal-0.2.4-orchestrator). With 307 that is three Gemini reviews, one full batch.
+2a'. 0.2.4: `open-pr.sh 357` (#357 and #349) and `open-pr.sh 356` (#356 and #358), and `open-pr.sh 359` (#359 and #368), then their Gemini reviews (prompts in prs/<branch>/ on claude/opal-0.2.4-orchestrator). With 307 that is four Gemini reviews: 359, 356 and 307 first, 357 after.
 2b. Merge PRs 353, 354, 355 once each is announced as ready.
 3. Post the corrections on #351 and #364 (one command).
 4. Delete the archived fork branches, as N-DucharmeBarth, if not done.
@@ -32,3 +32,4 @@ The user wants: a short summary of what happened, then actions and decisions wor
 * PR 367 (design): READY TO MERGE. 52b9f1d4, all checks green.
 * The PR monitor's messages wait for the user's approval in its session; I read its transcript instead, so nothing is lost. It is also very long (650k tokens): replace it with a fresh Haiku reader.
 * 0.2.4: the second PR (#356 simulate() with random deviations, #358 message) is reviewed and ready to open. #359 and #368 are written and being tested.
+* 0.2.4: the last PR (#359 bias-adjustment helper and warning, #368 warning for samples without catch) is reviewed and ready to open. All 0.2.4 code is written.

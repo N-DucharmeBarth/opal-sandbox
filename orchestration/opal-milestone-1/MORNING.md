@@ -23,3 +23,4 @@ The user wants: a short summary of what happened, then actions and decisions wor
 * PR 355: updated to f8adf92b with the Gemini fixes, checked; ready to merge when CI is green.
 * 0.2.4: a worker started on #359 and #368 (one PR); set-status.sh updated for the board.
 * PR 354: Gemini fixes done (8b3a3c70), fix check running.
+* PR 353: Gemini fixes done (05256d34), fix check running.

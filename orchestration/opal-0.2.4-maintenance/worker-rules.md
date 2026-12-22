@@ -19,3 +19,7 @@ Workers and reviewers of this wave run as subagents of the orchestrator session 
 ## Statistical correctness (user principle, 2026-12-22; binding for workers and reviewers)
 "Statistical correctness should override computational gains unless explicitly over-ruled." If a shortcut or approximation is not exactly equivalent, the PR text says so and gives the size of the effect, and the user decides. Reviewers check for unstated ones. Home: DESIGN §2 and CONTRIBUTING (opal PR 367).
 * The scratchpad is shared: work in your own subdirectory, never at its root.
+
+## Credit for borrowed work (user rule, 2026-12-22; binding for workers and reviewers)
+* Credit code, equations and design ideas taken from another source (repository, paper, manual, platform) where they are used and in the PR text: the original source and the place where it was found. Reviewers check it.
+* Full text: "Credit for borrowed work" in opal's `.github/CONTRIBUTING.md` (on `tmp-367-gemini-fixes` until #367 is merged).

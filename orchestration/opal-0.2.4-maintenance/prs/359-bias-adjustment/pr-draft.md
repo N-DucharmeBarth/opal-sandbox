@@ -30,6 +30,12 @@ Closes #368.
 | `bias_adjust_below_one` | `opal_fit()`, `opal_multistart()` (integrated deviations), `opal_mcmc()` (sampled deviations) | once per call |
 | `composition_no_catch` | `opal_setup()`; `opal_fit()` and `opal_multistart()` for an object not built from a setup; `opal_bias_adjust()`, through its refits of such an object | once per call: `opal_bias_adjust()` warns once, however many refits it makes |
 
+### Sources
+
+* The adjustment `b = 1 - SE^2 / sigma_R^2`: Methot and Taylor (2011), Can. J. Fish. Aquat. Sci. 68: 1744-1760.
+* The five-parameter ramp: Stock Synthesis (Methot and Wetzel 2013, Fish. Res. 142: 86-99). `r4ss::SS_fitbiasramp()` fits it to SS3 output; the least-squares fit here is opal's own code, not taken from r4ss.
+* The rule for fixed deviations and the treatment of initial ages are opal's.
+
 ## Numerical impact
 
 No objective, gradient or stored value changes unless `opal_bias_adjust()` is called.
@@ -61,9 +67,9 @@ Three tests of `opal_mcmc()` in `test-converged-at-bounds.R` now raise the new w
 
 ## Verification
 
-R 4.6.2. Head: 8f0ec052, on `dev` 0163d856.
+R 4.6.2. Head: 43feb98a, on `dev` 0163d856; its last commit adds references to two help pages and one code comment. The results "at the head" are from its parent, 8f0ec052.
 
-* Full test suite at 83a30aec (the parent of the head): 14,204 expectations pass, 0 fail, 21 skips. Not repeated at the head; the files below were run on it or, where the last edit (a helper's name) could not affect them, on the same code before it.
+* Full test suite at 83a30aec (before the last review fixes): 14,204 expectations pass, 0 fail, 21 skips. Not repeated at the head; the files below were run on it or, where the last edit (a helper's name) could not affect them, on the same code before it.
 
 * `R CMD check --no-manual --ignore-vignettes` without tests at the head: 0 errors, 0 warnings, and the 2 NOTEs of `dev`.
 

@@ -96,6 +96,8 @@
 
 * 2026-12-22: PR C fix check 3 clean at 8f0ec052 (1 nit, no change); check without tests 0/0/2 notes. The PR branch moves when the combined suite is clean.
 
+* 2026-12-22: DECISION (user, through the parent): credit borrowed work; in worker-rules.md, permanent home `.github/CONTRIBUTING.md` (#367). PR C now credits SS3 and names r4ss (tmp-359-gemini-fixes 43feb98a, help text and a comment); PRs A and B borrow nothing.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

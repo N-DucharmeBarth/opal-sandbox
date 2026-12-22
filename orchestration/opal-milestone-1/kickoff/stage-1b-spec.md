@@ -93,3 +93,5 @@ For this job:
 - #296 is docs only, so it gets no spec-test author.
 - #297 (form registry) and #307 (reference harness) get the two-worker tests.
 - Their workers are Opus: these are real design choices, and the parent tells the user.
+
+- **Project board (user rule, 2026-12-22):** an issue is "In progress" only once a worker is running on it or its PR is open. When you start a worker, tell the parent the issue number in one line, so it can give the user the board update.

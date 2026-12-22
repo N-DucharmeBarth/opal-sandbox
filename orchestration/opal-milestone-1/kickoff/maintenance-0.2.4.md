@@ -45,3 +45,5 @@ Follow "Workflow refinements (user decision, 2026-12-17)" in `orchestration/opal
 For this job:
 - Workers are Sonnet.
 - #357 (docs) gets no spec-test author; every other code PR gets one.
+
+- **Project board (user rule, 2026-12-22):** an issue is "In progress" only once a worker is running on it or its PR is open. When you start a worker, tell the parent the issue number in one line, so it can give the user the board update.

@@ -75,3 +75,7 @@ no conflicts with `337-followup` 05256d34, `347-setup-start-messages` df3bee12, 
 * f0b08de1 and fdf7c1e6 on `tmp-359-gemini-fixes`, on 43feb98a. Both former open questions (default of `max_refits`, shared deviations) are decided by the user; earlier lines saying they are open are superseded.
 * The single-refit note has its own id, `bias_adjust_approximate`; `bias_adjust_tolerance` stays for max_refits > 1 and max_change NA.
 * Random effects with b = 1 are not suggested for shared deviations: with m copies the prior acts as N(0, sigma_R^2 / m) on the deviation, so 1 overcorrects (b = 1/m would match). The `bias_adjust_below_one` and `bias_adjust_random` messages still say integrated deviations need 1, which is not exact for shared ones.
+
+## S4, S5, H2, H3 (2026-12-22)
+
+* 7a2cf362 on `tmp-359-gemini-fixes`, on 5272f824. The warning compares with 1/m. The full-suite line in pr-draft.md is left for the orchestrator (running at 5272f824).

@@ -13,11 +13,11 @@ Closes #368.
 * `?opal_bias_adjust` shows how to carry the adjusted values into a configuration (`init_from()` copies only parameters; a verb for this is a separate issue).
 * Parameters strongly active at a bound are left out of the Hessian, by the code `opal_check()` uses. A deviation at a bound gets SE `NA` and b = 0, listed in `at_bound`.
 * A fit that has not converged, has random effects, or has a Hessian that is not positive definite is a classed error.
-* The formula takes one deviation per step and per initial age. A map that gives several of them one shared deviation is refused by both functions (`bias_adjust_shared`): the recruitment prior counts every copy, and on opakapaka with the steps sharing deviations in pairs the formula put B0 1.8% too high. Elements fixed by the map do not count as shared.
+* The formula takes one deviation per step and per initial age. A map that gives several of them one shared deviation is refused by both functions (`bias_adjust_shared`): the recruitment prior counts every copy. How far off the formula would be depends on the true SD of a shared deviation. On opakapaka with the steps sharing deviations in pairs, under the model's own prior (SD sigma_R/sqrt(2)) the adjustment is 1/2 - SE^2/sigma_R^2 and the formula put B0 6.2% too high (4,682.7 against 4,409.6); if the true SD is sigma_R (the prior miscounting the deviations), the adjustment is (1 - 2s)(1 - s), s = SE^2/sigma_R^2, and it put B0 1.8% too high (against 4,598.5). Elements fixed by the map do not count as shared.
 * The formula takes the prior of the deviations to be N(0, sigma_R^2). A `lambdas$rec` or `lambdas$init_rec` other than 1 on estimated deviations, or a prior on them in `data$priors`, is refused (`bias_adjust_prior`). With a lambda of 0.5 or 2 the uncorrected formula would be off by about 4-5% of B0 on opakapaka.
 * A message when the last refit has no valid standard errors, also with `max_refits = 1`. A deviation that reaches and leaves its bound can keep the adjustment from settling (in the help).
 * `opal_setup()` says once that penalised deviations with b = 1 overstate B0, when every estimated deviation of a block has b = 1. A ramp with a maximum of 1 is not reported, and nothing is said where `opal_bias_adjust()` would refuse the fit (any random effect, a recruitment lambda other than 1, a prior on the deviations, shared deviations).
-* `opal_fit()`, `opal_multistart()` and `opal_mcmc()` warn once when integrated or sampled deviations have b below 1. An absent `init_bias_adj_a` counts as 0. No value is changed. The warnings of a fit come from the built model, after the argument checks.
+* `opal_fit()`, `opal_multistart()` and `opal_mcmc()` warn once when integrated or sampled deviations have b below 1 (below 1/m for a deviation that m steps or initial ages share, which is what it needs with a recruitment lambda of 1). An absent `init_bias_adj_a` counts as 0. No value is changed. The warnings of a fit come from the built model, after the argument checks.
 
 #368
 
@@ -66,31 +66,30 @@ Three tests of `opal_mcmc()` in `test-converged-at-bounds.R` now raise the new w
 
 ## Verification
 
-R 4.6.2. Head: fdf7c1e6, on `dev` 0163d856.
+R 4.6.2. Head: 7a2cf362, on `dev` 3c0a5322 (which has #354).
 
-* Full test suite at 83a30aec (four commits before the head): 14,204 expectations pass, 0 fail, 21 skips. Not repeated at the head.
+* Full test suite at 5272f824 (one commit before the head): 
 
 | Test file | Expectations passing | Seconds |
 | --- | --- | --- |
-| `test-bias-adjustment-config.R` (new) | 11 | 16 |
-| `test-bias-adjustment-defaults.R` | 43 | 53 |
-| `test-bias-adjustment-fixed.R` (new) | 63 | 11 |
-| `test-bias-adjustment-one-refit.R` (new) | 11 | 31 |
-| `test-bias-adjustment-shared.R` (new) | 19 | 8 |
-| `test-bias-adjustment.R` | 49 | 30 |
-| `test-opal-setup-catalogue.R` | 12 | 2 |
-| `test-spec-359-bias-adjust.R` | 68 | 53 |
-| `test-spec-359-messages.R` | 37 | 48 |
-| `test-spec-359-ramp.R` | 54 | 31 |
-| `test-spec-359-refits.R` | 38 | 45 |
-| `test-fit-start-warnings.R` (new; at 7a228c90) | 9 | 5 |
+| `test-bias-adjustment-config.R` (new) | 11 | 18 |
+| `test-bias-adjustment-defaults.R` | 43 | 59 |
+| `test-bias-adjustment-fixed.R` (new) | 63 | 10 |
+| `test-bias-adjustment-one-refit.R` (new) | 11 | 28 |
+| `test-bias-adjustment-shared.R` (new) | 23 | 8 |
+| `test-bias-adjustment.R` | 49 | 28 |
+| `test-opal-setup-catalogue.R` | 12 | 1 |
+| `test-spec-359-bias-adjust.R` | 68 | 48 |
+| `test-spec-359-messages.R` | 37 | 52 |
+| `test-spec-359-ramp.R` | 54 | 30 |
+| `test-spec-359-refits.R` | 38 | 54 |
+| `test-fit-start-warnings.R` (new) | 9 | 7 |
 | `test-spec-368-composition-no-catch.R` (at 7a228c90) | 31 | 43 |
 | `test-composition-no-catch.R` (at 7a228c90) | 28 | 10 |
 
 * Test-time rationale: the bias adjustment needs converged penalised fits and refits of them, so most tests use opakapaka, with one cached fit of each kind shared between the files (`helper-spec-359.R`); tests of rules and refusals use a small model (`helper-bias-small.R`). The `io_yft` warning test builds that model. Times are from a shared 4-core machine.
 * The `test-spec-` files were written from the issues and the design, without seeing the code. Some of their tests changed with the rule for b (deviations fixed at 0 now get 0, fixed elsewhere they keep their b) and one assertion was tightened. The fixed-initial-deviations and multistart tests now compare values of b that are not 0, on opakapaka. With the default of one refit, the `max_refits` test also checks which message a single short refit gives, and the test of steps sharing a deviation now expects the refusal.
 * `opal_bias_adjust()` with one check on the last refit gives the same estimates, `max_change`, record and validation as with a check on every refit (opakapaka, `"values"`, `"ramp"` and with phases; only the check's time stamp differs).
-* `git merge-tree`: no conflicts with `356-recruitment-deviations` 1261c5fb and `357-raw-inputs-osa-include` 8d05d4b9. #354 is now merged (`dev` 3c0a5322); not yet rebased on it. One conflict in `R/opal-validation.R`: both extract `.opal_diagnose_tolerances()` (identical here) and #354 adds `.opal_diagnose_start()` after it; take the `dev` side.
 * An independent review reproduced b_y (to 1e-14), the opakapaka column, and for the io-yft issue model the first fit, one refit and the settled B0. The C2 column and the io-yft ramp were measured once.
 
 ## NEWS

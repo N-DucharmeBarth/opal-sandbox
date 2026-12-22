@@ -118,6 +118,8 @@
 
 * 2026-12-22: PR D (#369): worker D done, branch `369-dm-rounding-message` on dev 3c0a5322. Reconciliation: 3 of 24 spec tests had samples ten times too large; the code is right (131 passed after the correction). Rulings on the open questions: the message says only what applies (no "too narrow" and no "combine bins" for a left-out sample alone); the way out names the cap too; fleets with lambda 0 as in 354. The swordfish figures sent to the parent included `addtocomp`: 57, 42, 7.4 and 35% are right; same fisheries. Next: wording, then Opus review.
 
+* 2026-12-22: PR C S4, S5, H2, H3 fixed at tmp-359-gemini-fixes 7a2cf362 (the warning compares with 1/m); short check by reviewer C and the suite at 5272f824 (89 of 106 files) running.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

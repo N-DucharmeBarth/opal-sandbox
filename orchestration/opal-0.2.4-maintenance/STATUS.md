@@ -110,6 +110,8 @@
 
 * 2026-12-22: 354 merged (upstream dev 3c0a5322); #356/#358 is open as PR 370. Rounding message is #369: branch `369-dm-rounding-message`. PR B rebased: tmp-357-gemini-fixes 5908d4a2 (one row of CONFIG-SPEC; range-diff otherwise unchanged), affected files being rerun. PR C: the two user decisions made and rebased: tmp-359-gemini-fixes 5272f824 (`R/opal-validation.R` to dev's side); review of them running.
 
+* 2026-12-22: PR B rebased and moved: 357-raw-inputs-osa-include at 5908d4a2; 10 affected files, 2765 passed, 0 failed, 5 skipped; merge-tree clean with 356 and the new 359. Sent to the parent.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

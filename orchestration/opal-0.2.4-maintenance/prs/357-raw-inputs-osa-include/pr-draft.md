@@ -36,8 +36,9 @@ The engine used to take a grid vector missing from the list from a variable of t
 
 R 4.6.2.
 
-* Full test suite (`NOT_CRAN=true`) at 53015712 merged with `dev` 0163d856: 14056 expectations passed, 0 failed, 20 skipped. The head, 8d05d4b9, adds the import of named length-bin fields and one help sentence; the import and length-grid test files pass there (1047 expectations).
-* `R CMD check --no-manual --ignore-vignettes`: with tests at c418504d, before the review fixes, and without tests at 1b64fd0f: 0 errors, 0 warnings, 2 notes. The notes are not from this change: `.renvignore`, and `head`/`tail` without an import in existing functions.
+* The head, 5908d4a2, is on `dev` 3c0a5322 (with #354). Ten test files on the length grid, the import, setup, OSA residuals and fit outputs pass there: 2765 expectations, 0 failed, 5 skipped.
+* Full test suite (`NOT_CRAN=true`) before the rebase: 14712 expectations passed, 0 failed, 20 skipped, on this branch merged with `dev` 0163d856, #354, #356 and #359. For this branch and `dev` 0163d856 alone: 14056 passed, 0 failed, 20 skipped.
+* `R CMD check --no-manual --ignore-vignettes`: (both before the rebase) with tests at c418504d and without tests at 1b64fd0f, after the review fixes: 0 errors, 0 warnings, 2 notes. The notes are not from this change: `.renvignore`, and `head`/`tail` without an import in existing functions.
 * A reviewer built 23 list variants and three stored fits at `dev` b69f483b and with the changes: all that built still build, with the same objective.
 * The new tests fail without the behaviour they cover, except the two "SDNR summary does not change" tests, which guard against regressions and pass on `dev` too.
 * The `?get_data` example was run in full, including the build.

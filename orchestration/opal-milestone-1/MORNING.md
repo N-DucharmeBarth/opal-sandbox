@@ -25,5 +25,5 @@ The user wants: a short summary of what happened, then actions and decisions wor
 * #307 reference harness: finished and reviewed (0d096b8b); all four models equal to opal 0.2.1.
 * PR 355: updated to f8adf92b with the Gemini fixes, checked; ready to merge when CI is green.
 * 0.2.4: a worker started on #359 and #368 (one PR); set-status.sh updated for the board.
-* PR 354: updated to df3bee12, re-check go. Merge it after 353: it needs a rebase then, which is being prepared.
+* PR 354: reviewed. The version on top of 353 is ready (tmp-354-after-353, 2466ffa5, full suite passes); I push it to the PR as soon as 353 is merged.
 * PR 353: updated to 05256d34 with the Gemini fixes, fix check go; ready to merge when CI is green. Merge 353 before 354.

@@ -273,3 +273,157 @@ splitting the summary test (N3), and the same skip count.
   characters. Lines 5, 36, 50 and 54 of that file are already over 100.
 
 **Verdict: ready** at `76106542`.
+
+## Fix check of the Gemini fixes (2026-12-22): `tmp-353-gemini-fixes` at `05256d34`
+
+One commit on `76106542` ("Gemini review fixes for the #337 follow-up (B1,
+S1-S4, N1-N3)"). It changes `R/opal-estimates.R`, `R/opal-legacy.R`,
+`R/opal-object.R`, `R/opal-setup.R`, `R/plot-meta.R`, CONFIG-SPEC, one Rd
+and two test files. Scope: that diff, its callers and the touched test files.
+The Gemini findings and the triage are in `gemini-review.md` and
+`gemini-triage.md`.
+
+### Binding rule: no objective, gradient or estimate changes
+
+`pkgload::load_all()` was run at `76106542` and at `05256d34` in separate
+processes, on three models: the opakapaka quickstart (`opal_from_legacy()`),
+the io-yft age model (`io_yft_age_sf_fit.rds` through `opal_from_legacy()`,
+`dt = 0.25`) and the quickstart with `fleet_2` mirroring `fleet_1`. For each,
+the engine `data`, `parameters`, `map`, `bounds`, the `identity` record, and
+`fn`/`gr` at the start were `identical()` between the heads. So was the
+recorded `sel_versions`. A quickstart fit (`newton_steps = 0L`) gives an
+identical `opt$objective` and `opt$par`.
+
+### Each fix reverted
+
+Each fix was reverted alone in its own worktree, then
+`test-selectivity-units.R` was run (`NOT_CRAN=true`):
+
+| Fix | Reverted | Result |
+| --- | --- | --- |
+| head | — | 36 tests, 0 bad |
+| B1 | the record checks (fleets, `dt`, length units) in `.opal_estimates_check()` | "checks dt, the length units and the fleets against the record (B1)" fails (4) |
+| S1 | `.opal_sel_recorded_versions()` trusts the record always | "a record made stale by opal_update(map =) ... (S1)" fails (4) |
+| S2 | fallback `version = version[k]`; no per-row slot guard | "a fallback row has no version ... (S2)" fails (2) |
+| S3 | `R/plot-meta.R`, `R/opal-object.R` back to `76106542` (the old derivation) | "the recorded selectivity versions are the adapter's ... (S3)" fails (the `by_partitions()` case) |
+| S4 | no `tryCatch()` around `.opal_adapter_context(cfg)` | the S4 test and the B1 test error (`opal_stage_versions` and so on, not `opal_estimates_config`) |
+
+N2 (test only): `test-io-yft-new-interface-refined.R` with
+`OPAL_EXTENDED_TESTS=true` passes (3 tests). Each chunk is now evaluated once,
+through `io_yft_chunk_code()`, so a broken `r-plot` chunk now fails the test
+(by reading). N3 (test only) is in the 36.
+
+### The three questions
+
+**1. Other ways a wrong `dt`, units or grid can reach an estimate.** None
+found.
+* The record path (`cfg = NULL`, `summary()`, `opal_compare()`) takes `dt`
+  and `length_units` from the record that `opal_obj(opal_setup(cfg))`
+  writes, and the grids from the engine's own `len_mid`, `min_age` and
+  `n_age`.
+* The engine data carry no `dt`: the adapter divides `min_age` by `dt`
+  (`opal-legacy.R:1134`) and writes no other `dt`-scaled field. So the record
+  is the only source of `dt`, and there is nothing to check it against.
+* `opal_read()`: a save and read round trip at the head gives an identical
+  table. An object saved at `76106542` and read at the head gives the same
+  labels as one made at the head.
+* `opal_from_legacy()`: the calendar `dt` the user gives defines the model,
+  and the record carries that same value. Ages in years follow it; that is
+  the model definition, not a mis-scaling.
+* `opal_update(data = )`: any data change drops the whole record
+  (`opal-lifecycle.R:49`), so the fit has engine labels and no stale grid.
+* The plots read only the #342 calendar fields of the record. No plot uses
+  `sel_versions` or a selectivity grid.
+* `opal_estimates(fit, cfg)` now refuses a `cfg` whose `dt`, length units or
+  fleet ids differ from the record (B1 test). A length-only model with
+  another `dt` is refused too. That is harmless: such a `cfg` is not the
+  fit's.
+
+**2. After `opal_update()`, can a fleet still get another fleet's label?**
+No path found.
+* Labels come from `opal_par_index()`'s cell (engine fleet `f`) and
+  `sel_version[f]`. Fleets with distinct versions always get their own.
+* Fleets that share a version are trusted only while their `map$par_sel` rows
+  have identical codes and their fixed `parameters$par_sel` values are equal.
+  Otherwise the result is `NULL`, which means engine labels.
+* Probed on the mirrored quickstart fit:
+  * `opal_update(parameters = )` that moves one fixed slot of `fleet_2` only:
+    `NULL`.
+  * `opal_profile(fit, "par_sel", element = 1L)`, which fixes the shared
+    element in both rows; `droplevels()` renumbers both rows alike: the record
+    is kept (`c("fleet_1", "fleet_1", "fleet_3")`).
+  * `opal_jitter()` returns start vectors, not objects, so there is nothing
+    to label.
+* A map that newly ties elements of fleets with different versions gives one
+  row labelled by the first version that uses it, as documented. The
+  `opal_compare()` labelling uses the reference's record for every fit (D1
+  above, documented).
+* One loss, not a wrong label: with `prior_mapped_only = TRUE`,
+  `opal_profile()` passes `data =` to `opal_update()`
+  (`opal-sensitivity.R:66`), which drops the record. The profile's fits then
+  have engine labels and no #342 calendar. This predates the PR for the
+  calendar, and the lambda defaults to `FALSE` on all three models.
+
+**3. Stored setups and objects from before `on_context`.**
+* `opal_obj()` reads `data$sel_versions` from the `opal_setup` object. A setup
+  made at `76106542` (no such field), passed to `opal_obj()` at the head,
+  gives `sel_versions = NULL`: engine labels, no error, no wrong label.
+* An `opal_obj` made at `76106542` keeps its old-derivation record. For every
+  configuration the verbs write, that record equals the adapter's (the S3 test
+  and the three-model check above). It reads correctly at the head.
+* Before this PR, only setups and objects from `dev` exist outside this
+  branch, and they have no `sel_versions`. No bundled `.rds` in `inst/extdata`
+  holds an `opal_setup` or a `configuration$setup` (scanned).
+* The adapter's only other caller is `opal_setup()` itself, through
+  `.opal_setup_inputs()`. `on_context` defaults to `NULL`, and the hook runs
+  before any engine field is built, with no side effect on the inputs (the
+  identity check above).
+
+### merge-tree
+
+`git merge-tree --write-tree 05256d34 origin/<branch>`:
+
+| Branch | Tip | Result |
+| --- | --- | --- |
+| `350-attach-retry` | `f8adf92` | clean |
+| `design-wave-3` | `52b9f1d` | clean |
+| `tmp-354-gemini-fixes` | `8b3a3c7` | 2 conflicts |
+
+The conflicts with `tmp-354-gemini-fixes`:
+* `R/opal-object.R:421`: this PR passes `data$sel_versions` to
+  `.opal_plot_tables()`; #354 adds `b0_origin` and `b0_init` after the same
+  call. Resolve by keeping both: this PR's call, then #354's lines.
+* `dev/CONFIG-SPEC.md` "Fit outputs": #354 edits the pre-follow-up text.
+  Resolve by taking this PR's text and replacing its last bullet ("The width
+  guard runs on `opal_estimates()`'s estimated rows ...") with #354's "The
+  width message is `opal_setup()`'s only (#347); `opal_estimates()` and the
+  plots do not repeat it."
+
+One semantic interaction merges cleanly but needs the same care:
+* #354 removes the `.opal_estimates_width_guard()` call from
+  `.opal_estimates_table()` and keeps the function, "with its tests, for
+  stage 1b".
+* After the merge, this PR's N3 test ("opal_estimates(fit) gives the
+  standard errors and the width message from the record") still passes,
+  because it calls the guard directly. Its title then claims what
+  `opal_estimates()` no longer does.
+* The S2 change to the guard's loop (`!is.na(version)`) would also be on code
+  that has no caller.
+* Whichever PR merges second should retitle that test (e.g. "... and the
+  width guard works from the record") and check the spec bullet.
+* The merged tree keeps the `on_context` hook (`opal-setup.R:115`,
+  `opal-legacy.R:893`).
+
+### Nits (new, not blocking)
+
+* `R/plot-meta.R:43`: the edited comment line is about 130 characters (not
+  reflowed).
+* `test-selectivity-units.R` S1 test: `fixed$map$par_sel <- factor(...)` edits
+  an object directly to test the helper. Fine for a unit test. The
+  `opal_update()` route is covered by the `un` half of the same test.
+
+**Verdict: go** at `05256d34`. B1 and S1-S4 are fixed, and each fix's test
+fails without it. No objective, gradient or estimate changed. No path to a
+wrong label or a mis-scaled estimate was found. Merging with
+`tmp-354-gemini-fixes` needs the two conflict resolutions above and the
+test-title fix.

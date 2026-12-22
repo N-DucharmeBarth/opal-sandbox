@@ -1,0 +1,18 @@
+opaka: fn 67665.4722335359 |g|max 27883.4 inf_fn NaN nonfinite_inf_gr 125 sim TRUE load 0.63
+opaka: fn 67665.4722335359 |g|max 27883.4 inf_fn 1.71236e+17 nonfinite_inf_gr 0 sim TRUE load 0.66
+opaka: fn 67665.4722335359 |g|max 27883.4 inf_fn 1.71236e+17 nonfinite_inf_gr 0 sim TRUE load 0.69
+ model                  label ref
+ opaka adrep-rec-vs-dev-opaka    
+ opaka adrep-rec-vs-dev-opaka    
+                                                                                          test
+ fixed=TRUE sel=batched zero_cells=TRUE lik=lean dyn=ops catch=pope_cap_scalar dyn_skip0=FALSE
+  fixed=TRUE sel=batched zero_cells=TRUE lik=lean dyn=ops catch=pope_cap_scalar dyn_skip0=TRUE
+          fn_ref         fn_test       fn_rel   gr_rel_max adrep_rel_max
+ 67665.472233536 67665.472233536 4.301135e-16 3.221011e-16  1.925835e-15
+ 67665.472233536 67665.472233536 4.301135e-16 3.221011e-16  8.441919e+03
+ inf_fn_ref inf_fn_test inf_gr_nonfinite simulate load
+        NaN 1.71236e+17                0     TRUE 0.66
+        NaN 1.71236e+17                0     TRUE 0.69
+EXACT PASS (<= 1e-10)
+Error: unexpected ')' in "nf_gr)"
+Execution halted

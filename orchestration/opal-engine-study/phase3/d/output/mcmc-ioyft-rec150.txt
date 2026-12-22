@@ -1,0 +1,12 @@
+leapfrog per iteration (sampling), by chain: 470.6667 263.5333 
+leapfrog per iteration (warm-up), by chain: 600.28 589.8 
+tree depth (sampling), by chain: 8.713333 8 
+divergent (sampling): 5 
+step size: 0.01686778 0.02100634 
+R-hat max -Inf median ; bulk ESS min Inf median 
+Error in -mon$Rhat : invalid argument to unary operator
+Calls: order
+In addition: Warning messages:
+1: In max(mon$Rhat) : no non-missing arguments to max; returning -Inf
+2: In min(mon$Bulk_ESS) : no non-missing arguments to min; returning Inf
+Execution halted

@@ -1,0 +1,91 @@
+diff --git a/R/dynamics.R b/R/dynamics.R
+index ccb671c..3f14c7e 100644
+--- a/R/dynamics.R
++++ b/R/dynamics.R
+@@ -231,6 +231,9 @@ do_dynamics <- function(data, parameters,
+     stop("`catch_units_f` must contain only 1 (weight) or 2 (numbers).", call. = FALSE)
+   }
+   if (is.null(bias_adj_y)) bias_adj_y <- rep(1.0, n_year)
++  if (isTRUE(getOption("opal.p3_dyn")) && inherits(sel_fya, "advector") && length(dim(sel_fya)) == 3L)
++    return(.p3_dynamics_ad(data, parameters, B0, R0, alpha, beta, h, sigma_r, M_a, spawning_potential_a, weight_fya,
++                           init_number_a, init_number0_a, sel_fya, bias_adj_y, skip0 = isTRUE(getOption("opal.p3_skip0"))))
+   fy <- first_yr_catch - first_yr + 1
+   n_age1 <- n_age - 1
+   S_a <- exp(-M_a / n_season)
+@@ -398,3 +401,76 @@ get_harvest_rate <- function(data, y, s, number_ysa, sel_fya, weight_fya) {
+   h_rate_a <- colSums(h_rate_fa)
+   return(list(h_rate_fa = h_rate_fa, h_rate_a = h_rate_a, penalty = tmp$penalty))
+ }
++
++
++# PATCH P3-dyn: tape-only population dynamics. Assumes selectivity and weight at age constant over years (true of opal_model()).
++# Per season: one matrix-vector product for the exploitable numbers of all fisheries, one for the harvest rate at age; the catch at age is
++# formed only for the (fishery, year) cells that a composition observation uses; the unfished trajectory is optional (REPORT/ADREPORT only).
++.p3_dynamics_ad <- function(data, parameters, B0, R0, alpha, beta, h, sigma_r, M_a, spawning_potential_a, weight_fya,
++                            init_number_a, init_number0_a, sel_fya, bias_adj_y, skip0) {
++  "[<-" <- ADoverload("[<-")
++  "c" <- ADoverload("c")
++  getAll(data, parameters, warn = FALSE)
++  fy <- first_yr_catch - first_yr + 1
++  n_age1 <- n_age - 1
++  S_a <- exp(-M_a / n_season)
++  eps_denom <- 1e-6
++  sel_fa <- RTMB::matrix(sel_fya[, 1, ], n_fishery, n_age); w_fa <- RTMB::matrix(weight_fya[, 1, ], n_fishery, n_age)
++  isw <- matrix(as.numeric(catch_units_f == 1), n_fishery, n_age)
++  sw_fa <- sel_fa * (isw * w_fa + (1 - isw))
++  tsel <- t(sel_fa)
++  need <- matrix(FALSE, n_fishery, n_year)
++  if (exists("lf_year_fi", inherits = FALSE) && !is.null(lf_year_fi) && exists("lf_fishery_f", inherits = FALSE) && isTRUE(lf_switch > 0))
++    for (j in seq_along(lf_fishery_f)) need[lf_fishery_f[j], lf_year_fi[[j]]] <- TRUE
++  if (exists("wf_year_fi", inherits = FALSE) && !is.null(wf_year_fi) && exists("wf_fishery_f", inherits = FALSE) && isTRUE(wf_switch > 0))
++    for (j in seq_along(wf_fishery_f)) need[wf_fishery_f[j], wf_year_fi[[j]]] <- TRUE
++  for (f in seq_len(n_fishery)) if (sum(catch_obs_ysf[, , f]) <= 0) need[f, ] <- FALSE   # comp_pred then uses number * sel
++  number_ysa <- array(0, dim = c(n_year + 1, n_season, n_age))
++  number_ysa[1, 1, ] <- init_number_a
++  spawning_biomass_y <- numeric(n_year + 1)
++  spawning_biomass_y[1] <- sum(number_ysa[1, 1, ] * spawning_potential_a)
++  if (!skip0) {
++    number0_ysa <- array(0, dim = c(n_year + 1, n_season, n_age)); number0_ysa[1, 1, ] <- init_number0_a
++    spawning_biomass0_y <- numeric(n_year + 1); spawning_biomass0_y[1] <- sum(number0_ysa[1, 1, ] * spawning_potential_a)
++  }
++  catch_pred_fya <- array(0, dim = c(n_fishery, n_year, n_age))
++  hrate_ysa <- array(0, dim = c(n_year + 1, n_season, n_age))
++  lp_penalty <- 0
++  for (y in seq_len(n_year)) {
++    for (s in seq_len(n_season)) {
++      if (y >= fy) {
++        N_ys <- number_ysa[y, s, ]
++        c_f <- catch_obs_ysf[y, s, ]
++        Nsum <- .opal_matmul(sw_fa, RTMB::matrix(N_ys, ncol = 1))[, 1] + eps_denom
++        F_f <- c_f / Nsum
++        tmp <- posfun(x = 1 - sum(F_f), eps = 0.001)
++        lp_penalty <- lp_penalty + tmp$penalty
++        hrate_ysa[y, s, ] <- .opal_matmul(tsel, RTMB::matrix(F_f, ncol = 1))[, 1]
++        for (f in which(need[, y] & c_f > 0))
++          catch_pred_fya[f, y, ] <- catch_pred_fya[f, y, ] + F_f[f] * sel_fa[f, ] * N_ys
++      }
++      if (s < n_season) {
++        number_ysa[y, s + 1, ] <- number_ysa[y, s, ] * (1 - hrate_ysa[y, s, ]) * S_a
++        if (!skip0) number0_ysa[y, s + 1, ] <- number0_ysa[y, s, ] * S_a
++      }
++    }
++    number_ysa[y + 1, 1, 2:n_age] <- number_ysa[y, n_season, 1:n_age1] * (1 - hrate_ysa[y, n_season, 1:n_age1]) * S_a[1:n_age1]
++    number_ysa[y + 1, 1, n_age] <- number_ysa[y + 1, 1, n_age] + (number_ysa[y, n_season, n_age] * (1 - hrate_ysa[y, n_season, n_age]) * S_a[n_age])
++    spawning_biomass_y[y + 1] <- sum(number_ysa[y + 1, 1, ] * spawning_potential_a)
++    if (!skip0) {
++      number0_ysa[y + 1, 1, 2:n_age] <- number0_ysa[y, n_season, 1:n_age1] * S_a[1:n_age1]
++      number0_ysa[y + 1, 1, n_age] <- number0_ysa[y + 1, 1, n_age] + (number0_ysa[y, n_season, n_age] * S_a[n_age])
++      spawning_biomass0_y[y + 1] <- sum(number0_ysa[y + 1, 1, ] * spawning_potential_a)
++    }
++    number_ysa[y + 1, 1, 1] <- get_recruitment(sbio = spawning_biomass_y[y + 1], rdev = rdev_y[y], B0 = B0, alpha = alpha, beta = beta, sigma_r = sigma_r, bias_adj = bias_adj_y[y])
++    if (!skip0) number0_ysa[y + 1, 1, 1] <- get_recruitment(sbio = spawning_biomass0_y[y + 1], rdev = rdev_y[y], B0 = B0, alpha = alpha, beta = beta, sigma_r = sigma_r, bias_adj = bias_adj_y[y])
++  }
++  ADREPORT(spawning_biomass_y)
++  if (!skip0) {
++    ADREPORT(spawning_biomass0_y); static_depletion_y <- spawning_biomass_y / B0; dynamic_depletion_y <- spawning_biomass_y / spawning_biomass0_y
++    ADREPORT(static_depletion_y); ADREPORT(dynamic_depletion_y)
++  }
++  list(number_ysa = number_ysa, number0_ysa = if (skip0) NULL else number0_ysa, lp_penalty = lp_penalty, catch_pred_fya = catch_pred_fya,
++       hrate_ysfa = NULL, hrate_ysa = hrate_ysa, catch_pred_ysf = NULL, spawning_biomass_y = spawning_biomass_y,
++       spawning_biomass0_y = NULL, static_depletion_y = NULL, dynamic_depletion_y = NULL)
++}

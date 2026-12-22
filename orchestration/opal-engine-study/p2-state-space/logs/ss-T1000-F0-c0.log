@@ -1,0 +1,10 @@
+[ss-T1000-F0-c0 8s hwm 0.41GB load 1.0] built 0.7s k=12000 fixed=12 tape 570148
+[ss-T1000-F0-c0 14s hwm 1.43GB load 1.0] first Hessian 5.3s class dsCMatrix nnz(lower) 101976 density 0.0013 bandwidth(natural order) 13
+[ss-T1000-F0-c0 14s hwm 1.43GB load 1.0] steady Hessian 0.02s
+[ss-T1000-F0-c0 15s hwm 1.43GB load 1.0] inner from truth: 8 its 0.3s val 131931.86
+[ss-T1000-F0-c0 15s hwm 1.43GB load 1.0] Cholesky class dCHMsuper nnz(L) 335790 (lower H nnz 101976; ratio 3.29) super=FALSE
+[ss-T1000-F0-c0 16s hwm 1.43GB load 1.0] inner from default init: 11 its 0.4s val 131931.86 err FALSE
+[ss-T1000-F0-c0 17s hwm 1.43GB load 1.0] outer 1: fn 0.4s gr 0.5s
+[ss-T1000-F0-c0 18s hwm 1.43GB load 1.0] outer 2: fn 0.4s gr 0.4s
+[ss-T1000-F0-c0 19s hwm 1.43GB load 1.0] outer 3: fn 0.4s gr 0.1s
+[ss-T1000-F0-c0 19s hwm 1.43GB load 1.0] done

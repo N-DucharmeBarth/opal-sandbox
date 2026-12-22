@@ -1,0 +1,6 @@
+== compress 0, load 0.93
+compress 0  load 0.93 
+after build: 21.6 s, rss 786 MB, hwm 1088 MB
+after objective call: value NaN, 65.6 s, rss 889 MB, hwm 9238 MB
+RESULT hwm_mb=9238 sec=65.6 value=NaN
+exit status 0

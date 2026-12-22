@@ -1,0 +1,32 @@
+ form d_logB0 joint_obj n_nonfinite_grad  max_hrate n_neg min_number lp_penalty
+  dev       0  18946.71                0 0.09245656     0   223.6226          0
+ laplace_from_rdev0 laplace_s load
+                 NA        NA 3.06
+ form d_logB0 joint_obj n_nonfinite_grad max_hrate n_neg min_number lp_penalty
+  dev    -0.3  19591.64                0 0.1540745     0    72.3461          0
+ laplace_from_rdev0 laplace_s load
+                 NA        NA 3.06
+ form d_logB0 joint_obj n_nonfinite_grad max_hrate n_neg min_number lp_penalty
+  dev    -0.6       NaN              309  2.913914   105  -869465.3    3670.37
+ laplace_from_rdev0 laplace_s load
+                 NA        NA 3.06
+ form d_logB0 joint_obj n_nonfinite_grad max_hrate n_neg min_number lp_penalty
+  dev    -0.9       NaN              309  3.953276   574    -437934   11941.91
+ laplace_from_rdev0 laplace_s load
+                NaN     44.49 3.02
+ form d_logB0 joint_obj n_nonfinite_grad max_hrate n_neg min_number lp_penalty
+  dev    -1.2       NaN              309   2.91229   835  -180373.5   8790.545
+ laplace_from_rdev0 laplace_s load
+                 NA        NA 3.02
+ form d_logB0 joint_obj n_nonfinite_grad  max_hrate n_neg min_number lp_penalty
+ full       0  18946.71                0 0.09245656     0   223.6226          0
+ laplace_from_rdev0 laplace_s load
+                 NA        NA 3.01
+ form d_logB0 joint_obj n_nonfinite_grad max_hrate n_neg min_number lp_penalty
+ full    -0.3  19591.64                0 0.1540745     0    72.3461          0
+ laplace_from_rdev0 laplace_s load
+                 NA        NA 3.01
+ form d_logB0    joint_obj n_nonfinite_grad max_hrate n_neg   min_number
+ full    -0.6 1.699409e+23                0 0.9993082     0 6.051754e-19
+  lp_penalty laplace_from_rdev0 laplace_s load
+ 1.69941e+23                 NA        NA 3.01

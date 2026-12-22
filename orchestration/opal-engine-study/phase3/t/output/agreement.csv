@@ -1,0 +1,15 @@
+"label","ref","d_obj","max_rel_par","max_abs_par","capped"
+"ioyft-lap-def-dev","ioyft-lap-def-dev",0,0,0,FALSE
+"ioyft-lap-def-rec","ioyft-lap-def-dev",-3.22539563057944e-07,0.00994952392038825,0.00100507076691943,FALSE
+"ioyft-lap-fast-dev","ioyft-lap-def-dev",6.46844800940016e-05,0.0104734582103832,0.0122731814911343,FALSE
+"ioyft-lap-fast-rec","ioyft-lap-def-dev",6.55523490422638e-05,0.0104822375984168,0.0123571868706176,FALSE
+"ioyft-step-fast-rec","ioyft-step-fast-rec",0,0,0,FALSE
+"ioyft-step-fast-walk","ioyft-step-fast-rec",-1.53038672578987e-06,0.000761272201880129,0.000151149016250685,FALSE
+"ioyft-pen-dev","ioyft-pen-dev",0,0,0,FALSE
+"ioyft-pen-rec","ioyft-pen-dev",-3.00315150525421e-08,3.96489903436928,0.000343683916164267,FALSE
+"wcpo-lap-def-dev","wcpo-lap-def-dev",0,0,0,FALSE
+"wcpo-lap-def-rec","wcpo-lap-def-dev",1.26574832393089e-07,0.000425821291106098,0.000110802175764313,FALSE
+"wcpo-lap-fast-dev","wcpo-lap-def-dev",-0.00415138688003935,0.991929881283912,6.57978676604219,TRUE
+"wcpo-lap-fast-rec","wcpo-lap-def-dev",-0.00550936102672495,0.991859315161592,6.57931867848224,FALSE
+"wcpo-pen-dev","wcpo-pen-dev",0,0,0,FALSE
+"wcpo-pen-rec","wcpo-pen-dev",1.37333699967712e-10,0.000706998021602051,5.75870320318472e-08,FALSE

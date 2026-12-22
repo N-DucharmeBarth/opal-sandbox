@@ -1,0 +1,9 @@
+wcpo base flags  load 1.00
+joint: build 19.0 s, objective 4087.16408, gradient median 0.0310 s (0.031 0.031 0.032 0.031 0.032), load 1.00
+tape lines 2863869 
+Laplace: build 14.4 s, first objective call 113.3 s (value 4029.144252, load 1.11)
+Laplace call 1: objective incl. inner solve 33.5 s, gradient 69.6 s, max|g| 23.32, load 1.02
+Laplace call 2: objective incl. inner solve 35.9 s, gradient 72.5 s, max|g| 23.31, load 1.00
+inner Hessian (spHess): first 9.7 s, then 9.6 s, 9.6 s
+peak resident set 2991 MB, load 1.00
+Laplace tape lines 2864032 

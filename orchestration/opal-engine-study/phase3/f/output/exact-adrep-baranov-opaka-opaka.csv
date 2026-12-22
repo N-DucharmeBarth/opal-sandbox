@@ -1,0 +1,2 @@
+"model","label","ref","test","fn_ref","fn_test","fn_rel","gr_rel_max","adrep_rel_max","n_adrep","n_dyn_depl","inf_fn_ref","inf_fn_test","inf_gr_nonfinite","simulate","load"
+"opaka","adrep-baranov-opaka","fixed=TRUE sel=batched zero_cells=TRUE dyn=walk catch=baranov_solve","fixed=TRUE sel=batched zero_cells=TRUE lik=lean dyn=ops catch=baranov_lean","67670.982286794","67670.982286794",0,3.66829030919696e-17,22.2356242701421,304,76,2.57862038337358e+32,2.57862346769408e+32,0,TRUE,0.83

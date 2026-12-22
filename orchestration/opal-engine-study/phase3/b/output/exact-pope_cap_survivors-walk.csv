@@ -1,0 +1,4 @@
+"model","label","options","fn_identical","gr_identical","fn_rel","gr_rel_max","load"
+"opaka","pope_cap_survivors-walk","catch=pope_cap_survivors;dyn=walk",TRUE,TRUE,0,0,1.04
+"ioyft","pope_cap_survivors-walk","catch=pope_cap_survivors;dyn=walk",TRUE,TRUE,0,0,1.04
+"wcpo","pope_cap_survivors-walk","catch=pope_cap_survivors;dyn=walk",TRUE,FALSE,0,7.65013052905772e-16,1.04

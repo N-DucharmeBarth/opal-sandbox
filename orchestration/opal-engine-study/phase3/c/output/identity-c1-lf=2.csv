@@ -1,0 +1,2 @@
+"model","label","options","fn_dev","fn_proto","fn_identical","gr_identical","fn_rel","gr_rel_max","same_par_names","load"
+"ioyft","c1-lf=2","purpose=estimation;lik=lean;zero_cells=TRUE","-507183.608906795","-507183.608906795",TRUE,TRUE,0,0,TRUE,0.84

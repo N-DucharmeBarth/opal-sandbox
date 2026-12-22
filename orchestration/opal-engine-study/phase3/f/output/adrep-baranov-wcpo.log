@@ -1,0 +1,13 @@
+wcpo: fn 4137.52083135711 |g|max 2636.06 inf_fn 2.28022e+37 nonfinite_inf_gr 0 sim TRUE load 1.15
+wcpo: fn 4137.52083135711 |g|max 2636.06 inf_fn 2.28022e+37 nonfinite_inf_gr 0 sim TRUE load 1.74
+ model              label
+  wcpo adrep-baranov-wcpo
+                                                                 ref
+ fixed=TRUE sel=batched zero_cells=TRUE dyn=walk catch=baranov_solve
+                                                                       test
+ fixed=TRUE sel=batched zero_cells=TRUE lik=lean dyn=ops catch=baranov_lean
+          fn_ref         fn_test       fn_rel   gr_rel_max adrep_rel_max
+ 4137.5208313571 4137.5208313571 2.198163e-16 5.002789e-15      125.2079
+ n_adrep n_dyn_depl  inf_fn_ref inf_fn_test inf_gr_nonfinite simulate load
+    1076        269 2.28022e+37 2.28022e+37                0     TRUE 1.74
+EXACT PASS (<= 1e-10)

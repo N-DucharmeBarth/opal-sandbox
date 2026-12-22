@@ -1,0 +1,12 @@
+ model K objective   resid_max resid_median resid_p99 max_hrate   lp_penalty
+  wcpo 2  4136.744 0.003029738 3.521741e-05 0.0012552 0.4260621 5.75231e-124
+    tape grad_s load
+ 3699682  0.037 0.75
+ model K objective    resid_max resid_median    resid_p99 max_hrate
+  wcpo 4  4137.521 1.799421e-05 1.917713e-08 5.883494e-06  0.426608
+    lp_penalty    tape     grad_s load
+ 6.099413e-124 4068773 0.04133333 0.88
+ model K objective    resid_max resid_median   resid_p99 max_hrate
+  wcpo 6  4137.523 1.061577e-07 1.164419e-11 2.65472e-08 0.4266096
+    lp_penalty    tape grad_s load
+ 6.100426e-124 4438815  0.052 1.01

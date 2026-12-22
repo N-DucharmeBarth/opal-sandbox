@@ -1,0 +1,7 @@
+worker 1/4 it 1: f 4030.345532 max|g| 0.0008681 [74 s]
+  column 1 [192 s]
+  column 5 [291 s]
+  column 9 [410 s]
+  column 13 [509 s]
+  column 17 [629 s]
+  column 21 [719 s]

@@ -1,0 +1,6 @@
+build s 20.679  n par 294  identical names: TRUE 
+fn 4087.164  max|gr| 0.1333999 
+gradient s: median 0.0230 (min 0.0200 max 0.0270); fn s median 0.0000; load 0.85
+Hessian s 17.25; eig range 0.000742 .. 3.9e+04; n neg 0; cond 5.26e+07; load 0.90
+tape lines 2863869  RSS MB 1315.789 
+bounds names head: log_B0 log_cpue_q log_cpue_q log_cpue_q log_cpue_q par_sel  n 294 

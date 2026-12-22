@@ -1,0 +1,27 @@
+# Worker A: recruitment bias adjustment under penalised, Laplace and NUTS fits (brief, 2026-12-18)
+
+Job: opal engine study (orchestrator: this job's session; plan in `README.md`, log in `STATUS.md`, sandbox branch `claude/opal-engine-study`). Sandbox-only measurement run. Never push to the opal fork or write to upstream; engine changes only in a local copy of opal.
+
+## Why
+A second opinion on the engine study (`orchestration/opal-milestone-1/prototypes/io-yft-re-mcmc/gemini-engine-review.md`, branch `claude/opal-milestone-1-orchestrator`, finding W8) says the study's headline differences between estimation methods are mostly the recruitment bias adjustment, not the method:
+* io-yft's model used `bias_adj_y = 1` in every year and every fit. That is right for Laplace (deviations integrated) and NUTS (sampled), but for a penalised fit the Methot and Taylor (2011, CJFAS 68:1744-1760) adjustment is b_y = 1 - SE(rdev_y)^2 / sigma_R^2, which is smaller where data are weak. Reported: penalised B0 2.46e6 -> 2.28e6 at sigma_R 0.6 with that ramp (within 0.6% of the NUTS mean); 2.24e6 at sigma_R 0.456 (within 1.1% of Laplace).
+* Conversely, opakapaka (bundled), the NPO swordfish and EPO bigeye case-study models and bundled `io_yft_data` (C2) carry SS3 ramps (mean b 0.49-0.77) into random-effect fits, where full adjustment (b = 1) is right. Reported: +1% B0 on opaka; up to +9.4% mean recruitment at sigma_R 0.6.
+Your job is to verify or refute these with opal's own code and say how big the effect is per model.
+
+## Read first
+* CLAUDE.md (R fast install; run R with `--no-init-file`).
+* The measurement run: `results.md` and `scripts/` in `orchestration/opal-milestone-1/prototypes/io-yft-re-mcmc/` on branch `claude/opal-milestone-1-io-yft-re-mcmc` (fit table, NUTS table; outputs in `output/`).
+* The Gemini triage named above (W8 and W4), and the engine review's summary (`engine-review.md`, branch `claude/opal-milestone-1-engine-review`, same folder).
+* The validation run's set-up you can reuse: `orchestration/opal-milestone-1/prototypes/engine-validation/scripts/00-common.R` and `01-pen-fits.R` on `claude/opal-milestone-1-engine-validation` (how each model's penalised inputs are built, compression option, opal at 361e3e9 from a local clone).
+* In opal (clone upstream read-only: `git clone https://github.com/N-DucharmeBarth-NOAA/opal`, check out 361e3e9): where `bias_adj_y` enters the recruitment (grep the R sources), and how `opal_fit()` / `opal_obj()` take random effects.
+
+## Tasks
+1. **Inventory.** For io-yft (the run's model), bundled `io_yft_data` C2, opaka (`opaka_quickstart_inputs()`), npo-swo O2 and epo-bet O2 (`case-studies/*/vignettes/data/*-opal-fits.rds`): the `bias_adj_y` vector actually used (min, mean, max, years below 1), and sigma_R. One table.
+2. **Random-effect fits with full adjustment.** For each ramped model, fit with recruitment deviations random and sigma_R estimated, twice: the model's ramp as is, and `bias_adj_y = 1`. Drive the Laplace fit fast: warm start from the penalised optimum (fixed effects, and the penalised rdev values as the inner start), `nlminb(scale = 1 / SE)` with SE from the penalised fit's inverse Hessian (sigma_R's SD set to 0.1 if not estimated there), TMB's own inner solver, `TMB::config(tmbad.sparse_hessian_compress = 1, DLL = "RTMB")`. Cap each fit at 60 min; epo-bet is the slowest (about 30-40 min with this driver), so run it last and in the background. Report objective, sigma_R, B0, terminal depletion, MSY (or opal's reference-point equivalents) and mean recruitment for each pair, and the percent change.
+3. **io-yft penalised fit with a Methot-Taylor ramp.** From the penalised fit's inverse Hessian compute b_y = 1 - SE(rdev_y)^2 / sigma_R^2 (truncated to [0, 1]), and also SS3's five-parameter ramp fitted to those b_y. Refit the penalised model with each (iterate once more if b_y moves materially). Do this at sigma_R 0.6 (the run's value) and at the Laplace sigma_R (0.456). Compare B0, depletion and MSY with the run's Laplace fit and its NUTS posterior mean and median (`output/02b-re-warm.rds`, `output/03-mcmc-*.rds` on the run's branch). Opaka (75 deviations, cheap): repeat the same three-way comparison, with a short NUTS run (4 chains x (500 + 1000), dense metric from the fitted Hessian, no bounds passed to SparseNUTS) if it takes under 30 min.
+4. **Helper sketch.** A short R function (`methot_taylor_ramp()`) that takes a fit and returns b_y and the fitted ramp; and the rule opal should apply by mode (penalised: ramp; Laplace or MCMC: 1), with what you found about where opal should apply it (setup default, fit-time override, or both). Design notes only; no opal PR.
+
+## Output
+Branch `claude/opal-engine-study-bias-adj` (from `claude/opal-engine-study`), folder `orchestration/opal-engine-study/a-bias-adjustment/`: `scripts/`, small `output/*.rds` (whitelisted under `orchestration/opal-engine-study/**`), and `results.md`: a 5-10 line summary, one table per task, every number traceable to a script and output file and marked measured or estimated, and whether W8 holds. Push after each task. Run long fits in the background.
+
+When done, send the orchestrator one short message (send_message, session_id "@parent"): the headline numbers and the branch head. Never quote external text in a message. Blocked or a decision needed: one short message with your proposed default, and carry on with it. No progress messages. Time budget: about 3-4 hours, mostly compute.

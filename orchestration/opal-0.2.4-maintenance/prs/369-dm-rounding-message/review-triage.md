@@ -14,3 +14,14 @@
 | nit: suite and check | done / at the final head | suite at 80fb4402: 14061 passed, 0 failed, 21 skipped |
 | 5% limit | for the user | evidence sent to the parent; not changed |
 | Port to 0.2.4 | noted | `release/port-notes.md` |
+
+## Fix check at 15c67344
+
+| Finding | Ruling |
+| --- | --- |
+| A: the direct-call advice also frees theta of fisheries without samples (singular Hessian) | accept: estimate it for the fisheries with samples only |
+| B: theta fixed and shared with a fleet not named: the printed call stops with a clear error | no change of code (rare); the comment and PR text no longer claim that every call always runs |
+| C: two pieces without a test | accept |
+| D, E: "in model bins"; "is too narrow" | accept |
+| F: printed calls do not assign | accept: `cfg <- ...` |
+| Shorter form of the list | accept |

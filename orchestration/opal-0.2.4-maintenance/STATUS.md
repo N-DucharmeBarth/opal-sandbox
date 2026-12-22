@@ -137,6 +137,8 @@
 
 * 2026-12-22: #369 full suite at 15c67344 (dev 2156b980): 94 files, 1390 tests, 14126 passed, 0 failed, 21 skipped. Extended tests of opal-setup and opal-legacy running; fix check pending.
 
+* 2026-12-22: #369 extended tests of opal-setup and opal-legacy: 1714 passed, 0 failed, 1 skipped. Fix check: blocking fault fixed; one should-fix left (direct-call advice on theta) and nits; worker D does them with a shorter list of fleets. Then a short check by me (message text only), PR branch, Gemini.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

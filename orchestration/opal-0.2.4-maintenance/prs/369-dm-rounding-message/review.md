@@ -139,3 +139,74 @@ A median also hides a fleet of which just under half the samples are badly affec
 ## Tests run
 
 `setup-start-messages` 37 tests, `spec-369-dm-rounding` 24, `opal-setup-catalogue` 4, `opal-legacy` 55: 0 failures, 0 errors, 1 skip. No existing test catches findings 1 to 4. Not run: the full suite and R CMD check.
+
+---
+
+# Fix check, head 15c67344 (`tmp-369-review-fixes`, base 2156b980), 2026-12-22
+
+**Verdict: nearly clean.** The blocking fault is fixed. One should-fix is left, in the advice for a direct call. The rest are nits. Line numbers are those of 15c67344. Scripts: `g.R`, `h.R`, `k.R`, `k2.R`, `mut2.sh` in `/tmp/claude-0/s/191430816612/scratchpad/r4/`.
+
+## The findings of the first round
+
+| Finding | State |
+| --- | --- |
+| 1, blocking: setup stops on an old import | fixed |
+| 2: theta not estimated everywhere | fixed for `opal_setup()`; for a direct call see A; one rare case, B |
+| 3: multinomial call does not run | fixed, lengths and weights |
+| 4: whose bins | fixed |
+| 5: "too narrow" | fixed in the message and the help |
+| 6: untested code | fixed: each piece now fails a test when removed |
+| 7: "1e+05" | fixed |
+
+## Should-fix
+
+### A. Direct call: "do not fix log_wf_tau in the map" also frees theta of fisheries without samples (verified)
+`R/composition-schemes.R`, `.opal_dm_rounding_message()`, the `direct` branch of `theta`.
+
+The map element is one vector for all fisheries. Taking it out of the map frees theta of every fishery, also of those with no samples of that type. Nothing then informs those values: `get_priors()` has a prior for `log_lf_tau` but none for `log_wf_tau`.
+
+Reproduction (`k.R`): Opakapaka data, lengths and weights of fisheries 1 and 3 only, both elements out of the map. Diagonal of the Hessian:
+
+| | Fishery 1 | Fishery 2 (no samples) | Fishery 3 |
+| --- | --- | --- | --- |
+| `log_wf_tau` | 0.525 | **0** | 0.0523 |
+| `log_lf_tau`, with `get_priors()` | 29.6 | 0.25 (the prior only) | 0.25 |
+| `log_lf_tau`, no priors | 29.4 | **0** | 0 (its samples round to 1 fish, which say nothing about theta) |
+
+A zero there makes the Hessian singular, so there are no standard errors. With `factor(c(1, NA, 2))` the free values all have curvature. The worker saw this for configurations and names the targets there; the direct text needs the same. It matters most for 0.2.4, where the direct text is the only one, and in models where few fisheries have weight samples.
+
+Suggested text: "and estimate `log_wf_tau` of the fisheries with samples (NA in the map for the others only)".
+
+## Nits
+
+* **B. Shared theta (rare; verified).** If theta is fixed and shares its value with a fleet that the message does not name, the printed call frees only one of the two, and `opal_setup()` stops: "Parameter 'length_comp_theta' elements sharing 's' differ in estimate." Reproduction: two fleets a and b, `share = "s"`, both fixed, only a affected (`h.R`). The error is clear and `share` was set by hand here. Adding the fleets that share to `target` would fix it.
+* **C. Two pieces of the new code are untested.** The tests in `test-setup-start-messages.R` still pass when `encodeString()` is replaced by plain quotes, and when the call names all affected fleets instead of only those with fixed theta. Both work now (see below). One test with a quote in a fleet name and one free fleet covers both.
+* **D. CONFIG-SPEC row**: "in model bins" should be "in the bins the likelihood reads" (the data's bins), the point of finding 4.
+* **E. `pr-draft.md`**: the first paragraph still says the fitted distribution "is too narrow". "Every printed call runs as printed" has exception B.
+* **F.** The printed calls return a changed `cfg` but do not assign it. `cfg <- parameter_values(...)` would be safer to copy.
+
+## What I checked
+
+1. **Old and odd lists.** The opal 0.0.3 list, with lengths and weights prepared by that version's own functions: whole fish set up with no message, and the objective equals the base (70327.3447882). 324 changed lists (each `lf_`/`wf_` field dropped, shortened, given an `NA` or doubled, and 60 random sets of 2 to 4 fields dropped): 258 set up at the base and the same 258 at the head. 400 random calls of `prep_lf_data()` and `prep_wf_data()` (sizes with NA, infinite, 3e9 and 1e-300, caps, odd `removal_switch_f`): same result or same error text as the base in all 400.
+2. **Does the guard hide a message that is due?** I found no such case in a list the engine can evaluate. The guard needs the fields the engine needs, with the engine's fallbacks. It covers the reading, not the writing of the text; nothing I tried made that part fail.
+3. **Theta call** (`h.R`). Printed only where the engine's map fixes theta of a named fleet, and only for those fleets. Checked: all fixed; one of two fixed; only the fleet without samples free; shared and free; shared and fixed among named fleets; imported shared maps; default preset estimated and fixed. In each case except B, the call frees exactly the named fleets.
+4. **Printed calls.** Run as printed for lengths and weights, with fleet names holding double and single quotes, double spaces, a backslash, a percent sign, brackets, a semicolon, a tab (lengths), accents and Japanese characters (lengths). In a C locale the accent is printed as an escape that parses back to the same name.
+5. **`removal_switch_f` missing.** The weight likelihood does not read it as "none removed": the model stops with "object 'removal_switch_f' not found". But the import does read it so (`R/opal-legacy.R:687`), and `prep_wf_data()` alone does not write the field. So the exception is right: no wrong message can come from it for a model that runs, and saying nothing would lose the message for a weight-only preparation.
+6. **Filter removed.** The adapter no longer filters on `use`. `removal_switch_f` and the fleets kept in the preparation cover it; fleets not fitted stay silent.
+7. **Nothing else changed.** Data, parameters, map, objective (18391.8513052806) and gradient for `io_yft_obs` are identical to the first-round base (3c0a5322; 2156b980 differs from it in documents only). One message per component.
+8. **Mutations** (`mut2.sh`, `test-setup-start-messages.R` only): removal filter 3 failing tests, 5% margin 1, `pmax` 1, stored cap 1, `tryCatch` 1, `n_fi` fallback 2, theta map 1, plain numbers 1, quoting 0, all fleets as target 0.
+9. **NEWS and help** agree with the code.
+
+## Opinion on the length of the message (not a finding)
+
+Yes, the shorter form is clearer. For `io_yft_obs` the message is 1,126 characters and says "median share lost to emptied bins" ten times. I would write the legend once:
+
+"Affected (median sample size, median share of fish lost): fishing_hd_1 (5, 11%), fishing_ll_1 (3, 40%), ..."
+
+* Keep words for samples left out, as they apply to few fleets: "fleet_1 (2.3, 58%, 1 of 75 samples left out)".
+* A fleet named only for a left-out sample has no share above 5%. Leave the share out there, "fishery 9 (304, 1 of 88 samples left out)", and drop it from the legend when no fleet has one.
+* Several tests and the CONFIG-SPEC row match the present wording and would change.
+
+## Tests run on 15c67344
+
+`setup-start-messages` 45 tests, `spec-369-dm-rounding` 24, `opal-legacy` 55: 0 failures, 0 errors, 1 skip. Not run: the full suite and R CMD check.

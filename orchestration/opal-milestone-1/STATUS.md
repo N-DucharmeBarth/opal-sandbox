@@ -892,3 +892,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 07:29 #296 ready to open after PR 367 (7697b614). DESIGN section 11: penalty and q prior questions added (52b9f1d4).
 - 2026-12-22 07:43 PR 355 fixes at tmp-355-gemini-fixes 3068ec8d; fix check with the round-2 reviewer.
 - 2026-12-22 07:49 0.2.4: worker on #359 + #368. assessment_example.rds item logged.
+- 2026-12-22 07:55 PR 355 fix check GO; last commit asked (3 tests, 2 guards; findings from the Opus fix check).

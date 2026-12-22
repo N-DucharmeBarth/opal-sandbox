@@ -32,3 +32,5 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | Methot-Taylor bias adjustment assumes a recruitment lambda of 1 and one deviation per step. `opal_bias_adjust()` refuses other lambdas (B0 would be off by 4-5% on Opakapaka) but runs with shared deviations (B0 1.8% high for pairs), with a note | `review.md` S3 and N3, `review-triage.md`, `prs/359-bias-adjustment/` on `claude/opal-0.2.4-orchestrator` | user decides: refuse shared deviations too until the reviewer's corrected formula is tested (correctness rule), and whether to add that formula later (#361) | user |
 | Stray comma, shared engine document, intro | Claude Doc | fixed | user or orchestrator |
 | CLAUDE.md snapshot note for DESIGN.md | CLAUDE.md says last refreshed 2026-12-10 | refreshed after the DESIGN PR | orchestrator |
+* #303 needs a comment (user posts; draft to write): `vulnerable_biomass` for a fleet has no defined time in stage 1b, so it stays a stage message; for an index it works. ENGINE-SPEC R45, Gemini S5 of 2026-12-22.
+* CONFIG-SPEC docs PR: do not edit the `share` passage of section 5.9, the #296 branch corrects it.

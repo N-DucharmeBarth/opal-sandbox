@@ -12,3 +12,10 @@ Issue text: `orchestration/opal-milestone-1/posting-2026-12-20/issue-D2-bias-adj
 
 ## Acceptance
 As in the issue. The io-yft number (B0 2.460e6 -> about 2.28e6 at sigma_R 0.6) is checked once and recorded in the notes; the package test uses opakapaka. No stored fit or vignette number changes. Vignettes and tests that now warn: list them; fix the vignette text only if a rendered page would show the warning.
+
+## Added 2026-12-22 (user decisions; they win over the text above)
+* An absent `init_bias_adj_a` stays 0 in 0.2.x. So the warning for random-effect and MCMC fits **also covers estimated or sampled initial deviations without the vector** (b = 0). The `opal_check()` note for that case is #358, in PR A: do not repeat it in the same call.
+* **Second issue in this PR, own commit:** composition samples in steps where their fleet has no catch. Text: `../../issue-draft-37-samples-without-catch-warning.md` (number to come). A classed warning from `opal_setup()` and from the start of a fit from a data list, once; no result changes; a row in the CONFIG-SPEC message catalogue.
+  * A fleet without any catch is not warned about: the engine already predicts its compositions from numbers at age and selectivity (`R/model.R`, `comp_pred_fya`). Use the engine's own rule for "no catch", including negative cells.
+  * PR #354 adds `.opal_setup_check_composition_samples()` after `.opal_setup_check_observation_timing` in the same list and reads the steps with `.opal_row_timing()`. Start from `upstream/dev` after #354 merges if it has; otherwise put the new check elsewhere in the list and record the conflict check.
+* Spec-test author: one for both issues (not the PR's worker).

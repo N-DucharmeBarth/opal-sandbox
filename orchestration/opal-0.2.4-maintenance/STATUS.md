@@ -4,7 +4,7 @@
 | --- | --- | --- | --- |
 | A #356 #358 | `356-recruitment-deviations` | | worker running |
 | B #357 #349 | `357-raw-inputs-osa-include` | | worker running |
-| C #359 | `359-bias-adjustment` | | waits for A |
+| C #359, samples without catch | `359-bias-adjustment` | | waits for A |
 | D release | `release-0.2.4` | | waits for A-C and the parent's OK |
 
 ## Log
@@ -17,6 +17,8 @@
 * 2026-12-22: user rule on recording decisions (README, "Recording decisions"). DECISION (orchestrator) #358 default rule -> NEWS, help pages, devlog at PR A's merge.
 * 2026-12-22: spec tests revised (tmp-356-spec-tests bf372e26: #356 11, #358 18).
 * 2026-12-22: **#358 default change ON HOLD** (parent): user to decide. Parent recommends keeping 0 in 0.2.4 and adding only the message (estimated initial deviations, no vector); the rule by estimation mode goes to contract v7 (#361). #356 goes on alone; the default-change work is kept on tmp-358-default. If 0 is kept, #359's warning for random or sampled deviations must also cover an absent vector.
+* 2026-12-22: DECISION (user) #358: absent `init_bias_adj_a` stays 0 in 0.2.x; message only; hold lifted. #359's warning covers random-effect and MCMC fits without the vector. Home: DESIGN §9 (opal PR 367), devlog (both done by the parent), NEWS in PR A.
+* 2026-12-22: DECISION (user) new for 0.2.4: `opal_setup()` warns about composition samples without catch (`issue-draft-37-...`, number to come). Goes into PR C with #359. Home: CONFIG-SPEC catalogue and NEWS in PR C.
 
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |

@@ -14,6 +14,7 @@ The user wants: a short summary of what happened, then actions and decisions wor
 1. Read and merge opal PR 367 (design); ENGINE-SPEC waits for it.
 2. Then open the ENGINE-SPEC PR (branch 296-engine-spec at 7697b614, reviewed twice; use the standard open command with prs/296-engine-spec/pr-draft.md on claude/opal-stage-1b-orchestrator, milestone 'Stage 1b: new engine'). It does not wait for the decisions.
 2a. Open the reference harness PR any time: `open-pr.sh 307` (schedule/), then its Gemini review (prompt in prs/307-reference-harness on claude/opal-stage-1b-orchestrator); a live run on the user's Windows machine is the most useful part. To confirm there: its CI job fails, not skips, when 0.2.1 cannot be installed. ENGINE-SPEC: `open-pr.sh 296`.
+2a'. 0.2.4: `open-pr.sh 357` (#357 and #349), then its Gemini review (prompt in prs/357-raw-inputs-osa-include on claude/opal-0.2.4-orchestrator).
 2b. Merge PRs 353, 354, 355 once each is announced as ready.
 3. Post the corrections on #351 and #364 (one command).
 4. Delete the archived fork branches, as N-DucharmeBarth, if not done.
@@ -27,3 +28,4 @@ The user wants: a short summary of what happened, then actions and decisions wor
 * 0.2.4: a worker started on #359 and #368 (one PR); set-status.sh updated for the board.
 * PR 354: reviewed. The version on top of 353 is ready (tmp-354-after-353, 2466ffa5, full suite passes); I push it to the PR as soon as 353 is merged.
 * PR 353: updated to 05256d34 with the Gemini fixes, fix check go; ready to merge when CI is green. Merge 353 before 354.
+* 0.2.4: the first PR (#357 wcpo_bet inputs, #349 OSA flag) is reviewed and ready to open.

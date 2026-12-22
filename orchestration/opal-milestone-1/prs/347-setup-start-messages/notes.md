@@ -18,3 +18,26 @@
 ## Review fixes (tmp-347-review-fixes, on 5cc4bbed)
 * B1 opal_diagnose returns the list with `passes = FALSE`, `start_finite` FALSE and `start` lines. B2 report failing: retried with multinomial compositions; B0 line needs no report (tested on io_yft B0/20 and a DM opakapaka). B3 key includes sex. B4: 5cc4bbed has the roxygen and CONFIG-SPEC text (git show --stat 5cc4bbed). S1 sum over fleets of the per-fleet maximum harvest rate, top fleets named. S2/S4 labels from the calendar (derived by `.opal_plot_meta()`; storing it failed the plots memory gate test). S3 `years`/`step_in_year` refuse a deviation map other than per_step. N1 one problem per fleet and type; N2 argument named; N3 origin wording; N4 guard kept with a comment; N5 `setup_dm_integerization` classed with a catalogue row; N6 doc sentence.
 * Full suite run on aaba78e: only failure was the plots-configured memory-gate test, fixed in the next commit and re-run (passes), plus catalogue test; R CMD check 0 errors, same warning/notes as before.
+
+## Gemini fixes (PR 354; fork branch tmp-354-gemini-fixes, from c32965f4)
+
+All in commit 8b3a3c7 (one commit); tests in `tests/testthat/test-setup-start-messages.R` (section "Gemini fixes"); each code-fix test fails on c32965f4 (checked by running the file against the old R/).
+
+| Finding | Fix | Test |
+| --- | --- | --- |
+| B1 diagnose loses its list under DM; tolerances swallowed | tolerances validated first; the report/runtime of the fallback is also used for the checks; without any report the observed-catch checks, `warnings` and `invalid_catch` are still given | "opal_diagnose() keeps its usual list under the Dirichlet-multinomial (B1)" |
+| S1 fallback switches a disabled component | only switches above 1 become 1; no rebuild when none changes (`.opal_start_report()`) | "the multinomial fallback changes only switches above 1 (S1)" |
+| S2 zero-weight terms blamed | judged by the weighted `_w` term where it exists; plain names printed | "a term whose weight is 0 is not blamed (S2)" |
+| S3 median n over rows outside the calendar | `.opal_setup_composition_steps()` shared by the samples check and the message | "setup_composition_n looks at the rows the model uses (S3)" |
+| S4 integerisation message for unused fleets; test skipped on CRAN | message reports fleets fitted in the component (internal option set by the adapter, direct prep calls unchanged); `skip_on_cran()` dropped | "the integerisation message leaves out fleets that are not fitted (S4)" |
+| S5 infinite B0 hidden; gradient not named | B0 line also for Inf/NaN (no origin); a line names the elements of a non-finite gradient when the objective is finite (start check passes value and gradient) | "an infinite B0 start is named, and a non-finite gradient too (S5)" |
+| S6 #352 note missing in help | `weights()` / `opal_config_likelihood` / `prep_lf_data`, `prep_wf_data` (observed side was already right; the predicted-side note added) | "the add_to_comp note is in the user-facing help (S6)" |
+| S7 sexes pooled in the example; wording | example limited to the first sex with several; "step 12" vs "N steps: ..."; "one sample"; spec row | "samples of one sex are the example, ... (S7)" |
+| N1 | 0.2.0 multi-season label "year y, season s of n"; rates to 3 digits | "a step without a calendar ..." |
+| N2 | "(only 2001)", "(only 1: dt = 1 has one step per year)" | "a one-year model's range errors ..." |
+| N3 | origin "user" wording names `init_from()` | "a non-finite start names ..." |
+| N4 | one `years =` example each in `parameter_values()` and `priors()`; pointer in `opal_config_parameters` | (docs) |
+| Spec decision 2026-12-20 | CONFIG-SPEC 5.9 and the `deviations` row: indexed by the spawning step | (docs) |
+| Design questions 1, 2 | not here: OPEN-ITEMS, stage 1b (#361) | |
+
+Not reproduced / changed differently: none not reproduced. S6's remark that `lf_addtocomp` is added to observed proportions only for Dirichlet is not what the code does (`R/composition-schemes.R` adds it to every observed row), so the observed-side text stays and the predicted-side note is added.

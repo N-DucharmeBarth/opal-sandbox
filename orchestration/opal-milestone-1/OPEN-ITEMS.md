@@ -43,3 +43,4 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 * With #361: the return shape of `methot_taylor_ramp()` once deviations are a linear map (Gemini on #359, question 2).
 * SS3 converter and its guide: say that opal's Dirichlet-multinomial adds the constant to the predictions only, where SS3 adds addtocomp to the data too, so a comparison with an SS3 model that uses a large addtocomp differs (user, 2026-12-22).
 * #361 must include: the bias adjustment of deviations shared by several steps, derived and tested (0.2.4 refuses them; user, 2026-12-22).
+* 0.2.x: the infeasible-catch penalty adds the fleets' rates and can set the lower limit of B0 in profiles and MCMC (WCPO bigeye). A sentence in the help of opal_profile() and opal_mcmc() for 0.2.4 or later; the engine changes in stage 1b.

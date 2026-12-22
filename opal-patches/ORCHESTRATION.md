@@ -240,14 +240,22 @@ These replace the older sections above where they differ.
 * **Models.** Workers and test authors run on Sonnet by default; Opus for PRs
   with real design choices, named to the user. Pre-PR reviewers are Opus. CI
   and comment reading is Haiku.
+* **A fresh orchestrator once per wave**, and a fresh CI reader. The old one
+  writes a handover (state, open items, how the user likes to work) and tests it
+  by having the new session say what comes next from the files alone.
 * **Sessions.** One worker per PR, archived at merge. The reviewer of the
   final head is kept until the PR merges, for fix checks.
-* **Reviews before a PR opens**: the v2 reviewer prompt below. Fixes go to a
-  `tmp-*` branch. The PR branch moves only after the fix check: by the same
+* **Before any review** the worker runs the memory benchmark cases when the
+  change affects building or fitting a model, and the extended tests for what
+  it touches (`OPAL_EXTENDED_TESTS=true`), and puts the numbers in its notes.
+* **Reviews before a PR opens**: one Claude review with the v2 prompt below,
+  then Gemini. The same Claude reviewer checks the fixes to both. A second
+  Claude review is the fallback when the user cannot run Gemini within a day or
+  so. Fixes go to a `tmp-*` branch. The PR branch moves only after the fix check: by the same
   reviewer for code, by the orchestrator for text or tests only.
 * **External reviews.** Gemini reviews code PRs. The user runs it by hand, up
   to three at a time, from `prs/<branch>/gemini-review-prompt.md`, which states
-  R 4.6.2. Documentation-only and test-only PRs get an Opus round instead.
+  R 4.6.2. Documentation-only and test-only PRs get one Opus review instead.
   Copilot reviews again from 1 January 2027.
 * **Engine changes** get a readability check against the rule in DESIGN.md §2.
 * **After every merge**: `git merge-tree --write-tree upstream/dev <branch>`
@@ -324,7 +332,8 @@ These replace the older sections above where they differ.
 > notes/draft to `<sandbox branch>`. Do not edit `NEWS.md`: put the NEWS entry
 > in `pr-draft.md`. Credit borrowed code, equations and ideas where you use
 > them. State the size of any statistical approximation. Verify once (tests,
-> `R CMD check`, render what you touch).
+> `R CMD check`, render what you touch), and run the memory cases and extended
+> tests that your change can affect before you report it ready.
 > Send the orchestrator (<id>) exactly one message when the branch is ready or
 > you are blocked, plus at most one early message with design questions
 > (including any conflict with DESIGN.md) and the defaults you are proceeding

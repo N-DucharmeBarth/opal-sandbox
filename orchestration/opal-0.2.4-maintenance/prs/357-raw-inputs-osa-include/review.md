@@ -120,3 +120,30 @@ Fix: one test that a complete, off-grid list keeps its vectors and objective; an
 | Tests inside the check (without `NOT_CRAN`) | 13132 passed, 0 failed, 89 skipped, 36 warnings |
 
 The suite was run with `testthat::test_dir()` on an installed copy, not `devtools::test()`. The notes are `.renvignore`, and `head`/`tail` without an import in functions this PR does not touch. None of the PR's new tests is skipped in the plain run. `test-length-grid.R` took 12 s and the new spec file 48 s.
+
+## Fix check (5b0bbd05 on `tmp-357-review-fixes`, 2026-12-22)
+
+**Clean: 0 blocking, 0 should-fix, 2 new nits.** S3 is left for the release, as ruled.
+
+| Finding | Result | Check |
+| --- | --- | --- |
+| S1 | fixed | `?get_data` calls only `"opal_baseline"` ready and points to `opaka_quickstart_inputs()`. `opal_baseline` built from its two lists in the review (4087.164), and existing tests build it (`helper-opal-baseline.R`, `test-cleanup-338.R`) |
+| S2 | fixed | the article reference is gone; the other two help pages have none |
+| S4, complete grid | fixed | mutant that checks and refills a complete grid: the new test fails |
+| S4, `Inf` index residual | fixed | mutant with `residual[!include] <- NA_real_`: the test now fails |
+| N1, N2 (corrected rule) | fixed as ruled | mutants without the edge-length test, without the `n_len` test, and with a refusal instead of leaving the list alone: the new test fails for each |
+| N3, N4, N5 | fixed | text read; `man/` matches a fresh roxygen run |
+
+**Does anything that builds at b69f483b change?** I built 23 variants of `opal_example_inputs()` (weight and selectivity at age supplied) at base and at the fix:
+* edges of different lengths, `n_len` wrong, absent, `NA`, text or of length 2;
+* `NA`, uneven, integer, matrix, named and `Date` edges; one bin; no `len_bin_*`; one or all vectors absent; compositions on.
+
+Every variant that builds at base builds now with the same objective to 10 decimals. The only differences are the three lists without an edge vector, which failed and now build.
+
+Stored fits written at base without `len_mid` (plain, `len_upper` one longer, `n_len` one higher) are read and rebuilt with the same objective, unchanged. `opal_update(x, data = x$data)` clears the fit only for the plain one, as `pr-draft.md` says.
+
+**New nits**
+* **N6. One accidental exception (verified).** At base, a grid vector missing from the list is taken from the user's workspace if a variable of that name exists there. With other edges in the workspace, the list without a grid gave 111.7910 at base and gives 111.6151 now, from its own `len_bin_*`. A list whose `len_bin_*` are not usable would now be refused (from the code, not run). With `len_mid` absent, no weight supplied and another `len_mid` in the workspace, 111.2645 became 111.1610. The new behaviour is the right one, since such a result depended on the session. No code change; at most, qualify "No list that builds today is refused" and "No objective value changes" in `pr-draft.md`.
+* **N7. `R/length-grid.R:19`**: the edited comment line is over 100 characters; rewrap it.
+
+**Runs, one R job at a time.** `length-grid`, `osa-residuals`, `data-accessors` and `biological-validation`: 370 expectations, 0 failed. No full suite: the fix changes one branch of the fill, reached only by lists without `len_mid`. I did not repeat the `R CMD check` without tests that `pr-draft.md` reports at this commit. Apart from N6, `pr-draft.md` agrees with the code.

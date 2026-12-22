@@ -1,9 +1,9 @@
-# Fill a missing length grid, document `wcpo_bet` as raw inputs (#357), and make `include` in the OSA table mean "has a residual" (#349)
+# Raw wcpo_bet inputs and missing length grids (#357); include flag of opal_osa() residuals (#349)
 
 Closes #357
 Closes #349
 
-Commits: one per issue, the spec tests for #349, and the review fixes.
+Commits: one per issue, the spec tests for #349, the review fixes, and a wrapped comment.
 
 ## Changes
 
@@ -27,11 +27,13 @@ No objective value changes, and the scientific contract stays v6. The OSA residu
 
 No list that builds today is refused. One thing changes for a list without `len_mid` that builds today (possible only with weight and selectivity at age supplied): for a stored fit of such a list, `opal_update(x, data = x$data)` adds `len_mid`, so the data differ and the fit is cleared. Before, the fit was kept.
 
+The engine used to take a grid vector missing from the list from a variable of the same name in the user's workspace, if there was one. Such a list gave an objective that depended on the session; it now gets its own grid.
+
 ## Verification
 
 * Full test suite (`NOT_CRAN=true`) at c418504d: 13931 expectations, 0 failed, 0 errors, 20 skipped, 36 warnings.
 * `R CMD check --no-manual --ignore-vignettes` at c418504d: 0 errors, 0 warnings, 2 notes; its tests (without `NOT_CRAN`): 13132 passed, 0 failed, 89 skipped. The notes are not from this change: `.renvignore`, and `head`/`tail` without an import in existing functions.
-* At 5b0bbd05, after the review fixes: `test-length-grid.R` 52 expectations and `test-osa-residuals.R` 157, 0 failed; `R CMD check` without tests: 0 errors, 0 warnings, 2 notes. The full suite was not run again.
+* At 5b0bbd05, after the review fixes: `test-length-grid.R` 52 expectations and `test-osa-residuals.R` 157, 0 failed; `R CMD check` without tests: 0 errors, 0 warnings, 2 notes. A reviewer then built 23 list variants and three stored fits at b69f483b and at 5b0bbd05: all that built still build, with the same objective (370 expectations of touched and related tests, 0 failed). The head a4654576 only wraps a comment. The full suite was not run again after c418504d.
 * The new tests fail without the behaviour they cover, except the two "SDNR summary does not change" tests, which guard against regressions and pass on `dev` too.
 * The `?get_data` example was run in full, including the build.
 

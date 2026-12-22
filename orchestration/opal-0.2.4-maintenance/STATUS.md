@@ -3,7 +3,7 @@
 | PR | Branch | Head | State |
 | --- | --- | --- | --- |
 | A #356 #358 | `356-recruitment-deviations` | ed97863a | Opus pre-PR review running (`/home/user/opal-r2`) |
-| B #357 #349 | `357-raw-inputs-osa-include` | c418504d (fixes 5b0bbd05) | fix check by the reviewer running |
+| B #357 #349 | `357-raw-inputs-osa-include` | a4654576 | READY, sent to the parent; wants Gemini |
 | C #359, #368 | `359-bias-adjustment` | | Sonnet worker running (`/home/user/opal-c`); #359 first, #368 on #354 |
 | D release | `release-0.2.4` | | waits for A-C and the parent's OK |
 
@@ -40,6 +40,7 @@
 * 2026-12-22: PR B review: 0 blocking, 4 should-fix, 5 nits (`review.md`, `review-triage.md`); suite 13931, 0 failed; check 0/0/2 notes. The port of #357 to main needs hand work (`release/port-notes.md`).
 
 * 2026-12-22: PR B fixes at tmp-357-review-fixes fef74b4b. My N2 ruling reversed (it refused lists that build today); worker corrects, then the fix check.
+* 2026-12-22: PR B fix check clean (2 nits, done); PR branch at a4654576; sent to the parent. Findings by source: spec tests 0, Opus review 4 should-fix + 5 nits, fix check 2 nits.
 
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |

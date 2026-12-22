@@ -3,7 +3,7 @@ You are an independent code reviewer for the R package opal (fisheries stock ass
 Setup (in a terminal). Use R 4.6.2 (the version opal's CI and the sandbox use).
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-357 && cd opal-review-357
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 357-raw-inputs-osa-include
-  git diff origin/dev...fork/357-raw-inputs-osa-include     # the change (head @HEAD@, base b69f483b)
+  git diff origin/dev...fork/357-raw-inputs-osa-include     # the change (head a4654576, base b69f483b)
   git checkout fork/357-raw-inputs-osa-include
 Read the diff in full and the code around it, plus dev/DESIGN.md §2 and §5-7 and dev/CONFIG-SPEC.md. Read the PR description on GitHub only after you have written your own findings. If R is available, run devtools::test(filter = "length-grid|osa|opal-setup|opal-baseline"), and reproduce any claim you make.
 

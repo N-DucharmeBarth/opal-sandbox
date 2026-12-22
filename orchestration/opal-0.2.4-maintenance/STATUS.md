@@ -24,6 +24,9 @@
 * 2026-12-22: DECISION (user) statistical correctness overrides computational gains unless explicitly over-ruled. Home: DESIGN §2, CONTRIBUTING (opal PR 367, parent); in `worker-rules.md` and the #359 brief for this wave. Every reviewer prompt includes it.
 * 2026-12-22: PR B ready at a2658c7f (suite 0 failed, check 0/0/2 notes, merge-tree clean with 353-355). Rulings: `assessment_example.rds` is not refreshed (nothing reads the old `include`; NEWS says stored OSA results keep it until `opal_osa()` is re-run); `test-length-grid.R` (75 s) to be cut; `?wcpo_bet_data` corrected in the PR. LEFTOVER: refresh `assessment_example.rds` at its next regeneration (parent's OPEN-ITEMS). C started without waiting for A: #358 no longer changes what #359 builds on.
 
+* 2026-12-22: #349 reconciled: tmp-349-reconcile da6593f0 (8 spec tests to add as their own commit once the worker has amended PR B).
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |
+| #349 | 10 | 0 | 8 | 2 | 0 |

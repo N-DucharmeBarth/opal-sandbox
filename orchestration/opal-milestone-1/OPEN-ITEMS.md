@@ -18,10 +18,11 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | #358: comment that the default stays 0 and only the message is added | `comment-358-keep-default.md` | posted | user |
 | CONFIG-SPEC.md: 10 gaps between decisions and text | `prs/design-wave-3/config-spec-gaps.md` | each row fixed where it says; a docs PR for the rest once PRs 353 and 354 are merged | orchestrator |
 | #340 dates: starts 19 Feb, but its reference fits must exist before the old engine goes (#309, 15-22 Feb) | `schedule/dates.tsv` | dates changed on the board | orchestrator, user runs |
-| Eight decisions for ENGINE-SPEC (#296) | `prs/296-engine-spec/lead-decisions.md` on `claude/opal-stage-1b-orchestrator` | user answers; written into ENGINE-SPEC, DESIGN.md section 9 and the devlog the same day | user, then 1b orchestrator |
 | #364: the multinomial saving does not come from skipping zero cells (0.2.0 adds a constant to the data, so no cell is zero) | `issue-draft-comment-364.md` on `claude/opal-stage-1b-orchestrator` | comment posted | user |
 | Engine report and shared document repeat the #364 attribution | `engine-study-plan.md`, Claude Doc | both corrected | orchestrator |
 | Double-normal joiners: note in the documentation that the age-based curve depends slightly on the step length (up to 0.0016) | decided 2026-12-22 | in CONFIG-SPEC section 10 (docs PR after PRs 353 and 354), DESIGN section 11 and the help page; looked at in stage 5 | orchestrator |
 | #351: the posted comment recommends the rejected bound | `orchestration/opal-stage-1b/issue-draft-comment-351.md` on `claude/opal-stage-1b-orchestrator` | correction posted, together with the #364 one | user |
+| Dirichlet-multinomial rounds data to whole fish: biased for small n (SD 1.6 at n = 5, 3.5 at 20, true 4.0), and it is the default preset's likelihood today | ENGINE-SPEC 13.2, DESIGN section 11 | user decides for stage 1b, and whether 0.2.4 or stage 1a needs a warning or fix | user |
+| Prior of a shared value counted once per element (SD 2 acts like 1.2 or 1.0) | ENGINE-SPEC 13.2, DESIGN section 11 | user decides, before #300 | user |
 | Stray comma, shared engine document, intro | Claude Doc | fixed | user or orchestrator |
 | CLAUDE.md snapshot note for DESIGN.md | CLAUDE.md says last refreshed 2026-12-10 | refreshed after the DESIGN PR | orchestrator |

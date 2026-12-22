@@ -46,3 +46,10 @@ Decisions, one at a time, in this order (recommendation first):
 Later, not blocking: what blue shark needs from stage 9 in April; steepness on a limited scale before MCMC without bounds; penalty for Pope catch; order of spawning and settlement.
 
 Merging: 354 when its checks are green. 367 stays unmerged until announced. 307, 356, 357 and 359 are being fixed after Gemini.
+
+### 307: ready, one Windows check first (Git Bash, about 2 minutes)
+
+```bash
+cd ~ && git clone --branch 307-reference-harness https://github.com/N-DucharmeBarth/opal opal-307-check && cd opal-307-check && Rscript --no-init-file dev/install-reference-library.R ../opal-307-check-lib && OPAL_REFERENCE_LIBRARY="$(cygpath -m ~/opal-307-check-lib)" NOT_CRAN=true Rscript --no-init-file -e "testthat::test_local(filter = '^reference')"
+```
+Expected: 0 failures, 3 skips. Then `bash open-pr.sh 307`.

@@ -916,3 +916,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 USER away for a few hours; decisions wait. DESIGN corrections from the Gemini review at fork tmp-367-gemini-fixes 884edc94 (one commit on 52b9f1d4). The two open answers go in on top, then a short review, then the PR branch.
 - 2026-12-22 354 (ad91297e) merged with dev 0163d856, run here: 13547 passes, 0 failures, 19 skips (benchmark files left to CI).
 - 2026-12-22 16:30 #296 text with the design-review findings at 7189c67e (checked independently by its orchestrator's reviewer); merges cleanly with the corrected DESIGN (884edc94). Waits for 367. B3.3 is an open question there.
+- 2026-12-22 17:20 #307 READY TO OPEN at b8568bf3 (Gemini findings fixed, final-head review done). The two Windows fixes still need one run on the user's machine (about 2 minutes); command in MORNING.md.

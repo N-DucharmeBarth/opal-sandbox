@@ -492,3 +492,23 @@ Base `b69f483b` against `8b3a3c70`:
     `at_bounds_labelled`;
   * 337-followup's tests add no expectation of a width message from
     estimates.
+
+## Re-check: fork `tmp-354-gemini-fixes` at `df3bee12` (one commit on `8b3a3c70`)
+
+Verdict: **go.** Scope: that commit only; the full suite was not rerun.
+
+* **G1 fixed.** The option is set in `.opal_prepare_reporting()` around one
+  prep call. On `opal_baseline` with recomputed length and weight
+  compositions it is set inside each call (length 8:14; weight 1-4, 6, 7,
+  15) and `NULL` after a normal exit, and after an error or an interrupt
+  forced in either the length or the weight call. A direct `prep_lf_data()`
+  afterwards gives its message ("skipped 302 observations ...").
+* **G2 fixed.** Mutants, `test-setup-start-messages.R`, `NOT_CRAN=true`:
+  no-report branch back to `NULL`s, 4 expectations fail; top-level
+  tolerance check removed, 1 fails (both in the G2 test); the new
+  `on.exit()` removed, 2 fail (G1 test).
+* **CONFIG-SPEC 5.9** states the spawning-step rule once.
+* `test-setup-start-messages.R`: 29 of 29 with `NOT_CRAN=true`; plain run
+  0 failed, 10 skipped (the G1 test runs, the G2 test skips).
+* Against base `b69f483b`: `fn` and `gr` at the start (opal_baseline,
+  opakapaka, io_yft) and the opakapaka fit's estimates are `identical()`.

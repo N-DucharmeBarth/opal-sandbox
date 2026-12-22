@@ -10,15 +10,15 @@ Figures and sources: `figures.md`. Costs are the tool's list-price estimates in 
 * **Orchestration is the largest cost**, not the code: the top-level orchestrator about $553 and three sub-orchestrators about $383, against $149 for all workers and $100 for the pre-PR reviewers.
 * **CI found what local runs could**: the memory limit on two PRs (344, 354), after the reviews.
 * **The separate test author** found 2 real bugs in #359 and none in #307, #349, #356 and #338.
-* **Conflicts between parallel PRs** cost four extra rounds; most were in one table of CONFIG-SPEC.
+* **Conflicts between parallel PRs**: six rebases. Four were in code (two of them small), one of these also in CONFIG-SPEC; one was only in a CONFIG-SPEC table row; one only in a help text. An earlier version of this file said that most were in one CONFIG-SPEC table, which was wrong.
 
-## Proposed changes (each needs the user's yes or no)
+## Changes put to the user, and the answers (2026-12-22)
 
-1. **Gemini straight after the pre-PR review; no second Claude review** for code PRs. Documentation and test-only PRs keep one Claude review.
-2. **Memory, extended tests and timing before the review.** The worker runs the memory benchmark cases it can affect and the extended tests, and puts the numbers in the notes.
-3. **A fresh orchestrator per wave.** The rule exists and was not followed: this session has run since 13 December. The next one starts from the files. The CI reader is also replaced each wave; the present one re-reads about 660,000 tokens of its own history for each check.
-4. **Separate test authors only where rules can be tested**: new statistical rules, new user-facing functions, engine code. Not for small fixes.
-5. **One PR at a time edits a shared specification table.** Other PRs put their rows in `pr-draft.md`, and the documentation PR at the end of the wave adds them.
+1. **Gemini straight after the first Claude review; no second Claude review** for code PRs. ADOPTED, with a fallback: a second Claude review when the user cannot run Gemini within a day or so. The first reviewer checks the fixes to both. Documentation-only and test-only PRs keep one Claude review.
+2. **Memory check and extended tests before the review.** ADOPTED. The worker runs the memory cases when a change affects building or fitting a model, and the extended tests for what it touches, and puts the numbers in the notes.
+3. **A fresh orchestrator per wave.** ADOPTED. First handover after 0.2.4 is released, before the stage 1a wave of 2 January. It includes how the user likes to work. The CI reader is replaced at the same time.
+4. **Separate test authors only for statistical rules, new user-facing functions and engine code.** DECLINED: they stay on every code PR with a specification.
+5. **One PR at a time edits a shared specification table.** WITHDRAWN: it rested on the wrong statement about conflicts, and CONFIG-SPEC rows belong in the PR that implements them.
 
 ## Already adopted in this wave
 

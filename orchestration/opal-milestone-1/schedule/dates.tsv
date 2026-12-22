@@ -1,40 +1,40 @@
 # issue	start	target	group
-353	2026-12-22	2027-01-08	wave 3: PR, Gemini then merge
-354	2026-12-22	2027-01-08	wave 3: PR, Gemini then merge
-355	2026-12-22	2027-01-08	wave 3: PR, Gemini then merge
-337	2026-12-22	2027-01-08	wave 3: closes with #353
-347	2026-12-22	2027-01-08	wave 3: closes with #354
-350	2026-12-22	2027-01-08	wave 3: closes with #355
-356	2027-01-04	2027-01-13	0.2.4: simulate() with random deviations
-357	2027-01-04	2027-01-08	0.2.4: wcpo_bet raw inputs
-358	2027-01-04	2027-01-13	0.2.4: init_bias_adj_a default
-359	2027-01-11	2027-01-20	0.2.4: bias adjustment helper and warning (after #358)
-338	2027-01-04	2027-01-15	0.2.4: release-review follow-ups
-349	2027-01-04	2027-01-13	0.2.4: OSA include flag
-348	2027-01-18	2027-02-05	1a wave 4: fit outputs by name
-320	2027-01-18	2027-02-12	1a wave 4: replication, closes milestone 1
-296	2027-02-01	2027-02-19	1b step 1 (contract): ENGINE-SPEC with the phase-3 rules
-297	2027-02-01	2027-02-19	1b step 1: form registry
-307	2027-02-01	2027-02-19	1b step 1: reference harness (with reported quantities)
-293	2027-02-01	2027-02-19	1b step 1: decision, closes with #296
-294	2027-02-01	2027-02-19	1b step 1: decision, closes with #296
-295	2027-02-01	2027-02-19	1b step 1: decision, closes with #296
-281	2027-02-01	2027-02-26	1b step 1: phased fits with random effects
-298	2027-02-22	2027-03-05	1b step 2 (engine): setup builds engine inputs
-299	2027-03-01	2027-03-12	1b step 2: engine core with the cap (#351)
-351	2027-03-01	2027-03-12	1b step 2: harvest-rate cap, inside #299
-300	2027-03-08	2027-03-19	1b step 2: likelihoods, build purpose, zero cells
-301	2027-03-15	2027-03-26	1b step 3: object workflow, stored configuration
-352	2027-03-22	2027-04-02	1b step 3: composition floor in proportions (v7)
-302	2027-03-22	2027-04-02	1b step 3: uncentred catchability
-304	2027-03-22	2027-04-02	1b step 3: length-at-age tails
-308	2027-03-22	2027-04-02	1b step 3: legacy seasonal import (dt = 1, pulses)
-303	2027-03-22	2027-04-09	1b step 3: outputs table
-310	2027-03-22	2027-04-09	1b step 3: projections
-311	2027-03-22	2027-04-09	1b step 3: long outputs and plots
-312	2027-03-22	2027-04-09	1b step 3: ports (MSY, OSA, ...)
-314	2027-03-29	2027-04-09	1b step 3: Newton steps after the fit (scope to confirm)
-316	2027-03-29	2027-04-09	1b step 3: setup validation hardening
-309	2027-04-12	2027-04-23	1b step 4 (swap): remove the 0.2.0 engine, contract v7
-306	2027-04-19	2027-04-30	1b step 4: validation, case studies, docs
-340	2027-04-19	2027-04-30	1b step 4: io-yft random effects and MCMC, revisited after #309
+353	2026-12-22	2026-12-24	wave 3: PR, Gemini then merge
+354	2026-12-22	2026-12-24	wave 3: PR, Gemini then merge
+355	2026-12-22	2026-12-24	wave 3: PR, Gemini then merge
+337	2026-12-22	2026-12-24	wave 3: closes with #353
+347	2026-12-22	2026-12-24	wave 3: closes with #354
+350	2026-12-22	2026-12-24	wave 3: closes with #355
+356	2026-12-23	2026-12-30	0.2.4: simulate() with random deviations
+357	2026-12-23	2026-12-29	0.2.4: wcpo_bet raw inputs
+358	2026-12-23	2026-12-29	0.2.4: init_bias_adj_a default
+359	2026-12-26	2026-12-31	0.2.4: bias adjustment helper and warning (after #358)
+338	2026-12-23	2026-12-30	0.2.4: release-review follow-ups
+349	2026-12-23	2026-12-30	0.2.4: OSA include flag
+296	2026-12-23	2027-01-13	1b step 1: ENGINE-SPEC with the combined-prototype rules
+293	2026-12-23	2027-01-13	1b step 1: decision, closes with #296
+294	2026-12-23	2027-01-13	1b step 1: decision, closes with #296
+295	2026-12-23	2027-01-13	1b step 1: decision, closes with #296
+297	2026-12-28	2027-01-13	1b step 1: form registry
+307	2026-12-28	2027-01-13	1b step 1: reference harness (with reported quantities)
+348	2027-01-02	2027-01-13	1a wave 4: fit outputs by name
+320	2027-01-02	2027-01-15	1a wave 4: replication, closes milestone 1
+281	2027-01-11	2027-01-29	1b step 2: phased fits with random effects
+298	2027-01-11	2027-01-20	1b step 2: setup builds engine inputs
+299	2027-01-15	2027-01-27	1b step 2: engine core with the cap (#351)
+351	2027-01-15	2027-01-27	1b step 2: harvest-rate cap, inside #299
+300	2027-01-20	2027-01-29	1b step 2: likelihoods, build purpose, zero cells
+301	2027-01-25	2027-02-03	1b step 3: object workflow, stored configuration
+352	2027-01-27	2027-02-05	1b step 3: composition floor in proportions (v7)
+302	2027-01-27	2027-02-05	1b step 3: uncentred catchability
+304	2027-01-27	2027-02-05	1b step 3: length-at-age tails
+308	2027-01-27	2027-02-05	1b step 3: legacy seasonal import (dt = 1, pulses)
+303	2027-02-01	2027-02-12	1b step 3: outputs table
+310	2027-02-01	2027-02-12	1b step 3: projections
+311	2027-02-01	2027-02-12	1b step 3: long outputs and plots
+312	2027-02-01	2027-02-12	1b step 3: ports (MSY, OSA, ...)
+316	2027-02-01	2027-02-12	1b step 3: setup validation hardening
+314	2027-02-08	2027-02-12	1b step 3: Newton steps after the fit (cut first if late)
+309	2027-02-15	2027-02-22	1b step 4: remove the 0.2.0 engine, contract v7
+306	2027-02-19	2027-02-26	1b step 4: validation, case studies, docs
+340	2027-02-19	2027-02-26	1b step 4: io-yft random effects and MCMC, revisited after #309

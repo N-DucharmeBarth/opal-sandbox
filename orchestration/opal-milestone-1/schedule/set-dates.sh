@@ -2,9 +2,9 @@
 # Run as N-DucharmeBarth-NOAA (needs the project scope: gh auth refresh -s project).
 set -u
 R=N-DucharmeBarth-NOAA/opal; O=N-DucharmeBarth-NOAA; P=1
-gh api -X PATCH repos/$R/milestones/6 -f due_on=2027-01-22T12:00:00Z --jq '"\(.title): \(.due_on)"' || exit 1
-gh api -X PATCH repos/$R/milestones/1 -f due_on=2027-02-12T12:00:00Z --jq '"\(.title): \(.due_on)"' || exit 1
-gh api -X PATCH repos/$R/milestones/4 -f due_on=2027-04-30T12:00:00Z --jq '"\(.title): \(.due_on)"' || exit 1
+gh api -X PATCH repos/$R/milestones/6 -f due_on=2026-12-31T12:00:00Z --jq '"\(.title): \(.due_on)"' || exit 1
+gh api -X PATCH repos/$R/milestones/1 -f due_on=2027-01-15T12:00:00Z --jq '"\(.title): \(.due_on)"' || exit 1
+gh api -X PATCH repos/$R/milestones/4 -f due_on=2027-02-26T12:00:00Z --jq '"\(.title): \(.due_on)"' || exit 1
 gh issue edit 305 --repo $R --remove-milestone || exit 1
 PID=$(gh project view $P --owner $O --format json --jq .id) || exit 1
 for name in "Start date" "Target date"; do

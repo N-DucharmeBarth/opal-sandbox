@@ -1,0 +1,3 @@
+2 Laplace gradient calls 106 s; d2/dlogsigma2: Schur 114.03, Laplace (FD) 176.12, sdreport-implied 176.12
+SE log_sigma_r: Schur 0.1055 | hybrid 0.0806 | sdreport 0.0814
+hybrid/sdreport SE ratio over all fixed effects: median 0.995 range 0.893-1.058

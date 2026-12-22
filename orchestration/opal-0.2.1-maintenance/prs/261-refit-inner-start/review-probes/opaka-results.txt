@@ -1,0 +1,12 @@
+base default refit of converged fit: objective 1868.410232422977060 conv 0 iters 1 evals 2 maxgrad 7.37e-05 lpb_sum 2.5136046167129136 time 43.7 VmHWM: 7015128 kB 
+head default refit of converged fit: objective 1868.410232422977060 conv 0 iters 1 evals 2 maxgrad 7.37e-05 lpb_sum 2.5136046167129136 time 43.3 VmHWM: 7015844 kB 
+alt default refit of converged fit: objective 1868.410232422977060 conv 0 iters 1 evals 2 maxgrad 7.37e-05 lpb_sum 2.5136046167129136 time 44.5 VmHWM: 7016096 kB 
+base default refit of early fit: ERROR `obj` returned a non-finite objective at `opt$par`; with random effects (rdev_y, init_rdev_a) this usually means the inner optimisation failed there.  
+head default refit of early fit: objective 1868.410232422748095 conv 1 iters 55/5 evals 77/20 maxgrad 0.00152 lpb_sum 2.5135500926084098 time 88.9 VmHWM: 7013620 kB 
+alt default refit of early fit: objective 1868.410232422748095 conv 1 iters 55/5 evals 77/20 maxgrad 0.00152 lpb_sum 2.5135500926084098 time 87.8 VmHWM: 7018196 kB 
+base refit of converged fit from configured start: objective 1868.410232424849937 conv 0 iters 56 evals 77 maxgrad 0.00487 lpb_sum 2.5137137893922064 time 118.7 VmHWM: 7019088 kB 
+head refit of converged fit from configured start: objective 1868.410232422881791 conv 0 iters 52 evals 79 maxgrad 7.37e-05 lpb_sum 2.5136046167129136 time 92.8 VmHWM: 7011752 kB 
+alt refit of converged fit from configured start: objective 1868.410232422881791 conv 0 iters 52 evals 79 maxgrad 7.37e-05 lpb_sum 2.5136046167129136 time 93.2 VmHWM: 7017344 kB 
+base attach of converged opt on converged fit: objective 1868.410232422881791 conv 0 iters  evals  maxgrad NA lpb_sum 2.5136046167129136 time 28.1 VmHWM: 5731136 kB 
+head attach of converged opt on converged fit: objective 1868.410232422881791 conv 0 iters  evals  maxgrad NA lpb_sum 2.5136046167129136 time 29.5 VmHWM: 5745004 kB 
+alt attach of converged opt on converged fit: objective 1868.410232422881791 conv 0 iters  evals  maxgrad NA lpb_sum 2.5136046167129136 time 27.2 VmHWM: 5732940 kB 

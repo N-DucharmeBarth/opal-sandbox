@@ -1,0 +1,9 @@
+log_B0      Laplace 14.6311 (SE 0.0474) | NUTS mean 14.6247 median 14.6245 KDE mode 14.6249 sd 0.0480 skew 0.01 | (Laplace - mode)/sd +0.13
+log_sigma_r Laplace -0.7853 (SE 0.0814) | NUTS mean -0.7613 median -0.7632 KDE mode -0.7711 sd 0.0836 skew 0.03 | (Laplace - mode)/sd -0.17
+NUTS random B0        mean 2.2486e+06 median 2.2457e+06 KDE mode 2.2427e+06 sd 1.08e+05 skew 0.16
+NUTS random depl_term mean 0.26095 median 0.25998 KDE mode 0.25911 sd 0.0257 skew 0.19
+NUTS fixed  B0        mean 2.2895e+06 median 2.2831e+06 KDE mode 2.271e+06 sd 1.34e+05 skew 0.16
+NUTS fixed  depl_term mean 0.25553 median 0.25483 KDE mode 0.25671 sd 0.0275 skew 0.28
+Laplace point: B0 2.2605e+06, terminal depletion 0.2437 (plug-in at the conditional modes)
+last 12 deviations: Laplace modes mean 0.422, SE mean 0.349 (sigma_R 0.456); NUTS means of the same: 0.386
+mean over last 12 steps of E[exp(rdev)] 1.661 vs exp(mode) 1.617

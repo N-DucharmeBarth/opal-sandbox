@@ -10,3 +10,19 @@
 | `opal-catch-method-research/`, `opal-project-board/`, `sandbox-17/` | Earlier jobs | done |
 
 Running jobs work on their own branch and merge here at the end of each wave (`opal-patches/ORCHESTRATION.md`, "Recording decisions").
+
+## Large files left on their branches
+
+Fit objects over 1 MB are not on `main`. Read one with `git show <branch>:<path>`. Do not delete these branches.
+
+| MB | Branch | File |
+| --- | --- | --- |
+| 15.3 | `claude/opal-milestone-1-io-yft-re-mcmc` | `orchestration/opal-milestone-1/prototypes/io-yft-re-mcmc/output/03-mcmc-random-dense.rds` |
+| 11.8 | `claude/opal-milestone-1-io-yft-re-mcmc` | `orchestration/opal-milestone-1/prototypes/io-yft-re-mcmc/output/03-mcmc-fixed-dense.rds` |
+| 8.5 | `claude/opal-milestone-1-io-yft-re-mcmc` | `orchestration/opal-milestone-1/prototypes/io-yft-re-mcmc/output/02b-re-warm-sd.rds` |
+| 4.3 | `claude/opal-engine-study-wcpo-levers` | `orchestration/opal-engine-study/w-wcpo-levers/output/11-pen-fit-full-opal-default-bounds.rds` |
+| 4.3 | `claude/opal-engine-study-wcpo-levers` | `orchestration/opal-engine-study/w-wcpo-levers/output/11-pen-fit-full.rds` |
+| 1.6 | `claude/opal-engine-study-zero-cell` | `orchestration/opal-engine-study/z-zero-cell-osa-sim/output/02-compare-patched-off.rds` |
+| 1.6 | `claude/opal-engine-study-zero-cell` | `orchestration/opal-engine-study/z-zero-cell-osa-sim/output/02-compare-base.rds` |
+| 1.6 | `claude/opal-engine-study-zero-cell` | `orchestration/opal-engine-study/z-zero-cell-osa-sim/output/02-compare-patched-on.rds` |
+| 1.0 | `claude/opal-milestone-1-baranov-mcmc` | `orchestration/opal-milestone-1/prototypes/baranov-mcmc/cache/mode-estf05_c.rds` |

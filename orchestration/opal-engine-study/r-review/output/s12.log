@@ -1,0 +1,4 @@
+k   32: build  16.7 s, first spHess    2.7 s, Laplace fn    0.0 s, gr    0.7 s, Hessian density 94.1%, peak memory 0.99 GB, objective 12408.2744
+k   64: build  15.9 s, first spHess    6.0 s, Laplace fn    0.0 s, gr    1.7 s, Hessian density 97.0%, peak memory 1.04 GB, objective 12423.5912
+k  128: build  17.9 s, first spHess   13.4 s, Laplace fn    0.0 s, gr    5.5 s, Hessian density 98.5%, peak memory 1.18 GB, objective 12448.9637
+k  256: build  19.5 s, first spHess   38.1 s, Laplace fn    0.9 s, gr   15.2 s, Hessian density 99.2%, peak memory 1.33 GB, objective 12435.9143

@@ -1,0 +1,7 @@
+full joint objective at theta*, rdev = 0: NaN 
+theta*, rdev = 0 (dynamics only): joint objective 330725.9; max hrate_ysa 6.660; negative numbers 701; min spawning biomass -4.745e+06; lp_penalty 6.012e+04
+theta*, penalised rdev (dynamics only): joint objective 351.3630; full 12376.7207; max hrate_ysa 0.257; negatives 0
+Laplace objective at theta*, inner start zero: NaN (75 s incl. build)
+Laplace objective at theta*, inner start penalised: 12429.2644727 (189 s incl. build)
+random-effect Hessian at theta*, u-hat: n 256, non-zeros in lower triangle 32641 of 32896 (99.2%), 0 s
+share of |correlation-scaled| entries above 1e-3: 85.2%, above 1e-2: 69.2%

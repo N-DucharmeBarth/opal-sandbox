@@ -1,0 +1,9 @@
+joint Hessian 7 s; ratio Schur/sdreport SE over 53 fixed effects: median 0.997, range 0.914-1.296
+         par se_schur se_sdreport se_nuts ratio
+ log_sigma_r  0.10550     0.08137 0.08362 1.296
+ par_sel[34]  0.08751     0.09572 0.09714 0.914
+ par_sel[22]  0.29570     0.32300 0.56530 0.916
+  par_sel[5]  0.23070     0.25100 0.36990 0.919
+ par_sel[17]  0.12700     0.13780 0.15090 0.922
+ par_sel[15]  0.24360     0.25960 1.63700 0.938
+log_B0: Schur 0.0464 sdreport 0.0474 NUTS 0.0480

@@ -1,0 +1,12 @@
++   res <- rbind(res, data.frame(dlogB0 = d, t(diag_obj(obj, p))))
++ }
+There were 50 or more warnings (use warnings() to see the first 50)
+> print(res, digits = 6); write.csv(res, file.path(OUTD, paste0("01-repro-posfun-opaka-", basename(Sys.getenv("OPAL_LIB")), ".csv")), row.names = FALSE)
+  dlogB0 objective  max_hrate n_neg   min_number lp_penalty
+1    0.0   67665.5  0.0404273     0  1.72206e-01      0.000
+2   -0.5   68079.4  0.0853015     0  2.31053e-02      0.000
+3   -1.0       NaN  3.9669090   360 -2.15281e+02   8842.744
+4   -1.5       NaN  1.8026314   864 -7.79313e+03    649.813
+5   -2.0       NaN  7.9583036  1221 -7.67368e+02  66025.396
+6   -3.0       NaN 19.9343907  1373 -4.62168e+03 361458.440
+> 

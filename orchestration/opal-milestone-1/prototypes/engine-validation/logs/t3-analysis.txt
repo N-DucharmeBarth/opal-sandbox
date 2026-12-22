@@ -1,0 +1,23 @@
+draws dim: 1500 4 305  dimnames3: log_B0 log_cpue_q log_lf_tau[1] ... par_sel[30] lp__ 
+draws with any parameter outside its opal bound: 909 of 4000 ( 22.7 %)
+             name n_outside lo up
+1   log_lf_tau[3]         3 -9  9
+2   log_lf_tau[4]        11 -9  9
+3   log_lf_tau[7]         4 -9  9
+4  log_lf_tau[11]        36 -9  9
+5  log_lf_tau[12]        92 -9  9
+6  log_lf_tau[13]       237 -9  9
+7     par_sel[16]        60 -7  7
+8     par_sel[17]        75 -7  7
+9     par_sel[18]        64 -7  7
+10    par_sel[21]        45 -7  7
+11    par_sel[23]        36 -7  7
+12    par_sel[24]        33 -7  7
+13    par_sel[25]       112 -7  7
+14    par_sel[26]         8 -7  7
+15    par_sel[27]       101 -7  7
+16    par_sel[28]        73 -7  7
+17    par_sel[29]        21 -7  7
+n params ESS_bulk < 400: 3  tail<400 3 
+        name     rhat ess_bulk ess_tail
+1     log_B0 1.002421 4890.124 2481.647

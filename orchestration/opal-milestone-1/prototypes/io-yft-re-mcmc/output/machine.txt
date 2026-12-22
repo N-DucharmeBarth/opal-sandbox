@@ -1,0 +1,1 @@
+# machine: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 cores, 15 GB; R 4.6.2, RTMB 2.0, SparseNUTS 1.0.2, opal 361e3e9 (DESCRIPTION 0.2.0)

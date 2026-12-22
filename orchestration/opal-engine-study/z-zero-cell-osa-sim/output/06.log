@@ -1,0 +1,2 @@
+LIB z-lib-patched: guard calls 2228, shortcut taken 2228; option after call: TRUE
+LIB z-lib-patched2: guard calls 2228, shortcut taken 0; option after call: TRUE

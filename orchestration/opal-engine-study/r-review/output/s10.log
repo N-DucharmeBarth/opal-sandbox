@@ -1,0 +1,9 @@
+[fixed] B0        rhat 1.0008 ess_bulk 2100 ess_tail 1685 | chain means 2281000 2291000 2297000 | MCSE of mean 2.91e+03 (0.13% of mean)
+[fixed] depletion rhat 1.0023 ess_bulk 2032 ess_tail 2274 | chain means 0.2566 0.2564 0.2536 | MCSE of mean 0.000613 (0.24% of mean)
+[random] B0        rhat 1.0007 ess_bulk 2713 ess_tail 2374 | chain means 2243000 2253000 2251000 2247000 | MCSE of mean 2.07e+03 (0.09% of mean)
+[random] depletion rhat 1.0013 ess_bulk 3134 ess_tail 3106 | chain means 0.2601 0.2619 0.2602 0.2616 | MCSE of mean 0.000461 (0.18% of mean)
+log_B0, earlier run:        mean         sd    rhat ess_bulk
+ 14.64216 0.05835061 1.00081 2099.584
+log_B0, validation t3 (variable 1 = log_B0; fisheries 14-15 fixed, adapt_delta 0.9):      mean         sd     rhat ess_bulk
+ 14.65421 0.05717792 1.002421 4890.124
+difference in log_B0 means: 0.0121 = 0.21 posterior SD (about 1.2% in B0)

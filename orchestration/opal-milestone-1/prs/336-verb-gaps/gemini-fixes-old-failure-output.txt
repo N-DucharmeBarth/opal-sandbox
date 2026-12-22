@@ -1,0 +1,127 @@
+Saving _problems/test-verb-gaps-105.R
+The model length grid ends at 80 cm, below 119 cm (mean length + 2 SD of the oldest age); length-at-age is renormalised over the grid (no plus bin). Extend the grid with opal_config(length_bins = ).
+Estimated parameters starting from opal's defaults (origin "default" or "data"): stock_recruit 1, selectivity_length 6, catchability 1, composition_dispersion 1, recruitment_deviation 3. Change them with parameter_values() and priors(), or by editing cfg$parameters.
+Saving _problems/test-verb-gaps-206.R
+Saving _problems/test-verb-gaps-208.R
+Saving _problems/test-verb-gaps-215.R
+Saving _problems/test-verb-gaps-215.R
+Saving _problems/test-verb-gaps-215.R
+Saving _problems/test-verb-gaps-215.R
+Saving _problems/test-verb-gaps-217.R
+Saving _problems/test-verb-gaps-218.R
+Saving _problems/test-verb-gaps-250.R
+Saving _problems/test-verb-gaps-258.R
+Saving _problems/test-verb-gaps-259.R
+Saving _problems/test-verb-gaps-267.R
+Saving _problems/test-verb-gaps-292.R
+Saving _problems/test-verb-gaps-300.R
+[ FAIL 15 | WARN 0 | SKIP 0 | PASS 55 ]
+
+══ Failed tests ════════════════════════════════════════════════════════════════
+── Error ('test-verb-gaps.R:104:3'): init_from() stops when an element's size does not match the configuration ──
+<opal_legacy_shape/opal_condition/error/condition>
+Error: init_from(): `par_sel` has 4 rows (fleets) x 6 but the configuration needs 3 rows (fleets) x 6 (18 values). The fit came from a configuration of another size; rebuild it from this one, or slice the elements to it.
+Backtrace:
+    ▆
+ 1. ├─testthat::expect_error(...) at test-verb-gaps.R:104:3
+ 2. │ └─testthat:::expect_condition_matching_(...)
+ 3. │   └─testthat:::quasi_capture(...)
+ 4. │     ├─testthat (local) .capture(...)
+ 5. │     │ └─base::withCallingHandlers(...)
+ 6. │     └─rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
+ 7. └─opal::init_from(cfg, list(par_sel = matrix(0.5, 4, 6)))
+ 8.   └─opal:::.opal_legacy_check_shapes(values, ctx) at opal/R/opal-legacy.R:1740:3
+ 9.     └─opal:::.opal_abort(...) at opal/R/opal-legacy.R:1158:5
+── Failure ('test-verb-gaps.R:206:3'): a legacy-imported configuration follows use = FALSE for the dispersion map (B1) ──
+Expected `is.na(s$inputs$map$log_lf_tau[3])` to be TRUE.
+Differences:
+`actual`:       
+`expected`: TRUE
+
+── Failure ('test-verb-gaps.R:208:3'): a legacy-imported configuration follows use = FALSE for the dispersion map (B1) ──
+Expected `nlevels(gap_quiet(opal_obj(s))$map$log_lf_tau)` to be identical to 2L.
+Differences:
+  `actual`: 0
+`expected`: 2
+
+── Failure ('test-verb-gaps.R:214:5'): init_from() rejects a reshaped par_sel and a single value is recycled (B2, B3) ──
+Expected `init_from(cfg, list(par_sel = array(0.5, shape)))` to throw a error with class <opal_legacy_shape>.
+6x3
+── Failure ('test-verb-gaps.R:214:5'): init_from() rejects a reshaped par_sel and a single value is recycled (B2, B3) ──
+Expected `init_from(cfg, list(par_sel = array(0.5, shape)))` to throw a error with class <opal_legacy_shape>.
+9x2
+── Failure ('test-verb-gaps.R:214:5'): init_from() rejects a reshaped par_sel and a single value is recycled (B2, B3) ──
+Expected `init_from(cfg, list(par_sel = array(0.5, shape)))` to throw a error with class <opal_legacy_shape>.
+1x18
+── Failure ('test-verb-gaps.R:214:5'): init_from() rejects a reshaped par_sel and a single value is recycled (B2, B3) ──
+Expected `init_from(cfg, list(par_sel = array(0.5, shape)))` to throw a error with class <opal_legacy_shape>.
+3x3x2
+── Failure ('test-verb-gaps.R:217:3'): init_from() rejects a reshaped par_sel and a single value is recycled (B2, B3) ──
+Expected `init_from(cfg, list(par_sel = array(0.5, c(3, 3, 2))))` to throw a error with class <opal_legacy_shape>.
+── Error ('test-verb-gaps.R:218:3'): init_from() rejects a reshaped par_sel and a single value is recycled (B2, B3) ──
+Error in `UseMethod("conditionMessage")`: no applicable method for 'conditionMessage' applied to an object of class "NULL"
+Backtrace:
+    ▆
+ 1. ├─testthat::expect_match(conditionMessage(e), "3 x 3 x 2") at test-verb-gaps.R:218:3
+ 2. │ └─testthat::quasi_label(enquo(object), label)
+ 3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
+ 4. └─base::conditionMessage(e)
+── Failure ('test-verb-gaps.R:249:3'): a dispersion row off through use = FALSE is not counted, scheduled or required (B4, S4) ──
+Expected `... - n_on(s)` to be identical to 1L.
+Differences:
+  `actual`: 0
+`expected`: 1
+
+── Failure ('test-verb-gaps.R:258:3'): a dispersion row off through use = FALSE is not counted, scheduled or required (B4, S4) ──
+Expected `anyNA(s2$inputs$map$log_lf_tau[1:2])` to be FALSE.
+Differences:
+`actual`:   TRUE 
+`expected`: FALSE
+
+── Failure ('test-verb-gaps.R:259:3'): a dispersion row off through use = FALSE is not counted, scheduled or required (B4, S4) ──
+Expected `"setup_dispersion_unused" %in% s2$messages$id` to be FALSE.
+Differences:
+`actual`:   TRUE 
+`expected`: FALSE
+
+── Error ('test-verb-gaps.R:267:3'): weights() with names but no rows yet, and new rows follow the component (S1) ──
+<opal_verb_no_rows/opal_condition/error/condition>
+Error: weights(): `likelihood` has no length_composition rows for group 'all'; name the targets.
+Backtrace:
+    ▆
+ 1. ├─stats::weights(...) at test-verb-gaps.R:267:3
+ 2. └─opal:::weights.opal_config(...)
+ 3.   └─opal:::.opal_abort(...) at opal/R/opal-verbs.R:700:7
+── Error ('test-verb-gaps.R:291:3'): weights() rejects empty vectors and duplicated targets (S2, S3) ──
+<opal_verb_value/opal_condition/error/condition>
+Error: weights(): `var_adjust` has 2 values but there is 1 target ('ll'); give one value, one per target in order, or a vector named by target.
+Backtrace:
+    ▆
+ 1. ├─testthat::expect_error(...) at test-verb-gaps.R:291:3
+ 2. │ └─testthat:::expect_condition_matching_(...)
+ 3. │   └─testthat:::quasi_capture(...)
+ 4. │     ├─testthat (local) .capture(...)
+ 5. │     │ └─base::withCallingHandlers(...)
+ 6. │     └─rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
+ 7. ├─stats::weights(...)
+ 8. └─opal:::weights.opal_config(...)
+ 9.   └─opal:::.opal_abort(...) at opal/R/opal-verbs.R:786:9
+── Error ('test-verb-gaps.R:300:3'): initial_f: catch means positive catch in the calendar; every missing fleet is listed (S5) ──
+<opal_setup_parameter_value/opal_setup_errors/opal_condition/error/condition>
+Error: Parameter 'initial_f' (target 'ps', element 1) is missing from the parameters table.
+Backtrace:
+     ▆
+  1. ├─testthat::expect_s3_class(gap_quiet(opal_setup(idle)), "opal_setup") at test-verb-gaps.R:300:3
+  2. │ └─testthat::quasi_label(enquo(object))
+  3. │   └─rlang::eval_bare(expr, quo_get_env(quo))
+  4. ├─gap_quiet(opal_setup(idle))
+  5. │ ├─base::suppressWarnings(suppressMessages(expr)) at test-verb-gaps.R:4:14
+  6. │ │ └─base::withCallingHandlers(...)
+  7. │ └─base::suppressMessages(expr)
+  8. │   └─base::withCallingHandlers(...)
+  9. └─opal::opal_setup(idle)
+ 10.   └─opal (local) phase(...) at opal/R/opal-setup.R:110:3
+ 11.     └─opal:::.opal_setup_phase(state, name, checks) at opal/R/opal-setup.R:79:3
+ 12.       └─opal:::.opal_setup_fail(state, phase, problems) at opal/R/opal-setup.R:207:3
+
+[ FAIL 15 | WARN 0 | SKIP 0 | PASS 55 ]

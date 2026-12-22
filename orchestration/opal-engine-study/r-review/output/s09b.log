@@ -1,0 +1,9 @@
+priors: log_B0 ~ normal(sd 1); log_cpue_q ~ normal(sd 1.5); log_lf_tau ~ normal(sd 2); par_sel ~ normal(sd 2); log_L1 ~ normal(sd 0.1); log_L2 ~ normal(sd 0.2); log_k ~ normal(sd 0.3); log_CV1 ~ normal(sd 0.3); log_CV2 ~ normal(sd 0.3) 
+[fixed] in-box draws 2264 of 3000 (75.5%)
+  B0 all: mean 2.29e+06 sd 1.34e+05 | in box: mean 2.289e+06 sd 1.34e+05 | shift -0.04% (-0.01 posterior SD)
+  depletion all: mean 0.2555 sd 0.0275 | in box: mean 0.2557 sd 0.0271 | shift 0.07% (0.01 SD)
+  max |cor| of an out-of-box parameter with B0, depletion: 0.072 0.076 
+[random] in-box draws 3007 of 4000 (75.2%)
+  B0 all: mean 2.249e+06 sd 1.08e+05 | in box: mean 2.246e+06 sd 1.08e+05 | shift -0.11% (-0.02 posterior SD)
+  depletion all: mean 0.2609 sd 0.0257 | in box: mean 0.261 sd 0.0259 | shift 0.04% (0.00 SD)
+  max |cor| of an out-of-box parameter with B0, depletion: 0.072 0.046 

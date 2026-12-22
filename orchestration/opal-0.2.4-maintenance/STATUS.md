@@ -84,6 +84,8 @@
 
 * 2026-12-22: PR A ready: fix check 3 clean (1 nit, wording, done by me); PR branch at 1261c5fb, merge-tree clean with 354, 357 and tmp-359. Sent to the parent.
 
+* 2026-12-22: DECISION (parent): homes of the PR A leftovers: half-integer rounding on recompute in OPEN-ITEMS under #300; catalogue of `opal_check()` conditions with the CONFIG-SPEC docs PR; conditional draws with stage 5. `_test-times.csv`: rows from each PR's CI artifact only together with a push the PR needs anyway (357: its rebase after 354); otherwise in the 0.2.4 release PR.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

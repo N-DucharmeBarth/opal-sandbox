@@ -31,6 +31,8 @@ Please check these in particular:
 
 The scale of the infeasible-catch penalty and the sharpness of the cap stay open and are settled in #351.
 
+Also open, before #363: whether simulated data follow the weights (lambda); a weighted multinomial refitted with the SD the fit reports only when they do (section 13.2). A prior on random deviations is refused, because simulated deviations would ignore it (section 6, proposed).
+
 Also open, before #300: whether setup advises pooled tails for observed Dirichlet samples with empty bins, or pools them by default under the default preset (section 13.2).
 
 `dev/CONFIG-SPEC.md` gains one pointer line in section 9.5 and one in Appendix A, and section 5.9 now says that `share` may join elements of different versions in stage 1b too; the other sentences that this document supersedes are listed in its section 1. `.Rbuildignore` excludes the new file from the package. The `dev/DESIGN.md` entries that #296 asks for came with the design pull request (#367); this one adds the decision on the prior of q to section 9 and removes that question from section 11.

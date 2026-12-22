@@ -896,3 +896,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 07:58 PR 354 fixes at tmp-354-gemini-fixes 8b3a3c70; fix check with the round-2 reviewer.
 - 2026-12-22 08:00 PR 355 branch moved to f8adf92b (Gemini fixes, fix check go, last commit checked by me). CI read asked of the monitor.
 - 2026-12-22 08:02 PR 353 fixes at tmp-353-gemini-fixes 05256d34; fix check with the round-2 reviewer.
+- 2026-12-22 08:16 PR 354 fix check NO-GO: option leak in the S4 fix (found by the Opus fix check), one test gap. Back to the worker. 353 x 354: one CONFIG-SPEC conflict, resolution in review-round2.md.

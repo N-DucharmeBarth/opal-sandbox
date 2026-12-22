@@ -3,7 +3,7 @@
 | PR | Branch | Head | State |
 | --- | --- | --- | --- |
 | A #356 #358 | `356-recruitment-deviations` | ed97863a | Opus pre-PR review running (`/home/user/opal-r2`) |
-| B #357 #349 | `357-raw-inputs-osa-include` | c418504d | reviewed; fixes on `tmp-357-review-fixes`, then fix check |
+| B #357 #349 | `357-raw-inputs-osa-include` | c418504d (fixes 5b0bbd05) | fix check by the reviewer running |
 | C #359, #368 | `359-bias-adjustment` | | Sonnet worker running (`/home/user/opal-c`); #359 first, #368 on #354 |
 | D release | `release-0.2.4` | | waits for A-C and the parent's OK |
 

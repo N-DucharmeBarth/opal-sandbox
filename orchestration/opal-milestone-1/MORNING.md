@@ -24,8 +24,10 @@ The user wants: a short summary of what happened, then actions and decisions wor
 * ENGINE-SPEC second review: pseudocode reproduces 0.2.0 exactly on three models; 1 blocking finding (decision 3), 10 should-fix, 7 nits; fixes running.
 * ENGINE-SPEC ready to open after 367. New small question for later, with #302: the default prior on the uncentred q also acts on B0 (0.13-0.27%); no decision needed yet.
 * #307 reference harness: finished and reviewed (0d096b8b); all four models equal to opal 0.2.1.
-* PR 355: updated to f8adf92b with the Gemini fixes, checked; ready to merge when CI is green.
+* PR 355: READY TO MERGE. f8adf92b, all checks green (09:04).
 * 0.2.4: a worker started on #359 and #368 (one PR); set-status.sh updated for the board.
 * PR 354: reviewed. The version on top of 353 is ready (tmp-354-after-353, 2466ffa5, full suite passes); I push it to the PR as soon as 353 is merged.
-* PR 353: updated to 05256d34 with the Gemini fixes, fix check go; ready to merge when CI is green. Merge 353 before 354.
+* PR 353: READY TO MERGE. 05256d34, all checks green. Merge 353 before 354.
 * 0.2.4: the first PR (#357 wcpo_bet inputs, #349 OSA flag) is reviewed and ready to open.
+* PR 367 (design): READY TO MERGE. 52b9f1d4, all checks green.
+* The PR monitor's messages wait for the user's approval in its session; I read its transcript instead, so nothing is lost. It is also very long (650k tokens): replace it with a fresh Haiku reader.

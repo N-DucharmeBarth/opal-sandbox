@@ -72,6 +72,8 @@
 
 * 2026-12-22: PR A fix check 2 at 7204ac15: 1 should-fix, 2 nits. G1: the commands in the #358 message change row names, and the import's hash then recomputes the compositions (Dirichlet-multinomial io_yft: +58 units). Ruling: make the hashes ignore row names (the cause, already on dev). G2 (a legacy fit whose data are not those of its object now stops) accepted and stated in the PR text. PR B's tmp branch is at 53015712 (help pages corrected).
 
+* 2026-12-22: full suite of PR A at 7204ac15 (on dev 0163d856): 95 files, 1342 tests, 13896 passed, 0 failed, 21 skipped. The G1 fix comes after it: the import and setup files are rerun then.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

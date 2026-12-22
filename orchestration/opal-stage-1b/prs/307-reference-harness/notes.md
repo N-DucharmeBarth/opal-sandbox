@@ -1,6 +1,6 @@
 # #307 notes
 
-Branch `307-reference-harness` (fork), head 5662d2c5, base `upstream/dev` b69f483b. Built to `design.md` and `design-clarifications.md` points 1-9, and the points of `test-reconciliation.md`; section 12 of `design.md` lists what the design left open.
+Branch `307-reference-harness` (fork) at 5662d2c5, with the review fixes on `tmp-307-review-fixes` at 089b6096; base `upstream/dev` b69f483b. Built to `design.md` and `design-clarifications.md` points 1-9, and the points of `test-reconciliation.md`; section 12 of `design.md` lists what the design left open.
 
 ## Runs (local, R 4.6.2, 4-core machine shared with others)
 
@@ -19,6 +19,24 @@ The full suite and the check ran on the first commit. The two later commits chan
 
 `git diff --check` is clean; `git merge-tree` is clean against `337-followup`, `347-setup-start-messages` and `350-attach-retry`. `run_benchmarks("opaka_fn")` through the refactored child process loads and measures the 0.2.1 library.
 
+## Round 3, after the review
+
+Head 089b6096, three commits on 5662d2c5: the fixes, the random-effects specification test (unchanged, with its two helpers), and a check against skips outside `test_that()`. All runs are on that head, with one BLAS thread.
+
+| Run | Tests | Expectations | Failed | Skipped | Time |
+|---|---|---|---|---|---|
+| The job's command from `reference.yaml`, library, all four models | 39 | 286 | 0 | 0 | 300 s, exit 0 |
+| The same without `OPAL_EXTENDED_TESTS` | 39 | 280 | 0 | 3 | exit 1, names the three models |
+| Full spec file of e28edeb, library, all models | 75 | 768 | 0 | 0 | 324 s |
+| Full suite, no library | 1331 | 13997 | 0 | 30 | 23 min |
+| `R CMD check` (no vignettes, no manual, `NOT_CRAN=true`) | | 13892 | 0 | 33 | 2 NOTEs, the same as before |
+
+**The job's snippet** was tried on a small package. It exits 1 for a skip, a skip after passing expectations, an empty test, an error in a test, an error or a syntax error in a file, and a failure. It exits 0 for a `skip()` outside `test_that()`, which testthat's results leave out; a harness test now forbids that in `test-reference-*.R` files.
+
+**Time:** with the random-effects test, `test-reference-harness.R` took 21 s without the library, against 9 s before it was added.
+
+**The install script** was run on a folder that holds only the right `opal/DESCRIPTION`: it stops and says which folder to delete.
+
 ## Round 2, after the spec tests
 
 Head 5662d2c5: argument checks, the caller's threads in the reference child, and the five spec tests of 215d994 cherry-picked unchanged as their own commit.
@@ -35,7 +53,7 @@ Head 5662d2c5: argument checks, the caller's threads in the reference child, and
 | `test-reference-*`, CRAN setting | unset | 31 | 151 | 0 | 18 | 1 s |
 | Full spec file of e28edeb, unchanged, library, all models | 1 | 75 | 768 | 0 | 0 | 328 s |
 
-The full suite and `R CMD check` were not repeated.
+The full suite and `R CMD check` were repeated in round 3.
 
 **Threads, 20 runs.** Opakapaka with `rdev_y` random, thread variables unset, 4 cores: the whole record was identical to 0.2.1 in 20 of 20 runs when the child took the caller's settings. With the old one-thread child, the first three of those runs each differed in the gradient (40 of 52 and 38 values, max abs 3.7e-13). So the child takes the caller's settings, and no extra line in the failure text was needed.
 

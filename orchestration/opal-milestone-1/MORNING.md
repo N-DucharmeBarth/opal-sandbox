@@ -21,3 +21,4 @@ The user wants: a short summary of what happened, then actions and decisions wor
 * ENGINE-SPEC ready to open after 367. New small question for later, with #302: the default prior on the uncentred q also acts on B0 (0.13-0.27%); no decision needed yet.
 * #307 reference harness: independent tests passed, two small fixes, then the Opus review.
 * PR 355: Gemini fixes done (3068ec8d), fix check running.
+* 0.2.4: a worker started on #359 and #368 (one PR); set-status.sh updated for the board.

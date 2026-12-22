@@ -1,0 +1,11 @@
+1. io_yft, opal_model() against the new form (steps 3 to 6 tied, 10 fixed; initial ages fixed as in io_yft_map)
+  initial ages as in the data (0), rdev_y: 0.2.0 133.4310537, new 133.4310537, difference 0.0e+00, deviations equal TRUE
+  initial ages as in the data (0), init_rdev_a: 0.2.0 11.42716146, new 11.42716146, difference 0.0e+00, deviations equal TRUE
+  initial ages fixed at other values, rdev_y: 0.2.0 133.4310537, new 133.4310537, difference 0.0e+00, deviations equal TRUE
+  initial ages fixed at other values, init_rdev_a: 0.2.0 13.32254808, new 13.32254808, difference 0.0e+00, deviations equal TRUE
+2. A small model with estimated sigma_r: fits by both forms, and simulate()
+  penalised: objective and gradient at the start differ by 0.0e+00; fits: objective -18.52475755 and -18.52475755, sigma_r 0.254434 and 0.254434
+  Laplace  : objective and gradient at the start differ by 3.6e-15; fits: objective -3.25573543 and -3.25573543, sigma_r 0.463980 and 0.463980
+  simulate(), tied steps 10 to 12 and the step fixed at 0.40. 0.2.0's form: 0.59 -0.35 -0.52 -0.33 | new form: 0.09 0.09 0.09 0.40 
+  new form, 2000 draws at the last evaluated sigma_r: SD 0.458 (free), 0.465 (tied)
+  sigma_r there: 0.4639797 

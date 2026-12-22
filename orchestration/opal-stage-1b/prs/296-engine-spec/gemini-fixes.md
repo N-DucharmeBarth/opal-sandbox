@@ -1,12 +1,12 @@
 # Gemini review of ENGINE-SPEC: what was done
 
-Worker, 2026-12-22. Branch `tmp-296-gemini-fixes` 7f5e1dd5, on `upstream/dev` 2156b980. Scripts and output: `gemini-fixes/`.
+Worker, 2026-12-22. Branch `tmp-296-gemini-fixes` 641946e3 (7f5e1dd5 before the third review), on `upstream/dev` 2156b980. Scripts and output: `gemini-fixes/`.
 
 | Finding | Result | Where |
 |---|---|---|
 | B1 | taken; `simulate-order.R` reproduces the error and the fix | 4.2, #300 row |
 | B2 | taken: reciprocal form. No clause for `hmax` below 0.5 in R53 any more | section 5, R26, R28, R29, R53, #351 row |
-| B3 | taken as option A, marked open; counts repeated, equal to the review's | R7, R49 (row and paragraph), R56, #309, #312, 13.2 |
+| B3 | taken as option A, marked open then, decided since (see Third review); counts repeated, equal to the review's | R7, R49 (row and paragraph), R56, #309, #312, 13.2 |
 | B4 | taken: option A of the review, with a limit it did not give (n theta p of 0.01) and a proposed column `constant_added` | R54, #363 row |
 | B5 | taken differently: #301 comes before #311 and #312, not after, because those need an object that stores its configuration; `opal_check()` and `opal_diagnose()` move from #312 to #301 | section 12 |
 | S1 | taken; `flat-obs.R`. Whole counts and Dirichlet cells can share one vector | R7, 3, 3.4 |
@@ -48,3 +48,44 @@ Worker, 2026-12-22. Branch `tmp-296-gemini-fixes` 7f5e1dd5, on `upstream/dev` 21
 ## Checks
 
 `git diff --check` clean; `test-opal-setup-catalogue.R` 12 and `test-spec-338-rename.R` 99 expectations pass; `git merge-tree` clean against `upstream/dev`, `origin/config-spec-wave-3` and `origin/297-form-registry`. Every cited rule exists. Not run: the full suite, R CMD check, any fit, SD 5. `cap.R` takes over a minute because of its part 6 (the walk on three models). The interfaces of S4 to S7 are proposals from reading the code; nothing was built.
+
+## Third review (`review-3.md`), commit 641946e3
+
+| Finding | Result | Where |
+|---|---|---|
+| D1 | row with both options, no choice | 13.2 |
+| T1 | taken; run below. Initial-age deviations follow the same rule (added) | R36, R49 row, #361 row |
+| T2 | taken | R35 list, R36 |
+| T3 | taken | R35 table and list |
+| T4 | taken | R9 |
+| T5 | taken; the limit is named as `gradient_tolerance` of `opal_check()`, no number | R48, #309 row |
+| T6 | taken | section 12: step 4, #301, #310, #311, #312 rows |
+| T7 | taken | precedence table, R54 |
+| T8 | taken | R54, #363 row |
+| T9 | taken | section 14, section 6 table |
+| N1 | taken | #303, #310, #361 rows |
+| N2 | taken | DESIGN section 9 |
+| N3 | taken, with T2 to T4 in the list | R35 |
+| N4 | taken | R35, R48 |
+| N5 | taken | 13.2, first row |
+| B3 of the Gemini review | decided 2026-12-22, relayed by the coordinator: new rules under both presets | R7, R49, R56, #309, #312, 13.1; DESIGN 8.1 and 9 |
+
+**T1 run** (`gemini-fixes/legacy-penalty.R`, `.log`). With fixed deviations in
+`r0`, tied ones in one column, and 0.2.0's extra terms added after the density
+of z:
+
+* `io_yft`, initial ages fixed as in `io_yft_map`, four steps tied and one
+  fixed: both penalties equal `opal_model()`'s, difference 0. This compares
+  report values at given parameters; the model was not refitted.
+* A small model with `sigma_r` estimated: objective and gradient differ by 0
+  (penalised) and 3.6e-15 (Laplace), and the fits agree.
+* `simulate()` keeps the fixed value and the ties; 0.2.0's form redraws and
+  separates them.
+* Found on the way: a helper that is given z, evaluates its density and then
+  uses the same argument can stop in `simulate()`. Added to the order rule in
+  section 4.2.
+
+**Checks:** `git diff --check` clean; the two test files that read
+`CONFIG-SPEC.md` pass (12 and 99 expectations); every cited rule exists; merges
+cleanly with `upstream/dev`, `config-spec-wave-3` and `297-form-registry`. The
+full test suite and `R CMD check` were not run.

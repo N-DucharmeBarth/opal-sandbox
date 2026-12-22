@@ -18,3 +18,6 @@
 * **#356 and #358, Gemini fixes**: all but the `opal_multistart()` retry handler context (#355, dev only) and the configuration sequence in the message go to `main`.
 
 * `_test-times.csv`: add the rows of new test files of merged PRs that did not get them in the PR itself (from the PRs' `test-times` artifacts).
+
+* #369 (rounding message): `main` has no `.opal_inform()`, adapter, report option, `weights()` or `opal_setup()`. Port `.opal_dm_rounding()` and the direct-call message and tests; switches are integer codes there (`lf_switch = 1` for the multinomial). Remove 0.2.3's "integerization skipped" text, which it also prints for the multinomial, and say so in NEWS.
+* #356/#358 (`opal_check()` message) and its help: integrated or sampled deviations need 1, or 1/m for one that m ages share, unless PR 370 already says so.

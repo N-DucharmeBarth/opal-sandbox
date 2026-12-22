@@ -9,3 +9,5 @@ Spec tests: tmp-dm-rounding-spec-tests 50e7fe74 (24 tests), run against c1edd5a0
 | data bins finer than the model grid | no message (2) | same | same |
 
 With that, all 24 pass (131 expectations). No fault found in the code. The author's readings of the unclear points became item 7 of the brief; the code already followed them.
+
+Later change (ruling of 2026-12-22, after the reconciliation): "a sample left out alone" no longer expects "narrow" or "combine"; it expects neither, and "left out of the fit".

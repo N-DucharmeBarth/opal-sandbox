@@ -210,3 +210,20 @@ Yes, the shorter form is clearer. For `io_yft_obs` the message is 1,126 characte
 ## Tests run on 15c67344
 
 `setup-start-messages` 45 tests, `spec-369-dm-rounding` 24, `opal-legacy` 55: 0 failures, 0 errors, 1 skip. Not run: the full suite and R CMD check.
+
+---
+
+# Last check, head 21607e32 (base 1e212697), 2026-12-22
+
+**Verdict: clean.** No findings. Script: `n.R` in `/tmp/claude-0/s/191430816612/scratchpad/r4/`.
+
+1. **A, direct-call advice.** Followed on the `k.R` case (`factor(c(1, NA, 2))` for lengths and weights), the Hessian diagonal is 29.6, 0.25, 0.525, 0.052, with smallest eigenvalue 0.052: every free theta has curvature.
+   * Without priors, `log_lf_tau` of fishery 3 is still flat at these scaled-down sizes, because most of its samples round to 1 fish. With the whole advice followed (fish measured, no `var_adjust`) it is not: 99.6, 16.7, 0.98, 0.28 without priors.
+2. **Shorter list.** The figures for `io_yft_obs` are the same as before for all 10 fleets. It reads clearly for a share only, a left-out sample only (the legend then drops the share), both, and a mix: "fishery 1 (5, 8%), fishery 2 (5, 1 of 3 samples left out), fishery 3 (5, 8%, 1 of 3 samples left out), fishery 5 (0.3, 1 of 1 samples left out)". The mix agrees with the table behind it.
+3. **C to F** are done. Both printed calls run with `cfg <-` and change `cfg`; after the first, the message no longer mentions theta; after the second, there is no message. The quoting and the "fixed fleets only" rule now have a test (the two mutations were not repeated).
+4. **After the rebase.** The four earlier commits are unchanged (`git range-diff`). Against dev 1e212697 only the 11 files of this PR differ, and the only R lines removed are those of the old rounding message and its helper.
+   * `io_yft_obs` with the catch of one fleet removed in two steps gives the rounding message, the bias adjustment message and the no-catch warning once each from `opal_setup()`, and none again from `opal_obj()` or `opal_rtmb()`. A fit was not started.
+   * Data, parameters, map and objective (18391.8513052806) for unchanged `io_yft_obs` are the same as at 3c0a5322.
+5. **Documents.** The CONFIG-SPEC row, NEWS and `pr-draft.md` agree with the code. The PR text states exception B, and that the full suite and R CMD check were not rerun on this head: update that sentence when your run is done.
+
+Tests: `setup-start-messages` 46, `spec-369-dm-rounding` 24, `spec-368-composition-no-catch` 10, `bias-adjustment-config` 4, `opal-setup-catalogue` 4: 0 failures, 0 errors, 0 skips. Not run: the full suite and R CMD check.

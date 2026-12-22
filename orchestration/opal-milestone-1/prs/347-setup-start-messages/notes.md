@@ -54,3 +54,7 @@ Differences between `05256d34..2466ffa5` and the reviewed `b69f483b..df3bee12` (
 * `R/opal-object.R`: both kept (`.opal_plot_tables(data$config, data$sel_versions)`, then the B0 origin lines); no difference in added or removed lines.
 
 Full suite in four parallel parts (all 92 test files): 13829 expectations passed, 0 failed, 0 errors, 21 skipped. R CMD check not re-run.
+
+## Memory gate (PR 354 CI: opaka_setup +10.6%)
+
+Commit on top of 2466ffa5 (fork branch tmp-354-after-353 only): `.opal_setup_composition_steps()` returns one row per sample with the needed columns. `profmem` bytes, installed package: opaka_setup 16,034,144 -> 14,885,656 (dev b69f483b: 14,894,600); io_yft_setup 1,682,049,920 -> 1,658,652,808. Baseline, limit and gating tests untouched. Full suite (4 parts, 92 files): 13829 passed, 0 failed, 0 errors, 21 skipped.

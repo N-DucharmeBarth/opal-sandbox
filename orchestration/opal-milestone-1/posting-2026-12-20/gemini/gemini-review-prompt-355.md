@@ -5,6 +5,7 @@ Setup (in a terminal):
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 350-attach-retry
   git diff origin/dev...fork/350-attach-retry     # the change (head 3dd4f8a3, base b69f483)
   git checkout fork/350-attach-retry
+Use R 4.6.2 (the version opal's CI and the sandbox use).
 Read the diff in full and the code around it, plus dev/DESIGN.md §2 and §5-7 and dev/CONFIG-SPEC.md. Read the PR description on GitHub only after you have written your own findings. If R is available, run devtools::test(filter = "attach-random-start|multistart|opal-compare|attach"), and reproduce any claim you make.
 
 What the PR does: issue #350. opal_fit() ends with an attach that rebuilds the runtime from the configured random effects (rdev = 0, by design, #261). On large random-effect models that fresh inner optimisation can fail at the converged parameters. Now, only if the attach evaluation errors, opal_fit() retries once from the modes of the runtime it has just optimised, with a classed message (fit_attach_retry), and records it in fit$diagnostics$optimisation$attach, opal_compare(what = 'diagnostics') (attach_retried) and opal_multistart() (attach_retried per start). The public opal_attach_fit() is unchanged and never retries.

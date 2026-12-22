@@ -5,6 +5,7 @@ Setup (in a terminal):
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 337-followup
   git diff origin/dev...fork/337-followup     # the change (head 76106542, base b69f483)
   git checkout fork/337-followup
+Use R 4.6.2 (the version opal's CI and the sandbox use).
 Read the diff in full and the code around it, plus dev/DESIGN.md §2 and §5-7 and dev/CONFIG-SPEC.md. Read the PR description on GitHub only after you have written your own findings. If R is available, run devtools::test(filter = "selectivity-units|opal-compare|io-yft-new-interface") and render the two changed articles, and reproduce any claim you make.
 
 What the PR does: issue #337. Selectivity parameters by name and in natural units, completed. The object made by opal_obj(opal_setup(cfg)) records each fleet's active selectivity version and the length units. opal_estimates(fit, cfg = NULL) then names selectivity parameters by version and slot in natural units from the fit alone; without the record (older fits, data-list fits) it falls back to engine names, not an error. summary() names a selectivity parameter at its bound by version and slot (at_bounds_labelled); opal_compare(parameters = TRUE) adds largest_diff_label. CONFIG-SPEC 5.12a updated. Two articles reordered (text moves only): data fits before stock status.

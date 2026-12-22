@@ -69,7 +69,7 @@ Same as the 0.2.4 wave:
 - PR text in `prs/<branch>/pr-draft.md`.
 
 External review:
-- #297 and #307 are code: Gemini, one at a time on the user's desktop; write `gemini-review-prompt.md`.
+- #297 and #307 are code: Gemini on the user's desktop (up to three at a time; prompts state R 4.6.2); write `gemini-review-prompt.md`.
 - #296 is docs only: Opus stand-in round instead.
 - Copilot reviews again from 2027-01-01.
 

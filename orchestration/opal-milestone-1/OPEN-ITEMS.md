@@ -15,5 +15,8 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | #320 gaps and remaining part 1 findings as 1a wave issues | `replication/summary.md`, `handover-review/report-part1.md` | posted or marked as covered | orchestrator |
 | #338 port to `main` | on `dev` through PR 346 | released in 0.2.4 | 0.2.4 orchestrator |
 | #303 text quotes 0.06 s per ADREPORTed value; measured: fixed 10-17 s re-tape plus about 2 ms per value | found by the #296 check | comment posted on #303 | orchestrator drafts, user posts |
+| Double-normal selectivity joiners (CONFIG-SPEC section 10, question 9): routed to stage 1b, but no 1b issue covers it | found by the #296 review | an issue owns it, or it moves to a later stage | user decides |
+| Length samples in a step where their fleet has no catch: 0.2.x fits them to a flat expected composition (69 of 1,114 in `io_yft_data`) and they affect the Dirichlet-multinomial dispersion | found in the #296 work; ENGINE-SPEC covers the new engine | decided whether 0.2.x warns; issue posted if yes | user decides |
+| #358: absent `init_bias_adj_a` means 1, except 0 when every initial deviation is fixed by the map (a plain 1 breaks `io_yft_age_sf_fit`). Orchestrator ruling; the user may overrule | #356/#358 PR | PR merged and a correcting comment posted on #358 | 0.2.4 orchestrator; user posts |
 | Stray comma, shared engine document, intro | Claude Doc | fixed | user or orchestrator |
 | CLAUDE.md snapshot note for DESIGN.md | CLAUDE.md says last refreshed 2026-12-10 | refreshed after the DESIGN PR | orchestrator |

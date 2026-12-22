@@ -1,0 +1,8 @@
+warm start: top gradient components
+[1] -23.336  19.130  19.096  13.665  11.647  11.214
+[1] "log_sigma_r"   "log_cpue_q[1]" "log_B0"        "log_cpue_q[2]"
+[5] "log_cpue_q[3]" "log_cpue_q[4]"
+log_sigma_r h=0.001: analytic -23.3362 central diff -23.3362 (fp-fm = -0.04667)
+log_sigma_r h=0.0001: analytic -23.3362 central diff -23.3362 (fp-fm = -0.00467)
+log_cpue_q[1] h=0.001: analytic 19.1300 central diff 19.1300 (fp-fm = 0.03826)
+log_cpue_q[1] h=0.0001: analytic 19.1300 central diff 19.1300 (fp-fm = 0.00383)

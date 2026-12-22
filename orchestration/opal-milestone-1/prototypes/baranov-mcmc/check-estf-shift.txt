@@ -1,0 +1,11 @@
+Baranov at its mode:              nll 68799.04  dep 0.4314
+Baranov at estF mode's parameters: nll 68810.10  dep 0.5190
+F prior, Baranov-mode F path:
+      sigma_F neg_log_prior 
+    0.7000755   319.1637819 
+F prior, estF-mode F path:
+      sigma_F neg_log_prior 
+    0.6475177   295.6582739 
+estF mode: catch residual by decade (mean of fitted/observed - 1):
+      1       2       3       4       5 
+ 0.0058  0.0022 -0.0005 -0.0028 -0.0046 

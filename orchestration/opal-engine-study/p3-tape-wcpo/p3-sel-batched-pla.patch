@@ -1,0 +1,25 @@
+diff --git a/R/selectivity.R b/R/selectivity.R
+index 503f16b..45d86c3 100644
+--- a/R/selectivity.R
++++ b/R/selectivity.R
+@@ -353,9 +353,19 @@ get_selectivity <- function(data, par_sel, pla, len_mid, age_a = NULL) {
+     stop("'age_a' must have length n_age (", n_age, ").", call. = FALSE)
+   }
+   sel_fya <- array(0, dim = c(n_fishery, n_year, n_age))
++  # PATCH P3-sel: one matrix product for all length-based fisheries (the probability of length at age is a constant matrix when growth is fixed)
++  p3_age <- NULL
++  if (isTRUE(getOption("opal.p3_sel")) && !inherits(pla, "advector") && any(sel_basis_f != 2L)) {
++    len_f <- which(sel_basis_f != 2L)
++    sel_len <- do.call(cbind, lapply(len_f, function(f) sel_length(len_mid, par_sel[f, ], sel_forms[f])))
++    p3_age <- .opal_matmul(t(pla), sel_len)
++    p3_col <- match(seq_len(n_fishery), len_f)
++  }
+   for (f in seq_len(n_fishery)) {
+     par_f <- par_sel[f, ]
+-    if (sel_basis_f[f] == 2L) {
++    if (!is.null(p3_age) && sel_basis_f[f] != 2L) {
++      sel_at_age <- p3_age[, p3_col[f]]
++    } else if (sel_basis_f[f] == 2L) {
+       # Age-based: evaluate the curve directly on age
+       sel_at_age <- sel_length(age_a, par_f, sel_forms[f])
+     } else {

@@ -7,6 +7,7 @@ The configuration verbs, with their final signatures, as wrappers that only writ
 ## Scope
 
 * `timing()`, `recruitment()`, `vary(quantity, ..., by)` with `blocks()`, `seasons()`, `devs()`, `mirror()`, `partitions()`, `process_error()`, `initial_state()`, `partition()`, `move()`, `spawning()`, `weights()`, `priors()`, as specified (#{{W0}}).
+* `form(cfg, quantity, target = NULL, form, basis = NULL)` (added 2026-12-12 by the project lead; not in the merged spec, so this PR adds it to CONFIG-SPEC §6.2 and its messages to §9.3): sets the form of a quantity's version (e.g. logistic selectivity for one fleet, Richards growth) by rewriting the `versions` row and replacing that version's `parameters` rows with the new form's defaults (#246's rules where they exist); an unknown form for the quantity is an error naming the allowed forms (§7.2); with a mirrored or varied target, applies to every version of the target (say so in a message).
 * Each verb takes and returns the configuration object (pipeable), holds no state, and writes only the rows the specification lists.
 * Options today's engine cannot run are accepted as rows and rejected by `opal_setup()` with a message naming the stage (#{{W6}}).
 

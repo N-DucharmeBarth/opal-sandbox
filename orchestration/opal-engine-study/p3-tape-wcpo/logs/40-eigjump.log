@@ -1,0 +1,14 @@
+max|dH| 4.302, Frobenius 47.38; diag change: max 4.302 at 2012 Q1
+largest diagonal changes (quarter, H_A, H_B):
+        q          A          B        d
+1 2012 Q1 100.174274 104.476451 4.302178
+2 2016 Q3   7.803331  11.240254 3.436923
+3 2016 Q4   5.141492   8.222711 3.081219
+4 2016 Q2  10.618108  13.643455 3.025347
+5 2015 Q2  22.349987  25.239209 2.889223
+6 2015 Q3  17.707951  20.295016 2.587065
+7 2015 Q4  11.917507  13.846320 1.928813
+8 2016 Q1   9.797710  11.693829 1.896120
+mode change: max 0.003032517  at 2016 Q4 
+0.5 logdet A 180.2156 B 180.4871; sum of log eigenvalue changes by rank: largest +0.0250 (rank 7, 81.31 -> 85.48)
+log det change from the diagonal alone: 1.521712 

@@ -1,0 +1,20 @@
+start: load 0.63  tag t1  metric dense  warm 200  draws 200 
+Getting Qinv and stats for fixed effects...
+Qinv is 0.68% sparse | Ratio of marginal SDs=1575.7 | Max abs cor >=0.9049
+log-posterior at inits=(-4087.16,-4087.16); at conditional mode=-4087.164
+Starting MCMC sampling...
+Preparing parallel workspace...
+Chain 1: Gradient evaluation took 0.034153 seconds
+Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 341.53 seconds.
+Chain 1: Adjust your expectations accordingly!
+Chain 1: Iteration:   1 / 400 [  0%]  (Warmup)
+Chain 2: Gradient evaluation took 0.042012 seconds
+Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 420.12 seconds.
+Chain 2: Adjust your expectations accordingly!
+Chain 2: Iteration:   1 / 400 [  0%]  (Warmup)
+Chain 2: Iteration:  50 / 400 [ 12%]  (Warmup)
+Chain 1: Iteration:  50 / 400 [ 12%]  (Warmup)
+Chain 1: Iteration: 100 / 400 [ 25%]  (Warmup)
+Chain 2: Iteration: 100 / 400 [ 25%]  (Warmup)
+Chain 1: Iteration: 150 / 400 [ 37%]  (Warmup)
+Chain 2: Iteration: 150 / 400 [ 37%]  (Warmup)

@@ -1,0 +1,2 @@
+form=plain objective=-62.2021881019 build_s=0.22 tape_lines=83890 laplace_fn_s=0.235 laplace_gr_s=0.427 inner_hess_first_s=0.114 inner_hess_steady_s=0.128 nnzH=32641 load=1.04
+form=tape objective=-62.2021881019 build_s=0.05 tape_lines=32606 laplace_fn_s=0.494 laplace_gr_s=0.943 inner_hess_first_s=0.253 inner_hess_steady_s=0.240 nnzH=32641 load=1.03

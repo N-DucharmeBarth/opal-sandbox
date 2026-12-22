@@ -1,0 +1,4 @@
+"model","label","options","fn_identical","gr_identical","fn_rel","gr_rel_max","load"
+"opaka","pope_cap_full-full-purpose","catch=pope_cap_full;purpose=full;dyn=lean;lik=lean;zero_cells=TRUE;sel=batched",TRUE,TRUE,0,0,1.83
+"ioyft","pope_cap_full-full-purpose","catch=pope_cap_full;purpose=full;dyn=lean;lik=lean;zero_cells=TRUE;sel=batched",TRUE,TRUE,0,0,1.83
+"wcpo","pope_cap_full-full-purpose","catch=pope_cap_full;purpose=full;dyn=lean;lik=lean;zero_cells=TRUE;sel=batched",TRUE,FALSE,0,1.53035136646329e-15,1.83

@@ -1,0 +1,17 @@
+objective at end point 4024.930220 (first call 117 s)
+gradient 34 s; max|g| 10.5, projected 10.5
+largest |gradient| components:
+par_sel[12] par_sel[14]  par_sel[4] log_sigma_r  par_sel[1]  par_sel[7] 
+  10.485938    7.027615    4.755981    4.118238    4.046178    2.915960 
+FD check on par_sel[12]: analytic -10.4859, central difference -10.4814 (76 s)
+[1] 4024.93
+attr(,"logarithm")
+[1] TRUE
+RE Hessian eig 0.3521 .. 808, condition 2295
+Schur Hessian (27 fixed effects): eig -1.05e+03 .. 2.02e+03, condition -1.92, positive definite: FALSE; excluding 0 at bounds: eig -1.05e+03 .. 2.02e+03, pd FALSE
+B0 7.9108e+05, terminal SSB 1.3784e+05, terminal depletion 0.1742, sigma_R 0.7233 (report 0.7233), sd(rdev) 0.3628
+List of 4
+ $ msy            : num 23343
+ $ b_msy          : num 145053
+ $ u_msy          : num 0.6
+ $ terminal_b_bmsy: num 0.95

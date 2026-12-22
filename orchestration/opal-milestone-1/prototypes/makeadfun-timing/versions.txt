@@ -1,0 +1,20 @@
+                             R                           opal 
+"R version 4.6.2 (2026-10-29)"                        "0.1.5" 
+                          RTMB                            TMB 
+                         "2.0"                       "1.9.25" 
+                        Matrix                      RcppEigen 
+                       "1.7.6"                    "0.3.4.0.2" 
+                          Rcpp                          bench 
+                       "1.1.2"                        "1.1.4" 
+                      opal_sha                      opal_path 
+                     "eee199a" "/home/user/libs/eee199a/opal" 
+                             R                           opal 
+"R version 4.6.2 (2026-10-29)"                        "0.1.5" 
+                          RTMB                            TMB 
+                         "2.0"                       "1.9.25" 
+                        Matrix                      RcppEigen 
+                       "1.7.6"                    "0.3.4.0.2" 
+                          Rcpp                          bench 
+                       "1.1.2"                        "1.1.4" 
+                      opal_sha                      opal_path 
+                     "410dc75" "/home/user/libs/410dc75/opal" 

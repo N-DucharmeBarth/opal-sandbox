@@ -1,0 +1,92 @@
+> # Both bugs on io-yft (opal's bundled io_yft_obs set up as the study did), at the study's Laplace optimum theta*
+> # (02b-re-warm.rds, sandbox branch claude/opal-milestone-1-io-yft-re-mcmc) with its stored conditional modes (02b-re-warm-sd.rds).
+> # (1) joint objective at theta* with rdev = 0 (posfun cap), (2) Laplace objective from rdev = 0 vs from the modes,
+> # (3) opal's own attach: opal_attach_fit(x, list(par = theta*, ...)) on the unfitted random-effect object.
+> source("/home/user/wt-b/orchestration/opal-engine-study/b-engine-bugs/scripts/00-common.R")
+> REF <- Sys.getenv("REF_DIR", "/home/user/work-b/ref")
+> TMB::config(tmbad.sparse_hessian_compress = 1, DLL = "RTMB")
+$trace.atomic
+[1] 1
+
+$trace.optimize
+[1] 1
+
+$nthreads
+[1] 1
+
+$trace.parallel
+[1] 1
+
+$tmbad.atomic_sparse_log_determinant
+[1] 1
+
+$tmbad_deterministic_hash
+[1] 1
+
+$tape.parallel
+[1] 1
+
+$optimize.parallel
+[1] 0
+
+$autopar
+[1] 0
+
+$optimize.instantly
+[1] 1
+
+$debug.getListElement
+[1] 0
+
+$tmbad.sparse_hessian_compress
+[1] 1
+
+> cat("opal", as.character(packageVersion("opal")), " lib", Sys.getenv("OPAL_LIB"), "\n")
+opal 0.2.3  lib /home/user/work-b/lib-fix 
+> bio <- biology(natural_mortality = 0.6, growth = c(L1 = 22, L2 = 144, k = 0.5, A1 = 0.25, A2 = 7), growth_cv = 0.1,
++   maturity = c(length_50 = 75, length_95 = 100), length_weight = c(a = 2.459e-05, b = 2.9667), steepness = 0.8)
+> cfg <- opal_config(io_yft_obs, dt = 0.25, catch_method = "harvest_rate", biology = bio)
+Defaults derived from the data: length bins from 10 cm (the smallest lower edge), width 5 cm (the bins of every length sample's most common width fall on it), 39 bins (to 205 cm, the largest upper edge). 1114 of 1241 length samples have edges off this grid; opal_setup() rebins them (composition_require_aligned = FALSE).
+Compositions: Dirichlet-multinomial for 'fishing_gi_1', 'fishing_gi_4', 'fishing_hd_1', 'fishing_ll_1', 'fishing_ll_2', 'fishing_ll_3', 'fishing_ll_4', 'fishing_other_1', 'fishing_other_4', 'fishing_bb_1' and 6 more, with the dispersion (theta) estimated per fleet from 1, so each fleet's samples are weighted by the data (effective n = n (1 + theta) / (n + theta)). After a fit, opal_data_weights() shows each data set's weight; weights(distribution = "multinomial") restores the multinomial.
+Defaults from the biological inputs: n_age 31 (age classes to 7.75 years, where 1% of an unfished cohort survives M = 0.6); fecundity as weight at length (spawning output is mature biomass); sex ratio 1 at every age (all spawning output counted).
+Defaults derived from the data: catchability llcpue 42280 (the geometric mean of the index; bounds 0.001 to 10 times it); selectivity of 'fishing_gi_1', 'fishing_gi_4', 'fishing_hd_1', 'fishing_ll_1', 'fishing_ll_2' and 11 more from their compositions (50% at the lengths where the pooled composition is half its mode, full at the mode); selectivity of 'fishing_trol_2', without compositions of its own, from the compositions of all fleets; B0 15010000 (the spawning output of an unfished population of 20 times the largest annual catch, 852200 t in 2014, a multiple calibrated on the bundled models; catch in numbers weighed at the unfished mean weight).
+Default priors (opal 0.2.0's prior types and SDs, centred on the starting values, on each parameter's estimation scale): B0 lognormal SD 1 (of the log), catchability lognormal SD 1.5 (of the log), selectivity normal SD 2, growth_L1 lognormal SD 0.1 (of the log), growth_L2 lognormal SD 0.2 (of the log), growth_k lognormal SD 0.3 (of the log), growth_cv_1 lognormal SD 0.3 (of the log), growth_cv_2 lognormal SD 0.3 (of the log), length_comp_theta lognormal SD 2 (of the log). Change them with priors().
+> cfg$parameters$random[cfg$parameters$parameter == "recruitment_deviation"] <- TRUE
+> cfg$parameters$estimate[cfg$parameters$parameter == "sigma_r"] <- TRUE
+> w <- readRDS(file.path(REF, "02b-re-warm.rds")); sdr <- readRDS(file.path(REF, "02b-re-warm-sd.rds")); th <- w$opt$par
+> x <- suppressMessages(opal_obj(suppressWarnings(opal_setup(cfg))))
+> # (1) joint objective with the deviations fixed at 0 / at the modes
+> oj <- RTMB::MakeADFun(func = cmb(opal_model, x$data), parameters = x$parameters, map = x$map, random = NULL, silent = TRUE)
+> nm <- names(oj$par); u <- which(nm == "rdev_y"); stopifnot(identical(nm[nm != "rdev_y"], w$par_names))
+> p <- oj$par; p[-u] <- th; p[u] <- 0
+> # the dynamics diagnostics come from a copy without compositions and index (their likelihoods error on negative numbers)
+> d0 <- x$data; d0$lf_switch <- 0L; d0$cpue_switch <- 0L
+> od <- RTMB::MakeADFun(func = cmb(opal_model, d0), parameters = x$parameters, map = x$map, random = NULL, silent = TRUE)
+> joint <- function(p) { v <- tryCatch(as.numeric(oj$fn(p)), error = function(e) NaN); r <- od$report(p)
++   c(objective = v, max_hrate = max(r$hrate_ysa), n_neg = sum(r$number_ysa < 0), min_number = min(r$number_ysa), lp_penalty = as.numeric(r$lp_penalty)) }
+> J <- rbind(rdev0 = joint(p)); p[u] <- sdr$par[names(sdr$par) == "rdev_y"]; J <- rbind(J, modes = joint(p)); print(J, digits = 8)
+          objective  max_hrate n_neg     min_number   lp_penalty
+rdev0 4.6626662e+24 0.99930840     0 9.8473941e-164 4.662666e+24
+modes 1.2355244e+04 0.27184597     0  1.2823752e+00 0.000000e+00
+> # (2) Laplace objective from rdev = 0 vs modes
+> obj <- RTMB::MakeADFun(func = cmb(opal_model, x$data), parameters = x$parameters, map = x$map, random = x$random, silent = TRUE)
+> env <- obj$env; r <- env$random; stopifnot(identical(names(obj$par), w$par_names))
+> reset <- function(v) { env$last.par.best[r] <- v; env$last.par[r] <- v; env$value.best <- Inf }
+> ZERO <- Sys.getenv("RDEV0", "1") == "1"   # RDEV0=0 skips the fresh (rdev = 0) inner starts, which with the cap fix ran >10 min
+> f0 <- NA_real_; t0 <- NA_real_
+> if (ZERO) { reset(0); t0 <- system.time(f0 <- tryCatch(as.numeric(obj$fn(th)), error = function(e) NaN))[[3]] }
+> env$last.par.best[] <- sdr$par; env$last.par[] <- sdr$par; env$value.best <- Inf; t1 <- system.time(f1 <- as.numeric(obj$fn(th)))[[3]]
+> cat(sprintf("Laplace objective at theta*: from rdev = 0: %s (%.1f s); from modes: %.8f (%.1f s)\n", format(f0, digits = 10), t0, f1, t1))
+Laplace objective at theta*: from rdev = 0: NA (NA s); from modes: 12429.26447272 (56.3 s)
+> # (3) opal_attach_fit() itself, as opal_fit() calls it at the end of a fit
+> opt <- list(par = th, objective = f1, convergence = 0L, message = "study optimum")
+> t2 <- NA; a <- NULL
+> if (ZERO) t2 <- system.time(a <- tryCatch(suppressWarnings(opal_attach_fit(x, opt, check = FALSE)), error = function(e) e))[[3]]
+> if (ZERO) cat(sprintf("opal_attach_fit(): %s (%.1f s)\n", if (inherits(a, "error")) paste("ERROR:", conditionMessage(a)) else paste("ok, objective", format(a$fit$opt$objective, digits = 10)), t2))
+> # (4) the fix's internal path: the attach runtime starts from the conditional modes (only in the fixed library)
+> t3 <- NA; a2 <- NULL
+> if (exists(".opal_attach_fit", asNamespace("opal"))) {
++   modes <- sdr$par[names(sdr$par) == "rdev_y"]
++   t3 <- system.time(a2 <- tryCatch(suppressWarnings(opal:::.opal_attach_fit(x, opt, check = FALSE, random_start = modes)), error = function(e) e))[[3]]
++   cat(sprintf("opal:::.opal_attach_fit(random_start = modes): %s (%.1f s)\n", if (inherits(a2, "error")) paste("ERROR:", conditionMessage(a2)) else paste("ok, objective", format(a2$fit$opt$objective, digits = 10)), t3))
++ }

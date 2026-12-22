@@ -1,0 +1,13 @@
+opaka: fn 67670.982286794 |g|max 27892.6 inf_fn 2.57862e+32 nonfinite_inf_gr 0 sim TRUE load 0.81
+opaka: fn 67670.982286794 |g|max 27892.6 inf_fn 2.57862e+32 nonfinite_inf_gr 0 sim TRUE load 0.83
+ model               label
+ opaka adrep-baranov-opaka
+                                                                 ref
+ fixed=TRUE sel=batched zero_cells=TRUE dyn=walk catch=baranov_solve
+                                                                       test
+ fixed=TRUE sel=batched zero_cells=TRUE lik=lean dyn=ops catch=baranov_lean
+          fn_ref         fn_test fn_rel  gr_rel_max adrep_rel_max n_adrep
+ 67670.982286794 67670.982286794      0 3.66829e-17      22.23562     304
+ n_dyn_depl  inf_fn_ref  inf_fn_test inf_gr_nonfinite simulate load
+         76 2.57862e+32 2.578623e+32                0     TRUE 0.83
+EXACT PASS (<= 1e-10)

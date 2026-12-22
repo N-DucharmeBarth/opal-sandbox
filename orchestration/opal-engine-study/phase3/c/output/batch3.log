@@ -1,0 +1,3 @@
+ioyft o4-lf3-walk K_LIK=lf=3;K_SELMULT=1 fixed=TRUE zero_cells=TRUE dyn=walk : exit 0 load 1.04
+ioyft o4-lf3-lean K_LIK=lf=3;K_SELMULT=1 fixed=TRUE zero_cells=TRUE sel=batched dyn=lean dyn_skip0=TRUE lik=lean : exit 0 load 1.09
+ioyft c-lf3-g K_LIK=lf=3;K_GROWTH=free fixed=TRUE zero_cells=TRUE sel=batched dyn=lean dyn_skip0=TRUE lik=lean : exit 0 load 1.02

@@ -1,0 +1,75 @@
+start: load 3.64  tag probe  metric dense  warm 30  draws 10 
+Getting Qinv and stats for fixed effects...
+Qinv is 0.68% sparse | Ratio of marginal SDs=1575.7 | Max abs cor >=0.9049
+log-posterior at inits=(-4087.16); at conditional mode=-4087.164
+Starting MCMC sampling...
+
+
+Gradient evaluation took 0.026467 seconds
+1000 transitions using 10 leapfrog steps per transition would take 264.67 seconds.
+Adjust your expectations accordingly!
+
+
+Iteration:  1 / 40 [  2%]  (Warmup)
+Iteration:  2 / 40 [  5%]  (Warmup)
+Iteration:  3 / 40 [  7%]  (Warmup)
+Iteration:  4 / 40 [ 10%]  (Warmup)
+Iteration:  5 / 40 [ 12%]  (Warmup)
+Iteration:  6 / 40 [ 15%]  (Warmup)
+Iteration:  7 / 40 [ 17%]  (Warmup)
+Iteration:  8 / 40 [ 20%]  (Warmup)
+Iteration:  9 / 40 [ 22%]  (Warmup)
+Iteration: 10 / 40 [ 25%]  (Warmup)
+Iteration: 11 / 40 [ 27%]  (Warmup)
+Iteration: 12 / 40 [ 30%]  (Warmup)
+Iteration: 13 / 40 [ 32%]  (Warmup)
+Iteration: 14 / 40 [ 35%]  (Warmup)
+Iteration: 15 / 40 [ 37%]  (Warmup)
+Iteration: 16 / 40 [ 40%]  (Warmup)
+Iteration: 17 / 40 [ 42%]  (Warmup)
+Iteration: 18 / 40 [ 45%]  (Warmup)
+Iteration: 19 / 40 [ 47%]  (Warmup)
+Iteration: 20 / 40 [ 50%]  (Warmup)
+Iteration: 21 / 40 [ 52%]  (Warmup)
+Iteration: 22 / 40 [ 55%]  (Warmup)
+Iteration: 23 / 40 [ 57%]  (Warmup)
+Iteration: 24 / 40 [ 60%]  (Warmup)
+Iteration: 25 / 40 [ 62%]  (Warmup)
+Iteration: 26 / 40 [ 65%]  (Warmup)
+Iteration: 27 / 40 [ 67%]  (Warmup)
+Iteration: 28 / 40 [ 70%]  (Warmup)
+Iteration: 29 / 40 [ 72%]  (Warmup)
+Iteration: 30 / 40 [ 75%]  (Warmup)
+Iteration: 31 / 40 [ 77%]  (Sampling)
+Iteration: 32 / 40 [ 80%]  (Sampling)
+Iteration: 33 / 40 [ 82%]  (Sampling)
+Iteration: 34 / 40 [ 85%]  (Sampling)
+Iteration: 35 / 40 [ 87%]  (Sampling)
+Iteration: 36 / 40 [ 90%]  (Sampling)
+Iteration: 37 / 40 [ 92%]  (Sampling)
+Iteration: 38 / 40 [ 95%]  (Sampling)
+Iteration: 39 / 40 [ 97%]  (Sampling)
+Iteration: 40 / 40 [100%]  (Sampling)
+
+ Elapsed Time: 362.04 seconds (Warm-up)
+               16.176 seconds (Sampling)
+               378.216 seconds (Total)
+
+
+
+wall s: 382.178  load 4 
+samples dim 40 1 295 
+RESULT probe: max rhat 2.150  min ess_bulk 5  div 10  leap 41.2  step 0.00387  wall 382 s
+    variable     rhat ess_bulk ess_tail
+284      284 2.150482        5        5
+3          3 2.081996        5        5
+40        40 2.081996        5        5
+63        63 2.081996        5        5
+68        68 2.081996        5        5
+76        76 2.081996        5        5
+77        77 2.081996        5        5
+81        81 2.081996        5        5
+88        88 2.081996        5        5
+103      103 2.081996        5        5
+131      131 2.081996        5        5
+141      141 2.081996        5        5

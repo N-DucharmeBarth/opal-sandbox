@@ -1,0 +1,17 @@
+[ss-T4000-F1-c0 33s hwm 1.02GB load 1.0] built 3.7s k=60000 fixed=12 tape 2386787
+[ss-T4000-F1-c0 74s hwm 7.23GB load 1.0] first Hessian 40.5s class dsCMatrix nnz(lower) 719940 density 0.0004 bandwidth(natural order) 48005
+[ss-T4000-F1-c0 75s hwm 7.23GB load 1.0] steady Hessian 0.20s
+[ss-T4000-F1-c0 78s hwm 7.23GB load 1.0] inner from truth: 9 its 2.4s val 561053.66
+[ss-T4000-F1-c0 78s hwm 7.23GB load 1.0] Cholesky class dCHMsuper nnz(L) 1799960 (lower H nnz 719940; ratio 2.50) super=FALSE
+[ss-T4000-F1-c0 82s hwm 7.23GB load 1.0] inner from default init: 13 its 3.4s val 561053.66 err FALSE
+[ss-T4000-F1-c0 89s hwm 7.23GB load 1.0] outer 1: fn 3.4s gr 4.2s
+[ss-T4000-F1-c0 94s hwm 7.23GB load 1.0] outer 2: fn 3.3s gr 0.5s
+[ss-T4000-F1-c0 96s hwm 7.23GB load 1.0] outer 3: fn 0.8s gr 1.2s
+[ss-T4000-F1-c0 98s hwm 7.23GB load 1.0] outer 4: fn 0.8s gr 0.5s
+[ss-T4000-F1-c0 100s hwm 7.23GB load 1.0] outer 5: fn 0.8s gr 1.2s
+[ss-T4000-F1-c0 102s hwm 7.23GB load 1.0] outer 6: fn 0.8s gr 1.2s
+[ss-T4000-F1-c0 105s hwm 7.23GB load 1.0] outer 7: fn 0.8s gr 1.2s
+[ss-T4000-F1-c0 107s hwm 7.23GB load 1.0] outer 8: fn 0.8s gr 1.2s
+[ss-T4000-F1-c0 109s hwm 7.23GB load 1.0] outer 9: fn 0.8s gr 1.2s
+[ss-T4000-F1-c0 112s hwm 7.23GB load 1.0] outer 10: fn 0.8s gr 1.2s
+[ss-T4000-F1-c0 112s hwm 7.23GB load 1.0] done

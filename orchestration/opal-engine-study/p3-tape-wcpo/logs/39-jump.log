@@ -1,0 +1,12 @@
+h 1e-03 first call: Laplace 4030.4018 (-0.0059 vs slope-predicted -0.0066)
+   after 1st: inner max|grad| 1.42e-09, 0.5 logdet 180.2025, joint 4089.1234, min eig 0.6731
+   repeat call: Laplace 4030.4018
+   after 2nd: inner max|grad| 1.42e-09, 0.5 logdet 180.2025, joint 4089.1234, min eig 0.6731
+h 2e-03 first call: Laplace 4030.4215 (0.0138 vs slope-predicted -0.0132)
+   after 1st: inner max|grad| 5.98e-09, 0.5 logdet 180.2156, joint 4089.1300, min eig 0.6702
+   repeat call: Laplace 4030.4215
+   after 2nd: inner max|grad| 5.98e-09, 0.5 logdet 180.2156, joint 4089.1300, min eig 0.6702
+h 3e-03 first call: Laplace 4030.7003 (0.2926 vs slope-predicted -0.0198)
+   after 1st: inner max|grad| 3.20e-09, 0.5 logdet 180.4871, joint 4089.1373, min eig 0.6673
+   repeat call: Laplace 4030.7003
+   after 2nd: inner max|grad| 3.20e-09, 0.5 logdet 180.4871, joint 4089.1373, min eig 0.6673

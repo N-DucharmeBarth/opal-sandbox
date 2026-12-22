@@ -1,0 +1,15 @@
+diff --git a/R/model.R b/R/model.R
+index fdb2c60..ad63d2b 100644
+--- a/R/model.R
++++ b/R/model.R
+@@ -98,6 +98,10 @@ opal_model <- function(parameters, data) {
+   "[<-" <- ADoverload("[<-")
+   "c" <- ADoverload("c")
+   "diag<-" <- ADoverload("diag<-")
++  # PATCH P3-pre: parameters that are mapped out (fixed) are constants; replace them by their numeric values so that everything computed only
++  # from them (growth, probability of length at age, weights, ...) is evaluated by plain R and does not enter the tape.
++  fixed_values <- getOption("opal.p3_fixed")
++  if (length(fixed_values)) for (nm in names(fixed_values)) parameters[[nm]] <- fixed_values[[nm]]
+   getAll(data, parameters, warn = FALSE)
+   lam <- get_lambdas(data)
+   has_init_rdev_a <- exists("init_rdev_a", inherits = FALSE) && !is.null(init_rdev_a)

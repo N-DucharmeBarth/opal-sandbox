@@ -1,0 +1,14 @@
+08:01:26 start ss-T0256-F1-c0
+08:01:37 end ss-T0256-F1-c0 rc=0
+08:01:37 start ss-T0500-F1-c0
+08:01:54 end ss-T0500-F1-c0 rc=0
+08:01:54 start ss-T1000-F1-c0
+08:02:27 end ss-T1000-F1-c0 rc=0
+08:02:27 start ss-T2000-F1-c0
+08:03:20 end ss-T2000-F1-c0 rc=0
+08:03:20 start ss-T4000-F1-c0
+08:05:12 end ss-T4000-F1-c0 rc=0
+08:05:12 start fit-ss-T2000
+08:06:23 end fit-ss-T2000 rc=0
+08:06:23 start fit-ss-T4000
+08:09:00 end fit-ss-T4000 rc=0

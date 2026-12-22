@@ -1,0 +1,13 @@
+end point: objective 4030.407716, max|g| 4.701 (projected 4.701) [60 s]
+central difference on par_sel[4]: analytic 4.70123, difference 4.69654
+[1] 4030.408
+attr(,"logarithm")
+[1] TRUE
+[1] 4030.408
+attr(,"logarithm")
+[1] TRUE
+inner Hessian at the end point: eig 0.6749 .. 631, condition 935
+  eig 0.6749 : 2004 Q1-2004 Q3
+  eig 1.088 : 2002 Q1-2002 Q3
+  eig 1.202 : 1999 Q4-2000 Q3
+B0 7.873e+05, terminal SSB 1.4929e+05, depletion 0.1896, sigma_R 0.6000, sd(rdev) 0.3267

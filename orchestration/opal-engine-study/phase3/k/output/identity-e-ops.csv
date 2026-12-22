@@ -1,0 +1,4 @@
+"model","label","options","fn_dev","fn_proto","fn_identical","gr_identical","fn_rel","gr_rel_max","same_par_names","load"
+"opaka","e-ops","dyn=ops","67665.4722335359","67665.4722335359",TRUE,TRUE,0,0,TRUE,0.97
+"ioyft","e-ops","dyn=ops","14920.5693622637","14920.5693622637",TRUE,TRUE,0,0,TRUE,0.97
+"wcpo","e-ops","dyn=ops","4087.16408339187","4087.16408339187",TRUE,FALSE,0,2.73596249822372e-14,TRUE,0.97

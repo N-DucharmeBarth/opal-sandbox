@@ -1,0 +1,4 @@
+"model","label","options","fn_dev","fn_proto","fn_identical","gr_identical","fn_rel","gr_rel_max","same_par_names","load"
+"opaka","c2-bias-one","bias_adj=one","67665.4722335359","67633.9349583813",FALSE,FALSE,0.000466076332781525,0.0040166484621681,TRUE,1
+"ioyft","c2-bias-one","bias_adj=one","14920.5693622637","14920.5693622637",TRUE,TRUE,0,0,TRUE,1
+"wcpo","c2-bias-one","bias_adj=one","4087.16408339187","4087.16408339187",TRUE,TRUE,0,0,TRUE,1

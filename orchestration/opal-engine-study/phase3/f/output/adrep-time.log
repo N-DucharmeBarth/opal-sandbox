@@ -1,0 +1,2 @@
+model ioyft dyn_skip0 FALSE: sdreport 14.2 s, ADREPORT rows 1028, dynamic_depletion rows 257, load 1.02
+model ioyft dyn_skip0 TRUE: sdreport 14.3 s, ADREPORT rows 257, dynamic_depletion rows 0, load 1.01

@@ -1,0 +1,5 @@
+[1] 12434.95
+attr(,"logarithm")
+[1] TRUE
+Laplace sigma_R fixed 0.6, b = 1: objective 12434.947405  conv 'relative convergence (4)'  iter 14  gr calls 15  max|gr| 0.0121  765 s
+B0 2.3053e+06  terminal static depletion 0.2384

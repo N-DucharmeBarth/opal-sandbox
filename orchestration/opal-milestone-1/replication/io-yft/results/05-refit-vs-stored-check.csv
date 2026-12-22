@@ -1,0 +1,3 @@
+fit,refit_status,stored_passes,refit_passes,stored_max_grad,refit_max_grad,stored_posdef,refit_posdef,stored_check_version,refit_check_version,B0,terminal_ssb,terminal_depletion
+F1_C2,converged,TRUE,TRUE,1.13084628466931e-11,1.13084628466931e-11,TRUE,TRUE,opal_validation_v3,opal_validation_v3,4095646.39538582,1346622.2889458,0.328793591766835
+F2_AGESF,converged,TRUE,TRUE,8.1639842455794e-12,1.07299221591139e-11,TRUE,TRUE,opal_validation_v3,opal_validation_v3,4100025.64157548,1585379.9721641,0.386675623705344

@@ -1,0 +1,90 @@
+diff --git a/R/likelihoods.R b/R/likelihoods.R
+index 5544535..ef23c2f 100644
+--- a/R/likelihoods.R
++++ b/R/likelihoods.R
+@@ -199,9 +199,21 @@ get_length_like <- function(lf_obs_flat, lf_obs_ints, lf_obs_prop,
+       nbins <- bmax - bmin + 1L
+       lf_pred[[j]] <- matrix(0, lf_n_f[j], nbins)
+     }
++    # PATCH P3-comp: batched rebin, constant and normalisation for the whole fishery
++    fast <- isTRUE(getOption("opal.p3_batch_comp")) && (!use_schemes || single_scheme)
++    if (fast) {
++      R_j <- if (use_schemes) as.matrix(lf_rebin_s[[lf_scheme[rows[1L]]]]) else .p3_pool_matrix(n_len, bmin, bmax)
++      pred_mat <- .p3_comp_pred(pred_yl, R_j, lf_addtocomp)
++      lf_pred[[j]] <- pred_mat
++    }
+     for (i in seq_len(lf_n_f[j])) {
+       idx <- idx + 1L
+       y <- lf_year_fi[[j]][i]
++      if (fast) {
++        pred <- pred_mat[i, ]
++        if (use_schemes) nbins <- lf_nbins_i[idx]
++        lf_pred_row[[idx]] <- pred
++      } else {
+       pred <- pred_yl[i, ]                 # simple row slice, no matvec
+       if (use_schemes) {
+         nbins <- lf_nbins_i[idx]
+@@ -219,6 +231,7 @@ get_length_like <- function(lf_obs_flat, lf_obs_ints, lf_obs_prop,
+       } else {
+         lf_pred[[j]][i, ] <- pred
+       }
++      }
+       n_i <- lf_n_fi[[j]][i]
+       n_int_i <- if (is.null(lf_n_int_fi)) as.integer(floor(n_i + 0.5)) else lf_n_int_fi[[j]][i]
+       include <- removal_switch_f[f] == 0 & if (lf_switch == 3) n_int_i > 0 else n_i > 0
+@@ -357,8 +370,20 @@ get_weight_like <- function(wf_obs_flat, wf_obs_ints, wf_obs_prop,
+     } else {
+       pred_yw <- .opal_matmul(catch_ya, t(rebin_pla)) # [n_obs_f x n_wt]
+     }
++    # PATCH P3-comp: batched rebin, constant and normalisation for the whole fishery
++    fast <- isTRUE(getOption("opal.p3_batch_comp")) && (!use_schemes || single_scheme)
++    if (fast) {
++      R_j <- if (use_schemes) as.matrix(wf_rebin_s[[wf_scheme[idx + 1L]]]) else .p3_pool_matrix(n_wt, bmin, bmax) %*% wf_rebin_matrix
++      pred_mat <- .p3_comp_pred(if (use_schemes) pred_yl else .opal_matmul(catch_ya, t(pla)), R_j, wf_addtocomp)
++      wf_pred[[j]] <- pred_mat
++    }
+     for (i in seq_len(wf_n_f[j])) {
+       idx <- idx + 1L
++      if (fast) {
++        pred <- pred_mat[i, ]
++        if (use_schemes) nbins <- wf_nbins_i[idx]
++        wf_pred_row[[idx]] <- pred
++      } else {
+       if (use_schemes) {
+         nbins <- wf_nbins_i[idx]
+         pred <- c(wf_rebin_s[[wf_scheme[idx]]] %*% pred_yl[i, ])
+@@ -376,6 +401,7 @@ get_weight_like <- function(wf_obs_flat, wf_obs_ints, wf_obs_prop,
+       } else {
+         wf_pred[[j]][i, ] <- pred
+       }
++      }
+       n_i <- wf_n_fi[[j]][i]
+       n_int_i <- if (is.null(wf_n_int_fi)) as.integer(floor(n_i + 0.5)) else wf_n_int_fi[[j]][i]
+       include <- removal_switch_f[f] == 0 & if (wf_switch == 3) n_int_i > 0 else n_i > 0
+@@ -417,5 +443,26 @@ get_weight_like <- function(wf_obs_flat, wf_obs_ints, wf_obs_prop,
+   return(lp)
+ }
+ 
++
++# PATCH P3-comp: batched prediction pipeline per fishery. pred_yl [n_obs x n_len] (AD), rebin [nbins x n_len] (constant).
++# Rebin (skipped when it is the identity), add the constant and normalise every row with atomic matrix products, so the tape holds a few lines
++# per fishery instead of a few hundred per observation.
++.p3_comp_pred <- function(pred_yl, rebin, addtocomp) {
++  nbins <- nrow(rebin)
++  is_id <- nbins == ncol(rebin) && isTRUE(all(rebin == diag(nbins)))
++  pm <- if (is_id) pred_yl else .opal_matmul(pred_yl, t(rebin))
++  pm <- pm + addtocomp
++  rs <- .opal_matmul(pm, matrix(1, nbins, 1))
++  pm / rs[, 1]
++}
++# constant pooling matrix of the legacy bin range [bmin, bmax] (tails pooled into the end bins)
++.p3_pool_matrix <- function(n, bmin, bmax) {
++  R <- matrix(0, bmax - bmin + 1L, n)
++  for (k in seq_len(nrow(R))) R[k, bmin + k - 1L] <- 1
++  if (bmin > 1) R[1, 1:bmin] <- 1
++  if (bmax < n) R[nrow(R), bmax:n] <- 1
++  R
++}
++
+ # PATCH (engine-validation): option opal.skip_zero_cells switches the zero-cell shortcut on; never for OSA or simulation.
+ .opal_skip_zero_cells <- function(obs_i) isTRUE(getOption("opal.skip_zero_cells")) && !inherits(obs_i, c("osa", "simref"))

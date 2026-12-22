@@ -1,0 +1,18 @@
+opal 0.2.0 
+opaka quickstart             init_rdev_a:  44 (free  44, nonzero   1) | init_bias_adj_a: present, mean 0.087 range 0.000-0.384 | bias_adj_y mean 0.767
+io_yft_data                  init_rdev_a:   0 (free   0, nonzero   0) | init_bias_adj_a: ABSENT (engine uses 0) | bias_adj_y mean 0.511
+wcpo_bet_data                init_rdev_a:   0 (free   0, nonzero   0) | init_bias_adj_a: ABSENT (engine uses 0) | bias_adj_y mean absent(1)
+opal_baseline                init_rdev_a:   0 (free   0, nonzero   0) | init_bias_adj_a: ABSENT (engine uses 0) | bias_adj_y mean absent(1)
+epo-bet-opal-fits.rds O1     init_rdev_a:  41 (free  25, nonzero  25) | init_bias_adj_a: present, mean 0.014 range 0.000-0.103 | bias_adj_y mean 0.489
+epo-bet-opal-fits.rds O2     init_rdev_a:  41 (free  25, nonzero  25) | init_bias_adj_a: present, mean 0.014 range 0.000-0.103 | bias_adj_y mean 0.489
+npo-swo-opal-fits.rds O1     init_rdev_a:  16 (free  11, nonzero  11) | init_bias_adj_a: present, mean 0.063 range 0.000-0.246 | bias_adj_y mean 0.773
+npo-swo-opal-fits.rds O2     init_rdev_a:  16 (free  11, nonzero  11) | init_bias_adj_a: present, mean 0.063 range 0.000-0.246 | bias_adj_y mean 0.773
+npo-swo-opal-fits.rds O2b    init_rdev_a:  16 (free  11, nonzero  11) | init_bias_adj_a: present, mean 0.063 range 0.000-0.246 | bias_adj_y mean 0.773
+npo-swo-opal-fits.rds O1-noLF init_rdev_a:  16 (free  11, nonzero  11) | init_bias_adj_a: present, mean 0.063 range 0.000-0.246 | bias_adj_y mean 0.773
+npo-swo-opal-fits.rds O1-noS6 init_rdev_a:  16 (free  11, nonzero  11) | init_bias_adj_a: present, mean 0.063 range 0.000-0.246 | bias_adj_y mean 0.773
+npo-swo-opal-fits.rds D      init_rdev_a:  16 (free  11, nonzero  11) | init_bias_adj_a: present, mean 0.063 range 0.000-0.246 | bias_adj_y mean 0.773
+npo-bsh-opal-fits.rds O1     init_rdev_a:  25 (free  11, nonzero  11) | init_bias_adj_a: present, mean 0.001 range 0.000-0.019 | bias_adj_y mean 0.278
+npo-bsh-opal-fits.rds O2     init_rdev_a:  25 (free  11, nonzero  11) | init_bias_adj_a: present, mean 0.001 range 0.000-0.019 | bias_adj_y mean 0.278
+swpo-alb-opal-fits.rds O1    init_rdev_a:  12 (free   0, nonzero   0) | init_bias_adj_a: present, mean 0.000 range 0.000-0.000 | bias_adj_y mean 0.000
+swpo-alb-opal-fits.rds O1-mid init_rdev_a:  12 (free   0, nonzero   0) | init_bias_adj_a: present, mean 0.000 range 0.000-0.000 | bias_adj_y mean 0.000
+io-yft-workflow-fit.rds object init_rdev_a:  28 (free   0, nonzero   0) | init_bias_adj_a: ABSENT (engine uses 0) | bias_adj_y mean 0.511

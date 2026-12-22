@@ -1,0 +1,4 @@
+"model","label","options","fn_identical","gr_identical","fn_rel","gr_rel_max","load"
+"opaka","pope_cap_scalar-walk","catch=pope_cap_scalar;dyn=walk",TRUE,TRUE,0,0,0.89
+"ioyft","pope_cap_scalar-walk","catch=pope_cap_scalar;dyn=walk",TRUE,TRUE,0,0,0.89
+"wcpo","pope_cap_scalar-walk","catch=pope_cap_scalar;dyn=walk",TRUE,FALSE,0,3.06064852281795e-15,0.89

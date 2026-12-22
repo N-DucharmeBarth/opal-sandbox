@@ -1,0 +1,29 @@
+              model      mean sigma_r
+io-yft       io-yft 1.0000000    0.60
+io-yft-c2 io-yft-c2 0.5111878    0.60
+opaka         opaka 0.7673117    0.52
+npo-swo     npo-swo 0.7728119    0.42
+epo-bet     epo-bet 0.4888736    0.60
+worker A, % change in B0 (b = 1 against the ramp):
+        opaka (sigma_R est.) opaka (sigma_R fixed) npo-swo (sigma_R est.)
+B0                     0.952                 2.635                 -0.159
+sigma_r                0.029                 0.000                  0.000
+        npo-swo (sigma_R fixed) io-yft-c2 (sigma_R est.)
+B0                         1.89                    1.015
+sigma_r                    0.00                   -0.282
+        io-yft-c2 (sigma_R fixed) epo-bet (sigma_R est.)
+B0                          7.816                  2.267
+sigma_r                     0.000                 -0.307
+        epo-bet (sigma_R fixed)
+B0                        9.228
+sigma_r                   0.000
+All parameters are estimable
+opaka    sigma_R fixed     ramp (mean b 0.767): B0 4378.71 sigma 0.5200 maxgr 2.5e-02 | b = 1: B0 4494.09 sigma 0.5200 maxgr 8.0e-03 | B0 change +2.64%
+opaka    sigma_R estimated ramp (mean b 0.767): B0 4201.86 sigma 0.3038 maxgr 1.2e-02 | b = 1: B0 4241.84 sigma 0.3039 maxgr 5.2e-03 | B0 change +0.95%
+npo-swo  sigma_R fixed     ramp (mean b 0.773): B0 79446.4 sigma 0.4200 maxgr 7.8e-03 | b = 1: B0 80947.9 sigma 0.4200 maxgr 5.1e-03 | B0 change +1.89%
+npo-swo  sigma_R estimated ramp (mean b 0.773): B0 78213.6 sigma 0.1000 maxgr 5.2e+00 | b = 1: B0 78540.6 sigma 0.1000 maxgr 5.2e+00 | B0 change +0.42%
+Warning messages:
+1: In nlminb(obj$par, obj$fn, obj$gr, lower = bb$lower, upper = bb$upper,  :
+  NA/NaN function evaluation
+2: In nlminb(obj$par, obj$fn, obj$gr, lower = bb$lower, upper = bb$upper,  :
+  NA/NaN function evaluation

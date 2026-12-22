@@ -1,0 +1,25 @@
+          used  (Mb) gc trigger  (Mb) max used  (Mb)
+Ncells 3334166 178.1    6164747 329.3  4811862 257.0
+Vcells 5800490  44.3   14789872 112.9 14789872 112.9
+elapsed 15.955 user 15.785 sys 0.112 gc 19.945 
+               self.time self.pct total.time total.pct
+"<GC>"              9.92    61.27       9.92     61.27
+"NextMethod"        2.57    15.87       7.43     45.89
+"do_dynamics"       1.05     6.49       9.27     57.26
+"[<-"               0.59     3.64       8.77     54.17
+"Arith2"            0.27     1.67       0.43      2.66
+"<Anonymous>"       0.20     1.24       7.46     46.08
+".External"         0.19     1.17       0.19      1.17
+"Reduce1"           0.18     1.11       0.18      1.11
+"advector"          0.14     0.86       0.20      1.24
+"sum"               0.11     0.68       0.46      2.84
+"["                 0.11     0.68       0.45      2.78
+"f"                 0.06     0.37      15.70     96.97
+"advec"             0.06     0.37       0.06      0.37
+"[<-.advector"      0.05     0.31       7.25     44.78
+"sum.advector"      0.05     0.31       0.40      2.47
+                  total.time total.pct self.time self.pct
+"RTMB::MakeADFun"      15.90     98.21         0        0
+"MakeADFunObject"      15.89     98.15         0        0
+"obj$retape"           15.89     98.15         0        0
+".MakeTape"            15.70     96.97         0        0

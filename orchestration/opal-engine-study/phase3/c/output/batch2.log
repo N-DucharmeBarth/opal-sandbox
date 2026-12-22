@@ -1,0 +1,17 @@
+ioyft o1-lf2-lik-rerun K_LIK=lf=2 fixed=TRUE zero_cells=TRUE lik=lean : exit 0 load 1.06
+ioyft o1-lf3-pre K_LIK=lf=3 fixed=TRUE zero_cells=TRUE : exit 0 load 1.00
+ioyft o1-lf2-pre K_LIK=lf=2 fixed=TRUE zero_cells=TRUE : exit 0 load 1.05
+ioyft o1-lf1-pre K_LIK=lf=1 fixed=TRUE zero_cells=TRUE : exit 0 load 1.00
+ioyft o3-lf1-off K_LIK=lf=1;K_GROWTH=free  : exit 0 load 1.00
+ioyft o3-lf1-pre K_LIK=lf=1;K_GROWTH=free fixed=TRUE zero_cells=TRUE : exit 0 load 1.07
+ioyft o3-lf1-lik K_LIK=lf=1;K_GROWTH=free fixed=TRUE zero_cells=TRUE lik=lean : exit 0 load 1.08
+ioyft o3-lf3-off K_LIK=lf=3;K_GROWTH=free  : exit 0 load 1.03
+ioyft o3-lf3-pre K_LIK=lf=3;K_GROWTH=free fixed=TRUE zero_cells=TRUE : exit 0 load 1.22
+ioyft o3-lf3-lik K_LIK=lf=3;K_GROWTH=free fixed=TRUE zero_cells=TRUE lik=lean : exit 0 load 1.02
+wcpo w-off K_X=0  : exit 0 load 1.00
+wcpo w-pre K_X=0 fixed=TRUE zero_cells=TRUE : exit 0 load 1.00
+wcpo w-lik K_X=0 fixed=TRUE zero_cells=TRUE lik=lean : exit 0 load 1.00
+wcpo w-p3 K_X=0 fixed=TRUE zero_cells=TRUE sel=batched dyn=lean dyn_skip0=TRUE lik=lean : exit 0 load 1.09
+wcpo o3-off K_GROWTH=free  : exit 0 load 1.00
+wcpo o3-pre K_GROWTH=free fixed=TRUE zero_cells=TRUE : exit 0 load 1.00
+wcpo o3-lik K_GROWTH=free fixed=TRUE zero_cells=TRUE lik=lean : exit 0 load 1.00

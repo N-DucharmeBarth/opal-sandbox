@@ -22,3 +22,4 @@ The user wants: a short summary of what happened, then actions and decisions wor
 * #307 reference harness: independent tests passed, two small fixes, then the Opus review.
 * PR 355: Gemini fixes passed the fix check (GO, no estimate changes); one last test commit, then the branch moves.
 * 0.2.4: a worker started on #359 and #368 (one PR); set-status.sh updated for the board.
+* PR 354: Gemini fixes done (8b3a3c70), fix check running.

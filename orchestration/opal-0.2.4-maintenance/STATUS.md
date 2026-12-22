@@ -126,6 +126,8 @@
 
 * 2026-12-22: #367 merged (dev 2156b980). The `init_from()` draft is posted as #373; #369 is in the 0.2.4 milestone. 359 and 369 go on the new dev with their next push.
 
+* 2026-12-22: #369 full suite at 80fb4402 (on dev 3c0a5322): 94 files, 1382 tests, 14061 passed, 0 failed, 21 skipped. Review still running.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

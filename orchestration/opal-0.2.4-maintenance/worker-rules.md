@@ -18,3 +18,4 @@ Workers and reviewers of this wave run as subagents of the orchestrator session 
 
 ## Statistical correctness (user principle, 2026-12-22; binding for workers and reviewers)
 "Statistical correctness should override computational gains unless explicitly over-ruled." If a shortcut or approximation is not exactly equivalent, the PR text says so and gives the size of the effect, and the user decides. Reviewers check for unstated ones. Home: DESIGN §2 and CONTRIBUTING (opal PR 367).
+* The scratchpad is shared: work in your own subdirectory, never at its root.

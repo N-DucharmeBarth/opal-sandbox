@@ -33,6 +33,8 @@
 * 2026-12-22: #356 and #358 reconciled, no failures: 659a8deb on the PR branch (11 spec tests). `test-simulate-random-effects.R` peaks at 5.1 GB: worker A lowers it before the review.
 * 2026-12-22: PR A final for review: ed97863a (test memory 5.1 -> 1.1 GB; the io_yft spec test frees 2 deviations instead of 8, approved). Full suite and check run again in the review.
 
+* 2026-12-22: #359/#368 spec tests written (tmp-359-spec-tests a3fe7846: 35 + 13). Rulings in `design-accepted.md`. OPEN for the user: refit once or iterate `opal_bias_adjust()`; the issue's "at most 0.002" is not reproduced on opakapaka (0.06); waiting for the B0 effect.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

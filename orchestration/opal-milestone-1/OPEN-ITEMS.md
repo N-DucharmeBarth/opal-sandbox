@@ -6,7 +6,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | --- | --- | --- | --- |
 | DESIGN.md amendments and wave 3 proposals | opal PR 367 | merged | user |
 | Records only on job, worker and reviewer branches | sandbox PR 38 (`claude/records-to-main`) | PR merged; 0.2.4 and 1b records follow at their wave ends | user merges |
-| Gemini reviews of PRs 353, 354, 355 | user's desktop | triaged, fixed, checked, merged | user, then orchestrator |
+| Gemini fixes on PRs 353, 354, 355 | `prs/*/gemini-triage.md`; `tmp-35x-gemini-fixes` | fix-checked, branches moved, merged | orchestrator, then user merges |
 | Fork branch deletion (59) | `fork-archive/delete-tmp-branches.sh` | script run as N-DucharmeBarth | user |
 | Remaining fork `tmp-*` branches | fork | deleted after PRs 353-355 merge | user |
 | Wave 3 clean-up: workflow re-evaluation, project README, status update | not started | sent to the user | orchestrator |
@@ -14,8 +14,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | #320 gaps and remaining part 1 findings as 1a wave issues | `replication/summary.md`, `handover-review/report-part1.md` | posted or marked as covered | orchestrator |
 | #338 port to `main` | on `dev` through PR 346 | released in 0.2.4 | 0.2.4 orchestrator |
 | #303 text quotes 0.06 s per ADREPORTed value; measured: fixed 10-17 s re-tape plus about 2 ms per value | found by the #296 check | comment posted on #303 | orchestrator drafts, user posts |
-| Warning for composition samples without catch (0.2.4) | `issue-draft-37-samples-without-catch-warning.md` | issue posted and in 0.2.4 | user posts, 0.2.4 orchestrator builds |
-| #358: comment that the default stays 0 and only the message is added | `comment-358-keep-default.md` | posted | user |
+| #368: warning for composition samples without catch | issue posted | in 0.2.4 | 0.2.4 orchestrator |
 | CONFIG-SPEC.md: 10 gaps between decisions and text | `prs/design-wave-3/config-spec-gaps.md` | each row fixed where it says; a docs PR for the rest once PRs 353 and 354 are merged | orchestrator |
 | #340 dates: starts 19 Feb, but its reference fits must exist before the old engine goes (#309, 15-22 Feb) | `schedule/dates.tsv` | dates changed on the board | orchestrator, user runs |
 | #364: the multinomial saving does not come from skipping zero cells (0.2.0 adds a constant to the data, so no cell is zero) | `issue-draft-comment-364.md` on `claude/opal-stage-1b-orchestrator` | comment posted | user |
@@ -24,5 +23,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | #351: the posted comment recommends the rejected bound | `orchestration/opal-stage-1b/issue-draft-comment-351.md` on `claude/opal-stage-1b-orchestrator` | correction posted, together with the #364 one | user |
 | Dirichlet-multinomial rounds data to whole fish: biased for small n (SD 1.6 at n = 5, 3.5 at 20, true 4.0), and it is the default preset's likelihood today | ENGINE-SPEC 13.2, DESIGN section 11 | user decides for stage 1b, and whether 0.2.4 or stage 1a needs a warning or fix | user |
 | Prior of a shared value counted once per element (SD 2 acts like 1.2 or 1.0) | ENGINE-SPEC 13.2, DESIGN section 11 | user decides, before #300 | user |
+| Questions from the Gemini reviews: stored selectivity versions across stages 5 and 11a; survival deviations by age and step; `years` under per-year deviations; a catalogue of fit-time conditions | `prs/*/gemini-review.md`, design questions | answered in ENGINE-SPEC, #361 or an issue | 1b orchestrator |
+| Age selectivity is `A50` in `summary(cfg)` and `l50` in fit outputs | Gemini, PR 353 | one name chosen, with #348 | user decides |
 | Stray comma, shared engine document, intro | Claude Doc | fixed | user or orchestrator |
 | CLAUDE.md snapshot note for DESIGN.md | CLAUDE.md says last refreshed 2026-12-10 | refreshed after the DESIGN PR | orchestrator |

@@ -314,3 +314,181 @@ Nits, not blocking:
 Tests: `test-setup-start-messages.R` 17 of 17 with `NOT_CRAN=true`. Full
 suite in a plain run (`NOT_CRAN` unset): 0 failed, 0 errors, 64 skipped,
 1309 tests. No R, spec or Rd text still carries the old wording.
+
+## Fix check of the Gemini fixes: fork `tmp-354-gemini-fixes` at `8b3a3c70` (one commit on `c32965f4`)
+
+Verdict: **no-go, two should-fix items, both small.** The statistics are
+untouched: objectives, gradients and estimates are identical to base. B1
+behaves as documented in every branch, and the CONFIG-SPEC decision is
+applied. One bug remains: the S4 option leaks. One test gap remains: B1's
+no-report branch and its tolerance check have no test that fails when
+they are reverted.
+
+### G1 (should-fix). S4's option is never reset correctly: it leaks after `opal_setup()` and silences later direct `prep_*_data()` calls (verified)
+
+`R/opal-legacy.R:1866-1867` sets the option inside the `for (type in
+c("length", "weight"))` loop of `.opal_adapter_compositions()`:
+
+```r
+old_report <- options(opal.dm_report_fisheries = match(r$target[r$use], fleets))
+on.exit(options(old_report), add = TRUE)
+```
+
+`on.exit(add = TRUE)` runs its handlers in the order they were added. The
+first handler restores `NULL`. The second then restores the value the
+first pass set, so the length component's fleets stay in the global option
+after the function returns. This happens on normal exit, on error and on
+interrupt alike.
+
+```r
+cfg <- setup_legacy_config("opal_baseline")       # length and weight compositions
+cfg$data$compositions$count[1] <- cfg$data$compositions$count[1] + 1   # adapter recomputes
+getOption("opal.dm_report_fisheries")   #> NULL
+s <- opal_setup(cfg); getOption("opal.dm_report_fisheries")   #> 8:14
+x <- opal_obj(s);     getOption("opal.dm_report_fisheries")   #> 8:14
+```
+
+Consequence: a later direct `prep_lf_data()` or `prep_wf_data()` call in the
+same session filters its integerisation message by those stale fleets.
+`wcpo_bet_lf`, fleets 8-10, Dirichlet-multinomial, `lf_var_adjust = 1e12`:
+
+```
+clean session:   LF Dirichlet-multinomial integerization skipped 302 observations with total effective sample size 4.92922e-07.
+stale 11:14:     (no message)
+```
+
+No numbers change, because the option only gates a message. But the
+message's purpose is to warn, and an exported function's output now depends
+on hidden session state.
+
+On the questions asked:
+* **Always reset?** No. On normal exit it is wrong as shown above. Error
+  and interrupt run the same handlers, so the result is the same. Nested
+  calls see the outer value while it is set.
+* **Would a plain argument be simpler?** Only through an exported
+  signature: `prep_lf_data()` and `prep_wf_data()` have no `...`. The
+  adapter reaches the internal `.opal_prepare_compositions()` only through
+  them.
+
+Smallest correct fixes, either:
+* (a) Keep the option but scope it to the one call: wrap the
+  `do.call(prep_*_data, args)` in a local helper that sets the option and
+  calls `on.exit(options(old))` without `add`. That is three lines and
+  needs no API change.
+* (b) Drop the option. Muffle `opal_setup_dm_integerization` around
+  `do.call()` in the adapter and re-issue it from the prepared data
+  (`<prefix>_n_int == 0` and `<prefix>_fishery %in% used`). This keeps
+  `prep_*_data()` unaware of setup. If (b), factor the message text into
+  one helper shared with `composition-schemes.R`.
+
+I recommend (a): it is the smaller change. Test: `getOption()` is `NULL`
+after `opal_setup()` on a configuration with both composition types whose
+compositions are recomputed. That test fails on `8b3a3c70`.
+
+### G2 (should-fix, tests only). B1's no-report branch and the top-level tolerance check survive mutation
+
+Mutations, each on a copy, `test-setup-start-messages.R` with
+`NOT_CRAN=true`:
+
+| Mutant | Result |
+| --- | --- |
+| B1: fallback report not used (`.opal_start_report(runtime, NULL)`) | 2 fail (B1 test) |
+| **B1: no-report branch back to `checks = logical(), warnings = NULL, invalid_catch = NULL`** | **0 fail** |
+| **B1: tolerance check at the top of `opal_diagnose()` removed** | **0 fail** |
+| S1: both switches forced to 1 | 2 fail |
+| S2: unweighted terms | 1 fail |
+| S3: all composition rows | 2 fail |
+| S4: `said <- zero` | 1 fail |
+| S5: B0 line only if finite | 1 fail |
+| S5: gradient line removed | 1 fail |
+| S7: no sex filter in the example | 1 fail |
+| N1: no year/season label | 1 fail |
+| N2: old range text | 1 error (test) |
+
+The B1 test uses a configuration where the multinomial fallback succeeds.
+The inner check in `.opal_diagnose_report()` therefore still catches bad
+tolerances, and the no-report branch never runs. The code of that branch
+is right. I mocked the fallback away and got:
+
+```
+DM no report neg= TRUE : passes=FALSE checks=2[start_finite,catch_observations_valid] warnings=character(1) invalid_catch=data.frame(1) metrics=list(0) start=character(1)
+```
+
+Add a test with `local_mocked_bindings(.opal_start_report = function(object, x = NULL) list(report = NULL, runtime = object, note = ""))`
+expecting:
+* the names `c("start_finite", "catch_observations_valid")`;
+* `warnings` a character vector;
+* `invalid_catch` a data frame with the negative cell;
+* `opal_diagnose(x, penalty_tolerance = -1)` to error.
+
+Both expectations fail with the two surviving mutants.
+
+### Point 2: B1 return types in every branch (verified)
+
+opakapaka, B0 = 1, each case with and without a negative catch cell:
+
+```
+finite start      : passes=TRUE  checks=15 warnings=character(0) invalid_catch=data.frame(0) metrics=list(4) start=NULL
+multinomial neg=T : passes=FALSE checks=16 warnings=character(1) invalid_catch=data.frame(1) metrics=list(4) start=character(3)
+DM          neg=T : passes=FALSE checks=16 warnings=character(1) invalid_catch=data.frame(1) metrics=list(4) start=character(3)
+DM no report neg=T: passes=FALSE checks=2  warnings=character(1) invalid_catch=data.frame(1) metrics=list(0) start=character(1)
+bad tolerance (DM): Biological tolerances must be non-negative finite scalars.
+```
+
+The no-report row is the case where the multinomial fallback also fails,
+forced by mocking `.opal_start_report()`. `.opal_diagnose_report()` reads
+none of `lp_lf` and `lp_wf`, so using the fallback report for the checks
+is sound. With no report, `metrics` is an empty list and only the
+observed-catch check is present, as the comment says.
+
+### Point 3: CONFIG-SPEC on the spawning step (verified)
+
+The `deviations` row (line 721) and §5.9 (lines 871-876) now say "indexed
+by its spawning step". There is no other "settlement step" for deviations
+in the document: line 718 is the settlement fraction, and line 1922's
+`per_event` keeps "one per step and settlement time", which is a different
+map. `DESIGN.md` §5.4 ("each settlement event points to a deviation
+index") is compatible.
+
+Nit: §5.9 now says it twice, "indexed by the step whose end spawns it
+(... recruits enter at the start of the next step), by decision ...: a
+recruitment deviation is indexed by its spawning step". Suggested
+wording: "a recruitment deviation is indexed by its spawning step
+(decision of the project lead, 2026-12-20; as `rdev_y[step]` in 0.2.0,
+whose recruits enter at the start of the next step)".
+
+### Binding rule: nothing statistical changed (verified)
+
+Base `b69f483b` against `8b3a3c70`:
+* `opal_build()` objectives are equal on all four bundled builds:
+  opal_baseline 4087.164083, opakapaka 67665.47223, io_yft 14920.56936,
+  io_yft default preset 18391.85131. The legacy builds give the same
+  numbers.
+* `fn` and `gr` at the start are `identical()` for opal_baseline (294
+  elements), opakapaka (127) and io_yft (310).
+* The opakapaka fit's `opt$par` is `identical()`, objective 1832.412.
+
+### Other checks
+
+* Touched test files: `test-setup-start-messages.R` 27/27 with
+  `NOT_CRAN=true` and 9 skipped in a plain run. The S4 integerisation
+  tests now run in a plain run. `test-opal-setup-catalogue.R` 4/4.
+* `example("priors")` and `example("parameter_values")` run (N4).
+* `roxygenise(roclets = "rd")` on a copy gives no diff.
+
+### `git merge-tree --write-tree`
+
+* **`origin/design-wave-3`** (`52b9f1d`, merge base `b69f483b`): clean, no
+  conflicts. It touches only `dev/DESIGN.md`.
+* **`origin/337-followup`** (`7610654`, merge base `b69f483b`): **one
+  conflict**, `dev/CONFIG-SPEC.md` lines 1670-1737 ("Fit outputs" bullets).
+  337-followup rewrites the bullets and keeps "The width guard (above) runs
+  on `opal_estimates()`'s estimated rows, version by version ..."; this PR
+  replaces that bullet with "The width message is `opal_setup()`'s only".
+  Resolution: take 337-followup's bullets and replace its last bullet with
+  this PR's. The R code merges cleanly and matches that resolution:
+  * `R/opal-estimates.R` keeps no call to the guard;
+  * `R/opal-object.R` keeps `b0_origin` and `b0_init` next to 337-followup's
+    `at_bounds_labelled`;
+  * 337-followup's tests add no expectation of a width message from
+    estimates.

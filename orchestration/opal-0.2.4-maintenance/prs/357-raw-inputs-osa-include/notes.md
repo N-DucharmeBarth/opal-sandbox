@@ -1,7 +1,7 @@
 # 357-raw-inputs-osa-include: notes
 
 * Base: `upstream/dev` b69f483b. PR head c418504d; review fixes at 5b0bbd05 on `tmp-357-review-fixes` (one commit on c418504d).
-* Commits: 19129c8b (#357), 81891f7a (#349), c418504d (#349 spec tests), 5b0bbd05 (review fixes, both issues).
+* Commits: 19129c8b (#357), 81891f7a (#349), c418504d (#349 spec tests), 5b0bbd05 (review fixes, both issues), a4654576 (comment). Gemini fixes: 1b64fd0f on `tmp-357-gemini-fixes`, one commit on a4654576.
 
 ## What changed
 
@@ -35,6 +35,16 @@
 * N3, N4: help of `opal_update()`, `opal_build()` and `wcpo_bet_parameters` (`log_L2` is the length at age 40; the example comment too).
 * S3 (port to `main`) is not here.
 
+## Gemini fixes (1b64fd0f)
+
+* All findings were reproduced at a4654576 first.
+* B1: the import checks the three fields and then every given vector against the uniform grid. This refuses the same lists as a check of a filled copy (absent vectors are filled from the uniform grid only when the given ones are on it, and midpoints of right edges are right), without a copy. The checks are shared with the fill (`.opal_length_grid_fields()`, `.opal_length_grid_off()`).
+* S1: reported under `setup_setting` (no new id), next to `n_age`. Not reported when a length selectivity version is present, because `setup_selectivity_no_grid` then reports it.
+* S2: `n_len` as a function is still refused by `opal_obj()` ("non-portable state"), as at b69f483b; `numeric(0)`, `NA` and `c(3, 3)` fail at build with the same errors as there; `"3"` and `list(3L)` build as there.
+* S3: confirmed on a fit written by b69f483b: `opal_update(x, data = x$data)` keeps it there and clears it here.
+* S3 and N4 tests pass at a4654576 (they test behaviour it already had). They fail with the fill removed from `opal_update()`, and from `.opal_build()` and `.opal_runtime_data()` together.
+* Not changed, found while checking N2: `?opaka_data` and `?opaka_parameters` have older wrong statements: 22 elements (26), a data.table of 8 columns (tibble, 9), standard errors 0.2 and 0.15 (0.0001), priors "none" (normal, 0 and 0.2), and parameter values that differ in the second or third digit (`log_B0` 5.656, is 5.676; `log_cpue_q`, `par_sel`). Both also have the lost braces of N3.
+
 ## Readers of `include` (#349 sweep)
 
 * SDNR summary (`excluded`, `failures`, `n`): counts `reason` and finite residuals. Unchanged.
@@ -54,6 +64,8 @@
 ## Merge check
 
 `git merge-tree --write-tree` of 5b0bbd05, clean with each: `337-followup` 05256d34, `347-setup-start-messages` df3bee12, `350-attach-retry` f8adf92b.
+
+Of 1b64fd0f: clean with `upstream/dev` 0163d856, `356-recruitment-deviations` bc545787, `tmp-356-gemini-fixes` 7204ac15 and `359-bias-adjustment` c6fe6d5f. One conflict with `347-setup-start-messages` ad91297e, in the `legacy_not_imported` row of `dev/CONFIG-SPEC.md`: take 347's `n_season` text and the two length-grid texts of this branch.
 
 ## Open questions
 

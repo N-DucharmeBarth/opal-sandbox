@@ -68,6 +68,8 @@
 
 * 2026-12-22: PR A Gemini fixes at tmp-356-gemini-fixes 7204ac15, rebased on dev 0163d856 (range-diff: the seven earlier commits unchanged). CONFIG-SPEC has no gap list: the catalogue of `opal_check()` conditions goes to the parent. Fix check and full suite running.
 
+* 2026-12-22: PR B Gemini fixes at tmp-357-gemini-fixes 1b64fd0f (19 test files, 4156 expectations, 0 failed; check without tests 0/0/2 notes). Added: older wrong facts in the opakapaka help pages, one documentation commit. One conflict with 354 (a row of CONFIG-SPEC): rebase after 354 merges. Fix check running.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

@@ -22,3 +22,7 @@ Branch from `upstream/main`; `git cherry-pick -m 1 -x` of the merge commits; one
 
 ## Workflow per code PR
 Worker (Sonnet; A and B are Opus, started before the correction) and spec-test author (Sonnet) in parallel -> reconciliation -> agreed spec tests as their own commit -> Opus pre-PR review (reviewer prompt v2, checks the reconciliation table) -> fixes on `tmp-*` -> fix check -> PR branch moves -> parent. No spec tests for #357.
+
+## Gemini prompts (parent, 2026-12-22)
+* Up to 3 Gemini reviews can run at once: hand each PR over when it is ready, without waiting for another.
+* Every `gemini-review-prompt.md` has this in its setup lines: "Use R 4.6.2 (the version opal's CI and the sandbox use)".

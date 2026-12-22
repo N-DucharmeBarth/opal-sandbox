@@ -60,6 +60,8 @@
 
 * 2026-12-22: PRs 353 and 355 merged (dev 0163d856). A, B and C merge without conflicts. The parent asked for the full suite on each branch merged with dev; running, plus a fourth tree with all three and 354 (ad91297e).
 
+* 2026-12-22: Gemini on PR B: 1 blocking, 3 should-fix, 4 nits, 3 questions (`gemini-review.md`, `gemini-triage.md`); all fixes accepted, on `tmp-357-gemini-fixes`. The suites of PR B and of the combined tree wait for the fixes; those of A and C run now.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

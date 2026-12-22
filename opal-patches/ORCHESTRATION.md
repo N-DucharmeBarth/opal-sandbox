@@ -255,51 +255,122 @@ need (`mcp__claude-code-remote__send_message`, `add_repo`,
 on a permission prompt nobody watched. The orchestrator relays every approval
 to the user (user rule, 2026-12-09).
 
-### Reviewer prompt
+### Reviewer prompt (v2, pilot from #342; user decision 2026-12-18)
+
+Why v2. Across wave 3 (#321, #322, #328, #329, #336) the user-run Gemini
+reviews kept finding what the Claude pre-PR reviews missed: other ways objects
+reach the changed code (legacy import, stored objects), shape and size edge
+cases, other readers of a changed flag, file-format mismatches, tests that skip
+in a plain local run, quoting and paths on another OS. The likely causes:
+* v1 reviewers were anchored by the worker's notes and the orchestrator's
+  focus list;
+* v1 asked them to confirm the worker's tests (mutation checks) rather than
+  build new failing inputs;
+* they ran only in CI-like Linux set-ups;
+* they share the author's model priors.
+v2 changes the prompt to address the first three. For large PRs, also use
+reviewer diversity: a Fable reviewer, or two narrower sessions. Compare each
+pilot review with the later Gemini review at the wave clean-up.
 
 > You are the pre-PR reviewer for opal branch `<branch>` (fork
 > N-DucharmeBarth/opal) at head `<sha>`, base `upstream/dev` `<sha>`; issue
-> #<n>. Read `CLAUDE.md`, `opal-patches/ORCHESTRATION.md`, the plan, the issue
-> draft and the worker's `prs/<branch>/notes.md` and `pr-draft.md`. You did not
-> write this code: review it. Report only: never push to the fork. Attach the
-> fork (`add_repo` N-DucharmeBarth/opal, read), clone it, add upstream, and
-> diff `upstream/dev...<sha>`. For code PRs install R in the background first
-> (read the diff meanwhile); you may start with the `code-review` skill on the
-> diff, then check by hand. The five areas are required; the items under
-> each are examples from past opal bugs, not a checklist to stop at: follow
-> whatever the diff touches.
-> 1. **Bugs**: edge cases (zero-length parameter blocks, one season/fleet,
->    mapped-off parameters, NA data, R >= 4.6 vs older saved objects).
-> 2. **Consistency**: argument names, defaults, validation and error style,
->    return shapes and print/summary methods versus sibling functions; a fix
->    applied to one function but not its siblings.
-> 3. **Downstream**: callers of every changed function (grep the package,
->    vignettes, `dev/`, `data-raw/`, the sandbox case studies); saved-fit
->    contract and checksums; `opal_globals()` for MCMC workers; pkgdown
->    reference index; the `timing-ab` harness against an older BASE.
-> 4. **Test integrity**: each new test fails with the code change reverted
->    (run it); no leaks (`options()`, env vars, global RNG state, files in the
->    package tree, unremoved temp files, `setwd()`); no weakened assertions
->    (looser tolerances, removed expectations, new `skip_*()`); snapshot or
->    golden changes match the stated numerical impact.
-> 5. **Forward compatibility and design principles** (opal's `dev/DESIGN.md`
->    §2, 6, 7, 8): hard-coded single sex, area, season or time step; return
->    shapes or table layouts a planned partition would break; options without
->    a default, fishery-term name, setup message or example; wrappers that do
->    more than write configuration tables; optimisations that cost
->    readability without a benchmark. Report these as **design questions**,
->    never blocking.
-> For docs PRs (examples again, not a limit): every function, argument, behaviour, link and version claim
-> against the code at the head; examples run if they are evaluated; links
-> from `.github/*.md` to files outside the pkgdown site are absolute URLs
-> (pkgdown renders those files; `dev/check-site-links.py` fails otherwise).
-> Write `orchestration/<job>/prs/<branch>/review.md` (findings ranked:
-> blocking / should-fix / nit, then design questions; file:line; concrete failure scenario;
-> **verified** (reproduced) or **plausible**; suggested fix; plus what you
-> checked and found clean) and push it to sandbox branch `<review branch>`.
-> Send the orchestrator (<id>) one message: counts per severity, the blocking
-> and should-fix findings in one line each, the review file path. Work
-> autonomously; any approval goes through the orchestrator. Then stop.
+> #<n>. You did not write this code. Your job is to find what is wrong with
+> it, not to confirm what is right. Report only: never push to the fork.
+>
+> **Read only these at the start:** CLAUDE.md; the issue text
+> (`<issue draft path>`); the diff (`git diff upstream/dev...<sha>`) and the
+> code around it; opal's `dev/DESIGN.md` §2, 5-7 and `dev/CONFIG-SPEC.md`; and
+> the project lead's decisions, listed here: <decisions>. Do NOT read the
+> worker's notes, pr-draft or test counts, or earlier review files, until your
+> findings are written. Setup: attach the fork read-only (add_repo), clone it
+> to /home/user/opal and add upstream. R: `bash shared/setup/install-r-opal-fast.sh > /tmp/install-r.log 2>&1`,
+> then CLAUDE.md's exports, and run R with `--no-init-file`.
+>
+> **Pass 1: discovery. Do not read the PR's tests yet.**
+> 1. **Counterexamples first.** Spend most of your effort building inputs that
+>    break the change. Every finding needs a minimal R snippet you ran, with
+>    its actual output. Standing input list (examples, not a checklist):
+>    * sizes 0, 1 and n+1;
+>    * wrong shapes, transposed matrices, extra dimensions;
+>    * NA, NaN, Inf, negative values;
+>    * duplicate, empty or unknown names;
+>    * one fleet, season or index against several;
+>    * sub-annual `dt`;
+>    * partitions and groups;
+>    * mapped-off, fixed and shared parameters;
+>    * phases;
+>    * random effects.
+> 2. **Entry-path table (required).** For each behaviour change, list every
+>    way an object reaches it, and test the plausible ones:
+>    * a new configuration (`opal_config()` plus verbs);
+>    * `opal_from_legacy()` / the legacy preset;
+>    * `init_from()`;
+>    * `opal_read()` of a stored object;
+>    * `opal_from_fit()`;
+>    * the bundled models (opakapaka, io_yft, wcpo_bet, opal_baseline);
+>    * the sandbox case-study converters.
+> 3. **Caller sweep (required table).** For every changed function, field,
+>    flag or message, grep all readers and writers (`R/`, `tests/`,
+>    `vignettes/`, `dev/`, `data-raw/`). List each with a verdict (affected or
+>    not, and why), and test the risky ones. A fix applied in one place but
+>    not its siblings is a finding.
+> 4. **Run like a contributor.** As well as CI's way, run the touched tests
+>    from a fresh checkout with plain `devtools::test()` and no environment
+>    variables. Note anything that silently skips. Also check paths, encodings
+>    and quoting that would differ on Windows or macOS.
+> 5. **Outputs and figures (plot, report or article PRs).** Render the
+>    affected article or figures and look at them. Check axis values, units
+>    and labels against the numbers they come from (e.g. R0 in the stated
+>    count unit). For several models or objects, check they are aligned on
+>    calendar time and named series, not on internal step or row numbers.
+> 6. **Docs against code.** Articles and reports put data, fits and diagnostics before stock status (diagnostics-forward; legacy comparisons may show management quantities alongside, but fits still lead).
+>    **Also:** Roxygen, NEWS text (in pr-draft, read in pass 2),
+>    CONFIG-SPEC rows and messages: each must say what the code does.
+>
+> **Pass 2: the tests and the worker's claims.** Now read the PR's tests,
+> notes and pr-draft.
+> * For each pass-1 finding, say whether an existing test would have caught it.
+> * Mutation-check the main fixes: revert each and run its tests.
+> * Check for test leaks and weakened assertions.
+> * Check each claim in the notes and pr-draft (numbers, timings, "verified").
+>
+> **Design questions** (DESIGN §2, 6, 7, 8), never blocking:
+> * hard-coded single sex, area, season or time step;
+> * layouts a partition would break;
+> * options without a default, fishery-term name, message or example;
+> * wrappers that do more than write tables;
+> * readability costs without a benchmark.
+>
+> **Output:** `orchestration/<job>/prs/<branch>/review.md` on sandbox branch
+> `<review branch>`, containing:
+> * findings ranked blocking / should-fix / nit, then design questions;
+> * for each finding: file:line, the snippet and its output, **verified** or
+>   **plausible**, and a suggested fix;
+> * the entry-path table and the caller sweep table;
+> * what you checked and found clean.
+> After writing, read any earlier review files of this PR and mark each
+> finding new or repeat. Send the orchestrator (<id>) one message: counts per
+> severity, one line per blocking and should-fix finding, and the file path.
+> Never quote external text. Then stay idle: you'll do the fix check later.
+>
+> For docs-only PRs, replace pass 1 with: every function, argument,
+> behaviour, link and version claim against the code at the head; evaluated
+> examples run; links from `.github/*.md` to files outside the pkgdown site are
+> absolute URLs.
+
+v1, the previous template, is kept in git history (before this commit). Fix
+checks keep their scoped form: each finding fixed, a mutation check per fix,
+and the touched tests plus anything the fix could affect.
+
+## Wave clean-up: workflow re-evaluation (user decision, 2026-12-17)
+
+At the clean-up of every wave, the orchestrator re-evaluates this workflow and proposes refinements to the user before the next wave starts. It looks for better development, harder testing and reviewing, and more efficient token use, and draws on:
+* findings by source;
+* the cost per session and role;
+* rounds per PR;
+* what reviews found or missed.
+
+The current refinements (two-worker tests, Sonnet workers by default, one worker per PR, conflict checks after merges, a lean orchestrator) are in `orchestration/opal-milestone-1/README.md`, "Workflow refinements".
 
 ---
 _Written by Claude Code from the fit roadmap's records, 2026-12-07._

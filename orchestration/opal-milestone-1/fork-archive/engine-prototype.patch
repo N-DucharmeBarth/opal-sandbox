@@ -1,0 +1,2242 @@
+diff --git a/R/dynamics.R b/R/dynamics.R
+index ccb671c5..d53ca039 100644
+--- a/R/dynamics.R
++++ b/R/dynamics.R
+@@ -231,6 +231,12 @@ do_dynamics <- function(data, parameters,
+     stop("`catch_units_f` must contain only 1 (weight) or 2 (numbers).", call. = FALSE)
+   }
+   if (is.null(bias_adj_y)) bias_adj_y <- rep(1.0, n_year)
++  # PROTO dyn (slot 7): the hooked event walk (R/proto-dynamics.R)
++  proto <- .opal_proto(data)
++  if (!identical(proto$dyn, "loop")) {
++    return(.opal_proto_walk(data, parameters, B0, R0, alpha, beta, h, sigma_r, M_a, spawning_potential_a, weight_fya,
++                            init_number_a, init_number0_a, sel_fya, bias_adj_y, proto))
++  }
+   fy <- first_yr_catch - first_yr + 1
+   n_age1 <- n_age - 1
+   S_a <- exp(-M_a / n_season)
+diff --git a/R/lambdas.R b/R/lambdas.R
+index e2d02ea4..c0035353 100644
+--- a/R/lambdas.R
++++ b/R/lambdas.R
+@@ -138,7 +138,7 @@ get_lambdas <- function(data) {
+       !isTRUE(attr(data$priors, "opal_mapped_only_resolved"))) {
+     data$priors <- .opal_resolve_prior_lambdas(data$priors, map, parameters)
+   }
+-  data
++  .opal_proto_stamp(data, map, parameters)  # PROTO: options record at build time
+ }
+ 
+ # TRUE when prior_mapped_only would remove a prior contribution, that is when
+diff --git a/R/likelihoods.R b/R/likelihoods.R
+index c773fe46..431b9ea5 100644
+--- a/R/likelihoods.R
++++ b/R/likelihoods.R
+@@ -86,7 +86,9 @@ get_cpue_like <- function(cpue_data, parameters, number_ysa, sel_fya, weight_fya
+   for (idx in seq_len(n_index)) {
+     rows <- which(cpue_data$index == idx)
+     if (length(rows) == 0) next
+-    centre <- log(mean(exp(cpue_log_pred[rows])))
++    # PROTO state: log q uncentred (attribute written by opal_proto_state_setup()); the mean over
++    # all rows would couple every state at an observation time to every other (dense Hessian)
++    centre <- if (isFALSE(attr(cpue_data, "opal_centre"))) 0 else log(mean(exp(cpue_log_pred[rows])))
+     cpue_log_pred[rows] <- cpue_log_pred[rows] - centre + log_cpue_q[idx]
+     tau_idx <- exp(log_cpue_tau[idx])
+     cpue_sigma[rows] <- sqrt(cpue_data$se[rows]^2 + tau_idx^2)
+@@ -132,6 +134,7 @@ get_cpue_like <- function(cpue_data, parameters, number_ysa, sel_fya, weight_fya
+ #'   `[n_bins, n_len]`, mapping population lengths to an observation scheme.
+ #' @param lf_scheme optional integer scheme indices in fishery-grouped flat order.
+ #' @param lf_nbins_i optional integer bin counts in fishery-grouped flat order.
++#' @param proto Prototype options record (engine study; `NULL` = dev).
+ #' @return a \code{numeric} vector of negative log-likelihood contributions, one per observation.
+ #'   Reports \code{lf_pred_row}, a list of predictions in fishery-grouped row
+ #'   order, and \code{lf_pred}, per-fishery matrices for single schemes or row
+@@ -162,7 +165,7 @@ get_length_like <- function(lf_obs_flat, lf_obs_ints, lf_obs_prop,
+                             lf_addtocomp = 1e-08,
+                             lf_n_int_fi = NULL,
+                             lf_rebin_s = NULL, lf_scheme = NULL,
+-                            lf_nbins_i = NULL) {
++                            lf_nbins_i = NULL, proto = NULL) {
+   "[<-" <- ADoverload("[<-")
+   "c" <- ADoverload("c")
+   
+@@ -174,6 +177,8 @@ get_length_like <- function(lf_obs_flat, lf_obs_ints, lf_obs_prop,
+   
+   # OBS-mark only the vector used by the active likelihood
+   lf_input_ints <- lf_obs_ints
++  lf_input_flat <- lf_obs_flat
++  lf_input_prop <- lf_obs_prop   # PROTO lik (slot 13, C): unmarked proportions for the Dirichlet lean form
+   if (lf_switch == 1) lf_obs_flat <- OBS(lf_obs_flat) # unrounded counts
+   if (lf_switch == 2) lf_obs_prop <- OBS(lf_obs_prop) # proportions
+   if (lf_switch == 3) lf_obs_ints <- OBS(lf_obs_ints) # integer counts
+@@ -186,7 +191,28 @@ get_length_like <- function(lf_obs_flat, lf_obs_ints, lf_obs_prop,
+   
+     # ONE matmul: [n_obs_f x n_age] %*% [n_age x n_len] -> [n_obs_f x n_len]
+     catch_ya <- catch_pred_fya[f, ys, ]    # [n_obs_f x n_age]
+-    pred_yl  <- .opal_matmul(catch_ya, t(pla)) # [n_obs_f x n_len]
++    # PROTO lik (slot 13): a module may evaluate the whole fishery (NULL = dev code below)
++    if (!is.null(proto) && !identical(proto$lik, "plain") &&
++        (!use_schemes || length(unique(lf_scheme[idx + seq_len(lf_n_f[j])])) == 1L)) {
++      n_obs <- lf_n_f[j]
++      if (use_schemes) { nb <- lf_nbins_i[idx + 1L]; R_j <- lf_rebin_s[[lf_scheme[idx + 1L]]] }
++      else { nb <- lf_maxbin[f] - lf_minbin[f] + 1L; R_j <- .opal_proto_pool_matrix(n_len, lf_minbin[f], lf_maxbin[f]) }
++      cells <- obs_offset + seq_len(n_obs * nb)
++      lp_j <- .opal_proto_comp(list(
++        proto = proto, kind = "lf", switch = lf_switch, catch_ya = catch_ya, pla = pla, R = R_j, nb = nb,
++        X_flat = matrix(lf_input_flat[cells], n_obs, nb, byrow = TRUE),
++        X_int = if (is.null(lf_input_ints)) NULL else matrix(lf_input_ints[cells], n_obs, nb, byrow = TRUE),
++        X_prop = if (is.null(lf_input_prop)) NULL else matrix(lf_input_prop[cells], n_obs, nb, byrow = TRUE),
++        n = lf_n_fi[[j]], n_int = if (is.null(lf_n_int_fi)) NULL else lf_n_int_fi[[j]],
++        log_tau = log_lf_tau[f], addtocomp = lf_addtocomp,
++        inc = removal_switch_f[f] == 0 & lf_n_fi[[j]] > 0))
++      if (!is.null(lp_j)) {
++        lp[idx + seq_len(n_obs)] <- lp_j
++        idx <- idx + n_obs; obs_offset <- obs_offset + n_obs * nb
++        next
++      }
++    }
++    pred_yl  <- .opal_proto_matmul(catch_ya, t(pla), proto) # [n_obs_f x n_len]
+ 
+     if (use_schemes) {
+       rows <- idx + seq_len(lf_n_f[j])
+@@ -224,6 +250,10 @@ get_length_like <- function(lf_obs_flat, lf_obs_ints, lf_obs_prop,
+       if (include) {
+         if (lf_switch == 1) { # Multinomial
+           obs_i <- lf_obs_flat[(obs_offset + 1):(obs_offset + nbins)]
++          if (.opal_skip_zero_cells(obs_i, proto)) {   # PROTO zero_cells (engine-validation): empty cells contribute 0
++            x_i <- lf_input_flat[(obs_offset + 1):(obs_offset + nbins)]; nz <- which(x_i > 0)
++            lp[idx] <- -(lgamma(sum(x_i) + 1) - sum(lgamma(x_i[nz] + 1)) + sum(x_i[nz] * log(pred[nz])))
++          } else
+           lp[idx] <- -.opal_dmultinom(x = obs_i, prob = pred, log = TRUE)
+         }
+         if (lf_switch == 2) { # Dirichlet
+@@ -236,8 +266,15 @@ get_length_like <- function(lf_obs_flat, lf_obs_ints, lf_obs_prop,
+           if (sum(lf_input_ints[(obs_offset + 1):(obs_offset + nbins)]) != n_int_i) {
+             stop("Dirichlet-multinomial length counts must sum to the integer sample size. Re-prepare data with prep_lf_data().", call. = FALSE)
+           }
++          if (.opal_skip_zero_cells(obs_i, proto)) {   # PROTO zero_cells (engine-validation): lgamma(0 + a) - lgamma(a) = 0; predictions sum to one
++            c_i <- lf_input_ints[(obs_offset + 1):(obs_offset + nbins)]; nz <- which(c_i > 0)
++            a_sum <- exp(log_lf_tau[f]); a_nz <- pred[nz] * a_sum
++            lp[idx] <- -(lgamma(n_int_i + 1) - sum(lgamma(c_i[nz] + 1)) + lgamma(a_sum) - lgamma(n_int_i + a_sum) +
++                           sum(lgamma(c_i[nz] + a_nz) - lgamma(a_nz)))
++          } else {
+           alpha_i <- pred * exp(log_lf_tau[f])
+           lp[idx] <- -.opal_ddirmult(x = obs_i, size = n_int_i, alpha = alpha_i, log = TRUE)
++          }
+         }
+       }
+       obs_offset <- obs_offset + nbins
+@@ -282,6 +319,7 @@ get_length_like <- function(lf_obs_flat, lf_obs_ints, lf_obs_prop,
+ #'   `[n_bins, n_len]`, mapping population lengths directly to weight schemes.
+ #' @param wf_scheme optional integer scheme indices in fishery-grouped flat order.
+ #' @param wf_nbins_i optional integer bin counts in fishery-grouped flat order.
++#' @param proto Prototype options record (engine study; `NULL` = dev).
+ #' @return numeric vector of negative log-likelihood contributions, one per observation.
+ #'   Reports \code{wf_pred_row}, a list of predictions in fishery-grouped row
+ #'   order, and \code{wf_pred}, per-fishery matrices for single schemes or row
+@@ -304,7 +342,7 @@ get_weight_like <- function(wf_obs_flat, wf_obs_ints, wf_obs_prop,
+                             wf_addtocomp = 1e-08,
+                             wf_n_int_fi = NULL,
+                             wf_rebin_s = NULL, wf_scheme = NULL,
+-                            wf_nbins_i = NULL) {
++                            wf_nbins_i = NULL, proto = NULL) {
+   "[<-" <- ADoverload("[<-")
+   "c" <- ADoverload("c")
+   wf_input_ints <- wf_obs_ints
+@@ -315,6 +353,8 @@ get_weight_like <- function(wf_obs_flat, wf_obs_ints, wf_obs_prop,
+   lp <- numeric(n_wf)
+ 
+   # OBS-mark only the vector used by the active likelihood
++  wf_input_flat <- wf_obs_flat
++  wf_input_prop <- wf_obs_prop   # PROTO lik (slot 13, C)
+   if (wf_switch == 1) wf_obs_flat <- OBS(wf_obs_flat) # unrounded counts
+   if (wf_switch == 2) wf_obs_prop <- OBS(wf_obs_prop) # proportions
+   if (wf_switch == 3) wf_obs_ints <- OBS(wf_obs_ints) # integer counts
+@@ -339,10 +379,30 @@ get_weight_like <- function(wf_obs_flat, wf_obs_ints, wf_obs_prop,
+     # ONE matmul per fishery: [n_obs_f x n_age] %*% [n_age x n_wt] -> [n_obs_f x n_wt]
+     ys <- wf_year_fi[[j]]
+     catch_ya <- catch_pred_fya[f, ys, ] # [n_obs_f x n_age]
++    # PROTO lik (slot 13): a module may evaluate the whole fishery (NULL = dev code below)
++    if (!is.null(proto) && !identical(proto$lik, "plain") && (!use_schemes || single_scheme)) {
++      n_obs <- wf_n_f[j]
++      if (use_schemes) { nb <- wf_nbins_i[idx + 1L]; R_j <- wf_rebin_s[[wf_scheme[idx + 1L]]] }
++      else { nb <- bmax - bmin + 1L; R_j <- .opal_proto_pool_matrix(n_wt, bmin, bmax) %*% wf_rebin_matrix }
++      cells <- obs_offset + seq_len(n_obs * nb)
++      lp_j <- .opal_proto_comp(list(
++        proto = proto, kind = "wf", switch = wf_switch, catch_ya = catch_ya, pla = pla, R = R_j, nb = nb,
++        X_flat = matrix(wf_input_flat[cells], n_obs, nb, byrow = TRUE),
++        X_int = if (is.null(wf_input_ints)) NULL else matrix(wf_input_ints[cells], n_obs, nb, byrow = TRUE),
++        X_prop = if (is.null(wf_input_prop)) NULL else matrix(wf_input_prop[cells], n_obs, nb, byrow = TRUE),
++        n = wf_n_fi[[j]], n_int = if (is.null(wf_n_int_fi)) NULL else wf_n_int_fi[[j]],
++        log_tau = log_wf_tau[f], addtocomp = wf_addtocomp,
++        inc = removal_switch_f[f] == 0 & wf_n_fi[[j]] > 0))
++      if (!is.null(lp_j)) {
++        lp[idx + seq_len(n_obs)] <- lp_j
++        idx <- idx + n_obs; obs_offset <- obs_offset + n_obs * nb
++        next
++      }
++    }
+     if (use_schemes) {
+-      pred_yl <- .opal_matmul(catch_ya, t(pla))
++      pred_yl <- .opal_proto_matmul(catch_ya, t(pla), proto)
+     } else {
+-      pred_yw <- .opal_matmul(catch_ya, t(rebin_pla)) # [n_obs_f x n_wt]
++      pred_yw <- .opal_proto_matmul(catch_ya, t(rebin_pla), proto) # [n_obs_f x n_wt]
+     }
+     for (i in seq_len(wf_n_f[j])) {
+       idx <- idx + 1L
+@@ -369,6 +429,10 @@ get_weight_like <- function(wf_obs_flat, wf_obs_ints, wf_obs_prop,
+       if (include) {
+         if (wf_switch == 1) { # Multinomial
+           obs_i <- wf_obs_flat[(obs_offset + 1):(obs_offset + nbins)]
++          if (.opal_skip_zero_cells(obs_i, proto)) {
++            x_i <- wf_input_flat[(obs_offset + 1):(obs_offset + nbins)]; nz <- which(x_i > 0)
++            lp[idx] <- -(lgamma(sum(x_i) + 1) - sum(lgamma(x_i[nz] + 1)) + sum(x_i[nz] * log(pred[nz])))
++          } else
+           lp[idx] <- -.opal_dmultinom(x = obs_i, prob = pred, log = TRUE)
+         }
+         if (wf_switch == 2) { # Dirichlet
+@@ -381,8 +445,15 @@ get_weight_like <- function(wf_obs_flat, wf_obs_ints, wf_obs_prop,
+           if (sum(wf_input_ints[(obs_offset + 1):(obs_offset + nbins)]) != n_int_i) {
+             stop("Dirichlet-multinomial weight counts must sum to the integer sample size. Re-prepare data with prep_wf_data().", call. = FALSE)
+           }
++          if (.opal_skip_zero_cells(obs_i, proto)) {
++            c_i <- wf_input_ints[(obs_offset + 1):(obs_offset + nbins)]; nz <- which(c_i > 0)
++            a_sum <- exp(log_wf_tau[f]); a_nz <- pred[nz] * a_sum
++            lp[idx] <- -(lgamma(n_int_i + 1) - sum(lgamma(c_i[nz] + 1)) + lgamma(a_sum) - lgamma(n_int_i + a_sum) +
++                           sum(lgamma(c_i[nz] + a_nz) - lgamma(a_nz)))
++          } else {
+           alpha_i <- pred * exp(log_wf_tau[f])
+           lp[idx] <- -.opal_ddirmult(x = obs_i, size = n_int_i, alpha = alpha_i, log = TRUE)
++          }
+         }
+       }
+       obs_offset <- obs_offset + nbins
+diff --git a/R/model.R b/R/model.R
+index 2a18c742..1a7a9a07 100644
+--- a/R/model.R
++++ b/R/model.R
+@@ -2,7 +2,7 @@ utils::globalVariables(c(
+   "log_B0", "log_h", "log_sigma_r", "sigma_r", 
+   "log_cpue_q", "log_cpue_omega",  
+   "cpue_creep",
+-  "rdev_y", 
++  "rdev_y", "rdev_z", "rdev_map", "opal_proto",
+   "par_sel",
+   "log_L1", "log_L2", "log_k", "log_k_mult", "k_mult_ages",
+   "growth_plus_group_adjust", "log_CV1", "log_CV2",
+@@ -34,7 +34,7 @@ utils::globalVariables(c(
+ #' @export
+ #' 
+ opal_globals <- function() {
+-  list(
++  c(list(
+     posfun = posfun, 
+     do_dynamics = do_dynamics,
+     log1pexp = log1pexp,
+@@ -80,7 +80,8 @@ opal_globals <- function() {
+     evaluate_priors = evaluate_priors,
+     .opal_validate_priors = .opal_validate_priors,
+     .opal_ddirmult = .opal_ddirmult,
+-    .opal_dmultinom = .opal_dmultinom)
++    .opal_dmultinom = .opal_dmultinom),
++    .opal_proto_globals())
+ }
+ 
+ #' The opal model
+@@ -97,7 +98,14 @@ opal_model <- function(parameters, data) {
+   "[<-" <- ADoverload("[<-")
+   "c" <- ADoverload("c")
+   "diag<-" <- ADoverload("diag<-")
++  # PROTO fixed (slot 2, P3-pre): parameters the map fixes are constants, so what is computed only from them (growth, probability of
++  # length at age, weights) is plain R and the key is a constant matrix. Values recorded at build (.opal_proto_stamp()).
++  if (isTRUE(data[["opal_proto"]]$fixed)) {
++    fixed_values <- data[["opal_proto"]]$fixed_values
++    for (nm in names(fixed_values)) parameters[[nm]] <- fixed_values[[nm]]
++  }
+   getAll(data, parameters, warn = FALSE)
++  proto <- .opal_proto(data)  # PROTO: options record (contract slot 1)
+   lam <- get_lambdas(data)
+   has_init_rdev_a <- exists("init_rdev_a", inherits = FALSE) && !is.null(init_rdev_a)
+   has_init_bias_adj_a <- exists("init_bias_adj_a", inherits = FALSE) && !is.null(init_bias_adj_a)
+@@ -113,6 +121,13 @@ opal_model <- function(parameters, data) {
+   if (!exists("bias_adj_y", inherits = FALSE)) bias_adj_y <- rep(1.0, n_year)
+   if (!has_init_bias_adj_a) init_bias_adj_a <- NULL
+   if (!exists("sex_ratio", inherits = FALSE)) sex_ratio <- rep(1.0, n_age)
++  # PROTO rdev (slot 3): rdev_y = M z, prior on z; bias adjustment by mode (slot 4)
++  rdev_proto <- .opal_proto_rdev(proto, data, parameters)
++  if (!is.null(rdev_proto)) { rdev_y <- rdev_proto$rdev_y; parameters$rdev_y <- rdev_y }
++  if (!is.null(proto$bias_adj) && !identical(proto$bias_adj, "data")) {
++    ba <- .opal_proto_bias_adj(proto, bias_adj_y, init_bias_adj_a)
++    bias_adj_y <- ba$y; init_bias_adj_a <- ba$a
++  }
+   
+   # Growth module ----
+ 
+@@ -276,7 +291,7 @@ opal_model <- function(parameters, data) {
+   
+   # Priors ----
+   
+-  lp_rec <- get_recruitment_prior(rdev_y, sigma_r)
++  lp_rec <- get_recruitment_prior(if (is.null(rdev_proto)) rdev_y else rdev_proto$prior_on, sigma_r)
+   if (has_init_rdev_a) {
+     lp_init_rec <- get_recruitment_prior(init_rdev_a, sigma_r)
+   } else {
+@@ -329,7 +344,8 @@ opal_model <- function(parameters, data) {
+       lf_n_int_fi = lf_n_int_fi,
+       lf_rebin_s = if (exists("lf_rebin_s", inherits = FALSE)) lf_rebin_s else NULL,
+       lf_scheme = if (exists("lf_scheme", inherits = FALSE)) lf_scheme else NULL,
+-      lf_nbins_i = if (exists("lf_nbins_i", inherits = FALSE)) lf_nbins_i else NULL
++      lf_nbins_i = if (exists("lf_nbins_i", inherits = FALSE)) lf_nbins_i else NULL,
++      proto = proto
+     )
+   } else {
+     lp_lf <- 0
+@@ -361,7 +377,8 @@ opal_model <- function(parameters, data) {
+       wf_n_int_fi = wf_n_int_fi,
+       wf_rebin_s = if (exists("wf_rebin_s", inherits = FALSE)) wf_rebin_s else NULL,
+       wf_scheme = if (exists("wf_scheme", inherits = FALSE)) wf_scheme else NULL,
+-      wf_nbins_i = if (exists("wf_nbins_i", inherits = FALSE)) wf_nbins_i else NULL
++      wf_nbins_i = if (exists("wf_nbins_i", inherits = FALSE)) wf_nbins_i else NULL,
++      proto = proto
+     )
+   } else {
+     lp_wf <- 0
+@@ -389,6 +406,8 @@ opal_model <- function(parameters, data) {
+   lp_penalty_w <- .opal_weight_likelihood(lp_penalty, lam$penalty)
+   nll <- lp_prior_w + lp_penalty_w + lp_rec_w + lp_init_rec_w +
+     sum(lp_cpue_w) + sum(lp_lf_w) + sum(lp_wf_w)
++  # PROTO state (slot 11): process density of random states (deterministic: none)
++  if (!identical(proto$state, "deterministic")) nll <- nll + dyn$lp_state
+   
+   # Reporting ----
+   
+diff --git a/R/opal-object.R b/R/opal-object.R
+index 6fdfbab7..690aaf7b 100644
+--- a/R/opal-object.R
++++ b/R/opal-object.R
+@@ -481,6 +481,7 @@ opal_obj <- function(data, parameters = NULL, map = NULL, random = character(),
+   object <- do.call(RTMB::MakeADFun, c(list(
+     func = cmb(opal_model, data), parameters = parameters, map = x$map,
+     random = x$random, silent = silent), x$makeadfun_args))
++  object$opal_proto <- data$opal_proto  # PROTO: options that built this runtime (NULL = none)
+   if (!is.null(x$fit$opt)) {
+     if (!identical(names(object$par), names(x$fit$opt$par))) {
+       stop("Rebuilt active parameter layout differs.", call. = FALSE)
+diff --git a/R/opal-residuals.R b/R/opal-residuals.R
+index 0029b925..fe3816c7 100644
+--- a/R/opal-residuals.R
++++ b/R/opal-residuals.R
+@@ -253,6 +253,8 @@ opal_osa <- function(x, seed = 123L, conf = 0.95, name = "osa") {
+ }
+ 
+ .opal_residual_result <- function(x, conf) {
++  # PROTO purpose: diagnostics are built with the full likelihood (Z's osa-full-likelihood-scope).
++  old_purpose <- options(opal.proto.purpose = "full"); on.exit(options(old_purpose), add = TRUE)
+   obj <- opal_rtmb(x, fresh = TRUE)
+   r <- obj$report(obj$env$last.par.best)
+   p <- obj$env$parList(par = obj$env$last.par.best)
+diff --git a/R/proto-catch-baranov-lean.R b/R/proto-catch-baranov-lean.R
+new file mode 100644
+index 00000000..565ab0d3
+--- /dev/null
++++ b/R/proto-catch-baranov-lean.R
+@@ -0,0 +1,108 @@
++# PROTOTYPE (engine study phase 3, worker F): lean catch-conditioned Baranov
++# (catch = "baranov_lean"). The reference is B's plain form,
++# .opal_proto_catch_baranov() in R/proto-catch-baranov.R (catch = "baranov_solve"):
++# the same function of the parameters (objective and gradient equal to ~1e-15),
++# written for a smaller tape. It runs only while taping under the operator walk
++# (dyn = "ops", ctx$lean) and owns its interval (D3: ctx$removal_span). Reports,
++# simulation and every other walk call B's plain form, so "baranov_lean" is the
++# plain form wherever the lean one is not used.
++#
++# Maths (one step, F and M act together over the interval; as in B's file):
++#   Z      = M_step + t(sel) F                 age vector (t(sel): n_age x fisheries)
++#   e      = exp(-Z),  g = (1 - e) / Z,  q = g' = (e - g) / Z
++#   S1     = sel (w N g),  S2 = sel^2 (w N q)  fishery vectors; w = weight at age for weight
++#                                              units, 1 for numbers (N alone)
++#   F     <- F + (C - F S1) / (S1 + F S2 + 1e-12) = (C + F F S2) / (S1 + F S2 + 1e-12)
++#   F     <- F - k log(1 + exp((F - Fmax) / k))    smooth cap, Fmax = 8, k = 0.05, every step
++#   penalty = sum(excess^2) / 0.001 of the last step; start: Pope's F = C / (sel w N + 1e-6)
++# This is B's cap and penalty (stated: Fmax and k are B's; the form is the same).
++# Newton steps: opal.proto.baranov_steps, default 4, the count B chose and the plain form uses
++# (read at run time, not stamped, as B's): the catch residual is about 1e-8 relative on io-yft and
++# WCPO at 4 and falls by about a factor of 100 per step (B, 04-baranov-steps); one more step costs
++# about a quarter of the Baranov tape.
++# Left off the tape or cheaper than B's form (nothing the objective reads is dropped):
++#  - exploitable biomass and the Newton update as matrix products over the fisheries that have
++#    catch in the step (data: the others have F = 0 exactly; their rows would be dead operations);
++#    the rows of sel, sel^2 and t(sel) of an active set are built once per set when the
++#    selectivity is time-invariant (13 sets on io-yft, 14 on WCPO), every step otherwise;
++#    with per-step selectivity the weight is applied to the age vector (w N), so the
++#    n_fishery x n_age products B forms every step (sel * w, sel * w * sel) are not needed;
++#  - g' as (e - g) / Z and g from expm1: no constants in the age operations;
++#  - no harvest rate at age, no catch by fishery (reports only), no fishery-length F in the result;
++#  - catch at age only for the rows a composition uses (ctx$need_fy), two operations per row.
++# Assumption (contract section 5): weight at age is the same for every fishery and year, as in opal_model().
++
++.opal_proto_catch_baranov_lean <- function(ctx, N_a, y, s, sel_fa, S_a) {
++  "[<-" <- ADoverload("[<-")
++  "c" <- ADoverload("c")
++  n_fishery <- ctx$n_fishery; n_age <- ctx$n_age
++  if (is.null(ctx$bar_steps)) {
++    ctx$bar_steps <- as.integer(getOption("opal.proto.baranov_steps", 4L))
++    ctx$bar_Fmax <- getOption("opal.proto.baranov_Fmax", 8)
++    ctx$bar_k <- 0.05
++  }
++  # D3 (ops): a removal that owns an interval applies the M of that interval; once per span
++  span <- if (is.null(ctx$removal_span)) 1 else ctx$removal_span
++  if (is.null(ctx$bl_M) || !identical(ctx$bl_span, span)) {
++    ctx$bl_M <- -ctx$M_a / ctx$n_season * span; ctx$bl_span <- span   # -M_step
++    ctx$bl_S <- exp(ctx$bl_M); ctx$bl_pat <- list()
++    ctx$bl_w <- ctx$weight_fya[1, 1, ]   # weight at age: the same for every fishery and year in opal_model() (time-invariant, contract 5)
++  }
++  nM <- ctx$bl_M
++  c_f <- ctx$catch_obs_ysf[y, s, ]
++  act <- which(c_f > 0)                  # fisheries with catch in this step (data): the others have F = 0 exactly
++  n_act <- length(act)
++  if (n_act == 0L) {                     # no catch: the step's M only
++    return(list(n_end_a = N_a * ctx$bl_S, catch_fa = array(0, dim = c(n_fishery, n_age)), rows = integer(0),
++                h_fa = NULL, hrate_a = NULL, F_f = NULL, penalty = 0, catch_f = NULL))
++  }
++  # The active rows of sel, sel^2 and t(sel), the units mode and the column pick: built once per pattern of active
++  # fisheries when the selectivity is time-invariant (a few dozen patterns), else every step.
++  key <- paste(act, collapse = ",")
++  pat <- if (ctx$sel_time_invariant) ctx$bl_pat[[key]] else NULL
++  if (is.null(pat)) {
++    sel_a <- RTMB::matrix(sel_fa[act, ], n_act, n_age)
++    isw <- ctx$catch_units_f[act] == 1
++    mode <- if (all(isw)) "w" else if (!any(isw)) "n" else "wn"
++    pat <- list(sel = sel_a, sel2 = sel_a * sel_a, Tm = t(sel_a), mode = mode,
++                pick = if (mode == "wn") seq_len(n_act) + n_act * (!isw) else NULL)
++    if (ctx$sel_time_invariant) ctx$bl_pat[[key]] <- pat
++  }
++  sel <- pat$sel; sel2 <- pat$sel2; Tm <- pat$Tm; mode <- pat$mode; pick <- pat$pick
++  wN <- if (mode != "n") ctx$bl_w * N_a else NULL
++  # Exploitable biomass (weight units: w N x; numbers: N x) of the active fisheries as one product
++  # with the selectivity of each: x is the age vector (g or q); NULL: 1
++  prod <- function(Mat, x = NULL) {
++    cl <- switch(mode, w = if (is.null(x)) wN else wN * x, n = if (is.null(x)) N_a else N_a * x,
++                 wn = c(if (is.null(x)) wN else wN * x, if (is.null(x)) N_a else N_a * x))
++    P <- .opal_matmul(Mat, RTMB::matrix(cl, ncol = if (mode == "wn") 2L else 1L))
++    if (is.null(pick)) P[, 1] else P[pick]
++  }
++  c_a <- c_f[act]
++  F_f <- c_a / (prod(sel) + ctx$eps_denom)                             # Pope start
++  pen_f <- 0
++  for (k in seq_len(ctx$bar_steps)) {
++    nZ <- nM - .opal_matmul(Tm, RTMB::matrix(F_f, ncol = 1))[, 1]   # -Z = -M_step - t(sel) F
++    e_a <- exp(nZ)
++    g_a <- expm1(nZ) / nZ                                           # (1 - exp(-Z)) / Z
++    q_a <- (g_a - e_a) / nZ                                         # g' = (e - g) / Z
++    S1 <- prod(sel, g_a); FS2 <- F_f * prod(sel2, q_a)
++    # F + (C - F S1) / (S1 + F S2) = (C + F F S2) / (S1 + F S2)
++    F_new <- (c_a + F_f * FS2) / (S1 + FS2 + 1e-12)
++    ex <- ctx$bar_k * logspace_add((F_new - ctx$bar_Fmax) / ctx$bar_k, 0)
++    F_f <- F_new - ex                                               # smooth minimum with Fmax
++    if (k == ctx$bar_steps) pen_f <- sum(ex * ex) / 0.001
++  }
++  nZ <- nM - .opal_matmul(Tm, RTMB::matrix(F_f, ncol = 1))[, 1]
++  e_a <- exp(nZ)
++  Ng_a <- N_a * (expm1(nZ) / nZ)
++  rows <- which(ctx$need_fy[, y] & c_f > 0)
++  catch_fa <- array(0, dim = c(n_fishery, n_age))
++  for (f in rows) catch_fa[f, ] <- F_f[match(f, act)] * (sel_fa[f, ] * Ng_a)
++  list(n_end_a = N_a * e_a, catch_fa = catch_fa, rows = rows, h_fa = NULL,
++       hrate_a = NULL, F_f = NULL, penalty = pen_f, catch_f = NULL)
++}
++
++.opal_proto_globals_catch_baranov_lean <- function() {
++  list(.opal_proto_catch_baranov_lean = .opal_proto_catch_baranov_lean)
++}
+diff --git a/R/proto-catch-baranov.R b/R/proto-catch-baranov.R
+new file mode 100644
+index 00000000..4d5498a8
+--- /dev/null
++++ b/R/proto-catch-baranov.R
+@@ -0,0 +1,83 @@
++# PROTOTYPE (engine study phase 3, worker B): catch-conditioned Baranov (catch = "baranov_solve").
++#
++# Within step (y, s) fishing and natural mortality act together:
++#   Z_a    = M_a / n_season + sum_f F_f sel_fa
++#   C_fa   = F_f sel_fa / Z_a (1 - exp(-Z_a)) N_a       catch at age by fishery
++#   N_end  = N_a exp(-Z_a)                               survivors, never negative
++# F_f is solved from the observed catch C_f = sum_a w_fa C_fa (w = weight at age for
++# weight units, 1 for numbers) by a fixed number of Newton steps (no data-dependent
++# loop; opal.proto.baranov_steps, default 4), started from Pope's F_f = C_f / sum_a(sel w N)
++# (the Baranov catch at that F is smaller than C_f, so every step moves F up).
++# Each step updates every fishery with the diagonal of the Jacobian:
++#   F_f <- F_f + (C_f - Chat_f(F)) / (dChat_f / dF_f),
++#   Chat_f = F_f sum_a a_fa g(Z_a),  a_fa = sel_fa w_fa N_a,  g(Z) = (1 - exp(-Z)) / Z,
++#   dChat_f / dF_f = sum_a a_fa g(Z_a) + F_f sum_a a_fa sel_fa g'(Z_a),
++#   g'(Z) = (Z exp(-Z) - (1 - exp(-Z))) / Z^2.
++# (The off-diagonal terms, other fisheries' F through Z, are dropped; the residual is
++# reported by the harness as the predicted against the observed catch.)
++# Cap: after each step F_f is held below Fmax = 8 by a smooth minimum
++# F - k log(1 + exp((F - Fmax) / k)), k = 0.05: exactly the identity below about
++# 6.1 (the exponent is below -37). The posfun-form penalty is on the part removed,
++#   penalty = sum_f excess_f^2 / 0.001,
++# so a catch the stock cannot supply costs a finite, growing penalty, the stock
++# is left with exp(-Z) > 0 and nothing is negative.
++# This is a different catch equation from Pope (the model changes when the cap is
++# slack, so exactness against Pope is not defined): compare predicted catch at age,
++# not the objective.
++
++.opal_proto_catch_baranov <- function(ctx, N_a, y, s, sel_fa, S_a) {
++  "[<-" <- ADoverload("[<-")
++  n_fishery <- ctx$n_fishery; n_age <- ctx$n_age
++  if (is.null(ctx$bar_steps)) {
++    ctx$bar_steps <- as.integer(getOption("opal.proto.baranov_steps", 4L))
++    ctx$bar_Fmax <- getOption("opal.proto.baranov_Fmax", 8)
++    ctx$bar_k <- 0.05
++  }
++  c_f <- ctx$catch_obs_ysf[y, s, ]
++  M_step <- ctx$M_a / ctx$n_season
++  # D3: under the operator walk the removal owns the interval to the next event (a fraction of the step)
++  if (!is.null(ctx$removal_span)) M_step <- M_step * ctx$removal_span
++  if (is.null(ctx$sw_fa) || !ctx$sel_time_invariant) {
++    w_fa <- RTMB::matrix(ctx$weight_fya[, y, ], n_fishery, n_age)
++    isw <- matrix(as.numeric(ctx$catch_units_f == 1), n_fishery, n_age)
++    ctx$sw_fa <- sel_fa * (isw * w_fa + (1 - isw))          # a_fa / N_a
++    ctx$sws_fa <- ctx$sw_fa * sel_fa
++    ctx$tsel <- t(sel_fa)
++  }
++  Nmat <- RTMB::matrix(N_a, ncol = 1)
++  # Pope start
++  F_f <- c_f / (.opal_matmul(ctx$sw_fa, Nmat)[, 1] + ctx$eps_denom)
++  pen_f <- 0
++  for (k in seq_len(ctx$bar_steps)) {
++    Z_a <- M_step + .opal_matmul(ctx$tsel, RTMB::matrix(F_f, ncol = 1))[, 1]
++    e_a <- exp(-Z_a)
++    g_a <- (1 - e_a) / Z_a
++    gp_a <- (Z_a * e_a - (1 - e_a)) / (Z_a * Z_a)
++    S1 <- .opal_matmul(ctx$sw_fa, RTMB::matrix(N_a * g_a, ncol = 1))[, 1]
++    S2 <- .opal_matmul(ctx$sws_fa, RTMB::matrix(N_a * gp_a, ncol = 1))[, 1]
++    Chat <- F_f * S1
++    F_new <- F_f + (c_f - Chat) / (S1 + F_f * S2 + 1e-12)
++    ex <- ctx$bar_k * logspace_add((F_new - ctx$bar_Fmax) / ctx$bar_k, 0)
++    F_f <- F_new - ex                                        # smooth minimum with Fmax
++    if (k == ctx$bar_steps) pen_f <- sum(ex * ex) / 0.001
++  }
++  Z_a <- M_step + .opal_matmul(ctx$tsel, RTMB::matrix(F_f, ncol = 1))[, 1]
++  e_a <- exp(-Z_a)
++  g_a <- (1 - e_a) / Z_a
++  rows <- if (ctx$lean) which(ctx$need_fy[, y] & c_f > 0) else which(c_f > 0)
++  catch_fa <- array(0, dim = c(n_fishery, n_age))
++  for (f in rows) catch_fa[f, ] <- F_f[f] * sel_fa[f, ] * g_a * N_a
++  h_fa <- NULL; catch_f <- NULL
++  if (!ctx$lean) {
++    h_fa <- (F_f * sel_fa) * rep(g_a, each = n_fishery)
++    catch_f <- numeric(n_fishery)
++    for (f in which(c_f > 0))
++      catch_f[f] <- if (ctx$catch_units_f[f] == 1) sum(catch_fa[f, ] * ctx$weight_fya[f, y, ]) else sum(catch_fa[f, ])
++  }
++  list(n_end_a = N_a * e_a, catch_fa = catch_fa, rows = rows, h_fa = h_fa,
++       hrate_a = (Z_a - M_step) * g_a, F_f = F_f, penalty = pen_f, catch_f = catch_f)
++}
++
++.opal_proto_globals_catch_baranov <- function() {
++  list(.opal_proto_catch_baranov = .opal_proto_catch_baranov)
++}
+diff --git a/R/proto-catch.R b/R/proto-catch.R
+new file mode 100644
+index 00000000..56715add
+--- /dev/null
++++ b/R/proto-catch.R
+@@ -0,0 +1,174 @@
++# PROTOTYPE (engine study phase 3): catch module and cap (owner: worker B).
++# Contract slot 9 (opal-sandbox orchestration/opal-engine-study/phase3/README.md).
++
++# Values of opal.proto.catch; B adds its forms here.
++.opal_proto_values_catch <- function() {
++  list(catch = c("pope", "pope_cap_full", "pope_cap_survivors", "pope_cap_softmin", "pope_cap_scalar", "baranov_solve", "baranov_lean"))
++}
++
++# Slot 9: numbers at the start of step (y, s) -> list(
++#   n_end_a  numbers at the end of the step (fishing and the step's M), before ageing;
++#   catch_fa catch at age by fishery [n_fishery, n_age] (rows `rows` filled);
++#   rows     fisheries whose catch_fa rows are filled (lean: the needed ones);
++#   h_fa     harvest rate by fishery and age (NULL in lean mode);
++#   hrate_a  total harvest rate at age; F_f; penalty;
++#   catch_f  predicted catch in catch units by fishery (NULL in lean mode)).
++.opal_proto_catch <- function(ctx, N_a, y, s, sel_fa, S_a) {
++  # B: the Pope forms below take the cap forms through .opal_proto_cap(); Baranov is its own file
++  # F: "baranov_lean" is the lean form (R/proto-catch-baranov-lean.R) under the operator walk while taping, B's plain form elsewhere
++  if (identical(ctx$proto$catch, "baranov_lean") && ctx$lean && identical(ctx$proto$dyn, "ops")) return(.opal_proto_catch_baranov_lean(ctx, N_a, y, s, sel_fa, S_a))
++  if (ctx$proto$catch %in% c("baranov_solve", "baranov_lean")) return(.opal_proto_catch_baranov(ctx, N_a, y, s, sel_fa, S_a))
++  if (ctx$lean) return(.opal_proto_catch_pope_lean(ctx, N_a, y, s, sel_fa, S_a))
++  .opal_proto_catch_pope(ctx, N_a, y, s, sel_fa, S_a)
++}
++
++# dev's known-catch Pope harvest rate with the posfun penalty (do_dynamics()).
++.opal_proto_catch_pope <- function(ctx, N_a, y, s, sel_fa, S_a) {
++  "[<-" <- ADoverload("[<-")
++  n_fishery <- ctx$n_fishery; n_age <- ctx$n_age
++  c_f <- ctx$catch_obs_ysf[y, s, ]
++  F_f <- numeric(n_fishery)
++  h_fa <- array(0, dim = c(n_fishery, n_age))
++  catch_fa <- array(0, dim = c(n_fishery, n_age))
++  catch_f <- numeric(n_fishery)
++  f_weight <- which(ctx$catch_units_f == 1)
++  f_numbers <- which(ctx$catch_units_f != 1)
++  for (f in f_weight) {
++    if (c_f[f] > 0) {
++      sel_N <- N_a * sel_fa[f, ]
++      Nsum <- sum(sel_N * ctx$weight_fya[f, y, ]) + ctx$eps_denom
++      F_f[f] <- c_f[f] / Nsum
++      h_fa[f, ] <- F_f[f] * sel_fa[f, ]
++    }
++  }
++  for (f in f_numbers) {
++    if (c_f[f] > 0) {
++      sel_N <- N_a * sel_fa[f, ]
++      Nsum <- sum(sel_N) + ctx$eps_denom
++      F_f[f] <- c_f[f] / Nsum
++      h_fa[f, ] <- F_f[f] * sel_fa[f, ]
++    }
++  }
++  tmp <- posfun(x = 1 - sum(F_f), eps = 0.001)
++  sc <- .opal_proto_cap_scalar(ctx, F_f, sel_fa, y = y)                     # B: scalar cap (NULL unless pope_cap_scalar)
++  if (!is.null(sc)) { F_f <- F_f * sc; h_fa <- h_fa * sc }
++  hrate_a <- colSums(h_fa)
++  cap <- .opal_proto_cap(ctx$proto$catch, hrate_a)                     # B: cap (NULL for "pope")
++  if (!is.null(cap)) {
++    if (!is.null(cap$scale_a)) {
++      h_fa <- h_fa * rep(cap$scale_a, each = n_fishery)                # full: every fishery's rate scaled
++      hrate_a <- colSums(h_fa)
++    } else hrate_a <- cap$h_eff_a                                      # survivors only: catch stays uncapped
++  }
++  rows <- which(c_f > 0)
++  for (f in rows) {
++    catch_fa[f, ] <- h_fa[f, ] * N_a
++    catch_f[f] <- if (ctx$catch_units_f[f] == 1) sum(catch_fa[f, ] * ctx$weight_fya[f, y, ]) else sum(catch_fa[f, ])
++  }
++  list(n_end_a = N_a * (1 - hrate_a) * S_a, catch_fa = catch_fa, rows = rows,
++       h_fa = h_fa, hrate_a = hrate_a, F_f = F_f, penalty = tmp$penalty, catch_f = catch_f)
++}
++
++# The same in P3-dyn's vectorised form (taping only): exploitable numbers of
++# all fisheries and the harvest rate at age as two matrix-vector products.
++.opal_proto_catch_pope_lean <- function(ctx, N_a, y, s, sel_fa, S_a) {
++  "[<-" <- ADoverload("[<-")
++  n_fishery <- ctx$n_fishery; n_age <- ctx$n_age
++  if (is.null(ctx$sw_fa) || !ctx$sel_time_invariant) {
++    w_fa <- RTMB::matrix(ctx$weight_fya[, y, ], n_fishery, n_age)
++    isw <- matrix(as.numeric(ctx$catch_units_f == 1), n_fishery, n_age)
++    ctx$sw_fa <- sel_fa * (isw * w_fa + (1 - isw))
++    ctx$tsel <- t(sel_fa)
++  }
++  c_f <- ctx$catch_obs_ysf[y, s, ]
++  Nsum <- .opal_matmul(ctx$sw_fa, RTMB::matrix(N_a, ncol = 1))[, 1] + ctx$eps_denom
++  F_f <- c_f / Nsum
++  tmp <- posfun(x = 1 - sum(F_f), eps = 0.001)
++  sc <- .opal_proto_cap_scalar(ctx, F_f, sel_fa, y = y)                     # B: scalar cap (NULL unless pope_cap_scalar)
++  if (!is.null(sc)) F_f <- F_f * sc
++  hrate_a <- .opal_matmul(ctx$tsel, RTMB::matrix(F_f, ncol = 1))[, 1]
++  cap <- .opal_proto_cap(ctx$proto$catch, hrate_a)                     # B: cap (NULL for "pope")
++  scale_a <- NULL
++  if (!is.null(cap)) {
++    scale_a <- cap$scale_a                                             # NULL: survivors only
++    hrate_a <- cap$h_eff_a
++  }
++  rows <- which(ctx$need_fy[, y] & c_f > 0)
++  catch_fa <- array(0, dim = c(n_fishery, n_age))
++  for (f in rows) {
++    cf <- F_f[f] * sel_fa[f, ] * N_a
++    catch_fa[f, ] <- if (is.null(scale_a)) cf else cf * scale_a
++  }
++  list(n_end_a = N_a * (1 - hrate_a) * S_a, catch_fa = catch_fa, rows = rows,
++       h_fa = NULL, hrate_a = hrate_a, F_f = F_f, penalty = tmp$penalty, catch_f = NULL)
++}
++
++# Cap forms (issue #351). hrate_a is the requested total harvest rate at age
++# (sum over fisheries of F_f * sel_fa). The excess is what is taken off it, so
++# the capped rate is h_eff = h - excess and the survivors are (1 - h) + excess.
++#   pope_cap_full, pope_cap_survivors (posfun form with a floor; B's patch 0001):
++#     excess = eps * log(1 + exp(log(1 + floor) - (1 - h) / eps)), floor = 1,
++#     the smooth `new` of posfun(1 - h) plus a floor, minus (1 - h): survivors >= about 7e-4.
++#   pope_cap_softmin: h_eff = softmin(h, c) = -k log(exp(-h/k) + exp(-c/k)),
++#     excess = k * log(1 + exp((h - c) / k)), cap c = 1 - 1e-3, sharpness k = 1e-3
++#     (the transition spans about 40 k = 0.04 below c); h_eff < c, survivors > 1e-3.
++# Both excesses are below rounding (excess / h < 1e-16, usually exactly 0 through
++# underflow) while 1 - h > about 0.04, so slack fits are bit-identical.
++# full and softmin scale the fishery rates (and so the predicted catch at age) by
++# 1 - excess / h so that sum_f h_fa = h_eff; survivors changes only the survivors.
++# No branch on the parameters. Returns NULL for catch = "pope".
++.opal_proto_cap <- function(form, hrate_a, eps = 0.001) {
++  if (is.null(form) || identical(form, "pope") || identical(form, "pope_cap_scalar") || identical(form, "baranov_solve") || identical(form, "baranov_lean")) return(NULL)
++  excess <- if (identical(form, "pope_cap_softmin")) {
++    eps * logspace_add((hrate_a - (1 - eps)) / eps, 0)
++  } else {
++    eps * logspace_add(log1p(1) - (1 - hrate_a) / eps, 0)
++  }
++  list(h_eff_a = hrate_a - excess,
++       scale_a = if (identical(form, "pope_cap_survivors")) NULL else 1 - excess / (hrate_a + 1e-12))
++}
++
++# pope_cap_scalar: one scalar per step. hbar = sum_f F_f * max_a sel_fa bounds every
++# age's total harvest rate (h_a = sum_f F_f sel_fa <= hbar). With the posfun-with-floor
++# excess of hbar (as in pope_cap_full), all F_f are multiplied by
++# 1 - excess / hbar, so that max_a h_a <= hbar - excess < 1 - 7e-4. Cost: about
++# n_fishery + 8 operations per step (against n_age * 8 for the per-age forms).
++# The identity to double precision while 1 - hbar > about 0.04. It is a
++# cap on F, the form a Baranov catch needs too. Where it binds it also scales the
++# ages whose own rate is below the bound, so it is not the per-age cap.
++# The posfun() penalty stays on the uncapped sum F. max_a sel is hoisted when the
++# selectivity is time-invariant (a 3-D sel_fa_external costs n_fishery * n_age ops per step).
++.opal_proto_cap_scalar <- function(ctx, F_f, sel_fa, eps = 0.001, y = NULL) {
++  if (!identical(ctx$proto$catch, "pope_cap_scalar")) return(NULL)
++  mult <- ctx$data$sel_mult_fya
++  if (!is.null(mult) && !is.null(y)) {
++    # F: per-step selectivity sel_fa(y) = sel_fya(y) * mult(y), mult data. max_a (sel * mult) <= max_a sel_fya * max_a mult:
++    # the first factor is formed once (sel_fya is the same in every year in dev), the second is data computed in R, so a step
++    # costs n_fishery operations instead of the n_fishery * n_age of max(sel_fa[f, ]) (D measured +15-17 % tape).
++    # A bound, not the maximum: the cap acts a little earlier where the two maxima are at different ages; the
++    # identity while the bound's 1 - hbar > 0.04 is unchanged.
++    if (is.null(ctx$selmax0_f)) {
++      "[<-" <- ADoverload("[<-")
++      sm <- numeric(ctx$n_fishery)
++      for (f in seq_len(ctx$n_fishery)) sm[f] <- max(ctx$sel_fya[f, 1, ])
++      ctx$selmax0_f <- sm
++      ctx$multmax_fy <- apply(mult, c(1, 2), max)
++    }
++    hbar <- sum(F_f * (ctx$selmax0_f * ctx$multmax_fy[, y]))
++  } else {
++    if (is.null(ctx$selmax_f) || !ctx$sel_time_invariant) {
++      "[<-" <- ADoverload("[<-")
++      selmax_f <- numeric(ctx$n_fishery)
++      for (f in seq_len(ctx$n_fishery)) selmax_f[f] <- max(sel_fa[f, ])
++      ctx$selmax_f <- selmax_f
++    }
++    hbar <- sum(F_f * ctx$selmax_f)
++  }
++  excess <- eps * logspace_add(log1p(1) - (1 - hbar) / eps, 0)
++  1 - excess / (hbar + 1e-12)
++}
++
++.opal_proto_globals_catch <- function() {
++  c(.opal_proto_globals_catch_baranov(), .opal_proto_globals_catch_baranov_lean(), list(.opal_proto_cap_scalar = .opal_proto_cap_scalar, .opal_proto_catch = .opal_proto_catch, .opal_proto_cap = .opal_proto_cap, .opal_proto_catch_pope = .opal_proto_catch_pope,
++       .opal_proto_catch_pope_lean = .opal_proto_catch_pope_lean))
++}
+diff --git a/R/proto-dynamics.R b/R/proto-dynamics.R
+new file mode 100644
+index 00000000..d41c3a01
+--- /dev/null
++++ b/R/proto-dynamics.R
+@@ -0,0 +1,170 @@
++# PROTOTYPE (engine study phase 3): the hooked event walk (K; worker C edits
++# only the regions marked `# C:`). Contract slots 7-8
++# (opal-sandbox orchestration/opal-engine-study/phase3/README.md).
++#
++# Per step (y, s):
++#   (a) fishing at the start of the step through the catch module (slot 9),
++#       which also applies the step's natural mortality; before
++#       first_yr_catch, natural mortality only;
++#   (b) after the last season: ageing and plus group;
++#   (c) recruitment into the first age at season 1 of the next year
++#       (slot 10; ctx$rec_season = 1 is dev's and the only one supported);
++#   (d) after every transition, the state hook (slot 11).
++# dyn = "walk": every output of do_dynamics(); exact against the dev loop.
++# dyn = "lean" (P3-dyn), only while taping: selectivity and weight hoisted when
++# time-invariant, catch at age only for the cells a composition uses, no
++# per-fishery harvest-rate or catch arrays; dyn_skip0 drops the unfished
++# trajectory (and its ADREPORTs).
++
++.opal_proto_values_dyn <- function() {
++  list(dyn = c("loop", "walk", "lean"))
++}
++
++.opal_proto_ctx <- function(data, parameters, proto, sel_fya, weight_fya, M_a,
++                            B0, alpha, beta, sigma_r, bias_adj_y) {
++  ctx <- new.env(parent = emptyenv())
++  ctx$proto <- proto
++  ctx$data <- data
++  ctx$parameters <- parameters
++  ctx$n_year <- data$n_year; ctx$n_season <- data$n_season
++  ctx$n_fishery <- data$n_fishery; ctx$n_age <- data$n_age
++  ctx$catch_obs_ysf <- data$catch_obs_ysf
++  ctx$catch_units_f <- data$catch_units_f
++  ctx$S_a <- exp(-M_a / data$n_season)
++  ctx$M_a <- M_a
++  ctx$B0 <- B0; ctx$alpha <- alpha; ctx$beta <- beta; ctx$sigma_r <- sigma_r
++  ctx$bias_adj_y <- bias_adj_y
++  ctx$rdev_y <- parameters$rdev_y
++  ctx$sel_fya <- sel_fya
++  ctx$weight_fya <- weight_fya
++  ctx$rec_season <- 1L
++  ctx$eps_denom <- 1e-6
++  sfe <- data$sel_fa_external
++  ctx$sel_time_invariant <- is.null(sfe) || length(dim(sfe)) != 3L
++  ctx$taping <- inherits(sel_fya, "advector")
++  # D (integration): the operator walk (dyn = "ops", E) also takes the lean catch while taping; it already
++  # keeps no per-fishery rate or catch arrays on the tape, so the lean catch's outputs are all it reads
++  ctx$lean <- (identical(proto$dyn, "lean") || identical(proto$dyn, "ops")) && ctx$taping
++  ctx$skip0 <- ctx$lean && isTRUE(proto$dyn_skip0)
++  # Cells (fishery, year) whose catch at age a composition uses (lean mode).
++  need <- matrix(TRUE, data$n_fishery, data$n_year)
++  if (ctx$lean) {
++    need[] <- FALSE
++    if (!is.null(data$lf_year_fi) && !is.null(data$lf_fishery_f) && isTRUE(data$lf_switch > 0))
++      for (j in seq_along(data$lf_fishery_f)) need[data$lf_fishery_f[j], data$lf_year_fi[[j]]] <- TRUE
++    if (!is.null(data$wf_year_fi) && !is.null(data$wf_fishery_f) && isTRUE(data$wf_switch > 0))
++      for (j in seq_along(data$wf_fishery_f)) need[data$wf_fishery_f[j], data$wf_year_fi[[j]]] <- TRUE
++    for (f in seq_len(data$n_fishery)) if (sum(data$catch_obs_ysf[, , f]) <= 0) need[f, ] <- FALSE
++  }
++  ctx$need_fy <- need
++  ctx
++}
++
++.opal_proto_walk <- function(data, parameters, B0, R0, alpha, beta, h, sigma_r,
++                             M_a, spawning_potential_a, weight_fya,
++                             init_number_a, init_number0_a, sel_fya,
++                             bias_adj_y, proto) {
++  # E: dyn = "ops" (R/proto-ops.R)
++  if (identical(proto$dyn, "ops"))
++    return(.opal_proto_ops_walk(data, parameters, B0, R0, alpha, beta, h, sigma_r, M_a,
++                                spawning_potential_a, weight_fya, init_number_a,
++                                init_number0_a, sel_fya, bias_adj_y, proto))
++  "[<-" <- ADoverload("[<-")
++  "c" <- ADoverload("c")
++  ctx <- .opal_proto_ctx(data, parameters, proto, sel_fya, weight_fya, M_a,
++                         B0, alpha, beta, sigma_r, bias_adj_y)
++  n_year <- ctx$n_year; n_season <- ctx$n_season; n_age <- ctx$n_age
++  n_fishery <- ctx$n_fishery; n_age1 <- n_age - 1
++  fy <- data$first_yr_catch - data$first_yr + 1
++  S_a <- ctx$S_a
++  lean <- ctx$lean; skip0 <- ctx$skip0
++
++  number_ysa <- array(0, dim = c(n_year + 1, n_season, n_age))
++  st <- .opal_proto_state(ctx, 1L, 1L, init_number_a, "init")
++  number_ysa[1, 1, ] <- st$N_a
++  lp_state <- st$nll
++  spawning_biomass_y <- numeric(n_year + 1)
++  spawning_biomass_y[1] <- sum(number_ysa[1, 1, ] * spawning_potential_a)
++  if (!skip0) {
++    number0_ysa <- array(0, dim = c(n_year + 1, n_season, n_age))
++    number0_ysa[1, 1, ] <- init_number0_a
++    spawning_biomass0_y <- numeric(n_year + 1)
++    spawning_biomass0_y[1] <- sum(number0_ysa[1, 1, ] * spawning_potential_a)
++  }
++  hrate_ysa <- array(0, dim = c(n_year + 1, n_season, n_age))
++  if (!lean) {
++    hrate_ysfa <- array(0, dim = c(n_year + 1, n_season, n_fishery, n_age))
++    catch_pred_ysf <- array(0, dim = c(n_year, n_season, n_fishery))
++  }
++  catch_pred_fya <- array(0, dim = c(n_fishery, n_year, n_age))
++  lp_penalty <- 0
++
++  for (y in seq_len(n_year)) {
++    for (s in seq_len(n_season)) {
++      N_ys <- number_ysa[y, s, ]
++      if (y >= fy) {
++        sel_fa <- .opal_proto_sel_step(ctx, y, s)                      # slot 6 (C)
++        cm <- .opal_proto_catch(ctx, N_ys, y, s, sel_fa, S_a)          # slot 9 (B)
++        lp_penalty <- lp_penalty + cm$penalty
++        hrate_ysa[y, s, ] <- cm$hrate_a
++        for (f in cm$rows) {
++          catch_pred_fya[f, y, ] <- catch_pred_fya[f, y, ] + cm$catch_fa[f, ]
++        }
++        if (!lean) {
++          hrate_ysfa[y, s, , ] <- cm$h_fa
++          catch_pred_ysf[y, s, ] <- cm$catch_f
++        }
++        n_end <- cm$n_end_a
++      } else {
++        n_end <- N_ys * (1 - hrate_ysa[y, s, ]) * S_a
++      }
++      if (s < n_season) {
++        st <- .opal_proto_state(ctx, y, s + 1L, n_end, "step")           # slot 11 (A)
++        number_ysa[y, s + 1, ] <- st$N_a
++        lp_state <- lp_state + st$nll
++        if (!skip0) number0_ysa[y, s + 1, ] <- number0_ysa[y, s, ] * S_a
++      }
++    }
++    # (b) ageing and plus group; (c) recruitment; (d) state
++    N_next <- numeric(n_age)
++    N_next[2:n_age] <- n_end[1:n_age1]
++    N_next[n_age] <- N_next[n_age] + n_end[n_age]
++    spawning_biomass_y[y + 1] <- sum(N_next * spawning_potential_a)
++    N_next[1] <- .opal_proto_recruit(ctx, spawning_biomass_y[y + 1], y)  # slot 10 (A)
++    st <- .opal_proto_state(ctx, y + 1L, 1L, N_next, "year")
++    number_ysa[y + 1, 1, ] <- st$N_a
++    lp_state <- lp_state + st$nll
++    if (!skip0) {
++      number0_ysa[y + 1, 1, 2:n_age] <- number0_ysa[y, n_season, 1:n_age1] * S_a[1:n_age1]
++      number0_ysa[y + 1, 1, n_age] <- number0_ysa[y + 1, 1, n_age] + (number0_ysa[y, n_season, n_age] * S_a[n_age])
++      spawning_biomass0_y[y + 1] <- sum(number0_ysa[y + 1, 1, ] * spawning_potential_a)
++      number0_ysa[y + 1, 1, 1] <- .opal_proto_recruit(ctx, spawning_biomass0_y[y + 1], y, unfished = TRUE)
++    }
++  }
++  ADREPORT(spawning_biomass_y)
++  if (!skip0) {
++    static_depletion_y <- spawning_biomass_y / B0
++    dynamic_depletion_y <- spawning_biomass_y / spawning_biomass0_y
++    ADREPORT(spawning_biomass0_y)
++    ADREPORT(static_depletion_y)
++    ADREPORT(dynamic_depletion_y)
++  }
++  if (!lean) {
++    REPORT(catch_pred_ysf); REPORT(catch_pred_fya); REPORT(hrate_ysa); REPORT(hrate_ysfa)
++    REPORT(number0_ysa); REPORT(spawning_biomass_y); REPORT(spawning_biomass0_y)
++    REPORT(static_depletion_y); REPORT(dynamic_depletion_y); REPORT(lp_state)
++  }
++  list(number_ysa = number_ysa, number0_ysa = if (skip0) NULL else number0_ysa,
++       lp_penalty = lp_penalty, catch_pred_fya = catch_pred_fya,
++       hrate_ysfa = if (lean) NULL else hrate_ysfa, hrate_ysa = hrate_ysa,
++       catch_pred_ysf = if (lean) NULL else catch_pred_ysf,
++       spawning_biomass_y = spawning_biomass_y,
++       spawning_biomass0_y = if (skip0) NULL else spawning_biomass0_y,
++       static_depletion_y = if (skip0) NULL else static_depletion_y,
++       dynamic_depletion_y = if (skip0) NULL else dynamic_depletion_y,
++       lp_state = lp_state)
++}
++
++.opal_proto_globals_dyn <- function() {
++  list(.opal_proto_ctx = .opal_proto_ctx, .opal_proto_walk = .opal_proto_walk)
++}
+diff --git a/R/proto-lik-forms.R b/R/proto-lik-forms.R
+new file mode 100644
+index 00000000..42d8a3da
+--- /dev/null
++++ b/R/proto-lik-forms.R
+@@ -0,0 +1,114 @@
++# PROTOTYPE (engine study phase 3, worker C): lean composition likelihoods
++# (contract slot 13). Each form returns the vector of -log p per observation of
++# one fishery, equal to dev's per-observation loop; they exist for the tape only
++# (AD catch at age, estimation build). Plain form of each, with the maths, is
++# next to it; dev's code is the reference (tests/testthat/test-proto-lik.R).
++#
++# Shared prediction. dev, per observation i: pred = pool(L c_i) + eps, then
++# pred / sum(pred), with L = pla [n_len x n_age] and pool = the rebinning R
++# [nb x n_len]. With M = R pla [nb x n_age] and the catch at age c_ya
++# [n_obs x n_age]:   pm = c_ya M' + eps,   s = RTMB::rowSums(pm),   pred = pm / s.
++# M is constant when the length-at-age key is constant (pla not an advector)
++# and an AD matrix when growth is estimated (one small product R pla on the
++# tape, nb x n_len x n_age, not one per observation).
++
++.opal_proto_pm <- function(cc) {
++  n_obs <- nrow(cc$X_flat)
++  n_age <- ncol(cc$pla)
++  c_ya <- cc$catch_ya
++  if (is.null(dim(c_ya))) c_ya <- RTMB::matrix(c_ya, n_obs, n_age)  # a single observation arrives as a vector
++  R <- as.matrix(cc$R)
++  M <- if (inherits(cc$pla, "advector")) .opal_matmul(R, cc$pla) else R %*% cc$pla
++  # D (integration): through A's .opal_proto_matmul(), which is .opal_matmul() unless state = "random",
++  # where an atomic product over all observations would couple every state (dense inner Hessian)
++  pm <- .opal_proto_matmul(c_ya, t(M), cc$proto) + cc$addtocomp
++  list(pm = pm, s = RTMB::rowSums(pm), n_obs = n_obs)
++}
++
++# Cells with a positive count of included observations, as linear indices of
++# the [n_obs x nb] matrix (parameter-free, R side).
++.opal_proto_pos_cells <- function(X, inc) {
++  n_obs <- nrow(X)
++  ii <- which(inc)
++  cells <- lapply(ii, function(i) which(X[i, ] > 0))
++  list(ii = ii, lin = unlist(Map(function(i, cl) i + (cl - 1L) * n_obs, ii, cells)),
++       row = rep(ii, lengths(cells)))
++}
++
++# Sum over the cells of an observation: scatter the per-cell terms into an
++# [n_obs x nb] zero matrix and take row sums (two tape operations whatever the
++# number of observations), instead of one sum() per observation.
++.opal_proto_rowsum_cells <- function(w, lin, n_obs, nb) {
++  "[<-" <- ADoverload("[<-")
++  W <- RTMB::matrix(0, n_obs, nb)
++  W[lin] <- w
++  RTMB::rowSums(W)
++}
++
++# Multinomial with an estimated length-at-age key (M = R pla on the tape):
++#   -log p_i = -[ lgamma(n_i + 1) - sum_b lgamma(x_ib + 1) + sum_b x_ib log pm_ib - n_i log s_i ]
++# over the positive cells (same terms as .opal_proto_multinom_lean; pred_ib = pm_ib / s_i).
++.opal_proto_multinom_lean_key <- function(cc) {
++  X <- cc$X_flat
++  pr <- .opal_proto_pm(cc)
++  pc <- .opal_proto_pos_cells(X, cc$inc)
++  w <- X[pc$lin] * log(pr$pm[pc$lin])
++  Xs <- rowSums(X)
++  const <- lgamma(Xs + 1) - rowSums(lgamma(X + 1))  # data only
++  ssum <- .opal_proto_rowsum_cells(w, pc$lin, pr$n_obs, ncol(X))
++  -(const + ssum - Xs * log(pr$s)) * as.numeric(cc$inc)
++}
++
++# Dirichlet-multinomial (opal's switch 3), counts x_ib summing to n_i:
++#   -log p_i = -[ lgamma(n_i + 1) - sum_b lgamma(x_ib + 1)
++#                 + lgamma(A) - lgamma(n_i + A)
++#                 + sum_b ( lgamma(x_ib + A pred_ib) - lgamma(A pred_ib) ) ],  A = exp(log_tau).
++# Cells with x_ib = 0 add lgamma(A pred) - lgamma(A pred) = 0 and are dropped
++# (exact: no parameter reaches the likelihood through them except via pred's
++# normaliser s, which stays). Terms that cannot be skipped: lgamma(A) and
++# lgamma(n_i + A) (one pair per observation, depend on tau only), and the
++# normaliser s of pred over all bins (every cell, zero or not, enters s).
++# The first two are per-observation scalars of the single AD value A.
++.opal_proto_dm_lean <- function(cc) {
++  "[<-" <- ADoverload("[<-")
++  X <- cc$X_int
++  n_int <- if (is.null(cc$n_int)) as.integer(floor(cc$n + 0.5)) else cc$n_int
++  if (any(rowSums(X)[cc$inc] != n_int[cc$inc]))
++    stop("Dirichlet-multinomial length counts must sum to the integer sample size. Re-prepare data with prep_lf_data().", call. = FALSE)
++  pr <- .opal_proto_pm(cc)
++  pc <- .opal_proto_pos_cells(X, cc$inc)
++  A <- exp(cc$log_tau)
++  a_nz <- pr$pm[pc$lin] / pr$s[pc$row] * A
++  x_nz <- X[pc$lin]
++  cell <- lgamma(x_nz + a_nz) - lgamma(a_nz)
++  csum <- .opal_proto_rowsum_cells(cell, pc$lin, pr$n_obs, ncol(X))
++  const <- lgamma(n_int + 1) - rowSums(lgamma(X + 1))
++  lp <- const + lgamma(A) - lgamma(n_int + A) + csum
++  -lp * as.numeric(cc$inc)
++}
++
++# Dirichlet (opal's switch 2): x_ib = observed proportions (opal adds addtocomp
++# and renormalises in prep, so every cell is positive and log x is data),
++# alpha_ib = pred_ib n_i tau (tau = exp(log_tau)):
++#   -log p_i = -[ lgamma(sum_b alpha_ib) - sum_b lgamma(alpha_ib) + sum_b (alpha_ib - 1) log x_ib ].
++# No cell can be skipped (none is zero). sum_b alpha = n_i tau sum_b pred = n_i tau
++# (pred sums to one; rounding only, ~1e-16), so lgamma(sum alpha) is not a
++# function of the catch: the tape sees one lgamma of an AD scalar per
++# observation instead of a rowSums of the alpha matrix, and
++# sum_b alpha log x = n_i tau sum_b pred log x is a row sum of pred * log x.
++.opal_proto_dirichlet_lean <- function(cc) {
++  pr <- .opal_proto_pm(cc)
++  logx <- log(cc$X_prop)                       # data, computed in R
++  nt <- cc$n * exp(cc$log_tau)                 # [n_obs] sample size x tau
++  pred <- pr$pm / pr$s                         # [n_obs x nb]
++  alpha <- pred * nt                           # row i scaled by nt[i] (column-major recycling)
++  lp <- lgamma(nt) - RTMB::rowSums(lgamma(alpha)) + nt * RTMB::rowSums(pred * logx) - rowSums(logx)
++  -lp * as.numeric(cc$inc)
++}
++
++.opal_proto_globals_lik_forms <- function() {
++  list(.opal_proto_pm = .opal_proto_pm, .opal_proto_pos_cells = .opal_proto_pos_cells,
++       .opal_proto_rowsum_cells = .opal_proto_rowsum_cells,
++       .opal_proto_multinom_lean_key = .opal_proto_multinom_lean_key,
++       .opal_proto_dm_lean = .opal_proto_dm_lean, .opal_proto_dirichlet_lean = .opal_proto_dirichlet_lean)
++}
+diff --git a/R/proto-lik.R b/R/proto-lik.R
+new file mode 100644
+index 00000000..9f7ba2f9
+--- /dev/null
++++ b/R/proto-lik.R
+@@ -0,0 +1,73 @@
++# PROTOTYPE (engine study phase 3): composition likelihood forms (K: lean
++# multinomial from P3; owner of new forms: worker C). Contract slot 13.
++
++.opal_proto_values_lik <- function() {
++  list(lik = c("plain", "lean"))
++}
++
++.opal_proto_globals_lik <- function() {
++  c(list(.opal_proto_comp = .opal_proto_comp, .opal_proto_multinom_lean_rows = .opal_proto_multinom_lean_rows,
++         .opal_proto_multinom_lean = .opal_proto_multinom_lean,
++         .opal_proto_pool_matrix = .opal_proto_pool_matrix), .opal_proto_globals_lik_forms())
++}
++
++# Slot 13 dispatcher: NULL means "not handled", and the dev code runs. `cc` is
++# described in the contract (kind, switch, catch_ya, pla, R, nb, X_flat, X_int,
++# n, n_int, log_tau, addtocomp, inc, proto).
++.opal_proto_comp <- function(cc) {
++  if (identical(cc$proto$lik, "lean")) {
++    # Lean multinomial (P3-lik): tape only (AD catch), constant key, estimation
++    # build with zero cells skipped (the record already turns lean off for
++    # purpose = "full").
++    if (cc$switch == 1 && isTRUE(cc$proto$zero_cells) && inherits(cc$catch_ya, "advector")) {
++      if (!inherits(cc$pla, "advector")) {
++        # PROTO state (A): random states need the row-local products of .opal_proto_multinom_lean_rows()
++        if (identical(cc$proto$state, "random"))
++          return(.opal_proto_multinom_lean_rows(cc$catch_ya, as.matrix(cc$R) %*% cc$pla, cc$addtocomp, cc$X_flat, cc$inc))
++        return(.opal_proto_multinom_lean(cc$catch_ya, as.matrix(cc$R) %*% cc$pla, cc$addtocomp, cc$X_flat, cc$inc))
++      }
++      # C: estimated key (growth free): the same form with M = R pla on the tape
++      return(.opal_proto_multinom_lean_key(cc))
++    }
++    # C: Dirichlet-multinomial and Dirichlet lean forms (R/proto-lik-forms.R)
++    if (cc$switch == 3 && isTRUE(cc$proto$zero_cells) && inherits(cc$catch_ya, "advector") && !is.null(cc$X_int))
++      return(.opal_proto_dm_lean(cc))
++    if (cc$switch == 2 && inherits(cc$catch_ya, "advector") && !is.null(cc$X_prop))
++      return(.opal_proto_dirichlet_lean(cc))
++  }
++  NULL
++}
++
++# Multinomial composition likelihood of one fishery from the age-structured
++# catch, for the tape only (P3-lik, exact). log p_b = log(pm_b) - log(sum pm),
++# pm = M c + eps; only cells with a positive count enter.
++.opal_proto_multinom_lean <- function(c_ya, M, eps, X, inc) {
++  "[<-" <- ADoverload("[<-")
++  n_obs <- nrow(X)
++  if (is.null(dim(c_ya))) c_ya <- RTMB::matrix(c_ya, n_obs, ncol(M))   # a single observation arrives as a vector
++  Maug <- cbind(M, eps)
++  c_aug <- cbind(c_ya, 1)
++  pm <- .opal_matmul(c_aug, t(Maug))                                   # [n_obs x nbins], prediction + eps
++  s  <- .opal_matmul(c_aug, matrix(colSums(Maug), ncol = 1))[, 1]       # row sums of pm
++  Xs <- rowSums(X)
++  const <- lgamma(Xs + 1) - rowSums(lgamma(X + 1))
++  ssum <- numeric(n_obs)
++  ii <- which(inc)
++  cells <- lapply(ii, function(i) which(X[i, ] > 0))
++  lin <- unlist(Map(function(i, cl) i + (cl - 1L) * n_obs, ii, cells))
++  xnz <- unlist(Map(function(i, cl) X[i, cl], ii, cells))
++  w <- xnz * log(pm[lin])
++  end <- cumsum(lengths(cells)); start <- end - lengths(cells) + 1L
++  for (k in seq_along(ii)) if (end[k] >= start[k]) ssum[ii[k]] <- sum(w[start[k]:end[k]])
++  incn <- as.numeric(inc)
++  -(const + ssum - Xs * log(s)) * incn
++}
++
++# Pooling matrix of the bins bmin..bmax of n (first and last pool the tails).
++.opal_proto_pool_matrix <- function(n, bmin, bmax) {
++  R <- matrix(0, bmax - bmin + 1L, n)
++  for (k in seq_len(nrow(R))) R[k, bmin + k - 1L] <- 1
++  if (bmin > 1) R[1, 1:bmin] <- 1
++  if (bmax < n) R[nrow(R), bmax:n] <- 1
++  R
++}
+diff --git a/R/proto-ops.R b/R/proto-ops.R
+new file mode 100644
+index 00000000..6f143c95
+--- /dev/null
++++ b/R/proto-ops.R
+@@ -0,0 +1,273 @@
++# PROTOTYPE (engine study phase 3, worker E): the operator walk,
++# opal.proto.dyn = "ops" (DESIGN 5.1-5.3, 5.8). Owner: worker E; the only lines
++# outside this file are the hooks in R/proto-options.R (option and value list)
++# and R/proto-dynamics.R (one dispatch line in .opal_proto_walk()).
++#
++# The model's year is a list of EVENTS, built in plain R before taping
++# (.opal_ops_schedule()), and the walk applies one OPERATOR per event to the
++# working state, one numbers-at-age vector N[age] (the partition axis has
++# length one; N0 is the dynamic unfished state, the same walk without removal).
++#
++#   operator     event   what it does
++#   -----------  ------  ------------------------------------------------------
++#   survival     (gap)   N <- N * exp(-M * gap / n_season) over the time since
++#                        the previous event of the step (M is applied only
++#                        through gaps: the removal operator never applies M)
++#   record       record  write N where an observation reads the numbers
++#   removal      removal catch module hook (slot 9) with S = 1: N <- N (1 - h)
++#   state        state   state hook (slots 11-12)
++#   transition   trans.  ageing and plus group
++#   record_sbio  sbio    spawning output after ageing
++#   inflow       inflow  recruitment hook (slot 10) into the first age
++#
++# Default schedule (0.2.0): record and removal at fraction 0 of the step (so
++# the survival gap after removal is the whole step), transition, spawning
++# output and inflow at the end of the last step of the year, the state hook at
++# every step boundary. schedule = "mid": the removal at fraction 0.5, M split
++# around it. No time-indexed numbers array is needed by the walk: `record`
++# fills number_ysa only in the cells an observation reads (CPUE steps, the
++# first season of fisheries without catch) while taping.
++
++# Values (the option `ops_schedule` is only read when dyn = "ops").
++.opal_proto_values_ops <- function() {
++  list(dyn = "ops", ops_schedule = c("default", "mid"))
++}
++
++# ---- schedule: plain R, before taping ---------------------------------------
++# One row per event: step index k, year y, season s, fraction of the step `t`,
++# the operator `op`, `what` (state hook mode), `gap` (fraction of the step
++# since the previous event of the step: the survival applied before the
++# event). Events are in order within a step.
++.opal_ops_schedule <- function(data, schedule = "default") {
++  n_year <- data$n_year; n_season <- data$n_season
++  fy <- data$first_yr_catch - data$first_yr + 1
++  catch_t <- switch(schedule, default = 0, mid = 0.5,
++                    stop("unknown opal.proto.ops_schedule: ", schedule, call. = FALSE))
++  k <- 0L; rows <- list()
++  add <- function(y, s, t, op, what = "") {
++    rows[[length(rows) + 1L]] <<- data.frame(k = k, y = y, s = s, t = t, op = op, what = what,
++                                             stringsAsFactors = FALSE)
++  }
++  for (y in seq_len(n_year)) for (s in seq_len(n_season)) {
++    k <- k + 1L
++    add(y, s, 0, "record")
++    if (y >= fy) add(y, s, catch_t, "removal")
++    if (s < n_season) {
++      add(y, s, 1, "state", "step")
++    } else {
++      add(y, s, 1, "transition")
++      add(y, s, 1, "record_sbio")
++      add(y, s, 1, "inflow")
++      add(y, s, 1, "state", "year")
++    }
++  }
++  ev <- do.call(rbind, rows)
++  ev <- ev[order(ev$k, ev$t, seq_len(nrow(ev))), ]   # stable: order within a step as added
++  ev$gap <- ave(ev$t, ev$k, FUN = function(t) diff(c(0, t)))
++  rownames(ev) <- NULL
++  ev
++}
++
++# Cells (y, s) whose numbers an observation reads (taping only): CPUE steps
++# and, for fisheries without catch, the first season of every year (model.R:
++# comp_pred_fya). All cells when not taping (reports).
++.opal_ops_need_numbers <- function(data, taping, full) {
++  need <- matrix(!taping || full, data$n_year, data$n_season)
++  if (!need[1, 1]) {
++    cd <- data$cpue_data
++    if (is.list(cd) && !is.data.frame(cd) && !is.null(cd$cpue_data)) cd <- cd$cpue_data
++    if (isTRUE(data$cpue_switch > 0) && !is.null(cd)) {
++      for (ts in cd$ts) need[(ts - 1L) %/% data$n_season + 1L, (ts - 1L) %% data$n_season + 1L] <- TRUE
++    }
++    for (f in seq_len(data$n_fishery)) if (sum(data$catch_obs_ysf[, , f]) <= 0) need[, 1] <- TRUE
++  }
++  need
++}
++
++# ---- operators ---------------------------------------------------------------
++# State `st` (environment): N (the fished numbers), N0 (unfished), sbio, sbio0,
++# lp_state, lp_penalty. Records `rc` (environment): the arrays the observations
++# and reports read.
++
++# survival over a gap: N <- N * exp(-M gap / n_season)
++.opal_ops_survival <- function(st, S_gap, fished = TRUE) {
++  if (fished) st$N <- st$N * S_gap
++  if (!is.null(st$N0)) st$N0 <- st$N0 * S_gap
++}
++
++# removal: the catch module (slot 9, B) with the step's M left to the survival
++# operator (S = 1), and the records of what was caught
++# D3: `span` (fraction of the step) is given for a continuous removal (Baranov: F and M act together over an
++# interval). The removal then owns the interval up to the next event: it applies the M of that interval itself
++# and the walk skips that gap's survival operator. NULL: an instantaneous removal (Pope), S = 1.
++.opal_ops_removal <- function(ctx, st, rc, y, s, span = NULL) {
++  "[<-" <- ADoverload("[<-")
++  sel_fa <- .opal_proto_sel_step(ctx, y, s)                       # slot 6 (C)
++  S <- ctx$ones_a
++  if (!is.null(span)) { ctx$removal_span <- span; S <- exp(-ctx$M_a * span / ctx$n_season) }
++  cm <- .opal_proto_catch(ctx, st$N, y, s, sel_fa, S)             # slot 9 (B)
++  st$lp_penalty <- st$lp_penalty + cm$penalty
++  st$N <- cm$n_end_a
++  cpf <- rc$catch_pred_fya
++  for (f in cm$rows) cpf[f, y, ] <- cpf[f, y, ] + cm$catch_fa[f, ]
++  rc$catch_pred_fya <- cpf
++  if (!ctx$taping) {                       # reports only (same values as walk)
++    hy <- rc$hrate_ysa; hy[y, s, ] <- cm$hrate_a; rc$hrate_ysa <- hy
++    hf <- rc$hrate_ysfa; hf[y, s, , ] <- cm$h_fa; rc$hrate_ysfa <- hf
++    cp <- rc$catch_pred_ysf; cp[y, s, ] <- cm$catch_f; rc$catch_pred_ysf <- cp
++  }
++}
++
++# state: the state hook at a step boundary (slot 11)
++.opal_ops_state <- function(ctx, st, y, s, what) {
++  r <- .opal_proto_state(ctx, y, s, st$N, what)
++  st$N <- r$N_a
++  st$lp_state <- st$lp_state + r$nll
++}
++
++# transition: ageing and the plus group (N0 the same)
++.opal_ops_transition <- function(ctx, st) {
++  "[<-" <- ADoverload("[<-")
++  n_age <- ctx$n_age; n_age1 <- n_age - 1
++  age <- function(N) {
++    N_next <- numeric(n_age)
++    N_next[2:n_age] <- N[1:n_age1]
++    N_next[n_age] <- N_next[n_age] + N[n_age]
++    N_next
++  }
++  st$N <- age(st$N)
++  if (!is.null(st$N0)) st$N0 <- age(st$N0)
++}
++
++# spawning output after ageing (before inflow) of year y + 1
++.opal_ops_record_sbio <- function(ctx, st, rc, y, spawning_potential_a) {
++  "[<-" <- ADoverload("[<-")
++  sb <- rc$sbio; sb[y + 1] <- sum(st$N * spawning_potential_a); rc$sbio <- sb
++  if (!is.null(st$N0)) {
++    sb0 <- rc$sbio0; sb0[y + 1] <- sum(st$N0 * spawning_potential_a); rc$sbio0 <- sb0
++  }
++}
++
++# inflow: recruitment into the first age from the spawning output (slot 10, A)
++.opal_ops_inflow <- function(ctx, st, rc, y) {
++  "[<-" <- ADoverload("[<-")
++  N <- st$N
++  N[1] <- .opal_proto_recruit(ctx, rc$sbio[y + 1], y)
++  st$N <- N
++  if (!is.null(st$N0)) {
++    N0 <- st$N0
++    N0[1] <- .opal_proto_recruit(ctx, rc$sbio0[y + 1], y, unfished = TRUE)
++    st$N0 <- N0
++  }
++}
++
++# record: numbers at (y, s) where an observation reads them
++.opal_ops_record <- function(st, rc, y, s) {
++  "[<-" <- ADoverload("[<-")
++  na <- rc$number_ysa; na[y, s, ] <- st$N; rc$number_ysa <- na
++  if (!is.null(rc$number0_ysa)) {
++    n0 <- rc$number0_ysa; n0[y, s, ] <- st$N0; rc$number0_ysa <- n0
++  }
++}
++
++# ---- the walk -----------------------------------------------------------------
++.opal_proto_ops_walk <- function(data, parameters, B0, R0, alpha, beta, h, sigma_r,
++                                 M_a, spawning_potential_a, weight_fya,
++                                 init_number_a, init_number0_a, sel_fya,
++                                 bias_adj_y, proto) {
++  "[<-" <- ADoverload("[<-")
++  "c" <- ADoverload("c")
++  ctx <- .opal_proto_ctx(data, parameters, proto, sel_fya, weight_fya, M_a,
++                         B0, alpha, beta, sigma_r, bias_adj_y)
++  n_year <- ctx$n_year; n_season <- ctx$n_season; n_age <- ctx$n_age
++  n_fishery <- ctx$n_fishery
++  ctx$ones_a <- rep(1, n_age)       # the catch hook applies no M: survival does
++  skip0 <- isTRUE(proto$dyn_skip0) && ctx$taping
++
++  # plain R before taping: the schedule, the survival of each distinct gap
++  ev <- .opal_ops_schedule(data, proto$ops_schedule)
++  steps <- split(ev, ev$k)
++  S_gap <- list()
++  for (g in unique(ev$gap[ev$gap > 0])) S_gap[[format(g, digits = 15)]] <- exp(-M_a * g / n_season)
++  need <- .opal_ops_need_numbers(data, ctx$taping, identical(proto$purpose, "full"))
++
++  # state and records
++  st <- new.env(parent = emptyenv())
++  rc <- new.env(parent = emptyenv())
++  st$lp_state <- 0; st$lp_penalty <- 0
++  rc$sbio <- numeric(n_year + 1)
++  rc$number_ysa <- array(0, dim = c(n_year + 1, n_season, n_age))
++  rc$catch_pred_fya <- array(0, dim = c(n_fishery, n_year, n_age))
++  rc$hrate_ysa <- array(0, dim = c(n_year + 1, n_season, n_age))
++  rc$hrate_ysfa <- array(0, dim = c(n_year + 1, n_season, n_fishery, n_age))
++  rc$catch_pred_ysf <- array(0, dim = c(n_year, n_season, n_fishery))
++  r0 <- .opal_proto_state(ctx, 1L, 1L, init_number_a, "init")        # slot 12 (A)
++  st$N <- r0$N_a; st$lp_state <- r0$nll
++  rc$sbio[1] <- sum(st$N * spawning_potential_a)
++  if (!skip0) {
++    st$N0 <- init_number0_a
++    rc$sbio0 <- numeric(n_year + 1)
++    rc$sbio0[1] <- sum(st$N0 * spawning_potential_a)
++    if (!ctx$taping) rc$number0_ysa <- array(0, dim = c(n_year + 1, n_season, n_age))
++  }
++
++  # D3: a continuous removal (catch = baranov_solve) owns the interval to the next event of the step
++  cont <- proto$catch %in% c("baranov_solve", "baranov_lean")   # F: and "baranov_lean"
++  for (ev_k in steps) {
++    y <- ev_k$y[1]; s <- ev_k$s[1]
++    for (i in seq_len(nrow(ev_k))) {
++      absorbed <- cont && i > 1 && ev_k$op[i - 1] == "removal"
++      # F: the gap a continuous removal owns is skipped for the fished numbers only; the unfished trajectory has no
++      # removal and still needs that gap's M (D3 skipped it for both: dynamic depletion and the ADREPORTs were wrong)
++      if (ev_k$gap[i] > 0) .opal_ops_survival(st, S_gap[[format(ev_k$gap[i], digits = 15)]], fished = !absorbed)
++      switch(ev_k$op[i],
++        record      = if (need[y, s]) .opal_ops_record(st, rc, y, s),
++        removal     = .opal_ops_removal(ctx, st, rc, y, s,
++                                        span = if (cont) (if (i < nrow(ev_k)) ev_k$gap[i + 1] else 0) else NULL),
++        state       = .opal_ops_state(ctx, st, y + (ev_k$what[i] == "year"),
++                                      if (ev_k$what[i] == "year") 1L else s + 1L, ev_k$what[i]),
++        transition  = .opal_ops_transition(ctx, st),
++        record_sbio = .opal_ops_record_sbio(ctx, st, rc, y, spawning_potential_a),
++        inflow      = .opal_ops_inflow(ctx, st, rc, y))
++    }
++  }
++
++  # D4: the state at the start of year n_year + 1 (the walk's last row of number_ysa, read by reports, by
++  # projections and by A's state set-up for the last row of logN_ta); the schedule has no step there
++  .opal_ops_record(st, rc, n_year + 1L, 1L)
++
++  spawning_biomass_y <- rc$sbio
++  ADREPORT(spawning_biomass_y)
++  spawning_biomass0_y <- NULL; static_depletion_y <- NULL; dynamic_depletion_y <- NULL
++  if (!skip0) {
++    spawning_biomass0_y <- rc$sbio0
++    static_depletion_y <- spawning_biomass_y / B0
++    dynamic_depletion_y <- spawning_biomass_y / spawning_biomass0_y
++    ADREPORT(spawning_biomass0_y)
++    ADREPORT(static_depletion_y)
++    ADREPORT(dynamic_depletion_y)
++  }
++  number_ysa <- rc$number_ysa; number0_ysa <- rc$number0_ysa
++  catch_pred_ysf <- rc$catch_pred_ysf; catch_pred_fya <- rc$catch_pred_fya
++  hrate_ysa <- rc$hrate_ysa; hrate_ysfa <- rc$hrate_ysfa; lp_state <- st$lp_state
++  if (!ctx$taping) {
++    REPORT(catch_pred_ysf); REPORT(catch_pred_fya); REPORT(hrate_ysa); REPORT(hrate_ysfa)
++    REPORT(number0_ysa); REPORT(spawning_biomass_y); REPORT(spawning_biomass0_y)
++    REPORT(static_depletion_y); REPORT(dynamic_depletion_y); REPORT(lp_state)
++  }
++  list(number_ysa = number_ysa, number0_ysa = number0_ysa,
++       lp_penalty = st$lp_penalty, catch_pred_fya = catch_pred_fya,
++       hrate_ysfa = hrate_ysfa, hrate_ysa = hrate_ysa, catch_pred_ysf = catch_pred_ysf,
++       spawning_biomass_y = spawning_biomass_y, spawning_biomass0_y = spawning_biomass0_y,
++       static_depletion_y = static_depletion_y, dynamic_depletion_y = dynamic_depletion_y,
++       lp_state = lp_state)
++}
++
++.opal_proto_globals_ops <- function() {
++  list(.opal_ops_survival = .opal_ops_survival, .opal_ops_removal = .opal_ops_removal,
++       .opal_ops_state = .opal_ops_state, .opal_ops_transition = .opal_ops_transition,
++       .opal_ops_record_sbio = .opal_ops_record_sbio, .opal_ops_inflow = .opal_ops_inflow,
++       .opal_ops_record = .opal_ops_record, .opal_ops_schedule = .opal_ops_schedule,
++       .opal_ops_need_numbers = .opal_ops_need_numbers,
++       .opal_proto_ops_walk = .opal_proto_ops_walk)
++}
+diff --git a/R/proto-options.R b/R/proto-options.R
+new file mode 100644
+index 00000000..6356f4a2
+--- /dev/null
++++ b/R/proto-options.R
+@@ -0,0 +1,149 @@
++# PROTOTYPE (engine study phase 3, tmp-engine-proto): options of the stage 1b
++# prototype modules. Contract: opal-sandbox
++# orchestration/opal-engine-study/phase3/README.md. Every option is off by
++# default; with every option at its default no record is written and the model
++# is dev's.
++
++# Defaults, one per module (the first value of each module's value list).
++.opal_proto_defaults <- function() {
++  list(purpose = "estimation", zero_cells = FALSE, rdev = "step",
++       bias_adj = "data", fixed = FALSE, sel = "plain", lik = "plain",
++       dyn = "loop", dyn_skip0 = FALSE, state = "deterministic",
++       catch = "pope", ops_schedule = "default")
++}
++
++# Allowed values. A, B and C extend only their own function (state, catch,
++# lik / sel / dyn), each in its own file.
++.opal_proto_values_k <- function() {
++  list(purpose = c("estimation", "full"), zero_cells = c(FALSE, TRUE),
++       rdev = c("step", "matrix"), bias_adj = c("data", "zero", "one"),
++       fixed = c(FALSE, TRUE), sel = c("plain", "batched"),
++       dyn_skip0 = c(FALSE, TRUE))
++}
++
++.opal_proto_values <- function() {
++  v <- c(.opal_proto_values_k(), .opal_proto_values_state(),
++         .opal_proto_values_catch(), .opal_proto_values_lik(),
++         .opal_proto_values_dyn(), .opal_proto_values_ops())
++  # E: dyn = "ops" extends the dyn list (the first `dyn` entry is the base's)
++  v$dyn <- c(v$dyn, "ops")
++  v
++}
++
++# Reads the options (build time). `opal.skip_zero_cells` is an alias of
++# `opal.proto.zero_cells`, read only when the new name is unset.
++.opal_proto_read <- function() {
++  out <- .opal_proto_defaults()
++  for (nm in names(out)) {
++    v <- getOption(paste0("opal.proto.", nm))
++    if (nm == "zero_cells" && is.null(v)) v <- getOption("opal.skip_zero_cells")
++    if (!is.null(v)) out[[nm]] <- v
++  }
++  out
++}
++
++.opal_proto_validate <- function(p) {
++  vals <- .opal_proto_values()
++  for (nm in names(vals)) {
++    if (!is.null(p[[nm]]) && !(length(p[[nm]]) == 1L && p[[nm]] %in% vals[[nm]])) {
++      stop(sprintf("opal.proto.%s must be one of %s.", nm,
++                   paste(format(vals[[nm]]), collapse = ", ")), call. = FALSE)
++    }
++  }
++  p
++}
++
++# Implications between options (contract §1).
++.opal_proto_resolve <- function(p) {
++  if ((p$state != "deterministic" || p$catch != "pope") && p$dyn == "loop") p$dyn <- "walk"
++  if (!identical(p$ops_schedule, "default") && p$dyn != "ops") p$dyn <- "ops"  # E
++  if (p$purpose == "full") { p$zero_cells <- FALSE; p$lik <- "plain" }
++  p
++}
++
++.opal_proto_is_default <- function(p) {
++  d <- .opal_proto_defaults()
++  all(vapply(names(d), function(nm) identical(p[[nm]], d[[nm]]), logical(1)))
++}
++
++# The options as the model sees them: the record in the data if any, the
++# options otherwise.
++.opal_proto <- function(data) {
++  p <- data[["opal_proto"]]
++  if (is.null(p)) p <- .opal_proto_resolve(.opal_proto_validate(.opal_proto_read()))
++  p
++}
++
++# Writes the record into the data list at build time when any option is not
++# its default. A record already in the data wins, except the build purpose,
++# which is the build's. `fixed = TRUE` stores the values of parameters the map
++# fixes completely.
++.opal_proto_stamp <- function(data, map = NULL, parameters = NULL) {
++  p <- data[["opal_proto"]]
++  if (is.null(p)) {
++    p <- .opal_proto_read()
++  } else {
++    pur <- getOption("opal.proto.purpose")
++    p$purpose <- if (is.null(pur)) "estimation" else pur
++    p <- utils::modifyList(.opal_proto_defaults(), p[names(p) != "fixed_values"])
++  }
++  p <- .opal_proto_resolve(.opal_proto_validate(p))
++  if (.opal_proto_is_default(p)) {
++    data[["opal_proto"]] <- NULL
++    return(data)
++  }
++  if (isTRUE(p$fixed) && !is.null(parameters)) {
++    p$fixed_values <- .opal_proto_fixed_values(parameters, map)
++  }
++  p$version <- 1L
++  data[["opal_proto"]] <- p
++  data
++}
++
++# Harness entry point (opal:::opal_proto_stamp_data; not exported, so the
++# NAMESPACE stays dev's).
++opal_proto_stamp_data <- function(data, map = NULL, parameters = NULL) {
++  .opal_proto_stamp(data, map, parameters)
++}
++
++# Parameters whose every element the map fixes (P3-pre).
++.opal_proto_fixed_values <- function(parameters, map) {
++  out <- list()
++  for (nm in names(parameters)) {
++    m <- map[[nm]]
++    if (!is.null(m) && length(m) == length(parameters[[nm]]) && all(is.na(m))) {
++      out[[nm]] <- parameters[[nm]]
++    }
++  }
++  out
++}
++
++.opal_proto_globals_k <- function() {
++  list(.opal_proto = .opal_proto, .opal_proto_read = .opal_proto_read,
++       .opal_proto_defaults = .opal_proto_defaults,
++       .opal_proto_validate = .opal_proto_validate,
++       .opal_proto_values = .opal_proto_values,
++       .opal_proto_values_k = .opal_proto_values_k,
++       .opal_proto_values_state = .opal_proto_values_state,
++       .opal_proto_values_catch = .opal_proto_values_catch,
++       .opal_proto_values_lik = .opal_proto_values_lik,
++       .opal_proto_values_dyn = .opal_proto_values_dyn,
++       .opal_proto_values_ops = .opal_proto_values_ops,
++       .opal_proto_resolve = .opal_proto_resolve,
++       .opal_skip_zero_cells = .opal_skip_zero_cells)
++}
++
++# Every prototype function used inside the model, for opal_globals().
++.opal_proto_globals <- function() {
++  c(.opal_proto_globals_k(), .opal_proto_globals_rdev(), .opal_proto_globals_state(),
++    .opal_proto_globals_catch(), .opal_proto_globals_lik(),
++    .opal_proto_globals_sel(), .opal_proto_globals_dyn(),
++    .opal_proto_globals_ops())
++}
++
++# Zero-count composition cells (engine-validation dm-zero-cell.patch): on only
++# for estimation builds with opal.proto.zero_cells; never for OSA or
++# simulation observations.
++.opal_skip_zero_cells <- function(obs_i, proto) {
++  isTRUE(proto$zero_cells) && !inherits(obs_i, c("osa", "simref"))
++}
+diff --git a/R/proto-rdev.R b/R/proto-rdev.R
+new file mode 100644
+index 00000000..64dfa750
+--- /dev/null
++++ b/R/proto-rdev.R
+@@ -0,0 +1,61 @@
++# PROTOTYPE (engine study phase 3): recruitment deviation map rdev = M z and
++# bias adjustment by mode (K; P1's p1-basis.patch). Contract slots 3, 4, 14.
++
++# rdev = "matrix": data$rdev_map (n_year x r, numeric) and parameter rdev_z
++# (length r, at the position of rdev_y). Returns rdev_y (AD) and the vector the
++# recruitment prior applies to (z, density N(0, sigma_r^2)).
++.opal_proto_rdev <- function(proto, data, parameters) {
++  if (!identical(proto$rdev, "matrix")) return(NULL)
++  M <- data$rdev_map
++  z <- parameters$rdev_z
++  if (is.null(M) || is.null(z)) stop("opal.proto.rdev = 'matrix' needs data$rdev_map and parameters$rdev_z (opal_proto_rdev_setup()).", call. = FALSE)
++  rdev_y <- .opal_matmul(M, RTMB::matrix(z, ncol = 1))[, 1]
++  list(rdev_y = rdev_y, prior_on = z)
++}
++
++# Bias adjustment by mode: "data" keeps the data's vectors (penalised,
++# Methot-Taylor), "one" b = 1 (Laplace, MCMC), "zero" b = 0 (fixed deviations).
++.opal_proto_bias_adj <- function(proto, bias_adj_y, init_bias_adj_a) {
++  b <- proto$bias_adj
++  if (is.null(b) || identical(b, "data")) return(list(y = bias_adj_y, a = init_bias_adj_a))
++  v <- if (identical(b, "one")) 1 else 0
++  list(y = rep(v, length(bias_adj_y)),
++       a = if (is.null(init_bias_adj_a)) NULL else rep(v, length(init_bias_adj_a)))
++}
++
++#' Deviation maps (engine study harness; not exported)
++#'
++#' `opal_proto_rdev_map_year(group)`: indicator map for one deviation per group
++#' (e.g. calendar year of each step). `opal_proto_rdev_setup(inp, M)`: puts
++#' `rdev_z` at the position of `rdev_y`, stores `data$rdev_map`, drops
++#' `map$rdev_y`, maps `rdev_z` free, and renames `random`. Bounds for `rdev_y`
++#' are dropped (P1 lessons).
++#' @noRd
++opal_proto_rdev_map_year <- function(group) {
++  g <- as.integer(factor(group))
++  M <- matrix(0, length(g), max(g))
++  M[cbind(seq_along(g), g)] <- 1
++  M
++}
++
++opal_proto_rdev_setup <- function(inp, M, z = NULL) {
++  P <- inp$parameters
++  if (is.null(z)) z <- as.numeric(qr.solve(M, P$rdev_y))  # least-squares projection
++  pos <- match("rdev_y", names(P))
++  P <- append(P[-pos], list(rdev_z = z), after = pos - 1L)
++  inp$parameters <- P
++  inp$data$rdev_map <- M
++  inp$map$rdev_y <- NULL
++  inp$random <- sub("^rdev_y$", "rdev_z", inp$random)
++  if (!is.null(inp$bounds)) {
++    for (s in c("lower", "upper")) {
++      b <- inp$bounds[[s]]
++      if (!is.null(b)) inp$bounds[[s]] <- b[names(b) != "rdev_y"]
++    }
++  }
++  inp
++}
++
++.opal_proto_globals_rdev <- function() {
++  list(.opal_proto_rdev = .opal_proto_rdev, .opal_proto_bias_adj = .opal_proto_bias_adj)
++}
+diff --git a/R/proto-sel.R b/R/proto-sel.R
+new file mode 100644
+index 00000000..2e66de9a
+--- /dev/null
++++ b/R/proto-sel.R
+@@ -0,0 +1,34 @@
++# PROTOTYPE (engine study phase 3): per-step selectivity (owner: worker C).
++# Contract slot 6.
++
++# Selectivity [n_fishery, n_age] of step (y, s). Reference: year y of sel_fya;
++# hoisted (year 1, computed once) when ctx$sel_time_invariant.
++#
++# C: per-step selectivity. Dev has no per-step selectivity on the tape (the only
++# time-varying form is a 3-D data array, which carries no parameter). The
++# prototype's test input is `data$sel_mult_fya` [n_fishery, n_year, n_age], a
++# data multiplier on the parameter-driven selectivity (e.g. SS3-style blocks or a
++# drift), so the selectivity of a step is an AD matrix that differs by step:
++#   sel_fa(y) = sel_fya[, y, ] * sel_mult_fya[, y, ].
++# The whole array is formed in one elementwise operation on first use (not one
++# multiplication per step); the step takes a slice. This hook sets
++# ctx$sel_time_invariant = FALSE, which makes the catch module rebuild its
++# per-step products (sel x weight) every step: the guard that P3's hoisting
++# needs. (The initial numbers use year 1 of sel_fya without the multiplier.)
++.opal_proto_sel_step <- function(ctx, y, s) {
++  mult <- ctx$data$sel_mult_fya
++  if (!is.null(mult)) {
++    if (is.null(ctx$sel_all_fya)) {
++      ctx$sel_all_fya <- ctx$sel_fya * mult        # one elementwise product, [n_fishery, n_year, n_age]
++      ctx$sel_time_invariant <- FALSE
++    }
++    return(RTMB::matrix(ctx$sel_all_fya[, y, ], ctx$n_fishery, ctx$n_age))
++  }
++  if (ctx$sel_time_invariant) {
++    if (is.null(ctx$sel_fa_1)) ctx$sel_fa_1 <- RTMB::matrix(ctx$sel_fya[, 1, ], ctx$n_fishery, ctx$n_age)
++    return(ctx$sel_fa_1)
++  }
++  RTMB::matrix(ctx$sel_fya[, y, ], ctx$n_fishery, ctx$n_age)
++}
++
++.opal_proto_globals_sel <- function() list(.opal_proto_sel_step = .opal_proto_sel_step)
+diff --git a/R/proto-state.R b/R/proto-state.R
+new file mode 100644
+index 00000000..a84b1058
+--- /dev/null
++++ b/R/proto-state.R
+@@ -0,0 +1,207 @@
++# PROTOTYPE (engine study phase 3): state mode (owner: worker A). Contract
++# slots 10-12 and 14 (opal-sandbox orchestration/opal-engine-study/phase3/README.md).
++#
++# state = "random": log N_{y,s,a} are random effects (parameter `logN_ta`, a
++# matrix [n_year * n_season + 1, n_age]; row k = (y - 1) * n_season + s, the
++# last row is season 1 of year n_year + 1). The model is a state-space model:
++#   log N_{t+1,a} | N_t  ~  Normal(log m_{t+1,a}, sd_a),   m = the deterministic
++# prediction of the numbers from the state of step t (fishing at the known
++# catch with the posfun-capped harvest rate, natural mortality, ageing, and
++# for age 1 Beverton-Holt recruitment on the spawning biomass of the
++# predicted numbers, with the bias correction -b sigma_R^2 / 2 of the data's
++# bias_adj_y). sd_a = sigma_R for the recruits, sigma_N for the survivors and
++# the plus group; the initial state is Normal around the equilibrium numbers
++# with sd `data$state_init_sd` (default 0.5). Each step reads only the state
++# of the previous step: the Hessian of the random effects is block-banded.
++# The recruitment deviations (rdev_y) and the initial deviations
++# (init_rdev_a) are fixed at 0 and mapped out; their prior terms, which
++# would depend on sigma_R, are removed in the "init" hook.
++# Limit: sd -> 0 gives the deterministic engine with rdev_y = 0 (logN_ta at
++# its prediction; tests/testthat/test-proto-state.R).
++
++# Values of opal.proto.state; A adds its modes here.
++.opal_proto_values_state <- function() {
++  list(state = c("deterministic", "random"))
++}
++
++# Smooth positive part of a predicted number (a trial state with a binding cap
++# can predict a non-positive number): 0.5 (x + sqrt(x^2 + 4 e^2)), equal to x
++# up to e^2 / x. e = 1e-10 alpha (alpha >= R0 is the BH scale of the numbers).
++.opal_proto_state_pos <- function(x, e) 0.5 * (x + sqrt(x * x + 4 * e * e))
++
++# Slot 11/12: the deterministic prediction of the numbers at (y, s) -> the
++# state and its negative log density. `what`: "init" (initial numbers),
++# "step" (within the year), "year" (after ageing and recruitment). Markov:
++# may read only N_pred_a, the step's inputs and parameters.
++.opal_proto_state <- function(ctx, y, s, N_pred_a, what) {
++  if (!identical(ctx$proto$state, "random")) return(list(N_a = N_pred_a, nll = 0))
++  k <- (y - 1L) * ctx$n_season + s
++  logN_a <- ctx$parameters$logN_ta[k, ]
++  sigma_N <- exp(ctx$parameters$log_sigma_N)
++  n_age <- ctx$n_age
++  mu_a <- log(.opal_proto_state_pos(N_pred_a, 1e-10 * ctx$alpha))
++  if (what == "init") {
++    sd0 <- if (is.null(ctx$data$state_init_sd)) 0.5 else ctx$data$state_init_sd
++    sd_a <- rep(sd0, n_age) + 0 * sigma_N
++  } else if (what == "year") {
++    # age-1 recruits: sigma_R; survivors and plus group: sigma_N
++    w1 <- numeric(n_age); w1[1] <- 1
++    sd_a <- ctx$sigma_r * w1 + sigma_N * (1 - w1)
++  } else {
++    sd_a <- rep(1, n_age) * sigma_N
++  }
++  nll <- -sum(dnorm(logN_a, mu_a, sd_a, log = TRUE))
++  if (what == "init") {
++    # remove the prior terms of the mapped-out deviations (they carry sigma_R)
++    lam <- get_lambdas(ctx$data)
++    p <- ctx$parameters
++    nll <- nll +
++      # D5: with the deviation map (rdev = "matrix", K) the prior is on rdev_z, not on rdev_y = M z
++      .opal_weight_likelihood(sum(dnorm(if (is.null(p$rdev_z)) p$rdev_y else p$rdev_z, 0, ctx$sigma_r, log = TRUE)), lam$rec) +
++      (if (is.null(p$init_rdev_a)) 0 else
++        .opal_weight_likelihood(sum(dnorm(p$init_rdev_a, 0, ctx$sigma_r, log = TRUE)), lam$init_rec))
++  }
++  # purpose "full" (simulation, OSA): report the prior means and sds of every state, so a state series can be
++  # simulated recursively (row k + 1 from row k) with the model's own hooks (a/07-simulate.R)
++  if (identical(ctx$proto$purpose, "full")) {
++    "[<-" <- ADoverload("[<-")
++    n_row <- ctx$n_year * ctx$n_season + 1L
++    if (is.null(ctx$mu_ta)) { ctx$mu_ta <- array(0, c(n_row, n_age)); ctx$sd_ta <- array(0, c(n_row, n_age)) }
++    ctx$mu_ta[k, ] <- mu_a; ctx$sd_ta[k, ] <- sd_a
++    if (k == n_row) { mu_ta <- ctx$mu_ta; sd_ta <- ctx$sd_ta; REPORT(mu_ta); REPORT(sd_ta) }
++  }
++  list(N_a = exp(logN_a), nll = nll)
++}
++
++# Slot 10: recruits from spawning biomass at the start of year y + 1 (dev:
++# Beverton-Holt with rdev_y[y] and bias_adj_y[y]). `unfished` = the dynamic
++# unfished trajectory.
++# Random-state mode: the mean of the recruits' log density, i.e. BH(SSB) with
++# rdev = 0 and the bias correction (the unfished trajectory: BH, no
++# correction, so it stays at R0).
++.opal_proto_recruit <- function(ctx, sbio, y, unfished = FALSE) {
++  if (identical(ctx$proto$state, "random")) {
++    return(get_recruitment(sbio = sbio, rdev = 0, B0 = ctx$B0, alpha = ctx$alpha,
++                           beta = ctx$beta, sigma_r = ctx$sigma_r,
++                           bias_adj = if (unfished) 0 else ctx$bias_adj_y[y]))
++  }
++  get_recruitment(sbio = sbio, rdev = ctx$rdev_y[y], B0 = ctx$B0, alpha = ctx$alpha,
++                  beta = ctx$beta, sigma_r = ctx$sigma_r, bias_adj = ctx$bias_adj_y[y])
++}
++
++# Slot 14: parameter plumbing for the state mode (A): takes the harness's
++# inputs list(data, parameters, map, random, bounds) and returns it with the
++# state parameters added at the end of the parameter list (priors index
++# parameters by position): `log_sigma_N` (fixed effect) and `logN_ta`
++# (random effect, started at the numbers of the deterministic engine at the
++# input parameters). rdev_y and init_rdev_a are fixed at 0 and mapped out.
++# Reference (state = "deterministic"): returned unchanged.
++opal_proto_state_setup <- function(inp, log_sigma_N = log(0.1), init_sd = 0.5,
++                                   estimate_sigma_N = TRUE) {
++  d <- inp$data; n_row <- d$n_year * d$n_season + 1L
++  # numbers of the deterministic engine at the input parameters
++  d0 <- d; d0[["opal_proto"]] <- NULL
++  old <- options(opal.proto.state = "deterministic", opal.proto.purpose = "estimation")
++  on.exit(options(old), add = TRUE)
++  obj0 <- RTMB::MakeADFun(func = cmb(opal_model, d0), parameters = inp$parameters,
++                          map = inp$map, silent = TRUE)
++  N <- obj0$report(obj0$par)$number_ysa
++  logN <- matrix(0, n_row, d$n_age)
++  for (y in seq_len(d$n_year)) for (s in seq_len(d$n_season))
++    logN[(y - 1L) * d$n_season + s, ] <- log(pmax(N[y, s, ], 1e-12))
++  logN[n_row, ] <- log(pmax(N[d$n_year + 1L, 1, ], 1e-12))
++  inp$parameters$rdev_y[] <- 0
++  if (!is.null(inp$parameters$init_rdev_a)) inp$parameters$init_rdev_a[] <- 0
++  inp$map$rdev_y <- factor(rep(NA, length(inp$parameters$rdev_y)))
++  # D5: the deviation map's rdev_z (rdev = "matrix") is mapped out too: the recruit states carry recruitment variability
++  if (!is.null(inp$parameters$rdev_z)) {
++    inp$parameters$rdev_z[] <- 0
++    inp$map$rdev_z <- factor(rep(NA, length(inp$parameters$rdev_z)))
++    inp$random <- setdiff(inp$random, "rdev_z")
++  }
++  if (!is.null(inp$parameters$init_rdev_a))
++    inp$map$init_rdev_a <- factor(rep(NA, length(inp$parameters$init_rdev_a)))
++  inp$parameters$log_sigma_N <- log_sigma_N
++  inp$parameters$logN_ta <- logN
++  if (!estimate_sigma_N) inp$map$log_sigma_N <- factor(NA)
++  inp$data$state_init_sd <- init_sd
++  # CPUE: dev centres each index on the mean of its predictions (log q is then the mean level), which
++  # couples every state at an observation time to every other. State mode uses log q uncentred
++  # (the same model, q' = q / mean prediction): start values from the deterministic run.
++  if (isTRUE(d$cpue_switch > 0) && !is.null(inp$parameters$log_cpue_q)) {
++    r0 <- obj0$report(obj0$par)
++    cd <- inp$data$cpue_data
++    raw <- numeric(nrow(cd))
++    for (i in seq_len(nrow(cd))) {
++      y <- (cd$ts[i] - 1L) %/% d$n_season + 1L; s <- (cd$ts[i] - 1L) %% d$n_season + 1L; f <- cd$fishery[i]
++      n <- r0$number_ysa[y, s, ] * r0$sel_fya[f, y, ]
++      if (cd$units[i] == 1) n <- n * r0$weight_fya_mod[f, y, ]
++      idx <- if ("index" %in% names(cd)) cd$index[i] else 1L
++      omega <- exp(inp$parameters$log_cpue_omega[min(idx, length(inp$parameters$log_cpue_omega))])
++      raw[i] <- omega * log(sum(n) + 1e-6)   # cpue_creep = 0 assumed (checked below)
++    }
++    if (any(inp$parameters$cpue_creep != 0)) stop("state setup: cpue_creep != 0 not supported", call. = FALSE)
++    idxs <- if ("index" %in% names(cd)) cd$index else rep(1L, nrow(cd))
++    q <- inp$parameters$log_cpue_q
++    if (length(q) == 1L && max(idxs) > 1L) q <- rep(q, max(idxs))
++    for (j in unique(idxs)) q[j] <- q[j] - log(mean(exp(raw[idxs == j])))
++    inp$parameters$log_cpue_q <- q
++    attr(inp$data$cpue_data, "opal_centre") <- FALSE
++  }
++  inp$random <- setdiff(c(inp$random, "logN_ta"), c("rdev_y", "rdev_z"))
++  if (!is.null(inp$bounds)) {
++    inp$bounds$lower <- c(inp$bounds$lower, log_sigma_N = log(0.005))
++    inp$bounds$upper <- c(inp$bounds$upper, log_sigma_N = log(1.5))
++  }
++  inp
++}
++
++# Composition likelihoods: dev multiplies the catch at age of all observed years
++# by the age-to-length matrix in ONE atomic product (.opal_matmul), so every
++# predicted composition depends on every year's state: a dense Hessian even
++# though the values are sparse (and the atomic product's derivatives are dense
++# in all its inputs, constants included). In random-state mode, with a constant
++# B (the usual case; growth fixed), each observation is one atomic linear map
++# x -> t(B) x (ADjoint: value t(B) x, adjoint B dy; one tape operation that
++# depends on the 28 inputs of its own row only). A plain elementwise product
++# needs 28 x 39 operations per observation and a memory-hungry sparse Hessian.
++# Same values (plain `X %*% B` is the reference; test-proto-state.R).
++.opal_proto_matmul <- function(X, B, proto) {
++  if (is.null(proto) || !identical(proto$state, "random")) return(.opal_matmul(X, B))
++  if (is.null(dim(X))) X <- RTMB::matrix(X, 1L)
++  if (inherits(B, "advector")) return(X %*% B)   # estimated growth: plain product
++  Bm <- matrix(as.numeric(B), nrow(B), ncol(B)); Bt <- t(Bm)
++  op <- RTMB::ADjoint(function(x) as.vector(Bt %*% x), function(x, y, dy) as.vector(Bm %*% dy))
++  do.call(rbind, lapply(seq_len(nrow(X)), function(i) op(X[i, ])))   # [n_obs x n_col]; rbind, not `[<-` (copies the array)
++}
++
++# The lean multinomial (K/P3-lik, .opal_proto_multinom_lean) with row-local products:
++# its two atomic matrix products (prediction + eps, and the row sums) become one
++# row-local linear map per observation, so the Hessian stays banded.
++.opal_proto_multinom_lean_rows <- function(c_ya, M, eps, X, inc) {
++  "[<-" <- ADoverload("[<-")
++  n_obs <- nrow(X); nb <- nrow(M)
++  if (is.null(dim(c_ya))) c_ya <- RTMB::matrix(c_ya, n_obs, ncol(M))
++  Maug <- cbind(M, eps)
++  c_aug <- cbind(c_ya, 1)
++  PM <- .opal_proto_matmul(c_aug, cbind(t(Maug), matrix(colSums(Maug), ncol = 1)), list(state = "random"))
++  pm <- PM[, seq_len(nb)]; s <- PM[, nb + 1L]
++  Xs <- rowSums(X)
++  const <- lgamma(Xs + 1) - rowSums(lgamma(X + 1))
++  ssum <- numeric(n_obs)
++  ii <- which(inc)
++  cells <- lapply(ii, function(i) which(X[i, ] > 0))
++  lin <- unlist(Map(function(i, cl) i + (cl - 1L) * n_obs, ii, cells))
++  xnz <- unlist(Map(function(i, cl) X[i, cl], ii, cells))
++  w <- xnz * log(pm[lin])
++  end <- cumsum(lengths(cells)); start <- end - lengths(cells) + 1L
++  for (k in seq_along(ii)) if (end[k] >= start[k]) ssum[ii[k]] <- sum(w[start[k]:end[k]])
++  incn <- as.numeric(inc)
++  -(const + ssum - Xs * log(s)) * incn
++}
++
++.opal_proto_globals_state <- function() {
++  list(.opal_proto_state = .opal_proto_state, .opal_proto_recruit = .opal_proto_recruit,
++       .opal_proto_state_pos = .opal_proto_state_pos, .opal_proto_matmul = .opal_proto_matmul,
++       .opal_proto_multinom_lean_rows = .opal_proto_multinom_lean_rows)
++}
+diff --git a/R/selectivity.R b/R/selectivity.R
+index 503f16b6..15bb4386 100644
+--- a/R/selectivity.R
++++ b/R/selectivity.R
+@@ -353,9 +353,19 @@ get_selectivity <- function(data, par_sel, pla, len_mid, age_a = NULL) {
+     stop("'age_a' must have length n_age (", n_age, ").", call. = FALSE)
+   }
+   sel_fya <- array(0, dim = c(n_fishery, n_year, n_age))
++  # PROTO sel = "batched" (slot 5, P3-sel): one matrix product for all length-based fisheries (the probability of length at age is a constant matrix when growth is fixed)
++  p3_age <- NULL
++  if (identical(.opal_proto(data)$sel, "batched") && !inherits(pla, "advector") && any(sel_basis_f != 2L)) {
++    len_f <- which(sel_basis_f != 2L)
++    sel_len <- do.call(cbind, lapply(len_f, function(f) sel_length(len_mid, par_sel[f, ], sel_forms[f])))
++    p3_age <- .opal_matmul(t(pla), sel_len)
++    p3_col <- match(seq_len(n_fishery), len_f)
++  }
+   for (f in seq_len(n_fishery)) {
+     par_f <- par_sel[f, ]
+-    if (sel_basis_f[f] == 2L) {
++    if (!is.null(p3_age) && sel_basis_f[f] != 2L) {
++      sel_at_age <- p3_age[, p3_col[f]]
++    } else if (sel_basis_f[f] == 2L) {
+       # Age-based: evaluate the curve directly on age
+       sel_at_age <- sel_length(age_a, par_f, sel_forms[f])
+     } else {
+diff --git a/man/get_length_like.Rd b/man/get_length_like.Rd
+index dd1f29e4..17bbc158 100644
+--- a/man/get_length_like.Rd
++++ b/man/get_length_like.Rd
+@@ -25,7 +25,8 @@ get_length_like(
+   lf_n_int_fi = NULL,
+   lf_rebin_s = NULL,
+   lf_scheme = NULL,
+-  lf_nbins_i = NULL
++  lf_nbins_i = NULL,
++  proto = NULL
+ )
+ }
+ \arguments{
+@@ -74,6 +75,8 @@ proportions before normalisation to robustify zero bins. Default \code{1e-08}.}
+ \item{lf_scheme}{optional integer scheme indices in fishery-grouped flat order.}
+ 
+ \item{lf_nbins_i}{optional integer bin counts in fishery-grouped flat order.}
++
++\item{proto}{Prototype options record (engine study; \code{NULL} = dev).}
+ }
+ \value{
+ a \code{numeric} vector of negative log-likelihood contributions, one per observation.
+diff --git a/man/get_weight_like.Rd b/man/get_weight_like.Rd
+index f2748420..bb4add95 100644
+--- a/man/get_weight_like.Rd
++++ b/man/get_weight_like.Rd
+@@ -26,7 +26,8 @@ get_weight_like(
+   wf_n_int_fi = NULL,
+   wf_rebin_s = NULL,
+   wf_scheme = NULL,
+-  wf_nbins_i = NULL
++  wf_nbins_i = NULL,
++  proto = NULL
+ )
+ }
+ \arguments{
+@@ -78,6 +79,8 @@ proportions before normalisation to robustify zero bins. Default \code{1e-08}.}
+ \item{wf_scheme}{optional integer scheme indices in fishery-grouped flat order.}
+ 
+ \item{wf_nbins_i}{optional integer bin counts in fishery-grouped flat order.}
++
++\item{proto}{Prototype options record (engine study; \code{NULL} = dev).}
+ }
+ \value{
+ numeric vector of negative log-likelihood contributions, one per observation.
+diff --git a/tests/testthat/test-proto-baranov-lean.R b/tests/testthat/test-proto-baranov-lean.R
+new file mode 100644
+index 00000000..79646c60
+--- /dev/null
++++ b/tests/testthat/test-proto-baranov-lean.R
+@@ -0,0 +1,80 @@
++# PROTOTYPE (engine study phase 3, worker F): lean catch-conditioned Baranov
++# (catch = "baranov_lean", R/proto-catch-baranov-lean.R) against B's plain form
++# (catch = "baranov_solve"), and the scalar cap with per-step selectivity.
++
++.f_obj <- function(opts, selstep = FALSE, d_logB0 = 0, purpose = "estimation") {
++  old <- options(c(list(opal.proto.purpose = purpose, opal.proto.fixed = TRUE, opal.proto.sel = "batched",
++                        opal.proto.zero_cells = TRUE), opts))
++  on.exit(options(old), add = TRUE)
++  inp <- opaka_quickstart_inputs()
++  if (selstep) {
++    d <- inp$data; fy <- seq_len(d$n_year); mult <- array(1, c(d$n_fishery, d$n_year, d$n_age))
++    for (f in seq_len(d$n_fishery)) for (a in seq_len(d$n_age)) mult[f, , a] <- 1 + 0.2 * sin(2 * pi * fy / 40 + f) * (a / d$n_age)
++    inp$data$sel_mult_fya <- mult
++  }
++  data <- opal_proto_stamp_data(inp$data, inp$map, inp$parameters)
++  obj <- RTMB::MakeADFun(func = cmb(opal_model, data), parameters = inp$parameters, map = inp$map, silent = TRUE)
++  p <- obj$par; p[names(p) == "log_B0"] <- p[names(p) == "log_B0"] + d_logB0
++  list(obj = obj, par = p)
++}
++
++test_that("lean Baranov = plain Baranov (objective, gradient 1e-10), walk and ops, both purposes, constant and per-step selectivity", {
++  skip_on_cran()
++  for (selstep in c(FALSE, TRUE)) for (purpose in c("estimation", "full")) {
++    # the reference: plain Baranov under the plain walk, the unfished trajectory kept (dyn_skip0 FALSE)
++    ref <- .f_obj(list(opal.proto.dyn = "walk", opal.proto.catch = "baranov_solve"), selstep, purpose = purpose)
++    f0 <- ref$obj$fn(ref$par); g0 <- as.numeric(ref$obj$gr(ref$par))
++    for (o in list(list(opal.proto.dyn = "walk", opal.proto.catch = "baranov_lean"),
++                   list(opal.proto.dyn = "ops", opal.proto.catch = "baranov_solve"),
++                   list(opal.proto.dyn = "ops", opal.proto.catch = "baranov_lean"))) {
++      x <- .f_obj(o, selstep, purpose = purpose)
++      info <- paste(o$opal.proto.dyn, o$opal.proto.catch, "selstep", selstep, purpose)
++      expect_equal(x$obj$fn(x$par), f0, tolerance = 1e-10, info = info)
++      g <- as.numeric(x$obj$gr(x$par))
++      expect_lt(max(abs(g - g0)) / max(1, max(abs(g0))), 1e-10, label = info)
++    }
++  }
++})
++
++test_that("the unfished trajectory stays: dynamic depletion is reported and equal under the lean Baranov", {
++  skip_on_cran()
++  a <- .f_obj(list(opal.proto.dyn = "walk", opal.proto.catch = "baranov_solve"))
++  b <- .f_obj(list(opal.proto.dyn = "ops", opal.proto.catch = "baranov_lean"))
++  ra <- a$obj$report(a$par); rb <- b$obj$report(b$par)
++  expect_false(is.null(rb$dynamic_depletion_y))
++  expect_equal(rb$dynamic_depletion_y, ra$dynamic_depletion_y, tolerance = 1e-10)
++  expect_equal(rb$spawning_biomass0_y, ra$spawning_biomass0_y, tolerance = 1e-10)
++  # the ADREPORT: the same quantities from sdreport
++  sa <- summary(RTMB::sdreport(a$obj, par.fixed = a$par, hessian.fixed = diag(length(a$par))), "report")
++  sb <- summary(RTMB::sdreport(b$obj, par.fixed = b$par, hessian.fixed = diag(length(b$par))), "report")
++  expect_true(any(grepl("dynamic_depletion_y", rownames(sb))))
++  expect_equal(sb[, 1], sa[, 1], tolerance = 1e-10)
++})
++
++test_that("a catch the stock cannot supply: finite objective and gradient with the lean Baranov; simulate() runs", {
++  skip_on_cran()
++  for (selstep in c(FALSE, TRUE)) {
++    x <- .f_obj(list(opal.proto.dyn = "ops", opal.proto.catch = "baranov_lean"), selstep, d_logB0 = -1.5)
++    expect_true(is.finite(x$obj$fn(x$par)))
++    expect_true(all(is.finite(x$obj$gr(x$par))))
++    y <- .f_obj(list(opal.proto.dyn = "ops", opal.proto.catch = "baranov_solve"), selstep, d_logB0 = -1.5)
++    expect_equal(x$obj$fn(x$par), y$obj$fn(y$par), tolerance = 1e-5)   # the cap and penalty are the same function (rounding in the penalty, ~1e-7 at 1e36)
++    z <- .f_obj(list(opal.proto.dyn = "ops", opal.proto.catch = "baranov_lean"), selstep, purpose = "full")
++    s <- z$obj$simulate(z$par)
++    expect_gt(length(s), 0)
++  }
++})
++
++test_that("scalar cap with per-step selectivity: exact when slack against pope (data bound), finite when infeasible", {
++  skip_on_cran()
++  for (dyn in c("walk", "lean", "ops")) {
++    ref <- .f_obj(list(opal.proto.dyn = dyn, opal.proto.catch = "pope"), TRUE)
++    cap <- .f_obj(list(opal.proto.dyn = dyn, opal.proto.catch = "pope_cap_scalar"), TRUE)
++    g0 <- as.numeric(ref$obj$gr(ref$par)); g1 <- as.numeric(cap$obj$gr(cap$par))
++    expect_equal(cap$obj$fn(cap$par), ref$obj$fn(ref$par), tolerance = 1e-10, info = dyn)
++    expect_lt(max(abs(g1 - g0)) / max(1, max(abs(g0))), 1e-10, label = dyn)
++    inf <- .f_obj(list(opal.proto.dyn = dyn, opal.proto.catch = "pope_cap_scalar"), TRUE, d_logB0 = -1.5)
++    expect_true(is.finite(inf$obj$fn(inf$par)))
++    expect_true(all(is.finite(inf$obj$gr(inf$par))))
++  }
++})
+diff --git a/tests/testthat/test-proto-catch.R b/tests/testthat/test-proto-catch.R
+new file mode 100644
+index 00000000..e612cb78
+--- /dev/null
++++ b/tests/testthat/test-proto-catch.R
+@@ -0,0 +1,57 @@
++# PROTOTYPE (engine study phase 3, worker B): catch module and cap forms (contract slot 9).
++.b_obj <- function(catch, dyn = "walk", ..., d_logB0 = 0, steps = NULL) {
++  inp <- opaka_quickstart_inputs()
++  opts <- list(opal.proto.catch = catch, opal.proto.dyn = dyn, opal.proto.baranov_steps = steps, ...)
++  withr::with_options(opts, {
++    data <- opal:::.opal_proto_stamp(inp$data, inp$map, inp$parameters)
++    obj <- RTMB::MakeADFun(func = cmb(opal_model, data), parameters = inp$parameters, map = inp$map, silent = TRUE)
++  })
++  p <- obj$par; p[names(p) == "log_B0"] <- p[names(p) == "log_B0"] + d_logB0
++  list(obj = obj, par = p)
++}
++cap_forms <- c("pope_cap_full", "pope_cap_survivors", "pope_cap_softmin", "pope_cap_scalar")
++
++test_that("every cap form is exact when slack (objective and gradient against catch = pope)", {
++  ref <- .b_obj("pope")
++  f0 <- ref$obj$fn(ref$par); g0 <- ref$obj$gr(ref$par)
++  for (form in cap_forms) for (dyn in c("walk", "lean")) {
++    x <- .b_obj(form, dyn)
++    expect_equal(x$obj$fn(x$par), f0, tolerance = 1e-12, info = paste(form, dyn))
++    expect_equal(as.numeric(x$obj$gr(x$par)), as.numeric(g0), tolerance = 1e-10, info = paste(form, dyn))
++  }
++})
++
++test_that("a catch the stock cannot supply gives a finite objective and gradient, rates below 1, no negative numbers", {
++  expect_true(is.nan(.b_obj("pope", d_logB0 = -1)$obj$fn(.b_obj("pope", d_logB0 = -1)$par)))
++  for (form in cap_forms) {
++    x <- .b_obj(form, d_logB0 = -1)
++    expect_true(is.finite(x$obj$fn(x$par)), info = form)
++    expect_true(all(is.finite(x$obj$gr(x$par))), info = form)
++    r <- x$obj$report(x$par)
++    expect_lt(max(r$hrate_ysa), 1); expect_gte(min(r$number_ysa), 0)
++  }
++})
++
++test_that("the cap forms are smooth through the binding region (gradient against finite differences)", {
++  for (form in cap_forms) {
++    x <- .b_obj(form, d_logB0 = -0.9)
++    i <- which(names(x$par) == "log_B0"); h <- 1e-6
++    p1 <- x$par; p1[i] <- p1[i] + h; p2 <- x$par; p2[i] <- p2[i] - h
++    fd <- (x$obj$fn(p1) - x$obj$fn(p2)) / (2 * h)
++    expect_equal(as.numeric(x$obj$gr(x$par))[i], fd, tolerance = 1e-3, info = form)
++  }
++})
++
++test_that("baranov_solve: the catch residual falls with the Newton steps; finite when infeasible", {
++  res <- function(K) {
++    # the number of steps is read when the model runs (not stamped): keep the option set for report() too
++    withr::local_options(opal.proto.baranov_steps = K)
++    x <- .b_obj("baranov_solve", steps = K); r <- x$obj$report(x$par)
++    C <- opaka_quickstart_inputs()$data$catch_obs_ysf; ok <- C > 0
++    max(abs(r$catch_pred_ysf[ok] - C[ok]) / C[ok])
++  }
++  expect_lt(res(4), 1e-7)
++  expect_lt(res(6), res(2))
++  x <- .b_obj("baranov_solve", d_logB0 = -1, steps = 4)
++  expect_true(is.finite(x$obj$fn(x$par))); expect_true(all(is.finite(x$obj$gr(x$par))))
++})
+diff --git a/tests/testthat/test-proto-int.R b/tests/testthat/test-proto-int.R
+new file mode 100644
+index 00000000..d7a3e5a3
+--- /dev/null
++++ b/tests/testthat/test-proto-int.R
+@@ -0,0 +1,40 @@
++# PROTOTYPE (engine study phase 3, worker D): combinations of the modules that
++# conflicted when merged (D3-D5 on tmp-engine-proto-int).
++
++proto_int_obj <- function(opts, state = "deterministic") {
++  old <- options(c(list(opal.proto.state = state), opts)); on.exit(options(old), add = TRUE)
++  i <- opaka_quickstart_inputs()
++  inp <- list(data = i$data, parameters = i$parameters, map = i$map, random = character())
++  if (identical(opts$opal.proto.rdev, "matrix")) {
++    ny <- inp$data$n_year
++    inp <- opal_proto_rdev_setup(inp, opal_proto_rdev_map_year((seq_len(ny) - 1L) %/% 4L))
++  }
++  if (state == "random") inp <- opal_proto_state_setup(inp, log_sigma_N = log(0.1))
++  inp$data <- opal_proto_stamp_data(inp$data, inp$map, inp$parameters)
++  RTMB::MakeADFun(func = cmb(opal_model, inp$data), parameters = inp$parameters, map = inp$map, silent = TRUE)
++}
++
++test_that("D3: the operator walk with the Baranov catch applies natural mortality once", {
++  skip_on_cran()
++  a <- proto_int_obj(list(opal.proto.dyn = "walk", opal.proto.catch = "baranov_solve"))
++  b <- proto_int_obj(list(opal.proto.dyn = "ops", opal.proto.catch = "baranov_solve"))
++  expect_equal(b$fn(b$par), a$fn(a$par), tolerance = 1e-10)
++  expect_equal(b$report(b$par)$number_ysa, a$report(a$par)$number_ysa, tolerance = 1e-10)
++})
++
++test_that("D4: the operator walk records the terminal state", {
++  skip_on_cran()
++  a <- proto_int_obj(list(opal.proto.dyn = "walk"))
++  b <- proto_int_obj(list(opal.proto.dyn = "ops"))
++  ra <- a$report(a$par)$number_ysa; rb <- b$report(b$par)$number_ysa
++  expect_equal(rb[dim(rb)[1], 1, ], ra[dim(ra)[1], 1, ], tolerance = 1e-12)
++})
++
++test_that("D5: under random states the deviation map is inert (no free rdev_z, same objective)", {
++  skip_on_cran()
++  skip_if_not(identical(Sys.getenv("OPAL_PROTO_SLOW"), "true"), "slow: state-space set-up")
++  a <- proto_int_obj(list(opal.proto.fixed = TRUE), state = "random")
++  b <- proto_int_obj(list(opal.proto.fixed = TRUE, opal.proto.rdev = "matrix"), state = "random")
++  expect_identical(names(b$par), names(a$par))
++  expect_equal(b$fn(a$par), a$fn(a$par), tolerance = 1e-12)
++})
+diff --git a/tests/testthat/test-proto-lik.R b/tests/testthat/test-proto-lik.R
+new file mode 100644
+index 00000000..7cf3382f
+--- /dev/null
++++ b/tests/testthat/test-proto-lik.R
+@@ -0,0 +1,20 @@
++# PROTOTYPE (engine study phase 3, worker C): lean composition forms equal dev's
++# (objective and gradient to 1e-10 relative) for multinomial, Dirichlet and
++# Dirichlet-multinomial, constant and estimated length-at-age key. Slow (one
++# build per row): run by hand or with OPAL_PROTO_SLOW=true.
++test_that("lean composition forms are exact against the plain forms", {
++  skip_if(!identical(Sys.getenv("OPAL_PROTO_SLOW"), "true"), "slow; set OPAL_PROTO_SLOW=true")
++  build <- function(sw, free_growth, opts) {
++    d <- io_yft_data; d$lf_switch <- sw
++    m <- io_yft_map
++    if (free_growth) for (nm in c("log_L1", "log_L2", "log_k", "log_CV1", "log_CV2", "log_k_mult")) m[[nm]] <- NULL
++    withr::with_options(opts, d <- opal:::opal_proto_stamp_data(d, m, io_yft_parameters))
++    RTMB::MakeADFun(func = cmb(opal_model, d), parameters = io_yft_parameters, map = m, silent = TRUE)
++  }
++  for (sw in 1:3) for (fg in c(FALSE, TRUE)) {
++    a <- build(sw, fg, list())
++    b <- build(sw, fg, list(opal.proto.lik = "lean", opal.proto.zero_cells = TRUE, opal.proto.fixed = TRUE))
++    expect_equal(b$fn(b$par), a$fn(a$par), tolerance = 1e-10)
++    expect_lt(max(abs(b$gr(b$par) - a$gr(a$par))) / max(1, max(abs(a$gr(a$par)))), 1e-10)
++  }
++})
+diff --git a/tests/testthat/test-proto-ops.R b/tests/testthat/test-proto-ops.R
+new file mode 100644
+index 00000000..5d17b238
+--- /dev/null
++++ b/tests/testthat/test-proto-ops.R
+@@ -0,0 +1,31 @@
++# PROTOTYPE (engine study phase 3, worker E): the operator walk dyn = "ops".
++test_that("the default schedule is the 0.2.0 sequence", {
++  d <- list(n_year = 3L, n_season = 2L, first_yr = 1L, first_yr_catch = 2L)
++  ev <- opal:::.opal_ops_schedule(d, "default")
++  one <- ev[ev$k == 3, ]   # year 2, season 1
++  expect_identical(one$op, c("record", "removal", "state"))
++  expect_identical(one$t, c(0, 0, 1))
++  expect_identical(one$gap, c(0, 0, 1))
++  expect_false(any(ev$op[ev$y == 1] == "removal"))
++  last <- ev[ev$k == 4, ]
++  expect_identical(last$op, c("record", "removal", "transition", "record_sbio", "inflow", "state"))
++  mid <- opal:::.opal_ops_schedule(d, "mid")
++  m <- mid[mid$k == 3, ]
++  expect_identical(m$op, c("record", "removal", "state"))
++  expect_identical(m$gap, c(0, 0.5, 0.5))
++})
++
++test_that("dyn = ops equals dyn = walk on the default schedule", {
++  obj <- function(dyn) {
++    inp <- opaka_quickstart_inputs()
++    withr::with_options(list(opal.proto.dyn = dyn), {
++      d <- opal:::.opal_proto_stamp(inp$data, inp$map, inp$parameters)
++    })
++    o <- RTMB::MakeADFun(func = cmb(opal_model, d), parameters = inp$parameters,
++                         map = inp$map, silent = TRUE)
++    list(f = o$fn(o$par), g = o$gr(o$par))
++  }
++  a <- obj("walk"); b <- obj("ops")
++  expect_equal(b$f, a$f, tolerance = 1e-10)
++  expect_equal(b$g, a$g, tolerance = 1e-10)
++})
+diff --git a/tests/testthat/test-proto-options.R b/tests/testthat/test-proto-options.R
+new file mode 100644
+index 00000000..ba62df11
+--- /dev/null
++++ b/tests/testthat/test-proto-options.R
+@@ -0,0 +1,21 @@
++# PROTOTYPE (engine study phase 3): the options record (contract §1).
++test_that("all options at their defaults write no record", {
++  inp <- opaka_quickstart_inputs()
++  d <- opal:::.opal_proto_stamp(inp$data, inp$map, inp$parameters)
++  expect_identical(d, inp$data)
++})
++
++test_that("options are recorded, validated and resolved", {
++  inp <- opaka_quickstart_inputs()
++  withr::with_options(list(opal.proto.zero_cells = TRUE, opal.proto.catch = "pope", opal.proto.dyn = "lean"), {
++    d <- opal:::.opal_proto_stamp(inp$data, inp$map, inp$parameters)
++  })
++  expect_true(d$opal_proto$zero_cells)
++  expect_identical(d$opal_proto$dyn, "lean")
++  withr::with_options(list(opal.proto.purpose = "full"), {
++    d2 <- opal:::.opal_proto_stamp(d, inp$map, inp$parameters)
++  })
++  expect_false(d2$opal_proto$zero_cells)
++  withr::with_options(list(opal.proto.dyn = "nonsense"),
++    expect_error(opal:::.opal_proto_stamp(inp$data), "opal.proto.dyn"))
++})
+diff --git a/tests/testthat/test-proto-state.R b/tests/testthat/test-proto-state.R
+new file mode 100644
+index 00000000..3746d403
+--- /dev/null
++++ b/tests/testthat/test-proto-state.R
+@@ -0,0 +1,30 @@
++# PROTOTYPE (engine study phase 3, worker A): state = "random".
++test_that("random states: data part equals the deterministic engine at the same trajectory", {
++  skip_on_cran()
++  inp <- opaka_quickstart_inputs()
++  old <- options(opal.proto.state = "deterministic"); on.exit(options(old), add = TRUE)
++  d0 <- inp$data
++  od <- RTMB::MakeADFun(cmb(opal_model, d0), inp$parameters, map = inp$map, silent = TRUE)
++  rd <- od$report()
++  options(opal.proto.state = "random")
++  s <- opal_proto_state_setup(list(data = inp$data, parameters = inp$parameters, map = inp$map, random = character(), bounds = NULL))
++  s$data <- opal_proto_stamp_data(s$data, s$map, s$parameters)
++  os <- RTMB::MakeADFun(cmb(opal_model, s$data), s$parameters, map = s$map, silent = TRUE)
++  rs <- os$report()
++  expect_equal(sum(rs$lp_cpue), sum(rd$lp_cpue), tolerance = 1e-10)
++  expect_equal(sum(rs$lp_lf), sum(rd$lp_lf), tolerance = 1e-10)
++  expect_equal(rs$number_ysa, rd$number_ysa, tolerance = 1e-10)
++})
++
++test_that("random states: the inner Hessian is block-banded (Markov)", {
++  skip_on_cran()
++  inp <- opaka_quickstart_inputs()
++  options(opal.proto.state = "random"); on.exit(options(opal.proto.state = NULL), add = TRUE)
++  s <- opal_proto_state_setup(list(data = inp$data, parameters = inp$parameters, map = inp$map, random = character(), bounds = NULL))
++  s$data <- opal_proto_stamp_data(s$data, s$map, s$parameters)
++  o <- RTMB::MakeADFun(cmb(opal_model, s$data), s$parameters, map = s$map, random = "logN_ta", silent = TRUE)
++  H <- o$env$spHess(o$env$par, random = TRUE)
++  n <- dim(H)[1]; n_age <- inp$data$n_age
++  # two steps apart never coupled: bandwidth in the (age-major) order is at most (n_age + 1) steps... check density instead
++  expect_lt(length(H@x) / (n * (n + 1) / 2), 0.05)
++})

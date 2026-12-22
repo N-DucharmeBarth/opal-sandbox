@@ -52,3 +52,4 @@ Inputs, binding decisions and process: the brief. The eight rules for #296 are i
 * After every merge: `git merge-tree` for each open branch, rebase at once on conflict.
 * Routine reading of CI and review comments: Haiku.
 * Gemini (user, 2026-12-22): up to 3 reviews at once, no serialising. Every Gemini prompt's setup lines say "Use R 4.6.2 (the version opal's CI and the sandbox use)".
+* Project board (user rule, 2026-12-22): an issue is "In progress" only once a worker runs on it or its PR is open. When a worker starts, send the parent one line with the issue number.

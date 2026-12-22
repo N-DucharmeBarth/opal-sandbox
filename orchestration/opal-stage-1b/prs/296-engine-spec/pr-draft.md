@@ -2,26 +2,26 @@
 
 ## What this changes
 
-Adds `dev/ENGINE-SPEC.md`, the stage 1b counterpart of `dev/CONFIG-SPEC.md`: how `opal_setup()` turns the configuration tables into engine inputs, and what the new engine computes from them. Its 54 numbered rules are what the stage 1b pull requests are checked against. Documentation only; no code changes.
+Adds `dev/ENGINE-SPEC.md`, the stage 1b counterpart of `dev/CONFIG-SPEC.md`: how `opal_setup()` turns the configuration tables into engine inputs, and what the new engine computes from them. Its 55 numbered rules are what the stage 1b pull requests are checked against. Documentation only; no code changes.
 
 It covers the event table and its order, the walk (with pseudocode), catch and the harvest-rate cap, likelihoods, the recruitment deviation map and bias adjustment, catchability, settings and migration, seasonal models, outputs, the removal of the 0.2.0 engine under contract v7, and the tests that define done for each issue.
 
-It records the decisions on #293 (the new engine replaces `opal_model()`), #294 (`catchability_unit`) and #295 (downstream functions are ported), and those of 2026-12-17 to 2026-12-22 (engine readability, R51; simulation and residuals for every model, R52). It follows the design pull request (#367), which should be merged first. As there, *(proposed, #n)* marks what is not decided yet; section 13.1 lists both kinds, and section 13.2 the open questions. It also gives two rules that the issues left open:
+It records the decisions on #293 (the new engine replaces `opal_model()`), #294 (`catchability_unit`) and #295 (downstream functions are ported), and those of 2026-12-17 to 2026-12-22 (engine readability, R51; simulation and residuals for every model, R52). It follows the design pull request (#367), which should be merged first. As there, *(proposed, #n)* marks what is not decided yet; section 13.1 lists both kinds, and section 13.2 the open questions. It also gives a rule that the issues left open:
 
 * **Annual index and composition rows when model years do not start in January:** a row belongs to the model year that contains its midpoint and is not split (R14).
-* **`parameters.share` across versions:** the document proposes that it stays valid after stage 1b (R16). In `io_yft`, merging the versions that share values would drop prior terms and change the objective.
 
 Please check these in particular:
 
 * **The harvest-rate cap (R26-R28), decided on 2026-12-22.** It limits the largest harvest rate at age, summed over fleets, so a catch is cut only where some age would lose more than about 96% of its fish; the model reports catch not taken (R53). It adds 4.9% to the tape on IO yellowfin, 1.6% on WCPO bigeye and 14.1% on Opakapaka.
-* **The constant `add_to_comp` on the observed compositions (R54).** 0.2.0 adds it to the data as well as to the prediction. The legacy preset keeps that; the default preset is proposed without it for the multinomial and Dirichlet-multinomial.
+* **The constant `add_to_comp` (R32, R54), decided on 2026-12-22.** The default preset adds it in proportion units, in the same form to the observed and the predicted compositions.
+* **Statistics before speed (R55).** An optimisation must give the same likelihood as the plain form. Two places inherited from 0.2.0 are open questions under this rule (section 13.2): the prior of a value shared by several fleets is counted once per fleet, and the Dirichlet-multinomial rounds its data to integers, which biases samples below about n = 50.
 * `config_format` goes from 2 to 3, not 1 to 2: #337 already took 2 (R40).
 * 0.2.0 fits a composition sample to a uniform expectation when its fleet has no catch in that step (69 of 1,114 length samples in `io_yft_data`). The legacy preset keeps this; the default preset uses the selected numbers at age (R18), as decided on 2026-12-22.
 * The shapes of the `get_*()` tables, `get_f()` above all (section 10.1).
 
 The scale of the infeasible-catch penalty and the sharpness of the cap stay open and are settled in #351.
 
-`dev/CONFIG-SPEC.md` gains one pointer line in section 9.5 and one in Appendix A; the sentences that this document supersedes are listed in its section 1. `.Rbuildignore` excludes the new file from the package. The `dev/DESIGN.md` entries that #296 asks for (section 9, the decisions; section 11, the stock-recruit question) are not here: they are in the design pull request.
+`dev/CONFIG-SPEC.md` gains one pointer line in section 9.5 and one in Appendix A, and section 5.9 now says that `share` may join elements of different versions in stage 1b too; the other sentences that this document supersedes are listed in its section 1. `.Rbuildignore` excludes the new file from the package. The `dev/DESIGN.md` entries that #296 asks for (section 9, the decisions; section 11, the stock-recruit question) are not here: they are in the design pull request.
 
 **Checked:** the pseudocode, written out in plain R, reproduces `opal_model()`'s spawning biomass, unfished trajectory, numbers and catch at age on Opakapaka, IO yellowfin and WCPO bigeye to rounding (7e-15 relative) at the start values; there the cap factor is 1, in the form of this document too. The two test files that read `CONFIG-SPEC.md` pass. In review, the likelihood formulas were run against `R/likelihoods.R` with 0.2.0's data: index to 3e-13, compositions to 6e-14; and the pseudocode reproduced a two-season Opakapaka exactly.
 

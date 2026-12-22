@@ -1,6 +1,6 @@
 # Notes: #296, `dev/ENGINE-SPEC.md`
 
-* Base: `upstream/dev` b69f483b. Head after the fix check: 7e05b9c188ba79bf77910f9077b4b428c0cd4379, on `296-engine-spec` and `tmp-296-review-fixes`.
+* Base: `upstream/dev` b69f483b. Head: aa99814d, on `296-engine-spec` and `tmp-296-review-fixes`.
 * Files: `dev/ENGINE-SPEC.md` (new; 54 rules; R51-R54 were added after the review and stand where they belong, so the numbers are not in order), `dev/CONFIG-SPEC.md` (two pointer lines: section 9.5, Appendix A), `.Rbuildignore` (one line).
 * Words: 8,563 by `wc -w`, which counts table bars and pseudocode; 7,381 without them. The *(proposed, #n)* markers and the decided/proposed tables of 13.1 added about 500. Before the review: 6,718 and 5,646. The additions could not be paid for in full: the `do_dynamics()` table, repeated reasons and half of 13.1 were cut.
 * Issue numbers of the held batch filled in: #360 `min_age`, #361 deviation map, #362 deviation window, #363 `opal_simulate()`, #364 zero-count cells, #365 MCMC without bounds, #366 prior machinery.

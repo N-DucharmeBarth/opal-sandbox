@@ -12,4 +12,4 @@ The multinomial figures are right as measured but not for the reason given. 0.2.
 
 The Dirichlet-multinomial figures stand: its counts are integers, with true zeros (36,403 of 43,446 cells on IO yellowfin).
 
-So skipping zero cells helps the multinomial only if the constant is no longer added to the data. Whether the default preset stops adding it is an open question of the engine specification (#296).
+Decision (2026-12-22, #296): the constant stays on both sides under the default preset too, because on the predictions alone it biases the fit. So the multinomial keeps every cell, and its saving is the one from the simpler density (-13.8% on IO yellowfin). Skipping zero cells applies to the Dirichlet-multinomial, and to a multinomial with the constant set to 0.

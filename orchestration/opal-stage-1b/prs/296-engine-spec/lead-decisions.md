@@ -19,4 +19,6 @@ The legacy preset keeps 0.2.0's behaviour in 2, 3, 5 and 6.
 
 **Question 1, answered 2026-12-22** (relayed by the parent): B for both presets, one factor per removal event; the 5% limit waived on Opakapaka; R53 kept; #351's MCMC test varies the cap's sharpness as well as the penalty scale. Written into R26-R29, R53 and 13.1.
 
-Open: 2, 3, 4, 6, 7.
+**Questions 2, 3, 4, 6, 7, answered 2026-12-22** (relayed by the parent): 2, the constant stays on both sides, the same form on each (option B, in proportion units); 3, 4, 6, 7 accepted. New principle: statistical correctness overrides computational gains unless explicitly overruled (R55). All eight are answered.
+
+Raised by checking the principle (13.2 of the specification; `statistics/`): the prior of a shared value is counted once per element; the Dirichlet-multinomial's data are rounded to integers.

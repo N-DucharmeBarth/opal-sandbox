@@ -889,3 +889,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 DECISION (home: ORCHESTRATION.md 'Current rules', next sandbox PR): USER wants a morning summary plus actions and decisions worked through one at a time, not overwhelming. MORNING.md collects them. User asleep: no messages unless blocked.
 - 2026-12-22 07:18 #296 second review: 1 blocking (penalty reads sum of fleet rates), fixes running; decision queued in MORNING.md.
 - 2026-12-22 I reproduced the penalty finding on dev b69f483b: opal_baseline, log B0 -0.05: objective +148.6, of which penalty 109.2; largest harvest rate at age 0.487.
+- 2026-12-22 07:29 #296 ready to open after PR 367 (7697b614). DESIGN section 11: penalty and q prior questions added (52b9f1d4).

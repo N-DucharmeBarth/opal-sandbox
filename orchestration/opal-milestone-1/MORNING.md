@@ -10,10 +10,13 @@ The user wants: a short summary of what happened, then actions and decisions wor
 
 ## Actions
 1. Read and merge opal PR 367 (design); ENGINE-SPEC waits for it.
-2. Merge PRs 353, 354, 355 once each is announced as ready.
+2. Then open the ENGINE-SPEC PR (branch 296-engine-spec at 7697b614, reviewed twice; use the standard open command with prs/296-engine-spec/pr-draft.md on claude/opal-stage-1b-orchestrator, milestone 'Stage 1b: new engine'). It does not wait for the decisions.
+2b. Merge PRs 353, 354, 355 once each is announced as ready.
 3. Post the corrections on #351 and #364 (one command).
 4. Delete the archived fork branches, as N-DucharmeBarth, if not done.
 
 ## Happened overnight
 
 * ENGINE-SPEC second review: pseudocode reproduces 0.2.0 exactly on three models; 1 blocking finding (decision 3), 10 should-fix, 7 nits; fixes running.
+* ENGINE-SPEC ready to open after 367. New small question for later, with #302: the default prior on the uncentred q also acts on B0 (0.13-0.27%); no decision needed yet.
+* #307 reference harness: independent tests passed, two small fixes, then the Opus review.

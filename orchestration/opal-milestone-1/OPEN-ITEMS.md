@@ -49,6 +49,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 ## For later stages
 
+* 0.2.x: `simulate()` cuts off the fraction of a multinomial sample size (34.99997 gives 34 fish on Opakapaka). The new engine rounds (#300, #363); a fix or a sentence in the 0.2.x help is for the 0.2.4 orchestrator to propose.
 * Stage 5: the double normal's joiners (age-based curves differ by up to 0.0016 with the step length); conditional draws for correlated deviations with fixed elements in `simulate()`.
 * Stage 6: the penalty for catch not taken under `"pope"`. Stage 7: order of spawning and settlement at one fraction.
 * #365: scales that respect natural limits (steepness on 0.2 to 1) before MCMC without bounds.

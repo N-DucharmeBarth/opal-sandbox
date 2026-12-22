@@ -37,4 +37,4 @@
 314	2027-02-08	2027-02-12	1b step 3: Newton steps after the fit (cut first if late)
 309	2027-02-15	2027-02-22	1b step 4: remove the 0.2.0 engine, contract v7
 306	2027-02-19	2027-02-26	1b step 4: validation, case studies, docs
-340	2027-02-19	2027-02-26	1b step 4: io-yft random effects and MCMC, revisited after #309
+340	2027-02-01	2027-02-26	1b: reference fits on the 0.2.0 engine by 12 Feb (before #309), revisited after it

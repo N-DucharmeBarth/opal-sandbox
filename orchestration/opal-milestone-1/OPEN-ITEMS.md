@@ -1,19 +1,55 @@
 # Open items across all work streams
 
-One list, so nothing depends on a session's memory. Checked at every merge and at the start of each wave. Remove a line only when its "done when" holds. Last audit: 2026-12-22.
+One list, so nothing depends on a session's memory. Checked at every merge and at the start of each wave. Remove a line only when its "done when" holds. Last audit: 2026-12-22, at the wave 3 close-out. Finished lines are in this file's git history.
 
-| Item | Where it is now | Done when | Owner |
-| --- | --- | --- | --- |
-| DESIGN.md amendments, engine and 1b (11 entries) | `handover-review/design-amendments.md` on `claude/opal-milestone-1-handover-review` | merged in opal `dev/DESIGN.md` | orchestrator drafts, user opens the PR |
-| DESIGN.md proposals, wave 3 (engine readability, diagnostics-forward, simulation and OSA for every model, form registry, phased random effects, runtime cache, sdreport cost, ...) | README, "End-of-wave 3 DESIGN.md proposals" | same PR | same |
-| Records only on job branches (engine study, handover review, #320 reports, 0.2.3 wave, this folder since wave 2) | `claude/opal-*` branches | merged to sandbox `main` by PR | orchestrator, needs the user's OK |
-| Gemini reviews of PRs 353, 354, 355 | user's desktop | triaged, fixed, checked, merged | user, then orchestrator |
-| Fork branch deletion (59) | `fork-archive/delete-tmp-branches.sh` | script run as N-DucharmeBarth | user |
-| Remaining fork `tmp-*` branches | fork | deleted after PRs 353-355 merge | user |
-| Wave 3 clean-up: workflow re-evaluation, project README, status update | not started | sent to the user | orchestrator |
-| Benchmark baseline refresh | not started | decided and, if needed, run | orchestrator proposes |
-| #320 gaps and remaining part 1 findings as 1a wave issues | `replication/summary.md`, `handover-review/report-part1.md` | posted or marked as covered | orchestrator |
-| #338 port to `main` | on `dev` through PR 346 | released in 0.2.4 | 0.2.4 orchestrator |
-| #303 text quotes 0.06 s per ADREPORTed value; measured: fixed 10-17 s re-tape plus about 2 ms per value | found by the #296 check | comment posted on #303 | orchestrator drafts, user posts |
-| Stray comma, shared engine document, intro | Claude Doc | fixed | user or orchestrator |
-| CLAUDE.md snapshot note for DESIGN.md | CLAUDE.md says last refreshed 2026-12-10 | refreshed after the DESIGN PR | orchestrator |
+## With the user
+
+| Item | Done when |
+| --- | --- |
+| Merge PRs 370, 371, 372, 374 when their checks are green | merged |
+| Gemini review of ENGINE-SPEC (#296, 14d5618c), started 2026-12-22 | report pasted |
+| What blue shark needs in April from the initial state over one cycle (stage 9) and MSY for two sexes | decided after 0.2.4 (DESIGN section 11) |
+| Credit audit of existing opal code (below): scope | proposed by the orchestrator, agreed |
+
+## With the top-level orchestrator
+
+| Item | Where it is now | Done when |
+| --- | --- | --- |
+| CONFIG-SPEC docs PR (decisions, lifecycle condition ids, Appendix A) | fork `config-spec-wave-3`, being written | merged |
+| Workflow re-evaluation, project README, status update | being written | sent to the user |
+| Benchmark baseline refresh: several measures improved beyond tolerance | CI messages on `dev` | decided and, if needed, run |
+| #320 gaps and the remaining part 1 findings as issues of the last stage 1a wave | `replication/summary.md`, `handover-review/report-part1.md` | posted or marked as covered |
+| Engine report and shared document repeat the wrong #364 attribution and have a stray comma in the intro | `engine-study-plan.md`, Claude Doc | both corrected |
+| Board dates of #340 (reference fits by 12 February, before #309) | `schedule/dates.tsv` changed | `set-dates.sh` run by the user |
+| Credit audit: which existing functions and texts of opal came from SS3, MULTIFAN-CL, papers or packages without a citation (user rule, 2026-12-22) | not started | issue or docs PR |
+| SS3 converter and its guide say that opal's Dirichlet-multinomial has its constant on the predictions only | with #300 | in the guide |
+
+## With the 0.2.4 orchestrator
+
+| Item | Where it is now | Done when |
+| --- | --- | --- |
+| #369: message where rounding changes composition data | written, in review | merged |
+| #338: port to `main` | on `dev` | released in 0.2.4 |
+| `opal_check()` message on the bias adjustment says 1; for a deviation shared by m steps it is 1/m | PR 370 or the release PR | corrected |
+| `_test-times.csv` rows of 370, 372, 374 | release PR | added |
+| Help of `opal_profile()` and `opal_mcmc()`: the infeasible-catch penalty adds the fleets' rates and can set the lower limit of B0 | proposed | in the release PR or declined |
+
+## With the stage 1b orchestrator
+
+| Item | Where it is now | Done when |
+| --- | --- | --- |
+| Default prior on the uncentred q, SD 5: ENGINE-SPEC R38 and DESIGN section 9 | with the Gemini findings on #296 | in the #296 PR; tested on real models in #302 |
+| #361: bias adjustment of deviations shared by several steps or ages, derived and tested; then lift the refusal of 0.2.4. Return shape of `methot_taylor_ramp()` | ENGINE-SPEC | in the #361 PR |
+| #373: `init_from()` does not carry an adjusted bias adjustment | posted | with #361 |
+| #300: a half-integer sample size can round the other way when an imported Dirichlet-multinomial model is recomputed (io_yft: 15 of 1114 samples). Goes away for the default preset with unrounded data | in `dev`, not released | legacy preset checked in #300 |
+| Residuals of random-effect fits with the Dirichlet-multinomial: in a stand-alone test with opal's settings the last bin with fish of every sample has a non-finite residual, also for whole counts | `prs/design-wave-3/dm-obs-residuals-test.R` | reproduced with `opal_osa()`, then an issue |
+| `simulate()` ignores lambdas and penalties; shared random deviations are drawn separately | documented in PR 370 | decided with `opal_simulate()` (#363) |
+| `inst/extdata/assessment_example.rds` has the old `include` flag | nothing reads it | regenerated with the v7 rebuild (#309) |
+| Questions from the Gemini reviews: selectivity versions across stages 5 and 11a; survival deviations by age and step | ENGINE-SPEC 13.2 | answered there or in an issue |
+
+## For later stages
+
+* 0.2.x: `simulate()` cuts off the fraction of a multinomial sample size (34.99997 gives 34 fish on Opakapaka). The new engine rounds (#300, #363); a fix or a sentence in the 0.2.x help is for the 0.2.4 orchestrator to propose.
+* Stage 5: the double normal's joiners (age-based curves differ by up to 0.0016 with the step length); conditional draws for correlated deviations with fixed elements in `simulate()`.
+* Stage 6: the penalty for catch not taken under `"pope"`. Stage 7: order of spawning and settlement at one fraction.
+* #365: scales that respect natural limits (steepness on 0.2 to 1) before MCMC without bounds.

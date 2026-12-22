@@ -13,6 +13,8 @@ The follow-up to #337 step (b) (PR 345), on the plot record #342 added. Everythi
 
 Closes #337.
 
+* **Review fixes (Gemini, round 2).** `opal_estimates(fit, cfg)` also checks the fit's recorded fleets, `dt` and length units (a wrong `dt` scaled every age estimate); a record that `opal_update(map =)` made stale (fleets that share a version no longer sharing their map row or fixed values) is not used, so the fit has engine labels; a fallback row has `version = NA`; a configuration the engine cannot run gives `opal_estimates_config`. `opal_setup()` keeps the adapter's per-fleet selectivity versions, which the record uses (one derivation instead of two; this also covers `by_partitions()` and age fleets).
+
 ## Tests added or changed (review S4)
 
 The tautology is gone. New tests: the compare label with a second fit whose `par_sel[3]` is shifted by a known amount (`fleet_3:peak`), `NA` when the largest difference is `log_B0` or the reference has no record, the same columns in every case (rbind-able); `summary()` and its print with a current at-bounds record (mocked validation); the age-selectivity record path on the legacy io-yft age fit (`dt` 0.25, grid mean 3.625 yr, `opal_estimates(fit)` equals `opal_estimates(fit, cfg)`). Mutants checked: age grid without `* dt`, print back to engine names, label set to `NA` each fail a test.
@@ -20,6 +22,8 @@ The tautology is gone. New tests: the compare label with a second fit whose `par
 The extended-tier test `test-io-yft-new-interface-refined.R` read the article's chunk `r-plot` to build C2 and the model list; that set-up is now in `r-cpue`, and the test evaluates that chunk. Two cheap tests (a fit without the record keeps engine names, in the estimates and at bounds) no longer skip on CRAN.
 
 ## Numerical impact
+
+The Gemini fixes change no objective, gradient or estimate: on the opaka quickstart and the io-yft age-selectivity fit the objective and gradient at the start values, and the opaka fit's parameters and objective, are identical to dev's.
 
 - [x] No change to model output
 
@@ -56,6 +60,7 @@ Under `# opal (development version)`:
   parameters at their bounds by slot, with their value in natural units, and
   `opal_compare(parameters = TRUE)` always adds `largest_diff_label` (`NA`
   where it does not apply).
+- `opal_estimates()` also checks the fit's recorded `dt`, length units and fleets against a supplied `cfg`, and does not name the selectivity parameters of a fit whose map was changed to un-share fleets of one version (`opal_update(map =)`).
 - Articles: the yellowfin cross-model comparison shows the fits to the data
   before B0 and stock status, the yellowfin interface article plots CPUE
   before spawning biomass, and the quickstart puts the diagnostics before the

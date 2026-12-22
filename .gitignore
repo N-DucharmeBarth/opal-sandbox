@@ -209,3 +209,8 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 !orchestration/*/release/
 !orchestration/*/release/*.md
 !orchestration/*/release/*.[rR]
+
+# wave evaluations, status texts and figures
+!orchestration/*/wave-*/
+!orchestration/*/wave-*/*.md
+!orchestration/*/wave-*/*.sh

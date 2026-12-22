@@ -295,3 +295,155 @@ in `opal_fit()`'s details so users can muffle the message with
 The time differences are within run-to-run noise in this container.
 
 Not re-run: R CMD check, and io-yft.
+
+## Fix check (2026-12-22): Gemini fixes, fork `tmp-355-gemini-fixes` at `3068ec8d` (one commit on `3dd4f8a3`)
+
+Scope: the diff (`R/opal-compare.R`, `R/opal-fit.R`, `R/opal-lifecycle.R`,
+`R/opal-object.R`, two Rd files, `test-attach-random-start.R`,
+`_test-times.csv`) and the callers it touches. Each fix was reverted once;
+only the touched test files were run. Scripts are in the session scratchpad
+(`g1.R`, `timing.R`, `mut/run-g.sh`).
+
+**Verdict: go.** No objective, gradient or estimate changes:
+- On the small random-effect model, the plain and the retried (mocked first
+  failure) `fit` are `identical()` between `3dd4f8a3` and `3068ec8d`
+  (`opt`, `parameters`, `last_par_best`, the record).
+- On opakapaka (fixed effects, and `rdev_y` random), the `fit` and its
+  identity are `identical()` to dev `b69f483b`, with the same serialized
+  size.
+
+Two test gaps (should-fix, not blocking) and one pre-existing crash follow.
+
+### Question 1: the new class `opal_attach_eval_error`
+
+**Other paths to `opal_fit(data = , obj = )`.** In the package the only
+caller is `.opal_attach_fit()` (`R/opal-lifecycle.R:174`). `opal_from_fit()`
+goes through `opal_fit_object()`, not the constructor. No `dev/`,
+`data-raw/` or vignette script calls it. For an external caller of the
+legacy constructor, only the condition's class changes, from
+`simpleError` to `c("opal_attach_eval_error", "opal_condition", "error",
+"condition")`. The message is identical and the call is `NULL` in both
+(verified directly on a non-reproducing `opt`). `tryCatch(error = )` and
+`expect_error("does not reproduce")` (`test-opal-fit.R:145`,
+`test-random-effect-validation.R:235`, `test-blas-check.R:116`) behave as
+before. No test checks for `simpleError`.
+
+**Is every evaluation failure that should be retried in the class?** Yes:
+- A NaN or Inf objective at `opt$par` is classed (`R/opal-fit.R:691`).
+- A finite value that does not reproduce `opt$objective` is classed
+  (`:700`).
+- An error thrown inside `fn()` of a random-effect runtime never reaches
+  the constructor as an error. TMB's Laplace `ff()` runs the inner solve,
+  and the `random.start` evaluation, inside `try()` and returns NaN.
+  Verified: a `random.start` that calls `stop()` makes `fn()` return
+  `NaN`, which is then the classed non-finite case.
+- For fixed-effect runtimes an error inside `fn()` propagates unclassed.
+  Those runtimes never get a `random_start`, so this is as on dev.
+- The one remaining post-evaluation check, "did not retain a complete
+  finite best parameter vector", is unclassed. It needs a finite objective
+  with non-finite modes, which cannot happen after a finite Laplace
+  evaluation; leaving it unclassed is right.
+
+**Mutations of the class:**
+- G1, catch `error` again: caught (3 failures).
+- G2, non-finite error unclassed: caught by the end-to-end test.
+- **G3, "does not reproduce" error unclassed: survives** (finding R2-1).
+
+### Question 2: `opal_compare(what = "fit")` and atomic records
+
+Yes on both counts. On dev `b69f483b`, on `3dd4f8a3` and on `3068ec8d`,
+`opal_attach_fit(x, opt, check = FALSE, diagnostics = list(optimisation =
+"custom"))` makes `opal_compare(a = att)` (default `what`, i.e.
+`c("fit", "diagnostics")`) and `what = "fit"` fail with "`$` operator is
+invalid for atomic vectors". The failure is in `.opal_fit_columns()`'s
+gradient fallback (`R/opal-compare.R:24`), which runs only for a fit
+without a stored check, so with `check = TRUE` `what = "fit"` works.
+`what = "phases"` and `opal_phase_records()` fail on the same record on
+all three, with or without a check (`R/opal-compare.R:310`, `o$phases`).
+
+| record | what | dev | `3dd4f8a3` | `3068ec8d` |
+| --- | --- | --- | --- | --- |
+| `list(optimiser = "custom", elapsed = 12.5)` | diagnostics | ok | ok, `attach_retried` FALSE | ok, NA |
+| `list(elapsed = 12.5, attach = "external")` | diagnostics | ok | **error** (introduced by this PR) | ok, NA |
+| `"custom"` (atomic) | diagnostics | error | error | ok, NA |
+| `"custom"`, `check = FALSE` | fit, and default | error | error | **error** |
+| `"custom"` | phases, `opal_phase_records()` | error | error | error |
+
+Should the guard go in this PR? The `what = "fit"` guard: yes, as a nit.
+The failure predates the PR, but the PR's new test is titled "does not
+fail on odd records" and its SF1 fix was about `opal_compare()`. As it
+stands, the default `opal_compare()` call still fails on the very record
+the test feeds to `what = "diagnostics"`. One line in `.opal_fit_columns()`:
+
+```r
+o <- fit$fit$diagnostics$optimisation; .opal_scalar(if (is.list(o)) o$max_gradient, NA_real_)
+```
+
+and add `what = "fit"` (or the default) to that test with `check = FALSE`.
+The `what = "phases"` / `opal_phase_records()` guard is not about the
+retry; leave it for OPEN-ITEMS, or add the same `is.list()` test at
+`:310` if the worker prefers.
+
+### Findings
+
+**R2-1 (should-fix, test only). The "does not reproduce" trigger is not tested in the class (mutation G3 survives).**
+This is the trigger measured in round 2: opakapaka with `inner.control`
+`maxit = 2`, where the fresh attach gives a finite but different
+objective. If `R/opal-fit.R:700` lost its class, a non-reproducing attach
+would no longer be retried, and every test would still pass. The
+end-to-end test only produces the non-finite case. Fix, one expectation
+(in "an invalid optimiser result is not retried", say):
+
+```r
+expect_error(opal_fit(data = s$x$data, obj = opal_rtmb(s$x, fresh = TRUE),
+  opt = within(s$opt, objective <- objective + 1)), class = "opal_attach_eval_error")
+```
+
+**R2-2 (should-fix, test only). The SF2 wiring is not tested (mutation G4 survives).**
+"a retry starts every random.start expression from the given modes" calls
+`.opal_runtime_reset_random()` directly. If `build_runtime()` went back to
+setting only `last.par.best` and `last.par`, every test would still pass,
+because the end-to-end test's `random.start` falls back to
+`last.par.best[random]`. Fix: in the end-to-end test, change the
+expression's `else` branch to `par[random]` (or `last.par1[random]`). The
+retry then succeeds only if `build_runtime()` sets the shared slots.
+
+**Nit R2-3.** Mutation G11 survives: nothing tests the guard
+`if (all(is.finite(modes))) modes` in `.opal_optimise_attach()`. It
+matters now that `random_start` is checked before the first attempt:
+without it, non-finite modes would stop a fit whose first attach would
+have succeeded. Such modes are hard to reach after a converged
+`nlminb()`, so a test is optional.
+
+### Mutations (files `attach-random-start`, `opal-compare`, `attach-diagnostics`, `blas-check`, `opal-fit`; 307 expectations, unmutated 0 failures)
+
+| Mutation | Result |
+| --- | --- |
+| G1 retry on any `error` | caught |
+| G2 non-finite error unclassed | caught |
+| G3 "does not reproduce" unclassed | **survives** (R2-1) |
+| G4 `build_runtime()` sets only `last.par.best` and `last.par` | **survives** (R2-2) |
+| G5 `env$par[random]` not set in the reset | caught |
+| G6 no `is.list()` guard in `.opal_diagnostic_columns()` | caught |
+| G7 `attach_retried` back to `isTRUE()` | caught |
+| G8 `random_start` not checked before the first attempt | caught |
+| G9 `gc()` not silenced | caught |
+| G10 full multi-line error in message and record | caught |
+| G11 no finite-modes guard | survives (nit R2-3) |
+
+### Other checks
+
+- `.opal_runtime_reset_random(object, start)` writes the modes into
+  `env$par[random]` of the retry runtime, and that runtime is the one
+  cached for the fit. Nothing reads the configured random effects from a
+  cached fitted runtime: resets without a start run only on newly built
+  unfitted runtimes, and `.opal_refit_runtime()`, jitter centres and the
+  stored-fit rebuild all build new runtimes. `parList()` takes the fixed
+  part from `env$par`, which is unchanged. Clean.
+- Without a start the reset is the same as before (the touched tests and
+  the `#261` path are unchanged; plain fits are identical to dev).
+- `test-attach-random-start.R`: 51 expectations, 0 failures, 0 skips,
+  6.2 s (11 s wall), matching its new `_test-times.csv` row (6.3, 6.2, 51).
+  It no longer uses opakapaka.
+- Not run: the full suite and R CMD check (out of scope here; the worker
+  reports them).

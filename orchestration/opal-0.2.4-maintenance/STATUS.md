@@ -13,6 +13,7 @@
 * 2026-12-22: parent's correction (kickoff d6b522d): two-worker tests for every code PR except #357, workers Sonnet, reviewers Opus. A and B had started on Opus and are kept; C and the release worker will be Sonnet. One Sonnet spec-test author covers #356, #358 and #349 (`brief-spec-tests-ab.md`); #359 gets its own once its design is accepted.
 * 2026-12-22: parent: up to 3 Gemini reviews at once; every Gemini prompt states R 4.6.2 (README, "Gemini prompts").
 * 2026-12-22: user rule for the project board: an issue is "In progress" only once a worker runs on it or its PR is open. **Send the parent one line with the issue number(s) at every worker start.** Sent for #356, #358, #357, #349; still to send: #359, and #338 when the release port starts.
+* 2026-12-22: spec tests written: tmp-356-spec-tests 8862da0a (#356 10, #358 13), tmp-349-spec-tests c3ef62d6 (10). The author found an error in #358's premise before review: `io_yft_age_sf_fit.rds` has fixed initial deviations and no vector, so a plain default of 1 breaks it (confirmed). Worker A had solved it independently; ruling in `prs/356-recruitment-deviations/design-accepted.md`. Tell the parent with PR A: this departs from the issue text.
 
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |

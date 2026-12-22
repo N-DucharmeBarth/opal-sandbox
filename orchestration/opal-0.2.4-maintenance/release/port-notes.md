@@ -15,3 +15,4 @@
 * `NAMESPACE`: add only the two new exports. Regenerate `man/`.
 * The review fixes add one more test that needs dev-only code (10 in total); see "Fix check" in `prs/359-bias-adjustment/review.md`.
 * **#357, Gemini fixes**: S2 (`n_len` check), S3 (help, test) and N2-N4 go to `main`; B1, S1 and N1 are dev-only code (`opal_from_legacy()`, `opal_setup()`).
+* **#356 and #358, Gemini fixes**: all but the `opal_multistart()` retry handler context (#355, dev only) and the configuration sequence in the message go to `main`.

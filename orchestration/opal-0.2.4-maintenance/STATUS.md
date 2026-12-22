@@ -62,6 +62,8 @@
 
 * 2026-12-22: Gemini on PR B: 1 blocking, 3 should-fix, 4 nits, 3 questions (`gemini-review.md`, `gemini-triage.md`); all fixes accepted, on `tmp-357-gemini-fixes`. The suites of PR B and of the combined tree wait for the fixes; those of A and C run now.
 
+* 2026-12-22: Gemini on PR A: 0 blocking, 3 should-fix, 5 nits, 4 questions (`gemini-review.md`, `gemini-triage.md`); fixes on `tmp-356-gemini-fixes`, rebased on dev. Its suite is rerun after the fix check.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

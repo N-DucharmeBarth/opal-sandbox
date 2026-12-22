@@ -4,9 +4,9 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Where it is now | Done when | Owner |
 | --- | --- | --- | --- |
-| DESIGN.md amendments, engine and 1b (11 entries) | `handover-review/design-amendments.md` on `claude/opal-milestone-1-handover-review` | merged in opal `dev/DESIGN.md` | orchestrator drafts, user opens the PR |
+| DESIGN.md amendments, engine and 1b (11 entries) | being drafted on `design-wave-3` (from `handover-review/design-amendments.md`) | merged in opal `dev/DESIGN.md` | orchestrator drafts, user opens the PR |
 | DESIGN.md proposals, wave 3 (engine readability, diagnostics-forward, simulation and OSA for every model, form registry, phased random effects, runtime cache, sdreport cost, ...) | README, "End-of-wave 3 DESIGN.md proposals" | same PR | same |
-| Records only on job branches (engine study, handover review, #320 reports, 0.2.3 wave, this folder since wave 2) | `claude/opal-*` branches | merged to sandbox `main` by PR | orchestrator, needs the user's OK |
+| Records only on job, worker and reviewer branches | sandbox PR 38 (`claude/records-to-main`) | PR merged; 0.2.4 and 1b records follow at their wave ends | user merges |
 | Gemini reviews of PRs 353, 354, 355 | user's desktop | triaged, fixed, checked, merged | user, then orchestrator |
 | Fork branch deletion (59) | `fork-archive/delete-tmp-branches.sh` | script run as N-DucharmeBarth | user |
 | Remaining fork `tmp-*` branches | fork | deleted after PRs 353-355 merge | user |

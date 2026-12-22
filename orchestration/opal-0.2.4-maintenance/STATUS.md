@@ -124,6 +124,8 @@
 
 * 2026-12-22: PR C ready again: 359-bias-adjustment at d032b966 (user decisions in, rebased on 3c0a5322; dev has since gained only #367, documents). Suite at 5272f824: 106 files, 14351 passed, 0 failed, 21 skipped; check without tests 0/0/2 at the head; merge-tree clean with dev, 356, 357, 369. Sent to the parent.
 
+* 2026-12-22: #367 merged (dev 2156b980). The `init_from()` draft is posted as #373; #369 is in the 0.2.4 milestone. 359 and 369 go on the new dev with their next push.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

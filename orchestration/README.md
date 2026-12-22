@@ -7,7 +7,7 @@
 | `opal-stage-1b/` | Stage 1b plan and issue drafts | running; live copy on `claude/opal-stage-1b-orchestrator` |
 | `opal-0.2.1-maintenance/`, `opal-0.2.2-maintenance/`, `opal-0.2.3-maintenance/` | Maintenance releases | done |
 | `opal-0.2.4-maintenance/` | Maintenance release | running; on `claude/opal-0.2.4-orchestrator` until the wave ends |
-| `opal-catch-method-research/`, `opal-project-board/`, `sandbox-17/` | Earlier jobs | done |
+| `opal-doc-5-opal-0.2.0-vignettes/`, `opal-catch-method-research/`, `opal-project-board/`, `sandbox-17/` | Earlier jobs | done |
 
 Running jobs work on their own branch and merge here at the end of each wave (`opal-patches/ORCHESTRATION.md`, "Recording decisions").
 

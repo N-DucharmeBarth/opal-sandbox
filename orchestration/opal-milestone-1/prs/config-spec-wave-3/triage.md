@@ -32,3 +32,4 @@ It found B1, B2, B3, S1, S2 and N1 of the Claude review again, and more:
 | Question 5 catalogue test over all ids | with #348 |
 
 Fixes: bb07c6bf on `tmp-376-review-fixes` (rebased on dev 1e212697).
+Fix check: go; four wording points taken. PR branch moved to af6b54eb.

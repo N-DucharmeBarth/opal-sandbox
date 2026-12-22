@@ -54,6 +54,8 @@
 
 * 2026-12-22: PR C review at aba5b31d: 0 blocking, 3 should-fix, 5 nits, 2 design questions (`review.md`, `review-triage.md`); suite 13962 passed, 0 failed, 21 skipped; check 0/0/2 notes, its tests 13919 passed, 0 failed. S1: `opal_bias_adjust()` did not iterate with its default arguments. S3: refused when a recruitment lambda is not 1. Fixes by worker C on `tmp-359-review-fixes`. LEFTOVER (user, later): the corrected formula for lambdas other than 1 and for shared deviations.
 
+* 2026-12-22: PR C review fixes at tmp-359-review-fixes 5ed4c82c (nine touched files 0 failed; check without tests 0/0/2 notes). The defaults now settle. Shared deviations: B0 1.8 % high for pairs on opakapaka (documented). Fix check with a full suite run started.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

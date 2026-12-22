@@ -46,3 +46,11 @@ no conflicts with `337-followup` 05256d34, `347-setup-start-messages` df3bee12, 
 * Also: one test of the year indexing (fails at 255c6fbb) and the `composition_no_catch` row of CONFIG-SPEC.
 * Checks at aba5b31d are in `pr-draft.md`. Full suite not run at this commit (left to the review).
 * Scripts in the scratchpad `c/`: `t.R` (test files), `tbase.R` (against `dev`), `n69.R` (io_yft count).
+
+## Review fixes (2026-12-22)
+
+* 5ed4c82c on `tmp-359-review-fixes` (from aba5b31d). The PR branch is not moved.
+* S1 `.opal_bias_refit_args()`, `.opal_bias_gradient_tolerance()`; S3 `.opal_bias_check_prior()` (class `bias_adjust_prior`; a prior with lambda 0 is refused too, as the ruling says any prior); S2, N2 in place; N1, N3 in the help.
+* New tests: `tests/testthat/test-bias-adjustment-defaults.R`.
+* N3 script: scratchpad `c/n3.R`; help example check: `c/ex.R`; run against aba5b31d: `c/taba.R` with `c/base-aba/`.
+* Open: the `opal_setup()` message still names `opal_bias_adjust()` when a lambda or prior would make it refuse. Corrected formula for lambda L and shared deviations: leftover, user decides.

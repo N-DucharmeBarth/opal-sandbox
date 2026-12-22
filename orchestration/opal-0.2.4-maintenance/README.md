@@ -26,3 +26,17 @@ Worker (Sonnet; A and B are Opus, started before the correction) and spec-test a
 ## Gemini prompts (parent, 2026-12-22)
 * Up to 3 Gemini reviews can run at once: hand each PR over when it is ready, without waiting for another.
 * Every `gemini-review-prompt.md` has this in its setup lines: "Use R 4.6.2 (the version opal's CI and the sandbox use)".
+
+## Recording decisions (user rule, 2026-12-22)
+Rules: `opal-patches/ORCHESTRATION.md`, "Recording decisions" and "Current rules" (branch `claude/records-to-main` until its PR merges). For this wave:
+* log each decision in STATUS as `DECISION` with its home, and record it there the same day;
+* a devlog entry on sandbox `main` after each merged PR, and one at the end of the wave;
+* send the parent every decision or leftover without a home, for `OPEN-ITEMS.md`;
+* at the end of the wave, a PR brings this folder (notes, reviews, reconciliations) to sandbox `main`.
+
+| Decision | Home |
+| --- | --- |
+| #358: absent `init_bias_adj_a` is 1, or 0 when the model's map fixes every initial deviation | NEWS and `?get_initial_numbers`, `?opal_check` in PR A; `dev/CONFIG-SPEC.md` if it states a default for data lists; devlog at the merge |
+| #357: the length grid is filled from the bin start, width and count | NEWS and help pages in PR B |
+| #349: `include` is FALSE for a bin without a residual | NEWS and `?opal_osa` in PR B |
+| #359: `opal_bias_adjust()` is a verb, not an `opal_fit()` argument; values are never changed by default | NEWS, help pages and `dev/CONFIG-SPEC.md` (setup message) in PR C |

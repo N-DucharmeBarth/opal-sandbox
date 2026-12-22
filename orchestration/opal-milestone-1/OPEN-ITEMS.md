@@ -22,5 +22,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | #364: the multinomial saving does not come from skipping zero cells (0.2.0 adds a constant to the data, so no cell is zero) | `issue-draft-comment-364.md` on `claude/opal-stage-1b-orchestrator` | comment posted | user |
 | Engine report and shared document repeat the #364 attribution | `engine-study-plan.md`, Claude Doc | both corrected | orchestrator |
 | Double-normal joiners: note in the documentation that the age-based curve depends slightly on the step length (up to 0.0016) | decided 2026-12-22 | in CONFIG-SPEC section 10 (docs PR after PRs 353 and 354), DESIGN section 11 and the help page; looked at in stage 5 | orchestrator |
+| #351: the posted comment recommends the rejected bound | `orchestration/opal-stage-1b/issue-draft-comment-351.md` on `claude/opal-stage-1b-orchestrator` | correction posted, together with the #364 one | user |
+| DESIGN section 11: a softer cap must keep legacy fits (invariant 4); at sharpness 50 it acts from a rate of about 0.6 | with the next DESIGN commit | in PR 367 | orchestrator |
 | Stray comma, shared engine document, intro | Claude Doc | fixed | user or orchestrator |
 | CLAUDE.md snapshot note for DESIGN.md | CLAUDE.md says last refreshed 2026-12-10 | refreshed after the DESIGN PR | orchestrator |

@@ -16,7 +16,7 @@ Figures and sources: `figures.md`. Costs are the tool's list-price estimates in 
 
 1. **Gemini straight after the pre-PR review; no second Claude review** for code PRs. Documentation and test-only PRs keep one Claude review.
 2. **Memory, extended tests and timing before the review.** The worker runs the memory benchmark cases it can affect and the extended tests, and puts the numbers in the notes.
-3. **A fresh orchestrator per wave.** The rule exists and was not followed: this session has run since 10 December. The next one starts from the files. The CI reader is also replaced each wave; the present one re-reads about 660,000 tokens of its own history for each check.
+3. **A fresh orchestrator per wave.** The rule exists and was not followed: this session has run since 13 December. The next one starts from the files. The CI reader is also replaced each wave; the present one re-reads about 660,000 tokens of its own history for each check.
 4. **Separate test authors only where rules can be tested**: new statistical rules, new user-facing functions, engine code. Not for small fixes.
 5. **One PR at a time edits a shared specification table.** Other PRs put their rows in `pr-draft.md`, and the documentation PR at the end of the wave adds them.
 

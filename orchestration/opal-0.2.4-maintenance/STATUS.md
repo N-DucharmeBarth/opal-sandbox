@@ -92,6 +92,8 @@
 
 * 2026-12-22: PR C fix check 2 at 83a30aec: 0 blocking, 1 should-fix (setup message advises opal_bias_adjust() where another parameter is random), 6 nits. The rule for b is confirmed by the reviewer's own calculation (within 3e-8). Worker C fixes all seven; the combined-tree suite waits for that head.
 
+* 2026-12-22: PR C G1-G7 fixed at tmp-359-gemini-fixes 8f0ec052; last fix check by reviewer C and the suite on the combined tree (dev + 354 + 356 + 357 + this) running. New conflict with 354 in `R/opal-validation.R`: keep 354's side (it holds `.opal_diagnose_start()`; the shared helper is identical).
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

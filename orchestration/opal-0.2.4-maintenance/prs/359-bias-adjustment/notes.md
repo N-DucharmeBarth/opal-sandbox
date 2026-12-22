@@ -62,3 +62,10 @@ no conflicts with `337-followup` 05256d34, `347-setup-start-messages` df3bee12, 
 * N6 `$` matching: changed, but no behaviour differed (`first_yr` absent partial-matches `first_yr_catch`, which also gives 1), so no test.
 * With `verbose >= 1` the refits of `opal_bias_adjust()` now print "check not run", and `check_args = list(stop_on_failure = TRUE)` stops on the last refit only.
 * Scripts in the scratchpad `c/`: `gem/repro*.R` (reproductions), `gem/q3.R` (one check against one per refit), `time.R`, `tnew.R` with `base-new/` (new tests at c6fe6d5f).
+
+## Fix check 2, G1-G7 (2026-12-22)
+
+* 8f0ec052 on `tmp-359-gemini-fixes`, one commit on 83a30aec. The PR branch is not moved.
+* G6: the refits no longer print "check not run" when the check runs at the end (supersedes the line above).
+* G2: the CONFIG-SPEC edits reported for 83a30aec never ran: they were in one command with an `rm -rf` that a safety check refused, and the re-issued command left them out. Added now. The round-4 report also said an unknown `check_args` name stopped before any refit; it did not until this commit.
+* G4: `.opal_check_thresholds()` and `.opal_diagnose_tolerances()` hold opal_check()'s rules. The second has #347's name and body; merging #347 leaves one trivial conflict (take theirs).

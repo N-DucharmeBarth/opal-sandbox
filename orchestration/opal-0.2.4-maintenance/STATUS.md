@@ -74,6 +74,8 @@
 
 * 2026-12-22: full suite of PR A at 7204ac15 (on dev 0163d856): 95 files, 1342 tests, 13896 passed, 0 failed, 21 skipped. The G1 fix comes after it: the import and setup files are rerun then.
 
+* 2026-12-22: PR B fix check 2 clean (2 nits, done by me): tmp-357-gemini-fixes 8d05d4b9. Its suite, merged with dev, runs at 53015712; the import and grid files pass at the head. The PR branch moves after the suite.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

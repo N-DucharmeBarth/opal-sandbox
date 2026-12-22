@@ -147,3 +147,60 @@ Stored fits written at base without `len_mid` (plain, `len_upper` one longer, `n
 * **N7. `R/length-grid.R:19`**: the edited comment line is over 100 characters; rewrap it.
 
 **Runs, one R job at a time.** `length-grid`, `osa-residuals`, `data-accessors` and `biological-validation`: 370 expectations, 0 failed. No full suite: the fix changes one branch of the fill, reached only by lists without `len_mid`. I did not repeat the `R CMD check` without tests that `pr-draft.md` reports at this commit. Apart from N6, `pr-draft.md` agrees with the code.
+
+## Fix check 2 (Gemini) (a4654576..1b64fd0f on `tmp-357-gemini-fixes`, 2026-12-22)
+
+**Clean: 0 blocking, 0 should-fix, 2 nits.** The later documentation-only commits on the branch are not part of this check.
+
+### 1. B1, the import (verified)
+
+I ran each list through import, `opal_setup()`, build, `opal_estimates()`, and a rebuild with `cfg$legacy` dropped, at b69f483b and at 1b64fd0f. The lists are variants of `opaka_quickstart_inputs()`.
+
+| List | b69f483b | 1b64fd0f |
+| --- | --- | --- |
+| Gemini 1 (last bin wider), 2 (one shifted edge), 3 (`len_upper` too long) | import, then a raw error at build | refused at import, naming the vector |
+| Gemini 4 (`n_len`, `len_bin_width` or `len_bin_start` missing) | raw or misleading error | refused at import, naming the field |
+| Right `len_mid`, both edges shifted | builds 67575.969, silently 67665.472 once `cfg$legacy` is recomputed | refused, naming both edges |
+| Any of the three vectors missing, the rest uniform (7 lists), and `len_mid = NULL` | raw error at build | 67665.4722335 on every path |
+| Integer, rounding error (1e-15 relative), named, one-row matrix, 1-d array, `n_len` as double | import | import, 67665.4722335 on every path |
+
+* **Agreement.** For every list the import takes, `opal_setup()`, `opal_obj()`, the direct build and the recomputed build give the same objective, and `opal_estimates()` accepts the configuration.
+* **Direct check against a filled copy: they refuse the same lists** (reasoned from the code). Absent vectors are filled from the uniform grid only when the given ones are on it, and midpoints of uniform edges are uniform.
+* **Bundled data.** `opal_baseline` (4087.164), `wcpo_bet` with `log_B0 = 15` (92971.260) and `io_yft` (14920.569) import and build as directly.
+* **Stored fits.** The quickstart fit and the IO yellowfin age fit import, and `opal_setup()` returns their data unchanged. `assessment_example.rds` is refused for `sel_fa_external`, as at base.
+* **Sandbox converters' output.** I searched the case studies' stored fit files under 40 MB. The five distinct data lists found (epo-bet, npo-bsh, npo-swo, swpo-alb, io-yft age) give the same result at base and head. Four stop on `sel_fa_external` before the grid check, so they do not exercise it; the fifth passes the import and stops in `opal_setup()` on selectivity bounds, the same at both.
+* **Newly refused, as ruled.** The age-selectivity fit with `len_upper` one longer imported at base and is refused now. The PR text covers this ("other edges than the uniform grid").
+
+### 2. S1, a configuration without a length grid (verified)
+
+* Gemini's configuration gives the setup problem `setup_setting`.
+* **Neither check, or both? I found no such case.** I tried selectivity at age and at length, each with one or all three settings removed; length selectivity without rows; and an unused length version with and without rows. Each gives exactly one problem. With one setting missing, the existing check "come together" reports it.
+* **The calls in the message work.** `opal_config(data, ..., length_bins = c(start = 0, width = 10, count = 12), biology = )` and `opal_config(data, ..., biology = )` both give a model that builds (8.219124). They are for rebuilding the configuration: `opal_config(cfg, length_bins = )` is refused with its own clear message.
+
+### 3. S2 and lists that build at b69f483b (verified)
+
+* 22 values of `n_len` (empty, `NA`, `NaN`, `Inf`, 0, negative, 2.5, two values, lists, text, logical, complex, factor, function, symbol, `NULL`, `Date`, matrix, named, and 3), each with length compositions on and off, without `len_mid`: base and head give the same objective or the same error in all 44 cases.
+* The 23 variants and three stored fits of the first fix check give the same output as at 5b0bbd05. Against base, the only differences are the known ones: lists without an edge vector now build, the workspace variables of N6, and the cleared fit.
+
+### 4. S3, N1, N2, N4
+
+* **S3:** both help sentences are correct; the cleared fit is tested.
+* **N1:** the `skip_if()` is gone. The `wcpo_bet` identity checks still run.
+* **N3:** `?wcpo_bet_data` has no lost braces. `?opaka_data` and `?opaka_parameters` still do at 1b64fd0f; the later documentation commit addresses them.
+* **N4:** tested through `opal_save()` and `opal_read()`.
+* **N2:** each statement in the two new notes agrees with `opaka_quickstart_inputs()`, except for the omission in N8.
+
+### Nits
+
+* **N8. `?opaka_parameters`, new note (still so at the branch tip 53015712):** it says the first recruitment deviation goes to `init_rdev_a`, but not that the rest then move one year earlier and the last year is set to 0 (`rdev_y = c(rdev_y[-1], 0)`).
+* **N9. Named scalars at import (not new).** `n_len = c(a = 17L)` or `len_bin_width = c(w = 5)` pass the new field check, then fail in `opal_config()` with a message about `length_bins`. Base fails too, with `subscript out of bounds`. `unname()` on the three values in `R/opal-legacy.R` would accept them.
+
+### 5. `pr-draft.md` and NEWS
+
+They agree with the code. NEWS does not mention the import or `opal_setup()`; that is right, since both are new since 0.2.3. I did not repeat the 19-file run or the `R CMD check` that the draft reports.
+
+### Mutations and tests (one R process at a time)
+
+* **Eight mutants, all caught by `test-length-grid.R`:** import without the vector check; import without the field check; only `len_mid` checked; no setup problem; setup problem also with length selectivity; the adapter without the classed backstop; the old `n_len` comparison; no fill in `opal_build()`.
+* **Touched test files, `NOT_CRAN=true`:** `test-length-grid.R` (102) and `test-opal-setup.R` (766), together 868 expectations, 0 failed, 0 errors.
+* `man/` matches a fresh roxygen run at 1b64fd0f.

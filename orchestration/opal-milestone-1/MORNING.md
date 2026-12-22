@@ -57,3 +57,5 @@ Expected: 0 failures, 3 skips. Then `bash open-pr.sh 307`.
 357 (with #349): ready to open at 8d05d4b9 (`bash open-pr.sh 357`). Merge 354 first, then wait for the rebase of 357.
 
 356 (with #358): ready to open at 1261c5fb (`bash open-pr.sh 356`). No conflicts with 354 or 357.
+
+359 (with #368): ready to open at 43feb98a (`bash open-pr.sh 359`). Merge 354 first; 357 and 359 are then rebased. To post: issue draft on init_from() and the bias adjustment (0.2.4 orchestrator, issue-draft-init-from-bias-adjustment.md; milestone Stage 1b).

@@ -1,0 +1,178 @@
+# Pre-PR review: `359-bias-adjustment` (#359, #368)
+
+Head aba5b31d, base `upstream/dev` b69f483b. R 4.6.2, private library built from `git archive` of the head. Scripts and logs: `/tmp/rev359/` (temporary). Nothing was pushed or committed.
+
+**0 blocking, 3 should-fix, 5 nits, 2 design questions.** The method is right and the measured numbers reproduce. The fit paths that exist today keep their values. The main problem is that the new function does not iterate when called with its defaults.
+
+For the 0.2.4 cherry-pick there is one trap that would be blocking there: without `R/conditions.R` the new warnings become fit errors (last section).
+
+## Should-fix
+
+### S1. With default arguments `opal_bias_adjust()` stops after one refit, unsettled, and returns a fit that fails its check
+`R/bias-adjustment.R:246-257` (loop), `:383` (signature), `:354-358` (help), `:376-381` (example). **Verified** on opakapaka and io-yft.
+
+A refit uses `opal_fit()`'s default `newton_steps = 0`. `nlminb()` then ends with a gradient just above 1e-3. `.opal_bias_compute(strict = FALSE)` returns NULL, `max_change` is NA and the loop ends. Neither `max_refits = 5` nor `tolerance` has any effect.
+
+The package's own help example:
+```r
+f <- opal_read(system.file("extdata", "opaka_quickstart_fit.rds", package = "opal"))
+a <- opal_bias_adjust(f)
+#> W The fit check failed; results are retained.
+#> M ... has not settled within `tolerance` = 0.001 after 1 refits (max_change NA: the last refit has no valid standard errors).
+a$fit$diagnostics$bias_adjustment[c("n_refits", "max_change")]   # 1, NA
+```
+
+| first fit (b = 1, `newton_steps = 5`) | call | refits | `max_change` | check | B0 |
+| --- | --- | --- | --- | --- | --- |
+| opakapaka | defaults | 1 | NA | fails | 4460.543 |
+| opakapaka | `newton_steps = 5L` | 3 | 0.0003 | passes | 4463.098 |
+| io-yft issue model | defaults | 1 | NA | fails | 2,276,664 |
+| io-yft issue model | `max_refits = 1, newton_steps = 5L` | 1 | 0.022 | not printed | 2,276,658 |
+
+* The error in B0 is small (-0.06%, -0.02%), but the user gets a failed check, and the default the PR argues for does not happen.
+* The help ("on those, three refits reach `tolerance = 1e-3`") and `pr-draft.md` ("This is why the default iterates") are true only with `newton_steps`. Neither says so.
+* No test would catch it: every test that refits passes `newton_steps` 3 or 5.
+* The same happens when the first fit passed a looser `check_args = list(gradient_tolerance = 0.05)`: that tolerance is used for the first fit but not for the refits (1 refit, NA). Passing `check_args` again gives 2 refits, 0.0009.
+
+Fix: polish the refits by default (for example `newton_steps = 5L` unless `...` gives it; these fits have no random effects, so it always applies), and carry the first fit's tolerance over. Add a test with no `newton_steps`, and state the setting next to the measured numbers.
+
+### S2. `opal_setup()` says "bias adjustment of 1" for a correct ramp whose plateau is 1
+`R/bias-adjustment.R:442` (`any(... >= 1)`). **Verified.**
+
+```r
+i <- opaka_quickstart_inputs()
+cfg <- opal_from_legacy(i$data, list(first_year = 1949, dt = 1), i$parameters, i$map)
+r <- get_bias_adj_vector(1:75, TRUE, c(-5, 20, 60, 75), 1)      # 1 in 41 of 75 steps, mean 0.79
+opal_setup(parameter_values(cfg, "recruitment_bias_adjustment", init = r))
+#> M opal_setup_bias_adjustment: The recruitment deviations are penalised fixed effects with a bias adjustment of 1: such a fit overstates unfished biomass (B0). ...
+```
+An SS3 ramp with `max_bias_adj = 1` is a valid Methot-Taylor ramp, so the user is told that a correct set-up overstates B0. Not tested: the silent case uses the bundled ramp (maximum 0.869).
+
+Fix: `length(free) && any(free) && all(values[free] >= 1)`, or give the count and drop the claim when only some are 1. Add a ramp with maximum 1 to the silent test, and update the CONFIG-SPEC row.
+
+### S3. With a recruitment lambda other than 1 the formula is wrong, by 4-5% of B0, and nothing says so
+`R/bias-adjustment.R:160`; help `:281-285`. Size **verified**; the correction is my derivation.
+
+`b = 1 - SE^2/sigma_R^2` assumes the penalty is N(0, sigma_R^2). With `lambdas$rec` or `lambdas$init_rec` = L the penalty is L/sigma_R^2. A deviation without data then has SE^2 = sigma_R^2/L, so L = 2 gives b = 0.5 where it should be 0, and L = 0.5 clips weakly informed years to 0. For true variability sigma_R^2 and s = SE^2/sigma_R^2, treating each year on its own, the variance of the estimated deviation gives b = (1 - L s)(1 + (1 - L) s). That is the usual formula at L = 1.
+
+| opakapaka, L on `rec` and `init_rec` | b_y in the last step (no data) | B0, `opal_bias_adjust()` | B0, corrected b, settled | difference |
+| --- | --- | --- | --- | --- |
+| 0.5 | 0 | 4334 | 4524 | -4.2% |
+| 1 | 0 | 4463.1 | 4463.1 | 0 |
+| 2 | 0.5 | 4612 | 4390 | +5.0% |
+
+This is far larger than the approximations the PR does state (0.02-0.18%). The `sigma_R` it reports is then not the SD of the prior in use.
+
+Fix, one of: a classed error or warning in both new exports when either lambda is not 1 (they are new, so nothing that works today is refused), or the corrected formula. At the least, state it with its size in the help and the PR text. The same holds for an extra prior on `rdev_y` in `data$priors` (**plausible**, not run).
+
+## Nits
+
+* **N1. A deviation at a bound can make the loop cycle.** `:144`, `:160`. **Verified**, opakapaka with `rdev_y[20]` bounded at half its estimate: b for that step alternates 0, 0.400, 0, 0.400 as the deviation reaches and leaves its bound. `max_change` stays 0.40 and B0 alternates 4461.4 / 4463.6, so the result depends on whether `max_refits` is odd or even. b = 0 is a decision; the cycle is not documented. The message appears but does not name the cause. Fix: a sentence in the help, or keep b = 0 once a deviation has been at its bound.
+* **N2. `max_refits = 1` hides an invalid refit.** `:424`. **Verified**: `max_change` NA gives no message with `max_refits = 1`; with `check = FALSE` nothing at all would be said (from the code). Give the message whenever `max_change` is NA.
+* **N3. Shared map levels: "not exact" without a size.** `:283-285`. The binding principle asks for the size. The pair-wise case I ran (opakapaka, B0 4861 to 4683) shows only that it runs; the error is not measured.
+* **N4. Two lines no test covers.** Mutations that survive: removing `se[point$held] <- NA_real_` (a *weakly* active deviation at a bound), and `start = NULL` for the refit instead of the last optimum.
+* **N5. pr-draft figures.** `test-bias-adjustment.R` is listed with 51 expectations: 49 pass, and 2 warnings make up the rest. The suite and check counts are of the earlier version; use those below.
+
+## Design questions (not blocking)
+
+* D1. `init_bias_adj_a` gets per-age values under both forms, where SS3 extends the ramp back over the initial ages. This is in the design and notes, and the help states it. Worth a line in the PR text for SS3 users comparing the two.
+* D2. The fleet and step wording for a data list is by number only (`fleet 10 ... step 125`). A data list has no names, so nothing to do now; stage 1b could use the calendar.
+
+## Entry paths
+
+| Entry path | #359 | #368 | Result |
+| --- | --- | --- | --- |
+| New configuration (`opal_config(io_yft_obs)`) | message once | 69 of 1,241, fleet ids and calendar steps | as designed |
+| `opal_from_legacy()` then `opal_setup()` | silent on opakapaka; S2 with a ramp of maximum 1 | warns once; the fit does not repeat it | S2 |
+| `init_from()` | not run | not run | same `opal_setup()` route |
+| `opal_read()` of a stored fit (written by 0.1.5) | works | no samples listed | S1 |
+| `opal_save()` / `opal_read()` of an adjusted fit | record kept | - | clean |
+| `opal_from_fit()` | not run | not run | gives an ordinary `opal_obj` |
+| opakapaka, `io_yft_data`, `wcpo_bet_data` | ramp warned about under `random` | 0 / 69 of 1,114 / 0 | clean |
+| `opal_baseline` | through the suite only | through the suite only | clean |
+| Phased object | phases kept, validation record current, B0 4463.098 | - | clean |
+| Sandbox converters | not run | not run | they give data lists: such fits will warn |
+
+## Caller sweep
+
+| Changed item | Readers and writers | Verdict |
+| --- | --- | --- |
+| `opal_fit()` object path | `opal_multistart()`, `opal_bias_adjust()`, users | same values; validation errors unchanged for an empty object, NULL data, unknown lambda and a bad `n_passes` |
+| `opal_fit(data, obj, opt)` | `opal_attach_fit()` internals, `update_opal_fit()`, `opal_from_fit()` | not affected: the wrapper is only on the `opal_obj` branch |
+| `opal_multistart()` | `opal_compare()` reads its table | warns once; `table$warning` keeps the other warnings and omits the two new classes |
+| `opal_mcmc()` | `opal-sensitivity.R:208` | the sensitivity grid warns once per model |
+| `.opal_kkt_active()` | `opal_check()`, `.opal_bias_point()` | same expression as before |
+| `data$bias_adj_y`, `init_bias_adj_a` | `model.R`, `dynamics.R`, `config-parameters.R`, `opal-legacy.R` | defaults used by the warning (1 and 0) match the engine |
+| `x$configuration$setup` | `plot-meta.R`, `opal_update()`, `.opal_warn_fit_start()` | kept by the refit; it holds plot tables only, which stay valid |
+| `fit$diagnostics$bias_adjustment` | the new function only | not part of the identity, so the check record stays current |
+| `opal_init_bias_adj_default` | raised nowhere at this head | the muffle does nothing until PR A merges |
+
+## Checked and found clean
+
+* **b_y against an independent calculation** (`sqrt(diag(solve(he)))`): largest difference 7e-16 for steps and 9e-16 for initial ages on opakapaka, 1e-14 on io-yft. `sdreport()` SEs agree to 2e-4. With a reordered, shared and partly fixed map: 4e-16.
+* **Fixed point**: my own loop on opakapaka gives B0 4463.1088; the package at `tolerance = 1e-7` gives the same.
+* **Ramp**: the same shape as SS3's five-parameter definition. 150 random starts found no better fit (rmse 0.09033646 for both).
+* **Estimated sigma_R** (0.211): used as fitted, settles in 2 refits. The model has one sigma_R for both blocks, so they cannot differ.
+* **Hessian**: the full objective (priors, penalties, lambdas), without strongly active parameters.
+* **`.opal_composition_samples()`**: about 35 altered data lists (missing or NULL fields, wrong types, short lists, steps out of range, factors, names). It stopped with an error on 4 and gave a stray recycling warning on 1 (step 0); the engine fails on all 5 too. No case where the check fails and the fit would run.
+* **Once per call**: `composition_no_catch` was counted once in `opal_fit()`, `opal_multistart()` and `opal_bias_adjust()` (2 refits).
+* **Advice in `bias_adjust_below_one`**: the `parameter_values()` route sets both vectors to 1.
+* **Where warnings should not appear**: package examples pass in the check. All eight articles in `vignettes/` set `warning: false`.
+* With `options(warn = 2)`, or a `tryCatch(warning = )` around the fit, a fit that only now warns will stop. That holds for any new warning.
+
+### Reproduced numbers
+
+| Case | Worker | Review |
+| --- | --- | --- |
+| opakapaka, b = 1 | 4740.5 | 4740.475 |
+| 1 / 2 / 3 refits, `"values"` | 4460.5 / 4463.26 / 4463.10 | 4460.545 / 4463.258 / 4463.098 |
+| `max_change` | 0.061 / 0.0041 / 0.0003 | 0.0606 / 0.0041 / 0.0003 |
+| `"ramp"`, settled | 4459.13 (3) | 4459.128 (3) |
+| io-yft issue model, first fit, then one refit | 2,459,750, 2,276,658 (0.022) | 2,459,750.1, 2,276,658.3 (0.0219) |
+| `io_yft_data` C2, first fit | 4,418,609 | 4,418,609 |
+
+Not reproduced: the settled io-yft values, the C2 refits and the io-yft ramp values. All of these use `newton_steps` 3 or 5 (S1).
+
+### Tests
+
+* **Full suite** (`devtools::test()`, fresh clone, no environment variables): 1,347 tests, 13,962 expectations pass, 0 fail, 0 errors, 21 skips, 37 warnings.
+* **R CMD check** with tests, no other variables: 0 errors, 0 warnings, 2 notes (`.renvignore`; existing `head`/`tail`). Tests: 13,219 pass, 0 fail, 89 skips (47 of them "On CRAN").
+* **R CMD check** with `NOT_CRAN=true` and `OPAL_SOURCE_ROOT`, as in CI: 0 errors, 0 warnings, 2 notes. Tests: 13,919 pass, 0 fail, 24 skips.
+* **Would the tests catch the findings?** S1 no, S2 no, S3 no, N1 no.
+* **Mutations**: 12 run. Caught: warn-once in `opal_bias_adjust()`, absent `init_bias_adj_a` as 0, the active-parameter rule, the formula, the not-converged refusal, `_n_int_fi`, `first_yr_catch`, lambda 0, `>= 1` to `> 1`. Survived: the two in N4. The `any` to `all` mutant failed only through `all(logical(0))` on fixed deviations, so S2's case is untested.
+* **`test-reconciliation.md`**: its test counts per file match (`test-composition-no-catch.R` now has 6, one added by the fix round), bugs 1 and 2 are fixed, and each fix has a test that fails without it.
+
+## What depends on dev, for the 0.2.4 cherry-pick
+
+Tried on `upstream/main` 898a3853: a516c532 picked with conflicts, then the two new R files taken from the head, installed and run.
+
+**Trap:** `R/` installs without `R/conditions.R`, and then models that fit on 0.2.3 today fail:
+```
+fit with a sample without catch : simpleError could not find function ".opal_warn"
+opal_mcmc() with a ramp         : simpleError could not find function ".opal_warn"
+```
+
+| Item | On main | Needed |
+| --- | --- | --- |
+| `.opal_abort()`, `.opal_warn()`, `.opal_inform()`, `.opal_enumerate()`, `.opal_condition()` (`R/conditions.R`) | absent; main builds one classed error by hand in `.opal_validate_catch_observations()` | bring `R/conditions.R` |
+| `.opal_kkt_active()` | new in this PR; its call in `opal_check()` conflicts (`R/opal-lifecycle.R`) | keep both the definition and the call |
+| `R/opal-setup.R`, its two diagnostics entries | absent (modify/delete conflict) | drop |
+| `.opal_setup_message_bias_adjustment()` | never called | drop |
+| `fleets` and `calendar` arguments of `.opal_warn_compositions_without_catch()` | only `opal_setup()` passes them | harmless |
+| `x$configuration$setup` | always NULL, so every fit is checked | correct as it is |
+| Text of `bias_adjust_below_one` | names `parameter_values()` and `opal_setup()`, which main lacks | shorten to the `opal_update()` route |
+| Text of `composition_no_catch` | no dev function named | none |
+| `NAMESPACE` | conflicts; the dev side also exports `init_from`, `initial_state`, `move` | add only the two new exports |
+| `man/` | conflicts in `opal_build.Rd`; `opal_catchability.Rd` and `opal_estimates.Rd` do not exist there; the family links name dev-only pages | regenerate with roxygen |
+| `dev/CONFIG-SPEC.md`, `test-opal-setup-catalogue.R` | absent | drop |
+| NEWS | the second and third entries name `opal_setup()` | reword |
+| 9 of 55 new tests | use `setup_legacy_config()`, `opal_setup()`, `opal_config()` or `parameter_values()` | drop or rewrite: 4 in `test-spec-359-messages.R`, 3 in `test-spec-368-composition-no-catch.R`, 1 in `test-spec-359-bias-adjust.R`, 1 in `test-composition-no-catch.R` |
+
+Present on main and working: `%||%`, `.opal_kkt_held()`, `.opal_kkt_gradient()`, `.opal_hessian_pd()`, `.opal_validation_current()`, `.opal_obj_seal()`, `.opal_fit_empty()`, `get_lambdas()`, `get_bias_adj_vector(TRUE)`, `opal_multistart()`, `newton_steps`. With `R/conditions.R` added, the other 46 tests pass there (254 expectations). Main's own suite was not run with the pick.
+
+## Not done
+
+* The sandbox case-study converters, `init_from()` and `opal_from_fit()` were not run with the new code.
+* A real `opal_mcmc()` run with the new warning: only a stub sampler here, and the suite's short runs.
+* Windows and macOS: nothing in the change touches paths or encodings.
+* No earlier review of this PR exists in the folder, so all findings are new.

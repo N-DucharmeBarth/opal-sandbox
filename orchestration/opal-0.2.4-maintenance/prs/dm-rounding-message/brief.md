@@ -17,6 +17,8 @@ Issue text: `../../issue-draft-dm-rounding-message.md` (number to follow). Backg
 5. **Silent** for the multinomial and the Dirichlet, fleets not fitted, and samples of whole fish on the model's bins.
 6. **Nothing else changes:** no objective, data list (no new field either), stored result or default.
 
+7. **Clarified after the spec tests were written.** "The model's bins" are the bins the likelihood reads (`obs_flat`), also where the data's bins are finer than the model's length grid. "Hold fish" means before the `addtocomp` constant. The median sample size is the effective size (after `var_adjust` and the cap) before rounding, over all the fleet's samples that the likelihood reads, including those left out.
+
 ## Also
 * Help: a sentence in `weights()`, `prep_lf_data()` and `prep_wf_data()`.
 * `dev/CONFIG-SPEC.md` section 9: the row of `setup_dm_integerization`.

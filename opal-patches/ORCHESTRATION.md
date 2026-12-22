@@ -255,7 +255,26 @@ These replace the older sections above where they differ.
 * **Project board.** "In progress" means that a worker is running or a PR is
   open. Nothing else.
 * **Messages to the user** hold only what needs an action, a decision or an
-  input, with commands that run without editing.
+  input, with commands that run without editing. After a break: a short summary
+  first, then the actions, then the decisions one at a time, in plain words.
+* **Asking for a decision.** Say what each option changes for results, accuracy
+  and speed before asking, not after. Check numbers that carry the choice.
+* **A decision is recorded only when the user has made it.** Until then the text
+  says it is open or *(proposed)*.
+* **Statistical correctness comes before computational gains** unless the user
+  explicitly overrules it (DESIGN.md section 2). Workers state the size of any
+  approximation; reviewers look for bias, double counting and dependence on
+  units or arbitrary constants.
+* **Credit.** Code, equations and design ideas taken from a repository, a paper
+  or another platform are credited where they are used and in the pull request
+  (opal's CONTRIBUTING, "Credit for borrowed work").
+* **A pull request is ready only when every check on its final head has been
+  read to the end.** The orchestrator schedules the reading when it moves the
+  branch; "still running" is not a result.
+* **Commands for the user** run in Git Bash on Windows. `Rscript` is not on its
+  PATH, so a script finds R 4.6.2 under `%LOCALAPPDATA%/Programs/R` first.
+  Several commands go in one script in the sandbox that is safe to run twice.
+  Name the `gh` login a script needs, and have it check.
 * **Before a throwaway branch is deleted**, anything a later stage could reuse
   is archived in the sandbox first.
 
@@ -303,7 +322,9 @@ These replace the older sections above where they differ.
 > `dev/DESIGN.md` (architecture, invariants, forward-compatibility checklist).
 > Install R in the background first. Work from `upstream/dev`; push only `<n>-<topic>` to the fork and
 > notes/draft to `<sandbox branch>`. Do not edit `NEWS.md`: put the NEWS entry
-> in `pr-draft.md`. Verify once (tests, `R CMD check`, render what you touch).
+> in `pr-draft.md`. Credit borrowed code, equations and ideas where you use
+> them. State the size of any statistical approximation. Verify once (tests,
+> `R CMD check`, render what you touch).
 > Send the orchestrator (<id>) exactly one message when the branch is ready or
 > you are blocked, plus at most one early message with design questions
 > (including any conflict with DESIGN.md) and the defaults you are proceeding
@@ -389,6 +410,13 @@ pilot review with the later Gemini review at the wave clean-up.
 > 6. **Docs against code.** Articles and reports put data, fits and diagnostics before stock status (diagnostics-forward; legacy comparisons may show management quantities alongside, but fits still lead).
 >    **Also:** Roxygen, NEWS text (in pr-draft, read in pass 2),
 >    CONFIG-SPEC rows and messages: each must say what the code does.
+>
+> 7. **Statistics.** Does the change bias an estimate, count data, a prior or
+>    a penalty twice, or make a result depend on a unit or an arbitrary
+>    constant? Is every approximation stated with its size? Correctness comes
+>    before speed.
+> 8. **Credit.** Code, equations and design ideas from elsewhere are credited
+>    where they are used and in the pull request.
 >
 > **Pass 2: the tests and the worker's claims.** Now read the PR's tests,
 > notes and pr-draft.

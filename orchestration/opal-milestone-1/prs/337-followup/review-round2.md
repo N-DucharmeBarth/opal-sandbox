@@ -416,7 +416,7 @@ One semantic interaction merges cleanly but needs the same care:
 
 ### Nits (new, not blocking)
 
-* `R/plot-meta.R:43`: the edited comment line is about 130 characters (not
+* `R/plot-meta.R:43`: the edited comment line is 125 characters (not
   reflowed).
 * `test-selectivity-units.R` S1 test: `fixed$map$par_sel <- factor(...)` edits
   an object directly to test the helper. Fine for a unit test. The

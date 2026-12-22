@@ -36,6 +36,8 @@
 * 2026-12-22: #359/#368 spec tests written (tmp-359-spec-tests a3fe7846: 35 + 13). Rulings in `design-accepted.md`. OPEN for the user: refit once or iterate `opal_bias_adjust()`; the issue's "at most 0.002" is not reproduced on opakapaka (0.06); waiting for the B0 effect.
 * 2026-12-22: refits measured (`prs/359-bias-adjustment/refit-table.md`): one refit is within 0.06 % of the settled B0. Asked the parent for the user's decision on the default of `max_refits` (recommended: iterate, 5, tolerance 0.001). Not blocking.
 
+* 2026-12-22: #359/#368 spec tests updated: 4806832e (38 + 13, about 1 min per file). At the reconciliation: tighten the comparisons with first-fit b (now 0.1) to exact with `max_refits = 1`; add tests of `max_refits` and `tolerance`.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

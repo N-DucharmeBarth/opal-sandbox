@@ -40,7 +40,7 @@ Not in it: everything from stage 1a (`opal_setup()`, `opal_config()`, imports), 
 * **`simulate()` and sample sizes that are not whole** (`simulate-sample-sizes.md`): recommended is a sentence in the help in 0.2.4 and the rule itself in #300 / #363.
 * **The 5% limit of #369's message**: evidence comes with its PR.
 
-* **Estimated sigma_R in a penalised fit** (from the parent): opal's penalty uses the full number of deviations times log(sigma_R), SS3 the sum of b (SS_popdyn.tpl:62, SS_objfunc.tpl:759), so opal's sigma_R comes out too low. Possibly a sentence in the help of `opal_bias_adjust()` or `methot_taylor_ramp()`. Check the claim on a model before writing it.
+* **Estimated sigma_R in a penalised fit** (from the parent): opal's penalty uses the full number of deviations times log(sigma_R), SS3 the sum of b (SS_popdyn.tpl:62, SS_objfunc.tpl:759), so opal's sigma_R comes out too low. Issue #377. The help of `methot_taylor_ramp()` (which already says that such a fit estimates sigma_R poorly) and of `opal_bias_adjust()` gives the direction: a penalised fit underestimates sigma_R when it is estimated, so fix it where you can. Check the claim on a model before writing it.
 
 Both help sentences go in one separate commit, so that they are easy to change or drop.
 

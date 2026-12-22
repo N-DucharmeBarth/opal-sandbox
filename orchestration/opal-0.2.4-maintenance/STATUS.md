@@ -144,6 +144,8 @@
 
 * 2026-12-22: the parent confirmed the release plan (content, order, checks), steps 1 to 4 to go ahead. Open with the user: the help sentence on `simulate()`; a help sentence on estimated sigma_R in penalised fits. Random rounding is in OPEN-ITEMS for #300.
 
+* 2026-12-22: the sigma_R issue is posted as #377: one help sentence in `?methot_taylor_ramp` and `?opal_bias_adjust` in 0.2.4 (`release/plan.md`), no change of behaviour. LEFTOVER for later, not 0.2.4 (from Gemini on 376, held by the parent): `opal_fit()` with random effects loses the class `opal_attach_eval_error` when the retry fails too; the `*_at_bounds` warnings lack `opal_condition`.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

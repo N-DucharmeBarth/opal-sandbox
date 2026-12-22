@@ -34,11 +34,12 @@ The engine used to take a grid vector missing from the list from a variable of t
 
 ## Verification
 
-* Full test suite (`NOT_CRAN=true`) at c418504d: 13931 expectations, 0 failed, 0 errors, 20 skipped, 36 warnings.
-* `R CMD check --no-manual --ignore-vignettes` at c418504d: 0 errors, 0 warnings, 2 notes; its tests (without `NOT_CRAN`): 13132 passed, 0 failed, 89 skipped. The notes are not from this change: `.renvignore`, and `head`/`tail` without an import in existing functions.
-* At 5b0bbd05, after the review fixes: `test-length-grid.R` 52 expectations and `test-osa-residuals.R` 157, 0 failed; `R CMD check` without tests: 0 errors, 0 warnings, 2 notes. A reviewer then built 23 list variants and three stored fits at b69f483b and at 5b0bbd05: all that built still build, with the same objective (370 expectations of touched and related tests, 0 failed). The commit a4654576 only wraps a comment.
-* At 1b64fd0f, after the second review's fixes: `test-length-grid.R` 102 expectations; the 19 test files on the length grid, OSA residuals, setup and the import (`NOT_CRAN=true`) 4156, 0 failed, 0 errors, 12 skipped, 0 warnings; `R CMD check` without tests: 0 errors, 0 warnings, 2 notes. The commit 51e73b8c changes help text only: `tools::checkRd()` is clean for both pages. The full suite was not run again after c418504d.
-* The new tests fail without the behaviour they cover, except the two "SDNR summary does not change" tests, which guard against regressions and pass on `dev` too. The two tests added for the cleared fit and for `opal_build()` on a stored object cover behaviour that a4654576 already had.
+R 4.6.2.
+
+* Full test suite (`NOT_CRAN=true`) at 53015712 merged with `dev` 0163d856: 14056 expectations passed, 0 failed, 20 skipped. The head, 8d05d4b9, adds the import of named length-bin fields and one help sentence; the import and length-grid test files pass there (1047 expectations).
+* `R CMD check --no-manual --ignore-vignettes`: with tests at c418504d, before the review fixes, and without tests at 1b64fd0f: 0 errors, 0 warnings, 2 notes. The notes are not from this change: `.renvignore`, and `head`/`tail` without an import in existing functions.
+* A reviewer built 23 list variants and three stored fits at `dev` b69f483b and with the changes: all that built still build, with the same objective.
+* The new tests fail without the behaviour they cover, except the two "SDNR summary does not change" tests, which guard against regressions and pass on `dev` too.
 * The `?get_data` example was run in full, including the build.
 
 ## NEWS

@@ -76,6 +76,8 @@
 
 * 2026-12-22: PR B fix check 2 clean (2 nits, done by me): tmp-357-gemini-fixes 8d05d4b9. Its suite, merged with dev, runs at 53015712; the import and grid files pass at the head. The PR branch moves after the suite.
 
+* 2026-12-22: PR B ready: PR branch at 8d05d4b9; suite merged with dev 0163d856 (at 53015712): 94 files, 1345 tests, 14056 passed, 0 failed, 20 skipped. Conflicts with 354 in one row of CONFIG-SPEC: whichever merges second is rebased. Sent to the parent. Findings by source, whole PR: spec tests 0, Opus 4 should-fix + 5 nits, Gemini 1 blocking + 3 should-fix + 4 nits, fix checks 4 nits.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

@@ -15,3 +15,6 @@
 Workers and reviewers of this wave run as subagents of the orchestrator session (it is at the session-creation depth limit), in one container.
 * Use only your own checkout (named in your prompt). Do not touch another worktree, `/home/user/opal` or the sandbox's git state (no commit, checkout or stash there): write your notes files and leave the committing to the orchestrator.
 * `/opt/renv46` is shared: never install into it. Use `devtools::load_all()`, or install opal into your own library (e.g. `/tmp/lib-<letter>`) and set `R_LIBS`.
+
+## Statistical correctness (user principle, 2026-12-22; binding for workers and reviewers)
+"Statistical correctness should override computational gains unless explicitly over-ruled." If a shortcut or approximation is not exactly equivalent, the PR text says so and gives the size of the effect, and the user decides. Reviewers check for unstated ones. Home: DESIGN §2 and CONTRIBUTING (opal PR 367).

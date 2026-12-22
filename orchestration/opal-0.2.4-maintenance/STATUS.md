@@ -20,6 +20,8 @@
 * 2026-12-22: DECISION (user) #358: absent `init_bias_adj_a` stays 0 in 0.2.x; message only; hold lifted. #359's warning covers random-effect and MCMC fits without the vector. Home: DESIGN §9 (opal PR 367), devlog (both done by the parent), NEWS in PR A.
 * 2026-12-22: DECISION (user) new for 0.2.4: `opal_setup()` warns about composition samples without catch (`issue-draft-37-...`, number to come). Goes into PR C with #359. Home: CONFIG-SPEC catalogue and NEWS in PR C.
 
+* 2026-12-22: DECISION (user) statistical correctness overrides computational gains unless explicitly over-ruled. Home: DESIGN §2, CONTRIBUTING (opal PR 367, parent); in `worker-rules.md` and the #359 brief for this wave. Every reviewer prompt includes it.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

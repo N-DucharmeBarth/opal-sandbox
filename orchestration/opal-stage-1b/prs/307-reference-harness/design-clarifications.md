@@ -10,3 +10,4 @@ Binding for the implementation and for the specification tests. `design.md` hold
 6. **Tolerance in messages** is printed with `format(x, digits = 3)`; for the default it reads `1e-06`.
 7. **Input hash**: must be the same in every R session. `rlang::hash()` of the raw inputs is not, for `opal_baseline` and `wcpo_bet`: `data$cpue_data` carries readr's `problems` pointer. Hash a normalised copy (plain data frames; no attributes but names, dim, dimnames, levels and class). A test computes the hash in two processes.
 8. **A child that loads another opal** is detected inside `reference_run()` after loading, whatever `library` it was given.
+9. **Named-vector `tolerance`** on the stored-values path applies per quantity: `pmax(tolerance[q], reference_tolerance())`, unnamed quantities at `reference_tolerance()`. The skip message prints the largest tolerance used.

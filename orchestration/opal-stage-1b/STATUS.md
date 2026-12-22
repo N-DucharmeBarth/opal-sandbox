@@ -68,3 +68,4 @@ Next (user): decide #293-#295 (recommendations in the issues). Then a stage 1b i
 
 * 2026-12-22: new orchestrator (session_01DnfY2HxAj7oAisPXT19tb8), parent session_01DnfY2KFsN352tQp3kpf3R6. Posting kit for the held 1b batch: `posting-2026-12-22/` (7 issues, 14 comments, one re-runnable script; stub-gh dry run clean). Sent to the parent.
 * 2026-12-22: `create_session` is refused at lineage depth 8 (limit 8), so workers and reviewers are in-process subagents. #296 worker started (brief `prs/296-engine-spec/brief.md`; fork branch `296-engine-spec` from b69f483b).
+* 2026-12-22: parent added the 2026-12-17 workflow refinements to the kickoff (two-worker tests for #297 and #307, Opus workers for both); in README. #296 is unaffected and its worker continues (Opus: design choices).

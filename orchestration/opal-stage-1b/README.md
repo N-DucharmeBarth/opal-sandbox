@@ -43,3 +43,11 @@ Brief: `orchestration/opal-milestone-1/kickoff/stage-1b-spec.md`; schedule: `orc
 | 2 | #307 reference harness, with reported quantities | code | Opus pre-PR (v2), then Gemini | when #296's structure is agreed |
 
 Inputs, binding decisions and process: the brief. The eight rules for #296 are in `report-part2.md` §3 on `claude/opal-milestone-1-handover-review`; pending DESIGN.md amendments may be cited as pending.
+
+### Workflow refinements that apply (2026-12-17; binding, relayed by the parent 2026-12-22)
+
+* #296 (docs): no spec-test author. Its worker is Opus because the specification makes design choices; tell the parent.
+* #297 and #307: Opus workers and two-worker tests. A Sonnet author writes tests from the issue, ENGINE-SPEC and the accepted design message only, on fork `tmp-<n>-spec-tests`, in its own clone (never the worker's), then `prs/<branch>/test-reconciliation.md`. Agreed spec tests go into the PR as their own commit; the pilot measure goes in STATUS.
+* Other workers Sonnet; pre-PR reviewers Opus, kept until merge, and they check the reconciliation table.
+* After every merge: `git merge-tree` for each open branch, rebase at once on conflict.
+* Routine reading of CI and review comments: Haiku.

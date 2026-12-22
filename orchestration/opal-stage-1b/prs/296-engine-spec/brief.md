@@ -48,7 +48,7 @@ Rules numbered (R1, R2, ...) so issues and reviews can cite them. Short: about 6
 
 Settle here, each with a proposed answer and one line of reason: annual index and composition rows in a model year split by `year_start_month`; `parameters.share` across versions after 1b (io_yft's shared selectivity levels must keep working).
 
-Not yet posted issues (N1 deviation map, N1b window, N2 `opal_simulate()`, N3 `min_age`, D5 zero cells) have no numbers: write them by name with the placeholder `{{N1}}` etc.; the orchestrator fills them in before the push that opens the PR.
+The held issues are posted (2026-12-22): #360 `min_age` (N3), #361 deviation map (N1), #362 deviation window (N1b), #363 `opal_simulate()` (N2), #364 zero-count cells (D5), #365 MCMC without bounds (D4), #366 prior machinery (D7). Cite these numbers; use no `{{...}}` placeholder.
 
 Also in the PR: one-line pointers in CONFIG-SPEC §9.5 and Appendix A, placed so that `git merge-tree --write-tree` is clean against `origin/337-followup` and `origin/347-setup-start-messages` (both edit CONFIG-SPEC). Nothing else. The DESIGN.md §9 and §11 entries of #296's acceptance (the decisions, the stock-recruit question) go in the later amendments PR; say so in the draft.
 

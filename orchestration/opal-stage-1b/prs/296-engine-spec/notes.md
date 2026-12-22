@@ -22,9 +22,11 @@
 * Two fleets that share no ages, 55% of their fish each (Opakapaka, step 30): bound factor 0.9085, so 90.8% of a catch that could be taken; age-based factor 1. Gradients agree with central differences where the cap binds.
 * Log B0 lowered by 1.5 and 3: NaN without a cap on all three models; both forms finite, all numbers positive.
 
+**Decided 2026-12-22: B, for both presets.** The options as they were put:
+
 | Option | Consequence |
 |---|---|
-| **A. Bound (written; proposed)** | cheapest; can cut a catch that could be taken once `hbar` exceeds about 0.96, for legacy models too (invariant 4). R53 makes it report this |
+| **A. Bound (first written)** | cheapest; can cut a catch that could be taken once `hbar` exceeds about 0.96, for legacy models too (invariant 4). R53 makes it report this |
 | B. Largest rate at age | binds only when an age loses more than about 96%; fails the 5% limit on Opakapaka, though that is about 7,200 lines on the smallest model. It cannot be made much cheaper: a maximum over 44 ages needs 43 comparisons a step, and 5% is 34 lines a step |
 | C. B under the legacy preset, A by default | legacy exact in more models; two forms to test |
 

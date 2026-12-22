@@ -15,4 +15,8 @@ Numbers and options in full: `notes.md`, "For the project lead". The specificati
 
 The legacy preset keeps 0.2.0's behaviour in 2, 3, 5 and 6.
 
-**Answered 2026-12-22** (relayed by the parent): 5, yes to both (0.2.4 warns); 8, stage 5. Written into R18, R49 and section 13 of the specification and DESIGN.md section 9. Open: 1-4, 6, 7.
+**Answered 2026-12-22** (relayed by the parent): 5, yes to both (0.2.4 warns); 8, stage 5. Written into R18, R49 and section 13 of the specification and DESIGN.md section 9. 
+
+**Question 1, answered 2026-12-22** (relayed by the parent): B for both presets, one factor per removal event; the 5% limit waived on Opakapaka; R53 kept; #351's MCMC test varies the cap's sharpness as well as the penalty scale. Written into R26-R29, R53 and 13.1.
+
+Open: 2, 3, 4, 6, 7.

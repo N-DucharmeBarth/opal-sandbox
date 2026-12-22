@@ -13,17 +13,17 @@ It records the decisions on #293 (the new engine replaces `opal_model()`), #294 
 
 Please check these in particular:
 
-* **The harvest-rate cap (R26-R28).** It uses a bound on the harvest rate at age, which adds 0.7 to 3.8% to the tape. The bound can bind on a catch that could be taken when fleets with large rates fish different ages; the model then reports the catch not taken (R53). The exact form costs 1.4 to 14%.
+* **The harvest-rate cap (R26-R28), decided on 2026-12-22.** It limits the largest harvest rate at age, summed over fleets, so a catch is cut only where some age would lose more than about 96% of its fish; the model reports catch not taken (R53). It adds 4.9% to the tape on IO yellowfin, 1.6% on WCPO bigeye and 14.1% on Opakapaka.
 * **The constant `add_to_comp` on the observed compositions (R54).** 0.2.0 adds it to the data as well as to the prediction. The legacy preset keeps that; the default preset is proposed without it for the multinomial and Dirichlet-multinomial.
 * `config_format` goes from 2 to 3, not 1 to 2: #337 already took 2 (R40).
 * 0.2.0 fits a composition sample to a uniform expectation when its fleet has no catch in that step (69 of 1,114 length samples in `io_yft_data`). The legacy preset keeps this; the default preset uses the selected numbers at age (R18), as decided on 2026-12-22.
 * The shapes of the `get_*()` tables, `get_f()` above all (section 10.1).
 
-The scale of the infeasible-catch penalty stays open and is settled in #351.
+The scale of the infeasible-catch penalty and the sharpness of the cap stay open and are settled in #351.
 
 `dev/CONFIG-SPEC.md` gains one pointer line in section 9.5 and one in Appendix A; the sentences that this document supersedes are listed in its section 1. `.Rbuildignore` excludes the new file from the package. The `dev/DESIGN.md` entries that #296 asks for (section 9, the decisions; section 11, the stock-recruit question) are not here: they are in the design pull request.
 
-**Checked:** the pseudocode, written out in plain R, reproduces `opal_model()`'s spawning biomass, unfished trajectory, numbers and catch at age on Opakapaka, IO yellowfin and WCPO bigeye to rounding (7e-15 relative) at the start values. The two test files that read `CONFIG-SPEC.md` pass. In review, the likelihood formulas were run against `R/likelihoods.R` with 0.2.0's data: index to 3e-13, compositions to 6e-14; and the pseudocode reproduced a two-season Opakapaka exactly.
+**Checked:** the pseudocode, written out in plain R, reproduces `opal_model()`'s spawning biomass, unfished trajectory, numbers and catch at age on Opakapaka, IO yellowfin and WCPO bigeye to rounding (7e-15 relative) at the start values; there the cap factor is 1, in the form of this document too. The two test files that read `CONFIG-SPEC.md` pass. In review, the likelihood formulas were run against `R/likelihoods.R` with 0.2.0's data: index to 3e-13, compositions to 6e-14; and the pseudocode reproduced a two-season Opakapaka exactly.
 
 NEWS: none.
 

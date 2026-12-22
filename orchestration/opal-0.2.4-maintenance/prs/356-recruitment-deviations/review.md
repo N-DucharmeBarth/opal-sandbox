@@ -193,3 +193,109 @@ The gradient is the more sensitive of the two, and it catches changes far smalle
 | `test-opal-fit.R` (not touched, covers the changed function) | 47, 2 warnings |
 
 The full suite and `R CMD check` were not run, as agreed. Scripts: `f1.R` and `f2.R` in the scripts folder named above.
+
+## Fix check 2 (Gemini)
+
+2026-12-22. `tmp-356-gemini-fixes`, 7204ac15 on upstream/dev 0163d856, against `gemini-triage.md`. **Not clean: 0 blocking, 1 should-fix, 2 nits.** Everything else is fixed.
+
+### Should-fix
+
+**G1. The commands in the message can change the composition data, and so the objective, of an imported model (verified).** `R/lambdas.R:149-157`.
+
+`rows` keeps its own row names, so `rbind(cfg$parameters, rows)` turns the row names of the whole table from integer to character. `.opal_legacy_hash_derived()` (`R/opal-legacy.R:798`) hashes the length-weight rows together with their row names. It no longer matches, so `opal_setup()` takes the compositions as changed since import and recomputes them.
+
+io_yft imported with `opal_from_legacy()`, initial deviations free, Dirichlet-multinomial (`lf_switch = 3`), message sequence with `values` all 0, which should change nothing:
+
+```
+before                                 35078.4449
+after the printed commands             35136.9041   "Parameters and compositions changed since import: ..."
+same, rownames(cfg$parameters) <- NULL 35078.4449   "Parameters changed since import: ..."
+only the row names changed             35136.9041
+```
+
+That is 58.5 units. `lf_n_int` differs by 25% (mean relative difference). With the multinomial (`lf_switch = 1`) the same fields change but the objective does not. The author's test uses opakapaka and does not compare the objective or the composition data.
+
+Fix, one of:
+
+* add `rownames(cfg$parameters) <- NULL` to the commands (checked above);
+* drop row names in `.opal_legacy_hash_derived()`. That is the root cause, and any `rbind()` by a user meets it, but it is older than this PR;
+* give the shorter command below, which avoids it.
+
+Add an objective comparison on such a model to the test.
+
+### Nits
+
+* **G2. One case that worked now fails.** If the `data` given to the legacy `opal_fit(data, obj, opt)` are not those `obj` was built with, and the map fixes random deviations, `opal_fit_object()`, `opal_fit_report()` and `update_opal_fit()` used the caller's object on 0163d856. They now stop with `Rebuilt objective (0.75) differs from saved objective (-0.62)`. Tested with CPUE values multiplied by 1.3. Such a fit was already unusable once saved, evicted from the cache or converted with `opal_from_fit()`, and the error is clear, so I would accept it. It does break the "nothing may fail" rule as stated.
+* **G3. The sequence is long; one line does the same.** See S3 below.
+
+### S1: the runtime cache
+
+* Gemini's reproduction gives 0.3 for the first, the fresh and the cached use.
+* `opal_fit_object()`, `opal_fit_report()` and `update_opal_fit()` are the functions that read the cache. All work on such a fit. The first use pays for one rebuild; later uses are cached again. For a large random-effect model that means one more evaluation, and a second runtime in memory while the caller's is still held.
+* A fit without fixed random deviations keeps the caller's object, as before.
+* An object built with an extra `MakeADFun()` argument (`inner.control`) that `opal_fit()` was not told of still works. I found no failure other than G2.
+
+### S2
+
+Gemini's case now draws with `sigma_r[2:3]`: -0.313 and 0.367, equal to `rnorm(2) * c(0.5, 2)` with the same seed.
+
+### S3: the sequence
+
+Run as printed, from configurations in which it fires: opakapaka with all deviations free; opakapaka with random, shared and fixed deviations; quarterly io_yft.
+
+* Map, random blocks, bounds and phases are identical and the parameters equal. The vector is 1 after the third command and `values` after the fourth.
+* The objective equals that of the original inputs with the vector added, for the three (multinomial) models. It does not for the Dirichlet-multinomial import (G1).
+* Can a user follow it? Yes: the commands are complete, and `cfg` and `values` are explained. But it is ten lines printed at the end of every fit check.
+* A shorter form works on the object the user already has, then refit:
+
+  ```r
+  x <- opal_update(x, data = replace(x$data, "init_bias_adj_a", list(values)))
+  ```
+
+  Checked on a fitted small model (message gone, map and bounds identical) and on the Dirichlet-multinomial io_yft model (objective 35078.4449 with zeros). It needs no `opal_setup()` and does not meet G1. Two costs: `cfg` itself is not changed, and the object loses its setup record (`configuration$setup`), which plots and fit outputs use.
+
+### N1, N2, N3
+
+* `identical()` to 0163d856 for opakapaka with no random block, `rdev_y`, `init_rdev_a` and both: joint objective, joint gradient and `report()`. Fixed-effect `simulate()` and `.Random.seed` after it are identical too.
+* `simulate()` has no duplicated name for any of the four, nor with `init_rdev_a` random but fixed entirely, nor without that block. `init_rdev_a` is always there once.
+* `.opal_fixed_deviations()` gives `NULL` when there is none. `man/` and `NAMESPACE` regenerate without a difference.
+
+### `opal_multistart()`
+
+The message comes once for: three good starts; one start failing, first or second; `verbose = 2`; the #355 retry message on every start; and every start failing after the message was given. It comes zero times when every start fails before the check, or with `check = FALSE`. A `summarise` function that calls `opal_check()` itself still prints it per start, which is the user's own call.
+
+### Bias adjustment sentence
+
+Correct. 400 simulations of opakapaka, both blocks random, `sigma_r` = 0.6:
+
+| `b` | recruitment / curve | initial numbers / equilibrium | formula |
+| --- | --- | --- | --- |
+| 0 | 1.204 (SE 0.004) | 1.191 (SE 0.006) | 1.197 |
+| 1 | 1.001 (SE 0.004) | 1.003 (SE 0.005) | 1 |
+
+### Rebase
+
+`git range-diff` marks all seven commits up to bc545787 as unchanged (`=`). The two new commits are the only addition.
+
+### `pr-draft.md` and NEWS
+
+The statements about the code hold at 7204ac15, with one exception: that the commands "leave the deviations as they are" is true but incomplete until G1 is fixed. The expectation counts I could check agree. I did not repeat `test-assessment-tools.R` or the check without tests.
+
+### Mutations
+
+Each fix reverted fails at least one test: S1 1, S2 1, N1 1, N2 2, multistart 1, configuration commands 1.
+
+### Tests at 7204ac15
+
+Installed package, `NOT_CRAN=true`: 0 failed, 0 errors, 0 skipped.
+
+| File | Expectations |
+| --- | --- |
+| `test-initial-devs.R` | 27 |
+| `test-multistart.R` | 73 |
+| `test-simulate-random-effects.R` | 48 |
+| `test-spec-356-simulate-random-effects.R` | 17 |
+| `test-spec-358-init-bias-adj.R` | 17 |
+| `test-opal-fit.R` (not touched) | 47, 2 warnings |
+
+The full suite was left to the coordinator. Scripts: `g1.R` to `g11.R` in the scripts folder named above.

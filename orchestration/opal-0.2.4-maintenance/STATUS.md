@@ -44,6 +44,8 @@
 
 * 2026-12-22: PR A review at ed97863a: 0 blocking, 3 should-fix, 5 nits (`review.md`, `review-triage.md`); suite 13738 passed, 0 failed; check 0/0/2 notes. S1 concerns `main` only (`release/port-notes.md`). Fixes by worker A on `tmp-356-review-fixes`, then the fix check. LEFTOVER (for the `opal_simulate()` issue N2, user's decision): `simulate()` draws deviations with `sigma_r` whatever `lambdas$rec` is; at lambda 0.25 the SD is half of what the density implies. Documented in PR A, behaviour unchanged.
 
+* 2026-12-22: PR C pushed: a516c532 (#359), a5401d4a (#368). Worker's runs: suite 13808 passed, 0 failed, 21 skipped (before the commit split; the three affected files rerun after); check 0/0/2 notes; merge-tree clean with 353-355, A and B. Next: reconciliation by the spec-test author, then the Opus review.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

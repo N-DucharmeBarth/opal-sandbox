@@ -1,0 +1,39 @@
+# PR C notes: `359-bias-adjustment`
+
+Base: upstream `dev` b69f483b (PR #354 not merged when #368 was started).
+Head: a5401d4a. Commits: a516c532 (#359), a5401d4a (#368).
+
+## What changed
+* `R/bias-adjustment.R` (new, #359), `R/composition-no-catch.R` (new, #368).
+* Small edits: `R/opal-fit.R` (one wrapper), `R/opal-mcmc.R` (one warning, one muffle), `R/opal-multistart.R` (warn once, muffle per start), `R/opal-setup.R` (two diagnostics entries), `R/opal-lifecycle.R` (`.opal_kkt_active()` shared with `opal_check()`), `dev/CONFIG-SPEC.md`, `_pkgdown.yml`, catalogue test.
+* `man/` regenerated; many pages only gain `@family` cross-references.
+
+## Decisions
+See `design.md` and `design-accepted.md`. Added in the code:
+* `opal_bias_adjust()` provenance: `n_refits`, `max_change`, `tolerance_met`; `se_y`, `ramp` etc. are those the last refit's values came from.
+* A refit without valid SEs stops the loop with `max_change` NA.
+* Default `max_refits = 5L` is set only in the signature of `opal_bias_adjust()`. The user decides 1 or 5. A change also touches the help text.
+* #368 samples the likelihood does not use (removed fleet, n = 0, lambda 0) are not listed. Catch before `first_yr_catch` counts as no catch, as in the engine.
+
+## Verification (R 4.6.2)
+* Full suite: 13,808 pass, 0 fail, 0 errors, 21 skips (env-gated). Run before the two commits were split; the split moved #368 into its own file and two rows within CONFIG-SPEC and the catalogue test. The three affected test files were rerun afterwards: 84, 20, 12 pass.
+* New tests against `dev` sources: 7 failures and 11 errors (bias), 11 failures and 1 error (composition). The expectations that pass there are negative controls.
+* R CMD check: `_R_CHECK_FORCE_SUGGESTS_=false`, `--no-manual --ignore-vignettes`: 0 errors, 0 warnings, 2 notes (the worktree's hidden `.git` file; existing `head`/`tail` imports). Tests in the check: 13,725 pass, 0 fail, 24 skips.
+* Acceptance, io-yft (issue model: `opal_config(io_yft_obs, ...)` as in the study's `00-setup.R`): B0 2,459,750 -> 2,276,658 (one refit), 2,277,165 (settled).
+
+## Refit table scripts
+`/tmp/claude-0/s/191430816612/scratchpad/c/`: `refit-opaka.R`, `refit-io-yft-issue-model.R`, `refit-io-yft-C2.R` (logs `m4.log`, `m3.log`, `m2.log`). Run with `source env.sh; Rscript --no-init-file <script>`. They now pass `max_refits = 1` to keep one refit per step. The settled C2 and issue-model ramp values came from the earlier one-refit code.
+
+## Tests and vignettes that now warn
+* `test-converged-at-bounds.R`: three `opal_mcmc()` calls on the opakapaka ramp raise `bias_adjust_below_one`. Not changed.
+* No vignette renders a warning (`warning: false` everywhere). `io-yft-new-interface.qmd` will show the new setup message.
+
+## Conflicts (`git merge-tree`)
+no conflicts with `337-followup` 05256d34, `347-setup-start-messages` df3bee12, `350-attach-retry` f8adf92b, `356-recruitment-deviations` ed97863a, `357-raw-inputs-osa-include` a4654576.
+
+## Follow-ups and open questions
+* After #354 merges: `.opal_step_label()` can replace the local step label in `R/composition-no-catch.R`.
+* `max_refits` default (user).
+* `opal_mcmc()` does not raise `composition_no_catch`.
+* Initial deviations under `form = "ramp"` get per-age values, not an extrapolated ramp.
+* Shared deviation levels: the formula is not exact (documented).

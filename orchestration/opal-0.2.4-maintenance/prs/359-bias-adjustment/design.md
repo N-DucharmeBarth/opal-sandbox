@@ -6,7 +6,7 @@ Base `upstream/dev` b69f483b. No objective, gradient or stored value changes unl
 
 ```r
 methot_taylor_ramp(fit)
-opal_bias_adjust(fit, form = c("values", "ramp"), ...)
+opal_bias_adjust(fit, form = c("values", "ramp"), max_refits = 5L, tolerance = 1e-3, ...)
 ```
 
 `fit` is a fitted `opal_obj`. `...` goes to `opal_fit()` for the refit (`control`, `n_passes`, `newton_steps`, `check`, `check_args`, `verbose`). `start` is not allowed.
@@ -22,7 +22,8 @@ opal_bias_adjust(fit, form = c("values", "ramp"), ...)
 | `ramp_y` | the ramp at each step; 0 for a fixed deviation |
 | `rmse` | root mean square of `ramp_y - b_y` over the estimated steps |
 
-* SE: diagonal of the inverse of `obj$he()` at the optimum, over all active parameters (also those at a bound). `.opal_hessian_pd()` decides positive definiteness.
+* SE: diagonal of the inverse of `obj$he()` at the optimum, without the parameters strictly active at a bound (`opal_check()`'s rule, shared code). `.opal_hessian_pd()` decides positive definiteness. A deviation at a bound has SE `NA` and b = 0, listed in `at_bound` (per block), with a `note`.
+* The fit's KKT gradient must pass `opal_check()`'s tolerance, else `bias_adjust_not_converged` (both exports).
 * Ramp: least squares on the estimated steps. Breakpoints ordered, in model steps (they may lie outside 1..n). `max_bias_adj` in [0, 1]. Deterministic multistart, no random numbers.
 * Map levels shared by several steps get the SE of the shared parameter in the same formula. The help page says the formula is then not exact (the prior counts every copy).
 
@@ -30,11 +31,11 @@ opal_bias_adjust(fit, form = c("values", "ramp"), ...)
 1. Compute as above.
 2. Set `data$bias_adj_y` to `b_y` (`"values"`, default) or `ramp_y` (`"ramp"`).
 3. If any initial deviation is estimated, set `data$init_bias_adj_a` to `b_a` (both forms; the ramp is over steps and is not extrapolated to the initial ages). Otherwise leave it as it is.
-4. Refit once, from the first fit's optimum, with the same parameters, map, bounds and control.
+4. Refit from the last optimum, with the same parameters, map, bounds and control, until `max_change <= tolerance` or `max_refits` is reached. `max_refits = 1` is the single refit. Short of the tolerance with `max_refits > 1` is a message (`opal_bias_adjust_tolerance`). The default of `max_refits` (1 or 5) is the user's to decide.
 
 Returns a new fitted `opal_obj`. Old posterior draws and derived results are dropped. The calendar/fleet record of a configured object is kept. `parameters`, `map`, `bounds` and their origins are unchanged.
 
-Provenance: `x$fit$diagnostics$bias_adjustment` = `list(form, sigma_r, bias_adj_y, init_bias_adj_a, se_y, se_a, ramp, rmse, previous = list(bias_adj_y, init_bias_adj_a), first = list(par, objective, B0), max_change)`. `max_change` is the largest `|b from the refit's Hessian - b used|`, the distance left to a fixed point (NA if that Hessian is not positive definite). A second call iterates.
+Provenance: `x$fit$diagnostics$bias_adjustment` = `list(form, sigma_r, bias_adj_y, init_bias_adj_a, se_y, se_a, ramp, rmse, previous = list(bias_adj_y, init_bias_adj_a), first = list(par, objective, B0), at_bound, n_refits, max_change, tolerance_met)`. `max_change` is the largest difference between the values the same `form` takes from the last refit and those it used, over steps and adjusted initial ages (NA if that refit has no valid SEs).
 
 ## Conditions
 | class (`opal_<id>`) | kind | raised in | when |
@@ -42,6 +43,8 @@ Provenance: `x$fit$diagnostics$bias_adjustment` = `list(form, sigma_r, bias_adj_
 | `bias_adjust_argument` | error | both exports | not a fitted `opal_obj`; `start` in `...` |
 | `bias_adjust_random` | error | both exports | the fit has estimated random effects (any) |
 | `bias_adjust_no_deviations` | error | both exports | no estimated recruitment or initial deviation |
+| `bias_adjust_not_converged` | error | both exports | KKT gradient above the tolerance |
+| `bias_adjust_tolerance` | message | `opal_bias_adjust()` | not settled after `max_refits > 1` |
 | `bias_adjust_hessian` | error | both exports | Hessian not positive definite |
 | `fn_option` | error | `opal_bias_adjust()` | unknown `form` |
 | `setup_bias_adjustment` | message | `opal_setup()`, diagnostics phase, once | an estimated, penalised (not random) deviation has b = 1: B0 overstated; names `opal_bias_adjust()` |
@@ -75,10 +78,5 @@ Provenance: `x$fit$diagnostics$bias_adjustment` = `list(form, sigma_r, bias_adj_
 ## Edits outside the new file
 `R/opal-setup.R` (two list entries), `R/opal-fit.R` (one call), `R/opal-mcmc.R` (one call), `R/opal-multistart.R` (one call and a muffle), `dev/CONFIG-SPEC.md` (rows), `_pkgdown.yml`.
 
-## Open questions (default taken)
-1. Initial deviations under `form = "ramp"`: per-age values, not an extrapolated ramp.
-2. Shared deviation levels: same formula, documented as inexact.
-3. Refit phases: none.
-4. `composition_no_catch` in `opal_mcmc()`: not raised.
-5. Samples of a composition with lambda 0: not warned about.
-6. Parameters at a bound: kept in the Hessian (not conditioned on).
+## Open questions
+Ruled in `design-accepted.md`. Open: the default of `max_refits` (user).

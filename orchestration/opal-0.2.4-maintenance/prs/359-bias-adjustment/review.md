@@ -411,3 +411,17 @@ The added and removed lines of 0163d856..fdf7c1e6 and 3c0a5322..5272f824 are the
 ## Tests at 5272f824
 
 15 files: 502 pass, 0 fail, 0 skips. The counts match pr-draft. Full suite and R CMD check not run.
+
+# Fix check 5: S4, S5, H2, H3 (7a2cf362)
+
+**Verdict: clean, with 3 nits.** S4, S5, H2 and H3 are fixed.
+
+* **H4, nit. `init = )` in the `bias_adjust_below_one` message is not clear as printed** (`R/bias-adjustment.R:747`). It looks like a complete call. Copied, it stops with "parameter_values(): `...` must be at least one of init, lower, upper, estimate or phase" (verified). Nearly every user needs 1, and the message no longer shows a call for that. Suggested: `parameter_values(cfg, "recruitment_bias_adjustment", init = 1)`, followed by "(for shared deviations, one value per step)". A vector of 75 values works (verified).
+* **H5, nit. A rounded 1/3 is warned about.** With m = 3 and b = 0.3333 the check (`:737`, tolerance 1e-8) reports 75 of 75. A tolerance of 1e-3 for shared deviations would avoid it. It can stay.
+* **H6, nit. pr-draft, Verification:** "Full test suite at 5272f824 (one commit before the head):" has no result yet.
+
+**1. m is right.** 300 random maps, each with about 30% of the steps fixed, 20 groups and shuffled levels, half with `sampled = TRUE`: b = 1/m gives no warning, three values lowered by 0.01 give "3 of n", b = 1 gives none. Without a map m is 1; with every step fixed there is no warning. My reproduction (map `c(1, 1)`, b = 0.5) gives no warning in `opal_fit()` or `opal_mcmc()` (stub sampler), b = 0.4 warns in both, and b = 1 is silent, as the help says.
+
+**2. Texts.** Both B0 figures have the right assumption: 6.2% (4,682.7 against 4,409.6) under the model's own prior, and 1.8% if the true SD is sigma_R. This holds in the help and in pr-draft. The error message and CONFIG-SPEC now give no figure. No text says "need 1" without the exception or gives 1.8% alone (searched `R/`, `man/`, `dev/`, `NEWS.md`, the bias tests and pr-draft). NEWS says "below 1" without naming the exception, which is short but true.
+
+**Tests**: `test-bias-adjustment-shared.R` 23, `test-spec-359-messages.R` 37, `test-spec-359-refits.R` 38, no failures. Nothing else run.

@@ -25,5 +25,6 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | Prior of a shared value counted once per element (SD 2 acts like 1.2 or 1.0) | ENGINE-SPEC 13.2, DESIGN section 11 | user decides, before #300 | user |
 | Questions from the Gemini reviews: stored selectivity versions across stages 5 and 11a; survival deviations by age and step; `years` under per-year deviations; a catalogue of fit-time conditions | `prs/*/gemini-review.md`, design questions | answered in ENGINE-SPEC, #361 or an issue | 1b orchestrator |
 | Age selectivity is `A50` in `summary(cfg)` and `l50` in fit outputs | Gemini, PR 353 | one name chosen, with #348 | user decides |
+| Workflow rules to add to ORCHESTRATION.md: decisions one at a time with a short summary first; correctness before speed in the reviewer prompt; a decision is recorded only after the user has made it | STATUS, 2026-12-22 | in the next sandbox PR | orchestrator |
 | Stray comma, shared engine document, intro | Claude Doc | fixed | user or orchestrator |
 | CLAUDE.md snapshot note for DESIGN.md | CLAUDE.md says last refreshed 2026-12-10 | refreshed after the DESIGN PR | orchestrator |

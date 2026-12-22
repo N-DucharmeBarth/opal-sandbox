@@ -886,3 +886,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 #296 final text at aa99814d, last review running. The principle check found two inherited problems (OPEN-ITEMS); I confirmed the rounding bias with my own test. DESIGN section 11 has both (59fe4e03). For the user's morning list.
 - 2026-12-22 USER posted #368 and the #358 comment, and gave the Gemini reviews of 353 (1 blocking, 4 should-fix), 354 (1, 7), 355 (0, 4). All accepted but one nit; triage files written; sent to the three workers.
 - 2026-12-22 Dirichlet-multinomial rounding measured on the data (1b orchestrator), draft ready; first item for the user's next session.
+- 2026-12-22 DECISION (home: ORCHESTRATION.md 'Current rules', next sandbox PR): USER wants a morning summary plus actions and decisions worked through one at a time, not overwhelming. MORNING.md collects them. User asleep: no messages unless blocked.

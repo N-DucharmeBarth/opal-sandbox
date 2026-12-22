@@ -24,7 +24,7 @@ None. For Dirichlet-multinomial models that get the message (`io_yft_obs` with t
 
 ## Verification
 
-Full suite on 80fb4402: 14061 expectations passed, 0 failed, 21 skipped. On the head (15c67344): `test-spec-369-dm-rounding.R` 24 tests, `test-setup-start-messages.R` 45, `test-opal-legacy.R` 55 (1 skip), `test-prep-lf.R` 22, `test-prep-wf.R` 21, `test-composition-schemes-prep.R` 24, `test-opal-setup-catalogue.R` 4, all passing. R CMD check without tests, manual and vignettes: 0 errors, 0 warnings, 2 NOTEs.
+Full test suite (`NOT_CRAN=true`, R 4.6.2) at 15c67344, on `dev` 2156b980: 14,126 expectations passed, 0 failed, 21 skipped. Among them: `test-spec-369-dm-rounding.R` 24 tests, `test-setup-start-messages.R` 45, `test-opal-legacy.R` 55 (1 skip), `test-prep-lf.R` 22, `test-prep-wf.R` 21, `test-composition-schemes-prep.R` 24, `test-opal-setup-catalogue.R` 4, all passing. R CMD check without tests, manual and vignettes: 0 errors, 0 warnings, 2 NOTEs.
 
 - Opakapaka import: following the message (`var_adjust` 1 and the printed call) the fit converges with theta estimated for both fleets (fixed at 0.1 before).
 - `test-spec-369-dm-rounding.R`: 24 tests written from the specification without the code. One expectation changed: a left-out sample alone no longer expects "narrow" or "combine".

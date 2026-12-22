@@ -135,6 +135,8 @@
 * 2026-12-22: PR 370 (#356, #358) merged (dev 8a046d15); devlog entry on main; 357, 359 and tmp-369-review-fixes merge cleanly with it. 359 is PR 374.
 * 2026-12-22 DECISION (user, through the parent; home: ORCHESTRATION "Current rules"): code PRs go to Gemini after the first Claude review and the same reviewer checks the fixes to both; the worker runs the memory cases and the extended tests its change can affect before any review; separate test authors stay.
 
+* 2026-12-22: #369 full suite at 15c67344 (dev 2156b980): 94 files, 1390 tests, 14126 passed, 0 failed, 21 skipped. Extended tests of opal-setup and opal-legacy running; fix check pending.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

@@ -75,6 +75,23 @@ The optional self-test was not added: one random-effect opakapaka fit took about
 * Question 4: factor checked by simulation with `get_recruitment()` and `get_initial_numbers()` at b = 0, 0.4 and 1.
 * `git merge-tree` is clean with 347-setup-start-messages (ad91297e), 357-raw-inputs-osa-include and the local tmp-357-gemini-fixes (both a4654576), 359-bias-adjustment (c6fe6d5f).
 
+## Fix check 2 (`tmp-356-gemini-fixes`, ac57e5b5)
+
+* G1: the five import hashes leave out row names; hashes with row names (0.2.3) still match. CONFIG-SPEC 8.3 says so.
+* Why recomputed compositions differ (not fixed): `lf_n_int` is `floor(lf_n + 0.5)`. The import stores `count = obs * n * var_adjust`; summing and dividing again moves `n` by about 1e-15, so an effective n that is a half-integer can round the other way. In io_yft 15 of 1114 samples differ, all with n = 4.5 (4 becomes 5; the "25 %" is the mean over the samples that differ). It is the exception in CONFIG-SPEC 8.5. It does not come from switching `lf_switch` by hand: the stored `lf_n_int` agrees with the stored `lf_n`, and data prepared by `prep_lf_data()` as Dirichlet-multinomial differ too. CONFIG-SPEC 8.3's "the recomputed inputs are the same model" is therefore not true for the Dirichlet-multinomial. Reproduction with whole-number counts (3 fish, variance adjustment 1.2, n = 2.5: 80 or 82 of 82 samples differ):
+
+```r
+suppressMessages(devtools::load_all("/home/user/opal-a", quiet=TRUE)); Q<-function(e) suppressWarnings(suppressMessages(e))
+# whole-number counts, opakapaka, half-integer effective n, many var_adjust
+i<-opaka_quickstart_inputs(); d<-i$data; set.seed(1); r<-c()
+f<-d$lf_fishery; for(target in c(4.5,13.5,2.5)) for(a in c(10/9,10/3,1/0.9,1/0.7,1/0.3,2,1.2)){ N<-round(target*a); adj<-N/target
+ cnt<-t(rmultinom(length(f),N,rep(1,d$n_len))); storage.mode(cnt)<-"double"; colnames(cnt)<-as.character(d$len_lower)
+ w<-data.frame(fishery=f,year=d$lf_year,month=1L,ts=d$lf_year,cnt,check.names=FALSE)
+ p<-Q(prep_lf_data(d,w,lf_switch="dirichlet_multinomial",lf_minbin=d$lf_minbin,lf_maxbin=d$lf_maxbin,lf_var_adjust=rep(adj,d$n_fishery),lf_addtocomp=d$lf_addtocomp))
+ c<-Q(opal_from_legacy(p,list(first_year=1949,dt=1),i$parameters,i$map)); cc<-c$data$compositions$count; c$legacy<-NULL; b<-Q(.opal_adapter(c))$data
+ cat(sprintf("N %d adj %.4f n %.17g differ %d of %d; imported counts whole: %s\n",N,adj,p$lf_n[1],sum(b$lf_n_int!=p$lf_n_int),length(f),all(cc==round(cc))))}
+```
+
 ## Conflicts
 
 `git merge-tree` of the head is clean with 337-followup (05256d34), 347-setup-start-messages (c32965f4) and 350-attach-retry (f8adf92b).

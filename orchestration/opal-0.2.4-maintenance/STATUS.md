@@ -78,6 +78,8 @@
 
 * 2026-12-22: PR B ready: PR branch at 8d05d4b9; suite merged with dev 0163d856 (at 53015712): 94 files, 1345 tests, 14056 passed, 0 failed, 20 skipped. Conflicts with 354 in one row of CONFIG-SPEC: whichever merges second is rebased. Sent to the parent. Findings by source, whole PR: spec tests 0, Opus 4 should-fix + 5 nits, Gemini 1 blocking + 3 should-fix + 4 nits, fix checks 4 nits.
 
+* 2026-12-22: PR A G1 fixed at tmp-356-gemini-fixes 4bbf3e9a (import hashes ignore row names); last fix check by reviewer A running. Finding, older than this PR: recomputing a Dirichlet-multinomial import from unchanged tables can round half-integer sample sizes the other way (io_yft: 15 of 1114 samples, objective +53 to +58); listed as an exception in CONFIG-SPEC 8.5, now also stated in 8.3. Whether to fix it goes to the parent (dev only, not in 0.2.x).
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

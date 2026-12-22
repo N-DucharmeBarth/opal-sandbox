@@ -894,3 +894,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 07:49 0.2.4: worker on #359 + #368. assessment_example.rds item logged.
 - 2026-12-22 07:55 PR 355 fix check GO; last commit asked (3 tests, 2 guards; findings from the Opus fix check).
 - 2026-12-22 07:58 PR 354 fixes at tmp-354-gemini-fixes 8b3a3c70; fix check with the round-2 reviewer.
+- 2026-12-22 08:00 PR 355 branch moved to f8adf92b (Gemini fixes, fix check go, last commit checked by me). CI read asked of the monitor.

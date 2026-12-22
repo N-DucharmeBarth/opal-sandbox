@@ -1,6 +1,6 @@
 # #307 notes
 
-Branch `307-reference-harness` (fork), head dfd11c41, base `upstream/dev` b69f483b. Built to `design.md` and `design-clarifications.md` points 1-9; section 12 of `design.md` lists what the design left open.
+Branch `307-reference-harness` (fork), head 5662d2c5, base `upstream/dev` b69f483b. Built to `design.md` and `design-clarifications.md` points 1-9, and the points of `test-reconciliation.md`; section 12 of `design.md` lists what the design left open.
 
 ## Runs (local, R 4.6.2, 4-core machine shared with others)
 
@@ -18,6 +18,26 @@ Branch `307-reference-harness` (fork), head dfd11c41, base `upstream/dev` b69f48
 The full suite and the check ran on the first commit. The two later commits change only `helper-reference.R`, `test-reference-harness.R`, the stored file and `_test-times.csv`. The full four-model run was not repeated after dfd11c41, which changes one skip message and adds a test.
 
 `git diff --check` is clean; `git merge-tree` is clean against `337-followup`, `347-setup-start-messages` and `350-attach-retry`. `run_benchmarks("opaka_fn")` through the refactored child process loads and measures the 0.2.1 library.
+
+## Round 2, after the spec tests
+
+Head 5662d2c5: argument checks, the caller's threads in the reference child, and the five spec tests of 215d994 cherry-picked unchanged as their own commit.
+
+"Helper files" are the reference, benchmark, performance and test-times test files. Their four runs were made just before the commit; only `_test-times.csv` changed after them. The other runs are on the head itself.
+
+| Run | Thread variables | Tests | Expectations | Failed | Skipped | Time |
+|---|---|---|---|---|---|---|
+| Helper files, no library | 1 | 90 | 685 | 0 | 9 | 22 s |
+| Helper files, library, Opakapaka only | 1 | 90 | 690 | 0 | 4 | 61 s |
+| Helper files, no library | unset | 90 | 685 | 0 | 9 | 21 s |
+| Helper files, library, Opakapaka only | unset | 90 | 690 | 0 | 4 | 60 s |
+| `test-reference-*`, library, all four models | unset | 31 | 240 | 0 | 0 | 295 s |
+| `test-reference-*`, CRAN setting | unset | 31 | 151 | 0 | 18 | 1 s |
+| Full spec file of e28edeb, unchanged, library, all models | 1 | 75 | 768 | 0 | 0 | 328 s |
+
+The full suite and `R CMD check` were not repeated.
+
+**Threads, 20 runs.** Opakapaka with `rdev_y` random, thread variables unset, 4 cores: the whole record was identical to 0.2.1 in 20 of 20 runs when the child took the caller's settings. With the old one-thread child, the first three of those runs each differed in the gradient (40 of 52 and 38 values, max abs 3.7e-13). So the child takes the caller's settings, and no extra line in the failure text was needed.
 
 ## Time added to `test-coverage.yaml`
 

@@ -16,10 +16,10 @@ Please check these in particular:
 
 * **The job fails if 0.2.1 cannot be installed.** #307 asks for a skip there. A job that compared nothing would be green and look like a pass, so the skip is kept for local runs only.
 * The larger models are left out of the coverage run, which has no reference library. The `reference` job runs them.
-* `run_benchmarks()` now starts its child through a small shared function, `benchmark_child_process()`, with the same settings.
+* `run_benchmarks()` now starts its child through a small shared function, `benchmark_child_process()`, with the same settings. The 0.2.1 child takes the caller's BLAS thread settings instead: with a different number of threads, the gradient of a model with random effects differs in the last digits (4e-13).
 * `wcpo_bet` cannot run as shipped, so the harness adds the length compositions of fisheries 8 and 9 and starts at `log_B0 = 15`, as `test-biological-validation.R` does.
 
-**Checked** locally with R 4.6.2: the reference tests with the library, without it and in the CRAN setting; the full test suite; `R CMD check` (no errors or warnings; 2 NOTEs, neither from files changed here). The new workflow has not run on a hosted runner yet, and the two new rows in `_test-times.csv` are local measurements.
+**Checked** locally with R 4.6.2: the reference tests with the library (all four models), without it and in the CRAN setting, with one BLAS thread and with the default number; a separate set of 75 tests written from the design alone, five of which are included here. The full test suite and `R CMD check` (no errors or warnings; 2 NOTEs, neither from files changed here) ran on the first commit; later commits change only this PR's test files, the CI job and one test helper. The new workflow has not run on a hosted runner yet, and the two new rows in `_test-times.csv` are local measurements.
 
 NEWS: none.
 

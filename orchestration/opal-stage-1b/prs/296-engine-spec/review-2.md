@@ -188,3 +188,58 @@ Suggested, R54: "The builder leaves the constant out of the predictions when it 
 ## Not checked
 
 Any fit, Laplace or MCMC run; the tape cost of the new form of the cap (known); the full walk with the new cap, for which I read the figures in `notes.md` only.
+
+---
+
+# Check of c9df59b6
+
+Read: `git diff 7697b614 c9df59b6 -- dev/ENGINE-SPEC.md`, the rules it touches, CONFIG-SPEC 5, 5.4, 5.13, 8.4, 8.5, and `gemini-design-findings.md`. Run on a scratch checkout of c9df59b6; "(run)" marks what was executed.
+
+**Verdict: no blocking finding; #299 and #300 can start on this text. Six should-fix, all in rules of later issues (R12: #298; R48: #309; R35 and 13.2: #361), and two nits.** F1 to F6 of the previous check are correctly written into 7697b614.
+
+## Should-fix
+
+**G1. R48, Names: "The values and their order stay" is wrong (run).** The order of the 0.2.0 parameter list and of the map levels is held only by `cfg$legacy` (CONFIG-SPEC 8.4, `layout` and `levels`), which goes in #309. Without the record, setup writes the parameters in its own order. Stored vector put into the rebuilt model:
+
+| Model (record dropped) | Order in 0.2.0 | Order rebuilt | Objective off, by position | by `name[index]` |
+|---|---|---|---|---|
+| `opal_baseline` | ..., `par_sel`, `rdev_y` | ..., `rdev_y`, `par_sel` | 2162 | 5e-13 |
+| Opakapaka quickstart | ..., `par_sel`, `rdev_y`, `init_rdev_a` | ..., `rdev_y`, `init_rdev_a`, `par_sel` | 3120 | 0 |
+| `io_yft` | same | same | -4e-12 | -4e-12 |
+| `opal_baseline`, levels of the `par_sel` map reversed | as the first row | as the first row | 2152 | 5e+17 |
+
+The evaluation at the stored estimates would show the mistake for a fit, but nothing evaluates the stored draws, bounds or covariances. The last row shows that names are not enough when the map's levels are not in increasing order. Suggested: "Stored vectors (estimates, bounds, draws, covariances) are matched to the new parameters element by element, through the source's parameter list and map, never by position." The same applies to R50's comparison "at the same point" (R19).
+
+**G2. R48, Names: the list of places is too short (run: searched the stored files in `inst/extdata`).** Besides estimates, bounds and draws, `rdev_y` is a name or a value in: `parameters`, `map`, `random`, `phases`; `build$active_names`; `fit$last_par_best`; the optimisation record (`start`, each pass, `gradient`); and in the MCMC record the sample `dimnames`, `mle$est`, `mle$se`, `mle$cor`, `monitor$variable` and `par_names`. `validate_opal_fit()` and the MCMC reader compare several of these with the active names, so a partial renaming is refused. Suggested: "wherever the object names the element".
+
+**G3. R48, "Values only `cfg$legacy` held": one is missing (run).** A per-index parameter that 0.2.0 recycled from one value (`log_cpue_tau`, `log_cpue_omega`, `cpue_creep`, `log_cpue_q`) is kept at length 1 only through the record. Without it the table has one row per index joined by `share`, and its prior counts once per index. `opal_baseline` with one estimated `log_cpue_tau` for its four indices and a normal prior: the objective rises by 3.56, all of it the prior. No bundled model has this. Either add it to the list with its message, or have `opal_from_legacy()` put the prior on one of the rows. R19 stays right on number and scale (294, 310 and 127 estimated values before and after).
+
+**G4. R12 ignores a direct edit without saying so (run), and makes `origin` a switch.** CONFIG-SPEC section 5 allows tables to be edited directly, and 5.3 and 5.4 call `origin` informational. `cfg$timing$fraction[1] <- 0.5` leaves the origin at `"default"`. Today `opal_setup()` stops with `opal_stage_catch_timing`; under R12 the 0.5 "is not used" and the model runs at 0. This applies from stage 1b. Suggested: setup derives the times only when the row still holds what `opal_config()` writes (fraction 0, no `fraction_end`); any other value counts as edited. Then add the `origin` sentences of 5.3 and 5.4 to the precedence row, which now names only the timing.
+Also state the legacy rows: `opal_config(preset = "legacy")` writes `"preset"`, not `"default"`, so R12 does not cover them. With `"continuous"`, which CONFIG-SPEC allows with the message `config_legacy_method`, such a row has no `fraction_end` and would be the user's "error naming the fleet", for a row the user never touched. Split rows are right: origin `"data"`, and `"data"` under the legacy preset too.
+
+**G5. R48, Calendar: two of the steps cannot be implemented as written (run and read).**
+* "the bundled model it names": no stored object names a bundled model. The data list has no name, and the bundled fits have free text ("Opakapaka", "Simulated tutorial") or no metadata. Say how it is recognised, for example by comparing the catch and dimensions with the bundled data lists, or drop the step.
+* The record also holds `year_start_month`, and `opal_from_legacy()` takes it in `calendar`. Taking only `first_year` and `dt` moves the labels of a model whose year does not start in January.
+* The last resort `first_year = 1` ignores `data$first_yr`, which 0.2.0 uses for its year labels (plots, residuals, projections). It is 1 in the four bundled lists, but an annual user model with `first_yr = 1980` would lose its years. Suggested: `list(first_year = data$first_yr, dt = 1)`, or 1 when absent.
+
+**G6. The question on b of a deviation fixed at a value other than 0, and in a profile, is not listed as open (read).** R35 still says "A deviation fixed at another value also has b = 0", marked only as proposed for #361, and R46 gives b = 0 to any future deviation given as a fixed value. 13.2 has no row for it. Whoever implements #361 would take R35 as the answer. Add a row to 13.2 ("project lead, before #361") and point to it from R35 and R46. The question on unrounded Dirichlet-multinomial data is properly open: 13.2 has it, and nothing in R32, R48 or R54 settles it.
+
+## Nits that could mislead
+
+* **G7, R46.** "Tied" can be read to include `"per_year"`, where all steps of a year share a column. Say "fixed, or tied by a `share` label". Say also that the annual value then applies to every step of the future year, and that a fixed deviation inside the window keeps its place with its value: "one value per column of M" would drop it and close the gap in the series.
+* **G8, R35.** Say where the draws carry b: a vector stored in the MCMC record. For 0.2.x draws it is filled from `bias_adj_y` and `init_bias_adj_a` of the stored data, because the builder's own rule for MCMC would give 1.
+
+## Checked and right
+
+* **R32, the guard (run in RTMB).** Default and legacy forms, a = 0 and 0.001, multinomial and Dirichlet-multinomial: p sums to 1; value, gradient and Hessian are finite for an ordinary y, for y with empty cells (truncated tails), for y x 1e-20, 1e-29 and 1e-160, and for y = 0. Ordinary predictions are unchanged (difference 0); the difference is 1.5e-14 when y is scaled by 1e-20 and visible (1e-5) only at 1e-29. y = 0 gives the uniform expectation, for legacy with a above 0 exactly 0.2.0's. Pooled tails need nothing more: pooling is in `rebin`, before the guard. One property to know: with a = 0 an entirely empty prediction has a flat, moderate term (288 in the test), lower than a poor non-empty one (1498). The gradient there is 0, so the fit gets no pull back.
+* **R7, R9, R25, R52, R54.** The three purposes are consistent, and the #309 row keeps the constant through `"full"`. No text still speaks of two purposes.
+* **4.2.** Adding at settlement equals setting in stage 1b, because ageing leaves class 1 at 0.
+* **Section 5.** `u` is used throughout; no `F[r]` or `sum(F)` is left.
+* **R41, R45** and the precedence rows for 5.2, 5.9, 5.12a, `min_age` and 8.4: right against CONFIG-SPEC.
+* **R44.** With spawning at the step boundary, the record at the end of step s has the time of step s + 1, so the first record of a year is the value at its start, the step-0 record serves year 1, and the last record stands alone in the year after the last, as 0.2.0's n_year + 1 values. For spawning inside the step (stage 7) the step-0 record would still be the first of year 1, though it is no spawning event.
+* **R46 against `project_rec_devs()`.** The object path does use every year, fixed ones included, and returns a constant for a constant history. Starting after the last deviation used and dropping the left-out years gives the right alignment with `last_yr + 1`.
+* **R48, the rest (run).** -63,500 is (700² - 999²) / 8. In `io_yft_data`, 52 length samples have n = 4.5 to rounding (4.4999999999999991); 16 are stored as 4 and 36 as 5, in line with the 15 of CONFIG-SPEC 8.5.
+
+## Not checked
+
+Any fit, Laplace or MCMC run; the evaluation of 0.2.x draws in a new engine, which does not exist yet; `wcpo_bet` in G1.

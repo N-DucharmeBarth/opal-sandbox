@@ -23,3 +23,5 @@ Report and overall triage: `orchestration/opal-milestone-1/prs/design-wave-3/` o
 | #307 review, question 3 | | #309 row: the harness's own changed-model test must stop editing `do_dynamics()` |
 
 With the project lead: B1 (unrounded Dirichlet-multinomial) and B3.3 (b of a deviation fixed at a value other than 0, and in a profile).
+
+**After the check of c9df59b6** (`review-2.md`: 0 blocking, 6 should-fix, 2 nits), all written in, head 7189c67e: old fits are matched to the new parameters element by element (by position `opal_baseline` would be off by 2,162 objective units); a directly edited timing row counts as edited; the calendar default uses `first_yr`, and the step "bundled model it names" is gone because no stored object names one; a recycled per-index parameter keeps one prior; B3.3 is now an open question in 13.2, and R35 and R46 no longer answer it.

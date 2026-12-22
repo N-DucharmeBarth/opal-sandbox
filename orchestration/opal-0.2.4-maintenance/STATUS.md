@@ -46,6 +46,8 @@
 
 * 2026-12-22: PR C pushed: a516c532 (#359), a5401d4a (#368). Worker's runs: suite 13808 passed, 0 failed, 21 skipped (before the commit split; the three affected files rerun after); check 0/0/2 notes; merge-tree clean with 353-355, A and B. Next: reconciliation by the spec-test author, then the Opus review.
 
+* 2026-12-22: PR A fix check clean (1 nit, done by me: one help sentence). PR branch at bc545787; merge-tree clean with 353-355, B and C; full suite last run at ed97863a. Sent to the parent. Findings by source: spec tests 0, Opus review 3 should-fix + 5 nits, fix check 1 nit.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

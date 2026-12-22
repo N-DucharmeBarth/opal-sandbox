@@ -11,7 +11,7 @@ RTMB's `simulate()` does not look at the map, so it would also draw new values f
 
 Limits, all documented in `?opal_build`:
 
-* Lambdas are not applied in `simulate()`. With `lambdas$rec` below 1 the objective implies an SD of `sigma_r / sqrt(lambda)`, but the draws use `sigma_r`: at a lambda of 0.25, half the implied SD (0.52 drawn, 1.04 implied, for opakapaka). The same goes for `lambdas$init_rec` and for the observation lambdas. Penalties do not affect the draws either.
+* Lambdas are not applied in `simulate()`. With `lambdas$rec` other than 1 the objective implies an SD of `sigma_r / sqrt(lambda)`, but the draws use `sigma_r`: at a lambda of 0.25, half the implied SD (0.52 drawn, 1.04 implied, for opakapaka). The same goes for `lambdas$init_rec` and for the observation lambdas. Penalties do not affect the draws either.
 * A prior in `data$priors` on a random deviation block makes `simulate()` fail.
 * Random deviations that share a map level are drawn separately.
 * A model built directly with `RTMB::MakeADFun()` does not pass the fixed deviations, so they are redrawn there.
@@ -26,7 +26,7 @@ None. The objective is a sum, and only the order of its terms' evaluation change
 
 * New tests: `simulate()` with `rdev_y`, `init_rdev_a` and both random; the simulated CPUE and numbers follow the simulated deviations; deviations fixed by the map are kept, also in a rebuilt legacy fit; the `opal_check()` message. They fail without the changes. Independent tests written from the issues are included as well (`test-spec-356-*.R`, `test-spec-358-*.R`).
 * At ed97863a, before the review fixes: full test suite 13738 passed, 0 failed, 20 skipped, 45 warnings. `R CMD check --no-manual --ignore-vignettes` with tests: 0 errors, 0 warnings, and the 2 NOTEs of `dev`.
-* At 10fbe6a4, with the review fixes: the four touched test files pass (86 expectations), as do `test-opal-fit.R` and `test-assessment-tools.R`. The check without tests gives 0 errors, 0 warnings and the same 2 NOTEs. The full suite was not run again.
+* At 10fbe6a4, with the review fixes: the four touched test files pass (86 expectations), as do `test-opal-fit.R` and `test-assessment-tools.R`. The check without tests gives 0 errors, 0 warnings and the same 2 NOTEs. The full suite was not run again. The head, bc545787, differs from it by one documentation sentence.
 
 ## NEWS
 

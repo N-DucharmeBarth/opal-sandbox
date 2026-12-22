@@ -144,3 +144,52 @@ Regenerating `man/` and `NAMESPACE` with roxygen2 gives no difference.
 `git merge-tree` is clean with 337-followup, 347-setup-start-messages, 350-attach-retry and 357-raw-inputs-osa-include. Not checked: Windows or macOS.
 
 Scripts and logs: `/tmp/claude-0/s/191430816612/scratchpad/rev356/` (`scripts/c1.R` to `c6.R`, `mut.sh`, `suite.log`, `chk/check.log`).
+
+## Fix check
+
+2026-12-22. `git diff ed97863a..10fbe6a4` (d714be80, 10fbe6a4), against `review-triage.md`. **Clean: 0 blocking, 0 should-fix, 1 optional nit.**
+
+| Finding | Result |
+| --- | --- |
+| S1 | Release only, as ruled; `release/port-notes.md` has it. The two fix commits also cherry-pick onto main without a conflict, and main still needs the `.opal_inform()` replacement. I did not run main's tests with them |
+| S2 | Fixed, see below |
+| S3, N1, N2 | The new "Simulation" text is correct and complete, see below |
+| N3 | Fixed: the message names `initial_bias_adjustment` and a test checks it |
+| N4 | `test-reconciliation.md` states the real coverage. The run it cites is mine: `opal_rtmb()` with all 75 `rdev_y` free, at ed97863a |
+| N5 | Fixed, and tight enough, see below |
+
+**S2, `rebuild_opal_object()`.**
+
+* My reproduction (opakapaka, 10 of 75 `rdev_y` fixed): the 10 fixed values are kept and the 65 free ones are drawn. On ed97863a the fixed ones were redrawn. The stored data do not have the field.
+* Objective and gradient are `identical()` to ed97863a for this fit, for the small model with and without random effects, and for the bundled `opaka_quickstart_fit.rds`, the only stored `opal_fit` in the package or its tests.
+* A random-effect fit with a truly empty map rebuilds and simulates. `.opal_fixed_deviations()` accepts an empty or `NULL` map and an empty or `NULL` `random`.
+* Fits altered so that `map` or `random` is `NULL`, absent or emptied are refused by the validation, with the same error on both heads. Nothing that rebuilt before now fails.
+* Mutation: with the new line removed, only the new test fails (1 expectation).
+
+**S3, N1, N2, the help text.** The SD formula and the factor of one half at lambda 0.25 are right. A prior on a random block fails for all four prior types, also with a prior lambda of 0. Observations are drawn before the `cpue`, `lf` and `wf` lambdas are applied. Regenerating `man/` and `NAMESPACE` gives no difference.
+
+* **Optional nit:** "With `lambdas$rec` below 1" also holds above 1, where the draws are too wide. "Other than 1" would cover both.
+
+**N5, the gradient tolerance.** 1e-4 relative is about 2.3e-8 absolute. Restarting the inner solve from perturbed points moves the gradient by at most 4e-10 relative, so there is ample room. Relative changes for a small change in the model:
+
+| Change | Objective (tolerance 1e-6) | Gradient (tolerance 1e-4) |
+| --- | --- | --- |
+| first CPUE value x (1 + 1e-5) | 4e-7, missed | 2.2e-3, caught |
+| `log_sigma_r` + 1e-3 | 8e-8, missed | 1.9e-4, caught |
+| `log_sigma_r` + 1e-5 | 8e-10, missed | 1.9e-6, missed |
+
+The gradient is the more sensitive of the two, and it catches changes far smaller than a real one. The noise figure is from this machine only.
+
+**`pr-draft.md` and NEWS.** The statements about the code hold at 10fbe6a4, including the limits, the extension to `rebuild_opal_object()` and the suite and check counts at ed97863a. The 86 expectations are confirmed. I did not repeat the author's runs of `test-assessment-tools.R`, the check without tests, or the io_yft objective comparison with `dev`.
+
+**Tests at 10fbe6a4** (installed package, `NOT_CRAN=true`): 0 failed, 0 errors, 0 skipped.
+
+| File | Expectations |
+| --- | --- |
+| `test-initial-devs.R` | 17 |
+| `test-simulate-random-effects.R` | 35 |
+| `test-spec-356-simulate-random-effects.R` | 17 |
+| `test-spec-358-init-bias-adj.R` | 17 |
+| `test-opal-fit.R` (not touched, covers the changed function) | 47, 2 warnings |
+
+The full suite and `R CMD check` were not run, as agreed. Scripts: `f1.R` and `f2.R` in the scripts folder named above.

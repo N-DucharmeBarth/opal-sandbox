@@ -3,7 +3,7 @@ You are an independent code reviewer for the R package opal (fisheries stock ass
 Setup (in a terminal). Use R 4.6.2 (the version opal's CI and the sandbox use).
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-356 && cd opal-review-356
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 356-recruitment-deviations
-  git diff origin/dev...fork/356-recruitment-deviations     # the change (head 10fbe6a4, base b69f483b)
+  git diff origin/dev...fork/356-recruitment-deviations     # the change (head bc545787, base b69f483b)
   git checkout fork/356-recruitment-deviations
 Read the diff in full and the code around it, plus dev/DESIGN.md §2 and §5-7 and dev/CONFIG-SPEC.md. Read the PR description on GitHub only after you have written your own findings. If R is available, run devtools::test(filter = "simulate|spec-35|initial-devs|opal-fit"), and reproduce any claim you make.
 

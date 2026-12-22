@@ -949,3 +949,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 USER: #307 opened as PR 371; Windows check at b8568bf3 (R 4.6.2): 0 failures, 0 warnings, 3 skips, 326 passes. Both Windows fixes of the Gemini review confirmed. Open PRs: 367, 370 (#356, #358), 371 (#307); CI of all three to be read to the end.
 - 2026-12-22 USER asked what Gemini should review next: ENGINE-SPEC on its own (#296, 14d5618c), prompt in prs/296-engine-spec/gemini-review-prompt.md. 357 and 359 had their review; #369 gets one when written.
 - 2026-12-22 20:09 357 rebased on dev after 354: 5908d4a2, READY TO OPEN (not open yet, checked by the user's screenshot). 359 rebased with both decisions, in review.
+- 2026-12-22 USER opened #357/#349 as PR 372 (5908d4a2) and started the Gemini review of ENGINE-SPEC (#296). Open PRs: 367, 370, 371, 372.

@@ -106,6 +106,8 @@
 
 * 2026-12-22: DECISION (user, through the parent): `opal_bias_adjust()` does one refit by default (`max_refits = 1`) and says in plain words when that has not settled and how to ask for more. Home: help page, PR text and NEWS of #359. Also confirmed: a deviation fixed at a value other than 0 keeps its adjustment. Shared deviations still open. Worker C makes the change on tmp-359-gemini-fixes; the PR branch moves with the rebase after 354.
 
+* 2026-12-22: DECISION (user, through the parent): `opal_bias_adjust()` refuses fits with shared deviations for now (classed error with the reason and the way out); `opal_setup()` does not advise it there. My ruling: `methot_taylor_ramp()` refuses as well, as for a lambda other than 1; reviewer C judges it. Home: help page, CONFIG-SPEC, PR text and NEWS of #359. To check in the same review: whether the advice "integrated deviations need 1" holds with shared deviations.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

@@ -90,6 +90,8 @@
 
 * 2026-12-22: combined tree (dev + 354 + 356 + 357 + tmp-359): only conflict is the known CONFIG-SPEC row (resolution tried: 354's `n_season` text in 357's row). With `init_bias_adj_a` absent: `opal_mcmc()` warns fitted and unfitted (Gemini Q1 of 356); a fit with `init_rdev_a` random gives #359's warning and not #358's message as well; with only `rdev_y` random both appear, each for its own block. Its full suite runs after PR C's fix check.
 
+* 2026-12-22: PR C fix check 2 at 83a30aec: 0 blocking, 1 should-fix (setup message advises opal_bias_adjust() where another parameter is random), 6 nits. The rule for b is confirmed by the reviewer's own calculation (within 3e-8). Worker C fixes all seven; the combined-tree suite waits for that head.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

@@ -241,3 +241,72 @@ No case found.
 * **Touched files**, within that run: `test-bias-adjustment-defaults.R` 24, `test-bias-adjustment.R` 49 (and 2 warnings), `test-spec-359-ramp.R` 55, `-bias-adjust.R` 71, `-refits.R` 28, `-messages.R` 37, `test-spec-368-composition-no-catch.R` 31, `test-composition-no-catch.R` 22, `test-opal-setup-catalogue.R` 12. No failures or skips.
 * **Mutations of the fixes**: 10 run, 9 caught. The survivor is F4.
 * R CMD check was not repeated, as agreed.
+
+# Fix check 2 (Gemini): 83a30aec on dev 0163d856
+
+**Verdict: no blocking finding, 1 should-fix, 6 nits.** The rule for b is right and the code follows it. Not judged: the default of `max_refits`; whether fits with shared deviations are refused.
+
+## Findings
+
+* **G1, should-fix. The setup message still advises a call that is refused, when another parameter is random.** `R/bias-adjustment.R:603-606` tests only whether the deviation block itself is random; `.opal_bias_check_fit()` (`:88-93`) refuses any estimated random effect. **Verified** end to end: opakapaka configuration, b = 1, `random = TRUE` on one `catchability` row, with a lognormal prior. `opal_setup()` says "After opal_fit(), opal_bias_adjust() refits ..."; the fit runs; `opal_bias_adjust()` stops with `bias_adjust_random` ('log_cpue_q'). `selectivity` and `B0` rows give the message too. The comment at `:602` and pr-draft ("nothing is said where `opal_bias_adjust()` would refuse the fit") are therefore not true. Fix: put the random condition in one helper used by both (any `x$random` parameter with estimated elements).
+* **G2, nit. CONFIG-SPEC was not updated.** `dev/CONFIG-SPEC.md` has no row for the new `bias_adjust_fixed` message. The `setup_bias_adjustment` row (2534) does not say when it is silent, the `bias_adjust_argument` row (2636) does not name `check_args$gradient_tolerance`, and the `bias_adjust_hessian` row (2641) does not say that a Hessian that cannot be evaluated or factorised counts.
+* **G3, nit. The documented sequence fails without initial deviations.** `?opal_bias_adjust` (`R/bias-adjustment.R:499-506`). **Verified**: with `initial_state(cfg, deviations = FALSE)`, the `initial_bias_adjustment` line stops with `opal_verb_unknown_parameter`. Fix: "leave this line out when the model has no initial deviations".
+* **G4, nit. Other bad `check_args` now fail only after all refits.** `R/bias-adjustment.R:313-326`. **Verified**: `check_args = list(foo = 1)` or `list(max_rhat = -1)` errors after the 3 refits, before it was after the first; on io-yft that is about 9 minutes of lost fitting rather than 3. The comment at `:311` promises otherwise. Fix: check the names against `formals(opal_check)` and the thresholds before the first refit.
+* **G5, nit. An earlier refit that fails only another criterion of `opal_check()` is not reported.** `:336-355`. An unconverged gradient or a bad Hessian stops the loop, so that refit is the last and is checked and reported (verified). A refit with a good gradient but, for example, a non-zero optimiser code goes on, and is silent if a later refit passes (verified by setting the code of refit 1 to 1: no warning; with a check per refit it warned). The returned fit is checked itself, so no result is wrong. Fix: a sentence in the help, or warn on a non-zero code.
+* **G6, nit. `verbose >= 1` says "check not run (check = FALSE)" for the last refit too, and then the check runs.** Known to the worker (`notes.md`), but it reads as the opposite of what happens.
+* **G7, nit. Two changed spec tests became weak.** On the small model every estimated b is 0 (at most 3e-12), so "a multistart fit can be adjusted" and the `bias_adj_y` line of "fixed initial deviations ..." (`test-spec-359-bias-adjust.R`) compare 0 with 0; on opakapaka they compared real values. No fault is hidden (checked on opakapaka below). Fix: a small fixture with informative data, or the cached opakapaka fit for the multistart test. Also, no test covers the clamp to the upper bound (the mutant survives; the code is right).
+* Wording: the message can read "1 initial deviations".
+
+## 1. The statistics of b (S1)
+
+**The rule is right.** The engine computes `rec = curve * exp(rdev - b sigma_R^2 / 2)`.
+* Fixed at 0: with b = 1 the recruitment is `exp(-0.18) = 0.835` of the curve at sigma_R 0.6, with b = 0 exactly the curve (both measured). It is also the limit of the estimated rule: a deviation without information goes to 0 with SE = sigma_R, so b goes to 0.
+* Fixed elsewhere: value and b act only through `rdev - b sigma_R^2 / 2`, so keeping b keeps the multiplier. This is exact with sigma_R fixed. With sigma_R estimated the multiplier moves with it, as it does without `opal_bias_adjust()`.
+* The -15% on Gemini's fixture is reproduced: B0 2,025,243 to 1,715,553.
+
+**The code follows it.** Own calculation: SEs from a finite-difference Hessian of the gradient, not from package code. Opakapaka with steps 3 and 10 fixed at 0, 20 and 40 fixed at 0.4 and -0.3, two initial ages fixed (one at 0, one at 0.2), supplied b vectors, and the map levels in reverse order:
+
+| | Largest difference from `methot_taylor_ramp()` |
+| --- | --- |
+| `b_y` | 1.1e-9 |
+| `b_a` | 2.6e-8 |
+
+* Both forms settle in 3 refits (`max_change` 3.0e-4, recomputed from the result). Recruitment over the curve is 1 at the steps fixed at 0, and 1.4172 and 0.6860 at the others, as expected from the supplied b.
+* Nothing estimated in `rdev_y`: 0 at the zeros, the supplied b elsewhere, no ramp, both forms.
+* Vector `sigma_r`: the engine cannot fit one (`log_sigma_r` of length 2: "number of items to replace is not a multiple of replacement length"), so using the first element hides nothing.
+
+## 2. One check, on the last refit (Q3)
+
+Compared with a version that checks every refit, on opakapaka: `"values"`, `"ramp"`, and three runs with starved optimisers (final check failing; stopping after refit 1 with `max_change` NA). Fit, record, data, validation, estimability and identity are identical (tolerance 0, without times and time stamps). `stop_on_failure = TRUE` still stops. Exceptions: G4, G5, G6.
+
+## 3. B1, B2, B3, N3 to N6
+
+* **B1**: Gemini's input fits, also through `opal_multistart()`.
+* **B3**: a wrong `n_passes`, `start`, `check_args` or `control` is an error before any warning; `opal_multistart()` warns once. The two unbuilt-object cases pass as tests.
+* **N3**: refits from 1e-10 outside a lower or an upper bound. **N4**: the classed error at once. **N5**: a NaN Hessian and an error in `he()` both give NULL, so the classed error. **N6**: only list fields of its own are still read with `$`.
+* **B2 is sound.** The gradient at the bound is about -2e-5 on my fit, against rounding error of 1e-14 at the optimum, so its sign does not depend on the platform. The other SEs move by 3e-7 (relative) against the tolerance of 1e-4, and would move by 2.6e-3 if the parameter were wrongly dropped, so the test still catches that. 1e-6 is a good size, and larger is not safer: another parameter's gradient grows to 2.2e-4 at 1e-6 and to 2.2e-3 at Gemini's 1e-5, above the convergence tolerance.
+
+## 4. Message and refusal (S2)
+
+They agree for lambda `rec`, lambda `init_rec`, a prior on either block, and a lambda on a block that is fixed (message kept, no refusal). They do not agree for G1. Silence when an estimated block is random is right: b = 1 is correct for that block, and the call would be refused even when the other block is penalised.
+
+## 5. The counts of #368 (S3, N2)
+
+Right in every case tried. Against an independent count: io_yft 69 of 1,114; opakapaka with two steps emptied 2 of 82; the same with a weight copy 4 of 164; only lengths affected 1 of 163. A small model with catch spread over 4 season columns and `n_season` 1, 2, 3, 4, 6 and absent lists the right samples. The engine's prediction is flat (1/15) where catch lies only in an unused season column.
+
+## 6. Changed spec tests
+
+Each change follows from the rule or from design ("once per call"). None hides a fault; see G7 for two that lost power.
+
+## 7. Text
+
+`pr-draft.md`, NEWS and the help hold, except G1 to G3. The test counts in the draft match mine, file by file.
+
+## 8. Rebase
+
+`git range-diff`: commits 3 to 6 identical, 1 and 2 differ in context only. The added and removed lines of b69f483b..c6fe6d5f and 0163d856..c6c02462 are the same.
+
+## Tests
+
+* The 12 files on #359, #368 and the setup catalogue: 425 pass, 0 fail, 0 skips, 0 warnings. Full suite and R CMD check not run.
+* **Mutations**: 18 run, 17 caught (the rule in three places, the fixed-deviation message, the map index, one check and no check, the clamp, N4, N5, S2 in three places, S3, N2, B1, B3). The survivor is the upper clamp (G7).

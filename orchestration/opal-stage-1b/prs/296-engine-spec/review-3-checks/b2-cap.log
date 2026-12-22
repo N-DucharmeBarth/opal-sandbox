@@ -1,0 +1,10 @@
+eps 0.001: cap in [9.99e-201, 1], in (0,1] TRUE; rate non-decreasing (to 1e-15) TRUE, max rate - hlim 2.2e-16, below 1 TRUE
+   tape: states of 17 not finite or gradient off: 0 
+eps 0.020: cap in [9.86e-201, 1], in (0,1] TRUE; rate non-decreasing (to 1e-15) TRUE, max rate - hlim 2.2e-16, below 1 TRUE
+   tape: states of 17 not finite or gradient off: 0 
+eps 0.050: cap in [9.65e-201, 0.99999999989694222], in (0,1] TRUE; rate non-decreasing (to 1e-15) TRUE, max rate - hlim 2.2e-16, below 1 TRUE
+   tape: states of 17 not finite or gradient off: 0 
+cut (1 - cap) at 0.9, 0.95 and sharpness 50: 0.000252 0.00296 
+eps 0.001 first hmax with 1-cap > 1e-16, 1e-10: 0.9695 0.9832 
+eps 0.02 first hmax with 1-cap > 1e-16, 1e-10: 0.33875 0.60916 
+cut at hmax 0.96, eps .001: 0  hlim 0.9993069 

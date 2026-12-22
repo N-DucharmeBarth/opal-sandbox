@@ -1,0 +1,8 @@
+# Spec-test author: PR C (#359 and #368)
+
+You write tests from the specification only: `brief.md`, `design.md` and `design-accepted.md` in this folder (`design-accepted.md` wins over `design.md`, and both win over the issue text), the issue texts the brief names, `upstream/dev` b69f483b with its help pages, `dev/DESIGN.md`, `dev/CONFIG-SPEC.md`. **Until the orchestrator starts the reconciliation, never read** `/home/user/opal-c`, the fork branch `359-bias-adjustment`, or `notes.md` and `pr-draft.md` here.
+
+* Follow "Two-worker tests" item 2 in `../../../opal-milestone-1/README.md`, plus: numbers checked independently (compute b_y in the test from the inverse Hessian yourself, not through the package's helper); values never changed without `opal_bias_adjust()`; each warning once per call, and silent next to each case that triggers it; sigma_R fixed and estimated; a parameter at a bound; no-catch samples under the engine's own rule, with several seasons, and a fleet without any catch.
+* Fast tests (seconds each), no skips, no exact message text: test classes and key names. Files `test-spec-359-*.R`, `test-spec-368-*.R`. Tests for functions that do not exist yet fail on b69f483b; check them for mistakes of their own as far as you can.
+* Checkout `/home/user/opal-t359`, branch `tmp-359-spec-tests` from `upstream/dev`; one commit per issue; push to the fork.
+* Later, when told: reconciliation in `test-reconciliation.md` here, every test of both sets as duplicate, new and passing, failing, disagreement, or worker test without a spec counterpart. Never change a test only to make it pass.

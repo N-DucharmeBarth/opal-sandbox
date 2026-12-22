@@ -26,8 +26,8 @@ The user wants: a short summary of what happened, then actions and decisions wor
 * #307 reference harness: finished and reviewed (0d096b8b); all four models equal to opal 0.2.1.
 * PR 355: READY TO MERGE. f8adf92b, all checks green (09:04).
 * 0.2.4: a worker started on #359 and #368 (one PR); set-status.sh updated for the board.
-* PR 354: CI failed on df3bee12 (memory). Fixed and checked: tmp-354-after-353 at ad91297e (setup memory back to the level of dev, full suite passes). I push it to the PR as soon as 353 is merged. DO NOT MERGE before that.
-* PR 353: READY TO MERGE. 05256d34, all checks green. Merge 353 before 354.
+* PR 354: final version pushed (ad91297e, on top of 353). CI running. Not ready until its checks are green.
+* PRs 353 and 355: MERGED 2026-12-22.
 * 0.2.4: the first PR (#357 wcpo_bet inputs, #349 OSA flag) is reviewed and ready to open.
 * PR 367 (design): READY TO MERGE. 52b9f1d4, all checks green.
 * The PR monitor's messages wait for the user's approval in its session; I read its transcript instead, so nothing is lost. It is also very long (650k tokens): replace it with a fresh Haiku reader.

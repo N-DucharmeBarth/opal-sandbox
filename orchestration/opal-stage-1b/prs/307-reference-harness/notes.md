@@ -19,6 +19,22 @@ The full suite and the check ran on the first commit. The two later commits chan
 
 `git diff --check` is clean; `git merge-tree` is clean against `337-followup`, `347-setup-start-messages` and `350-attach-retry`. `run_benchmarks("opaka_fn")` through the refactored child process loads and measures the 0.2.1 library.
 
+## Round 4, after the Gemini review
+
+Head 13aaad5e, one commit on 0d096b8b; findings and evidence in `gemini-triage.md`. All runs are on that head, on Linux, with one BLAS thread.
+
+| Run | Tests | Expectations | Failed | Skipped | Time |
+|---|---|---|---|---|---|
+| The job's command from `reference.yaml`, library, all four models | 44 | 320 | 0 | 0 | 315 s, exit 0 |
+| The same on a merge with `upstream/dev` (0163d856), no conflicts | 44 | 320 | 0 | 0 | 327 s, exit 0 |
+| `test-reference-*`, no library | 44 | 311 | 0 | 9 | 33 s |
+| `test-reference-*`, CRAN setting | 44 | 204 | 0 | 25 | 2 s |
+| Full spec file of e28edeb, library, all models | 75 | 768 | 0 | 0 | 340 s |
+| Full suite, no library | 1336 | 14031 | 0 | 30 | 24 min |
+| `R CMD check` (no vignettes, no manual, `NOT_CRAN=true`) | | 13926 | 0 | 33 | 2 NOTEs, the same as before |
+
+The two `_test-times.csv` rows are unchanged: `test-reference-harness.R` took 20 to 22 s, the row says 20.73. No run on Windows has been made since the fixes.
+
 ## Round 3, after the review
 
 Head 089b6096, three commits on 5662d2c5: the fixes, the random-effects specification test (unchanged, with its two helpers), and a check against skips outside `test_that()`. All runs are on that head, with one BLAS thread.

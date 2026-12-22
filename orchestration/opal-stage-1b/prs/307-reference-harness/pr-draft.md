@@ -19,7 +19,11 @@ Please check these in particular:
 * `run_benchmarks()` now starts its child through a small shared function, `benchmark_child_process()`, with the same settings. The 0.2.1 child takes the caller's BLAS thread settings instead: with a different number of threads, the gradient of a model with random effects differs in the last digits (4e-13).
 * `wcpo_bet` cannot run as shipped, so the harness adds the length compositions of fisheries 8 and 9 and starts at `log_B0 = 15`, as `test-biological-validation.R` does.
 
-**Checked** locally with R 4.6.2: the reference tests with the library (all four models), without it and in the CRAN setting, with one BLAS thread and with the default number; a separate set of 75 tests written from the design alone, six of which are included here. The full test suite and `R CMD check` (no errors or warnings; 2 NOTEs, neither from files changed here) ran on 089b6096; the one commit since then edits only `helper-reference.R` (comments) and `test-reference-harness.R`, and the reference tests ran again on it. The new workflow has not run on a hosted runner yet, and the two new rows in `_test-times.csv` are local measurements.
+**Checked** on Linux with R 4.6.2, all on the final commit, 13aaad5e: the reference tests with the library (all four models), without it and in the CRAN setting, and with the library on a merge with `dev` (0163d856); a separate set of 75 tests written from the design alone, six of which are included here; the full test suite; and `R CMD check` (no errors or warnings; 2 NOTEs, neither from files changed here).
+
+On Windows (R 4.6.2), an independent review at 0d096b8b, one commit earlier, found all four models bit for bit equal to 0.2.1. It also found a harness test that failed there and an installation problem in `dev/install-reference-library.R`. Both are fixed in the final commit, which has not been run on Windows.
+
+The new workflow has not run on a hosted runner yet, and the two new rows in `_test-times.csv` are local measurements.
 
 NEWS: none.
 

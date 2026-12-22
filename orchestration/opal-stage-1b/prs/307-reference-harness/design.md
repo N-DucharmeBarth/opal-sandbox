@@ -81,7 +81,7 @@ The function tests call. `current` is a record, or a function without arguments 
 |---|---|
 | Library usable | Live comparison at `tolerance`; no skip |
 | On CRAN (`NOT_CRAN` not true, not interactive) | Skip, nothing evaluated: `Not compared with opal 0.2.1 (<what>): on CRAN.` |
-| No library, stored values exist | Compare with them at `max(tolerance, reference_tolerance())` (1e-6), **then** skip: `Not compared with opal 0.2.1 itself (<what>): <reason> Compared with stored 0.2.1 values only (relative tolerance 1e-06).` |
+| No library, stored values exist | Compare with them at `max(tolerance, reference_stored_tolerance())` (1e-6), **then** skip: `Not compared with opal 0.2.1 itself (<what>): <reason> Compared with stored 0.2.1 values only (relative tolerance 1e-06).` |
 | No library, no stored values | Skip: `Not compared with opal 0.2.1 (<what>): <reason>` |
 | `quantities` not stored (e.g. `"all"`) | As stored, for the stored ones; adds ` Not compared: <names>.` (`"all"`: ` Not compared: the rest of the report.`) |
 | Heavy model without `OPAL_EXTENDED_TESTS=true` | Skip: `Not compared with opal 0.2.1 (<what>): set OPAL_EXTENDED_TESTS=true to run this model.` |
@@ -192,3 +192,10 @@ After the review (`review.md`):
 * **A test searches the test files** for calls of the harness outside `test-reference-*.R` (N5).
 * **An empty comparison** is a failure, `nothing was compared` (N2).
 * **The install script** loads the library in a child and, if that fails, says to delete the folder (N1).
+
+After the Gemini review (`gemini-triage.md`):
+
+* **`OPAL_REFERENCE_TOL`** is read by `reference_stored_tolerance()`: empty means 1e-6, and a value that is not a finite non-negative number is an error that names the variable.
+* **An element that is NULL in both records is equal**; one that is in only one record is missing and fails. `reference_read()` leaves out a quantity the report does not have, so that also fails.
+* **The child's library** must be the tagged commit, not only version 0.2.1: `The reference child loaded opal 0.2.1 without the v0.2.1 commit from <library>.`
+* **A `tolerance` for a quantity that does not exist** is an error with the stored values and `quantities = "all"` too. `current` is evaluated before that check.

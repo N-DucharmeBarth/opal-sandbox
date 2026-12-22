@@ -18,5 +18,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | Double-normal selectivity joiners (CONFIG-SPEC section 10, question 9): routed to stage 1b, but no 1b issue covers it | found by the #296 review | an issue owns it, or it moves to a later stage | user decides |
 | Length samples in a step where their fleet has no catch: 0.2.x fits them to a flat expected composition (69 of 1,114 in `io_yft_data`) and they affect the Dirichlet-multinomial dispersion | found in the #296 work; ENGINE-SPEC covers the new engine | decided whether 0.2.x warns; issue posted if yes | user decides |
 | #358: absent `init_bias_adj_a` means 1, except 0 when every initial deviation is fixed by the map (a plain 1 breaks `io_yft_age_sf_fit`). Orchestrator ruling; the user may overrule | #356/#358 PR | PR merged and a correcting comment posted on #358 | 0.2.4 orchestrator; user posts |
+| CONFIG-SPEC.md: 10 gaps between decisions and text | `prs/design-wave-3/config-spec-gaps.md` | each row fixed where it says; a docs PR for the rest once PRs 353 and 354 are merged | orchestrator |
+| #340 dates: starts 19 Feb, but its reference fits must exist before the old engine goes (#309, 15-22 Feb) | `schedule/dates.tsv` | dates changed on the board | orchestrator, user runs |
 | Stray comma, shared engine document, intro | Claude Doc | fixed | user or orchestrator |
 | CLAUDE.md snapshot note for DESIGN.md | CLAUDE.md says last refreshed 2026-12-10 | refreshed after the DESIGN PR | orchestrator |

@@ -14,3 +14,5 @@ Numbers and options in full: `notes.md`, "For the project lead". The specificati
 | 8 | Double-normal joiners that depend on the length unit (CONFIG-SPEC section 10, question 9) | stage 1b, or stage 5 with the other selectivity work | **stage 5** |
 
 The legacy preset keeps 0.2.0's behaviour in 2, 3, 5 and 6.
+
+**Answered 2026-12-22** (relayed by the parent): 5, yes to both (0.2.4 warns); 8, stage 5. Written into R18, R49 and section 13 of the specification and DESIGN.md section 9. Open: 1-4, 6, 7.

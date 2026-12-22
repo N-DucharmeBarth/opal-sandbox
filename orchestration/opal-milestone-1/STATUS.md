@@ -874,3 +874,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 Three items added to OPEN-ITEMS from the sub-orchestrators: selectivity joiners (no owner issue), length samples without catch in 0.2.x, #358 default exception. Put to the user.
 - 2026-12-22 DESIGN/CONTRIBUTING draft done (local design-wave-3, 368968f4): 32 new section 9 rows; coverage table of 145 decisions in prs/design-wave-3/. I read the full diff; independent Opus check running. 10 CONFIG-SPEC gaps listed. #340 dates fixed in dates.tsv (reference fits before #309).
 - 2026-12-22 Independent Opus check of design-wave-3: 0 blocking, 8 should-fix, 11 nits; all accepted, author applying them. No invented decisions, numbers all trace.
+- 2026-12-22 design-wave-3 pushed to the fork at d080cdc8: 19 review fixes applied, #360 marked proposed. Open command sent. User approval needed for invariant 4 (reported quantities).

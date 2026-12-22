@@ -4,7 +4,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Where it is now | Done when | Owner |
 | --- | --- | --- | --- |
-| DESIGN.md amendments, engine and 1b (11 entries) | being drafted on `design-wave-3` (from `handover-review/design-amendments.md`) | merged in opal `dev/DESIGN.md` | orchestrator drafts, user opens the PR |
+| DESIGN.md amendments, engine and 1b (11 entries) | in `design-wave-3` on the fork, checked; PR to be opened | merged in opal `dev/DESIGN.md` | orchestrator drafts, user opens the PR |
 | DESIGN.md proposals, wave 3 (engine readability, diagnostics-forward, simulation and OSA for every model, form registry, phased random effects, runtime cache, sdreport cost, ...) | README, "End-of-wave 3 DESIGN.md proposals" | same PR | same |
 | Records only on job, worker and reviewer branches | sandbox PR 38 (`claude/records-to-main`) | PR merged; 0.2.4 and 1b records follow at their wave ends | user merges |
 | Gemini reviews of PRs 353, 354, 355 | user's desktop | triaged, fixed, checked, merged | user, then orchestrator |

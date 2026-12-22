@@ -49,7 +49,7 @@ DESIGN and CONTRIBUTING are as edited on `design-wave-3`. CONFIG-SPEC is `dev` b
 | 41 | Index observation terms belong to the series | design-wave-2 brief | 2026-12-12 | DESIGN 9 | already in DESIGN |  |
 | 42 | Growth-SD and cessation defaults (M1, M2) | GR M1-M2 | 2026-12-12 | CONFIG-SPEC 5.9 | already in CONFIG-SPEC |  |
 | 43 | Phased random effects, option 1 | RM; ST 205 | 2026-12-13 | DESIGN 5.6, 9 (#281); CONFIG-SPEC 5.9 | new in DESIGN |  |
-| 44 | Refits skip the random-effect start check and start from the configured random effects | RM proposals; #267, #261 | 2026-12-13 | DESIGN 9 | new in DESIGN |  |
+| 44 | Refits skip the random-effect start check and start from the configured random effects | RM proposals; #267, #261 | 2026-12-13 | DESIGN 5.6, as current behaviour | new in DESIGN |  |
 | 45 | `by_blocks()`, `by_seasons()`, `by_partitions()`, `by_devs()`, `by_mirror()` | ST 236 | 2026-12-14 | DESIGN 5.7, 9; CONFIG-SPEC 6.2 | new in DESIGN |  |
 | 46 | `selectivity_at_length` for fixed forms | ST 236 | 2026-12-14 | CONFIG-SPEC 5.12 | already in CONFIG-SPEC |  |
 | 47 | One form registry | RM; ST 261 | 2026-12-14 | DESIGN 5.8, 9 (#297) | new in DESIGN |  |
@@ -99,13 +99,13 @@ DESIGN and CONTRIBUTING are as edited on `design-wave-3`. CONFIG-SPEC is `dev` b
 | 91 | Simulation and residuals for every model | RM; ST 713 | 2026-12-18 | DESIGN invariant 13, 5.8, 9; CONTRIBUTING, Model components | new in DESIGN |  |
 | 92 | Full b = 1 for random or sampled deviations (Methot and Taylor) | GR; ST 695 | 2026-12-18 | DESIGN 5.6, 9 | new in DESIGN | 5.9 has the bias rows at 1 but no mode rule |
 | 93 | No optimiser bounds in MCMC; proper priors; draws outside the bounds reported | GR; ST 716 | 2026-12-18 | DESIGN 5.6, 8.2, 9 (#365) | new in DESIGN | no rule for priors that sampling needs; App. A still says "bound or put priors on" |
-| 94 | Seasons within a step out of scope for #320 | ST 728 | 2026-12-18 | DESIGN 9; CONFIG-SPEC 9.6 on PR 354 | new in DESIGN |  |
+| 94 | Seasons within a step out of scope for #320 | ST 728 | 2026-12-18 | DESIGN 9 (as the scope of #320); CONFIG-SPEC 9.6 on PR 354 | new in DESIGN |  |
 | 95 | Attach retry in milestone 1 | ST 740 | 2026-12-18 | DESIGN 8.1 progress (#350) | new in DESIGN |  |
 | 96 | Harvest-rate cap in stage 1b, at most 5% of the tape | ST 740 | 2026-12-18 | DESIGN 5.6, 8.1, 9 (#351) | new in DESIGN | no setting or message for a harvest-rate cap |
 | 97 | `lf_addtocomp`: document now, fix in stage 1b | ST 746 | 2026-12-18 | DESIGN 8.1, 9 (#352); CONFIG-SPEC 5.10 on PR 354 | new in DESIGN |  |
-| 98 | Option to fix or tie poorly informed deviations | ST 794 | 2026-12-19 | DESIGN 8.1 (#362); default treatment in 11 | new in DESIGN | no `window` argument or rule |
+| 98 | Option to fix or tie poorly informed deviations | ST 794 | 2026-12-19 | DESIGN 8.1, 9 (#362); default treatment in 11 | new in DESIGN | no `window` argument or rule |
 | 99 | State-space horizon 300-400 steps | ST 799 | 2026-12-19 | DESIGN 11 | new in DESIGN |  |
-| 100 | MCMC prior machinery: sampling, pushforward, predictive, comparison | ST 797 | 2026-12-19 | DESIGN 5.6, 8.2 (#366) | new in DESIGN |  |
+| 100 | MCMC prior machinery: sampling, pushforward, predictive, comparison | ST 797 | 2026-12-19 | DESIGN 5.6, 8.2, 9 (#366) | new in DESIGN |  |
 | 101 | Joint likelihood a pure function of one vector (design point of the lead's lanczosRTMB note) | GR; ST 642 | 2026-12-18 | DESIGN 7, Interfaces | new in DESIGN |  |
 | 102 | Loop: selectivity by time step, unfished trajectory kept, continuous F as well | ST 831; engine report 2.2 | 2026-12-20 | DESIGN 5.3, 9 | new in DESIGN |  |
 | 103 | Part 2, decision 1: bias helper, default and warning now, reset with v7 | HR 7 | 2026-12-20 | DESIGN 5.6, 9 (#358, #359, #361) | new in DESIGN | as the row on b = 1 |
@@ -119,13 +119,13 @@ DESIGN and CONTRIBUTING are as edited on `design-wave-3`. CONFIG-SPEC is `dev` b
 | 111 | Article on dt = 1 against dt = 1/12 | RM, development meeting | 2026-12-14 | DESIGN 8.2 | new in DESIGN |  |
 | 112 | Estimated F with priors centred on a Baranov solution recorded as a question | RM, development meeting | 2026-12-14 | DESIGN 11, Catch | DESIGN open question |  |
 | 113 | Proposal: slot for a per-step random state (amendment 1) | DA 1 | 2026-12-20 | DESIGN 5.1, marked proposed | proposal |  |
-| 114 | Proposal: deviation map as rdev = M z (amendment 2; carried by #361) | DA 2 | 2026-12-20 | DESIGN 5.4; its state-space sentence marked proposed | proposal | no zero-row or tied-column rule in 5.7 or 5.9 |
-| 115 | Proposal: build purpose, constants recomputed (amendment 3) | DA 3 | 2026-12-20 | DESIGN 5.8 (purpose follows from the lead's requirement; constants marked proposed) | proposal |  |
+| 114 | Proposal: deviation map as rdev = M z (amendment 2; carried by #361) | DA 2 | 2026-12-20 | DESIGN 5.4, marked proposed | proposal | no zero-row or tied-column rule in 5.7 or 5.9 |
+| 115 | Proposal: build purpose, constants recomputed (amendment 3) | DA 3 | 2026-12-20 | DESIGN 5.8, marked proposed (the lead's full-likelihood requirement is not marked) | proposal |  |
 | 116 | Proposal: one-factor cap (amendment 5) | DA 5 | 2026-12-20 | DESIGN 5.6, marked proposed; its bound in 11 | proposal |  |
 | 117 | Proposal: default catch method decided at stage 10; Newton steps per model (amendment 5) | DA 5 | 2026-12-20 | DESIGN 11; the lead's decision of 2026-12-10 stands | proposal |  |
 | 118 | Proposal: owned intervals, terminal record, row-local predictions, taping mode (amendment 7) | DA 7 | 2026-12-20 | DESIGN 5.3, 5.8, marked proposed | proposal |  |
-| 119 | Proposal: reported quantities in reference tests (amendment 8; adopted in #307) | DA 8 | 2026-12-20 | DESIGN 2, invariant 4, 8.1; CONTRIBUTING, Tests | proposal |  |
-| 120 | Proposal: the object holds its configuration (amendment 9; carried by #301) | DA 9 | 2026-12-20 | DESIGN 5.7, 8.1 | proposal |  |
+| 119 | Proposal: reported quantities in reference tests (amendment 8; adopted in #307) | DA 8 | 2026-12-20 | DESIGN 2, invariant 4, 8.1, marked proposed; CONTRIBUTING, Tests; lead asked to approve in the PR text | proposal |  |
+| 120 | Proposal: the object holds its configuration (amendment 9; carried by #301) | DA 9 | 2026-12-20 | DESIGN 5.7, 8.1, marked proposed | proposal |  |
 | 121 | Proposal: age of the first age class a setting (amendment 11; #360) | DA 11 | 2026-12-20 | DESIGN 5.1 ("is to become a setting") | proposal | 5.2 lists `min_age` without saying it cannot be set, or its two values |
 | 122 | Question: scale of the penalty; treatment of end deviations; when to build state-space (amendment 10) | DA 10 | 2026-12-20 | DESIGN 11 | DESIGN open question |  |
 | 123 | Question: data-centred default priors; weaker priors for selectivity (amendment 6, usability review) | DA 6; RM | 2026-12-17, 2026-12-20 | DESIGN 11 | DESIGN open question |  |
@@ -138,19 +138,20 @@ DESIGN and CONTRIBUTING are as edited on `design-wave-3`. CONFIG-SPEC is `dev` b
 | 130 | Question: centred or scaled deviations under MCMC | references.md; #361 | 2026-12-22 | DESIGN 11, Framework | DESIGN open question |  |
 | 131 | Candidate: row order of the index table is not part of the contract | GR (#321 D4) | 2026-12-15 | not recorded; reviewer suggestion, never put to the lead | missing |  |
 | 132 | Candidate: readability pass on `opal_setup()` (rules as a table, one file per phase) | GR | 2026-12-17 | not recorded; idea for stage 1b, not decided | missing |  |
-| 133 | Decisions as issues, one issue per pull request, milestones as umbrellas | RM; ST | 2026-12-10 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
-| 134 | All worker requests go through the orchestrator; relayed text not quoted | RM | 2026-12-10 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
-| 135 | Independent review of fix commits; review tiers | RM; ST 240-241, 314 | 2026-12-14, 2026-12-15 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
-| 136 | Devlog entry per merge and for workflow decisions | RM | 2026-12-15 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
-| 137 | Pull requests get the milestone and project entry; default branch stays `main`; the lead closes issues | RM | 2026-12-15 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
-| 138 | Contract sweep and fuzz tests in reviews | RM | 2026-12-15 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
-| 139 | External review rules (one Copilot review; sharper prompts without it; Gemini for code, stand-in for docs) | RM; schedule | 2026-12-15 to 2026-12-22 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
-| 140 | Two-worker tests, worker models, conflict checks, leaner orchestrator | RM | 2026-12-17 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
-| 141 | Wave clean-up deliverables and workflow re-evaluation | RM | 2026-12-17 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
-| 142 | Reviewer prompt v2 | ST 595 | 2026-12-18 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
-| 143 | Prebuilt R environment for sessions | ST 392, 399 | 2026-12-16 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
-| 144 | Board: "In progress" only when work runs or a pull request is open | ST 868 | 2026-12-22 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
-| 145 | Fork `tmp-*` branches archived, then deleted by the lead | ST 851-853 | 2026-12-20 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
+| 133 | Question: `add_to_comp` on observed proportions; samples in steps without catch; penalty of fixed or tied deviations; double-normal joiners (#296) | #296 notes and review | 2026-12-22 | DESIGN 11, Stage 1b specification | DESIGN open question |  |
+| 134 | Decisions as issues, one issue per pull request, milestones as umbrellas | RM; ST | 2026-12-10 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
+| 135 | All worker requests go through the orchestrator; relayed text not quoted | RM | 2026-12-10 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
+| 136 | Independent review of fix commits; review tiers | RM; ST 240-241, 314 | 2026-12-14, 2026-12-15 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
+| 137 | Devlog entry per merge and for workflow decisions | RM | 2026-12-15 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
+| 138 | Pull requests get the milestone and project entry; default branch stays `main`; the lead closes issues | RM | 2026-12-15 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
+| 139 | Contract sweep and fuzz tests in reviews | RM | 2026-12-15 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
+| 140 | External review rules (one Copilot review; sharper prompts without it; Gemini for code, stand-in for docs) | RM; schedule | 2026-12-15 to 2026-12-22 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
+| 141 | Two-worker tests, worker models, conflict checks, leaner orchestrator | RM | 2026-12-17 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
+| 142 | Wave clean-up deliverables and workflow re-evaluation | RM | 2026-12-17 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
+| 143 | Reviewer prompt v2 | ST 595 | 2026-12-18 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
+| 144 | Prebuilt R environment for sessions | ST 392, 399 | 2026-12-16 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
+| 145 | Board: "In progress" only when work runs or a pull request is open | ST 868 | 2026-12-22 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
+| 146 | Fork `tmp-*` branches archived, then deleted by the lead | ST 851-853 | 2026-12-20 | sandbox (orchestration README, devlog); not for opal | sandbox workflow |  |
 
 ## Counts
 
@@ -158,13 +159,13 @@ DESIGN and CONTRIBUTING are as edited on `design-wave-3`. CONFIG-SPEC is `dev` b
 |---|---|
 | new in DESIGN | 55 |
 | already in DESIGN | 29 |
+| DESIGN open question | 13 |
 | sandbox workflow | 13 |
-| DESIGN open question | 12 |
 | issue, code or NEWS only | 10 |
 | already in CONFIG-SPEC | 9 |
 | proposal | 9 |
 | already in CONTRIBUTING | 4 |
 | new in CONTRIBUTING | 2 |
 | missing | 2 |
-| **Total** | 145 |
+| **Total** | 146 |
 | Rows with a CONFIG-SPEC gap | 12 |

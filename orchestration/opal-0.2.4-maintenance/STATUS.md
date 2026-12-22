@@ -30,7 +30,11 @@
 * 2026-12-22: PR B final for review: 19129c8b (#357), 81891f7a (#349), c418504d (8 spec tests). Touched files pass at that head (30 tests, 0 failed); full suite and check last ran at a2658c7f, so they run again in the review.
 * 2026-12-22: PR A ready at 4fd4e8c5 (e1bfe9d8 #356, 4fd4e8c5 #358; suite 0 failed on 691e04c4, which differs by one `@param` line; clean with 353-355 and PR B). `simulate()` had also redrawn deviations fixed by the map: fixed. LEFTOVER (for the held `opal_simulate()` issue N2): random deviations that share a map level are drawn separately, and direct `MakeADFun` builds still redraw fixed ones; both documented.
 
+* 2026-12-22: #356 and #358 reconciled, no failures: 659a8deb on the PR branch (11 spec tests). `test-simulate-random-effects.R` peaks at 5.1 GB: worker A lowers it before the review.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |
 | #349 | 10 | 0 | 8 | 2 | 0 |
+| #356 | 11 | 0 | 5 | 6 | 0 |
+| #358 | 14 | 0 | 6 (and 5 guards dropped) | 3 | 0 |

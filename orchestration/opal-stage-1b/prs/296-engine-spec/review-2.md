@@ -128,3 +128,63 @@ Also say whether CONFIG-SPEC 5.10's rule that `distribution`, `n_cap`, `add_to_c
 **Not checked:** the tape percentages of R28 (needs the prototype patch); the rounding figures of 13.2, whose logged output I only read; a two-season model; Laplace and MCMC runs; R39, R43, R45, R48; the sections of CONFIG-SPEC on verbs and messages beyond those cited.
 
 **Could the two issues be written from the text?** #299: yes, with the code of `get_initial_numbers()` and `posfun()` at hand, after B1, S4 and S9. #300: yes for the densities, constants and records; S5, S6 and the question at the end of S10 are the gaps.
+
+# Fix check (727620c4)
+
+Read: `git diff aa99814d`, 1 file. "Run" as above. **Verdict: the fixes are sound; no blocking finding.** Two wording gaps (F1, F2) should be closed before implementation starts.
+
+Counts: 17 of the 18 earlier findings fixed, 1 not (N2). New: 0 blocking, 2 should-fix, 4 nits.
+
+## Earlier findings
+
+| Finding | Result | Where |
+|---|---|---|
+| B1 penalty reads `sum(F)` | fixed, as a proposal | R29, pseudocode, R49, #351 row, 13.2 |
+| S1 initial-age deviations | fixed | section 7, R49, #361 row |
+| S2 b in projections | fixed; `project_rec_devs()` open in 13.2 | R46, R49, #310 row |
+| S3 prior on the uncentred q | fixed; open in 13.2 | R38 |
+| S4 cap at very large demand | fixed (run) | pseudocode, R26, #351 row |
+| S5 fractional multinomial n | fixed; open in 13.2 | 13.2 |
+| S6 constant added twice | fixed as a rule; see F2 for how | R54, #363 row |
+| S7 deviations held by phase | fixed | R9, R33, #361 row |
+| S8 `get_f()` | fixed, all three parts | R44 |
+| S9 four guesses | fixed, all four | 3.1, 3.4, R18, R23 |
+| S10 precedence | fixed | section 1 |
+| N1, N3, N4, N5, N7 | fixed | R26, R23, R36, R53, 3.1 |
+| N2 3.87 against 3.88 | **not** | R54 has 3.87, DESIGN section 9 (`design-wave-3`) still 3.88; the change can be in either |
+| N6 PR text on R14 | fixed | `pr-draft.md` |
+
+## The points asked about
+
+* **Cap (run).** `(hcap + 1e-12) / (hmax + 1e-12)` is 1 at `hmax` = 0 with a finite gradient, equals the exact form to 4e-16 from 0.965 to 0.999, and gives a capped rate of 0.999307 from 1.01 to 1e300. None of 500 random states had a negative number, at each of five catch levels from 1e3 to 1e12. The slope of the capped rate is 1 at small rates and falls to 0. The gradient agrees with central differences 0.01% away from a tie; at an exact tie with the cap binding it is the slope of one side, as before and as R27 says. At tiny rates only rounding is left: see F3.
+* **R54, legacy sample whose prediction is all 0.** Correct. `y / sum(y)` is 0 / 0 there. With the constant the prediction is uniform (run: 1/39 in the samples looked at; 69 samples in `io_yft_data`), and adding the constant to data drawn from a uniform distribution leaves its expectation uniform, so a refit is not biased.
+* **R9 and R33.** Consistent: the column, density and b of a held deviation stay, and other constants are still rebuilt by phase. While deviations are held at 0 and `sigma_r` is free, their density pulls `sigma_r` down in that phase, as in 0.2.0; the last phase is not affected.
+* **R48 on `sel_versions`.** The test by contract is right and answers the question. How the rebuild uses the names is not: F1.
+* **13.2 on `survival_deviation`.** Correct and consistent with CONFIG-SPEC 5.2 (a new column raises `config_format`), 5.12 and DESIGN 5.6. Labelled as proposed.
+* **R34 on `years`.** Correct: #347's code takes model years and rejects both arguments unless the map is `"per_step"`. Marked proposed. One gap: F4.
+* **B1 as a proposal.** R29 (the mark covers the rest of the rule), R49, 13.1, 13.2 ("project lead, before #299") and `pr-draft.md` agree. The #351 row in section 12 states the zero penalty as a requirement with no mark: F5.
+
+## New findings
+
+### Should-fix
+
+**F1. R48: using `sel_versions` in the rebuild can change the objective (run).** With `by_mirror()`, two fleets have the same name in `sel_versions`. In stage 1a the adapter still writes the prior once per fleet: in a two-fleet test the mirror has 6 selectivity rows and 2 estimated values, and moving both by 2 raises the prior term by 2.0, where one count per value gives 1.0. If the rebuild merges the fleets into the one named version, the prior is counted once, and the fit no longer reproduces its stored objective. R16 avoids exactly this for `share`.
+
+It is also wider than R48: a *configuration* with `by_mirror()` has one version row, so the new engine counts its prior once unless told otherwise. That changes results from stage 1a, and neither R49 nor the first question of 13.2, which speaks of shared elements, says so.
+
+Suggested, R48: "... which `opal_from_legacy()` uses for names only: fleets with one name keep a version each, joined by `share` (R16), so the prior is counted as in the stored fit." Suggested, 13.2, first row: add "The same holds for a version used by several fleets (`by_mirror()`): stage 1a counts its prior once per fleet, the new engine would count its one row once." Add the R49 row once decided.
+
+**F2. R54 and the #363 row: a tape cannot draw "before the constant" as R7 stands (read; RTMB's behaviour run earlier).** `simulate()` on a tape draws from the density's own probabilities, which include the constant, and R7 gives simulation and residuals the same `"full"` build with the same objective as `"estimation"`. The #363 test compares simulated data with "the tape's values ... both drawn before the constant", which that tape does not produce. #309's "simulation equals the reference" has the same conflict, since 0.2.1 draws after the constant.
+
+Suggested, R54: "The builder leaves the constant out of the predictions when it builds for simulation; this build is not used for its objective." In R7, name that exception. In #309's row: "simulation apart from the constant (R54)".
+
+### Nits
+
+* **F3, R53 and R26 (run).** The factor differs from 1 by rounding of about 1e-16 / `hmax`: 3e-8 at `hmax` = 1e-9, 1.1e-5 at 1e-12. Below about 1e-10 this passes R53's threshold, so a tiny catch could be reported as not taken. Let R53 look only at events where `hmax` exceeds 0.9.
+* **F4, R34.** Under `"per_year"`, say whether `recruitment_bias_adjustment` rows are also indexed by model year. CONFIG-SPEC 5.9 says step, and #347 treats the two parameters alike.
+* **F5, section 12, #351 row.** Add "(proposed, R29)" after "a penalty of 0 to rounding in both under the default preset".
+* **F6, section 9.2.** The list of R49's changes without a setting was extended by the penalty but not by the two other new rows: initial-age deviations, and b of a fixed future deviation.
+
+## Not checked
+
+Any fit, Laplace or MCMC run; the tape cost of the new form of the cap (known); the full walk with the new cap, for which I read the figures in `notes.md` only.

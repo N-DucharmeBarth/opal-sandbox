@@ -42,7 +42,8 @@ title: One-line title
 
 ## Who writes
 
-* Orchestrators: one entry per wave or milestone.
+* Orchestrators: on the day of a user decision, after every merge, and at the
+  end of a wave.
 * Workers: no entries; their notes stay in `opal-patches/<topic>/prs/`.
 * Humans: whenever they like.
 

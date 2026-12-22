@@ -901,3 +901,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 08:48 #359: refit once or iterate, queued for the user (decision 5).
 - 2026-12-22 08:50 #307 ready to open and for Gemini (0d096b8b). open-pr.sh written for 307 and 296.
 - 2026-12-22 08:51 PR 354 at tmp df3bee12 (option scoped, test added); re-check.
+- 2026-12-22 09:03 PR 354 re-check GO; branch moved to df3bee12. Worker prepares the rebase on 353 as tmp-354-after-353.

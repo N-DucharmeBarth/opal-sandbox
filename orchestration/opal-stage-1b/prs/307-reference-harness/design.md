@@ -168,3 +168,16 @@ Accepted as written, with every default of section 10 (1 to 7). In addition:
 * The CI job failing when the library cannot be built departs from the text of #307 (skip). `pr-draft.md` says so and why; the skip remains for local runs.
 * `reference_record()` keeps `objective` and `gradient` first and evaluates `read()` at the same parameters; a test covers a `read` that is called after another point was evaluated.
 * `notes.md` gives the measured time the tests add to `test-coverage.yaml` (`OPAL_EXTENDED_TESTS` is true there, without the library). If it is more than 3 minutes, leave the heavy current-engine tests out of that job and say how.
+
+## 12. Changes in phase 2
+
+No signature, message text or skip of sections 2 and 3 changed. Behaviour the design left open or did not foresee:
+
+* **`reference_run()` without a library** is an error: `The opal 0.2.1 reference library is not available: <reason>`. The environment of `fun` is dropped, since sending a test's environment would load the current opal in the child.
+* **Nothing requested is stored** (all the named quantities, or `points` other than the stored ones): the "no library, no stored values" skip, and the model is not built.
+* **`par` at tolerance > 0** may differ by 1e-12 relative, because stored parameters come from another platform. At tolerance 0 it must be identical.
+* **Input hash** is taken on a normalised copy (`design-clarifications.md`, point 7), with numbers rounded to 10 significant digits because some inputs are computed with `log()` and `exp()`.
+* **Changed stored inputs** (question 6) are a test failure, not an R error, and nothing is compared.
+* **Order of checks:** CRAN skip, library errors, heavy-model skip, comparison.
+* **Added errors:** an unknown `model`; a `tolerance` that is negative or names a quantity not compared; a `read()` that returns `objective` or `gradient`; an install into a folder that holds another opal.
+* **Coverage job** (section 11): `test-reference-0.2.1.R` skips the three heavy models when covr runs the tests (`R_COVR=true`): `Not compared with opal 0.2.1 (<what>): left out of the coverage run; the reference job runs it.` The harness itself does not look at `R_COVR`. It was measured at about 2 minutes, under the 3-minute limit of section 11 (`notes.md`).

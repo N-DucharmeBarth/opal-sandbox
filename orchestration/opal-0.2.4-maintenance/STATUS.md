@@ -112,6 +112,8 @@
 
 * 2026-12-22: PR B rebased and moved: 357-raw-inputs-osa-include at 5908d4a2; 10 affected files, 2765 passed, 0 failed, 5 skipped; merge-tree clean with 356 and the new 359. Sent to the parent.
 
+* 2026-12-22: PR B is open as PR 372 (5908d4a2); the parent reads its CI. Its `_test-times.csv` rows go into the release PR unless it needs another push.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

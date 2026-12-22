@@ -1,8 +1,8 @@
 # Notes: #296, `dev/ENGINE-SPEC.md`
 
-* Base: `upstream/dev` b69f483b. Head after the review fixes: 21ced34a9ee5c9a347aacf8926b8b2257c40b782 on the fork branch `tmp-296-review-fixes`; `296-engine-spec` is still at the reviewed 8e859753 and moves after the fix check.
+* Base: `upstream/dev` b69f483b. Head after the review fixes: f6a923314298ceb8c24b34a79f18f8d17b0ee96c on the fork branch `tmp-296-review-fixes`; `296-engine-spec` is still at the reviewed 8e859753 and moves after the fix check.
 * Files: `dev/ENGINE-SPEC.md` (new; 54 rules; R51-R54 were added after the review and stand where they belong, so the numbers are not in order), `dev/CONFIG-SPEC.md` (two pointer lines: section 9.5, Appendix A), `.Rbuildignore` (one line).
-* Words: 8,432 by `wc -w`, which counts table bars and pseudocode; 7,255 without them. The *(proposed, #n)* markers and the decided/proposed tables of 13.1 added about 500. Before the review: 6,718 and 5,646. The additions could not be paid for in full: the `do_dynamics()` table, repeated reasons and half of 13.1 were cut.
+* Words: 8,563 by `wc -w`, which counts table bars and pseudocode; 7,381 without them. The *(proposed, #n)* markers and the decided/proposed tables of 13.1 added about 500. Before the review: 6,718 and 5,646. The additions could not be paid for in full: the `do_dynamics()` table, repeated reasons and half of 13.1 were cut.
 * Issue numbers of the held batch filled in: #360 `min_age`, #361 deviation map, #362 deviation window, #363 `opal_simulate()`, #364 zero-count cells, #365 MCMC without bounds, #366 prior machinery.
 
 ## For the project lead
@@ -68,6 +68,8 @@ All accepted: B1, B2, S1-S18, N1-N8, P1-P3, D1-D3. Two are met in part:
 * N8, length: see the top.
 * D2: `biology_timing` allows `"auto"`, `"exact"` and `"interpolated"`, so setup has no value for "start of step" to record. The gap is a row of 13.2.
 
+Fix check (21ced34a): F1-F5 and F7-F9 done. F6 is open: `version_index` holds the versions of quantities (growth among them) by partition, not rows of `biology`, so the text does not yet say how an event or a composition record finds one biology row per partition. Stage 1b has one partition, so nothing there depends on it.
+
 ## Wave 3 list of DESIGN.md proposals against this document
 
 | Entry | Rule |
@@ -82,11 +84,7 @@ All accepted: B1, B2, S1-S18, N1-N8, P1-P3, D1-D3. Two are met in part:
 | #248 usability review (default priors, origin of rows, argument names) | not for this document |
 | `sdreport` cost | R45, superseded list of section 1 |
 
-No conflict found with this list. The revised DESIGN.md (`design-wave-3`, d080cdc8) differs from the specification in three places:
-
-* DESIGN 5.6 (proposed text) has one cap factor per step; R26 has one per removal event. They differ only with several pulses in a step (imported seasons). Per event is what a pulse needs: each solves its rates from the numbers at its own time.
-* DESIGN 5.7 says the `get_*()` functions return `data.table`s; R44 says `data.frame`, as CONFIG-SPEC does for every table.
-* DESIGN 5.6 quotes 0.5% to 2.6% for the cap with constant selectivity. `cap-form/` gives +2.1, +3.8 and +0.7% against the same lean loop. The per-step figures (3.2% and 0.7%) agree. "Exact forms of the cap cost more tape" (DESIGN 11) holds: +1.4% to +14.1%, within 5% on IO yellowfin and WCPO bigeye but not on Opakapaka.
+No conflict found, with this list or with the revised DESIGN.md (`design-wave-3`, efd2d07d).
 
 The readability check of the pseudocode renamed two clashes: `b` was both the bias factor and the biology version (now `v`), and `M` both the deviation map and natural mortality (now `M_a`). Nothing in the pseudocode is a step for setup; the centred q and the constant in numbers are named forms that setup selects (R4).
 
@@ -121,7 +119,7 @@ The readability check of the pseudocode renamed two clashes: `b` was both the bi
 * Run by the reviewer: the pseudocode on a two-season Opakapaka (difference 0), and the likelihood formulas of section 6 (index 3e-13; compositions 6e-14; skipping zero cells 5e-15).
 * Not run: any fit; the uncentred q, the proportion-unit constant and the per-year map, which 0.2.0 has nothing to compare with.
 * `test-opal-setup-catalogue.R` and `test-spec-338-rename.R` (they parse CONFIG-SPEC): pass (12 and 99 expectations, re-run after the fixes). The full test suite and R CMD check were not run (no code change).
-* `git merge-tree --write-tree` of the head: clean with `origin/337-followup` (7610654), `origin/347-setup-start-messages` (c32965f) and `origin/350-attach-retry` (3dd4f8a) and `origin/design-wave-3` (d080cdc8).
+* `git merge-tree --write-tree` of the head: clean with `origin/337-followup` (7610654), `origin/347-setup-start-messages` (c32965f) and `origin/350-attach-retry` (3dd4f8a) and `origin/design-wave-3` (efd2d07d).
 * `.Rbuildignore` now excludes the file, as it does the two other `dev/` specifications.
 
 ## Sources of the numbers in the specification

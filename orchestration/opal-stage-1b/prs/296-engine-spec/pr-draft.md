@@ -6,10 +6,10 @@ Adds `dev/ENGINE-SPEC.md`, the stage 1b counterpart of `dev/CONFIG-SPEC.md`: how
 
 It covers the event table and its order, the walk (with pseudocode), catch and the harvest-rate cap, likelihoods, the recruitment deviation map and bias adjustment, catchability, settings and migration, seasonal models, outputs, the removal of the 0.2.0 engine under contract v7, and the tests that define done for each issue.
 
-It records the decisions on #293 (the new engine replaces `opal_model()`), #294 (`catchability_unit`) and #295 (downstream functions are ported), and those of 2026-12-17 to 2026-12-20 (engine readability, R51; simulation and residuals for every model, R52). It follows the design pull request (`design-wave-3`), which should be merged first. As there, *(proposed, #n)* marks what is not decided yet; section 13.1 lists both kinds, and section 13.2 the open questions. It also settles:
+It records the decisions on #293 (the new engine replaces `opal_model()`), #294 (`catchability_unit`) and #295 (downstream functions are ported), and those of 2026-12-17 to 2026-12-20 (engine readability, R51; simulation and residuals for every model, R52). It follows the design pull request (`design-wave-3`), which should be merged first. As there, *(proposed, #n)* marks what is not decided yet; section 13.1 lists both kinds, and section 13.2 the open questions. It also gives two rules that the issues left open:
 
 * **Annual index and composition rows when model years do not start in January:** a row belongs to the model year that contains its midpoint and is not split (R14).
-* **`parameters.share` across versions:** stays valid after stage 1b (R16). In `io_yft`, merging the versions that share values would drop prior terms and change the objective.
+* **`parameters.share` across versions:** the document proposes that it stays valid after stage 1b (R16). In `io_yft`, merging the versions that share values would drop prior terms and change the objective.
 
 Please check these in particular:
 

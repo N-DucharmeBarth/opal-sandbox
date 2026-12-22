@@ -1,8 +1,8 @@
 # Notes: #296, `dev/ENGINE-SPEC.md`
 
-* Base: `upstream/dev` b69f483b. Head: aa99814d, on `296-engine-spec` and `tmp-296-review-fixes`.
-* Files: `dev/ENGINE-SPEC.md` (new; 54 rules; R51-R54 were added after the review and stand where they belong, so the numbers are not in order), `dev/CONFIG-SPEC.md` (two pointer lines: section 9.5, Appendix A), `.Rbuildignore` (one line).
-* Words: 8,563 by `wc -w`, which counts table bars and pseudocode; 7,381 without them. The *(proposed, #n)* markers and the decided/proposed tables of 13.1 added about 500. Before the review: 6,718 and 5,646. The additions could not be paid for in full: the `do_dynamics()` table, repeated reasons and half of 13.1 were cut.
+* Base: `upstream/dev` b69f483b. Head: 727620c4910d2cfd27d1b68cfc94e83f1631454d on `tmp-296-review-fixes` (second review applied); `296-engine-spec` is at aa99814d.
+* Files: `dev/ENGINE-SPEC.md` (new; 55 rules; R51-R55 were added after the review and stand where they belong, so the numbers are not in order), `dev/CONFIG-SPEC.md` (two pointer lines: section 9.5, Appendix A), `.Rbuildignore` (one line).
+* Words: 9,856 by `wc -w`, which counts table bars and pseudocode; 8,586 without them. The *(proposed, #n)* markers and the decided/proposed tables of 13.1 added about 500. Before the review: 6,718 and 5,646. The additions could not be paid for in full: the `do_dynamics()` table, repeated reasons and half of 13.1 were cut.
 * Issue numbers of the held batch filled in: #360 `min_age`, #361 deviation map, #362 deviation window, #363 `opal_simulate()`, #364 zero-count cells, #365 MCMC without bounds, #366 prior machinery.
 
 ## For the project lead
@@ -72,6 +72,42 @@ All accepted: B1, B2, S1-S18, N1-N8, P1-P3, D1-D3. Two are met in part:
 
 Fix check (21ced34a): F1-F5 and F7-F9 done. F6, settled by the orchestrator in 3.3 (one partition group in stage 1b; stage 11a says the rest): `version_index` holds the versions of quantities (growth among them) by partition, not rows of `biology`, so the text did not say how an event or a composition record finds one biology row per partition. Stage 1b has one partition, so nothing there depends on it.
 
+## Second review (`review-2.md`, at aa99814d)
+
+All accepted.
+
+| Finding | Where |
+|---|---|
+| B1 what the penalty reads | R29, section 5 pseudocode, R49, #351 row, 13.2 |
+| S1 fixed initial-age deviations | section 7 after R33, R49, #361 row |
+| S2 b in projections | R46, R49, #310 row, 13.2 |
+| S3 prior on the uncentred q | R38, 13.2 |
+| S4 stable cap | section 5 pseudocode, R26, #351 row |
+| S5 multinomial with fractional n | 13.2 |
+| S6 constant added twice in simulation | R54, #363 row |
+| S7 deviations held by phase | R33, R9, #361 row |
+| S8 `get_f()` | R44 |
+| S9 what an implementer has to guess | 3.1, 3.4, R23, R18; each read in `R/dynamics.R` and `R/model.R` |
+| S10 superseded sentences, one value per component | section 1, #300 row |
+| N1-N7 | R26; R54 (kept at 3.87); R23; R36 and R49; R53; PR text (R14 is #239's rule); 3.1 example |
+
+* **S4, plain-R walk with the new form** (start values; largest relative difference from `opal_model()`):
+
+| Model | Spawning biomass | Numbers at age | Catch at age | Smallest `hmax` |
+|---|---|---|---|---|
+| Opakapaka | 3.5e-16 | 1.5e-15 | 5.7e-15 | 0.012 |
+| io_yft | 5.4e-16 | 1.7e-15 | 1.3e-13 | 0.001 |
+| opal_baseline | 1.8e-15 | 5.1e-15 | 2.1e-14 | 0.0018 |
+
+  Log B0 lowered by 3: numbers positive on all three, capped rate 0.9993069. At `hmax` 1e13 and 1e17 `hmax * cap` is 0.9993069 (the earlier form: 1.0003 and 0), and no random state of 200 went negative at 1e11 to 1e17 (the earlier form: 21 at 1e13, 100 at 1e15). No bundled model breaks the 1e-10 equality. An event with `hmax` below about 3e-7 would, for its own catch: the factor differs from 1 by about 1e-16 / `hmax`.
+* Differs from the suggested form: 1e-12 is added to both sides of `cap = hcap / hmax`. Without it a selectivity that is 0 at every age gives 0 / 0; the rest is unchanged.
+* B1 checked in the same walk: `opal_baseline` with log B0 lowered by 0.05 has a penalty of 109 from `sum(F)` and 0 from `hmax` (0.487).
+* S6 goes one clause beyond the suggestion: a legacy sample in a step without catch has `y` = 0, so `y / sum(y)` is 0 / 0, and it keeps the constant.
+* S7: R9 names the exception for deviations and keeps "phases included", because other constants (for example the key product when growth is held in an early phase) do change between phases.
+* N2: DESIGN.md section 9 says 3.88 for the same test; this document says 3.87.
+* Outside questions: (1) `sel_versions`, R48; it exists on `337-followup`, not yet on `dev`. (2) `survival_deviation`, 13.2: fits CONFIG-SPEC, where `index` is one element number, `parameters` has a key that can take another column, and a new column is a `config_format` step (5.2). (3) `years` under `"per_year"`, R34; `years` and `step_in_year` come with #347, which makes both an error there today.
+* Open for #310: R46 does not say how a projection tells a drawn deviation from one given as a fixed value; both arrive in one matrix today.
+
 ## Wave 3 list of DESIGN.md proposals against this document
 
 | Entry | Rule |
@@ -106,7 +142,7 @@ The readability check of the pseudocode renamed two clashes: `b` was both the bi
 | 10 | Explicit `survival` rows (P1) or a gap column (phase 3 prototype) | explicit rows, with `fished` for owned intervals (R11, R12) | the two sequences are the same; rows are testable |
 | 11 | Shape of `get_f()` | harvest rate per removal and `-log(1 - H) / dt` (10.1) | #311 leaves the shape to #296; proposal for review |
 | 12 | Composition constant in proportion units | `(y / sum(y) + a) / (1 + n_bin a)` (R32) | "proportion units" in comment-352; formula is mine, #352's text could not be read here |
-| 13 | Rule numbers R1-R54 and CONFIG-SPEC's reservations R1-R16 | cite as "ENGINE-SPEC R5" | |
+| 13 | Rule numbers R1-R55 and CONFIG-SPEC's reservations R1-R16 | cite as "ENGINE-SPEC R5" | |
 | 14 | Contract label during 1b | v7 from the first object (R2) | #301's scope; the outline's development label is obsolete |
 
 ## Finding: uniform expectations in 0.2.0
@@ -121,7 +157,7 @@ The readability check of the pseudocode renamed two clashes: `b` was both the bi
 * Run by the reviewer: the pseudocode on a two-season Opakapaka (difference 0), and the likelihood formulas of section 6 (index 3e-13; compositions 6e-14; skipping zero cells 5e-15).
 * Not run: any fit; the uncentred q, the proportion-unit constant and the per-year map, which 0.2.0 has nothing to compare with.
 * `test-opal-setup-catalogue.R` and `test-spec-338-rename.R` (they parse CONFIG-SPEC): pass (12 and 99 expectations, re-run after the fixes). The full test suite and R CMD check were not run (no code change).
-* `git merge-tree --write-tree` of the head: clean with `origin/337-followup` (7610654), `origin/347-setup-start-messages` (c32965f) and `origin/350-attach-retry` (3dd4f8a) and `origin/design-wave-3` (efd2d07d).
+* `git merge-tree --write-tree` of the head: clean with `origin/337-followup` (7610654), `origin/347-setup-start-messages` (c32965f) and `origin/350-attach-retry` (3dd4f8a) and `origin/design-wave-3` (59fe4e03); 350 was not repeated for the second review's fixes.
 * `.Rbuildignore` now excludes the file, as it does the two other `dev/` specifications.
 
 ## Sources of the numbers in the specification

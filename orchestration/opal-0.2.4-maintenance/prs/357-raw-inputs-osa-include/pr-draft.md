@@ -26,7 +26,10 @@ None. No list that builds today changes, and the scientific contract stays v6. T
 
 ## Verification
 
-@VERIFY@
+* Full test suite (`NOT_CRAN=true`): 13817 expectations, 0 failed, 0 errors, 21 skipped, 32 warnings.
+* `R CMD check --no-manual --ignore-vignettes`: 0 errors, 0 warnings, 2 notes; its tests: 13721 passed, 0 failed, 24 skipped. The notes are not from this change: the worktree's `.git` file and `.renvignore`, and `head`/`tail` without an import in existing functions.
+* Each new test fails with its fix reverted.
+* The `?get_data` example was run in full, including the build.
 
 ## NEWS
 

@@ -35,7 +35,8 @@
 
 ## Verification
 
-@VERIFY@
+* Full test suite (`NOT_CRAN=true`): 13817 expectations, 0 failed, 0 errors, 21 skipped, 32 warnings.
+* `R CMD check --no-manual --ignore-vignettes`: 0 errors, 0 warnings, 2 notes; its tests: 13721 passed, 0 failed, 24 skipped. The notes are not from this change: the worktree's `.git` file and `.renvignore`, and `head`/`tail` without an import in existing functions.
 * Tests fail with the fix reverted: `test-length-grid.R` with each of the four calls removed in turn, and with the fill disabled; the first new OSA test and the numerical-failure test on the old `opal-residuals.R` (28 failed expectations).
 * `?get_data` example run in full, including the build in `\donttest{}`.
 

@@ -3,8 +3,8 @@
 | PR | Branch | Head | State |
 | --- | --- | --- | --- |
 | A #356 #358 | `356-recruitment-deviations` | | worker running |
-| B #357 #349 | `357-raw-inputs-osa-include` | | worker running |
-| C #359, #368 | `359-bias-adjustment` | | waits for A |
+| B #357 #349 | `357-raw-inputs-osa-include` | a2658c7f | small follow-ups by the worker; #349 reconciliation; then Opus review |
+| C #359, #368 | `359-bias-adjustment` | | Sonnet worker running (`/home/user/opal-c`); #359 first, #368 on #354 |
 | D release | `release-0.2.4` | | waits for A-C and the parent's OK |
 
 ## Log
@@ -22,6 +22,7 @@
 
 * 2026-12-22: samples without catch is #368 (posted; milestone 0.2.4); the #358 comment is posted. PRs 353-355 are getting Gemini fixes; build #368 on #354 once it merges. Board line at C's start: #359 and #368.
 * 2026-12-22: DECISION (user) statistical correctness overrides computational gains unless explicitly over-ruled. Home: DESIGN §2, CONTRIBUTING (opal PR 367, parent); in `worker-rules.md` and the #359 brief for this wave. Every reviewer prompt includes it.
+* 2026-12-22: PR B ready at a2658c7f (suite 0 failed, check 0/0/2 notes, merge-tree clean with 353-355). Rulings: `assessment_example.rds` is not refreshed (nothing reads the old `include`; NEWS says stored OSA results keep it until `opal_osa()` is re-run); `test-length-grid.R` (75 s) to be cut; `?wcpo_bet_data` corrected in the PR. LEFTOVER: refresh `assessment_example.rds` at its next regeneration (parent's OPEN-ITEMS). C started without waiting for A: #358 no longer changes what #359 builds on.
 
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |

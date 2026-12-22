@@ -942,3 +942,5 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 DECISION 4 (home: DESIGN section 9, local until the decisions are through, then PR 367; ENGINE-SPEC 13.2, #300): USER: under the default preset the prior of a shared value counts once; legacy unchanged. Decision 5 (what the infeasible-catch penalty reads) put to the user.
 - 2026-12-22 DECISION 5 (home: DESIGN section 9, ENGINE-SPEC R29 and 13.2, #351): USER: under the default preset the infeasible-catch penalty reads the largest harvest rate at age, as the cap; legacy keeps the sum.
 - 2026-12-22 Decision 6 (A50 or l50 for age-based selectivity) put to the user.
+- 2026-12-22 DECISION 6 (home: DESIGN section 9; comment for #348 in posting-2026-12-22/comment-348.md; CONFIG-SPEC 5.12a with #348): USER: age-based selectivity uses a50 and a95_minus_a50 (lowercase, matching l50) in summaries, outputs and input. l50 stays accepted.
+- 2026-12-22 All six decisions done. PR 367 at f820f05b with all of them; CI to be read to the end.

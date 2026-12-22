@@ -14,7 +14,7 @@ The user wants: a short summary of what happened, then actions and decisions wor
 1. Read and merge opal PR 367 (design); ENGINE-SPEC waits for it.
 2. Then open the ENGINE-SPEC PR (branch 296-engine-spec at 7697b614, reviewed twice; use the standard open command with prs/296-engine-spec/pr-draft.md on claude/opal-stage-1b-orchestrator, milestone 'Stage 1b: new engine'). It does not wait for the decisions.
 2a. Open the reference harness PR any time: `open-pr.sh 307` (schedule/), then its Gemini review (prompt in prs/307-reference-harness on claude/opal-stage-1b-orchestrator); a live run on the user's Windows machine is the most useful part. To confirm there: its CI job fails, not skips, when 0.2.1 cannot be installed. ENGINE-SPEC: `open-pr.sh 296`.
-2a'. 0.2.4: `open-pr.sh 357` (#357 and #349), then its Gemini review (prompt in prs/357-raw-inputs-osa-include on claude/opal-0.2.4-orchestrator).
+2a'. 0.2.4: `open-pr.sh 357` (#357 and #349) and `open-pr.sh 356` (#356 and #358), then their Gemini reviews (prompts in prs/<branch>/ on claude/opal-0.2.4-orchestrator). With 307 that is three Gemini reviews, one full batch.
 2b. Merge PRs 353, 354, 355 once each is announced as ready.
 3. Post the corrections on #351 and #364 (one command).
 4. Delete the archived fork branches, as N-DucharmeBarth, if not done.
@@ -31,3 +31,4 @@ The user wants: a short summary of what happened, then actions and decisions wor
 * 0.2.4: the first PR (#357 wcpo_bet inputs, #349 OSA flag) is reviewed and ready to open.
 * PR 367 (design): READY TO MERGE. 52b9f1d4, all checks green.
 * The PR monitor's messages wait for the user's approval in its session; I read its transcript instead, so nothing is lost. It is also very long (650k tokens): replace it with a fresh Haiku reader.
+* 0.2.4: the second PR (#356 simulate() with random deviations, #358 message) is reviewed and ready to open. #359 and #368 are written and being tested.

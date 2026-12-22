@@ -905,3 +905,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 09:15 tmp-354-after-353 at 2466ffa5 checked by me: equals the reviewed diff apart from the listed places. Push to 347-setup-start-messages after 353 merges.
 - 2026-12-22 09:39 0.2.4 PR A ready: 357-raw-inputs-osa-include (#357, #349), needs Gemini. open-pr.sh takes 357.
 - 2026-12-22 09:45 CI green on 355 (f8adf92b), 367 (52b9f1d4), 353 (05256d34), read from the monitor's transcript (its message is held for the user's approval). 354's current head is still running, but is replaced after 353 merges.
+- 2026-12-22 10:33 0.2.4 PR B ready: 356-recruitment-deviations (#356, #358) at bc545787. simulate() and lambdas: OPEN-ITEMS with #363.

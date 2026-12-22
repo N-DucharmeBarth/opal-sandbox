@@ -970,3 +970,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 Workflow 5 WITHDRAWN by me: its reason was wrong (of six rebases four were in code, CONFIG-SPEC was in two). The user is told. ORCHESTRATION rules written on claude/wave-3-close-out.
 - 2026-12-22 USER approved: sandbox PR opened from claude/wave-3-close-out (39).
 - 2026-12-22 USER asked whether the limits of simulate() in PR 370 will be addressed. #363 and ENGINE-SPEC did not mention lambdas or priors on random blocks, only OPEN-ITEMS did: comment-363.md written for the user to post, sent to the 1b orchestrator. The lambda rule is for the user to decide with #363.
+- 2026-12-22 USER merged 370, opened 375 (#296) and 376 (CONFIG-SPEC), published the project README and status update, posted the #363 comment. Fork dev synced, open branches clean. Devlog pushed. WAVE 3 CLOSED apart from sandbox PR 39.

@@ -18,7 +18,11 @@ The names are derived on demand (`R/opal-names.R`). The fit's record gains the c
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, at eadefefc on #297's head e52c3cc4 (on `dev` b2fa93c0).
+**Checked** on Linux with R 4.6.2, on #297's head e52c3cc4 (on `dev` b2fa93c0). The head is 66c2f94a.
+
+* **At the head 66c2f94a:** the 14 test files that the last commit can affect (form registry, selectivity units, outputs by name, the `spec-348` files, setup catalogue, configured plots with the extended tests, verbs): 1,949 checks passed, 0 failed, 0 skipped. That commit names the outputs of a form with fewer than six slots, which no form of opal has yet; its test fails without the fix.
+
+Everything below ran at eadefefc, one commit earlier, and was not repeated:
 
 * **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`, `NOT_CRAN=true`; 123 files): 16,385 checks passed, 0 failed, 0 errors, 13 skipped, 44 warnings. The skips are the benchmark (run separately, below), the two Opakapaka self-tests, which have their own switch, one test that needs an installed package, and nine that need the opal 0.2.1 library.
 * **Reference tests against opal 0.2.1:** run again with the library installed, 332 checks passed, 0 skipped.

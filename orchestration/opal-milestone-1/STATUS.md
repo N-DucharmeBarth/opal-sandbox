@@ -997,3 +997,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 USER merged 375 and 376 and started the Gemini review of #369. Fork dev synced. #348 STARTS (worker on Sonnet; test author after the design message).
 - 2026-12-23 01:02Z #348 worker started: session_01DnfY2JNcPjZdrVbpdiqJFG (Sonnet; notes on claude/opal-milestone-1-348). Waiting for its design message; then the test author. 1b: #297 should merge before #348 (both change opal-forms.R).
 - 2026-12-23 01:07Z #348 design received and accepted with 10 corrections (prs/348-fit-outputs-by-name/design-accepted.md); test author's brief written and session started.
+- 2026-12-23 USER asked whether 1a goes to main as a release after 0.2.4. Not planned anywhere; options A and B in OPEN-ITEMS, A recommended. Open.

@@ -7,6 +7,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | Item | Done when |
 | --- | --- |
 | Gemini review of #369 (21607e32), started 2026-12-23; the 5% limit of its message | report pasted; decided |
+| After stage 1a: A (recommended) stay on `dev`, tagged as a pre-release with a development version number, next `main` release 0.3.0 after stage 1b; B release 1a from `main` as 0.3.0 and 1b as 0.4.0. No document says it (DESIGN 8.3 has only 0.2.4 and the April freeze) | decided before #320 merges; then DESIGN section 8.3 and 9 |
 | What blue shark needs in April from the initial state over one cycle (stage 9) and MSY for two sexes | decided after 0.2.4 (DESIGN section 11) |
 | Credit audit of existing opal code (below): scope | proposed by the orchestrator, agreed |
 

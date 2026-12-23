@@ -190,6 +190,9 @@
 
 * 2026-12-23: third check of the port (f06ac44b): clean, no result differs from 0.2.3; NEWS wording fixed.
 
+* 2026-12-23: R CMD check with tests of release-0.2.4 (f06ac44b): 0/0/2 of main, 6803 passed, 0 failed, 7 skipped.
+* 2026-12-23: #380 warning implemented (380-truncate-warning); specification tests: 17 of 18 passed at once, 1 corrected (brief wrong). Full suite, review and the port to local-380 run in parallel.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

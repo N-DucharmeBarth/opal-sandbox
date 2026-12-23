@@ -33,6 +33,16 @@ The worker's message below is accepted **with these corrections, which win where
 23. Replaces part of 13: `B0` has the unit mass times count only while spawning output is mature biomass (fecundity is the weight at length, no user fecundity or spawning potential). Otherwise its unit is `NA`: opal does not know it.
 24. The changed assertions in `test-selectivity-units.R` (`a95`, 20 columns) and the two mocks are accepted.
 
+**Rulings on the Claude review (2026-12-23)**
+
+25. **`growth_rmax`** has the unit length per year (`cm/yr`). The accepted design was wrong; the spec test is corrected with it.
+26. **Calendar year of a step (replaces part of 14).** A step that crosses a year end is named by the calendar year in which it **ends**, as opal already names seasons and model years (CONFIG-SPEC sections 3 and 4.2). OSA tables, plots and strips follow it. Steps within one calendar year do not change. The help says that an observation from the first months of such a step has the year before.
+27. **A `cfg` for a fit without a record** must agree in every dimension that the labels use: number of steps, fleets, indices, ages. Else `estimates_config`.
+28. **Recycled q** (one estimate for several indices): one row in table units, labelled by the first index, `shared` names the others.
+29. **`version` is `NA`** when the record does not hold versions; the label may use the index name.
+30. **Unit of `B0`**: compares the fecundity values with the weight at length that opal derives, not the `origin` alone.
+31. **Nits**: 1 (an `sdreport` of another point is an `estimates_argument` error), 2, 3 (engine rows in both cases), 5, 6 and 8 are taken. 4: a string that is one fleet's id and another fleet's label is an error that names both. 7: panels in index and fleet order if it is a small change, else left.
+
 ---
 
 #348 design (my defaults; I continue without waiting). Complete enough for the test author.

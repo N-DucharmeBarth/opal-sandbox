@@ -1,4 +1,4 @@
-# Open one reviewed opal PR from the fork: bash open-pr.sh 307   (or 296, 356, 357, 359, config-spec). Run as N-DucharmeBarth-NOAA.
+# Open one reviewed opal PR from the fork: bash open-pr.sh 369   (or 297, 348, 379 when I say they are ready). Run as N-DucharmeBarth-NOAA. Safe to rerun.
 set -eu
 R=N-DucharmeBarth-NOAA/opal; O=N-DucharmeBarth-NOAA
 S1B="Stage 1b: new engine|orchestration/opal-stage-1b|claude/opal-stage-1b-orchestrator"
@@ -11,13 +11,21 @@ case "${1:-}" in
   356) b=356-recruitment-deviations; j=$M024;;
   357) b=357-raw-inputs-osa-include; j=$M024;;
   359) b=359-bias-adjustment; j=$M024;;
-  *) echo "say which: 296, 307, 356, 357, 359 or config-spec"; exit 1;;
+  369) b=369-dm-rounding-message; j=$M024;;
+  297) b=297-form-registry; j=$S1B;;
+  348) b=348-fit-outputs-by-name; j=$M1;;
+  379) b=379-silent-changes; j=$M1;;
+  *) echo "say which: 369, 297, 348 or 379"; exit 1;;
 esac
+who=$(gh api user --jq .login | tr -d '\r')
+[ "$who" = "$O" ] || { echo "logged in as $who; run: gh auth switch --user $O"; exit 1; }
+old=$(gh api "repos/$R/pulls?state=open&head=N-DucharmeBarth:$b" --jq '.[0].number // empty' | tr -d '\r')
+[ -z "$old" ] || { echo "already open: https://github.com/$R/pull/$old"; exit 0; }
 M=${j%%|*}; j=${j#*|}; F=${j%%|*}; REF=${j#*|}
-if [ "$1" = 296 ] && [ "$(gh api repos/$R/pulls/367 --jq .merged)" != true ]; then echo "PR 367 is not merged yet; open 296 after it"; exit 1; fi
+if [ "$1" = 296 ] && [ "$(gh api repos/$R/pulls/367 --jq .merged | tr -d '\r')" != true ]; then echo "PR 367 is not merged yet; open 296 after it"; exit 1; fi
 gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/$F/prs/$b/pr-draft.md?ref=$REF" > pr.md
 tail -n +3 pr.md > body.md
-pr=$(gh api repos/$R/pulls -f title="$(head -1 pr.md | sed 's/^# //')" -f head="N-DucharmeBarth:$b" -f base=dev -F maintainer_can_modify=false -F body=@body.md --jq .number)
+pr=$(gh api repos/$R/pulls -f title="$(head -1 pr.md | sed 's/^# //')" -f head="N-DucharmeBarth:$b" -f base=dev -F maintainer_can_modify=false -F body=@body.md --jq .number | tr -d '\r')
 echo "PR $pr: https://github.com/$R/pull/$pr"
 gh issue edit "$pr" --repo $R --milestone "$M" > /dev/null
 gh project item-add 1 --owner $O --url "https://github.com/$R/pull/$pr" > /dev/null && echo "added to the milestone and the board"

@@ -23,6 +23,7 @@ old=$(gh api "repos/$R/pulls?state=open&head=N-DucharmeBarth:$b" --jq '.[0].numb
 [ -z "$old" ] || { echo "already open: https://github.com/$R/pull/$old"; exit 0; }
 M=${j%%|*}; j=${j#*|}; F=${j%%|*}; REF=${j#*|}
 if [ "$1" = 296 ] && [ "$(gh api repos/$R/pulls/367 --jq .merged | tr -d '\r')" != true ]; then echo "PR 367 is not merged yet; open 296 after it"; exit 1; fi
+if [ "$1" = 348 ] && [ "$(gh api repos/$R/issues/297 --jq .state | tr -d '\r')" != closed ] && [ "$(gh api "repos/$R/compare/dev...N-DucharmeBarth:297-form-registry" --jq .ahead_by | tr -d '\r')" != 0 ]; then echo "297 is not merged yet; open 348 after it"; exit 1; fi
 gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/$F/prs/$b/pr-draft.md?ref=$REF" > pr.md
 tail -n +3 pr.md > body.md
 pr=$(gh api repos/$R/pulls -f title="$(head -1 pr.md | sed 's/^# //')" -f head="N-DucharmeBarth:$b" -f base=dev -F maintainer_can_modify=false -F body=@body.md --jq .number | tr -d '\r')

@@ -393,3 +393,31 @@ safe side: the stored fecundity is then not the model's weight.
 
 Not repeated: the full suite, extended tests, `R CMD check` and memory cases (the
 worker's runs). Not run: MCMC sampling, Windows and macOS.
+
+---
+
+# Second fix check: `a2352e67`
+
+Only the diff `984a250c..a2352e67`. **Go.** F1 to F3 are fixed; one optional nit is open.
+
+* **F1 fixed.** I moved the cached objective to a better point (largest change in a
+  parameter 0.60 with fixed effects only, 1.01 with random deviations).
+  `opal_estimates(fit)` then gives the same table as a fresh objective evaluated at the
+  fit's estimates, in both models. An `sdreport` made with the call that the
+  message names is accepted and gives the same table; one made at the other point is still an
+  error. Mutation: without `par.fixed` the new test fails.
+* **Runtime state.** `last.par.best` and `value.best` are as before the call, and the
+  objective and gradient at the estimates are unchanged. `last.par` is not restored (nit below).
+  Mutation: without the line that restores `last.par.best` the new test still
+  passes, because TMB replaces the best point only when it finds a lower value. The line is
+  a harmless safeguard.
+* **F2 fixed.** With the text replaced by "XX", `selectivity-units` now fails in the
+  intended test.
+* **F3 fixed.** Comment and help read; the `.Rd` matches.
+* `outputs-by-name` and `selectivity-units` pass at this head, with no skips. No other test
+  file was run.
+
+Open nit (optional, not from this diff): `opal_estimates()` leaves `last.par` at the fit's
+estimates, so a user's own `opal_rtmb(fit)$report()` without arguments then reports
+the fit and not the point the user evaluated last. `8b4e0ba8` does the same. Restoring
+`last.par` beside the other two would avoid it.

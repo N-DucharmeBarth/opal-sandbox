@@ -1002,3 +1002,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 DECISION (home: DESIGN 8.3 and 9 and CONTRIBUTING, through main-into-dev-0.2.4; OPEN-ITEMS until then): USER: dev is 0.2.9000, the stage 1a pre-release 0.2.9001 (tag v0.2.9001 on dev when #320 merges), next main release 0.3.0.
 - 2026-12-23 01:26Z #348 spec tests at tmp-348-spec-tests 363179c9 (59 blocks: 45 fail on dev, 14 pass). Six design questions ruled (design-accepted.md, 11 to 20); worker and test author told. Pilot measure: 3 design errors or gaps found before the implementation.
 - 2026-12-23 01:28Z #348 spec tests follow the rulings: tmp-348-spec-tests 5e8fbe90. Test author waits for the worker's head.
+- 2026-12-23 02:01Z #297 READY FOR GEMINI at 81f25afe (dev b2fa93c0; ENGINE-SPEC corrections in it). Prompt given to the user.

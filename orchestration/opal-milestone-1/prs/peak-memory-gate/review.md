@@ -8,4 +8,4 @@ Nits taken: a warning for an RSS rise that is not gated; wording ("varies less";
 
 Clean: a 60 MiB increase fails, a shift of collection timing passes (4%), the waiver works, engine cases keep their RSS gate.
 
-**Second round (a808aa74).** The heap above the floor also moves with collection timing (up to 12
+**Second round (a808aa74).** The heap above the floor also moves with collection timing (up to 12%; `io_yft_data` has two levels). **Ruling:** the check fails only when heap and RSS both exceed 10%. Every build with a held increase raised both; PR 383 raised RSS only.

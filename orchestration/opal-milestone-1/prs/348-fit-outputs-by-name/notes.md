@@ -80,3 +80,9 @@ are the guards: age names are not slots of length selectivity; `sdreport =
 FALSE` and `summary()` do not evaluate the model; an OSA table stored before
 the calendar columns still plots. Most fail because `dev` lacks the columns
 or functions, so this does not isolate each ruling.
+
+## Spec tests
+`tmp-348-review-fixes` 64ce3276 adds `helper-spec-348.R` and
+`test-spec-348-*.R` from `tmp-348-spec-tests` (26384c21), unchanged, as their
+own commit. With `selectivity-units`, `outputs-by-name` and the catalogue: 11
+files, 508 expectations, 0 failed, 0 errors, 0 skipped.

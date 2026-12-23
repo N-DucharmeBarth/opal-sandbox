@@ -204,6 +204,8 @@
 * 2026-12-23: Gemini review of release-0.2.4 (8012cb8d) started by the user: branch not to move until the parent sends the report. #380 open as PR 386 (d1969e0b); the parent reads its CI.
 * 2026-12-23: main-into-dev-0.2.4 prepared (`prs/main-into-dev/brief.md`): texts on fork branch `tmp-main-into-dev-docs` (audit rows, versions, decisions on #377, #380, #384; no other branch changes DESIGN); code and help by a worker on the local branch `mid-content`. Plan for the merge: `git merge -s ours` of main into dev, then NEWS, README, DESCRIPTION 0.2.9000 and these commits. Made only after the release and PR 386 are merged.
 
+* 2026-12-23: Gemini review of 8012cb8d: numbers identical, Windows right; 1 blocking (a composition check stops `opal_fit()` on a fractional step index), 3 should-fix, 6 nits, 3 questions; all accepted (`release/gemini-review.md`, `release/gemini-triage.md`). Worker R fixes on `tmp-024-gemini-fixes`; then the release reviewer, suite, check and the 0.2.3 comparison at the head.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

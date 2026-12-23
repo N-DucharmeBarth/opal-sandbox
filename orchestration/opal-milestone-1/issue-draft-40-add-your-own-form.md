@@ -29,7 +29,12 @@ Each example goes through the same steps:
 
 **2. A reference table** beside it: every field of an entry, its allowed values, and the arguments that each function gets, per quantity. A test compares the table with the code, so that it stays true. It says plainly which quantities can be extended and which cannot yet.
 
-**3. Forms from a user's own script** *(proposed)*: an exported function, for example `opal_register_form()`, so that nobody has to edit or rebuild opal to try a form. It checks the entry and says what is wrong with it. To settle: a saved fit must know which form it needs, and stop with a clear message when the form is not there or its function has changed.
+**3. Forms from a user's own script, then into opal** (decided 2026-12-23). An exported function, working name `opal_register_form()`, takes the quantity, a name, the function and the same fields as a registry entry. Nobody has to edit or rebuild opal to try a form.
+* It checks the entry and the gradient of the function, and says what is wrong. It does not replace a form that opal has.
+* Configurations, setup messages, fits, summaries and plots mark the form as the user's own, so that an assessment can be restricted to reviewed forms.
+* A saved fit holds the form's name and a fingerprint of its function. When the form is not registered, or has changed, reading or rebuilding the fit stops with a message that says which form is needed. opal never runs code stored in a file.
+* Parallel runs (`opal_multistart()`, MCMC chains) get the form in every process.
+* **Contributing it**: the same function and entry move into opal through a pull request, with tests, help and credit. The tutorial ends with this step.
 
 **4. A short skill for agents**, pointing to the tutorial and the reference table, with the checks an agent must run and report. No second copy of the rules.
 
@@ -44,4 +49,5 @@ Each example goes through the same steps:
 * Someone who has not worked on opal, and an agent with only the tutorial, each add a working selectivity form; where they got stuck is fixed.
 * The examples run in the site build, and their gradients are checked.
 * The reference table is compared with the registry by a test.
-* A form from a script and the same form in the package give the same objective and gradient.
+* A form from a script and the same form in the package give the same objective and gradient, at the same speed.
+* A saved fit with a user's form: read with the script, without it, and with a changed function.

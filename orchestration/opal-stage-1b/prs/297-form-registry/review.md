@@ -141,3 +141,38 @@ The rest are right. **Proposed set: 22 tests**, the 23 without S16 and S55, plus
 * Setup time of opakapaka and io_yft, two runs each: no visible difference (the machine was busy).
 
 **Not run:** the full test suite, `R CMD check`, the worker's 9,930-case comparison, the reference tests of #307, the merge with #356, Windows and macOS. For these I have only the PR text's word. The fixes for 1 and 2 were checked on the cases above and with `opal-legacy`, `form-registry`, `opal-setup`, `opal-verbs` and `string-options` (no failures), not with the full suite.
+
+## Fix check (2026-12-23)
+
+`tmp-297-review-fixes` 63aef5b0 on `dev` 1e212697. **Verdict: ready to move the PR branch.** Nothing blocking or should-fix is open; two new nits.
+
+### Open findings
+
+* **Nit 9, commit order.** Commits 84db8044 to 30d3976a are broken on this base: setup's length-grid check stops with "object '.opal_selectivity_slots' not found" until 63aef5b0. The PR is merged with a merge commit, so `git bisect` would meet them. Fix: squash 63aef5b0 into 84db8044. The final tree stays the same.
+* **Nit 10, a gap in the tests of 63aef5b0.** I changed `%in% slotted` to `%in% "logistic"`, and `form-registry`, `length-grid` and `opal-setup` still passed, although 40 of my 768 cases below then give an extra message. Fix: in `test-length-grid.R`, a configuration without a grid and with `double_normal` gives `setup_selectivity_no_grid` and not the `setup_setting` message on length bins. `dev` has the same gap.
+
+### The seven questions
+
+1. **Findings.** All resolved, checked with my own scripts.
+   * Finding 1: with a second `natural_mortality` form registered, the missing row is reported again, and `basis = "age"` is accepted.
+   * Finding 2: every invalid `growth_model` I tried (numbers, `TRUE`, factors, `NA`, unknown name, two names, a list) gives `opal_legacy_argument`; `NULL` and the valid names I ran (`"vonB"`, `"richards"`) work.
+   * Finding 3: the product with 6 and the nested list are now caught. The remaining gaps are stated in the PR text, except a factor holding form names and a vector stored as a constant; neither matters.
+   * Finding 4: see question 6.
+   * Nits 1 to 3 and 5 to 7 are done. Nit 4 is answered by a comment that names one of the three other places, which is enough until #309. Nit 8 needed nothing.
+2. **Rebase.** `git range-diff` shows 84db8044 equal to ff5fcd28. The R code that came in from `dev` has no new list of forms and no count of six slots. `dev` has since moved to b2fa93c0 (#376, documents only): the merge is clean and `test-form-registry.R` passes on it, including the comparison with the new CONFIG-SPEC.
+3. **Length-grid check.** 768 configurations (every length form on two fleets, an unknown form and a missing one, age selectivity on and off, with and without a grid): all conditions identical to `dev`; the new message appears in 32 on both. No reader of a removed list is left in any tracked file.
+4. **Factor.** Right. 0.2.0's `.is_growth_model()` requires text, so the import now accepts exactly what the engine accepts. This is better than my lines.
+5. **Specification tests.** The expected values are typed by hand from CONFIG-SPEC or say that they come from 3c0a5322. I broke the code in 17 places: 16 made at least one specification test fail; the 17th is nit 10. 16 of the 22 tests failed at least once. The other six I only read: `.opal_form_count()` for numbers and grids, defaults of a two-slot version, one slot, option rows out of order, reset, and mirror.
+6. **Credits.** Correct and not overstated. The sandbox's MULTIFAN-CL files have comments for flag 16 = 1 (non-decreasing), flag 16 = 2 with flag 3 (zero above an age), flag 75 (zero for young ages) and flag 3 (equal from an age on). SS3's control files call pattern 27 "cubic spline". The original papers and manual sections remain unconfirmed, as `notes.md` says.
+7. **Opakapaka.** The tapes are identical to `dev`: 75,401 nodes (function) and 175,261 (gradient), the same operations in the same order with the same values, both from the quickstart inputs and through `opal_setup()`. Timing, 24 interleaved rounds, ratio to `dev` with 95% interval:
+
+   | | branch | a second copy of `dev` |
+   |---|---|---|
+   | fn | 0.98 (0.90 to 1.08) | 1.04 (0.90 to 1.13) |
+   | gr | 1.02 (0.91 to 1.10) | 1.02 (0.97 to 1.09) |
+
+   The 1.30 was noise. Some of my own checks overlapped with these runs.
+
+### What I ran
+
+Linux, R 4.6.2: the scripts above, and the test files `form-registry`, `length-grid`, `opal-legacy`, `selectivity-units`, `string-options`, `opal-setup`, `opal-verbs`, `config-parameters` and `opal-structure` at 63aef5b0: no failures. Not repeated, as asked: the full suite, `R CMD check`, the captures and the memory cases. Not run: Windows, macOS.

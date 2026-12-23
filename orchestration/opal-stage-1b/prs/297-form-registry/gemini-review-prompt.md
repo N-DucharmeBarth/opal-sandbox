@@ -20,7 +20,7 @@ Setup (the same in both shells):
   git remote add fork https://github.com/N-DucharmeBarth/opal
   git fetch fork 297-form-registry
   git checkout fork/297-form-registry
-  git rev-parse HEAD             # must be <HEAD SHA>; stop and say so if it is not
+  git rev-parse HEAD             # must be 81f25afe; stop and say so if it is not
   git diff origin/dev...HEAD     # issue #297
 
 If packages are missing, restore the project's library as .github/CONTRIBUTING.md describes.
@@ -29,17 +29,18 @@ Run the tests of the change (a few minutes). Set NOT_CRAN, because the tests tha
 
 PowerShell:
   $env:NOT_CRAN = "true"
-  & $rscript -e "testthat::test_local(filter = '^(form-registry|string-options|selectivity-units|opal-legacy)$')"
+  & $rscript -e "testthat::test_local(filter = '^(form-registry|length-grid|string-options|selectivity-units|opal-legacy)$')"
 
 Git Bash:
-  NOT_CRAN=true "$RSCRIPT" -e "testthat::test_local(filter = '^(form-registry|string-options|selectivity-units|opal-legacy)\$')"
+  NOT_CRAN=true "$RSCRIPT" -e "testthat::test_local(filter = '^(form-registry|length-grid|string-options|selectivity-units|opal-legacy)\$')"
 
-Read the diff in full and reproduce any claim you make. To compare behaviour with the version before the change, make a second folder with `git worktree add ../opal-before-297 origin/dev` and load each with `pkgload::load_all()` in its own R process. If #297 is already merged there, use commit 1e212697 instead of origin/dev.
+Read the diff in full and reproduce any claim you make. To compare behaviour with the version before the change, make a second folder with `git worktree add ../opal-before-297 origin/dev` and load each with `pkgload::load_all()` in its own R process. If #297 is already merged there, use commit b2fa93c0 instead of origin/dev.
 
 What the PR does:
 * Every fact about a functional form (parameters, named slots with starts, bounds and default estimation, option rows, number of elements, its functions, its stage) is one entry of `.opal_forms` in R/opal-forms.R. Lists that repeated these facts in the verbs, defaults, setup and adapter are removed; that code now uses accessors such as `.opal_form_names()`, `.opal_form_slots()` and `.opal_form_count()`.
 * A selectivity form needs only its entry and its functions, with any number of slots, or a number set by option rows. Tests register toy forms with 1, 2 and 8 slots and with knots.
 * Tables, messages, engine inputs, objective and gradient should be the same as before, with one exception (decision 1).
+* The last commit changes dev/ENGINE-SPEC.md only (legacy models: SD and bias adjustment of a recruitment deviation shared by several steps). Check its statistics too: under the legacy preset the density of a deviation shared by m steps is counted m times.
 
 Intended design decisions (do not report them as bugs, but do report code that does not implement them):
 1. `opal_from_legacy()` with an invalid `growth_model` (a number, a factor, NA, an unknown name) stops with the classed error `opal_legacy_argument`. A number or factor used to be read as a position.

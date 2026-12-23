@@ -16,7 +16,8 @@ case "${1:-}" in
   348) b=348-fit-outputs-by-name; j=$M1;;
   379) b=379-silent-changes; j=$M1;;
   peak-memory-gate) b=peak-memory-gate; j=$M1;;
-  *) echo "say which: 369, 297, 348, 379 or peak-memory-gate"; exit 1;;
+  380) b=380-truncate-warning; j=$M024;;
+  *) echo "say which: 369, 297, 348, 379, 380 or peak-memory-gate"; exit 1;;
 esac
 who=$(gh api user --jq .login | tr -d '\r')
 [ "$who" = "$O" ] || { echo "logged in as $who; run: gh auth switch --user $O"; exit 1; }

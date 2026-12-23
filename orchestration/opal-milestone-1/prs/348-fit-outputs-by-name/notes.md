@@ -70,3 +70,11 @@ Spec tests: `helper-spec-348.R` and `test-spec-348-*.R` from
 `test-outputs-by-name.R` at 8b4e0ba8: 18 of 21 fail or error on b2fa93c0; the
 three that pass are compatibility guards. Most fail because `dev` lacks the
 columns or functions, so this does not isolate each ruling.
+
+## Fix check (F1-F3)
+`tmp-348-review-fixes`, a2352e67, on 984a250c: the computed `sdreport` is at
+the fit's estimates (the runtime's best point is restored), the plateau message
+has its assertion again, and the two comments and help sentence. The new F1
+test fails on 984a250c. Setup, `outputs-by-name`, `selectivity-units` and
+`spec-348` files: 13 files, 1565 expectations, 0 failed, 0 errors, 1 skipped.
+The full suite, `R CMD check` and benchmarks were not rerun.

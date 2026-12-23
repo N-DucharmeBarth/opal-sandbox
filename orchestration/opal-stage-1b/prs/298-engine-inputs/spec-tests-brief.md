@@ -8,7 +8,7 @@ Your own clone `/home/user/opal-298-spec`, branch `tmp-298-spec-tests` from the 
 
 ## Phase 1
 
-`tests/testthat/test-spec-298-inputs.R`. Every test names its rule. Work out expected values **by hand** in small models and say how; do not take them from running code, except where the test is "as 0.2.0", which compares with the 0.2.0 inputs. Cover:
+Two files, because the work is two pull requests (`design.md` section 9): `tests/testthat/test-spec-298-state.R` for part 1 (versions, biology, parameters, the grid rule, growth errors) and `tests/testthat/test-spec-298-records.R` for part 2 (events, removals, timing, model years, records). Commit each on its own. Get the inputs with `.opal_engine_inputs(setup$config)`: setup does not store them yet. Every test names its rule. Work out expected values **by hand** in small models and say how; do not take them from running code, except where the test is "as 0.2.0", which compares with the 0.2.0 inputs. Cover:
 
 * the event table: the example of ENGINE-SPEC 3.1, the full table of a three-step model, `dt = 1/4`, step 0 and `terminal`, survival without gaps with and without catch (R10, R11, R13);
 * removals: shares, several fleets, no row without catch, first catch step; an owning removal at builder level; its two errors (R12);

@@ -1,11 +1,11 @@
 # Design: setup builds the engine's inputs (#298)
 
-Base: `297-form-registry` e52c3cc4. No package code yet. "Tried" marks what I ran with a throwaway builder on Opakapaka, `io_yft` (legacy and `io_yft_obs`), `opal_baseline`, `wcpo_bet`, swordfish B7 and albacore M3. The examples are from Opakapaka (legacy preset; fleet_3 is its survey).
+**Accepted by the orchestrator, 2026-12-23, with changes marked (O).** Base: `297-form-registry` e52c3cc4. No package code yet. "Tried" marks what I ran with a throwaway builder on Opakapaka, `io_yft` (legacy and `io_yft_obs`), `opal_baseline`, `wcpo_bet`, swordfish B7 and albacore M3. The examples are from Opakapaka (legacy preset; fleet_3 is its survey).
 
 ## 1. What setup returns
 
 * `setup$inputs`: as today, for 0.2.0, until #301. `setup$engine` stays `"0.2.0"` until #301 makes it `"event_walk"`.
-* `setup$engine_inputs` (**new**): the tables below. Built for every configuration that setup accepts, from its tables only, never from the adapter's list or `cfg$legacy`. Imported values agree with 0.2.0's to 1e-12 relative, not to the last bit.
+* **(O)** The new engine's inputs are the tables below, made by `.opal_engine_inputs(cfg)`. `opal_setup()` calls it for every configuration, so all its errors and messages come at setup, but does **not** store the result: until #301 it is had by `.opal_engine_inputs(setup$config)`, which the tests, #299 and #300 use. #301 stores it as `setup$engine_inputs` when it removes `setup$inputs`. So `setup` does not grow, and no size gate is waived. Built from the configuration tables only, never from the adapter's list or `cfg$legacy`. Imported values agree with 0.2.0's to 1e-12 relative, not to the last bit.
 * The adapter's own limits no longer stop setup. When one applies, `inputs` is `NULL`, setup gives the message `setup_new_engine_only` and `opal_obj()` stops (section 5).
 
 | Case | `engine_inputs` | `inputs` until #301 |
@@ -13,11 +13,11 @@ Base: `297-form-registry` e52c3cc4. No package code yet. "Tried" marks what I ra
 | `stage_year_start` (lifted) | yes | **yes**: the `timing` table already holds the right steps, and 0.2.0 runs them. Tried: starts in January, July and October, `dt` 1 and 1/4 |
 | `stage_vector_basis` (lifted) | yes | `NULL` |
 | no length grid, nothing at length | yes | `NULL` |
-| cessation growth, a reference age that is not an age class | yes: the curve has a formula for any age. Only a direct edit gets here; `biology()` still refuses it | `NULL` |
+| cessation growth, a reference age that is not an age class | setup stops, by name, as `biology()` does **(O)** | |
 | `growth_plus_group = "ss3_approximation"` with Richards or cessation | setup stops, by name | |
 | K multipliers, `growth_ref_age_1` not an age class | setup stops, by name: the curve is built class by class from that age | |
 
-On `dev` setup passes the last three and `opal_obj()` stops (tried). Both `tryCatch(..., error = NA)` in setup go (`.opal_setup_message_grid_short()`, `.opal_setup_check_terminal_mortality()`). Both then read `engine_inputs`, so they also run when `inputs` is `NULL`.
+On `dev` setup passes the last three and `opal_obj()` stops (tried). Both `tryCatch(..., error = NA)` in setup go (`.opal_setup_message_grid_short()`, `.opal_setup_check_terminal_mortality()`). Both then read the engine inputs, so they also run when `inputs` is `NULL`.
 
 ## 2. The tables
 
@@ -119,20 +119,22 @@ Class is `opal_<id>`. E error, M message. Text in braces is filled in.
 | `setup_length_grid_missing` (new) | E, phase "counts" | "The model has no length bins, but {items} need them. Give them with opal_config(length_bins = c(start = , width = , count = )), or give these inputs at age." |
 | `setup_setting` (new text) | E, phase "values" | "Growth version '{version}' (form \"{form}\") cannot use growth_plus_group = \"ss3_approximation\": the approximation is defined for von Bertalanffy growth only. Set growth_plus_group to \"none\"." |
 | `setup_parameter_value` (new text) | E, phase "values" | "Growth version '{version}' has K multipliers and growth_ref_age_1 = {x} years, which is not the age of an age class ({a}, {b}, ..., {z} years); the curve is built class by class from that age. Give the age of a class." |
+| `setup_parameter_value` (new text) **(O)** | E, phase "values" | "Growth version '{version}' (form \"cessation\") has {parameter} = {x} years, which is not the age of an age class ({a}, {b}, ..., {z} years). Give the age of a class." |
 | `setup_catch_interval` (new) | E, phase "counts" | (1) "`timing`: catch of '{fleet}' has fraction_end = {x}, but catch_method \"{method}\" takes the catch at one instant. Remove fraction_end." (2) "`timing`: catch of '{fleet}' has no fraction_end, but catch_method \"continuous\" takes the catch over an interval. Give fraction_end." |
 | same | E, `.opal_engine_events()` | (3) "`timing`: {process} of '{target}' at fraction {f} of step {s} lies inside the interval {a} to {b} of the catch of '{fleet}'. Move it to {a} or {b}." (4) "`timing`: the catch of {fleets} at fraction {f} of step {s} has different fraction_end ({values}). Give them the same." |
 | `setup_composition_snapshot` (new) | M, `.opal_engine_accumulators()` | "{n} {type} composition samples of '{fleet}' ask for form \"catch_weighted\" in steps where the fleet has no catch (first: step {s}); they are compared with the numbers at age times the fleet's selectivity." |
 
-* `{reasons}`, joined by "; ": "it has no length bins" / "biology vectors at length ({quantities}) on a length grid with as many bins as there are age classes ({n})" / "cessation growth version '{version}' has {parameter} = {x} years, which is not the age of an age class".
+* `{reasons}`, joined by "; ": "it has no length bins" / "biology vectors at length ({quantities}) on a length grid with as many bins as there are age classes ({n})".
 * `{items}`: "the length compositions of {fleets}", "the weight compositions of {fleets}", "weight from the length-weight relationship", "the {quantity} vector at length". Selectivity at length stays `setup_selectivity_no_grid`; when it applies, `setup_length_grid_missing` is not also given.
 * Removed: `stage_year_start`, `stage_vector_basis`, and the `setup_setting` text "every model needs length bins".
 * `stage_catch_interval` stays for index and composition rows. For catch, `setup_catch_interval` (1) replaces it, so two tests in `test-opal-setup.R` change. (2) to (4) are reached only below setup, by calling the builder: `"continuous"` stays a stage error. `setup_composition_snapshot` likewise, because `stage_composition_form` stays until #308.
-* `print()` adds one line: "Engine inputs: {n} events, {n} removals, {n} index records, {n} composition records ({n} accumulators)", and "; not built by opal_obj() in this version" when `inputs` is `NULL`.
+* **(O)** `print()` adds one line only when `inputs` is `NULL`: "Not built by opal_obj() in this version of opal: {reasons}." The line that counts events and records comes with #301.
 
 ## 6. Tests
 
 * **Field by field** (section 4) for the bundled models under the legacy preset and `io_yft_obs` under the default one. Tried: catch, indices, n and scaled counts agree to 1e-15; record counts equal; 69 `io_yft` accumulators with `open` NA. Not tried: Dirichlet terms, weight rebinning, `biology`, priors, bounds, phases, a model without a grid.
 * **Unchanged**: `inputs`, messages, objective and gradient of every existing configuration, against the base.
+* **Model years (O)**: 0.2.0 now runs `stage_year_start` models, so show that they are right, not only that they run: a model from October with annual and monthly rows has the `inputs`, objective and gradient of the same model written with January years and shifted dates.
 * **Row order**: every table shuffled; only `index_records$row` changes. Tried on Opakapaka.
 * **Swordfish, small**: 5 years, 4 fleets and a survey, `dt = 1`: a fleet split into two by period, a `by_mirror()` pair, double normal and logistic, an index in numbers with age-based double normal selectivity.
 * **Albacore, small**: 4 model years from October, 3 fleets, 6 ages, monthly catch, K multipliers at ages 1 to 4, SD growth variability, initial deviations shared as `"ages_2_plus"`, a mirror; and the same with annual rows.
@@ -155,12 +157,16 @@ One machine, medians of 3 (Opakapaka 41; between runs its "now" was 0.16 to 0.26
 | `io_yft_setup` | 5.0 s | 2.3 + 0.25 s | 1660 → 1270 MB | 5.4 → 6.4 MB (+19%) |
 | `opal_baseline` | 9.3 s | 7.7 + 0.5 s | 5600 → 5450 MB | 40.6 → 44.8 MB (+11%) |
 
-Time falls, because `.opal_catch_steps()` and unit conversion work row by row today (`io_yft_obs`: 2.3 s and 1.4 s, partly the same time). **The size gate (10%) will trip** on both setup cases, and Opakapaka's allocation may: setup holds two sets of inputs until #301 removes one. This needs the `performance-accepted` label, and also a reviewed refresh of the setup rows in `baseline.rds`, because the label does not waive the committed baseline.
+Time falls, because `.opal_catch_steps()` and unit conversion work row by row today (`io_yft_obs`: 2.3 s and 1.4 s, partly the same time).
+
+**(O)** The object does not grow, because setup does not store the new inputs until #301. Opakapaka's allocation must stay inside the 10% gate, measured with the checks included: make the shared helpers or the builder leaner if it does not. Report it early if that fails; do not ask for a label or a baseline refresh.
 
 ## 9. Two pull requests
 
-1. **State**: the faster shared helpers, `partitions`, `length_bins`, versions, biology, parameters, priors, options, initial tables; the grid rule, `stage_vector_basis`, the growth errors, `setup_new_engine_only`, `opal_obj()`'s error; CONFIG-SPEC 5.2, 9.4, 9.5.
-2. **Time and data**: catch, events, removals, settlement, deviation map, accumulators, records, observations; R12, R14, R18, `stage_year_start`; `print()`; CONFIG-SPEC 5.3, 5.4, 5.13, 9.5.
+Both are accepted **(O)**. Part 1 on `298-engine-inputs`, part 2 on `298-engine-records`, stacked on it; only part 2 closes #298. After part 1, `.opal_engine_inputs()` returns the tables of part 1.
+
+1. **State**: the faster shared helpers, `partitions`, `length_bins`, versions, biology, parameters, priors, options, initial tables; the grid rule, `stage_vector_basis`, the growth errors, `setup_new_engine_only`, `opal_obj()`'s error, `print()`; CONFIG-SPEC 5.2, 9.4, 9.5.
+2. **Time and data**: catch, events, removals, settlement, deviation map, accumulators, records, observations; R12, R14, R18, `stage_year_start`; CONFIG-SPEC 5.3, 5.4, 5.13, 9.5.
 
 The cut is here because `events$ref` and `removals$accumulator` point to the records. #299's curves can start on the first; its walk needs the second.
 
@@ -170,8 +176,8 @@ The cut is here because `events$ref` and `removals$accumulator` point to the rec
 * `log_norm`, `cells` and `n` use the rounded counts for the legacy Dirichlet-multinomial, and samples whose n rounds to 0 have no record.
 * The legacy import's index order (creep in the source's row order) is not kept: `creep_step` follows time (3.4). No bundled model is affected (creep is 0 in all).
 
-## 11. Open questions (default first)
+## 11. Questions, as settled
 
-1. **Size of `setup` until #301.** Default: keep both and accept the gate. Alternative: build `engine_inputs` on request, outside the gate.
-2. **Cessation growth with a reference age between classes.** Default: the new engine evaluates the curve at that age. Alternative: setup refuses it, as `biology()` does. The default adds models and changes no existing one.
-3. **Imported index with creep, rows out of time order.** Default: time order, with a message on import. Alternative: keep 0.2.0's order for legacy models, against 3.4.
+1. **Size of `setup` until #301 (O).** Neither default nor alternative: setup builds and checks the inputs but does not store them (section 1).
+2. **Cessation growth with a reference age between classes (O).** Setup refuses it, as `biology()` does. Allowing it would be a new feature outside stage 1b; it can be added later without changing a model.
+3. **Imported index with creep, rows out of time order: FOR THE USER, before #301.** Built as ENGINE-SPEC 3.4 says: time order, with a message on import, because creep in row order gives an earlier observation more creep than a later one. It would change such a legacy model against 0.2.0. No bundled model is affected (creep is 0 in all), and nothing changes before #301.

@@ -181,3 +181,10 @@ The cut is here because `events$ref` and `removals$accumulator` point to the rec
 1. **Size of `setup` until #301 (O).** Neither default nor alternative: setup builds and checks the inputs but does not store them (section 1).
 2. **Cessation growth with a reference age between classes (O).** Setup refuses it, as `biology()` does. Allowing it would be a new feature outside stage 1b; it can be added later without changing a model.
 3. **Imported index with creep, rows out of time order: FOR THE USER, before #301.** Built as ENGINE-SPEC 3.4 says: time order, with a message on import, because creep in row order gives an earlier observation more creep than a later one. It would change such a legacy model against 0.2.0. No bundled model is affected (creep is 0 in all), and nothing changes before #301.
+
+## 12. Readings settled after the spec tests (O)
+
+* `composition_records$cells` counts within the sample, from 1, not along `comp_obs`.
+* `initial_ages` has one row per age class with an initial deviation; a value shared between versions by `share` keeps one element per version (R16).
+* A split catch row (origin `"data"`) follows the catch method while its fraction is 0 and it has no `fraction_end`; with any other fraction it is edited and stays (R12).
+* Weight compositions (part 2): on `dev` setup stops without the `weight_bin_*` settings, also under the default preset. If only the legacy weight grid needs them, that is an adapter limit: setup accepts the model with `inputs = NULL` and says so. The worker checks which it is.

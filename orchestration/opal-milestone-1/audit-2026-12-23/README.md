@@ -1,6 +1,6 @@
 # What fell through the cracks: combined list, 2026-12-23
 
-Sources: `milestone-lists.md` (L1 to L29, W1 to W3) and `older-jobs.md` (J1 to J10). A row is removed when its home holds it. The user agreed to the plan on 2026-12-23. Texts: `posting-2026-12-23/` (posted by the user with `post.sh`); DESIGN rows: fork `tmp-design-audit-rows` ce8436a8, to go in with `main-into-dev-0.2.4`.
+Sources: `milestone-lists.md` (L1 to L29, W1 to W3) and `older-jobs.md` (J1 to J10). A row is removed when its home holds it. The user agreed to the plan on 2026-12-23. Posted 2026-12-23: group A is #379, B #380, C #381, E comments on #299, #301, #305, #306, #309, #311, #312, #316 and #365; DESIGN rows: fork `tmp-design-audit-rows` ce8436a8, to go in with `main-into-dev-0.2.4`.
 
 | Group | Items | Proposed home |
 | --- | --- | --- |

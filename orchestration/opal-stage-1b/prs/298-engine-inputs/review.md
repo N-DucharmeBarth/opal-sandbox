@@ -196,3 +196,11 @@ The head, the decisions and the list of what was not run are right, apart from t
 At ad8da334: the captures, edits and allocation profile of the first round; the 87 models on `upstream/dev`, e52c3cc4 and ad8da334; `compare/k-multipliers.R`; imports with 3, 4, 6 and 12 steps a year, as imported and after an edit; six fits. Tests: `test-engine-inputs.R`, `test-spec-298-state.R`, `test-length-grid.R`, `test-opal-setup-catalogue.R` and `test-opal-setup.R`, no failures. One test of the last file could not run in my set-up (it needs `pkgload`), at a930e966 as well.
 
 **Not run:** the full suite, the extended tests, R CMD check, the reference tests, the other memory cases, B7 and M3, and setup times. I did not repeat the check that each new test fails without its fix, and did not run the test suite on the tried fix.
+
+## Last check: fb123e17 and the `min_age` fix 28dbb6b5
+
+* **fb123e17: right.** The three nits are done. In my cases, only the text that lists the ages changes against ad8da334, and `init_from()` again names the fleet without selectivity.
+* **28dbb6b5: right, and I recommend it.** Of my 87 models, the 14 that were wrong or stopped now have the right multipliers at the right ages; the other 73 are identical, as are my 439 earlier captures. Imported models with 1-, 2- and 4-month steps are right after a verb, and unchanged before it. `compare/min-age-typed.R` gives the numbers in `pr-draft-min-age.md` (18 wrong and 18 stopped before, none after; 194 unchanged).
+* **One sentence to correct in `pr-draft-min-age.md`** ("Numerical impact"): "All other models keep their objective and gradient exactly" is not true with selectivity at age, which reads `min_age`. In 18 such models without multipliers and with a rounded `min_age`, the objective moves by up to 2e-13 and the gradient by up to 4e-14. Write "to rounding (2e-13 or less)".
+* The corrected parts of `pr-draft.md`, `notes.md` and the Gemini prompt are accurate.
+* **Not run:** the test suites, R CMD check, the reference tests, B7 and M3, and the memory cases at these two heads.

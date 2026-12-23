@@ -2,7 +2,7 @@
 
 **Model: Opus.** This departs from the default (Sonnet for workers), for one reason: the names, columns and keys chosen here are what #299, #300, #301, #303, #308 and #361 are written against, and ENGINE-SPEC leaves part of them open. A wrong structure is found only when those pull requests are built. The spec-test author is Sonnet, the reviewer Opus.
 
-**Starts** when the parent says that the PR of #297 is open (user, 2026-12-23). Checkout `/home/user/opal-298`, branch `298-engine-inputs`, from the head of `297-form-registry`; rebased onto `dev` when #297 is merged. Only this worktree. Notes and drafts: this folder (`/home/user/s1b`, branch `claude/opal-stage-1b-orchestrator`; pathspec commits, `git pull --rebase --autostash` first).
+**Starts** when #297's Gemini fixes have passed the reviewer's check and the full suite and `297-form-registry` is moved to that head; the PR need not be open (user, evening of 2026-12-23). If the PR or its CI changes that branch, #298 is rebased. Settle small points by the specification and list them in `notes.md`; a choice that changes results or accuracy waits for the user. Checkout `/home/user/opal-298`, branch `298-engine-inputs`, from the head of `297-form-registry`; rebased onto `dev` when #297 is merged. Only this worktree. Notes and drafts: this folder (`/home/user/s1b`, branch `claude/opal-stage-1b-orchestrator`; pathspec commits, `git pull --rebase --autostash` first).
 
 R: `export PATH=/opt/renv46/bin:$PATH LANG=C.UTF-8 LC_ALL=C.UTF-8`, `Rscript --no-init-file`.
 

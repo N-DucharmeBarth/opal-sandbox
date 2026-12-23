@@ -119,3 +119,80 @@ Together 0.34 MB, which about doubles what part 2 has left. The first change als
 * `test-engine-inputs.R`, `test-length-grid.R` and `test-opal-setup-catalogue.R` on the branch: no failures.
 
 **Not run:** the full suite, R CMD check, the reference tests, the benchmark's memory and timing cases, swordfish B7 and albacore M3, and setup times: the PR's numbers for these are not reproduced. The unit conversions through a whole setup were compared for annual models only, because my quarterly and monthly versions were refused by `biology()` (mean length below 0). I did not run the test suite on the tried fixes. I have not read `test-reconciliation.md`.
+
+# Fix check
+
+`tmp-298-review-fixes` ad8da334 (613f920c, ad8da334) against a930e966, e52c3cc4 and `upstream/dev` 8e71f5f1. **The code is ready. Open: 1 should-fix, in the PR text and `notes.md` only, and 3 nits.**
+
+## Findings of the review
+
+| Finding | Result |
+|---|---|
+| 1, K multipliers | Fixed. 87 models of my own: `min_age` 0 to 14 steps, `dt` 1, 1/3, 1/4, 1/6 and 1/12, multipliers from index 1, 2 or 3. For the 74 that pass setup, the new tables give the right mean length at age. Five monthly models (`min_age` 0, 1, 5, 7 and 14 steps) also equal the growth recurrence written out by hand, to 6e-14 cm. A multiplier outside the ages of growth stops by name |
+| 2, fleet without selectivity | Fixed, with and without length bins. Catch without timing still passes without bins, as decided (part 2) |
+| 3, unused versions | Fixed: the model with an unused vector at length now builds |
+| 4, specification sentences | Fixed |
+| 5, allocation | Fixed: 15.21 MB (base 15.07, before 15.56). The tables are identical to a930e966 for Opakapaka, `io_yft` and the two small models. Readable: the rows are made once at the top and passed on |
+| 6, PR text | "No model changes" is right now. The tolerance's effect is covered for reference ages |
+| Nits 1, 2, 3, 5, 6 | Done |
+
+**Nothing new broke.** My captures of the first round are identical to the base except the three with unused versions, all invalid or refused before. Objectives of the 87 models equal the base wherever both run. `compare/k-multipliers.R` gives what `notes.md` says: 78 cases, 4 stop, one message differs.
+
+## The old bug on `dev`: confirmed, and wider than described
+
+**What goes wrong.** 0.2.0's inputs need the ages of K multipliers in whole steps. The adapter computes `min_age / dt`, which can miss a whole number by rounding, and then cuts off the decimals (`as.integer()`). An age, or the row a multiplier is read from, is then one too low.
+
+**Who is affected.** All three must hold:
+
+* the model has K multipliers;
+* the step is 1, 2 or 4 months (annual, half-year and quarterly steps are exact);
+* `min_age` is one of certain numbers of steps, such as 5, 7, 10 or 14. The default, one step, is safe.
+
+`setting()` refuses to change `min_age`, so there are two ways to get there:
+
+| Way | What happens |
+|---|---|
+| `min_age` edited directly in `cfg$settings`, for example 5/12 | wrong multipliers or ages, or setup stops with "element 1 is missing" |
+| an imported 0.2.0 model with `min_age` 7 or 14, then changed with a verb | the import alone is right, because it keeps the source's numbers. After `parameter_values(cfg, "B0", ...)`, multipliers for ages 7, 8, 9 act at 6, 8, 9, without a message about growth |
+
+No bundled model has it: only `io_yft` has multipliers, quarterly with `min_age` 1. I found no monthly, two-monthly or four-monthly `dt` in the sandbox's case studies, simulations or shared code, by a text search.
+
+**How much.** Small invented data, multipliers 0.6, 1.5 and 1.3, which are stronger than usual:
+
+| Model | Mean length, largest error | B0 fitted, `dev` / corrected | Negative log-likelihood, `dev` / corrected |
+|---|---|---|---|
+| monthly, `min_age` 5 steps, index 2 to 4 | 20.7 cm | 334 / 352 | 466.4 / 450.8 |
+| monthly, 14 steps, index 1 to 3 | 20.7 cm | 306 / 372 | 473.1 / 446.9 |
+| two-monthly, 5 steps, index 2 to 4 | 18.5 cm | 296 / 312 | 437.5 / 418.9 |
+
+The size depends on the multipliers. The imported model that was then edited changed by 2 or less in the objective.
+
+**Since when.** e02a4df7 (#242, 2026-12-13), the first version of the adapter. It is in no release: v0.2.3 does not have `R/opal-legacy.R`.
+
+**The fix is one call, not two.** In `.opal_adapter_context()`:
+
+```r
+min_age <- .opal_whole_steps(.opal_setting(cfg, "min_age") / dt)
+```
+
+`.opal_legacy_slots()` reads this `min_age`, so it is then right too. Tried on a copy: every affected case above is corrected, no other of the 87 models changes, and unedited imports are the same. I would take it, as its own small pull request or here if the user agrees: it changes only models that are wrong now, and the code is unreleased.
+
+## Should-fix
+
+**1. PR text and `notes.md` understate the bug.** Both speak of monthly models. Say "steps of 1, 2 or 4 months", that annual and quarterly models are not affected, and that an imported model can get it after an edit. `notes.md` also says that the fix needs two calls; one is enough. `compare/k-multipliers.R` sets `min_age` as `k * dt`, which is exact for 5 steps and so misses the cases typed as 5/12; the text should not suggest that the 78 models cover them. Decision 12 of `gemini-review-prompt.md` needs the same change, or the reviewer will report the two- and four-monthly cases as new.
+
+## Nits
+
+1. **Second copy of the multiplier-age rule.** Acceptable: the adapter's line must stay as it is until the user decides on the bug, and it goes with #309. But neither place names the other. Add to `R/opal-legacy.R:1180` "The new engine's rule: `.opal_k_multiplier_ages()`", and the reverse there. If the fix above is taken, the adapter can call that function and the copy goes.
+2. `R/opal-legacy.R:1133`: the adapter's context is also used by `init_from()`, without setup's new check. For a fleet with no selectivity, `init_from()` now says "Selectivity form 'none' of 'b' is not available on this engine" instead of naming the real problem. Still a classed error. Calling the new check there would restore the text.
+3. The new error lists ages as "5.00000, 5.33333 and 5.66667 years" (`dt` 1/3). Formatting each age by itself gives "5, 5.33333 and 5.66667".
+
+## PR text and Gemini prompt
+
+The head, the decisions and the list of what was not run are right, apart from the should-fix above. I reproduced the 78 K multiplier models and the allocation of `opaka_setup` (+0.9% by my measure, 1.2% in the text).
+
+## What I ran
+
+At ad8da334: the captures, edits and allocation profile of the first round; the 87 models on `upstream/dev`, e52c3cc4 and ad8da334; `compare/k-multipliers.R`; imports with 3, 4, 6 and 12 steps a year, as imported and after an edit; six fits. Tests: `test-engine-inputs.R`, `test-spec-298-state.R`, `test-length-grid.R`, `test-opal-setup-catalogue.R` and `test-opal-setup.R`, no failures. One test of the last file could not run in my set-up (it needs `pkgload`), at a930e966 as well.
+
+**Not run:** the full suite, the extended tests, R CMD check, the reference tests, the other memory cases, B7 and M3, and setup times. I did not repeat the check that each new test fails without its fix, and did not run the test suite on the tried fix.

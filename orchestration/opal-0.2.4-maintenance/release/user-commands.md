@@ -11,13 +11,13 @@ curl -fsSL https://raw.githubusercontent.com/N-DucharmeBarth/opal-sandbox/claude
 **2. Wait for CI** (the orchestrator reads it too), then merge **with a merge commit**, not squash:
 
 ```bash
-gh pr merge release-0.2.4 --repo N-DucharmeBarth-NOAA/opal --merge
+gh pr merge N-DucharmeBarth:release-0.2.4 --repo N-DucharmeBarth-NOAA/opal --merge
 ```
 
-**3. Tag and GitHub release.** It stops if `main` does not have version 0.2.4 yet.
+**3. Tag and GitHub release.** It takes the merge commit of step 2, and stops if that does not have version 0.2.4.
 
 ```bash
-SHA=$(gh api repos/N-DucharmeBarth-NOAA/opal/commits/main --jq .sha) && curl -fsSL "https://raw.githubusercontent.com/N-DucharmeBarth-NOAA/opal/$SHA/DESCRIPTION" | grep -q "^Version: 0.2.4" && curl -fsSL "https://raw.githubusercontent.com/N-DucharmeBarth-NOAA/opal/$SHA/NEWS.md" | awk '/^# opal /{n++} n==1' | tail -n +2 > notes-0.2.4.md && gh release create v0.2.4 --repo N-DucharmeBarth-NOAA/opal --target "$SHA" --title "opal 0.2.4" --notes-file notes-0.2.4.md
+SHA=$(gh api "repos/N-DucharmeBarth-NOAA/opal/pulls?state=closed&base=main&head=N-DucharmeBarth:release-0.2.4" --jq '.[0].merge_commit_sha') && curl -fsSL "https://raw.githubusercontent.com/N-DucharmeBarth-NOAA/opal/$SHA/DESCRIPTION" | grep -q "^Version: 0.2.4" && curl -fsSL "https://raw.githubusercontent.com/N-DucharmeBarth-NOAA/opal/$SHA/NEWS.md" | awk '/^# opal /{n++} n==1' | tail -n +2 > notes-0.2.4.md && gh release create v0.2.4 --repo N-DucharmeBarth-NOAA/opal --target "$SHA" --title "opal 0.2.4" --notes-file notes-0.2.4.md
 ```
 
 **4. Close #338 and the milestone.** First look at what is still open in it:

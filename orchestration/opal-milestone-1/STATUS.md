@@ -1024,3 +1024,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 06:28Z 0.2.4 port worker started (release-0.2.4, with #338), beside the #369 fixes. Board script updated: #338 and #379 in progress.
 - 2026-12-23 06:31Z USER: start #377 now; start #298 once the user opens the PR of #297. Board updated by the user. Study of #377 (and the bias of #380) started: brief prs/sigma-r-penalty/brief.md, Opus (statistical design), branch claude/opal-milestone-1-377-study.
 - 2026-12-23 06:36Z #348 review fixes at 984a250c (suite 15503 passes; memory within +3.3%); fix check started by the same reviewer. Gemini prompt written (head to fill in).
+- 2026-12-23 06:41Z #379 spec tests at tmp-379-spec-tests 8446fb1c (47 tests, 33 fail on dev). Eight rulings (11 to 18): printed calls must not reset the initial-state method or drop initial F of other fisheries; a fixed non-zero deviation brings its b with it in init_from().

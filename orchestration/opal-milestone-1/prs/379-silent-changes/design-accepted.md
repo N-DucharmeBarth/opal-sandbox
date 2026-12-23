@@ -13,6 +13,17 @@ The worker's message below is accepted, both open choices included (freeing a de
 9. **All messages** use the names of fleets, indices and versions, and each appears once per call, also inside `opal_multistart()`, `opal_bias_adjust()` and rebuilds.
 10. No result of the bundled models, the articles' fits or an imported model changes. The list of what prints something new goes into the pull request.
 
+**Rulings on the test author's questions (2026-12-23)**
+
+11. **P1, theta**: the printed `weights()` call names the `component`.
+12. **P1**: a `cfg` without indices already stops in `init_from()`; that exception is dropped.
+13. **P1, `initial_state()` call**: it must not change anything else. It gives the current `method`, and `initial_f` for every fishery that has a row or needs one (existing values kept).
+14. **P1 with P2**: a value and its b belong together (#359). When `init_from()` puts a value other than 0 into a **fixed** deviation row whose b is 0, it also takes that element's b from the fit (the fit's vector, or the engine's default when it has none), and says so. Then the rebuilt model gives the fit's objective. Everything else about b in `init_from()` stays with #373.
+15. **P4**: after the printed call for the map, only the bounds are named, and the map call is not offered again.
+16. **P3**: `init` equal to the old value moves nothing and says nothing.
+17. **P2**: fixing at 0 overwrites a ramp value with 0, and freeing gives 1. That is accepted; the help says so.
+18. Once per call inside `opal_multistart()` and `opal_bias_adjust()` is checked by the reviewer.
+
 ---
 
 #379 design message (worker). I continue with these defaults without waiting. {..} = filled in. All new conditions are messages (class opal_<id>), at most one per call.

@@ -1004,3 +1004,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 01:28Z #348 spec tests follow the rulings: tmp-348-spec-tests 5e8fbe90. Test author waits for the worker's head.
 - 2026-12-23 02:01Z #297 READY FOR GEMINI at 81f25afe (dev b2fa93c0; ENGINE-SPEC corrections in it). Prompt given to the user.
 - 2026-12-23 03:52Z #348 worker ready at a0eefdbb (suite 15221 passes, memory within +3.2%). Four rulings (21 to 24); B0's unit is NA with user fecundity (to fix). Test author asked to reconcile; Opus review after it.
+- 2026-12-23 04:13Z #348 reconciliation: 64 spec blocks, 46 new, 15 duplicates, 2 dropped, 1 finding (B0's unit with user fecundity, already being fixed). Spec tests to add: tmp-348-spec-tests 26384c21. Then the Opus review.

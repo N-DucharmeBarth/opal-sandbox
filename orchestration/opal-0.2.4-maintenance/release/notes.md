@@ -168,3 +168,29 @@ dev: see `dev-t1.md`.
 ## #380 on `local-380` (from f06ac44b)
 
 The warning about `tails = "truncate"` with fish outside the size range, ported from `380-truncate-warning`: the direct route only, with its help, tests and vignette paragraph. It replaces the `truncate` sentences of c22a6dd3. Details and checks: `../prs/380-truncate-warning/notes.md`, last section.
+
+## Gemini review fixes (`tmp-024-gemini-fixes`, 471e56ed, from 8012cb8d)
+
+| Finding | Reproduced | What was done | Commit |
+| --- | --- | --- | --- |
+| 1 | yes (0.2.3 fits, objective 240.378323061; 8012cb8d stops) | steps and fleets read as subscripts; computation and text of every informing check inside `.opal_informing()`, the condition raised outside | ece0f0db, 8ac2eaff, 710c6856 |
+| 6 | yes | `[[` in the #358 note, the length grid, the catch check, the removal switch and the record of `opal_bias_adjust()` | ece0f0db, 8ac2eaff, 710c6856, 86369428 |
+| 9 | yes | `.opal_fishery_fitted()`: switch `NA` or 0, and lambda not 0; used by #368, #369, #380 | 710c6856 |
+| 7 | yes (edges 1, 11, 12) | the message for weights says "with wf_upper_edge the upper edge of the last bin"; test follows it (1, 11, 21) | 37e9f263 |
+| 4 | yes | class `opal_makeadfun_args_duplicate`, in the NEWS table | 2f6e6103 |
+| 5 | yes, by the new test | warning in `.opal_from_fit()`: `opal_from_fit()`, `opal_read()`, `opal_save()` of a legacy fit, once; not for plots; projections once | 9b1445ef |
+| 10 | yes, by a test on the report | wording in message, `?opal_build`, NEWS | c8907c17 |
+| 2 | yes | the build before the refit does not check `x$parameters` against the bounds (`.opal_build(check_bounds = FALSE)`); `opal_build()` unchanged | 35634126 |
+| 3 | yes | written whenever the block is estimated | 86369428 |
+| 8 | yes | a prior counts only with a weight above 0 on an estimated element, read from the data the model was built with | 4040d2ce |
+| Question 1 | no bundled case | the warning covers b above 1/m | 471e56ed |
+
+**Sweep.** 263 calls with real bad input (fractions, NA, factors, characters, logicals, wrong lengths, missing and `NULL` fields, similar names, functions) on installed 0.2.3, 8012cb8d and the new head: 187 run in 0.2.3. At 8012cb8d 8 of these stopped: a fractional step (2 kinds) and a fractional fleet, each for two likelihoods (#368), and `prep_wf_data()` with an unusable `removal_switch_f` for two likelihoods (#380). At the head all 187 run with identical values. Also found: a factor as step gave R's own unclassed warnings (#368); a field such as `removal_switch_f_old` silenced #369 and #380. No failure found in #357, #359 or #338, which are protected now too. `test-informing-checks.R` keeps the cases.
+
+**Classes.** A script compared all `warning()`, `.opal_warn()`, `message()` and `.opal_inform()` calls with 898a3853: no new warning without a class, and the NEWS table has exactly the 7 classes in the code. Three messages of `opal_bias_adjust()` itself (`bias_adjust_approximate`, `_tolerance`, `_fixed`) are not in NEWS; the function is new.
+
+**Question 1.** Shared deviations: none in the bundled data and maps, the stored fits in `inst/extdata`, the articles or the help examples (only `NA` or one each), so the warning was added. It keeps the class `opal_bias_adjust_below_one`. Only with a recruitment lambda of 1: with another lambda, 1/m is not the value needed. A test runs the check on the bundled models. `test-bias-adjustment-shared.R` asserted no warning for b = 1 on a shared deviation; changed to one warning.
+
+**dev** (b7be73e9): no commit applies without conflicts. Relevant there: ece0f0db, 710c6856 (its #380 part after PR 386), 37e9f263, 2f6e6103, c8907c17 (wording), 35634126, 86369428, 4040d2ce, 471e56ed. Not 8ac2eaff and 9b1445ef: dev has neither the workspace nor the catch warning.
+
+**Checks** (extended). The test files of the wave and of the touched functions: 360 tests, 4662 expectations, 2 failures, both the assertion in `test-bias-adjustment-shared.R` above; that file after the change: 0 failed. 1 skipped (needs the installed package). `roxygenise()`: no change. Not run: full suite, R CMD check, the 0.2.3 comparison scripts.

@@ -214,6 +214,8 @@
 
 * 2026-12-23: main-into-dev: legacy-fit fallback (ac9540e8) and "can help" in setup's message (423d2353) added; code on fork branch `tmp-main-into-dev-content`. Next there: the reviewed fixes of the Gemini findings; then also shorten the 90 s import test of `test-truncate-tails.R` (first 5 samples per fishery, same assertions).
 
+* 2026-12-23: Gemini fixes on `tmp-024-gemini-fixes` 3cd56619: all 10 findings reproduced and fixed, question 1 added (no bundled case gets it). A sweep with bad input: 8 of 187 calls that ran in 0.2.3 stopped at 8012cb8d, none now. DECISION: the warning class `opal_bias_adjust_below_one` becomes `opal_bias_adjust_random` before its first release, on dev too (main-into-dev). Fix check, suite and package check running.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

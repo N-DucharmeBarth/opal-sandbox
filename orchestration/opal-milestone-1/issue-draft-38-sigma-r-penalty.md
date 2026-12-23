@@ -26,7 +26,7 @@ Scripts, tables and figures: `orchestration/opal-milestone-1/prs/sigma-r-penalty
 
 ## Decision
 
-One function that the user calls, next to `opal_bias_adjust()`, with **both methods** as a documented choice. The objective of opal does not change. Working name `opal_estimate_sigma_r(fit, method = )`:
+One function that the user calls, next to `opal_bias_adjust()`, with **both methods** as a documented choice. The objective of opal does not change. `opal_tune_sigma_r(fit, method = )`:
 
 * **`"update"`, the default.** Fit with `sigma_r` fixed, set it to `sqrt(var(dev) + mean(SE^2))`, compute the bias adjustment b again, refit, until both settle. It gives no standard error of `sigma_r`.
 * **`"ss3"`.** `sigma_r` is estimated with `log(sigma_r)` multiplied by the sum of b, as Stock Synthesis does (`sd_offset_rec = sum(biasadj) * sd_offset`, `SS_popdyn.tpl` line 62; `recr_like = sd_offset_rec * log(sigmaR)`, `SS_objfunc.tpl` line 759; source at b2b0b03), b recomputed between refits. For comparison with an SS3 model that estimates `sigma_r`. It can report a standard error.

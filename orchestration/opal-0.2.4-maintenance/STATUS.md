@@ -212,6 +212,8 @@
 * 2026-12-23: DECISION (orchestrator): dev gets `main`'s fallback for legacy fits whose map fixes random deviations. It replaces the ruling G2 of 2026-12-22 ("stops with an error"), which missed that such a fit can return other values without a warning. Home: the PR text of main-into-dev-0.2.4 and CONFIG-SPEC section 9.
 * 2026-12-23: under 0.2.9000 every legacy fit would warn about its version; removed where the model code is the same (208cfddf). README on dev says "current release 0.2.3": update in the merge.
 
+* 2026-12-23: main-into-dev: legacy-fit fallback (ac9540e8) and "can help" in setup's message (423d2353) added; code on fork branch `tmp-main-into-dev-content`. Next there: the reviewed fixes of the Gemini findings; then also shorten the 90 s import test of `test-truncate-tails.R` (first 5 samples per fishery, same assertions).
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

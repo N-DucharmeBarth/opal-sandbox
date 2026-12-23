@@ -13,8 +13,10 @@ Base: 442ac136 (dev b7be73e9 with PR 386). Checkout `/home/user/opal-mid`, not p
 | b8acab6d | 6 | version 0.2.9000 |
 | 208cfddf | 6 | no version warning for a legacy fit whose model code is the same (needs 8f549a6c) |
 | 8d7ec16f | 7 | 28 rows in `_test-times.csv` |
+| ac9540e8 | 2 | a legacy fit that cannot be rebuilt keeps the caller's object, with a warning |
+| 423d2353 | 3 | `opal_setup()`'s rounding message also says "can help" |
 
-Item 2 is **not committed**; it needs a ruling (below).
+The last two were added after the rulings of 2026-12-23.
 
 ## 1. Accepted checksums of `opal_model()` (8f549a6c)
 
@@ -32,7 +34,7 @@ Item 2 is **not committed**; it needs a ruling (below).
 * Effect on dev: before, reading a fit of 0.2.3 or a bundled fit warned 1 time, 3 times with `rebuild = TRUE`. Now no warning.
 * Code and test are those of the release. Without the code, all 3 tests fail.
 
-## 2. Legacy fits whose map fixes random deviations: stopped, needs a ruling
+## 2. Legacy fits whose map fixes random deviations (ac9540e8)
 
 * **Confirmed on dev** (small model, first of the random `rdev_y` fixed by the map, legacy `opal_fit(data, obj, opt)`):
 
@@ -43,16 +45,15 @@ Item 2 is **not committed**; it needs a ruling (below).
   | catch x (1 + 1e-7) | another report, no warning (0.045) | caller's | caller's, one warning |
   | catch missing | error "object 'catch_obs_ysf' not found" in all three functions | caller's | caller's, one warning |
 
-* **Why stopped:** dev does this on purpose. The review of PR 370 found it (G2), and `STATUS.md` (2026-12-22) records "accepted and stated in the PR text"; the PR text says that such a fit "now stops with an error". The brief asks for `main`'s solution, the prompt says to stop where dev decided differently.
-* **What that ruling did not see:** the text says that the fit stops. Where the two objectives agree within 1e-6 it does not stop, and `opal_fit_report()` gives other values in silence.
-* **Ready to apply:** `/tmp/claude-0/s/191430816612/scratchpad/mid/item2-legacy-fit.patch` (`git apply` on the head of `mid-content`, checked): the code and test of the release, and a CONFIG-SPEC row `fit_object_not_rebuilt` in "Conditions of fitting, checking and plotting". With it `test-simulate-random-effects.R` passes (53 expectations); without the code 4 fail; the table's cases behave as 0.2.4.
+* **An earlier ruling is replaced.** The review of PR 370 found this (G2), and it was accepted because such a fit "now stops with an error" (`STATUS.md` 2026-12-22, PR text). It does not always stop: where the two objectives agree within 1e-6, the functions return the values of another model in silence. Ruled 2026-12-23: a wrong answer in silence, so the solution of 0.2.4 is taken.
+* Code and test are those of the release, plus a CONFIG-SPEC row `fit_object_not_rebuilt` in "Conditions of fitting, checking and plotting". The table's cases now behave as 0.2.4. Without the code, 4 expectations fail.
 
 ## 3. Rounding message of direct calls, #369 (87f5ef25)
 
 * The multinomial: `lf_switch = "multinomial", with log_lf_tau fixed in the map (NA)` (`wf` likewise).
 * Combining bins: always "(can help)", or "(can help, but no cure where var_adjust or a cap has scaled the sizes down)".
 * Help of both functions: give the switch in the call. CONFIG-SPEC row updated.
-* The texts of `opal_setup()` are unchanged. They say "combine length bins" without "can help", or "helps, but no cure ..." where scaled. The reason for "can help" (counts scaled down before opal sees them) holds there too; not changed, because the item is about direct calls.
+* `opal_setup()` (423d2353, ruled 2026-12-23): also "(can help)", or "(can help, but no cure ...)" instead of "(helps, but no cure ...)": counts scaled down before opal gets them cannot be seen there either. Two assertions are stricter and fail without the change.
 * Not taken over: the release names `lf_var_adjust` only where it was used, and says "counts in lf_wide that are not scaled down". dev's sentence is another one and was not in the item.
 * Three assertions are stricter; one new test (the gradient of an estimated `log_lf_tau` is 0 with the multinomial, and the parameter is gone once fixed). The assertions fail without the change; the new test describes the engine, so it passes without it.
 
@@ -94,6 +95,8 @@ Checked: it is in `do_dynamics()` (`R/dynamics.R`; `R/model.R` only adds it to t
 * Over the 60 s that the report warns about for a new file: `setup-start-messages` 152 s, `truncate-tails` 98 s. The report will also say so for the merge PR if these files are in its diff.
 * `benchmark-models` had 2 errors in this run only, because it stood outside a checkout (`OPAL_BENCHMARK_ROOT`); it is one of the ten and got no new row.
 
+**Why `test-truncate-tails.R` takes 98 s:** 90 s are one test, "an import is checked, unchanged and with its compositions prepared again". It builds no model. It imports `opal_baseline` twice (10 s each) and sets up four different configurations (13 to 15 s each), with 292,760 composition rows. Nothing is made twice, so there is nothing to share; left as it is. Measured only: with the first 5 samples of each fishery (10,325 rows) an import takes 0.4 s and a setup about 2 s, so the test would take about 10 s with the same model, fisheries and assertions, but less data.
+
 ## Checks
 
 * **No result changes:** engine inputs, objective, gradient, joint gradient and report of the 17 models of item 1 at 208cfddf against b7be73e9: all `identical()`.
@@ -103,11 +106,14 @@ Checked: it is in `do_dynamics()` (`R/dynamics.R`; `R/model.R` only adds it to t
 * After it only `_test-times.csv` changed: `test-test-times-report.R` 64 passed, 0 failed.
 * Touched test files alone: `model-signature` 25, `setup-start-messages` 410, `spec-369-dm-rounding` 133, `initial-devs` 27, `spec-358-init-bias-adj` 17, `opal-fit` 45 passed; 0 failed.
 * `roxygenise()` at the head: no change.
+* After ac9540e8 and 423d2353 only the touched files were run: `setup-start-messages` 410, `spec-369-dm-rounding` 133, `simulate-random-effects` 53, `opal-fit` 45, `model-signature` 25 passed; 0 failed. `roxygenise()`: no change.
 * Not run: R CMD check, the self-tests, the benchmark, vignettes, Windows.
 
-## Open questions
+## Rulings of 2026-12-23
 
-1. Item 2: apply the patch, or keep dev's behaviour?
-2. 208cfddf: keep, or let legacy files warn about the version as 0.2.4 does?
-3. README on dev: who changes "current release 0.2.3"?
-4. Should `opal_setup()`'s rounding message also say "can help" for combining bins?
+Item 2 applied; 208cfddf stays; the orchestrator takes the README in the merge; "can help" also in `opal_setup()`.
+
+## Open
+
+* `test-truncate-tails.R`: fewer samples in the import test (section 7)?
+* Fixes from the external review of the release (#357 to #359, #368, #369, #380) are to be brought over later.

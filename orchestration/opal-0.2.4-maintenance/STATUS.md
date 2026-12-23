@@ -199,6 +199,8 @@
 
 * 2026-12-23: reviewer: fixes and port clean. #380 ready: 380-truncate-warning at d1969e0b; sent to the parent.
 
+* 2026-12-23: release-0.2.4 pushed at 8012cb8d (version commit, #380). Suite with extended tests: 6940 passed, 0 failed, 4 skipped; R CMD check with tests 0/0/2, 6897 passed. Gemini prompt ready (`release/gemini-review-prompt.md`); sent to the parent. Next: Gemini triage, one fix check, then the user opens the release PR.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

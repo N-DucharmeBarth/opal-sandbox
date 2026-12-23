@@ -5,7 +5,7 @@ Use R 4.6.2 (the version opal's CI uses). On Windows Rscript is usually not on t
 Setup (Git Bash):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-024 && cd opal-review-024
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork release-0.2.4
-  git checkout --detach @SHA@        # stop and say so if this commit is not there
+  git checkout --detach 8012cb8dd94bc9a6c2af9cd558807e67e435861a        # stop and say so if this commit is not there
   git diff 898a3853...HEAD            # the change; 898a3853 is the released 0.2.3 (origin/main)
 If packages are missing, restore the project's library as .github/CONTRIBUTING.md describes. Install 0.2.3 (898a3853) and the head into two separate libraries, so that you can compare them.
 Tests of the change, about 10 minutes (set NOT_CRAN, or many are skipped):

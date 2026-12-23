@@ -30,7 +30,7 @@ The first three are cherry-picks (`-m 1 -x`) with a release-only commit that ada
 
 ## Numerical impact
 
-None. @COMPARISON@
+None. Against installed 0.2.3, at f06ac44b: objective, gradient and report of the bundled models, the stored fits, default fits, and 1,665 random or odd inputs to `prep_lf_data()` and `prep_wf_data()` are identical. The two commits after it add the `truncate` warning and the version; 3,000 further random inputs, and objective, gradient and report of Opakapaka, are identical before and after the warning. The only differences: data lists without a length grid now build, and `include` in the `opal_osa()` table (#349).
 
 - [x] No change to model output
 - [ ] Changes model output (described above)
@@ -39,9 +39,9 @@ None. @COMPARISON@
 
 R 4.6.2, Linux.
 
-- @SUITE@
-- @CHECK@
-- Two reviews of the branch; every finding is fixed or answered.
+- Full suite at 8012cb8d, with `NOT_CRAN=true` and the extended tests: 6,940 expectations passed, 0 failed, 4 skipped (two self-tests, a benchmark, and one that needs an installed package).
+- R CMD check at 8012cb8d, with tests, without manual and vignettes: 0 errors, 0 warnings, and the 2 NOTEs of `main` (hidden files; `head` and `tail` not imported).
+- One independent Claude review of the whole branch, with follow-up checks of every later change; every finding is fixed or answered. A Gemini review of the whole release: @GEMINI@.
 - Not run: the self-tests, the benchmark (this pull request runs its smoke comparison), vignettes, Windows and macOS.
 
 ## Checklist

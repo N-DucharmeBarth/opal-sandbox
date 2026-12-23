@@ -53,7 +53,7 @@ With `R_GC_MEM_GROW=0` as well, `io_yft_setup` reads 172–173 and `opaka_setup`
 
 **Not caught, or not reliably:**
 
-* On these builds RSS failed by a wider margin than the heap. The case for the heap is chance failures: CI's RSS took two levels on unchanged code, which these local runs did not reproduce on the two setup cases.
+* On these builds RSS failed by a wider margin than the heap. The case for the heap is chance failures: on CI, RSS took two levels about 37% apart on unchanged code. Here the A/B runs did not show that on the two setup cases. Under padding the heap is clearly steadier than RSS on `opaka_setup` (1% against 7%), but hardly on `io_yft_setup` (12% against 14%).
 * The heap does not read the bytes held: an added 20 or 40 MiB shows as about 19 MiB on `opaka_setup`, so an increase there much under 20 MiB would pass.
 * Memory outside the measured run (building inputs, warm-up) is no longer covered by the A/B.
 * Native memory in an R-only case is checked only by the memory job's RSS against the baseline (+20%).

@@ -204,3 +204,76 @@ opal has no retrospective function. `opal_profile()` passes map and bounds; `opa
 * "with the call that adds their rows **and changes nothing else**" (`pr-draft.md`): not true for S1 and S2.
 * NEWS says fixed recruitment deviations give other numbers than before; it should not also cover deviations fixed at other values (B2).
 * "a fixed deviation with no bias row is left alone (#373)" (`notes.md`): see S4.
+
+## Fix check 1
+
+Fork branch `tmp-379-review-fixes`, f3997fe8 on 8c6d7bfc, against rulings 19 to 31. Dev is b2fa93c0.
+
+**Verdict: go, after C1 and C2.** No blocking finding. C1 is message text and C2 is two tests; neither changes a result. S7 waits for the rebase on #297 (ruling 30).
+
+### Findings
+
+| | Severity | Finding | Input |
+| --- | --- | --- | --- |
+| C1 | should fix | The advice for a lost bias adjustment does not run when only some deviations are fixed. The message names the fixed ones only; `opal_setup()` then stops because it needs one row per step or age class. Suggested: ask for a row for every step or age class (the fit's b for those named; 1 for the other recruitment steps, 0 for the other ages). | Small model, no `recruitment_bias_adjustment` rows, steps 1-5 fixed, fit with b = 0.5: "add rows ... (index 1-5)". Adding them: "has 5 rows but needs one per step (15)". The same for initial ages 1-4 of 24. |
+| C2 | should fix (tests) | Two rules of ruling 22 can be broken without a failing test (the five files listed under Mutations). The code is right. (a) From a bare list, a deviation that already had a value other than 0 keeps b = 0. (b) A fitted object without a vector gives recruitment b = 1. (b) is the part of S8 that is still open. | (a) Drop `take <- take & old$init[rows] %in% 0`: the user's own list would go from 412.91 to 403.34. (b) Default 0 instead of 1: fit without `bias_adj_y` into deviations fixed at 0 leaves b = 0; the real code gives 1 and difference 0. |
+| C3 | nit | `?init_from`: "Priors do not move with `init_from()`, so they add no difference from the fitted model's objective" holds only when `cfg` has the fit's priors. | Fit made after `parameter_values(selectivity, version = "LL", slot = "l50", init = 60)`, put into the configuration before that call: 0.0014. |
+| C4 | nit | Fixing at 0 and then giving a value is dev's result except when the user set a ramp: b becomes 1, not the ramp. It follows from rulings 17 and 25 and is said in the message, but the help mentions the lost ramp only for freeing. | b = 0.5, deviations fixed at 0.3: one call 400.16, two calls 396.70 (dev 400.16 both ways). |
+
+### 1. The earlier findings, rerun
+
+| Finding | Result |
+| --- | --- |
+| B1 | Fixed. The printed setup call runs on a configuration without rows, and the message is then gone. `opal_baseline`: the verb adds 268 rows at 0 and setup is silent. |
+| B2 | Fixed. Two calls equal one call: 386.9012 (recruitment) and 388.8698 (initial ages), as dev. |
+| B3 | Fixed. One or both theta fixed at 1, and Dirichlet: one call for both fleets, difference 0 after it. A fitted multinomial says nothing. |
+| B4 | Fixed. K multipliers, Richards and initial deviations: the printed call gives the 21 bundled selectivity parameters, frees no added block, and all bounds are finite. |
+| S1 | Fixed. A bare list gets no `weights()` call. |
+| S2 | Fixed. With the user's own bounds and phase no `initial_f` call is printed; with plain rows the call gives difference 0. |
+| S3 | Fixed. List into fixed deviations: difference 0. The user's own list: unchanged. |
+| S4 | Named now, for both kinds of deviation; the advice is C1. |
+| S5 | Fixed. The help's route gives difference 0. |
+| S6 | Fixed. The Richards call runs without a `parameters` object. |
+| S7 | Waits for #297. |
+| S8 | Fit vector tested; the default is C2(b). |
+| Nits | Slot names, unused slots, ranges, "less than 1%", growth label and initial F of 0 are done. |
+
+Every type of printed call was run as printed on at least one of these inputs. For user-supplied `bounds` the message was read; its call was not run to the end.
+
+### 2. Results against dev
+
+Ten small configurations give the same objective to 12 digits: start, estimated deviations, some fixed at 0.2, a ramp, a ramp with new starting values, initial deviations of 0.1, bounds only, `init_from()` from the fit and from its list, and no b rows. Those that differ are the intended ones: deviations fixed at 0 (377.538 to 381.277) and a moved default prior (379.308 to 379.301). C4 is the one other difference found. Three more configurations stop with the same error on both sides (per-year recruitment, a phase gap, a normal steepness prior), so they compare nothing.
+
+### 3. The added b rows (ruling 26)
+
+* Fixing 3 of 15 steps writes 0 for those and 1 for the others. The objective equals that of a configuration that had the rows (378.2159).
+* At `dt = 0.25`, fixing 2002 step 2 sets element 6, and the vector and objective equal those with rows (395.7073).
+* Rows of 1 alone change nothing: `opal_baseline` is 4087.16408339 with and without them.
+* No rows are added when deviations are freed or fixed at another value, or for initial ages.
+* The four bundled imports, with no verb call, stay silent and unchanged.
+* `recruitment()` needed no change: when it rewrites the deviations it already writes b, 0 where they are fixed.
+* A table with only some of the b rows still stops in `opal_setup()`, as before.
+
+### 4. `opal_baseline` with recruitment fixed at 0
+
+The claim is right, and the comparison hides nothing. On dev the absent rows mean b = 1, so every recruitment is multiplied by exp(-0.6^2 / 2) = 0.835. At the starting B0 (872,989) the stock then cannot supply the catch: harvest rates sum to 1.06 from step 201 (2002), and the likelihoods are not finite. With b = 0 the catch can be taken.
+
+| | b = 1 (no rows) | b = 0 |
+| --- | --- | --- |
+| Starting B0, dev | not finite | 8566.313 (rows added by hand) |
+| Starting B0, fix | | 8566.313 (rows added by the verb) |
+| 1.6 x B0, dev | 4299.626 | 4340.582 |
+
+So dev gives the fix's number once it has the same b. Where both are finite the intended change is 41 units. The start of 8566 is a poor fit, not an error.
+
+### 5. Tests and mutations
+
+* The changed spec tests follow rulings 22, 26, 27 and 28 and are not weaker: "rows are not added" became the exact rows and the cases without them, and the theta test now covers the list, theta 3 and theta 1, with the call run and `opal_setup()`. `findings-map-defaults` only gained `get_map` in its environment. The baseline map test moved to its own file and now runs the printed call.
+* 16 files (the 14 of #379, `opal-verbs`, `bias-adjustment-config`), `NOT_CRAN=true`: 504 pass, 0 fail, 0 skipped. `test-silent-changes.R` takes 17 s.
+* Mutations: 8 of 10 caught: added rows, value after fixing at 0, theta by value, fit vector, lost b, setup call, `initial_f` bounds, and the map call without `get_map()`. The two others are C2. The first nine ran against `silent-changes`, `silent-changes-review`, `spec-379-bias-verbs`, `spec-379-findings` and `spec-379-init-from`; the map one against `silent-changes-baseline` and `spec-379-findings-map`.
+
+### 6. Messages and help
+
+Read in full; true and readable except C1, C3 and C4. The CONFIG-SPEC rows match the messages.
+
+**Not done:** full suite, `R CMD check` (not needed), article rendering, the baseline with random effects.

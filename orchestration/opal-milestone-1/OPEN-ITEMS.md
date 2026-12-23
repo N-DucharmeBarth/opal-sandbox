@@ -6,7 +6,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Done when |
 | --- | --- |
-| Merge PRs 375, then 376, when announced | merged |
+| Gemini review of #369 (21607e32), started 2026-12-23; the 5% limit of its message | report pasted; decided |
 | What blue shark needs in April from the initial state over one cycle (stage 9) and MSY for two sexes | decided after 0.2.4 (DESIGN section 11) |
 | Credit audit of existing opal code (below): scope | proposed by the orchestrator, agreed |
 
@@ -14,7 +14,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Where it is now | Done when |
 | --- | --- | --- |
-| **#348 starts as soon as 376 is merged** (372 and 374 are in), whatever the date (user, 2026-12-22): worker, separate test author, memory cases and extended tests, Claude review, Gemini | brief written: `prs/348-fit-outputs-by-name/brief.md` | merged |
+| **#348**, started 2026-12-23: worker, separate test author, memory cases and extended tests, Claude review, Gemini | brief written: `prs/348-fit-outputs-by-name/brief.md` | merged |
 | **#320 starts as soon as #348 is merged**, whatever the date (user, 2026-12-22): replication on the finished interface; closes stage 1a | first runs in `replication/` | milestone 1 closed |
 | Benchmark baseline refresh: several measures improved beyond tolerance | CI messages on `dev` | decided and, if needed, run |
 | Small, from the reviews of 376: the second attach error of a random-effects fit has no class; `*_at_bounds` warnings lack `opal_condition`; the catalogue test should cover every condition id | `prs/config-spec-wave-3/triage.md` | done with #348 or posted |

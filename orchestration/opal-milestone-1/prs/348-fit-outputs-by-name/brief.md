@@ -1,6 +1,6 @@
 # #348: fit outputs by name and in table units (brief, 2026-12-22)
 
-**Starts when PRs 372, 374 and 376 are merged** (user, 2026-12-22). Base: `upstream/dev` after those merges. Fork branch `348-fit-outputs-by-name`; notes, `pr-draft.md` and `test-reconciliation.md` in this folder on sandbox branch `claude/opal-milestone-1-348`.
+Base: `upstream/dev` at b2fa93c0 or later (372, 374, 375 and 376 are in; #369 and #297 are open and touch nearby files: rebase when they merge). Fork branch `348-fit-outputs-by-name`; notes, `pr-draft.md` and `test-reconciliation.md` in this folder on sandbox branch `claude/opal-milestone-1-348`.
 
 ## Read first
 `CLAUDE.md`; `opal-patches/ORCHESTRATION.md` ("Current rules" and the worker prompt); the issue (`../../issue-draft-32-fit-outputs-by-name.md`) and its comment (`../../posting-2026-12-22/comment-348.md`); opal's `dev/DESIGN.md` sections 2 and 5-7; `dev/CONFIG-SPEC.md` section 5.12a.

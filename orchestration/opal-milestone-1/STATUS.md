@@ -991,3 +991,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 23:30Z CI: 375 waits only for test-coverage; dev 1e212697: reference, pkgdown green, four running, no failures. Next reading 00:00Z.
 - 2026-12-22 23:35Z DECISION (home: DESIGN section 9 and CONFIG-SPEC section 10, PR 376): USER confirms, with the corrected figures (up to 0.036), that the double normal joiners stay until stage 5.
 - 2026-12-22 23:35Z PR 376 moved to af6b54eb: Gemini and Claude findings, fix check GO, its four wording points in. CI restarts. Merge 375 first. USER asked whether 375 needs Gemini: no, it had its review at 14d5618c; the later text was checked by Claude; the 1/m error in R35/R36 follows in the next ENGINE-SPEC change.
+- 2026-12-23 00:01Z CI: 375 (7169feab) all green, ANNOUNCED READY. dev 1e212697 all green. 376 (af6b54eb): release, renv, coverage running, no failures; next reading 00:46Z.

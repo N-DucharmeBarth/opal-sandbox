@@ -20,7 +20,7 @@ Setup (the same in both shells):
   git remote add fork https://github.com/N-DucharmeBarth/opal
   git fetch fork 298-engine-inputs
   git checkout fork/298-engine-inputs
-  git rev-parse HEAD             # must be a930e966; stop and say so if it is not
+  git rev-parse HEAD             # must be ad8da334; stop and say so if it is not
   git diff e52c3cc4...HEAD       # issue #298, part 1; e52c3cc4 is the branch of #297 that it is stacked on
 
 If packages are missing, restore the project's library as .github/CONTRIBUTING.md describes.
@@ -29,10 +29,10 @@ Run the tests of the change (a few minutes). Set NOT_CRAN, because the tests tha
 
 PowerShell:
   $env:NOT_CRAN = "true"
-  & $rscript -e "testthat::test_local(filter = '^(engine-inputs|length-grid|opal-setup|opal-setup-catalogue|opal-config|opal-legacy)$')"
+  & $rscript -e "testthat::test_local(filter = '^(engine-inputs|spec-298-state|length-grid|opal-setup|opal-setup-catalogue|opal-config|opal-legacy)$')"
 
 Git Bash:
-  NOT_CRAN=true "$RSCRIPT" -e "testthat::test_local(filter = '^(engine-inputs|length-grid|opal-setup|opal-setup-catalogue|opal-config|opal-legacy)\$')"
+  NOT_CRAN=true "$RSCRIPT" -e "testthat::test_local(filter = '^(engine-inputs|spec-298-state|length-grid|opal-setup|opal-setup-catalogue|opal-config|opal-legacy)\$')"
 
 Read the diff in full and reproduce any claim you make. To compare behaviour with the version before the change, make a second folder with `git worktree add ../opal-before-298 e52c3cc4` and load each with `pkgload::load_all()` in its own R process.
 
@@ -54,6 +54,12 @@ Intended design decisions (do not report them as bugs, but do report code that d
 7. `biology()` and `opal_config()` still refuse vectors at length when bins equal age classes.
 8. A growth reference age within 1e-8 of a whole number of steps is that number.
 9. `catchability_unit` is "centred" until #302.
+10. The `index` of a K multiplier counts from the model's first age (`min_age`), the ages of growth from one step.
+11. When `inputs` is NULL, catch without `timing` rows passes setup. Part 2 reports it.
+12. The 0.2.0 adapter truncates K-multiplier ages that are whole only but for rounding (`min_age` 5/12 years with monthly steps), so the new tables differ from `setup$inputs` there. This bug is older than the change and waits for a decision.
+13. `random` and `mode` of `.opal_engine_map_constants()` are not used before #361.
+
+Already found and fixed (do not repeat): K multipliers one age class too late when `min_age` is 0; a fleet without selectivity that passed setup in a model without length bins; unused versions counted as vectors at length.
 
 Review areas (examples, not a checklist):
 1. Changed behaviour: any configuration whose engine inputs, messages, objective or errors differ from e52c3cc4, apart from the changes above. Try split catch rows, several pulses, missing timing, mixed units, dt = 0.25 and 1/12.

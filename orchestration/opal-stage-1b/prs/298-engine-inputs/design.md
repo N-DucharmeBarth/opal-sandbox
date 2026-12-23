@@ -99,7 +99,7 @@ Shared with the adapter, one source each: `.opal_catch_steps()`, unit conversion
 | `lf_minbin`, `lf_maxbin`, `wt_*`, `wf_rebin_matrix` | in `schemes$rebin` |
 | `lf_var_adjust`, `lf_obs_in`, `lf_*_f`, `lf_*_fi`, `lf_nbins*`, `lf_native_i`, `lf_edge_tol`, `lf_season`, `lf_dm_zero_*`, `n_lf` | none: used up in making `n` and `comp_obs`, or another layout of them |
 | `sel_type_f`, `sel_basis_f`, `growth_model`, `growth_sd_model` | `versions$form`, `$quantity` |
-| `M`, `maturity`, `fecundity`, `sex_ratio`, `weight`, `spawning_potential`, `lw_*`, `A1`, `A2`, `growth_age_offset`; `k_mult_ages` | `constants`; `version_values$index` |
+| `M`, `maturity`, `fecundity`, `sex_ratio`, `weight`, `spawning_potential`, `lw_*`, `A1`, `A2`, `growth_age_offset`; `k_mult_ages` | `constants`; `version_values$index + options$first_age - 1`: the index counts from the model's first age, not from `first_growth_age` |
 | `bias_adj_y`, `init_bias_adj_a` | `settlement`, `initial_ages` |
 | `lambdas`; `priors`, `prior_mapped_only` | `lambda` of the records and `options`; `priors`, `options` |
 | parameters, map, bounds, random, phases | same names. `par_sel[f, k]` is the element of fleet f's version with `index` k |
@@ -116,10 +116,11 @@ Class is `opal_<id>`. E error, M message. Text in braces is filled in.
 |---|---|---|
 | `setup_new_engine_only` (new) | M, setup, phase "engine" | "opal_setup() accepts this configuration, but opal_obj() cannot build it in this version of opal: {reasons}. It needs the new engine (model contract v7)." |
 | `setup_inputs_unavailable` (new) | E, `opal_obj()` | "opal_obj(): this version of opal cannot build this configuration: {reasons}. It needs the new engine, which comes with the first version of opal that has model contract v7; the configuration is kept and will run then." |
-| `setup_length_grid_missing` (new) | E, phase "counts" | "The model has no length bins, but {items} need them. Give them with opal_config(length_bins = c(start = , width = , count = )), or give these inputs at age." |
+| `setup_length_grid_missing` (new) | E, phase "counts" | "The model has no length bins, but {items} need(s) them. Give them with opal_config(length_bins = c(start = , width = , count = )), or give these inputs at age." |
 | `setup_setting` (new text) | E, phase "values" | "Growth version '{version}' (form \"{form}\") cannot use growth_plus_group = \"ss3_approximation\": the approximation is defined for von Bertalanffy growth only. Set growth_plus_group to \"none\"." |
 | `setup_parameter_value` (new text) | E, phase "values" | "Growth version '{version}' has K multipliers and growth_ref_age_1 = {x} years, which is not the age of an age class ({a}, {b}, ..., {z} years); the curve is built class by class from that age. Give the age of a class." |
 | `setup_parameter_value` (new text) **(O)** | E, phase "values" | "Growth version '{version}' (form \"cessation\") has {parameter} = {x} years, which is not the age of an age class ({a}, {b}, ..., {z} years). Give the age of a class." |
+| `setup_parameter_value` (new text, after the review) | E, phase "values" | "Growth version '{version}' has growth_k_multiplier rows at index {list} (age {list} years), but the growth curve has the ages {a}, {b}, ..., {z} years only. Remove these rows." |
 | `setup_catch_interval` (new) | E, phase "counts" | (1) "`timing`: catch of '{fleet}' has fraction_end = {x}, but catch_method \"{method}\" takes the catch at one instant. Remove fraction_end." (2) "`timing`: catch of '{fleet}' has no fraction_end, but catch_method \"continuous\" takes the catch over an interval. Give fraction_end." |
 | same | E, `.opal_engine_events()` | (3) "`timing`: {process} of '{target}' at fraction {f} of step {s} lies inside the interval {a} to {b} of the catch of '{fleet}'. Move it to {a} or {b}." (4) "`timing`: the catch of {fleets} at fraction {f} of step {s} has different fraction_end ({values}). Give them the same." |
 | `setup_composition_snapshot` (new) | M, `.opal_engine_accumulators()` | "{n} {type} composition samples of '{fleet}' ask for form \"catch_weighted\" in steps where the fleet has no catch (first: step {s}); they are compared with the numbers at age times the fleet's selectivity." |

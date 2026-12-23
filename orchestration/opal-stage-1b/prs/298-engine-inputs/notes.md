@@ -23,12 +23,20 @@ Branch `298-engine-inputs` (fork), on `297-form-registry` e52c3cc4. Design: `des
 All findings that the brief takes are done, in one commit, and the eight spec tests in another. Choices:
 
 * **1.** `.opal_k_multiplier_ages()` holds the rule for the builder and the check, and rounds like the reference ages. The new error also covers ages above the last age of growth (`min_age` above one step); `opal_obj()` stopped there as well.
-* **Bug found on `dev`, not fixed: K multipliers in monthly models.** The adapter truncates ages such as `(5 / 12) / (1 / 12)`, which are whole only but for rounding. With multipliers 0.9, 1.1 and 1.2 at index 2 to 4 and `min_age` 5/12 years, it takes 0.9, 0.9 and 1.1; in another model it puts them at ages 13, 14, 16 instead of 14, 15, 16; with 7/12 setup can stop with "element 1 is missing". The new tables are right. The fix is one call of `.opal_whole_steps()` in `.opal_legacy_slots()` and one in `.opal_adapter_context()`, but it changes the results of a model that runs, so it is a decision for the user. It is otherwise gone with #301. No bundled model or case study is monthly with multipliers and such a `min_age`.
+* **Bug found on `dev`, not fixed here: K multipliers and a `min_age` that is whole only but for rounding.** The adapter computes `min_age / dt` and then cuts off the decimals, so an age, or the row a multiplier is read from, can be one too low. With multipliers 0.9, 1.1 and 1.2 at index 2 to 4 and `min_age` 5/12 years by months, it takes 0.9, 0.9 and 1.1; with 7/12 setup stops with "element 1 is missing".
+  * Affected: steps of 1, 2 or 4 months, and `min_age` of certain numbers of steps, such as 5, 7 or 14. Annual, half-year and quarterly models are not.
+  * Ways to get there: an edit of `cfg$settings`, or an imported model with `min_age` 7 or 14 that is then changed with a verb. The import alone is right.
+  * No bundled model has it, and the reviewer found none in the sandbox. It came with the adapter (#242) and is in no release.
+  * One call fixes it, `.opal_whole_steps()` around `min_age / dt` in `.opal_adapter_context()`. It changes results, so the user decides. It is ready on `tmp-298-min-age` (28dbb6b5), with its text in `pr-draft-min-age.md`.
 * **2.** The check of selectivity is a phase of its own before the adapter, still named "inputs"; it names the first such fleet, as before.
 * **3.** `.opal_vectors_at_length()` serves both functions.
 * **5.** The design's signatures stay; the values already made are optional last arguments.
 * Removed as redundant: my scan of the builder's code for RTMB calls. The spec test masks them at run time and also catches a call in a helper.
 * Each fix was undone in a copy: the new test for it failed, and no other in `test-engine-inputs.R`.
+
+## After the fix check
+
+fb123e17 has the three nits: the two copies of the multiplier-age rule name each other; `init_from()` makes setup's check, so it names a fleet without selectivity; the new error formats each age by itself.
 
 ## For other issues
 
@@ -46,7 +54,7 @@ All findings that the brief takes are done, in one commit, and the eight spec te
 ## Outside the package tests
 
 * Swordfish B7 and albacore M3 (converted with their case-study scripts): every table equals the adapter's to 1e-12, by the function the tests use (`expect_equal_adapter()`), and setup's messages are as expected.
-* K multipliers: `compare/k-multipliers.R`, 78 models (`min_age` 0 to 2 steps and 1 to 14 months, both plus groups) against e52c3cc4. Inputs, objective and gradient of the 74 that run are identical, and so are all messages but one: `setup_bins_grid_short` of a model with the bug above, whose new length is the right one. The other 4 stop with the new error, where `opal_obj()` stopped. a930e966 had different messages in 20 of the first 36.
+* K multipliers: `compare/k-multipliers.R`, 78 models (`min_age` 0 to 2 steps and 1 to 14 months, both plus groups) against e52c3cc4. Inputs, objective and gradient of the 74 that run are identical, and so are all messages but one: `setup_bins_grid_short` of a model with the bug above, whose new length is the right one. These models have `min_age` as steps times `dt`, so they do not cover ages typed as 5/12; `compare/min-age-typed.R` does. The other 4 stop with the new error, where `opal_obj()` stopped. a930e966 had different messages in 20 of the first 36.
 * `.opal_catch_steps()`: identical to the base for the five bundled configurations, B7 and M3; also with shuffled rows, duplicated rows, two pulses, a pulse row for one step, and no pulse row (the same error).
 
 ## Checks

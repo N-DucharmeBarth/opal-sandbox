@@ -197,6 +197,8 @@
 
 * 2026-12-23: V1 to V4 fixed on `tmp-380-fixes` d1969e0b; port ba06fa53 unchanged; release branch locally at 8012cb8d (with #380 and the version commit), final suite and check running; reviewer confirms both.
 
+* 2026-12-23: reviewer: fixes and port clean. #380 ready: 380-truncate-warning at d1969e0b; sent to the parent.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

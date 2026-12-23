@@ -178,3 +178,18 @@ The full suite at b09765e2 (only the files `length-grid`, `model-signature`, `pr
 ## Not run
 
 The full suite, the extended tests and R CMD check (as asked), `roxygenise()`, the vignettes, Windows or macOS, and a real MCMC sampler.
+
+---
+
+# Fourth check: the port of #380, `local-380` at ba06fa53 (one commit on f06ac44b)
+
+**Verdict: clean, no findings.**
+
+* **No result changes.** 3,000 random calls of `prep_lf_data()` and `prep_wf_data()` (three likelihoods, both tails, own and native bins, cap, `var_adjust`, removed and kept fisheries; about 450 with a data field missing, `NULL` or `NA`) give `identical()` data lists, errors and other warnings to f06ac44b. The data lists are the model's only input that this commit touches, so objective and report cannot change.
+* **The warning** came in exactly the 836 complete calls where my own rule says so, with the same fisheries, shares and ends of the range.
+* **Text and help:** true and clear. Both ways out are arguments or steps that exist in 0.2.4. The help says that samples on their own bins are not concerned and that a list prepared earlier is not checked. The figures are those of the brief; I could not compare them with issue #380 (no access).
+* **Names of dev:** none left in code, help, vignette or these tests (`opal_setup()`, `opal_from_legacy()`, `weights()`, `cfg`, the options). The class `opal_setup_truncate_tails` keeps dev's name, as `opal_setup_dm_integerization` does.
+* **Tests:** `test-truncate-tails.R` (29), `test-spec-380-truncate-tails.R` (64) and `test-composition-schemes-prep.R` (168 expectations) pass.
+* **NEWS:** the entry and the class in the table are right.
+
+Not run: the full suite and R CMD check (running elsewhere), `roxygenise()`. Scripts: `/tmp/claude-0/s/191430816612/scratchpad/r5/t380/` (`pf.R`).

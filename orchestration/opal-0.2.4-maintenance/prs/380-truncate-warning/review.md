@@ -43,3 +43,11 @@ If all fish of a sample are outside the range, setting their counts to 0 in `cfg
 ## Not run
 
 The full suite (running elsewhere), R CMD check, `roxygenise()`, rendering of the vignette, Windows. The port `local-380` was not reviewed. Fields missing from an import were tried on lengths only, apart from a first part of the weight fields.
+
+# Check of the fixes (d1969e0b)
+
+**Clean. V1 to V4 are fixed as described.** `j.R`: an import without `lf_var_adjust` or `lf_row_fi` now warns; everything else ends as on dev (same errors, same objective). Both mutations of V4 now make a test fail (`mut4.py`), and without them all 166 expectations of the two test files pass.
+
+**Always printing `cfg$data <- opal_data(cfg$data)` is harmless in every case I could think of** (`k2.R`). Where nothing was changed it returns the same object; `opal_setup()` itself refuses a configuration for which that is not so. So running it twice (lengths and weights both warn), or without setting any count, does nothing. After setting the counts to 0, the setup ran without the warning and with a finite objective in eight cases: one sample gone; a whole fleet gone (as set up by default, and with each of the two likelihoods named); every sample of the model gone; and three opakapaka imports, one of them unchanged since the import. No new warning appeared. `opal_data()` says which samples it drops.
+
+Not run: the full suite, R CMD check, `roxygenise()`.

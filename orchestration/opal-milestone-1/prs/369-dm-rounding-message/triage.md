@@ -14,6 +14,6 @@
 | 8 "fitted fisheries with samples" | accept |
 | 9 CONFIG-SPEC on bins | accept |
 | Question 1, combining bins with the size still scaled down | the text says that combining bins helps but does not cure it while the sizes stay scaled down (Gemini: SD 5% too small instead of 14%), and that `var_adjust` belongs to the multinomial |
-| Question 1, median over a fleet with small early and large late samples | **for the user**: name a fleet when at least a quarter of its samples lose more than 5%, instead of half. On io_yft and opal_baseline (25 fleet and type pairs) both rules name the same fleets (`median-or-quarter.R`) |
+| Question 1, median over a fleet with small early and large late samples | **decided by the user, 2026-12-23**: a fleet is named when at least a quarter of its samples lose more than 5% (was: half). Same fleets on the 25 bundled fleet and type pairs (`median-or-quarter.R`) |
 | Question 2, print the `weights(..., var_adjust = 1, n_cap = NA)` call | accept: one remedy alone does not help or makes it worse (theta fixed at 1 with full sizes: SD 37% too large) |
 | Question 3, groups | noted for stage 11a |

@@ -1087,4 +1087,5 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 22:45Z set-status.sh updated (in progress: 298, 320, 379, 338; todo: 340, 377, 378, 380, 384; adds missing issues); command given.
 - 2026-12-23 USER DECISIONS: #377's function starts once stage 1a (0.2.9001) is out; on the board, an issue whose work has started stays "In progress", also while the rest waits (ORCHESTRATION.md changed; set-status.sh: 377 and 380 in progress).
 - 2026-12-23 23:00Z Clean-up survey for the user. OPEN-ITEMS tidied (two finished lines). opal_osa() with random effects and the Dirichlet-multinomial checked on the example model: fine; empty last bins still to check.
-- 2026-12-23 23:15Z User: start the stage 1a clean-up. Brief prs/stage-1a-cleanup/brief.md; branch stage-1a-cleanup (fork), one small PR; Sonnet worker. No overlap with #379 in the three slow test files; some in the catalogue test and CONFIG-SPEC.
+- 2026-12-23 23:03Z User: start the stage 1a clean-up. Brief prs/stage-1a-cleanup/brief.md; branch stage-1a-cleanup (fork), one small PR; Sonnet worker. No overlap with #379 in the three slow test files; some in the catalogue test and CONFIG-SPEC.
+- 2026-12-23 23:05Z Clean-up worker session_01DnfY2JTvPMKTm4Zuyi2Fb7 (Sonnet) created; monitor asked for the dev test-times artifact (to go in as test-times-dev.csv).

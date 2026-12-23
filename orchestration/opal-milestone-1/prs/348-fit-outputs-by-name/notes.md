@@ -49,4 +49,15 @@ On a0eefdbb:
 * Memory benchmark cases, head against base: structural bytes +0.1 to +3.2%,
   allocation within +1%; all within the baseline limits.
 * `assessment-tools` and `io-yft-new-interface` re-render with no `A50`/`A95`.
-* Full suite and `R CMD check`: running; numbers to follow.
+* Full suite (`NOT_CRAN=true`): 114 files, 15221 expectations, 0 failed, 0
+  errors, 28 skipped.
+* `R CMD check --no-manual`: 2 NOTEs (`.renvignore`; `head`/`tail` not
+  imported from utils, as on `dev`), tests 14097 pass, 0 fail, vignettes
+  rebuild. The `quarto` R package is not in the container's library; it was
+  installed into a scratch library for this run.
+* New tests on `dev` (checked before the rulings): all fail or error except
+  three compatibility guards (age names are not slots of length selectivity;
+  `sdreport = FALSE` and `summary()` do not evaluate the model; an OSA table
+  stored before the calendar columns still plots). The catalogue test fails
+  there only on its `composition_argument` expectation.
+* The tests added for the rulings were not run against `dev`.

@@ -53,4 +53,10 @@ every id given to `.opal_abort()`, `.opal_warn()` or `.opal_inform()`.
 
 ## Verification
 
-To be added when the full suite and `R CMD check` finish.
+* Full suite: 15221 expectations, 0 failed, 0 errors, 28 skipped.
+* Extended reference and io_yft tests: 2755 expectations, 0 failed.
+* `R CMD check --no-manual`: no errors or warnings, 2 NOTEs (`.renvignore`,
+  unimported `head`/`tail`), neither from this change.
+* Memory benchmark cases within the baseline limits; head against base,
+  structural size +0.1 to +3.2%, allocation within +1%.
+* The user articles that print these outputs were re-rendered.

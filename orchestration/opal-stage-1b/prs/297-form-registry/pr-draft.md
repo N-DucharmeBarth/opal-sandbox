@@ -13,7 +13,7 @@ Tables, messages, engine inputs, objective and gradient are the same as before, 
 
 Please check these in particular:
 
-* **`R/` gets 174 lines longer** (89 without comments and blank lines), although the issue hoped for shorter. The lists are gone, but the checks, starts and derived values of each selectivity form are now separate functions instead of branches of a `switch()`, and the registry describes its fields.
+* **`R/` gets 182 lines longer** (93 without comments and blank lines), although the issue hoped for shorter. The lists are gone, but the checks, starts and derived values of each selectivity form are now separate functions instead of branches of a `switch()`, and the registry describes its fields.
 * **The curve functions are named in the registry but not called from it yet.** #298 and #299 use them. A form with option rows is called as `f(x, par, options)`.
 * **`.opal_growth_curve()` still lists the growth forms**, because it calls 0.2.0's `get_growth()`. #299 removes it. Until then a new growth form needs a change there.
 * **What the two guard tests catch.** They fail on a second list of a quantity's forms (in `c()`, `list()`, `switch()` or a data object, however nested), and on a constant 6 in a function that handles selectivity. They do not catch a chain of `if (form == ...)`, a 6 kept in a data object, or a second list of slot or parameter names. Exceptions are listed in the tests with the reason.
@@ -26,13 +26,14 @@ Setup's new check for a missing length grid (#357) used one of the removed lists
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, at 8d8f52a2 on `dev` b2fa93c0. Every number has this base, except the last item's:
+**Checked** on Linux with R 4.6.2, at e52c3cc4 on `dev` b2fa93c0. Every number has this base, except the last item's:
 
-* **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 15,953 checks passed. No extended test was left out. Four tests were skipped: the benchmark (run separately, below), the two self-tests of the Opakapaka simulation, which have their own switch, and one that needs an installed package and runs in R CMD check.
+* **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 15,961 checks passed. No extended test was left out. Four tests were skipped: the benchmark (run separately, below), the two self-tests of the Opakapaka simulation, which have their own switch, and one that needs an installed package and runs in R CMD check.
 * **R CMD check** (no vignettes, no manual; the suggested package `quarto` was not installed): 0 errors, 0 warnings, 2 NOTEs, neither from this change (`.renvignore`, and `tail` in `.opal_composition_grid_width()`).
 * **Same output as `dev`:** of 9,966 captures of tables, messages and engine inputs, 9,958 are identical. The other 8 are Richards or cessation growth with K multipliers, as intended. No capture has an invalid `growth_model`; a test covers it.
 * **Reference tests against opal 0.2.1:** all four models reproduce it (Opakapaka, IO YFT, opal_baseline, WCPO BET), nothing skipped.
-* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass against the committed baseline on `dev` and here. Allocation is 1.000 to 1.013 times `dev`, object sizes are the same. Peak memory is 0.90 to 1.02 times, except `io_yft_config`: 1.27 times (330 against 246 MiB, committed baseline 357), and the same in four repeats. It allocates the same amount, and in ten runs outside the benchmark, with the memory in use at the start varied, neither version was consistently higher, so this looks like the timing of garbage collection.
+* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass against the committed baseline on `dev` and here. Allocation is 1.000 to 1.008 times `dev`, object sizes are the same. Peak memory is 0.86 to 1.04 times, except `io_yft_config`: 1.33 times (331 against 248 MiB, committed baseline 357); four repeats before the last small fixes gave about the same. It allocates the same amount, and in ten runs outside the benchmark, with the memory in use at the start varied, neither version was consistently higher, so this looks like the timing of garbage collection.
+* **Time of `opal_setup()`:** no difference beyond noise. Opakapaka: fastest of 25 calls 0.159 to 0.166 s here and 0.156 to 0.162 s on `dev`, in three processes each. IO YFT: 5.8 and 6.2 s here, 5.7 and 6.0 s on `dev`.
 * **Before the fixes of the second review** (63aef5b0 on 1e212697, whose `R/` equals b2fa93c0's): all 25 memory cases passed, and the six timing cases of pull request CI showed no regression by the gate. The fixes change no engine code, so these were not repeated.
 
 **Windows:** the second review ran the five test files of the change and R CMD check without tests on Windows 11 with R 4.6.2, at 81f25afe (before its fixes), without failures.

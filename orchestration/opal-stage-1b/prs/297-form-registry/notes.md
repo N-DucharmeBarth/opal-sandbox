@@ -8,7 +8,7 @@ Branch `297-form-registry` (fork). On `upstream/dev` b2fa93c0. Fixes of the seco
 * **`width_checks` stays.** `opal_estimates()` reports the width findings without the form's other checks (`.opal_estimates_width_guard()`). The comment at `.opal_sel_width_findings()` says so.
 * `.opal_sel_slot_kinds()` is gone; its users and tests read `.opal_form_slots(quantity, form)$kind`.
 * The setup message for an unequal grid builds the form's name from the registry (`double normal` as before).
-* `R/` is 174 lines longer (code without comments and blank lines: 89). The reason is in the PR text.
+* `R/` is 182 lines longer (code without comments and blank lines: 93). The reason is in the PR text.
 
 ## For the reviewer
 
@@ -62,7 +62,9 @@ Rscript --no-init-file compare.R before.rds after.rds
 
 9,966 captures (5,046 end in an error, so its class and text are compared), against `dev` b2fa93c0; the library was built from it and the helpers come from its source tree. 36 of them are new: K multipliers with each growth form, through `form()`, removed, and by hand. The 8 that differ are the intended ones, Richards and cessation: the tables, setup and objective after `form()`, and setup with rows by hand. Without the multipliers both versions give the same objective and gradient.
 
-## Checks at 8d8f52a2, base b2fa93c0
+## Checks at e52c3cc4, base b2fa93c0
 
-Results are in `pr-draft.md`. The first full run found that `opal_globals()` lacked the functions `.opal_option_codes()` now calls; this is fixed in the same commit, and everything was run again. `io_yft_config`'s peak memory: 246, 246, 248, 268 MiB on `dev` and 330, 330, 331, 331 here in the benchmark; 136 to 154 and 131 to 163 MiB in a plain process with 0 to 200,000 small vectors allocated first.
+Results are in `pr-draft.md`. e52c3cc4 is 8d8f52a2, which the reviewer checked, plus the nits 11 to 15 of `review.md` ("Fix check, second review"), fixed by the orchestrator in the same commit: the quantities are read once in setup's check of parameter rows (Opakapaka setup as fast as `dev` again); `form()` announces leftover K multipliers whatever the old form was (`.opal_form_own_optional()`, which setup uses too); tests for the accepted `growth_richards_b`, the request for knots on a reset and the start of a fixed slot; a wrapped comment. Each new test fails when the behaviour it covers is broken. Everything was run again except the repeats of `io_yft_config`'s peak and the ten runs in a plain process, which are 8d8f52a2's.
+
+At 8d8f52a2: the first full run found that `opal_globals()` lacked the functions `.opal_option_codes()` now calls; this is fixed in the same commit, and everything was run again. `io_yft_config`'s peak memory: 246, 246, 248, 268 MiB on `dev` and 330, 330, 331, 331 here in the benchmark; 136 to 154 and 131 to 163 MiB in a plain process with 0 to 200,000 small vectors allocated first.
 

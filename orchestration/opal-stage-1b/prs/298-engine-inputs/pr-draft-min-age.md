@@ -36,7 +36,7 @@ Not run: Windows, macOS, the timing cases and the vignettes.
 - [ ] No change to model output
 - [x] Changes model output (described above)
 
-Only models with the error above change. At the start values of small invented models with multipliers 0.6, 1.5 and 1.3, the objective (about 190 to 220) changes by 0.02 to 15. The reviewer's fits of such models (`review.md`) had B0 up to 18% too low and mean lengths up to 21 cm wrong. All other models keep their objective and gradient exactly. Where `min_age` was off by rounding, `min_age` and `age_a` in the inputs change by about 1e-16 of their value.
+Only models with the error above change. At the start values of small invented models with multipliers 0.6, 1.5 and 1.3, the objective (about 190 to 220) changes by 0.02 to 15. The reviewer's fits of such models (`review.md`) had B0 up to 18% too low and mean lengths up to 21 cm wrong. All other models keep their objective and gradient, to rounding: exactly, or within 2e-13 with selectivity at age, which reads `min_age`. Where `min_age` was off by rounding, `min_age` and `age_a` in the inputs change by about 1e-16 of their value.
 
 ## Checklist
 

@@ -193,6 +193,8 @@
 * 2026-12-23: R CMD check with tests of release-0.2.4 (f06ac44b): 0/0/2 of main, 6803 passed, 0 failed, 7 skipped.
 * 2026-12-23: #380 warning implemented (380-truncate-warning); specification tests: 17 of 18 passed at once, 1 corrected (brief wrong). Full suite, review and the port to local-380 run in parallel.
 
+* 2026-12-23: #380: full suite at 032bb70a 15,653 passed, 0 failed, 29 skipped; review: 1 should-fix (V1), 3 nits, all accepted (`prs/380-truncate-warning/review-triage.md`); fixes on `tmp-380-fixes`. Port on local-380 ba06fa53, not concerned by V1, V2 and V4.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

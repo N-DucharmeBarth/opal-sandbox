@@ -993,3 +993,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-22 23:35Z PR 376 moved to af6b54eb: Gemini and Claude findings, fix check GO, its four wording points in. CI restarts. Merge 375 first. USER asked whether 375 needs Gemini: no, it had its review at 14d5618c; the later text was checked by Claude; the 1/m error in R35/R36 follows in the next ENGINE-SPEC change.
 - 2026-12-23 00:01Z CI: 375 (7169feab) all green, ANNOUNCED READY. dev 1e212697 all green. 376 (af6b54eb): release, renv, coverage running, no failures; next reading 00:46Z.
 - 2026-12-23 00:11Z #369 READY FOR GEMINI at 21607e32 (suite 15303 passes, last check clean); prompt given to the user. FOR USER with its report: the 5% limit (recommendation: keep).
+- 2026-12-23 00:47Z CI: 376 (af6b54eb) all green, ANNOUNCED READY (after 375, which is ready and not yet merged). #348 starts when 376 is in.

@@ -1,13 +1,37 @@
 # Commands for the user, release 0.2.4
 
-In a terminal where `gh auth login` is done as N-DucharmeBarth-NOAA (`unset GITHUB_TOKEN` first in a Codespace).
+In one terminal, in this order. `gh` is logged in as N-DucharmeBarth-NOAA; in a Codespace run `unset GITHUB_TOKEN && gh auth login` first. Git Bash on Windows works.
 
-1. Open the release pull request (after the Gemini review and its fixes):
+**1. Open the release pull request**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/N-DucharmeBarth/opal-sandbox/claude/opal-0.2.4-orchestrator/orchestration/opal-0.2.4-maintenance/release/pr-draft.md | tail -n +3 > pr-0.2.4.md && gh pr create --repo N-DucharmeBarth-NOAA/opal --base main --head N-DucharmeBarth:release-0.2.4 --no-maintainer-edit --title "opal 0.2.4" --body-file pr-0.2.4.md
 ```
 
-2. When CI is green, merge with a merge commit (not squash).
+**2. Wait for CI** (the orchestrator reads it too), then merge **with a merge commit**, not squash:
 
-3. Create the release: the command follows once the merge commit is known.
+```bash
+gh pr merge release-0.2.4 --repo N-DucharmeBarth-NOAA/opal --merge
+```
+
+**3. Tag and GitHub release.** It stops if `main` does not have version 0.2.4 yet.
+
+```bash
+SHA=$(gh api repos/N-DucharmeBarth-NOAA/opal/commits/main --jq .sha) && curl -fsSL "https://raw.githubusercontent.com/N-DucharmeBarth-NOAA/opal/$SHA/DESCRIPTION" | grep -q "^Version: 0.2.4" && curl -fsSL "https://raw.githubusercontent.com/N-DucharmeBarth-NOAA/opal/$SHA/NEWS.md" | awk '/^# opal /{n++} n==1' | tail -n +2 > notes-0.2.4.md && gh release create v0.2.4 --repo N-DucharmeBarth-NOAA/opal --target "$SHA" --title "opal 0.2.4" --notes-file notes-0.2.4.md
+```
+
+**4. Close #338 and the milestone.** First look at what is still open in it:
+
+```bash
+gh issue list --repo N-DucharmeBarth-NOAA/opal --milestone "0.2.4 maintenance" --state open
+```
+
+```bash
+gh issue close 338 --repo N-DucharmeBarth-NOAA/opal --comment "Released in 0.2.4."
+```
+
+```bash
+gh api -X PATCH repos/N-DucharmeBarth-NOAA/opal/milestones/6 -f state=closed
+```
+
+**5. Bring 0.2.4 back into `dev`**: the command follows when the branch `main-into-dev-0.2.4` is ready. It is made from the merge commit of step 2.

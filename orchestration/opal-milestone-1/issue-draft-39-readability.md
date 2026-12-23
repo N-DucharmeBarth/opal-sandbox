@@ -25,7 +25,11 @@ Lines are a sign, not the goal: a long function that reads from top to bottom ca
 
 ## Proposal
 
-**1. A short review first.** One person reads the code as a newcomer and writes down, per file, what is hard to follow and why, with a proposed order of work. The project lead agrees on it before any code changes.
+**1. A short review first**, in two parts, before any code changes.
+* A fresh Claude session that has not worked on opal reads every file and writes down what is hard to follow and why, with a proposed order of work.
+* A person tests that list, because a language model follows dense code more easily than people do. The project lead, or better a stock assessment scientist who knows R but not this code, takes two or three small tasks (for example "find where a missing catch is reported" or "say what happens between `opal_fit()` and the fitted object") and notes where they get lost. An hour or two is enough.
+
+Where the two disagree, the person's experience counts. The project lead agrees on the order of work.
 
 **2. Setup.**
 * The simple rules (allowed values, required rows, counts, references) become one table: id, phase, what is checked, message. The rules then read as a list, and match the message catalogue in CONFIG-SPEC section 9 one to one.
@@ -51,4 +55,4 @@ Lines are a sign, not the goal: a long function that reads from top to bottom ca
 * One pull request per file group, each only moving or splitting code, so that a reviewer can compare it with the old code.
 * Objectives, gradients, tables and messages of the bundled models identical; no existing test changes, apart from tests of internal functions that moved.
 * Setup and build times within the benchmark limits.
-* Someone who did not write the code can say, for each file, what it does and where to add a rule.
+* The same tasks, done again by a person who did not write the code, are easier than before.

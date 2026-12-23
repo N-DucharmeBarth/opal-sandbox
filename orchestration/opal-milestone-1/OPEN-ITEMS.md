@@ -36,7 +36,6 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Where it is now | Done when |
 | --- | --- | --- |
-| #369: message where rounding changes composition data | written, in review | merged |
 | #338: port to `main` | on `dev` | released in 0.2.4 |
 | `opal_check()` message on the bias adjustment says 1; for a deviation shared by m steps it is 1/m | PR 370 or the release PR | corrected |
 | `_test-times.csv` rows of 370, 372, 374 | release PR | added |

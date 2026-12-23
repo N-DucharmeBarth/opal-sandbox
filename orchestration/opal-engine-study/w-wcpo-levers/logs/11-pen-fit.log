@@ -1,0 +1,36 @@
+load at start 0.56  opal 0.2.3  zero-cell skip TRUE 
+n parameters (active): 294  bounds layout n: 294 
+opal_fit: pass 1/2: objective 4087.164083, convergence 0, max gradient 1.33e-01, 13 iterations, 0.6 s
+opal_fit: pass 2/2: objective 4087.164083, convergence 0, max gradient 1.33e-01, 10 iterations, 0.5 s
+opal_fit: Newton polish: 2 steps, max gradient 1.33e-01 -> 1.33e-01, stopped: gradient below target
+opal_fit: done in 75.1 s; check not run (check = FALSE)
+penalised fit s: 75.176  load at end 0.91  peak RSS MB 1870.363 
+List of 5
+ $ opt          :List of 6
+  ..$ par        : Named num [1:294] 13.6797 0.0661 -0.1257 -0.101 0.0752 ...
+  ..$ objective  : num 4087
+  ..$ convergence: int 0
+  ..$ iterations : int 10
+  ..$ evaluations: Named int [1:2] 23 11
+  ..$ message    : chr "relative convergence (4) + Newton polish (2 steps)"
+ $ parameters   :List of 16
+  ..$ log_B0        : num 13.7
+  ..$ log_h         : num -0.0513
+  ..$ log_sigma_r   : num -0.511
+  ..$ log_cpue_q    : num [1:4] 0.0661 -0.1257 -0.101 0.0752
+  ..$ cpue_creep    : num [1:4] 0 0 0 0
+  ..$ log_cpue_tau  : num [1:4] -18.4 -18.4 -18.4 -18.4
+  ..$ log_cpue_omega: num [1:4] 0 0 0 0
+  ..$ log_lf_tau    : num [1:15] -2.3 -2.3 -2.3 -2.3 -2.3 ...
+  ..$ log_wf_tau    : num [1:15] 0 0 0 0 0 0 0 0 0 0 ...
+  ..$ log_L1        : num 3.43
+  ..$ log_L2        : num 5.03
+  ..$ log_k         : num -2.32
+  ..$ log_CV1       : num -1.83
+  ..$ log_CV2       : num -2.23
+  ..$ par_sel       : num [1:15, 1:6] 0.0702 0.1999 1.1264 0.4734 -0.7536 ...
+  ..$ rdev_y        : num [1:268] 0.12 0.159 0.211 0.268 0.317 ...
+ $ last_par_best: Named num [1:294] 13.6797 0.0661 -0.1257 -0.101 0.0752 ...
+ $ diagnostics  :List of 1
+  ..$ optimisation:List of 8
+ $ estimability : NULL

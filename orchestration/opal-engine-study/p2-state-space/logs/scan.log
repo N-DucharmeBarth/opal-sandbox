@@ -1,0 +1,18 @@
+05:52:08 start ss-T0256-F1-c1
+05:52:36 end ss-T0256-F1-c1 rc=0
+05:52:36 start ss-T0500-F1-c1
+05:54:28 end ss-T0500-F1-c1 rc=0
+05:54:28 start ss-T1000-F1-c1
+06:01:16 end ss-T1000-F1-c1 rc=0
+06:01:16 start ss-T2000-F1-c1
+06:31:03 end ss-T2000-F1-c1 rc=0
+06:31:03 start ss-T4000-F1-c1
+Terminated
+06:32:34 end ss-T4000-F1-c1 rc=0
+06:32:34 start cur-T0256-F1-c1
+06:34:15 end cur-T0256-F1-c1 rc=0
+06:34:15 start cur-T0500-F1-c1
+06:43:12 end cur-T0500-F1-c1 rc=0
+06:43:12 start cur-T1000-F1-c1
+07:16:42 end cur-T1000-F1-c1 rc=0
+07:16:42 start cur-T2000-F1-c1

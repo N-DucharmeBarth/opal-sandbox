@@ -1,0 +1,16 @@
+wcpo: fn 4087.16408339187 |g|max 0.133438 inf_fn NaN nonfinite_inf_gr 293 sim TRUE load 1.00
+wcpo: fn 4087.16408339187 |g|max 0.133438 inf_fn 1.28843e+07 nonfinite_inf_gr 0 sim TRUE load 1.00
+wcpo: fn 4087.16408339187 |g|max 0.133438 inf_fn 1.28843e+07 nonfinite_inf_gr 0 sim TRUE load 1.00
+ model                 label ref
+  wcpo adrep-rec-vs-dev-wcpo    
+  wcpo adrep-rec-vs-dev-wcpo    
+                                                                                          test
+ fixed=TRUE sel=batched zero_cells=TRUE lik=lean dyn=ops catch=pope_cap_scalar dyn_skip0=FALSE
+  fixed=TRUE sel=batched zero_cells=TRUE lik=lean dyn=ops catch=pope_cap_scalar dyn_skip0=TRUE
+          fn_ref         fn_test fn_rel   gr_rel_max adrep_rel_max n_adrep
+ 4087.1640833919 4087.1640833919      0 3.207552e-12  1.665701e-15    1076
+ 4087.1640833919 4087.1640833919      0 3.207552e-12  1.255069e-15     269
+ n_dyn_depl inf_fn_ref inf_fn_test inf_gr_nonfinite simulate load
+        269        NaN    12884348                0     TRUE    1
+          0        NaN    12884348                0     TRUE    1
+EXACT PASS (<= 1e-10)

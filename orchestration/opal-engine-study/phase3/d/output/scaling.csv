@@ -1,0 +1,8 @@
+"model","state","options","T","lib_sha","load_start","build_s","n_random","first_fn_s","outer_iter_s","objective","inner_nnz","peak_mb","load_end"
+"trunc16","random","catch=pope_cap_scalar;lik=lean;dyn=ops",16,"b3b4047",4.94,0.318,476,2.54,0.15,605.288059617361,19068,838.9453125,4.94
+"trunc32","random","catch=pope_cap_scalar;lik=lean;dyn=ops",32,"b3b4047",4.87,0.390000000000001,924,6.54,0.3645,941.773627635218,38108,1512.52734375,4.73
+"trunc64","random","catch=pope_cap_scalar;lik=lean;dyn=ops",64,"b3b4047",4.73,1.384,1820,15.186,0.766999999999999,1700.99237973431,76188,2933.83984375,5.34
+"trunc128","random","catch=pope_cap_scalar;lik=lean;dyn=ops",128,"b3b4047",5.28,3.132,3612,34.786,1.878,3486.4879702709,152348,6079.484375,5.27
+"synth256","deterministic","catch=pope_cap_scalar;lik=lean;dyn=ops",256,"b3b4047",5.27,11.774,256,23.128,11.899,14871.3774604771,32641,862.58203125,5.76
+"synth512","deterministic","catch=pope_cap_scalar;lik=lean;dyn=ops",512,"b3b4047",5.86,47.154,512,104.153,59.552,29441.150728002,130817,1205.24609375,5.68
+"synth1024","deterministic","catch=pope_cap_scalar;lik=lean;dyn=ops",1024,"b3b4047",5.55,202.343,1024,481.624,240.3425,58408.9715057062,523777,1984.57421875,3.3

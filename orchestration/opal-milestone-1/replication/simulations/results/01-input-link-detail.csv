@@ -1,0 +1,5 @@
+"component","identical","max_abs_diff","max_rel_diff"
+"truth.log_B0.truth$log_B0",FALSE,2.98169222645583e-08,1.95836256799315e-09
+"truth.rdev_y.truth$rdev_y",FALSE,2.53366857494441e-08,1.07189479478019e-06
+"truth.par_sel.truth$par_sel",FALSE,1.50964642897655e-07,1.70445721493023e-07
+"truth.log_q.truth$log_q",FALSE,4.49711681227427e-08,3.95015989168346e-09

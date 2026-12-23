@@ -1,0 +1,32 @@
+diff --git a/R/model.R b/R/model.R
+index fdb2c60..2ee660c 100644
+--- a/R/model.R
++++ b/R/model.R
+@@ -2,7 +2,7 @@ utils::globalVariables(c(
+   "log_B0", "log_h", "log_sigma_r", "sigma_r", 
+   "log_cpue_q", "log_cpue_omega",  
+   "cpue_creep",
+-  "rdev_y", 
++  "rdev_y", "rdev_z", "rdev_basis",
+   "par_sel",
+   "log_L1", "log_L2", "log_k", "log_k_mult", "k_mult_ages",
+   "growth_plus_group_adjust", "log_CV1", "log_CV2",
+@@ -111,6 +111,9 @@ opal_model <- function(parameters, data) {
+   if (!exists("wf_addtocomp", inherits = FALSE)) wf_addtocomp <- 1e-08
+   if (!exists("log_init_F_f", inherits = FALSE)) log_init_F_f <- rep(log(1e-8), n_fishery)
+   if (!has_init_rdev_a) init_rdev_a <- NULL
++  # P1 prototype: reduced-rank recruitment deviations rdev_y = B z (z random, iid N(0, sigma_r^2)).
++  has_rdev_basis <- exists("rdev_basis", inherits = FALSE) && !is.null(rdev_basis)
++  if (has_rdev_basis) { rdev_y <- .opal_matmul(rdev_basis, rdev_z)[, 1]; parameters$rdev_y <- rdev_y }
+   if (!exists("bias_adj_y", inherits = FALSE)) bias_adj_y <- rep(1.0, n_year)
+   if (!has_init_bias_adj_a) init_bias_adj_a <- NULL
+   if (!exists("sex_ratio", inherits = FALSE)) sex_ratio <- rep(1.0, n_age)
+@@ -277,7 +280,7 @@ opal_model <- function(parameters, data) {
+   
+   # Priors ----
+   
+-  lp_rec <- get_recruitment_prior(rdev_y, sigma_r)
++  lp_rec <- get_recruitment_prior(if (has_rdev_basis) rdev_z else rdev_y, sigma_r)
+   if (has_init_rdev_a) {
+     lp_init_rec <- get_recruitment_prior(init_rdev_a, sigma_r)
+   } else {

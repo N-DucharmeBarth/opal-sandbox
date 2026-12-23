@@ -1,0 +1,11 @@
+replicates 300, sigma 0.60, informed years 25 of 50
+pen_b1      bias of log R0 +0.0672 (MC se 0.0055); RMSE 0.1169
+pen_mt      bias of log R0 -0.0147 (MC se 0.0055); RMSE 0.0965
+laplace_b1  bias of log R0 -0.0144 (MC se 0.0055); RMSE 0.0964
+mean Methot-Taylor b: informed years 0.876, uninformed years 0.011 (theory: tau^2/(...) -> 0.900 and 0)
+expected bias of penalised b = 1 if uninformed years' recruits are under-predicted by exp(-sigma^2/2): about +0.180 * share of the aggregate from those years
+
+log-index-only variant (200 replicates):
+pen_b1      bias of log R0 +0.0091 (MC se 0.0087)
+pen_mt      bias of log R0 -0.0154 (MC se 0.0087)
+laplace_b1  bias of log R0 +0.0091 (MC se 0.0087)

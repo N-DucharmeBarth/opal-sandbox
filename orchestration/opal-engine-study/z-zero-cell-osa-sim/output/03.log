@@ -1,0 +1,33 @@
+  case           a           b fn_rel_opt fn_rel_pert gr_rel_opt gr_rel_pert gr_max_abs_opt osa_maxabs osa_n sim_identical sim_maxabs
+1   DM        base  patched-on  0.000e+00   0.000e+00  1.596e-11   4.728e-16       0.003853          0 24793          TRUE          0
+2   DM        base patched-off  0.000e+00   0.000e+00  0.000e+00   0.000e+00       0.003853          0 24793          TRUE          0
+3   DM patched-off  patched-on  0.000e+00   0.000e+00  1.596e-11   4.728e-16       0.003853          0 24793          TRUE          0
+4   MN        base  patched-on  1.263e-16   3.778e-16  6.010e-11   5.420e-16       0.002212          0 24963          TRUE          0
+5   MN        base patched-off  0.000e+00   0.000e+00  0.000e+00   0.000e+00       0.002212          0 24963          TRUE          0
+6   MN patched-off  patched-on  1.263e-16   3.778e-16  6.010e-11   5.420e-16       0.002212          0 24963          TRUE          0
+7  MN0        base  patched-on  2.525e-16   0.000e+00  2.607e-11   1.355e-16       0.002672          0 24963          TRUE          0
+8  MN0        base patched-off  0.000e+00   0.000e+00  0.000e+00   0.000e+00       0.002672          0 24963          TRUE          0
+9  MN0 patched-off  patched-on  2.525e-16   0.000e+00  2.607e-11   1.355e-16       0.002672          0 24963          TRUE          0
+
+ DM obj names simulated: cpue_log_obs,lf_obs_ints,catch_pred_ysf,catch_pred_fya,hrate_ysa,hrate_ysfa,number0_ysa,spawning_biomass_y,spawning_biomass0_y,static_depletion_y,dynamic_depletion_y,cpue_pred,cpue_sigma,lf_pred,lf_pred_row,number_ysa,sel_fya,lp_prior,lp_penalty,lp_init_penalty,lp_rec,lp_init_rec,lp_cpue,lp_lf,lp_wf,lambdas,lp_prior_w,lp_penalty_w,lp_rec_w,lp_init_rec_w,lp_cpue_w,lp_lf_w,lp_wf_w,B0,R0,alpha,beta,sigma_r,maturity_a,fecundity_a,spawning_potential_a,M_a,weight_fya_mod,init_F_f,init_rdev_a 
+  dataset    family                source excluded failures
+1  CPUE 1 lognormal exact conditional CDF        0        0
+2  CPUE 2 lognormal exact conditional CDF        0        0
+3  CPUE 3 lognormal exact conditional CDF        0        0
+osa messages:  
+
+ MN obj names simulated: cpue_log_obs,lf_obs_flat,catch_pred_ysf,catch_pred_fya,hrate_ysa,hrate_ysfa,number0_ysa,spawning_biomass_y,spawning_biomass0_y,static_depletion_y,dynamic_depletion_y,cpue_pred,cpue_sigma,lf_pred,lf_pred_row,number_ysa,sel_fya,lp_prior,lp_penalty,lp_init_penalty,lp_rec,lp_init_rec,lp_cpue,lp_lf,lp_wf,lambdas,lp_prior_w,lp_penalty_w,lp_rec_w,lp_init_rec_w,lp_cpue_w,lp_lf_w,lp_wf_w,B0,R0,alpha,beta,sigma_r,maturity_a,fecundity_a,spawning_potential_a,M_a,weight_fya_mod,init_F_f,init_rdev_a 
+  dataset    family                source excluded failures
+1  CPUE 1 lognormal exact conditional CDF        0        0
+2  CPUE 2 lognormal exact conditional CDF        0        0
+3  CPUE 3 lognormal exact conditional CDF        0        0
+osa messages: Fractional multinomial counts are rounded to the nearest integer for fixed-effect composition PIT residuals.
+ 
+
+ MN0 obj names simulated: cpue_log_obs,lf_obs_flat,catch_pred_ysf,catch_pred_fya,hrate_ysa,hrate_ysfa,number0_ysa,spawning_biomass_y,spawning_biomass0_y,static_depletion_y,dynamic_depletion_y,cpue_pred,cpue_sigma,lf_pred,lf_pred_row,number_ysa,sel_fya,lp_prior,lp_penalty,lp_init_penalty,lp_rec,lp_init_rec,lp_cpue,lp_lf,lp_wf,lambdas,lp_prior_w,lp_penalty_w,lp_rec_w,lp_init_rec_w,lp_cpue_w,lp_lf_w,lp_wf_w,B0,R0,alpha,beta,sigma_r,maturity_a,fecundity_a,spawning_potential_a,M_a,weight_fya_mod,init_F_f,init_rdev_a 
+  dataset    family                source excluded failures
+1  CPUE 1 lognormal exact conditional CDF        0        0
+2  CPUE 2 lognormal exact conditional CDF        0        0
+3  CPUE 3 lognormal exact conditional CDF        0        0
+osa messages: Fractional multinomial counts are rounded to the nearest integer for fixed-effect composition PIT residuals.
+ 

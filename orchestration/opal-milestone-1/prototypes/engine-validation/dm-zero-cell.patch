@@ -1,0 +1,91 @@
+--- opal/R/likelihoods.R	2026-12-18 16:02:48.258735564 +0000
++++ opal-patched/R/likelihoods.R	2026-12-18 16:15:57.278572159 +0000
+@@ -174,6 +174,7 @@
+   
+   # OBS-mark only the vector used by the active likelihood
+   lf_input_ints <- lf_obs_ints
++  lf_input_flat <- lf_obs_flat
+   if (lf_switch == 1) lf_obs_flat <- OBS(lf_obs_flat) # unrounded counts
+   if (lf_switch == 2) lf_obs_prop <- OBS(lf_obs_prop) # proportions
+   if (lf_switch == 3) lf_obs_ints <- OBS(lf_obs_ints) # integer counts
+@@ -224,6 +225,10 @@
+       if (include) {
+         if (lf_switch == 1) { # Multinomial
+           obs_i <- lf_obs_flat[(obs_offset + 1):(obs_offset + nbins)]
++          if (.opal_skip_zero_cells(obs_i)) {   # PATCH (engine-validation): empty cells contribute 0
++            x_i <- lf_input_flat[(obs_offset + 1):(obs_offset + nbins)]; nz <- which(x_i > 0)
++            lp[idx] <- -(lgamma(sum(x_i) + 1) - sum(lgamma(x_i[nz] + 1)) + sum(x_i[nz] * log(pred[nz])))
++          } else
+           lp[idx] <- -.opal_dmultinom(x = obs_i, prob = pred, log = TRUE)
+         }
+         if (lf_switch == 2) { # Dirichlet
+@@ -236,8 +241,15 @@
+           if (sum(lf_input_ints[(obs_offset + 1):(obs_offset + nbins)]) != n_int_i) {
+             stop("Dirichlet-multinomial length counts must sum to the integer sample size. Re-prepare data with prep_lf_data().", call. = FALSE)
+           }
++          if (.opal_skip_zero_cells(obs_i)) {   # PATCH (engine-validation): lgamma(0 + a) - lgamma(a) = 0; predictions sum to one
++            c_i <- lf_input_ints[(obs_offset + 1):(obs_offset + nbins)]; nz <- which(c_i > 0)
++            a_sum <- exp(log_lf_tau[f]); a_nz <- pred[nz] * a_sum
++            lp[idx] <- -(lgamma(n_int_i + 1) - sum(lgamma(c_i[nz] + 1)) + lgamma(a_sum) - lgamma(n_int_i + a_sum) +
++                           sum(lgamma(c_i[nz] + a_nz) - lgamma(a_nz)))
++          } else {
+           alpha_i <- pred * exp(log_lf_tau[f])
+           lp[idx] <- -.opal_ddirmult(x = obs_i, size = n_int_i, alpha = alpha_i, log = TRUE)
++          }
+         }
+       }
+       obs_offset <- obs_offset + nbins
+@@ -315,6 +327,7 @@
+   lp <- numeric(n_wf)
+ 
+   # OBS-mark only the vector used by the active likelihood
++  wf_input_flat <- wf_obs_flat
+   if (wf_switch == 1) wf_obs_flat <- OBS(wf_obs_flat) # unrounded counts
+   if (wf_switch == 2) wf_obs_prop <- OBS(wf_obs_prop) # proportions
+   if (wf_switch == 3) wf_obs_ints <- OBS(wf_obs_ints) # integer counts
+@@ -369,6 +382,10 @@
+       if (include) {
+         if (wf_switch == 1) { # Multinomial
+           obs_i <- wf_obs_flat[(obs_offset + 1):(obs_offset + nbins)]
++          if (.opal_skip_zero_cells(obs_i)) {
++            x_i <- wf_input_flat[(obs_offset + 1):(obs_offset + nbins)]; nz <- which(x_i > 0)
++            lp[idx] <- -(lgamma(sum(x_i) + 1) - sum(lgamma(x_i[nz] + 1)) + sum(x_i[nz] * log(pred[nz])))
++          } else
+           lp[idx] <- -.opal_dmultinom(x = obs_i, prob = pred, log = TRUE)
+         }
+         if (wf_switch == 2) { # Dirichlet
+@@ -381,8 +398,15 @@
+           if (sum(wf_input_ints[(obs_offset + 1):(obs_offset + nbins)]) != n_int_i) {
+             stop("Dirichlet-multinomial weight counts must sum to the integer sample size. Re-prepare data with prep_wf_data().", call. = FALSE)
+           }
++          if (.opal_skip_zero_cells(obs_i)) {
++            c_i <- wf_input_ints[(obs_offset + 1):(obs_offset + nbins)]; nz <- which(c_i > 0)
++            a_sum <- exp(log_wf_tau[f]); a_nz <- pred[nz] * a_sum
++            lp[idx] <- -(lgamma(n_int_i + 1) - sum(lgamma(c_i[nz] + 1)) + lgamma(a_sum) - lgamma(n_int_i + a_sum) +
++                           sum(lgamma(c_i[nz] + a_nz) - lgamma(a_nz)))
++          } else {
+           alpha_i <- pred * exp(log_wf_tau[f])
+           lp[idx] <- -.opal_ddirmult(x = obs_i, size = n_int_i, alpha = alpha_i, log = TRUE)
++          }
+         }
+       }
+       obs_offset <- obs_offset + nbins
+@@ -392,3 +416,6 @@
+   REPORT(wf_pred_row)
+   return(lp)
+ }
++
++# PATCH (engine-validation): option opal.skip_zero_cells switches the zero-cell shortcut on; never for OSA or simulation.
++.opal_skip_zero_cells <- function(obs_i) isTRUE(getOption("opal.skip_zero_cells")) && !inherits(obs_i, c("osa", "simref"))
+--- opal/R/model.R	2026-12-18 16:02:48.508970284 +0000
++++ opal-patched/R/model.R	2026-12-18 16:16:29.574818262 +0000
+@@ -80,7 +80,8 @@
+     evaluate_priors = evaluate_priors,
+     .opal_validate_priors = .opal_validate_priors,
+     .opal_ddirmult = .opal_ddirmult,
+-    .opal_dmultinom = .opal_dmultinom)
++    .opal_dmultinom = .opal_dmultinom,
++    .opal_skip_zero_cells = .opal_skip_zero_cells)
+ }
+ 
+ #' The opal model

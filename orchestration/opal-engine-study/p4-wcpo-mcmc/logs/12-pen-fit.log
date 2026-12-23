@@ -1,0 +1,13 @@
+load at start 0.48  opal 0.2.3  skip TRUE 
+n active: 294 
+opal_fit: pass 1/2: objective 4087.164083, convergence 0, max gradient 1.33e-01, 13 iterations, 0.6 s
+opal_fit: pass 2/2: objective 4087.164083, convergence 0, max gradient 1.33e-01, 10 iterations, 0.6 s
+opal_fit: Newton polish: 2 steps, max gradient 1.33e-01 -> 1.33e-01, stopped: gradient below target
+opal_fit: done in 95.9 s; check not run (check = FALSE)
+penalised fit s: 95.981  load 0.93  RSS MB 1949.625 
+List of 5
+ $ opt          :List of 6
+ $ parameters   :List of 16
+ $ last_par_best: Named num [1:294] 13.6797 0.0661 -0.1257 -0.101 0.0752 ...
+ $ diagnostics  :List of 1
+ $ estimability : NULL

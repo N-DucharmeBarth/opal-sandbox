@@ -1,0 +1,4 @@
+"model","label","options","fn_identical","gr_identical","fn_rel","gr_rel_max","load"
+"opaka","pope_cap_full-walk","catch=pope_cap_full;dyn=walk",TRUE,TRUE,0,0,1.01
+"ioyft","pope_cap_full-walk","catch=pope_cap_full;dyn=walk",TRUE,TRUE,0,0,1.01
+"wcpo","pope_cap_full-walk","catch=pope_cap_full;dyn=walk",TRUE,FALSE,0,2.48694294324725e-15,1.01

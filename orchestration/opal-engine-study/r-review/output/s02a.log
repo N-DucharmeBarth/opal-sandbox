@@ -1,0 +1,12 @@
+sigma_R 0.600: b=1 obj 12396.8710 maxgr 8.5e-06 B0 2.4598e+06 depl 0.2286 | MT (mean b 0.527, 4 at 0) obj 12399.7822 maxgr 3.4e-08 B0 2.2767e+06 depl 0.2473 | max|b2-b| 0.0219
+sigma_R 0.456: b=1 obj 12354.5199 maxgr 7.0e-11 B0 2.3615e+06 depl 0.2390 | MT (mean b 0.438, 4 at 0) obj 12356.0713 maxgr 2.7e-08 B0 2.2359e+06 depl 0.2528 | max|b2-b| 0.0101
+Warning messages:
+1: In nlminb(obj$par, obj$fn, obj$gr, lower = b$lower, upper = b$upper,  :
+  NA/NaN function evaluation
+2: In nlminb(obj$par, obj$fn, obj$gr, lower = b$lower, upper = b$upper,  :
+  NA/NaN function evaluation
+3: In nlminb(obj$par, obj$fn, obj$gr, lower = b$lower, upper = b$upper,  :
+  NA/NaN function evaluation
+Laplace B0 (run) 2260518  NUTS fixed-sigma mean B0 2289534  median 2283062 
+MT 0.6 vs NUTS fixed mean: -0.56%   MT 0.456 vs Laplace: -1.09% 
+gap pen(0.6,b=1) -> Laplace: 8.10% of pen; sigma first: sigma 3.99%, ramp 5.11%; ramp first: ramp 7.44%, sigma 1.66%; residual MT(0.456) vs Laplace -1.09%

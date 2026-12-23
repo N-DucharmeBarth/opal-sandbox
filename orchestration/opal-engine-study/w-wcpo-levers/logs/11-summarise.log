@@ -1,0 +1,26 @@
+List of 3
+ $ pen                  :List of 11
+  ..$ objective   : num 4087
+  ..$ maxgr_raw   : num 0.133
+  ..$ maxgr_proj  : num 8.22e-12
+  ..$ n_at_bound  : int 3
+  ..$ at_bound    : chr [1:3] "par_sel[6]" "par_sel[16]" "par_sel[19]"
+  ..$ sec         : num 75.2
+  ..$ B0          : num 872992
+  ..$ sigma_R     : num 0.6
+  ..$ terminal_ssb: num 172263
+  ..$ depletion   : num 0.197
+  ..$ msy         : Named num [1:4] 2.56e+04 1.60e+05 6.13e-01 1.08
+  .. ..- attr(*, "names")= chr [1:4] "msy" "b_msy" "u_msy" "terminal_b_bmsy"
+ $ dist_default_to_d_end:List of 5
+  ..$ max_se     : num 1.26
+  ..$ median_se  : num 0.227
+  ..$ n_gt_1se   : int 1
+  ..$ obj_default: num 4025
+  ..$ obj_d_end  : num 4023
+ $ dist_d_end_to_pen    :List of 4
+  ..$ max_se  : num 2.93
+  ..$ n_gt_1se: int 3
+  ..$ names   : chr [1:6] "log_sigma_r" "log_B0" "par_sel[12]" "par_sel[5]" ...
+  ..$ vals    : Named num [1:6] 2.926 1.281 1.069 0.693 0.679 ...
+  .. ..- attr(*, "names")= chr [1:6] "log_sigma_r" "log_B0" "par_sel" "par_sel" ...

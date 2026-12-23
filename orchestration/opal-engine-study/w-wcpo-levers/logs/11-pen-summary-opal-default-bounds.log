@@ -1,0 +1,5 @@
+map names: log_h,log_sigma_r,log_cpue_q,cpue_creep,log_cpue_tau,log_cpue_omega,log_lf_tau,log_wf_tau,log_L1,log_L2,log_k,log_CV1,log_CV2,par_sel,rdev_y 
+sigma_R map: NA 
+penalised: objective 4087.142542, max|gradient| 0.00181, n active 294, fit s 88.2
+objective at stored opal_baseline_parameters: 4087.164083 
+joint Hessian eig range 0.0005282173 48615.15  cond 92036270 

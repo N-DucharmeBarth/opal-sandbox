@@ -132,8 +132,7 @@ context, so cost per turn grows with the session's age. The drivers were:
 
 opal's `dev/DESIGN.md` (goals, target architecture, invariants,
 forward-compatibility checklist, roadmap) is the reference every plan, worker
-and review is checked against. Until it is merged into opal's `dev`, use
-`opal-patches/design-doc/DESIGN.md` in this repository.
+and review is checked against. Read it from opal's `dev`.
 
 * **Planning**: the orchestrator checks each plan item against DESIGN.md §2
   (goals and design principles), §6 (invariants) and §7 (forward-compatibility
@@ -144,10 +143,9 @@ and review is checked against. Until it is merged into opal's `dev`, use
   message, with the default they proceed with.
 * **Reviewers** check a fifth area, forward compatibility and design
   principles (§2, 6, 7, 8), reported as design questions, never blocking.
-* **End of wave**: the orchestrator proposes DESIGN.md updates to the user
-  (new decisions for §9, roadmap progress in §8, answered or new open
-  questions in §11) in its one end-of-wave message; the user decides, and an
-  accepted update goes in as a docs PR into `dev`.
+* **Design decisions** go into DESIGN.md within the wave they are made in
+  (see "Recording decisions"). The end of a wave is the check that none is
+  left over, not the time to start.
 
 ### 5. Avoid conflicts that exist only to be rebased
 
@@ -197,6 +195,97 @@ The user reviews and merges every PR, so more than two active workers mostly
 wait. Two workers, with the next PRs queued in `STATUS.md`, kept the same
 pace in this batch at much lower cost.
 
+## Recording decisions (user rule, 2026-12-22)
+
+A decision the user makes is recorded where its readers look, not only in a
+session's `STATUS.md`. Between 12 and 22 December design decisions piled up in
+two separate lists while `dev/DESIGN.md` stood still, and three topics had no
+devlog entry. These rules prevent a repeat.
+
+| Kind of decision or lesson | Permanent home | When |
+| --- | --- | --- |
+| Architecture, principles, invariants, roadmap, open questions | opal `dev/DESIGN.md` | docs PR within a week, and before any specification that relies on it is reviewed |
+| Configuration tables, verbs, messages, error classes | opal `dev/CONFIG-SPEC.md` | in the PR that implements it |
+| Engine inputs, loop, likelihoods | opal `dev/ENGINE-SPEC.md` (#296) | in the PR that implements it |
+| How to contribute to opal: tests, review, style, articles | opal `CONTRIBUTING.md` | with the DESIGN.md docs PR |
+| User-visible behaviour | opal `NEWS.md` | in the PR |
+| How our sessions work: roles, reviews, models, messages | this file | same day |
+| Access, commands, set-up of the sandbox | `CLAUDE.md` | same day |
+| What happened, why, and lessons | `devlog/` | same day for a decision; after every merge; at the end of a wave |
+| Work still to do | an opal issue, or `OPEN-ITEMS.md` until it is posted | same day |
+
+* The orchestrator logs a decision in `STATUS.md` when it is made, with the
+  word `DECISION` and the home it goes to, and records it there the same day.
+  If the home is an opal document, it adds a line to `OPEN-ITEMS.md` until the
+  PR merges.
+* `orchestration/<job>/OPEN-ITEMS.md` is one list across all streams, with an
+  owner and a "done when" per line. There is one such file at a time, kept by
+  the top-level orchestrator. Sub-orchestrators send it their items.
+* At every merge the orchestrator goes through `OPEN-ITEMS.md` and pushes the
+  devlog entry for that PR.
+* Job records reach sandbox `main` by PR at the end of each wave. A new
+  session reads `main`; a record on a branch is not found.
+* A kickoff brief names the binding rules (this file, the job's README, both
+  design documents and `OPEN-ITEMS.md`) instead of restating some of them.
+
+## Current rules (user decisions, 15 to 22 December 2026)
+
+These replace the older sections above where they differ.
+
+* **Two-worker tests** on every code PR with a specification. A second worker
+  writes tests from the issue, the specification and the accepted design
+  message only, without seeing the implementation, then reconciles both sets
+  in `prs/<branch>/test-reconciliation.md`. Full procedure:
+  `orchestration/opal-milestone-1/README.md`, "Workflow refinements".
+* **Models.** Workers and test authors run on Sonnet by default; Opus for PRs
+  with real design choices, named to the user. Pre-PR reviewers are Opus. CI
+  and comment reading is Haiku.
+* **A fresh orchestrator once per wave**, and a fresh CI reader. The old one
+  writes a handover (state, open items, how the user likes to work) and tests it
+  by having the new session say what comes next from the files alone.
+* **Sessions.** One worker per PR, archived at merge. The reviewer of the
+  final head is kept until the PR merges, for fix checks.
+* **Before any review** the worker runs the memory benchmark cases when the
+  change affects building or fitting a model, and the extended tests for what
+  it touches (`OPAL_EXTENDED_TESTS=true`), and puts the numbers in its notes.
+* **Reviews before a PR opens**: one Claude review with the v2 prompt below,
+  then Gemini. The same Claude reviewer checks the fixes to both. A second
+  Claude review is the fallback when the user cannot run Gemini within a day or
+  so. Fixes go to a `tmp-*` branch. The PR branch moves only after the fix check: by the same
+  reviewer for code, by the orchestrator for text or tests only.
+* **External reviews.** Gemini reviews code PRs. The user runs it by hand, up
+  to three at a time, from `prs/<branch>/gemini-review-prompt.md`, which states
+  R 4.6.2. Documentation-only and test-only PRs get one Opus review instead.
+  Copilot reviews again from 1 January 2027.
+* **Engine changes** get a readability check against the rule in DESIGN.md §2.
+* **After every merge**: `git merge-tree --write-tree upstream/dev <branch>`
+  for each open branch, and a rebase at once if it conflicts.
+* **Project board.** "In progress" means that a worker is running or a PR is
+  open. Nothing else.
+* **Messages to the user** hold only what needs an action, a decision or an
+  input, with commands that run without editing. After a break: a short summary
+  first, then the actions, then the decisions one at a time, in plain words.
+* **Asking for a decision.** Say what each option changes for results, accuracy
+  and speed before asking, not after. Check numbers that carry the choice.
+* **A decision is recorded only when the user has made it.** Until then the text
+  says it is open or *(proposed)*.
+* **Statistical correctness comes before computational gains** unless the user
+  explicitly overrules it (DESIGN.md section 2). Workers state the size of any
+  approximation; reviewers look for bias, double counting and dependence on
+  units or arbitrary constants.
+* **Credit.** Code, equations and design ideas taken from a repository, a paper
+  or another platform are credited where they are used and in the pull request
+  (opal's CONTRIBUTING, "Credit for borrowed work").
+* **A pull request is ready only when every check on its final head has been
+  read to the end.** The orchestrator schedules the reading when it moves the
+  branch; "still running" is not a result.
+* **Commands for the user** run in Git Bash on Windows. `Rscript` is not on its
+  PATH, so a script finds R 4.6.2 under `%LOCALAPPDATA%/Programs/R` first.
+  Several commands go in one script in the sandbox that is safe to run twice.
+  Name the `gh` login a script needs, and have it check.
+* **Before a throwaway branch is deleted**, anything a later stage could reuse
+  is archived in the sandbox first.
+
 ## Checklist for the next batch
 
 1. Write the plan and issue drafts in the sandbox; the user posts the issues.
@@ -220,9 +309,14 @@ pace in this batch at much lower cost.
    finished worker, start the next.
 8. End of batch: release-prep PR (NEWS, version), then the `dev` → `main`
    decision (`fit-roadmap/after-roadmap-main-release.md` is the template).
-9. At the end of each wave, the orchestrator writes a devlog entry
-   (`devlog/README.md`) and pushes it to `main` as it describes, and proposes
-   any DESIGN.md updates (decisions, roadmap) to the user (§4a).
+9. At the end of each wave: the wave's devlog entry; `OPEN-ITEMS.md` gone
+   through line by line; a check that every `DECISION` in `STATUS.md` has
+   reached its home; **side lists emptied** (user decision, 2026-12-23): every
+   item of a gap list, backlog, review question put off or "for later issues"
+   paragraph of a PR text is in an issue, a design document or `OPEN-ITEMS.md`,
+   or is dropped with a reason. "Routed to stage 1b" is not a home; the issue
+   or section that names it is. The job's records merged to `main` by PR; and
+   the workflow re-evaluation below.
 
 ### Kickoff prompt (orchestrator)
 
@@ -240,7 +334,10 @@ pace in this batch at much lower cost.
 > `dev/DESIGN.md` (architecture, invariants, forward-compatibility checklist).
 > Install R in the background first. Work from `upstream/dev`; push only `<n>-<topic>` to the fork and
 > notes/draft to `<sandbox branch>`. Do not edit `NEWS.md`: put the NEWS entry
-> in `pr-draft.md`. Verify once (tests, `R CMD check`, render what you touch).
+> in `pr-draft.md`. Credit borrowed code, equations and ideas where you use
+> them. State the size of any statistical approximation. Verify once (tests,
+> `R CMD check`, render what you touch), and run the memory cases and extended
+> tests that your change can affect before you report it ready.
 > Send the orchestrator (<id>) exactly one message when the branch is ready or
 > you are blocked, plus at most one early message with design questions
 > (including any conflict with DESIGN.md) and the defaults you are proceeding
@@ -327,6 +424,13 @@ pilot review with the later Gemini review at the wave clean-up.
 >    **Also:** Roxygen, NEWS text (in pr-draft, read in pass 2),
 >    CONFIG-SPEC rows and messages: each must say what the code does.
 >
+> 7. **Statistics.** Does the change bias an estimate, count data, a prior or
+>    a penalty twice, or make a result depend on a unit or an arbitrary
+>    constant? Is every approximation stated with its size? Correctness comes
+>    before speed.
+> 8. **Credit.** Code, equations and design ideas from elsewhere are credited
+>    where they are used and in the pull request.
+>
 > **Pass 2: the tests and the worker's claims.** Now read the PR's tests,
 > notes and pr-draft.
 > * For each pass-1 finding, say whether an existing test would have caught it.
@@ -370,7 +474,7 @@ At the clean-up of every wave, the orchestrator re-evaluates this workflow and p
 * rounds per PR;
 * what reviews found or missed.
 
-The current refinements (two-worker tests, Sonnet workers by default, one worker per PR, conflict checks after merges, a lean orchestrator) are in `orchestration/opal-milestone-1/README.md`, "Workflow refinements".
+The accepted refinements are in "Current rules" above.
 
 ---
 _Written by Claude Code from the fit roadmap's records, 2026-12-07._

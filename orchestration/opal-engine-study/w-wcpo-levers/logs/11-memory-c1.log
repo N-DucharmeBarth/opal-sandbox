@@ -1,0 +1,6 @@
+== compress 1, load 0.14
+compress 1  load 0.21 
+after build: 21.8 s, rss 780 MB, hwm 1075 MB
+after objective call: value 4029.144252, 143.5 s, rss 1219 MB, hwm 2767 MB
+RESULT hwm_mb=2767 sec=143.5 value=4029.144252
+exit status 0

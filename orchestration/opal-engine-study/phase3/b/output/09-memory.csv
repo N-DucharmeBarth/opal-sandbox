@@ -1,0 +1,13 @@
+model,catch,dyn,peak_mb,load
+ioyft,pope,lean,501,1.85
+ioyft,pope_cap_scalar,lean,487,1.88
+ioyft,pope_cap_survivors,lean,497,1.90
+ioyft,pope_cap_softmin,lean,498,1.92
+ioyft,pope_cap_full,lean,507,1.94
+ioyft,baranov_solve,lean,582,1.95
+wcpo,pope,lean,717,1.97
+wcpo,pope_cap_scalar,lean,717,1.97
+wcpo,pope_cap_survivors,lean,724,1.98
+wcpo,pope_cap_softmin,lean,708,1.99
+wcpo,pope_cap_full,lean,727,1.99
+wcpo,baranov_solve,lean,831,2.00

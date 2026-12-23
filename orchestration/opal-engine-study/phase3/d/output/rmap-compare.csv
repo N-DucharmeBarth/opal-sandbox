@@ -1,0 +1,6 @@
+"cell","fn","fn_rel","gr_rel","fn_full_rel","n_par","tape","inner_nnz","n_random","nnz_L","cap_finite","simulate","load"
+"ioyft det, rdev = step (rec)",14920.5693622637,NA,NA,NA,310,360178,32641,256,32641,TRUE,TRUE,4.51
+"ioyft det, identity map",14920.5693622637,0,0,0,310,360435,32896,256,32896,TRUE,TRUE,5.73
+"ioyft det, year-4 map",14903.0464648014,NA,NA,NA,118,359283,2080,64,2080,TRUE,TRUE,5.47
+"prefix T=64 random, step",-660.340494969029,NA,NA,NA,1875,97577,76188,1820,76188,TRUE,TRUE,5.47
+"prefix T=64 random, year-4 map",-657.527064542315,0.00426057533673726,0.00118591574121408,0.0042605753367376,1875,97577,76188,1820,76188,TRUE,TRUE,5.21

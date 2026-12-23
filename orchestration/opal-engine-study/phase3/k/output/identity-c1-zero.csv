@@ -1,0 +1,4 @@
+"model","label","options","fn_dev","fn_proto","fn_identical","gr_identical","fn_rel","gr_rel_max","same_par_names","load"
+"opaka","c1-zero","zero_cells=TRUE","67665.4722335359","67665.4722335359",TRUE,FALSE,0,1.63089159046174e-17,TRUE,1
+"ioyft","c1-zero","zero_cells=TRUE","14920.5693622637","14920.5693622637",TRUE,FALSE,0,7.94739287998779e-17,TRUE,1
+"wcpo","c1-zero","zero_cells=TRUE","4087.16408339187","4087.16408339187",FALSE,FALSE,5.56311591127847e-16,2.30727069394643e-12,TRUE,1

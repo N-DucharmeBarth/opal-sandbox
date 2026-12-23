@@ -7,9 +7,15 @@ start of every session read `devlog/README.md` and `devlog/INDEX.md`, then
 the full entries from the last ~14 days plus older ones whose topics match
 your task.
 
-* Orchestrators write one entry per wave or milestone
+* Orchestrators write an entry on the day of a user decision, after every
+  merge and at the end of a wave
   (`devlog/<handle>/YYYY-MM-DD-<slug>.md`, template in the README); workers
   do not (their notes stay in `orchestration/<job>/prs/`).
+* **Recording decisions:** every user decision goes to its permanent home
+  (DESIGN.md, CONFIG-SPEC, CONTRIBUTING, the workflow document, this file or
+  the devlog) as set out in `opal-patches/ORCHESTRATION.md`, "Recording
+  decisions". Open work is in the current `OPEN-ITEMS.md` (now
+  `orchestration/opal-milestone-1/OPEN-ITEMS.md`).
 * Permission: a session may push NEW files under `devlog/<handle>/` directly
   to `main`, and nothing else there. From a clean checkout of `origin/main`
   (e.g. a separate `git worktree`), add only the entry, commit,
@@ -77,9 +83,9 @@ to upstream; a session's cannot, whatever `list_repos` reports.
 
 `dev/DESIGN.md` in opal (goals, target architecture, invariants,
 forward-compatibility checklist, roadmap; merged, so read it from opal's
-`dev`; `opal-patches/design-doc/DESIGN.md` is a snapshot, last refreshed
-2026-12-10 from `dev` 0016794). The stage 1a specification is opal's
-`dev/CONFIG-SPEC.md` (#251). Plans are checked against §2, 6, 7,
+`dev`; the copy in `opal-patches/design-doc/` is refreshed at each wave's
+end, last on 2026-12-22 from `dev` 2156b98). The stage 1a specification is opal's `dev/CONFIG-SPEC.md` (#251); the
+stage 1b one will be `dev/ENGINE-SPEC.md` (#296). Plans are checked against §2, 6, 7,
 workers read §5-7, reviewers report design questions against §2, 6, 7, 8
 (`opal-patches/ORCHESTRATION.md` §4a).
 

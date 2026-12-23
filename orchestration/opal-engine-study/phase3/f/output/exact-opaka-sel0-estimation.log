@@ -1,0 +1,52 @@
+Warning messages:
+1: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+2: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+opaka: fn 67670.982286794 |g|max 27892.6 inf_fn 2.57862e+32 nonfinite_inf_gr 0 sim TRUE load 1.04
+Warning messages:
+1: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+2: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+opaka: fn 67670.982286794 |g|max 27892.6 inf_fn 2.57862e+32 nonfinite_inf_gr 0 sim TRUE load 1.04
+Warning messages:
+1: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+2: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+opaka: fn 67670.9822867939 |g|max 27892.6 inf_fn 2.57862e+32 nonfinite_inf_gr 0 sim TRUE load 1.04
+Warning messages:
+1: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+2: In summary.sdreport(sd, "report") :
+  no or empty summary selected via 'select = %s'"report"
+opaka: fn 67670.982286794 |g|max 27892.6 inf_fn 2.57862e+32 nonfinite_inf_gr 0 sim TRUE load 1.03
+Warning messages:
+1: In max(abs(x$adrep - ref$adrep)/pmax(abs(ref$adrep), 1e-08)) :
+  no non-missing arguments to max; returning -Inf
+2: In max(abs(x$adrep - ref$adrep)/pmax(abs(ref$adrep), 1e-08)) :
+  no non-missing arguments to max; returning -Inf
+3: In max(abs(x$adrep - ref$adrep)/pmax(abs(ref$adrep), 1e-08)) :
+  no non-missing arguments to max; returning -Inf
+ model                 label
+ opaka opaka-sel0-estimation
+ opaka opaka-sel0-estimation
+ opaka opaka-sel0-estimation
+                                                                                    ref
+ fixed=TRUE sel=batched zero_cells=TRUE purpose=estimation dyn=walk catch=baranov_solve
+ fixed=TRUE sel=batched zero_cells=TRUE purpose=estimation dyn=walk catch=baranov_solve
+ fixed=TRUE sel=batched zero_cells=TRUE purpose=estimation dyn=walk catch=baranov_solve
+                                                                                           test
+          fixed=TRUE sel=batched zero_cells=TRUE purpose=estimation dyn=walk catch=baranov_lean
+ fixed=TRUE sel=batched zero_cells=TRUE purpose=estimation dyn=ops catch=baranov_solve lik=lean
+  fixed=TRUE sel=batched zero_cells=TRUE purpose=estimation dyn=ops catch=baranov_lean lik=lean
+          fn_ref         fn_test       fn_rel   gr_rel_max adrep_rel_max
+ 67670.982286794 67670.982286794 0.000000e+00 0.000000e+00          -Inf
+ 67670.982286794 67670.982286794 2.150392e-16 2.445527e-17          -Inf
+ 67670.982286794 67670.982286794 0.000000e+00 3.668290e-17          -Inf
+  inf_fn_ref  inf_fn_test inf_gr_nonfinite simulate load
+ 2.57862e+32 2.578620e+32                0     TRUE 1.04
+ 2.57862e+32 2.578620e+32                0     TRUE 1.04
+ 2.57862e+32 2.578623e+32                0     TRUE 1.03
+EXACT PASS (<= 1e-10)

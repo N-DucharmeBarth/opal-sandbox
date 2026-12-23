@@ -1,0 +1,6 @@
+source("/home/user/wt-a/orchestration/opal-engine-study/a-bias-adjustment/scripts/03-lib.R"); source("/home/user/wt-a/orchestration/opal-engine-study/a-bias-adjustment/scripts/07-methot-taylor-ramp.R")
+i <- opaka_quickstart_inputs(); x <- suppressMessages(suppressWarnings(opal_obj(i$data, i$parameters, i$map))); fit <- suppressWarnings(opal_fit(x, newton_steps = 5L))
+cat("class fit:", class(fit), " names:", names(fit), "\n")
+h <- methot_taylor_ramp(fit); str(h, 1); cat("ramp:", round(h$ramp, 2), "\n")
+ref <- readRDS(file.path(OUT, "05a-opaka-mt.rds"))[["s0.520"]]; cat("max |b_y(helper, fit with the model's own ramp) - b_y(script, from b=1 fit)|:", max(abs(h$b_y - ref$mt0$b)), "(differ: the fits used different b)\n")
+saveRDS(h[c("b_y","ramp","rmse","sigma_r","mean_b_used")], file.path(OUT, "07-helper-test-opaka.rds"))

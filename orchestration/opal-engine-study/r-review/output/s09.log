@@ -1,0 +1,31 @@
+
+[fixed] chains 3, post-warm-up draws 1000 each; divergences post-warm-up 23,31,103 (total 157 = 5.23%), in warm-up 15,24,24
+  posterior (post-warm-up): max rhat 1.476, min bulk ESS 6.0, min tail ESS 16.1, n rhat > 1.01: 5
+  SparseNUTS monitor:       max rhat 1.476, min bulk ESS 6.0, min tail ESS 16.1
+  (if warm-up were included: max rhat 1.206, min bulk ESS 10.9)
+  max |posterior - monitor| rhat: 0  ess_bulk: 0 
+     variable  rhat ess_bulk ess_tail
+1 par_sel[14] 1.476    6.046    16.73
+2 par_sel[31] 1.190   11.088    16.12
+3 par_sel[15] 1.025   86.764   210.09
+4  par_sel[5] 1.021  236.706   181.62
+5 par_sel[22] 1.020  215.817   221.26
+6 par_sel[11] 1.008  594.123   427.15
+  worst par_sel[14] per-chain mean: -3.166 -2.65 -0.157  sd: 1.685 1.584 2.153 
+  draws with any parameter outside opal's bounds: 736 of 3000 (24.5%); parameters involved: log_lf_tau[3] log_lf_tau[4] log_lf_tau[7] log_lf_tau[11] log_lf_tau[12] log_lf_tau[13] par_sel[14] par_sel[18] par_sel[19] par_sel[20] par_sel[23] par_sel[25] par_sel[26] par_sel[27] par_sel[28] par_sel[29] par_sel[30] par_sel[31] par_sel[32] par_sel[33]
+
+[random] chains 4, post-warm-up draws 1000 each; divergences post-warm-up 24,17,30,9 (total 80 = 2.00%), in warm-up 12,22,22,19
+  posterior (post-warm-up): max rhat 1.092, min bulk ESS 31.5, min tail ESS 50.7, n rhat > 1.01: 5
+  SparseNUTS monitor:       max rhat 1.092, min bulk ESS 31.5, min tail ESS 50.7
+  (if warm-up were included: max rhat 1.060, min bulk ESS 56.3)
+  max |posterior - monitor| rhat: 0  ess_bulk: 0 
+     variable  rhat ess_bulk ess_tail
+1 par_sel[15] 1.092    31.49    61.73
+2 par_sel[21] 1.026   186.00    59.19
+3 par_sel[14] 1.026    52.32   105.92
+4 par_sel[22] 1.021   124.56    50.69
+5  par_sel[5] 1.016   145.54    62.35
+6 par_sel[34] 1.006  1201.07   830.81
+  worst par_sel[15] per-chain mean: -2.194 -1.988 -2.143 -2.844  sd: 1.407 1.827 1.395 1.742 
+  draws with any parameter outside opal's bounds: 993 of 4000 (24.8%); parameters involved: log_lf_tau[4] log_lf_tau[7] log_lf_tau[11] log_lf_tau[12] log_lf_tau[13] par_sel[15] par_sel[18] par_sel[19] par_sel[20] par_sel[23] par_sel[24] par_sel[25] par_sel[26] par_sel[27] par_sel[28] par_sel[29] par_sel[30] par_sel[31] par_sel[32] par_sel[33]
+  log_sigma_r posterior mean -0.7613 sd 0.0836; sigma_R mean 0.4687 median 0.4662

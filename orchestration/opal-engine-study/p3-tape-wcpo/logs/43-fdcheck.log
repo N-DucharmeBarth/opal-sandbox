@@ -1,0 +1,7 @@
+f0 4030.345532413, max|g| 0.000868
+par_sel[1] h=1e-03: analytic -0.00086807, central difference -5.8257 (f+ - f0 = 1.865e-03, f- - f0 = 1.352e-02)
+par_sel[1] h=1e-04: analytic -0.00086807, central difference -0.039667 (f+ - f0 = 3.569e-05, f- - f0 = 4.363e-05)
+par_sel[1] h=1e-05: analytic -0.00086807, central difference -0.001254 (f+ - f0 = 3.811e-07, f- - f0 = 4.062e-07)
+log_B0 h=1e-03: analytic -0.00034573, central difference -6.7521 (f+ - f0 = 1.832e-03, f- - f0 = 1.534e-02)
+log_B0 h=1e-04: analytic -0.00034573, central difference -0.044169 (f+ - f0 = 3.717e-05, f- - f0 = 4.601e-05)
+log_B0 h=1e-05: analytic -0.00034573, central difference -0.0007818 (f+ - f0 = 4.046e-07, f- - f0 = 4.202e-07)

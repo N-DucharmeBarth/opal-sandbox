@@ -1,0 +1,20 @@
+[1] "  InvOp      0      13.6797           NA            0"
+[2] "  InvOp      1    0.0661353           NA            1"
+[3] "  InvOp      2     -0.12567           NA            2"
+DYN
+op
+       MulOp        AddOp        SubOp        DivOp      ConstOp        ExpOp 
+      395670       305946        19501        13807         6498         5025 
+       NegOp        AbsOp        PowOp        InvOp logspace_add        DepOp 
+        4561         2321         2321          294          268            1 
+LF-only increment (LF minus dyn)
+LF increment
+       MulOp        AddOp        SubOp        DivOp      ConstOp        ExpOp 
+           0            0            0            0            0            0 
+       NegOp        AbsOp        PowOp        InvOp logspace_add        DepOp 
+           0            0            0            0            0            0 
+WF increment
+  AddOp   MulOp   LogOp   DivOp ConstOp  matmul   NegOp   SubOp   ExpOp   AbsOp 
+ 717645  444295  142266  142188  116524  113430    1194       0       0       0 
+  PowOp   InvOp 
+      0       0 

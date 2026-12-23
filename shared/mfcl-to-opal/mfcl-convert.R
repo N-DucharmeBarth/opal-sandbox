@@ -113,11 +113,11 @@ mfcl_to_opal = function(dir, frq, par, rep, index_fisheries,
             ss = unique(cpue[fishery == f, (ts - 1L) %% n_season + 1L])
             w_fs[f, ss] = 1
         } else {
-            w_fs[f, ] = colSums(catch[, , f])
+            w_fs[f, ] = colSums(matrix(catch[, , f], n_year, n_season))
         }
     }
     if (any(rowSums(w_fs) == 0)) w_fs[rowSums(w_fs) == 0, ] = 1
-    sel_fa = t(vapply(seq_len(n_fish), function(f) colSums(w_fs[f, ] / sum(w_fs[f, ]) * sel_fsa[f, , ]), numeric(n_age)))
+    sel_fa = t(vapply(seq_len(n_fish), function(f) colSums(w_fs[f, ] / sum(w_fs[f, ]) * matrix(sel_fsa[f, , ], n_season, n_age)), numeric(n_age)))
 
     # Length compositions: per fishery-year, samples of >= the MFCL minimum
     # (parest flag 312), each rescaled to its capped sample size, then summed

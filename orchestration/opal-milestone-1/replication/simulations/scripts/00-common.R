@@ -1,0 +1,10 @@
+# Shared set-up: private opal library (OPAL_LIB, default /tmp/lib), project root, output dir.
+lib = Sys.getenv("OPAL_LIB", "/tmp/lib")
+.libPaths(c(lib, .libPaths()))
+suppressMessages(library(opal))
+proj_dir = this.path::this.proj()
+rep_dir  = file.path(proj_dir, "orchestration", "opal-milestone-1", "replication", "simulations")
+out_dir  = file.path(rep_dir, "results")
+dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+source(file.path(proj_dir, "shared", "ss3-to-opal", "opal-contract.R"))
+path_c2 = file.path(proj_dir, "case-studies", "io-yft", "vignettes", "data", "io-yft-workflow-fit.rds")

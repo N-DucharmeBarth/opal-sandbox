@@ -1,0 +1,4 @@
+"model","label","options","fn_dev","fn_proto","fn_identical","gr_identical","fn_rel","gr_rel_max","same_par_names","load"
+"opaka","c2-rdev-identity","rdev=matrix","67665.4722335359","67665.4722335359",TRUE,TRUE,0,0,FALSE,0.98
+"ioyft","c2-rdev-identity","rdev=matrix","14920.5693622637","14920.5693622637",TRUE,TRUE,0,0,FALSE,0.98
+"wcpo","c2-rdev-identity","rdev=matrix","4087.16408339187","4087.16408339187",TRUE,FALSE,0,9.0877826097735e-16,FALSE,0.98

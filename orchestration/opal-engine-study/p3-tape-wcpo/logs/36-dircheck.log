@@ -1,0 +1,6 @@
+f0 4030.407716 |g| 6.597; directional derivative along -g/|g|: -6.5969
+h 1e-04: f(+h) - f0 = -6.565163e-04, f(-h) - f0 = 6.626792e-04, central derivative -6.596 (analytic -6.5969)
+h 1e-03: f(+h) - f0 = -5.920677e-03, f(-h) - f0 = 6.864080e-03, central derivative -6.3924 (analytic -6.5969)
+h 1e-02: f(+h) - f0 = 9.339630e-01, f(-h) - f0 = 9.102685e-02, central derivative 42.147 (analytic -6.5969)
+h 1e-01: f(+h) - f0 = NaN, f(-h) - f0 = 3.382902e+00, central derivative NaN (analytic -6.5969)
+repeat f0 at th: 4030.407716051 (first 4030.407716051)

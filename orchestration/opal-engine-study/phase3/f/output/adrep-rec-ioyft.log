@@ -1,0 +1,16 @@
+ioyft: fn 14920.5693622637 |g|max 1430.49 inf_fn NaN nonfinite_inf_gr 309 sim TRUE load 0.93
+ioyft: fn 14920.5693622637 |g|max 1430.49 inf_fn 1.88075e+24 nonfinite_inf_gr 0 sim TRUE load 0.96
+ioyft: fn 14920.5693622637 |g|max 1430.49 inf_fn 1.88075e+24 nonfinite_inf_gr 0 sim TRUE load 0.98
+ model                  label ref
+ ioyft adrep-rec-vs-dev-ioyft    
+ ioyft adrep-rec-vs-dev-ioyft    
+                                                                                          test
+ fixed=TRUE sel=batched zero_cells=TRUE lik=lean dyn=ops catch=pope_cap_scalar dyn_skip0=FALSE
+  fixed=TRUE sel=batched zero_cells=TRUE lik=lean dyn=ops catch=pope_cap_scalar dyn_skip0=TRUE
+          fn_ref         fn_test fn_rel   gr_rel_max adrep_rel_max n_adrep
+ 14920.569362264 14920.569362264      0 4.768436e-16  1.820769e-14    1028
+ 14920.569362264 14920.569362264      0 4.768436e-16  1.818770e-14     257
+ n_dyn_depl inf_fn_ref  inf_fn_test inf_gr_nonfinite simulate load
+        257        NaN 1.880752e+24                0     TRUE 0.96
+          0        NaN 1.880752e+24                0     TRUE 0.98
+EXACT PASS (<= 1e-10)

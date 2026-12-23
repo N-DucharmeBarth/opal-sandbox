@@ -1,0 +1,5 @@
+== compress 0, NO prlimit, load 0.46
+compress 0  load 0.5 
+after build: 21.6 s, rss 786 MB, hwm 1076 MB
+/bin/bash: line 1:  4069 Killed                  W_COMPRESS=0 Rscript --no-init-file scripts/11-memory-child.R 2>&1
+exit status 137

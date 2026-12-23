@@ -1,0 +1,254 @@
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-pol-020-fixed-sc] built 16.7s fixed 52 k_re 20 load 4.1
+[yft-pol-020-fixed-sc] start objective 12483.8078
+[yft-pol-020-fixed-sc 1s] gr 1 fn 1 best 12483.8078 maxgr 22.1
+[yft-pol-020-fixed-sc 13s] gr 6 fn 7 best 12483.2786 maxgr 27.8
+[yft-pol-020-fixed-sc 36s] gr 11 fn 15 best 12482.4708 maxgr 5.87
+[yft-pol-020-fixed-sc 52s] gr 16 fn 20 best 12482.3782 maxgr 0.69
+[yft-pol-020-fixed-sc 68s] gr 21 fn 27 best 12482.3664 maxgr 0.852
+[yft-pol-020-fixed-sc 79s] gr 26 fn 32 best 12482.3510 maxgr 0.646
+[yft-pol-020-fixed-sc 88s] gr 31 fn 37 best 12482.3429 maxgr 0.187
+[yft-pol-020-fixed-sc 99s] gr 36 fn 42 best 12482.3373 maxgr 0.287
+[yft-pol-020-fixed-sc 110s] gr 41 fn 47 best 12482.3361 maxgr 0.23
+[yft-pol-020-fixed-sc 121s] gr 46 fn 52 best 12482.3349 maxgr 0.208
+[yft-pol-020-fixed-sc 132s] gr 51 fn 57 best 12482.3341 maxgr 0.136
+[yft-pol-020-fixed-sc 142s] gr 56 fn 62 best 12482.3332 maxgr 0.0214
+[yft-pol-020-fixed-sc 151s] gr 61 fn 67 best 12482.3327 maxgr 0.0737
+[yft-pol-020-fixed-sc 161s] gr 66 fn 72 best 12482.3325 maxgr 0.0707
+[yft-pol-020-fixed-sc 170s] gr 71 fn 77 best 12482.3324 maxgr 0.0213
+[yft-pol-020-fixed-sc 179s] gr 76 fn 82 best 12482.3323 maxgr 0.0115
+[yft-pol-020-fixed-sc 189s] gr 81 fn 87 best 12482.3323 maxgr 0.0085
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-pol-020-fixed-sc] nlminb: obj 12482.3323 conv 0 it 81 sec 190 max free grad 0.00612
+[yft-pol-020-fixed-sc-restart 1s] gr 1 fn 1 best 12482.3323 maxgr 0.00612
+[yft-pol-020-fixed-sc] restart: obj 12482.3323 max free grad 0.0248 (3 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Warning messages:
+1: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+2: In O - P :
+  longer object length is not a multiple of shorter object length
+3: In O - P :
+  longer object length is not a multiple of shorter object length
+[yft-pol-020-fixed-sc] pdHess TRUE eig range 0.372 2.49e+04 (144 s)
+done
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+Error in bounds_for(obj, x) : 
+  nrow(x$bounds) == length(obj$par) is not TRUE
+Calls: bounds_for -> stopifnot
+Execution halted
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-pol-040-fixed-sc] built 15.1s fixed 52 k_re 40 load 4.2
+[yft-pol-040-fixed-sc] start objective 12446.3140
+[yft-pol-040-fixed-sc 2s] gr 1 fn 1 best 12446.3140 maxgr 26.7
+[yft-pol-040-fixed-sc 22s] gr 6 fn 7 best 12445.7551 maxgr 19.1
+[yft-pol-040-fixed-sc 55s] gr 11 fn 15 best 12445.2107 maxgr 3.74
+[yft-pol-040-fixed-sc 73s] gr 16 fn 20 best 12445.1485 maxgr 1.83
+[yft-pol-040-fixed-sc 93s] gr 21 fn 25 best 12445.1353 maxgr 1.85
+[yft-pol-040-fixed-sc 115s] gr 26 fn 31 best 12445.1160 maxgr 1.08
+[yft-pol-040-fixed-sc 134s] gr 31 fn 36 best 12445.1104 maxgr 0.463
+[yft-pol-040-fixed-sc 152s] gr 36 fn 41 best 12445.1067 maxgr 0.121
+[yft-pol-040-fixed-sc 170s] gr 41 fn 46 best 12445.1052 maxgr 0.1
+[yft-pol-040-fixed-sc 189s] gr 46 fn 51 best 12445.1043 maxgr 0.053
+[yft-pol-040-fixed-sc 208s] gr 51 fn 56 best 12445.1034 maxgr 0.107
+[yft-pol-040-fixed-sc 223s] gr 56 fn 61 best 12445.1031 maxgr 0.0298
+[yft-pol-040-fixed-sc 239s] gr 61 fn 66 best 12445.1028 maxgr 0.0795
+[yft-pol-040-fixed-sc 255s] gr 66 fn 71 best 12445.1027 maxgr 0.0685
+[yft-pol-040-fixed-sc 270s] gr 71 fn 76 best 12445.1026 maxgr 0.0127
+[yft-pol-040-fixed-sc 284s] gr 76 fn 81 best 12445.1025 maxgr 0.00412
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-pol-040-fixed-sc] nlminb: obj 12445.1025 conv 0 it 76 sec 287 max free grad 0.00386
+[yft-pol-040-fixed-sc-restart 2s] gr 1 fn 1 best 12445.1025 maxgr 0.00386
+[yft-pol-040-fixed-sc] restart: obj 12445.1025 max free grad 0.00386 (4 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Warning messages:
+1: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+2: In O - P :
+  longer object length is not a multiple of shorter object length
+3: In O - P :
+  longer object length is not a multiple of shorter object length
+[yft-pol-040-fixed-sc] pdHess TRUE eig range 0.353 2.41e+04 (292 s)
+done
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+Error in bounds_for(obj, x) : 
+  nrow(x$bounds) == length(obj$par) is not TRUE
+Calls: bounds_for -> stopifnot
+Execution halted
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-pty-020-fixed-sc] built 21.5s fixed 52 k_re 20 load 5.9
+[yft-pty-020-fixed-sc] start objective NaN
+[yft-pty-020-fixed-sc 0s] gr 1 fn 1 best Inf maxgr NaN
+Warning messages:
+1: In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+2: In nlminb(obj$par, fn, gr, lower = lo, upper = up, control = ctl) :
+  NA/NaN function evaluation
+[yft-pty-020-fixed-sc] nlminb: obj NaN conv 99 it NA sec 0 max free grad NaN
+Error in if (!fit$capped && gm > 0.001) { : 
+  missing value where TRUE/FALSE needed
+Execution halted
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-pty-040-fixed-sc] built 20.2s fixed 52 k_re 40 load 5.0
+[yft-pty-040-fixed-sc] start objective 12494.4429
+[yft-pty-040-fixed-sc 2s] gr 1 fn 1 best 12494.4429 maxgr 8.2
+[yft-pty-040-fixed-sc 38s] gr 6 fn 9 best 12493.9424 maxgr 47.4
+[yft-pty-040-fixed-sc 70s] gr 11 fn 15 best 12493.5393 maxgr 3.78
+[yft-pty-040-fixed-sc 95s] gr 16 fn 20 best 12493.4447 maxgr 1.33
+[yft-pty-040-fixed-sc 116s] gr 21 fn 27 best 12493.4191 maxgr 3.36
+[yft-pty-040-fixed-sc 140s] gr 26 fn 33 best 12493.3971 maxgr 0.561
+[yft-pty-040-fixed-sc 161s] gr 31 fn 38 best 12493.3882 maxgr 0.38
+[yft-pty-040-fixed-sc 183s] gr 36 fn 43 best 12493.3835 maxgr 0.416
+[yft-pty-040-fixed-sc 205s] gr 41 fn 48 best 12493.3809 maxgr 0.217
+[yft-pty-040-fixed-sc 227s] gr 46 fn 53 best 12493.3797 maxgr 0.137
+[yft-pty-040-fixed-sc 247s] gr 51 fn 58 best 12493.3782 maxgr 0.128
+[yft-pty-040-fixed-sc 268s] gr 56 fn 63 best 12493.3773 maxgr 0.226
+[yft-pty-040-fixed-sc 289s] gr 61 fn 68 best 12493.3768 maxgr 0.0574
+[yft-pty-040-fixed-sc 310s] gr 66 fn 73 best 12493.3762 maxgr 0.0317
+[yft-pty-040-fixed-sc 330s] gr 71 fn 78 best 12493.3760 maxgr 0.0392
+[yft-pty-040-fixed-sc 348s] gr 76 fn 83 best 12493.3760 maxgr 0.0303
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-pty-040-fixed-sc] nlminb: obj 12493.3759 conv 0 it 79 sec 365 max free grad 0.00656
+[yft-pty-040-fixed-sc-restart 2s] gr 1 fn 1 best 12493.3759 maxgr 0.00656
+[yft-pty-040-fixed-sc] restart: obj 12493.3759 max free grad 0.0225 (5 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Warning messages:
+1: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+2: In O - P :
+  longer object length is not a multiple of shorter object length
+3: In O - P :
+  longer object length is not a multiple of shorter object length
+[yft-pty-040-fixed-sc] pdHess TRUE eig range 0.362 2.54e+04 (380 s)
+done
+FITS-POL-DONE
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-pol-020-fixed-fz-sc] built 19.1s fixed 72 k_re 0 load 4.4
+[yft-pol-020-fixed-fz-sc] start objective 12656.5073
+[yft-pol-020-fixed-fz-sc 0s] gr 1 fn 1 best 12656.5073 maxgr 1.79e+04
+[yft-pol-020-fixed-fz-sc 0s] gr 6 fn 7 best 12451.0207 maxgr 404
+[yft-pol-020-fixed-fz-sc 0s] gr 11 fn 12 best 12445.1470 maxgr 30.9
+[yft-pol-020-fixed-fz-sc 0s] gr 16 fn 20 best 12442.6752 maxgr 98.7
+[yft-pol-020-fixed-fz-sc 0s] gr 21 fn 29 best 12441.2640 maxgr 16.7
+[yft-pol-020-fixed-fz-sc 0s] gr 26 fn 37 best 12440.2443 maxgr 33.1
+[yft-pol-020-fixed-fz-sc 0s] gr 31 fn 43 best 12439.8345 maxgr 16.8
+[yft-pol-020-fixed-fz-sc 0s] gr 36 fn 48 best 12439.6579 maxgr 3.7
+[yft-pol-020-fixed-fz-sc 0s] gr 41 fn 53 best 12439.4784 maxgr 29.2
+[yft-pol-020-fixed-fz-sc 0s] gr 46 fn 58 best 12439.3516 maxgr 2.76
+[yft-pol-020-fixed-fz-sc 1s] gr 51 fn 63 best 12439.3014 maxgr 13.6
+[yft-pol-020-fixed-fz-sc 1s] gr 56 fn 68 best 12439.2793 maxgr 3.39
+[yft-pol-020-fixed-fz-sc 1s] gr 61 fn 73 best 12439.2725 maxgr 1.46
+[yft-pol-020-fixed-fz-sc 1s] gr 66 fn 78 best 12439.2706 maxgr 0.09
+[yft-pol-020-fixed-fz-sc 1s] gr 71 fn 83 best 12439.2697 maxgr 1.51
+[yft-pol-020-fixed-fz-sc 1s] gr 76 fn 88 best 12439.2687 maxgr 2.82
+[yft-pol-020-fixed-fz-sc 1s] gr 81 fn 93 best 12439.2678 maxgr 1.64
+[yft-pol-020-fixed-fz-sc 1s] gr 86 fn 98 best 12439.2674 maxgr 0.764
+[yft-pol-020-fixed-fz-sc 1s] gr 91 fn 103 best 12439.2671 maxgr 0.083
+[yft-pol-020-fixed-fz-sc 1s] gr 96 fn 108 best 12439.2669 maxgr 0.0719
+[yft-pol-020-fixed-fz-sc 1s] gr 101 fn 113 best 12439.2668 maxgr 0.0248
+[yft-pol-020-fixed-fz-sc 1s] gr 106 fn 118 best 12439.2667 maxgr 0.214
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-pol-020-fixed-fz-sc] nlminb: obj 12439.2667 conv 0 it 108 sec 1 max free grad 0.0623
+[yft-pol-020-fixed-fz-sc-restart 0s] gr 1 fn 1 best 12439.2667 maxgr 0.0623
+[yft-pol-020-fixed-fz-sc] restart: obj 12439.2667 max free grad 0.0165 (0 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Warning messages:
+1: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+2: In O - P :
+  longer object length is not a multiple of shorter object length
+3: In O - P :
+  longer object length is not a multiple of shorter object length
+[yft-pol-020-fixed-fz-sc] pdHess TRUE eig range 0.373 2.83e+05 (1 s)
+done
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-pol-040-fixed-fz-sc] built 17.6s fixed 92 k_re 0 load 4.1
+[yft-pol-040-fixed-fz-sc] start objective 12514.9170
+[yft-pol-040-fixed-fz-sc 0s] gr 1 fn 1 best 12514.9170 maxgr 1.1e+04
+[yft-pol-040-fixed-fz-sc 0s] gr 6 fn 7 best 12391.4492 maxgr 628
+[yft-pol-040-fixed-fz-sc 0s] gr 11 fn 14 best 12387.1458 maxgr 52.1
+[yft-pol-040-fixed-fz-sc 0s] gr 16 fn 21 best 12385.1501 maxgr 11.4
+[yft-pol-040-fixed-fz-sc 0s] gr 21 fn 28 best 12384.3228 maxgr 175
+[yft-pol-040-fixed-fz-sc 0s] gr 26 fn 35 best 12383.6016 maxgr 26.2
+[yft-pol-040-fixed-fz-sc 0s] gr 31 fn 40 best 12383.4968 maxgr 15.1
+[yft-pol-040-fixed-fz-sc 0s] gr 36 fn 47 best 12383.3787 maxgr 3.9
+[yft-pol-040-fixed-fz-sc 0s] gr 41 fn 52 best 12383.3054 maxgr 1.85
+[yft-pol-040-fixed-fz-sc 0s] gr 46 fn 57 best 12383.2789 maxgr 1.42
+[yft-pol-040-fixed-fz-sc 0s] gr 51 fn 62 best 12383.2660 maxgr 0.471
+[yft-pol-040-fixed-fz-sc 0s] gr 56 fn 67 best 12383.2604 maxgr 0.173
+[yft-pol-040-fixed-fz-sc 0s] gr 61 fn 72 best 12383.2577 maxgr 0.117
+[yft-pol-040-fixed-fz-sc 0s] gr 66 fn 77 best 12383.2564 maxgr 0.11
+[yft-pol-040-fixed-fz-sc 1s] gr 71 fn 82 best 12383.2554 maxgr 0.124
+[yft-pol-040-fixed-fz-sc 1s] gr 76 fn 87 best 12383.2548 maxgr 0.0733
+[yft-pol-040-fixed-fz-sc 1s] gr 81 fn 92 best 12383.2544 maxgr 0.105
+[yft-pol-040-fixed-fz-sc 1s] gr 86 fn 97 best 12383.2541 maxgr 0.0247
+[yft-pol-040-fixed-fz-sc 1s] gr 91 fn 102 best 12383.2539 maxgr 0.0172
+[yft-pol-040-fixed-fz-sc 1s] gr 96 fn 107 best 12383.2538 maxgr 0.0154
+[yft-pol-040-fixed-fz-sc 1s] gr 101 fn 112 best 12383.2537 maxgr 0.0182
+[yft-pol-040-fixed-fz-sc 1s] gr 106 fn 117 best 12383.2537 maxgr 0.0172
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+[yft-pol-040-fixed-fz-sc] nlminb: obj 12383.2537 conv 0 it 109 sec 1 max free grad 0.0117
+[yft-pol-040-fixed-fz-sc-restart 0s] gr 1 fn 1 best 12383.2537 maxgr 0.0117
+[yft-pol-040-fixed-fz-sc] restart: obj 12383.2537 max free grad 0.0117 (0 s)
+Warning message:
+In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+Warning messages:
+1: In (function (..., deparse.level = 1)  :
+  number of columns of result is not a multiple of vector length (arg 1115)
+2: In O - P :
+  longer object length is not a multiple of shorter object length
+3: In O - P :
+  longer object length is not a multiple of shorter object length
+[yft-pol-040-fixed-fz-sc] pdHess TRUE eig range 0.361 1.96e+05 (1 s)
+done
+Warning messages:
+1: The model implementation checksum differs from the saved object. 
+2: The model implementation checksum differs from the saved object. 
+[yft-pty-020-fixed-sc] built 19.6s fixed 52 k_re 20 load 4.3
+[yft-pty-020-fixed-sc] start objective NaN
+[yft-pty-020-fixed-sc 0s] gr 1 fn 1 best Inf maxgr NaN
+Warning messages:
+1: In v[port_cpos[pos[vpars]]] <- as.double(unlist(control[vpars])) :
+  number of items to replace is not a multiple of replacement length
+2: In nlminb(obj$par, fn, gr, lower = lo, upper = up, control = ctl) :
+  NA/NaN function evaluation
+[yft-pty-020-fixed-sc] nlminb: obj NaN conv 99 it NA sec 0 max free grad NaN
+Error in if (!fit$capped && gm > 0.001) { : 
+  missing value where TRUE/FALSE needed
+Execution halted
+FITS-POL2-DONE

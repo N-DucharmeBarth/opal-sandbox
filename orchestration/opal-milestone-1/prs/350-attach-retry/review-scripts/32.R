@@ -1,0 +1,11 @@
+suppressPackageStartupMessages(library(opal, lib.loc = "/tmp/lib-fx"))
+for (h in list.files("/home/user/opal/tests/testthat", "^helper-(opal-fit|opal-object|opaka|synthetic|skip)\\.R$", full.names=TRUE)) source(h)
+inputs <- opaka_inputs(); p <- inputs$parameters; p$rdev_y[] <- 0; m <- inputs$map; m$log_sigma_r <- NULL
+y <- opal_obj(inputs$data, p, m, random = "rdev_y", makeadfun_args = list(inner.control = list(maxit = 2L)))
+fit <- withCallingHandlers(suppressWarnings(opal_fit(y, check = FALSE)), message = function(mm) cat("MSG:", conditionMessage(mm), "\n"))
+str(fit$fit$diagnostics$optimisation$attach)
+f <- tempfile(fileext = ".rds"); opal_save(fit, f); opal_clear_cache(); rd <- opal_read(f)
+cat("record survives save/read:", identical(rd$fit$diagnostics$optimisation$attach, fit$fit$diagnostics$optimisation$attach), "\n")
+cmp <- tryCatch(opal_compare(plain = suppressWarnings(opal_fit(small_opal_object(TRUE), check = FALSE)), retried = fit), error = function(e) e)
+cat("opal_compare with a retried fit:", if (inherits(cmp, "error")) paste("ERROR", conditionMessage(cmp)) else "ok", "\n")
+pr <- tryCatch(opal_phase_records(fit), error = function(e) e); cat("opal_phase_records:", if (inherits(pr, "error")) paste("ERROR", conditionMessage(pr)) else "ok", "\n")

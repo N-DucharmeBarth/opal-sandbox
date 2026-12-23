@@ -1,0 +1,10 @@
+31-stage2-e: stage 2 driver e cap 2700 s; n outer 25, n random 260, terminal rdev fixed 8, par_sel fixed 16,19, sigma_R free TRUE; load 1.12
+SE range 0.0233 .. 1.88
+(e) initial Hessian eig 0.282 .. 2.02e+03
+31-stage2-e gr 1 fn 1 118s obj 4031.956844 best 4031.956844 maxgr 19.1 proj 19.1 sigma_R 0.6000
+31-stage2-e gr 2 fn 3 231s obj 4029.900720 best 4029.900720 maxgr 13 proj 13 sigma_R 0.6502
+(e) it 1 step 0.5 f 4031.956844 -> 4029.900720
+31-stage2-e gr 3 fn 8 490s obj 4029.760861 best 4029.760861 maxgr 110 proj 110 sigma_R 0.6562
+(e) it 2 step 0.0625 f 4029.900720 -> 4029.760861
+31-stage2-e gr 4 fn 14 860s obj 4029.682893 best 4029.682893 maxgr 232 proj 232 sigma_R 0.6624
+(e) it 3 step 0.0299 f 4029.760861 -> 4029.682893

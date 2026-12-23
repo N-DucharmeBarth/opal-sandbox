@@ -37,7 +37,7 @@ Local, four cores, R 4.6.2, MiB. `base` is `dev` 8e71f5f1.
 
 So under padding RSS alone would fail 21 of 160 pairs, the heap alone 3, and the rule none.
 
-* **`io_yft_data` is not protected.** Its two measures jump together: all 15 rounds read either RSS 65 with heap 130, or RSS 117 with heap 200. The 16% is for a third of rounds reading high, as in the 15 pooled; it was 1 of 10 in one run and 4 of 5 in another. It runs only in the full profile; a failure there should be read against `rounds.csv`.
+* **`io_yft_data` is not protected.** Its two measures jump together: all 15 rounds read either RSS 65 with heap 130, or RSS 117 with heap 200. The 16% is for a third of rounds reading high, as in the 15 pooled; it was 1 of 10 in one run and 4 of 5 in another. It runs only in the full profile; a failure there should be read against `rounds.csv`. The run of `dev` against `dev` at this head shows it: the medians were RSS 117 and heap 200 as base, 66 and 130 as head. It passed; with the sides reversed it would have failed.
 * With `R_GC_MEM_GROW=0` as well, `opaka_setup` reads lower in both measures at one setting of five, so 4 of its 20 pairs would fail the rule. CI does not set it.
 
 **Through `dev/run-benchmark-ab.R`** (five rounds, seven for `io_yft_setup`): `dev` against `dev` and `dev` against its merge with e52c3cc4 (#383), eight cases, pass.

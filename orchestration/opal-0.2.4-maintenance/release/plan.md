@@ -30,6 +30,7 @@ Not in it: everything from stage 1a (`opal_setup()`, `opal_config()`, imports), 
    * DESCRIPTION 0.2.9000 (not 0.2.4), and a development heading in dev's NEWS above 0.2.4.
    * DESIGN 8.3: a row for the pre-release 0.2.9001 (tag v0.2.9001, from dev, when #320 merges). DESIGN 9: the decision and its reason (several defaults of the new interface change with stage 1b, so results would change twice for users of main; saved fits must show which opal made them).
    * CONTRIBUTING: one sentence on the version scheme.
+   * Cherry-pick ce8436a8 from fork branch `tmp-design-audit-rows` (DESIGN 8.2 rows and section 11 questions; text only).
    * Check that nothing expects dev to have main's version: tests, workflows, stored objects, renv, benchmark baselines, the reference harness, pkgdown's development mode. First look at dev b2fa93c0 (2026-12-23), by search only: `_pkgdown.yml` sets `mode: release`, so the site does not depend on the version; no test or workflow names dev's own version; README names the current release (0.2.3 -> 0.2.4). To test: `R/opal-fit.R:973` compares a saved fit's opal version with the running one, so check what bundled fits say under 0.2.9000.
 
 ## What the user does
@@ -48,7 +49,9 @@ Not in it: everything from stage 1a (`opal_setup()`, `opal_config()`, imports), 
 
 * **Estimated sigma_R in a penalised fit** (from the parent): opal's penalty uses the full number of deviations times log(sigma_R), SS3 the sum of b (SS_popdyn.tpl:62, SS_objfunc.tpl:759), so opal's sigma_R comes out too low. Issue #377. The help of `methot_taylor_ramp()` (which already says that such a fit estimates sigma_R poorly) and of `opal_bias_adjust()` gives the direction: a penalised fit underestimates sigma_R when it is estimated, so fix it where you can. Check the claim on a model before writing it.
 
-Both help sentences go in one separate commit, so that they are easy to change or drop.
+* **`tails = "truncate"`** (from the parent, agreed): a warning in the help of `prep_lf_data()` and `prep_wf_data()` that it pools observed fish outside the size range into the end bins but drops the predicted ones, so the end bins compare different things; `"accumulate"`, the default, is not affected. Check it in the code before writing it.
+
+The help sentences go in one separate commit, so that they are easy to change or drop.
 
 ## Risks
 

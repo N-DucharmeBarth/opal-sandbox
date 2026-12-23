@@ -421,3 +421,98 @@ Open nit (optional, not from this diff): `opal_estimates()` leaves `last.par` at
 estimates, so a user's own `opal_rtmb(fit)$report()` without arguments then reports
 the fit and not the point the user evaluated last. `8b4e0ba8` does the same. Restoring
 `last.par` beside the other two would avoid it.
+
+---
+
+# Fix check 3: `fd7f458c` (Gemini round)
+
+Only the commit on `a2352e67`, against rulings 32 to 39. **Go.** No blocking or should-fix
+finding; three optional nits.
+
+**Correction to the two checks above.** The model I called "random deviations" there
+(`f40`) has fixed effects only. I repeated both checks on a model that does have random
+recruitment deviations (`f41`), and the conclusions hold: at `a2352e67` the table after a
+better point was evaluated equals the fresh one (largest relative difference in an SE
+8e-10; the point had moved by up to 0.92), and at `fd7f458c` my oracle finds no mismatch in
+its 51 rows.
+
+## Nits (optional)
+
+1. **Two lines have no test.** Mutations that `test-outputs-by-name.R` does not catch: the table-unit
+   bounds in `opal_mcmc()`'s warning (`R/opal-mcmc.R:145`, `table_bounds = NULL`), and the
+   start from `fit$fit$last_par_best` (`R/opal-estimates.R`, line removed). Without the second
+   the tested models reach the same modes, so it is a safeguard. MCMC sampling was not run.
+2. **Import of a data list that still counts a removed index.** Drop the rows of one of
+   Opakapaka's two indices but keep `n_index = 2` and both q values, then import: the data-list
+   fit refuses that `cfg` ("1 indices in `cfg`, 2 in the fit"). By reading, `a2352e67` does too, and
+   `opal_setup()` rejects the same configuration. With the full configuration the fit
+   is accepted.
+3. The `io_yft` helper keeps the starting values in `fit$fit$parameters`, and
+   `opal_catchability()` fails on it. Its comment says it is only for outputs that need no
+   model; it could also say that `fit$fit$parameters` is not the optimum.
+
+## 1. Rulings
+
+| Ruling | Result |
+| --- | --- |
+| 32, K multiplier ages | met: names from the engine's ages, other ages refused |
+| 33, `cfg` checks | met: see point 2 |
+| 34, double years | met |
+| 35, duplicate labels | met: `Long (LL1)`, `Long (PS2)`, `Purse`, in OSA too; the error lists ids and labels |
+| 36, `fishery` numbers | met: 0, 1.5, 99, `NA`, empty are errors, for a legacy fit also 9, 1.5 and empty |
+| S3, S4 | met (read) |
+| 37, tests | met: `test-outputs-by-name.R` 63 s here for 44 tests; see point 4 |
+| 38, `sdreport` | met: see point 3 |
+| 39, bounds | met: `PS2:l50 (par_sel[2]) at its upper bound (52 cm, engine value -0.336067)`; `metrics$at_bounds` stays on the engine scale |
+| N1 to N4 | met: two strip lines unless a fleet and time has several samples, legacy panels unchanged; `NA` SEs; versions in use; catalogue test |
+
+## 2. No fit is refused its own configuration
+
+`opal_estimates(fit, cfg)` was accepted for each of these, and where it applies also with the
+record dropped:
+
+| Fit | Cases |
+| --- | --- |
+| K multipliers (io_yft import) | all fixed (as supplied), partly fixed (8 rows, ages 0.75 to 2.5), all estimated, ages stored as double |
+| Data carry `k_mult_ages`, multipliers absent or empty | cannot be fitted: the engine stops with "must have the same length", as data list and as import. `k_mult_ages = integer()` is accepted |
+| Synthetic configurations | annual, half-year, quarterly and monthly steps; January start, and July start except annual, which this engine does not run with annual data; an `opal_setup()` or `init_from()` result as `cfg` |
+| Observations removed | first rows, a whole index, the first block of a split q, every index row |
+| Split q | by blocks and by seasons; the unsplit `cfg` is refused |
+| Imports | opakapaka, baseline and io_yft, as data-list fit and as configured fit; wcpo_bet, configured fit only; `min_age` missing or 0; no `n_index`; `ts` as double |
+| Stored | five fits saved by `dev`, the bundled fit |
+
+## 3. `sdreport` and state
+
+Fits with random deviations: `f41`, a data-list model at its start and fitted, and
+Opakapaka. The cached objective was evaluated at 8 random points up to
+sd 0.3 (6 points up to sd 0.05 for Opakapaka, whose run hit my time limit) before each call:
+
+* `sdreport = NULL`: the same SEs as a fresh objective.
+* A user's `sdreport(opal_rtmb(fit), par.fixed = fit$fit$opt$par)` is always accepted. Its modes
+  differ by at most 4e-9 (relative), far inside the 1e-6 tolerance.
+* All six stored points (`last.par` and the others) are identical before and after. This also
+  closes the nit of the second check.
+* A saved and reread fit gives the same SEs (not reached for Opakapaka).
+
+## 4. Moved tests
+
+No assertion is lost. Those that moved have an equivalent on the small model, and the
+at-bound test is stronger: it now has a parameter that is held. For the outputs
+that the remaining `io_yft` tests use (`opal_estimates()` with and without `cfg`, `summary()`'s
+bounds, labels, the record) the hand-made object gives the same as one from `opal_attach_fit()`
+with the same optimum.
+
+Mutations, run against `test-outputs-by-name.R`: 16 of 18 caught (the other two are nit 1). They
+cover the multiplier names and `cfg` check, `min_age`, the observation pairs and their
+subset rule, recorded versions and settings, the modes, the restored state, `NA` SEs, bounds in
+table units, double years, versions in use, fleet numbers, duplicate labels and the strip row.
+
+## 5. Values
+
+Between `a2352e67` and `fd7f458c`, with tolerance 0: identity, estimates tables and catchability
+of six stored fits; and, for a new configured fit, the data, bounds, objective, gradient,
+optimum, estimates, OSA residuals and composition data. All identical. The only
+difference is `NaN` SEs that are now `NA`.
+
+`outputs-by-name`, `plots-configured`, `spec-348-arguments` and `setup-catalogue` pass at
+`fd7f458c` (88 tests, 0 failures, 6 skips). Not run: the full suite and `R CMD check`.

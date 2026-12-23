@@ -162,6 +162,8 @@
 
 * 2026-12-23: #369 full suite at a175fbee (dev b2fa93c0): 114 files 1577 tests pass 15459 fail 0 err 0 skip 29 warn 44.
 
+* 2026-12-23: #369 fix check: no blocking finding, 1 should-fix (imports whose sizes were scaled before the import), nits (`fix-check-triage.md`). Worker D does them; then the reviewer looks at A only.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

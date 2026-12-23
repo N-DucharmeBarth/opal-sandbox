@@ -227,3 +227,46 @@ Yes, the shorter form is clearer. For `io_yft_obs` the message is 1,126 characte
 5. **Documents.** The CONFIG-SPEC row, NEWS and `pr-draft.md` agree with the code. The PR text states exception B, and that the full suite and R CMD check were not rerun on this head: update that sentence when your run is done.
 
 Tests: `setup-start-messages` 46, `spec-369-dm-rounding` 24, `spec-368-composition-no-catch` 10, `bias-adjustment-config` 4, `opal-setup-catalogue` 4: 0 failures, 0 errors, 0 skips. Not run: the full suite and R CMD check.
+
+# Check of the Gemini fixes, head a175fbee (base b2fa93c0)
+
+**Nearly clean: no blocking finding, 1 should-fix, 5 nits.** Nothing that set up before stops, and no number changes.
+
+## Findings
+
+**A. Should-fix, verified. For an import whose sizes were scaled or capped before the import, the message promises what its sizes call cannot do.** `R/composition-schemes.R:475-494` (`sizes`, the calls, "(run both: one alone does not help)"), `R/opal-legacy.R:1817` (`stored`).
+The import's table then holds the scaled counts and `var_adjust` is 1. The printed `weights(..., var_adjust = 1, n_cap = NA)` changes nothing. Only theta is freed, on the scaled sizes: the "one alone" that the message says does not help.
+
+| Import (`prep_lf_data()`, theta fixed) | Median sizes before | After both calls | Message after |
+| --- | --- | --- | --- |
+| counts scaled before preparation | 2.3 / 1.2 | 2.3 / 1.2, theta free | still there, now without a call |
+| whole counts, `lf_cap = 5` | 5 / 5 | 5 / 5, theta free | still there |
+| whole counts, `lf_var_adjust = 50` | 2.3 / 1.2 | 115 / 60, theta free | gone |
+
+With theta already estimated in the first import, the sizes call is printed alone and does nothing.
+The text does not say that the table may hold scaled counts. The tests cannot see this: `expect_way_out()` compares the sizes with the table's counts, not with fish measured.
+Suggested: print the sizes call only where it changes something, and for an unchanged import say in words that sizes scaled or capped before the import must be replaced by the fish measured in `cfg$data$compositions`; `weights()` cannot restore them. Reproduction: `r.R` in the scratch directory `/tmp/claude-0/s/191430816612/scratchpad/r4/`.
+
+**B. Nit, verified. Removing the cap also changes fleets that are not named, and only a code comment hints at it** (`R/composition-schemes.R:484`, "all fleets share one cap"). With `n_cap = 5` and only `a` named, `b` goes from 5 to 1000 fish, with its theta still fixed. Suggested comment: "removes the cap for all fleets, also those not named".
+
+**C. Nit, verified. A fleet that shares theta is freed without a word.** `b` not named, `var_adjust` 20: theta is now estimated jointly from `a` at 100 and `b` at 50 (scaled down). Setup works. It also works when the sharer has no samples or `use = FALSE` (one free theta). A comment on the call would do: "with the fleets that share it".
+
+**D. Nit, verified. "(run both ...)" is also printed above three calls** (with the cap line). "run all, in order" fits every case.
+
+**E. Nit, verified. `var_adjust` below 1.** The sizes call lowers the size (6 to 3) and the message stays. The advice is right, but it does not cure the rounding.
+
+**F. Nit, read only.** The header comment of `.opal_dm_rounding()` has a broken wrap ("NULL when / the / component", `R/composition-schemes.R:360-362`).
+
+## The points asked
+
+1. **Rule: right.** My own calculation on `io_yft_obs` gives the same fleets and the same printed figures: 11 of 16 at `var_adjust` 1 (`fishing_gi_4` 46.2%, the lowest named; `fishing_other_1` 23.9%, the highest not named), and all 16 at 5. The tests for 5 of 20, 5 of 21, exactly 5%, left-out samples and all left out pass, and fail when the rule is altered. No help, spec, NEWS or code text still states the median rule.
+2. **Printed calls: work** (setup runs, theta estimated for the named fleets) with theta rows present, absent for some or all, shared, and shared with one absent; default preset, legacy import unchanged and edited; a cap; a cap added to an import; theta estimated already for some or all. Sizes become the table's counts; see A for when those are not fish. For weights I ran only the import without `log_wf_tau`; the other weight cases rest on the PR's tests, which pass.
+3. **Side effects:** A, B, C.
+4. **Gemini 2 to 9:** done as in the triage. 2, 3, 4 and 6 have tests that fail when the fix is undone. 5.1, 8 and 9 are in the text. 7: I did not check each `skip_on_cran()`.
+5. **No change:** `io_yft_obs` data, map and objective (18391.8513052806) have the values of the earlier rounds; the Opakapaka import with `lf_var_adjust = 50` has the same data, map, objective (66185.9123058796) and gradient at base and head. 324 damaged lists: the same 258 set up at both. 400 random preparation calls: identical.
+6. **Message:** clear and true in the forms I printed, apart from A to D. The direct form is right.
+7. **Tests:** the changed expectations in the spec tests follow from the user's rule only. `test-setup-start-messages.R` 365 expectations, `test-spec-369-dm-rounding.R` 133, `test-opal-legacy.R` 963: 0 failed, 1 skip (extended test).
+   Of 17 mutations, 14 are caught. Not caught: the constant at 0.24 (harmless: no test case lies between), `any(capped)` dropped from `sizes` (`R/composition-schemes.R:475`), and the `group == "all"` filter. The last 16 ran against the rounding tests only, not the full files.
+8. **Documents:** help, CONFIG-SPEC row, NEWS entry and `pr-draft.md` match the code. They need A too: CONFIG-SPEC says "or possibly applied to stored fields". The simulation figures in `pr-draft.md` are Gemini's, as it says; I did not rerun them.
+
+Not run: the full suite, R CMD check, and the fits after the printed calls.

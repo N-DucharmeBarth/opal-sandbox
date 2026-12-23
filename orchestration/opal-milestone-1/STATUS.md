@@ -1013,3 +1013,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 05:47Z USER asked for the readability refactor of the configuration and fitting code. It was in gap-routing.md only (coverage.md row 132: missing in DESIGN); now in OPEN-ITEMS. Issue draft offered, for after stage 1b.
 - 2026-12-23 05:55Z USER gave the Gemini review of #297: 2 blocking, 6 should-fix, 4 nits, 3 questions; all accepted (prs/297-form-registry/triage.md), B1 reproduced (also on dev). Readability issue drafted (39) with what #297 showed; with the user.
 - 2026-12-23 USER: the readability draft reads ok; asked who the newcomer is. Draft now says: a fresh Claude session for the inventory, and a person (user or a colleague who knows R but not the code) for a few tasks, whose experience counts.
+- 2026-12-23 USER posted the readability issue: #378 (after stage 1b, no milestone yet). For DESIGN section 8.2 with the next documentation change.

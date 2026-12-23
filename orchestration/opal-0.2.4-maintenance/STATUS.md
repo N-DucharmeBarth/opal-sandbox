@@ -208,6 +208,10 @@
 
 * 2026-12-23: DECISION (user, through the parent): 0.2.4 is released as soon as it is ready; NEWS gets the date of the hand-over. Commands for the whole order in `release/user-commands.md`.
 
+* 2026-12-23: main-into-dev, code part done on `mid-content` 8d7ec16f: suite with extended tests 16580 passed, 0 failed, 13 skipped; no result changes; dev's `opal_model()` is textually that of 0.2.4 (after #297).
+* 2026-12-23: DECISION (orchestrator): dev gets `main`'s fallback for legacy fits whose map fixes random deviations. It replaces the ruling G2 of 2026-12-22 ("stops with an error"), which missed that such a fit can return other values without a warning. Home: the PR text of main-into-dev-0.2.4 and CONFIG-SPEC section 9.
+* 2026-12-23: under 0.2.9000 every legacy fit would warn about its version; removed where the model code is the same (208cfddf). README on dev says "current release 0.2.3": update in the merge.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

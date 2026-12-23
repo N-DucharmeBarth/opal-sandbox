@@ -7,7 +7,6 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | Item | Done when |
 | --- | --- |
 | Gemini review of #369 (21607e32), started 2026-12-23; the 5% limit of its message | report pasted; decided |
-| Version number of `dev` and of the stage 1a pre-release (decided 2026-12-23: a pre-release from `dev`, not a release from `main`). User suggested 0.2.5; proposed 0.2.9000 now and 0.2.9001 for the tag, so that 0.2.5 stays free for a maintenance release | user confirms; set in `main-into-dev-0.2.4`; DESIGN sections 8.3 and 9, CONTRIBUTING |
 | What blue shark needs in April from the initial state over one cycle (stage 9) and MSY for two sexes | decided after 0.2.4 (DESIGN section 11) |
 | Credit audit of existing opal code (below): scope | proposed by the orchestrator, agreed |
 
@@ -19,6 +18,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | **#320 starts as soon as #348 is merged**, whatever the date (user, 2026-12-22): replication on the finished interface; closes stage 1a | first runs in `replication/` | milestone 1 closed |
 | Benchmark baseline refresh: several measures improved beyond tolerance | CI messages on `dev` | decided and, if needed, run |
 | Small, from the reviews of 376: the second attach error of a random-effects fit has no class; `*_at_bounds` warnings lack `opal_condition`; the catalogue test should cover every condition id | `prs/config-spec-wave-3/triage.md` | done with #348 or posted |
+| Versions (user, 2026-12-23): `dev` 0.2.9000 from the `main-into-dev-0.2.4` PR; stage 1a is a pre-release from `dev`, 0.2.9001, tag `v0.2.9001`, when #320 merges; next `main` release 0.3.0 after stage 1b; 0.2.5 and up stay free for maintenance | 0.2.4 orchestrator told | in DESIGN sections 8.3 and 9 and CONTRIBUTING; tag made |
 | #320 gaps and the remaining part 1 findings as issues of the last stage 1a wave: sorted while #348 runs | `replication/summary.md`, `handover-review/report-part1.md` | posted or marked as covered |
 | Engine report and shared document repeat the wrong #364 attribution and have a stray comma in the intro | `engine-study-plan.md`, Claude Doc | both corrected |
 | Board dates of #340 (reference fits by 12 February, before #309) | `schedule/dates.tsv` changed | `set-dates.sh` run by the user |

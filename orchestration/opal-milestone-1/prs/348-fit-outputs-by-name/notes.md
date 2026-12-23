@@ -61,3 +61,22 @@ On a0eefdbb:
   stored before the calendar columns still plots). The catalogue test fails
   there only on its `composition_argument` expectation.
 * The tests added for the rulings were not run against `dev`.
+
+## Rulings 21-24 (after a0eefdbb)
+`tmp-348-review-fixes` 8b4e0ba8 (the PR branch stays at a0eefdbb): ruling 23,
+`B0` has the unit mass x count only with default fecundity and no user
+spawning potential, else `NA`; test added. The two `B0` matches in
+`test-selectivity-units.R` are back to no unit (opaka's fecundity is the
+user's). Checked: `selectivity-units`, `outputs-by-name` and the catalogue
+tests, 248 expectations, 0 failed. Full suite, `R CMD check` and benchmarks
+not rerun on this head. This replaces the `B0` unit decision above.
+
+Noted, not changed: `plot_biomass_spawning()` (`R/plots.R`, about line 540)
+labels "Spawning output (<mass x count>)" whatever the fecundity.
+
+Tests of rulings 11-20 against `dev` (b2fa93c0): `test-outputs-by-name.R`
+with this head's file, 18 of 21 tests fail or error there. The three that pass
+are the guards: age names are not slots of length selectivity; `sdreport =
+FALSE` and `summary()` do not evaluate the model; an OSA table stored before
+the calendar columns still plots. Most fail because `dev` lacks the columns
+or functions, so this does not isolate each ruling.

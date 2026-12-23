@@ -1,7 +1,7 @@
 # Project 1 Status (2026-12-22). In progress = a worker is running or a PR is open (user rule). Run as N-DucharmeBarth-NOAA.
 set -u
 O=N-DucharmeBarth-NOAA; P=1; R=N-DucharmeBarth-NOAA/opal
-INPROG="297 369 348 379 338"
+INPROG="297 369 348 379 338 377"
 TODO="340 320 380"
 gh project field-list $P --owner $O --limit 100 --format json --jq '.fields[] | select(.name == "Status") | .id' | tr -d '\r' > f.txt
 gh project field-list $P --owner $O --limit 100 --format json --jq '.fields[] | select(.name == "Status") | .options[] | "\(.name)\t\(.id)"' | tr -d '\r' > o.txt

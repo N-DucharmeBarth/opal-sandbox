@@ -15,3 +15,4 @@ Additions to `design.md` since it was accepted. For the worker and the spec-test
 4. **October start with annual rows** equals the same model started in January with its dates shifted.
 5. **Allocation**: `opaka_setup` must stay below 1.10 times the committed baseline, without a baseline refresh or a label.
 6. **ENGINE-SPEC, in this pull request's documentation commit** (the orchestrator gives the text): #380, #377 decided, and the comments of 2026-12-23 on the later issues.
+7. **Truncate warning (#380, PR 386) when `inputs` is `NULL`** (rebase check of part 1): setup does not give `setup_truncate_tails` for a model that only the new engine can run. Under the default preset the new engine drops these fish on both sides, so say in the notes what such a model should be told, if anything.

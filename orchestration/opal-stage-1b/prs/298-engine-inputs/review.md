@@ -204,3 +204,28 @@ At ad8da334: the captures, edits and allocation profile of the first round; the 
 * **One sentence to correct in `pr-draft-min-age.md`** ("Numerical impact"): "All other models keep their objective and gradient exactly" is not true with selectivity at age, which reads `min_age`. In 18 such models without multipliers and with a rounded `min_age`, the objective moves by up to 2e-13 and the gradient by up to 4e-14. Write "to rounding (2e-13 or less)".
 * The corrected parts of `pr-draft.md`, `notes.md` and the Gemini prompt are accurate.
 * **Not run:** the test suites, R CMD check, the reference tests, B7 and M3, and the memory cases at these two heads.
+
+## Rebase check: fb360819 on 59bd47ab
+
+**Ready. No blocking or should-fix finding.** One small addition to the PR text and one note for #301.
+
+**1. Resolutions: right.** Of the nine commits, only the third, fourth and sixth differ from 28dbb6b5, and only in surrounding lines and the resolved ones. `opal_setup()` keeps both `sel_versions` and `context`. `test-opal-setup-catalogue.R` keeps dev's `setup_truncate_tails` and the three new ids.
+
+**2. Interactions: no error found.**
+
+* **Models that only the new engine can run** (no length bins; mortality at length with as many bins as age classes): setup, `print()` and the stop in `opal_obj()` work. `setup$names` is an empty record: no origins, and no index versions although the model has an index. Nothing reads it, because `opal_obj()` stops first.
+* **Names of K multipliers:** in nine models with 1, 2, 4 and 12 month steps, every label has the right age, index and value. On dev the ages in the labels are right too, but six of the nine models are wrong: four show wrong multipliers (for `min_age` 5/12: 0.6, 1.5, 1.5 instead of 0.6, 1.5, 1.3; the same with 5 steps of 4 months; 0.6, 0.6, 1.5 with index 2 to 4 or `min_age` 14/12), and two stop in setup (`min_age` 7 steps, by 1 or 2 months).
+* **Truncate warning:** same text and record as on dev when `inputs` are made. When `inputs` is `NULL` it is not given: the same model warns with mortality at age and says nothing with mortality at length. Dev stopped for that model, so nothing is lost, but part 2 or #301 must bring it.
+* **Same results:** my 439 captures and 87 K multiplier models are identical to those of 28dbb6b5, and so are the imports edited with a verb. Against 59bd47ab, three captures differ, the same three as before the rebase, all intended; `setup$names` and `sel_versions` are identical in the others.
+* **Repeated helpers:** none that needs a change now. `.opal_names_record()` finds the origin of each engine element through the adapter's slots. `.opal_engine_parameter_rows()` already has vector, position and table row, so #301 can take the origin from there.
+
+**For #301:** `setup$names` and `setup$sel_versions` both come from the adapter's context. They must come from the new tables when `opal_obj()` uses the new engine, or models without length bins lose their labels.
+
+**3. The K multiplier commit** is unchanged (`=` in the range-diff).
+
+**4. `pr-draft.md`.** The text on K multipliers, the NEWS entry and "Numerical impact" agree with what I found. To change:
+
+* "Not every error is reported yet ...": add that the warning about `tails = "truncate"` is not given for these models either.
+* "Checks", with the new base: "The last commit, fb123e17, came after" is no longer true; the last commit is the K multiplier fix, fb360819.
+
+**Ran at fb360819:** the comparisons above, and the 14 test files on the new tables, the setup catalogue, the length grid, #348 and #380: 3,850 checks, no failures, no skips. **Not run:** the full suite, R CMD check, the reference tests, B7, M3, and memory.

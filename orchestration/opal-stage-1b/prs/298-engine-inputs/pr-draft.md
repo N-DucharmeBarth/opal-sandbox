@@ -20,7 +20,7 @@ Models still run on the 0.2.0 engine, and no model that ran before changes, exce
 Please check these in particular:
 
 * **Two routes to the same numbers.** The tests compare every table here with the 0.2.0 inputs, which other code makes from the same configuration. They share the unit, prior and selectivity conversions, so an error there would not show.
-* **Not every error is reported yet for the two kinds of model that `opal_obj()` cannot run.** The old engine's data preparation does not see them, so missing `timing` rows for catch pass setup until part 2 builds the events.
+* **Not every error is reported yet for the two kinds of model that `opal_obj()` cannot run.** The old engine's data preparation does not see them, so missing `timing` rows for catch pass setup until part 2 builds the events, and the warning about `tails = "truncate"` (#380) is not given.
 * **K multipliers and `min_age`.** The index of a K multiplier counts from the model's first age, but the ages of growth start at one step. The rule is now in `ENGINE-SPEC.md` section 3 and tested with `min_age` 0.
 * **Two checks no longer hide errors.** The message about a length grid that is too short and the check of natural mortality at the last age used to skip themselves when something failed. They now read the new tables, and an error stops setup.
 * **The ages in the reference-age errors.** Growth counts its ages from one step whatever `min_age` is (#360). Opakapaka has `min_age` 0, so the error lists 1 to 44 years for a model whose classes are labelled 0 to 43.

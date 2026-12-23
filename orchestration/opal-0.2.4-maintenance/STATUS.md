@@ -158,6 +158,8 @@
 
 * 2026-12-23: at the parent's request the port to `main` starts before #369 merges: worker R (Opus), branch `release-0.2.4`, brief `release/port-brief.md`. #369's direct-call message is added last; the version commit waits for the parent's word.
 
+* 2026-12-23: #369 Gemini fixes and quarter rule done at tmp-369-gemini-fixes a175fbee (all findings reproduced, none wrong; extended tests of 7 files 0 failed). The quarter rule names one fleet more, `fishing_gi_4` in `io_yft_obs` (46% of its samples). Fix check by reviewer D and full suite running.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

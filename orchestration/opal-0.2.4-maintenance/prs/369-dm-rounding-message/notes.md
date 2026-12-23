@@ -64,3 +64,26 @@ Difference from the brief (NP swordfish 9-58% and 2.0-3.1%): by-fleet.R read obs
 * List: "Affected (median sample size, median share of fish lost): name (5, 11%)"; left-out samples in words; the share legend only if a share is shown.
 * Spec tests (test-spec-369-dm-rounding.R): no match needed changing. My own tests: matched strings follow the new list, calls and direct advice; the printed-call tests take the assigned cfg.
 * Tests on 21607e32: see pr-draft.md. Full suite and R CMD check not rerun there.
+
+## Gemini review and the quarter rule (branch tmp-369-gemini-fixes, base b2fa93c0)
+
+Each finding was reproduced on 1ce4461f before it was fixed (5 and 7-9 are text or test matters).
+
+| Finding | Reproduced | Fix |
+| --- | --- | --- |
+| 1 theta call | yes: rows absent -> opal_verb_unknown_parameter; partly absent -> f2 silently skipped; shared -> opal_setup_share_conflict | weights(target = named, distribution = DM, var_adjust = 1, n_cap = NA) first, which adds missing rows; parameter_values() on the named fleets and every fleet sharing their theta |
+| 2 short removal_switch_f | yes: no message; split() warning | NA flag = not removed |
+| 3 n_lf = 0 | yes | no message unless n_lf / n_wf > 0 |
+| 4 import without log_wf_tau | yes: no theta advice | estimated only where the parameter exists and the map does not fix it |
+| 5.1, 5.2 | text | sentence in the comment and CONFIG-SPEC; tolerance stated |
+| 6 two digits | yes: "5%" for 5.04% | three digits |
+| 7 skip_on_cran | - | removed from the import tests |
+| 8, 9 | text | "fitted fisheries with samples"; bins wording |
+
+* Found while testing: var_adjust divides the sample size, so sizes are scaled down where var_adjust > 1 (or a cap is set).
+* A cap in the table is one value per component: the message then prints a first call that removes it for all fleets.
+* A default configuration has no weight grid on this engine, so weight compositions are tested on the legacy preset only.
+* Quarter rule (decision of the user, 2026-12-23): count rule, constant .opal_dm_rounding_samples <- 0.25.
+* Rules compared (1ce4461f code against the new): io_yft_obs: the quarter rule also names fishing_gi_4 (46% of 52 samples lose more than 5%); all others equal. opaka_lf, wcpo_bet_wf: none under both. wcpo_bet_lf: fishery 9 for its left-out sample under both. Opakapaka import: fleet_1 and fleet_3 under both.
+* Engine inputs, objective and gradient identical() to b2fa93c0 (io_yft_obs default, Opakapaka DM import). The fit after the printed calls converges (theta 774, 50).
+* Mutations: each of theta sharers, missing-row sizes, sizes call, cap line, NA flags, n_ condition, missing parameter, three digits, left-out excluded, the fraction, >=, the 1e-8 tolerance fails a test when undone.

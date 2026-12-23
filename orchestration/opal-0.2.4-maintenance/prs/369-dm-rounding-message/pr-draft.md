@@ -7,14 +7,18 @@ opal fits the Dirichlet-multinomial to whole-number counts. For small or scaled-
 ## Changes
 
 - One message (`opal_setup_dm_integerization`) per composition component and call, when the Dirichlet-multinomial is used and, for a fitted fleet:
-  - the median over its samples of the share of a sample in bins that hold fish before rounding and none after it is above 5%, or
+  - at least a quarter of its samples that are not left out lose more than 5% of their fish, in bins that hold fish before rounding and none after it (a count; exactly 5% does not count; decision of the user, 2026-12-23), or
   - a sample is left out because its size rounds to 0.
-- The bins are those the likelihood reads. "Hold fish" is before `addtocomp`. The median sample size is the effective size (after `var_adjust` and the cap) before rounding, over all the fleet's samples.
-- It names the affected fleets, says only what applies to them, and gives the ways out: the number of fish measured as the sample size (`var_adjust` 1, and no cap where one is set or may have been applied), combining bins of the composition data (only with a fleet above 5%), or the multinomial. It replaces the count of left-out samples.
-- Where the weight theta of a named fleet is fixed (imports, the legacy preset), `opal_setup()` prints the `parameter_values()` call that estimates it. A direct call says to estimate `log_lf_tau` / `log_wf_tau` only for the fisheries with samples (NA in the map for the others); `get_map()` fixes them all.
-- Printed calls assign their result (`cfg <- ...`) and tests run them. One can stop, with a clear error: where a fixed theta is shared with a fleet that the message does not name.
+- The bins are those the likelihood reads. "Hold fish" is before `addtocomp`. The message gives, for each fleet, the median sample size (the effective size after `var_adjust` and the cap, before rounding, over all its samples), the share of samples that lose more than 5%, and the median loss of those samples. The fraction, a quarter, is one constant (`.opal_dm_rounding_samples`).
+- It names the affected fleets, says only what applies to them, and gives the ways out, each on its own line:
+  - the number of fish measured as the sample size, with theta estimated (the two belong together: one alone does not help, or makes it worse);
+  - combining bins of the composition data (only with a fleet named for the fish its samples lose), which helps but does not cure it where `var_adjust` or a cap has scaled the sizes down;
+  - the multinomial, which `var_adjust` is meant for.
+  It replaces the count of left-out samples.
+- `opal_setup()` prints the calls, to be run in order: `weights(..., target = <named fleets>, distribution = "dirichlet_multinomial", var_adjust = 1, n_cap = NA)`, where `var_adjust` is not 1, a cap is or may be set, or a theta row is missing (`weights()` adds it); then `parameter_values()` for theta, where it is not estimated, with every fleet that shares a named fleet's theta as target. Where the table has a cap, a call that removes it for all fleets comes first, since the cap is one value per component. Tests run the calls, then `opal_setup()`, and check theta, the sample sizes and that the message is gone.
+- A direct call gives its own arguments and says to estimate `log_lf_tau` / `log_wf_tau` only for the fitted fisheries with samples (NA in the map for the others); `get_map()` fixes them all.
 - What the numbers are is said once, then only the numbers for each fleet.
-- The check reads the prepared fields with `opal_model()`'s fallbacks. Where fields are missing or do not fit together there is no message, never an error.
+- The check reads the prepared fields with `opal_model()`'s fallbacks. Where fields are missing or do not fit together, or the component has no samples, there is no message, never an error. `addtocomp` is taken out at the value the data list states (1e-8 where it has none), which assumes that is the value added.
 - It comes from `opal_setup()` (also for an unchanged import, from the stored fields) and from direct `prep_lf_data()` / `prep_wf_data()` calls. A direct call names fleets by number and gives the ways out as its own arguments.
 - One helper computes it from the prepared fields for both routes. A list whose switch is set to the Dirichlet-multinomial by hand and passed straight to `opal_obj()` is not checked. The data list has no new field.
 - Help for `weights()`, `prep_lf_data()` and `prep_wf_data()`; CONFIG-SPEC section 9.
@@ -25,21 +29,21 @@ None. For Dirichlet-multinomial models that get the message (`io_yft_obs` with t
 
 ## Verification
 
-R 4.6.2, at the head 21607e32 on `dev` 1e212697.
+R 4.6.2, at the head a175fbee on `dev` b2fa93c0.
 
-- Full test suite (`NOT_CRAN=true`): 15,303 expectations passed, 0 failed, 29 skipped, 9 of them the comparisons with opal 0.2.1 (#307), which need that version installed.
-- R CMD check without tests, manual and vignettes: 0 errors, 0 warnings, and the 2 NOTEs of `dev`.
-- With the extended tests on, at 15c67344 (one commit earlier, on `dev` 2156b980): `test-opal-setup.R` (769 passed, 1 skipped) and `test-opal-legacy.R` (945 passed), 0 failed.
-- Opakapaka import: following the message (`var_adjust` 1 and the printed call) the fit converges with theta estimated for both fleets (fixed at 0.1 before).
-- `test-spec-369-dm-rounding.R`: 24 tests written from the specification without the code. One expectation changed: a left-out sample alone no longer expects "narrow" or "combine".
-- New tests in `test-setup-start-messages.R`: by fleet for both triggers, one of several fleets, the silent cases (exactly 5%, multinomial, Dirichlet, unused fleet, whole fish), `addtocomp`, the direct LF and WF calls, the message's three cases, the cap, an unchanged import, an import without `lf_n_fi` / `wf_n_fi`, missing or mismatched fields, and the printed calls.
-- Four matched texts in two existing tests changed from the old wording ("integerization") to the new one.
+- With the extended tests on: `test-setup-start-messages.R` (365 expectations passed), `test-spec-369-dm-rounding.R` (133), `test-opal-legacy.R` (963), `test-opal-setup.R` (769), `test-prep-lf.R` (486), `test-prep-wf.R` (590, 27 warnings) and `test-opal-setup-catalogue.R` (12); 0 failed, 0 skipped. The full suite was not rerun at this head.
+- R CMD check without tests, manual and vignettes: 2 NOTEs (hidden `.git` / `.renvignore` files; `tail` not imported).
+- `io_yft_obs` with the default configuration and an imported Opakapaka model: engine inputs, objective and gradient identical to `dev`. After the printed calls the Opakapaka fit converges with theta estimated for both fleets.
+- `test-spec-369-dm-rounding.R`: written from the specification without the code. Changed since: a left-out sample alone no longer expects "narrow" or "combine", and the tests of the median rule now test the count rule.
+- Tests in `test-setup-start-messages.R` cover the rule at its limits, the silent cases, the printed calls (rows absent, partly absent or shared, a cap, names that need quoting, the default configuration, an unchanged and an edited import, an import without `log_wf_tau`; weights on the legacy preset, since a default configuration has no weight grid yet), short removal flags, components without samples, and missing or mismatched fields.
 
-Data checked on the package's own preparation: `io_yft_obs` flags 10 of 16 fishing fleets (median share lost 6% to 40%); `opaka_lf` and `wcpo_bet_wf` none; `wcpo_bet_lf` fishery 9 (one of 88 samples left out).
+Data checked on the package's own preparation: `io_yft_obs` names 11 of 16 fishing fleets (46% to 100% of their samples lose more than 5%); `opaka_lf` and `wcpo_bet_wf` none; `wcpo_bet_lf` fishery 9 (one of 88 samples left out). The median rule of an earlier draft differed only in not naming `fishing_gi_4`.
+
+An external review (Gemini) simulated a fleet of 40 samples of 200 fish on 20 bins with true theta 20, fitting a mean and SD. With the sizes scaled down to 5 the fitted SD was 14% too small; estimating theta alone did not help (14%), and the full sizes with theta fixed at 1 gave an SD 37% too large; full sizes with theta estimated were unbiased. Combining bins 4 to 1 left the SD 5% too small. These figures are the reviewer's and were not rerun.
 
 ## NEWS
 
-- With the Dirichlet-multinomial, opal now says for which fleets rounding to whole counts noticeably changes the composition samples (more than 5% of the median sample in emptied bins, or samples left out), and how to avoid it. No result changes (#369).
+- With the Dirichlet-multinomial, opal now says for which fleets rounding to whole counts noticeably changes the composition samples (at least a quarter of the fleet's samples lose more than 5% of their fish in emptied bins, or samples are left out), and how to avoid it. No result changes (#369).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

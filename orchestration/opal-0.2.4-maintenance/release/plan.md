@@ -30,7 +30,7 @@ Not in it: everything from stage 1a (`opal_setup()`, `opal_config()`, imports), 
    * DESCRIPTION 0.2.9000 (not 0.2.4), and a development heading in dev's NEWS above 0.2.4.
    * DESIGN 8.3: a row for the pre-release 0.2.9001 (tag v0.2.9001, from dev, when #320 merges). DESIGN 9: the decision and its reason (several defaults of the new interface change with stage 1b, so results would change twice for users of main; saved fits must show which opal made them).
    * CONTRIBUTING: one sentence on the version scheme.
-   * Check that nothing expects dev to have main's version: tests, workflows, stored objects, renv, benchmark baselines, the reference harness, pkgdown's development mode.
+   * Check that nothing expects dev to have main's version: tests, workflows, stored objects, renv, benchmark baselines, the reference harness, pkgdown's development mode. First look at dev b2fa93c0 (2026-12-23), by search only: `_pkgdown.yml` sets `mode: release`, so the site does not depend on the version; no test or workflow names dev's own version; README names the current release (0.2.3 -> 0.2.4). To test: `R/opal-fit.R:973` compares a saved fit's opal version with the running one, so check what bundled fits say under 0.2.9000.
 
 ## What the user does
 

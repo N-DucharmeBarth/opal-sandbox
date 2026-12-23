@@ -171,6 +171,9 @@
 
 * 2026-12-23: #369 ready: 369-dm-rounding-message at 50dbdaaa (dev b2fa93c0); suite 15,500 expectations passed, 0 failed, 29 skipped (9 are the comparisons with opal 0.2.1 of #307, which need that version installed). Reviewer: clean. Sent to the parent.
 
+* 2026-12-23: #369 open as PR 382 (head 50dbdaaa); the parent reads its CI; branch not to move.
+* 2026-12-23: Opus review of the port: nothing blocking, 3 should-fix (Windows checksum, workspace `len_mid`, NEWS on warnings as errors), 6 nits; all accepted (`release/review-triage.md`). Worker R fixes them and prepares #369's message locally.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

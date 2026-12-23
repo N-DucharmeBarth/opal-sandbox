@@ -1,0 +1,82 @@
+# Review of `release-0.2.4` at ac98f987 (base 898a3853, 0.2.3)
+
+**Verdict: ready for the external review after small fixes. Nothing blocking.** Three things to fix, two of them in text. The numbers of 0.2.3 are kept. No call that worked on 0.2.3 stops with an error on 0.2.4, unless the user turns warnings into errors (S3).
+
+"Verified" means that I ran it. Scripts and logs: `/tmp/claude-0/s/191430816612/scratchpad/r5/`. #369 and the version/NEWS/README commit are missing on purpose and are not reported. I wrote down S1 to S3, N1 and N2 before I read `notes.md` and `news-draft.md`; the text findings about those two files came after.
+
+## Should fix
+
+### S1. On Windows the old checksum is not accepted, and the new test fails there
+`R/opal-fit.R:82-87` (`.opal_text_checksum()`), `R/opal-fit.R:122-130`, `tests/testthat/test-model-signature.R:10`
+
+The checksum is the md5 of a text file written with `writeLines(..., file)`. On Windows this writes CRLF line ends (`?writeLines` says so), so the same `opal_model()` has another checksum there:
+
+| | Linux, macOS | Windows (calculated) |
+| --- | --- | --- |
+| 0.1.5 to 0.2.3 | `2474a488ded56f0666bc51793ce127fb` | `aa398708a97d185c3bed357074a7b8bc` |
+| this branch | `edd474ef83b700dd17ebdd15d6a3bcfc` | `4b96f17387d3a12be2fff771344c4d7f` |
+
+Only the first column is in the list. A Windows user of 0.2.3 who reads their own fits with 0.2.4 therefore gets the warning that this commit is meant to remove, and `expect_identical(current, ...)` fails. CI has no Windows job (`R-CMD-check.yaml:26-28`), so it would not show this.
+
+* Verified on Linux only: I wrote the text with CRLF, put that checksum function into the package, and read an object with the old Windows checksum: "The model implementation checksum differs from the saved object." I had no Windows machine.
+* Reproduce: `sig.R` (checksums), `win.R` (warning).
+* Fix: list both values for `current` and for `earlier`, and compare with `%in%`; the test does the same. Do not change how the file is written: that would change the Windows checksum again.
+
+### S2. `len_mid` from the workspace is used without a warning, but the help and NEWS say that there is one
+`R/length-grid.R:71` (`build && !identical(absent, "len_mid")`), `R/opal-object.R:770-772` (`?opal_build`: "a warning now says so"), `news-draft.md` ("`opal_build()` now warns")
+
+If the data list has both edges but no `len_mid`, and the workspace has a variable `len_mid`, the model uses that variable and says nothing. Leaving the numbers as in 0.2.3 is right. The silence is not: this is the case the warning is for.
+
+* Verified: opakapaka without `len_mid`, with `len_mid <- data$len_mid + 3` in the workspace. The start objective is 67666.732 instead of 67665.472, on 0.2.3 and 0.2.4, with no warning.
+* Reproduce: `b.R`, "ws len_mid shifted".
+* Fix: warn here too. Some models do not read `len_mid` (weight and selectivity at age), so say "the model may read it from your workspace". Otherwise correct the two texts.
+
+### S3. NEWS does not say that the new warnings stop scripts that turn warnings into errors
+`news-draft.md`, "nothing that 0.2.3 built, fitted or read is refused" and "They change no value"
+
+With `options(warn = 2)`, or a call inside `tryCatch(warning = )`, these stop before the fit or the sampling, where 0.2.3 finished:
+* `opal_fit()` with random deviations and an adjustment below 1 (also the bundled ramps);
+* `opal_mcmc()` of any penalised fit with a ramp, which is a common way to work;
+* `opal_build()` of a stored object with `-Inf` catch.
+
+This comes with any new warning and needs no code change. The user should know it, with the class names, so that a script can muffle one warning: `opal_bias_adjust_below_one`, `opal_composition_no_catch`, `opal_data_catch_invalid`, `opal_data_length_grid_workspace`, and the message `opal_init_bias_adj_default`.
+
+* Verified: `b.R` ("random b<1 fit warn=2", "-Inf warn2 build"), `c.R` ("mcmc warn2", "mcmc tryCatch(warning)").
+
+## Nits
+
+* **N1. The workspace warning is repeated.** `R/bias-adjustment.R:736` (`.opal_fit_start_classes`). It comes 4 times in one `opal_fit()`, 12 times in a profile with 3 points, twice in `opal_mcmc()`, and once more in `opal_report()` and `plot_catch()`. Verified (`g.R`). Give it once per call like the others, or add its class to that list for profiles and grids.
+* **N2. The workspace warning is not always true.** `R/length-grid.R:45-50`. (a) If the element is in the list as `NULL` (`data["len_lower"] <- list(NULL)`), the model does not read the workspace: the build fails with "'*this' is not a valid 'advector'", after a warning that says it does. Without the workspace variable, 0.2.4 fills the vector. (b) If only the edges are in the workspace and all three vectors are missing, the warning names `len_mid` as read too, and the build stops with "object 'len_mid' not found". 0.2.3 failed in both cases, so this is no regression, and the advice in the warning helps. Verified (`k.R`, `b.R`).
+* **N3. `opal_fit_object_not_rebuilt` is not in NEWS.** `R/opal-fit.R:1155`. A user of legacy fits with partly fixed random deviations can meet this new warning. One sentence is enough.
+* **N4. "Gradient identical" is true up to rounding.** `R/opal-fit.R:117`, commit text, `notes.md`. Where `sigma_R` is estimated, the gradient can differ in the last digit (relative difference 4e-16) because the order of the calculation changed. Objective and report are bit-identical. Verified (`h2.R`). Say "the same up to rounding".
+* **N5. `notes.md` ("For `main-into-dev`") and `plan.md` (step 8) are wrong about dev.** `opal_model()` on dev has the same checksum as this branch (`edd474ef...`), at 1e212697 and at b2fa93c0. The checksum list can go to dev as it is. Verified (`sig2.R`).
+* **N6. `opal_grid()` checkpoints.** The last paragraph of the NEWS draft is right (verified: `reused` is `FALSE` for an object made again, `TRUE` for one read from a 0.2.3 file). It stands under "Documentation", where a user with long grids can miss it. Move it to the top.
+
+## Answers to the eight questions
+
+1. **Does the promise hold? Yes, with S3 as the limit.** 0.2.3 and the head, installed side by side:
+   * Objective, gradient (two points) and report of opakapaka (penalised; random `rdev_y`; both blocks random), `opal_baseline` and the three bundled fits: `identical()`.
+   * Each element of the data lists of opakapaka and a small model removed, or set to `NULL`, and each parameter removed: 237 cases. The only differences are the 12 for `len_lower`, `len_upper` and `len_mid`, which failed on 0.2.3 and build now.
+   * Default opakapaka fits (multinomial and Dirichlet-multinomial): the same stored fit. A profile, a multistart, a grid and `-Inf` objects: the same values. OSA: the same residuals; `include` counts 1284 rows instead of 1476, as announced.
+   * A fitted object and a legacy fit written by 0.2.3 read and evaluate the same. `opal_update()` with metadata only, or with the object's own data, keeps the fit.
+2. **Does ported code call something `main` lacks?** I found nothing missing. I raised these myself: both length-grid errors, the workspace warning, no-catch compositions, bias below 1 (fit and MCMC), the `init_bias_adj_a` note, `-Inf` catch, and the refusals and the "refitted once" note of the two new functions. The others (not rebuilt, not settled, changed fixed deviations, Hessian not positive definite, recovery advice) were raised only by the test suite, which passes.
+3. **Choices where `main` differs from dev.** All seven are right.
+   * Legacy fit with fixed random deviations: right. The rebuilt model is used only if it agrees, and `simulate()` keeps the fixed value (0.2.3 stopped with an error). The warning is useful and comes once.
+   * Length vectors in the workspace: right not to fill. The warning needs S2, N1 and N2.
+4. **ac98f987: keep it, with S1 fixed.**
+   * *Are the values the same for every kind of model?* Yes, up to rounding (N4). By reading: #356 only moves the two recruitment priors before the dynamics. They depend on the deviations and `sigma_r` alone, nothing changes those in between, and the new branch runs only inside `simulate()`. By running: the old and the new function on 18 kinds of model (three growth forms, SD form, lambdas, priors on deviations, random blocks, two seasons, a crashed stock (its objective is NaN in both, the penalty is the same), initial F, three composition likelihoods, estimated `sigma_R`).
+   * *What does the checksum depend on?* Not on the R version (4.1.3, 4.5.3 and 4.6.2 agree), kept source references, byte compilation or the locale (C, UTF-8). So `load_all()` and the oldrel, release and renv jobs are safe. It does depend on Windows (S1), and on covr, which the test skips.
+   * v0.2.0 to v0.2.3 all have the accepted checksum; v0.1.2 has another one and still warns. I did not check 0.1.5 itself.
+   * If the checksum ever differs, the old warning returns; nothing is accepted by mistake.
+5. **`methot_taylor_ramp()` and `opal_bias_adjust()`: correct.** On opakapaka `b_y` and `b_a` agree with my own calculation from the inverse Hessian within 2e-15. From an adjustment of 1, `B0` goes from 4740.5 to 4460.5 after one refit and 4463.1 when settled (3 refits): 0.06% apart, as the help says. The ramp gives -0.09%, as the help says. The result passes the check and can be saved and read. The refusals work: not fitted, random, lambda, prior, shared, no deviations, not converged, bad arguments. The default opakapaka fit (no Newton steps) is refused as not converged, with the right advice. Methot and Taylor, SS3 and r4ss are credited.
+6. **Help sentences: true.**
+   * 1/m, and the numbers for shared deviations (6.5% too low; `1/2 - s`; `(1 - 2s)(1 - s)`): derived by hand, they agree.
+   * `sigma_R`: 0.212 when estimated on the bundled opakapaka data. I did not repeat the 12 simulated data sets.
+   * `truncate`: with minimum bin 3 and maximum bin 13 of 15, both end bins hold 6 and 42 observed fish; predicted 6 and 42 with `"accumulate"`, 3 and 13 with `"truncate"`.
+   * `simulate()`: 0.4% fewer fish on opakapaka; draws use `sigma_r` whatever the lambda; shared deviations are drawn separately; a prior on a random block makes it fail. I did not check the 5.1% of `io_yft_data`.
+7. **NEWS draft:** correct apart from S2, S3, N3 and N6.
+8. **Tests: good.** On existing tests of `main` only two expected texts changed, both with a reason. The tests left out need `opal_setup()`, `opal_from_legacy()` or #355. I broke the code in 19 places, one at a time; each time at least one test failed. The full suite (`NOT_CRAN=true`): 794 tests, 6647 expectations, 0 failed, 3 skipped, 22 minutes with other jobs on the machine. The new test files take 9 of these 22 minutes.
+
+## Not run
+
+R CMD check, the extended tests, the self-tests and benchmarks, `roxygenise()`, the vignettes, anything on Windows or macOS, and a real MCMC sampler (a stub was used). The `wcpo_bet` example of `?get_data` was run only through the tests.

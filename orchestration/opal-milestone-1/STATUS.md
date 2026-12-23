@@ -1084,3 +1084,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 USER DECISION: 0.2.4 is released as soon as it is ready.
 - 2026-12-23 21:50Z PRs 385 (ea20f92e), 386 (d1969e0b), 387 (66c2f94a): every check green, mergeable (16249 / 16382 / 16660 passed). 385: heap 1.088, RSS 1.045 on io_yft_setup, both pass. 386: benchmark artifacts could not be downloaded, the checks passed. READY TO MERGE, all three. After 387: start #320.
 - 2026-12-23 22:00Z USER merged PRs 385, 386, 387; #348 closed; dev 59bd47ab, fork synced. #320 STARTED (`replication/brief-final.md`). #298 part 1 (fb123e17) and #379 (cf6a33d3) conflict with dev in few files: rebases asked.
+- 2026-12-23 22:45Z set-status.sh updated (in progress: 298, 320, 379, 338; todo: 340, 377, 378, 380, 384; adds missing issues); command given.

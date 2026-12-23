@@ -516,3 +516,75 @@ difference is `NaN` SEs that are now `NA`.
 
 `outputs-by-name`, `plots-configured`, `spec-348-arguments` and `setup-catalogue` pass at
 `fd7f458c` (88 tests, 0 failures, 6 skips). Not run: the full suite and `R CMD check`.
+
+---
+
+# Rebase check: `eadefefc` on #297's `e52c3cc4`
+
+**No-go at this head, narrowly: one should-fix (R1), a one-line change and a test.** Nothing of
+#348 was lost, and all outputs of today's forms equal those at `fd7f458c`. R1 affects no form that
+opal has now; it breaks what #297 prepared for new ones.
+
+## R1. A form with fewer than six slots stops `opal_estimates()` and drops every label (verified)
+
+`R/opal-names.R:180-196`, `.opal_element_names()`. It loops over all columns of `par_sel` (always six)
+and reads `tab$kind[j]` for each. With fewer rows in the slot table, `kind` is `NA`, and
+`if (.opal_sel_kinds[[NA]]$unit)` stops. No literal 6 appears, so #297's guard test cannot see it.
+
+Input: a fitted model with three logistic fleets, a two-slot form registered with
+`code = 4L`, and `sel_type_f[1]` set to 4 (object sealed again). Registering `logistic` itself with only
+its two used slots gives the same.
+
+| | `e52c3cc4` | `eadefefc` |
+| --- | --- | --- |
+| `opal_estimates(fit)` | `LL1:toy_loc`, `LL1:toy_width`, other fleets named | unclassed error "argument is of length zero" |
+| names in bounds messages, `summary()`, `opal_compare()` | selectivity named | none, not even `B0`, and no message |
+
+Today it needs such a registration by hand: a form without a 0.2.0 code stops earlier, clearly (see point 2).
+
+Fix (tried): `if (is.null(tab) || is.null(grid) || j[i] > nrow(tab))` in that loop. Both cases above then
+give the right names, table bounds included. Add a test with a two-slot form.
+
+## 1. The rebase
+
+* I compared the added and removed lines of the two versions in `R/`, `dev/` and `man/`. The differences are the
+  registry accessor (`.opal_form_slots(quantity, form)`) in place of the old table, the age names moved into the
+  registry's slot table and into #297's `check` and `derived` functions, and wording in `form()`'s help. Nothing is lost.
+* The changes to `test-selectivity-units.R`, `dev/` and the spec tests are the same as before.
+  `test-outputs-by-name.R` differs only by the two new tests' lines and a comment.
+* The removed width guard had no caller in `R/`. #297's B2 (a form without a location slot) is
+  still covered where the message is issued: `test-form-registry.R` checks `opal_setup()`.
+  `opal_estimates()` issues no width message, and names a six-slot form without a location slot correctly.
+* The removed age-check block is now the check for every `cfg`, not only for age selectivity (ruling 33b).
+
+## 2. Registry use
+
+* No use of `.opal_selectivity_slots`, `.opal_sel_slot_kinds` or the two removed helpers is left. I found no second list of forms or slots
+  in #348's code.
+* `.opal_check_logistic()` and `.opal_check_double_richards()` pass their own form name to
+  `.opal_slot_display()`. That is right for the forms that use them; a new form that reuses
+  one of these checks for age selectivity would show the length name in that message. Not worth a change now.
+* A toy form without a 0.2.0 code: a `cfg` that has it is `estimates_config` ("not available on this engine"), and
+  `opal_setup()` refuses it. A fit whose code no registered form has gives the engine's rows for selectivity and keeps the other names.
+
+## 3. Outputs against `fd7f458c`
+
+Five configured models, each built and fitted with both versions: length selectivity; q split by blocks; age selectivity; double normal;
+age-based double Richards. Compared with tolerance 0: setup and fit messages, objective,
+estimates, data, map, bounds, record, identity, `opal_estimates()` with and without `cfg`, labels,
+`at_bounds`, `summary()`, OSA table, catchability and composition data. All identical. No parameter
+was at a bound in these five.
+
+## 4. New tests
+
+With `table_bounds = NULL` in `opal_mcmc()`, and without the start from `last_par_best`,
+`test-outputs-by-name.R` fails each time in the one intended test. Both gaps of nit 1 in fix check 3 are closed.
+
+Run at `eadefefc`: `form-registry`, `selectivity-units`, `outputs-by-name`, the `spec-348` files and
+`setup-catalogue`: 177 tests, 0 failures, 0 skips.
+
+## 5. `pr-draft.md`
+
+True as far as I can check without repeating the runs: what changes, the order (#297 first), the tests, the two
+removed helpers and the 123 test files. The suite, `R CMD check` and memory numbers are the worker's and I did not check
+them. After R1 is fixed the head it names changes.

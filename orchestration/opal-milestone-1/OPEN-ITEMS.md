@@ -16,6 +16,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | --- | --- | --- |
 | **#348**, started 2026-12-23: worker, separate test author, memory cases and extended tests, Claude review, Gemini | brief written: `prs/348-fit-outputs-by-name/brief.md` | merged |
 | **#320 starts as soon as #348 is merged**, whatever the date (user, 2026-12-22): replication on the finished interface; closes stage 1a | first runs in `replication/` | milestone 1 closed |
+| `vignettes/io-yft-new-interface.qmd` shows `opal_estimates()` and `plot_composition()` by name (Gemini review of #348, question 3) | with #320 | in the vignette |
 | Benchmark baseline refresh: several measures improved beyond tolerance | CI messages on `dev` | decided and, if needed, run |
 | Small, from the reviews of 376: the second attach error of a random-effects fit has no class; `*_at_bounds` warnings lack `opal_condition`; the catalogue test should cover every condition id | `prs/config-spec-wave-3/triage.md` | done with #348 or posted |
 | Versions (user, 2026-12-23): `dev` 0.2.9000 from the `main-into-dev-0.2.4` PR; stage 1a is a pre-release from `dev`, 0.2.9001, tag `v0.2.9001`, when #320 merges; next `main` release 0.3.0 after stage 1b; 0.2.5 and up stay free for maintenance | 0.2.4 orchestrator told | in DESIGN sections 8.3 and 9 and CONTRIBUTING; tag made |

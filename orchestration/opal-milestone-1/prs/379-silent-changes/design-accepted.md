@@ -24,6 +24,15 @@ The worker's message below is accepted, both open choices included (freeing a de
 17. **P2**: fixing at 0 overwrites a ramp value with 0, and freeing gives 1. That is accepted; the help says so.
 18. Once per call inside `opal_multistart()` and `opal_bias_adjust()` is checked by the reviewer.
 
+**Rulings on the reconciliation of the tests (2026-12-23)**
+
+19. **P4, printed map (finding D; the design's text was wrong)**: the call keeps the bundled map for the bundled blocks **and** the map that `get_map()` gives the added blocks, so nothing more is estimated than without it, except what the bundled map itself frees.
+20. **P4 (finding E)**: the call contains every argument it needs. Where `parameters` was not supplied, it includes `parameters = get_parameters(data)`.
+21. **P1 (finding B)**: `initial_state()` is printed only where it keeps the bounds, phase and prior of the rows that exist. Else the message names the rows to add and prints no call (ruling 1).
+22. **P1 with P2 (finding A), replaces part of 14**: the b is taken only from a source that states it, a fit or object with its data (an absent vector there is the engine's default). A bare list of parameters says nothing about b: the row keeps its b, and the message says so, with the call that sets it to 1.
+23. **P1 with P2 (finding C)**: when the configuration has no b rows and the fit's b of a value put into a fixed deviation differs from what the model takes without rows, that b is lost: the message names it with the others.
+24. **Tests**: b2d53b80 goes on the PR branch, and the five of 4f8173ae with the fixes (A as in 22). `test-silent-changes.R` under 60 s; its setup test runs the printed call.
+
 ---
 
 #379 design message (worker). I continue with these defaults without waiting. {..} = filled in. All new conditions are messages (class opal_<id>), at most one per call.

@@ -299,3 +299,97 @@ fakefit <- function(x, iter=0, jitter=0) {
   opal_attach_fit(x, list(par=p, objective=as.numeric(o$fn(p)), convergence=0L), check=FALSE)
 }
 ```
+
+---
+
+# Fix check: `984a250c`
+
+Diff `64ce3276..984a250c`, rulings 25 to 31.
+
+**No-go at this head, narrowly: two small should-fix (F1, F2) and one nit. Nothing is
+blocking, and every finding of the review is fixed as ruled.** Both should-fix come from
+the fixes themselves.
+
+## Open
+
+### F1. An unchanged fit can fail with an error whose advice does not work (verified; new)
+
+`R/opal-estimates.R:128`. With `sdreport = NULL`, `opal_estimates()` calls
+`RTMB::sdreport(opal_rtmb(fit))`, which uses the cached objective's `last.par.best`, not
+the fit's estimates. After a user has evaluated a better point through `opal_rtmb(fit)`
+(easy with a fit that stopped early), the new check of nit 1 rejects opal's own `sdreport`.
+
+```r
+f <- opal_fit(x, control = list(iter.max = 25, eval.max = 40))
+o <- opal_rtmb(f); nlminb(f$fit$opt$par, o$fn, o$gr, control = list(iter.max = 30))  # 1093.02 -> 1091.19
+opal_estimates(f)
+```
+
+| Head | Result |
+| --- | --- |
+| `8b4e0ba8` | SEs of the other point, no message (`B0` 236.8 instead of 252.7) |
+| `984a250c` | `estimates_argument`: "leave it NULL, or give RTMB::sdreport(opal_rtmb(fit))" |
+
+`sdreport` was `NULL`, and the other remedy gives the same error. Fix: compute it with
+`RTMB::sdreport(opal_rtmb(fit), par.fixed = opt$par)`, and name that call in the message.
+A supplied `sdreport` made that way is accepted and gives the right SEs.
+`opal_fit()` (0, 1 and 3 Newton steps, converged and stopped early) and
+`opal_profile()` do not trigger it.
+
+### F2. Removing the width-guard tests lost the only test of one message (verified)
+
+`R/opal-selectivity-units.R:335`: "the curve never reaches 95% within the grid" is still
+used by `opal_setup()`. The two removed tests and the removed half of N3 were the only
+ones that asserted it. With the text replaced by "XX", `selectivity-units`,
+`opal-setup` and `spec-348-age` pass. Fix: one `expect_match()` in "width findings
+use the right wording", whose first case already gives this message.
+
+The rest of what they covered is still tested: the finding for a fixed `l50` with an
+estimated width, the wording of the other shapes, and the message from `opal_setup()`.
+The loop over versions belonged to the removed function.
+
+### Nit F3
+
+* The comment at `R/opal-selectivity-units.R:290` still says "shared by `opal_setup()`
+  and `opal_estimates()`".
+* Without a record, a `cfg` with the same number of indices or fleets in another order, or
+  with other names, is accepted, as ruling 27 allows. The help warns only about the years.
+
+## Findings
+
+Every mutation was run against the 11 new or changed tests in `test-outputs-by-name.R`;
+each made exactly one fail, the one meant for it.
+
+| Finding | Status | Own check | Mutation caught |
+| --- | --- | --- | --- |
+| B1 | fixed | other step, index, fleet or age counts are errors; the right `cfg` or setup, no index, and shared q are accepted | steps, indices, ages: 3 of 3 |
+| S1 | fixed | one q and one extra SD for two indices: values and `shared` agree with `init_from()`; also a data-list fit with `cfg` | `recycled` off; `also` off |
+| S2 | fixed | `cm/yr`; `NA` without length units | `1/yr` |
+| S3 | fixed | all 6 step lengths by 12 start months: the year is that of the step's last month, and only steps that cross a year end change. July annual model: samples of 2000, 2003, 2006 show those years in OSA and strips (figure viewed) | start year |
+| S4 | fixed | `version` `NA`, label `cpueB:catchability`, `shared` `cpueA:catchability` | index name as version |
+| S5 | fixed | unit lost after scaling fecundity or changing one cell by 0.1%; kept for SD growth, cessation, Richards, age maturity and a weight vector | comparison off |
+| S6 | fixed | draft and notes read against the head | not applicable |
+| Nit 1 | fixed, but F1 | another point is an error | check off |
+| Nit 2 | fixed | help | not applicable |
+| Nit 3 | fixed | engine rows with and without `cfg`; an intact mirror, one with its shared `l50` fixed, and one with all selectivity fixed keep their names | `cfg` names used |
+| Nit 4 | fixed | error names both fleets; numbers and unambiguous names work | check off |
+| Nit 5 | fixed | no callers left; see F2 | see F2 |
+| Nit 6 | fixed | read | not applicable |
+| Nit 7 | fixed for the residual panels | index, then fleet order; stored OSA tables of `dev` still plot | order off |
+| Nit 8 | fixed | test added | first origin for all |
+
+In S5, changing `length_weight_a` but not fecundity also gives no unit. That is the
+safe side: the stored fecundity is then not the model's weight.
+
+## Other checks
+
+* `B0` of the imported io_yft model has no unit, as before the fixes.
+* My oracle (values, SEs, keys, origins) on the new head: no mismatch in three fits
+  (recycled q, random deviations, initial deviations).
+* Spec tests: only the `growth_rmax` unit changed.
+* Run at `984a250c`: the `spec-348` files, `opal-setup-catalogue` and `selectivity-units`,
+  0 failures, 0 skips.
+* `merge-tree` with `upstream/dev` (`b2fa93c0`) is clean.
+
+Not repeated: the full suite, extended tests, `R CMD check` and memory cases (the
+worker's runs). Not run: MCMC sampling, Windows and macOS.

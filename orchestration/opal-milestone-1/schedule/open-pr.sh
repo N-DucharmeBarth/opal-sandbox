@@ -17,7 +17,8 @@ case "${1:-}" in
   379) b=379-silent-changes; j=$M1;;
   peak-memory-gate) b=peak-memory-gate; j=$M1;;
   380) b=380-truncate-warning; j=$M024;;
-  *) echo "say which: 369, 297, 348, 379, 380 or peak-memory-gate"; exit 1;;
+  320) b=320-article-named-outputs; j=$M1; d=320-article;;
+  *) echo "say which: 297, 298, 320, 348, 379, 380"; exit 1;;
 esac
 who=$(gh api user --jq .login | tr -d '\r')
 [ "$who" = "$O" ] || { echo "logged in as $who; run: gh auth switch --user $O"; exit 1; }
@@ -26,7 +27,7 @@ old=$(gh api "repos/$R/pulls?state=open&head=N-DucharmeBarth:$b" --jq '.[0].numb
 M=${j%%|*}; j=${j#*|}; F=${j%%|*}; REF=${j#*|}
 if [ "$1" = 296 ] && [ "$(gh api repos/$R/pulls/367 --jq .merged | tr -d '\r')" != true ]; then echo "PR 367 is not merged yet; open 296 after it"; exit 1; fi
 if [ "$1" = 348 ] && [ "$(gh api repos/$R/issues/297 --jq .state | tr -d '\r')" != closed ] && [ "$(gh api "repos/$R/compare/dev...N-DucharmeBarth:297-form-registry" --jq .ahead_by | tr -d '\r')" != 0 ]; then echo "297 is not merged yet; open 348 after it"; exit 1; fi
-gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/$F/prs/$b/pr-draft.md?ref=$REF" > pr.md
+gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/$F/prs/${d:-$b}/pr-draft.md?ref=$REF" > pr.md
 tail -n +3 pr.md > body.md
 pr=$(gh api repos/$R/pulls -f title="$(head -1 pr.md | sed 's/^# //')" -f head="N-DucharmeBarth:$b" -f base=dev -F maintainer_can_modify=false -F body=@body.md --jq .number | tr -d '\r')
 echo "PR $pr: https://github.com/$R/pull/$pr"

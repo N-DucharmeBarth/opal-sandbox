@@ -14,8 +14,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Where it is now | Done when |
 | --- | --- | --- |
-| **#348**, started 2026-12-23: worker, separate test author, memory cases and extended tests, Claude review, Gemini | brief written: `prs/348-fit-outputs-by-name/brief.md` | merged |
-| **#320 starts as soon as #348 is merged**, whatever the date (user, 2026-12-22): replication on the finished interface; closes stage 1a | first runs in `replication/` | milestone 1 closed |
+| **#320, started 2026-12-23** after the merge of #348: final run of the case studies and the article by name; a short second pass after #379; closes stage 1a | first runs in `replication/`, `replication/brief-final.md` | milestone 1 closed |
 | `vignettes/io-yft-new-interface.qmd` shows `opal_estimates()` and `plot_composition()` by name (Gemini review of #348, question 3) | with #320 | in the vignette |
 | Benchmark baseline refresh: several measures improved beyond tolerance | CI messages on `dev` | decided and, if needed, run |
 | Peak-memory gate: RSS of R-only cases (`io_yft_setup`) has two levels, 160 and 220 MB, for the same code; gate the largest R heap instead | `prs/peak-memory-gate/notes.md` (PR 383) | small PR, before or with #348 |

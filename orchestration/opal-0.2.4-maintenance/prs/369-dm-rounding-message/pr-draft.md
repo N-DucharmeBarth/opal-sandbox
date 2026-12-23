@@ -15,7 +15,7 @@ opal fits the Dirichlet-multinomial to whole-number counts. For small or scaled-
   - combining bins of the composition data (only with a fleet named for the fish its samples lose), which helps but does not cure it where `var_adjust` or a cap has scaled the sizes down;
   - the multinomial, which `var_adjust` is meant for.
   It replaces the count of left-out samples.
-- `opal_setup()` prints the calls, to be run in order, and only those that change something: a call that removes a cap for all fleets, where it holds a size of a named fleet below the fish measured (the cap is one value per component); `weights(..., target = <named fleets>, distribution = "dirichlet_multinomial", var_adjust = 1)`, where `var_adjust` is not 1 or a theta row is missing (`weights()` adds it); `parameter_values()` for theta, where it is not estimated, with every fleet that shares a named fleet's theta as target. Comments on the calls say when they reach fleets not named. Tests run the calls, then `opal_setup()`, and check theta, the sample sizes and that the message is gone.
+- `opal_setup()` prints the calls, to be run in order, and only those that change something: a call that removes a cap for all fleets, where it holds a size of a named fleet below the fish measured (the fitted fleets share one cap per component), and always for an import with a cap in its table; `weights(..., target = <named fleets>, distribution = "dirichlet_multinomial", var_adjust = 1)`, where `var_adjust` is not 1 or a theta row is missing (`weights()` adds it); `parameter_values()` for theta, where it is not estimated, with every fleet that shares a named fleet's theta as target. Comments on the calls say when they reach fleets not named. Tests run the calls, then `opal_setup()`, and check theta, the sample sizes and that the message is gone.
 - An import's tables hold sizes scaled or capped before the import with `var_adjust` 1, so no call can restore them. For an imported configuration the message says to make each sample's counts in `cfg$data$compositions` sum to the fish measured first.
 - A direct call gives its own arguments and says to estimate `log_lf_tau` / `log_wf_tau` only for the fitted fisheries with samples (NA in the map for the others); `get_map()` fixes them all.
 - What the numbers are is said once, then only the numbers for each fleet.
@@ -32,9 +32,9 @@ None. For Dirichlet-multinomial models that get the message (`io_yft_obs` with t
 
 R 4.6.2, on `dev` b2fa93c0.
 
-- Full test suite at a175fbee: 15,459 expectations passed, 0 failed, 29 skipped.
-- After the last commit (message text and calls only): `test-setup-start-messages.R` (400 passed), `test-spec-369-dm-rounding.R` (133), `test-opal-legacy.R` (963, 1 skipped) and `test-opal-setup-catalogue.R` (12), 0 failed.
-- R CMD check without tests, manual and vignettes: 2 NOTEs (hidden `.git` / `.renvignore` files; `tail` not imported).
+- Full test suite (`NOT_CRAN=true`) at the head 50dbdaaa: @SUITE@
+- With the extended tests on, at a175fbee: `test-opal-setup.R` (769 passed) and `test-opal-legacy.R` (963), 0 failed, 0 skipped.
+- R CMD check without tests, manual and vignettes, at 9876db1d: 0 errors, 0 warnings, and the 2 NOTEs of `dev`.
 - `io_yft_obs` with the default configuration and an imported Opakapaka model: engine inputs, objective and gradient identical to `dev`. After the printed calls the Opakapaka fit converges with theta estimated for both fleets.
 - `test-spec-369-dm-rounding.R`: written from the specification without the code. Changed since: a left-out sample alone no longer expects "narrow" or "combine", and the tests of the median rule now test the count rule.
 - Tests in `test-setup-start-messages.R` cover the rule at its limits, the silent cases, the printed calls (rows absent, partly absent or shared, a cap, names that need quoting, the default configuration, an unchanged and an edited import, an import without `log_wf_tau`, sizes scaled or capped before an import; weights on the legacy preset, since a default configuration has no weight grid yet), short removal flags, components without samples, and missing or mismatched fields.

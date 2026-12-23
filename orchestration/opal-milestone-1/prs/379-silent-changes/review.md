@@ -197,7 +197,7 @@ opal has no retrospective function. `opal_profile()` passes map and bounds; `opa
 * **CONFIG-SPEC corrections:** the stage timing rows, the `opal_setup` fields and the three signatures match the code. Exception: S5.
 * **The article sentence** is right.
 * **Mutations:** reverting the b of `initial_state()`, `recruitment()` and `parameter_values()`, the prior move, the `init_from()` b and its message each fail a test.
-* **Tests:** 19 test files run one by one without environment variables: 3,113 expectations pass, 0 fail. 51 tests skip silently that way, among them all of the IO yellowfin and fuzz files (they need `NOT_CRAN`, which `devtools::test()` sets). With `NOT_CRAN=true` (and `OPAL_EXTENDED_TESTS=true` for the first three) `io-yft-matches-0.2.0`, `io-yft-new-interface-part1`, `io-yft-new-interface-refined`, `opal-setup-fuzz` and `setup-start-messages` pass with no skips. `opal-legacy` with `NOT_CRAN=true` passes too.
+* **Tests:** 19 test files run one by one without environment variables: 3,113 expectations pass, 0 fail. 55 tests skip silently that way, among them all of the IO yellowfin and fuzz files (they need `NOT_CRAN`, which `devtools::test()` sets). With `NOT_CRAN=true` (and `OPAL_EXTENDED_TESTS=true` for the first three) `io-yft-matches-0.2.0`, `io-yft-new-interface-part1`, `io-yft-new-interface-refined`, `opal-setup-fuzz` and `setup-start-messages` pass with no skips. `opal-legacy` with `NOT_CRAN=true` passes too, with 1 skip.
 * **Not done:** the articles were not rendered, `R CMD check` and a full `devtools::test()` were not run, and the memory figures in the notes were not repeated.
 
 ## The worker's claims

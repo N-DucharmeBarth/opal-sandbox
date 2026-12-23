@@ -25,14 +25,18 @@ one <- function(k, common = FALSE) { d <- merge(x, k); n <- nrow(d)
     B0_bias_all = mean(ea), B0_rmse_all = rm(ea), depl_bias_all = mean(da), depl_rmse_all = rm(da),
     sigma_cover = if (all(is.na(g$se_ls))) NA else cov(g$sigma, g$sigma_true, g$se_ls), B0_cover = cov(g$B0, g$B0_true, g$se_lB0), depl_cover = cov(g$depl, g$depl_true, g$se_ld),
     refits_01 = median(g$n01, na.rm = TRUE), refits = median(g$n_refits), refits_max = max(c(0, g$n_refits)), sigma_after_1 = mean(g$sigma_1), penalty_on = sum(g$pen > 1e-6, na.rm = TRUE), sec = median(d$sec)) }
-# Second table: only the replicates in which every method has a usable answer.
-all_ok <- names(which(tapply(x$usable, cell, all))); full <- x
-common <- local({ x <- full[cell %in% all_ok, ]; environment(one) <- environment()
-  k <- unique(x[c("sigma_true", "info", "method")]); if (nrow(k)) do.call(rbind, lapply(seq_len(nrow(k)), function(i) one(k[i, ]))) })
-if (!is.null(common)) { common <- common[order(common$sigma_true, -common$info, common$method), ]
+# On the same replicates: those in which all methods have a usable answer
+# (common), and all but A and B, which often have none (common-CEF).
+full <- x
+for (v in c("common", "common-CEF")) { need <- if (v == "common") TRUE else !full$method %in% c("A", "B")
+  all_ok <- names(which(tapply(full$usable[need], cell[need], all)))
+  common <- local({ x <- full[need & cell %in% all_ok, ]; environment(one) <- environment()
+    k <- unique(x[c("sigma_true", "info", "method")]); if (nrow(k)) do.call(rbind, lapply(seq_len(nrow(k)), function(i) one(k[i, ]))) })
+  if (is.null(common)) next
+  common <- common[order(common$sigma_true, -common$info, common$method), ]
   common[vapply(common, is.numeric, NA)] <- lapply(common[vapply(common, is.numeric, NA)], round, 3)
-  write.csv(common, paste0(tag, "-summary-common.csv"), row.names = FALSE)
-  cat("Common replicates\n"); print(common[c(1:4, 10, 12, 14, 16, 18, 20, 30:32)], row.names = FALSE, digits = 3) }
+  write.csv(common, paste0(tag, "-summary-", v, ".csv"), row.names = FALSE)
+  cat(v, "\n"); print(common[c(1:4, 10:12, 14, 16, 18, 20, 30:32)], row.names = FALSE, digits = 3) }
 s <- do.call(rbind, lapply(seq_len(nrow(keys)), function(i) one(keys[i, ]))); s <- s[order(s$sigma_true, -s$info, s$method), ]
 s[vapply(s, is.numeric, NA)] <- lapply(s[vapply(s, is.numeric, NA)], round, 3)
 write.csv(s, paste0(tag, "-summary.csv"), row.names = FALSE)

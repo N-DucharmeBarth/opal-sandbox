@@ -1030,3 +1030,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 06:58Z #348 fix check at 984a250c: narrowly no-go; two small should-fix (F1 sdreport at the fit's own optimum, F2 a lost test assertion) and a nit, with the worker. Then Gemini.
 - 2026-12-23 07:18Z #348 F1 to F3 fixed at a2352e67, diff read by me, reviewer checks it in parallel. READY FOR GEMINI: prompt given to the user.
 - 2026-12-23 USER started the Gemini review of #348 (a2352e67). Do not move tmp-348-review-fixes until the report is in.
+- 2026-12-23 07:37Z #348 second fix check at a2352e67: GO. One optional nit (restore last.par too) goes in with the Gemini fixes.

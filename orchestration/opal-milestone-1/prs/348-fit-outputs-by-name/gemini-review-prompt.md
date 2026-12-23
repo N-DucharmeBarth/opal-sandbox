@@ -4,8 +4,8 @@ Use R 4.6.2 (the version opal's CI uses). On Windows Rscript is usually not on t
 
 Setup (Git Bash):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-348 && cd opal-review-348
-  git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork @BRANCH@
-  git checkout --detach @HEAD@        # stop and say so if this commit is not there
+  git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork tmp-348-review-fixes
+  git checkout --detach a2352e6794f3ad0b90d54bb8f6888bd34e4d58b3        # stop and say so if this commit is not there
   git diff b2fa93c0...HEAD            # the change, issue #348
 If packages are missing, restore the project's library as .github/CONTRIBUTING.md describes. Tests of the change, a few minutes (set NOT_CRAN, or many are skipped):
   NOT_CRAN=true "$RSCRIPT" -e "testthat::test_local(filter = '^(outputs-by-name|spec-348|selectivity-units|opal-setup-catalogue|osa-residuals)')"

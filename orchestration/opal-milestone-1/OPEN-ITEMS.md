@@ -6,6 +6,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Done when |
 | --- | --- |
+| Gemini review of #348 (a2352e67), prompt given 2026-12-23 | report pasted |
 | What blue shark needs in April from the initial state over one cycle (stage 9) and MSY for two sexes | decided after 0.2.4 (DESIGN section 11) |
 | Credit audit of existing opal code (below): scope | proposed by the orchestrator, agreed |
 

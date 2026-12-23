@@ -995,3 +995,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 00:11Z #369 READY FOR GEMINI at 21607e32 (suite 15303 passes, last check clean); prompt given to the user. FOR USER with its report: the 5% limit (recommendation: keep).
 - 2026-12-23 00:47Z CI: 376 (af6b54eb) all green, ANNOUNCED READY (after 375, which is ready and not yet merged). #348 starts when 376 is in.
 - 2026-12-23 USER merged 375 and 376 and started the Gemini review of #369. Fork dev synced. #348 STARTS (worker on Sonnet; test author after the design message).
+- 2026-12-23 01:02Z #348 worker started: session_01DnfY2JNcPjZdrVbpdiqJFG (Sonnet; notes on claude/opal-milestone-1-348). Waiting for its design message; then the test author. 1b: #297 should merge before #348 (both change opal-forms.R).

@@ -154,6 +154,8 @@
 
 * 2026-12-23: Gemini on #369 in (`prs/369-dm-rounding-message/gemini-review.md`, triage by the parent in `gemini-triage.md`): 1 blocking (the printed theta call can fail or skip a fleet; includes the exception B that I had let stand), 4 should-fix, 4 nits. Worker D fixes on tmp-369-gemini-fixes (dev b2fa93c0). OPEN with the user: name a fleet when a quarter of its samples lose more than 5%, instead of half.
 
+* 2026-12-23 DECISION (user, through the parent; home: CONFIG-SPEC section 9 and the help, in #369; devlog at its merge): a fleet is named when at least a quarter of its fitted samples that are not left out lose more than 5% of their fish to rounding (before: the median). The 5% and the rule for samples left out stay. Sent to worker D.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

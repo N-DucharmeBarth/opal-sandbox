@@ -34,3 +34,6 @@ Issue text: `../../issue-draft-dm-rounding-message.md` (number to follow). Backg
 | NP swordfish O1 | fisheries 4, 6, 7, 20 (9% to 58%; median sizes 10 to 29) | 2.0% to 3.1% |
 
 These are on the bins of the data. Repeat them through the package's own preparation, on the model's bins, and report the differences.
+
+## Change of the rule (user, 2026-12-23)
+A fleet is named when (samples that lose more than 5% of their fish) / (fitted samples that are not left out) >= 0.25. This replaces the median rule above. The message shows the median sample size, that share, and the median loss of those samples.

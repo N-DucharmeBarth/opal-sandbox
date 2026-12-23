@@ -14,3 +14,13 @@ Verdict of the review: nothing blocking; the numbers of 0.2.3 are kept.
 | N5 dev's `opal_model()` has the same checksum | corrected in `plan.md`; the list goes to dev as it is |
 | N6 `opal_grid()` paragraph is easy to miss | move it to a heading of its own |
 | ac98f987 | stays |
+
+## Delta check (b09765e2), 2026-12-23
+
+| Finding | Ruling |
+| --- | --- |
+| T1 multinomial as a way out leaves tau estimated | add to the text that log_lf_tau / log_wf_tau is then fixed in the map (NA). dev's text (PR 382) has the same gap for direct calls: goes into `main-into-dev-0.2.4`, and check there what `opal_setup()` does with an estimated theta after the switch to the multinomial |
+| T2 no workspace warning with the user's own optimiser | warn in `opal_attach_fit()` when the object was not built by `opal_build()`; test it |
+| T3 switch set by hand after `prep_lf_data()` | one sentence in the help and in NEWS |
+| T4 "combine length bins" | "can help" |
+| T5 class not in NEWS | add |

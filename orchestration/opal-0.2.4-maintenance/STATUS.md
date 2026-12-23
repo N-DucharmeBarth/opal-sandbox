@@ -179,6 +179,8 @@
 
 * 2026-12-23: PR 382 moved to 7a2d6e0a on the parent's word (the direct-call correction). No further change to the branch without asking.
 
+* 2026-12-23: delta check of the port (b09765e2): nothing blocking; T1 (multinomial needs tau fixed) and T2 (workspace warning with an own optimiser) and three nits accepted; worker R fixes them.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

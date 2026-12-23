@@ -80,3 +80,54 @@ This comes with any new warning and needs no code change. The user should know i
 ## Not run
 
 R CMD check, the extended tests, the self-tests and benchmarks, `roxygenise()`, the vignettes, anything on Windows or macOS, and a real MCMC sampler (a stub was used). The `wcpo_bet` example of `?get_data` was run only through the tests.
+
+---
+
+# Second check: `local-369` at b09765e2 (three commits after ac98f987)
+
+**Verdict: not quite clean. Nothing blocking; two small things to fix (T1, T2), both can be a few words or one line.** S1, S2 and N1 to N4 are fixed as ruled. The figures of the rounding message are right, and the prepared data are the same as in 0.2.3. Scripts are in the same folder as before.
+
+## Should fix
+
+### T1. The third way out is incomplete when `log_lf_tau` or `log_wf_tau` is estimated
+`R/composition-schemes.R:460` (`.opal_dm_rounding_message()`, last entry of `ways`: "or use the multinomial: wf_switch = 1")
+
+The multinomial does not use tau. A user who estimated it with the Dirichlet-multinomial, as the first way out tells them to, and then only changes the switch, keeps a parameter without information. The fit check fails: Hessian not positive definite, `log_wf_tau` "Bad". With tau fixed in the map the same fit passes. With the default and bundled maps tau is already fixed, so those users are fine.
+
+* Verified on opakapaka with simulated weight samples, with one and with two fisheries (`ways.R`, `ways.log`, "way3 multinomial, map as for the DM"). For lengths the same step passed the check in this example, because `log_lf_tau` moved to 0; it still has no meaning there.
+* Fix: add "and fix log_wf_tau in the map (NA)" to that line.
+
+### T2. Your own optimiser: nothing warns about a length grid from the workspace
+`R/opal-lifecycle.R:130` (`opal_attach_fit()`, `warn = FALSE`), `R/opal-object.R` (`opal_rtmb()`), `news-draft.md` ("The functions that build a model now warn about it")
+
+`opal_obj()`, then `opal_rtmb()`, `nlminb()` and `opal_attach_fit()` is a documented route. On it the model reads the workspace and no call says so. At ac98f987 it did. The comment "`opal_fit()` has warned" is not true here. The numbers are those of 0.2.3. `-Inf` catch is silent there too when the check is off (this was already so).
+
+* Verified: `w1.R`, "external route": 0 warnings, for all three vectors and for `len_mid` alone.
+* Fix: in `opal_attach_fit()`, `.opal_build(x, warn = is.null(x$build))`. `opal_fit()` attaches an object that is built already, so it would still warn once. I did not try this change. Otherwise write in NEWS that `opal_rtmb()` and `opal_attach_fit()` do not warn.
+
+## Nits
+
+* **T3. Changing the switch after the preparation.** `prep_lf_data(data, wide)` followed by `data$lf_switch <- 3L` gives no message, although samples can be left out. 0.2.3 did say so there, because it printed its message for every switch. Verified (`n.R`). One sentence in the help or NEWS: give the switch to `prep_lf_data()`.
+* **T4. "Combine length bins" does not always cure it.** The text says "no cure" only where `var_adjust` or a cap was used. If the counts in `lf_wide` were scaled down before the call, the function cannot know it. Eight samples of 5 fish made from 200: 100% of them above 5% on the fine bins, still 87.5% with bins three times wider, silent only with bins five times wider. Verified (`n.R`). "Can help" would be true for all.
+* **T5. The class of the rounding message is not in NEWS.** `opal_setup_dm_integerization` is in the help only. Add it beside `opal_init_bias_adj_default`.
+
+## Answers
+
+1. **Fixes of the first review: right, except T2.**
+   * *Once per call:* yes for `opal_build()`, `opal_fit()`, a refit, `opal_profile()`, `opal_multistart()`, `opal_jitter()`, `opal_grid()`, `opal_mcmc()` and `opal_read(rebuild = TRUE)` of built and unbuilt objects.
+   * *True each time:* yes. No warning for an element that is `NULL`, for a complete list, or where the grid is filled; "may read" for `len_mid` alone; no warning before the build that fails without midpoints.
+   * *Missing elsewhere:* `opal_check()`, `opal_report()`, `opal_osa()`, `opal_diagnose()` and the plots say nothing. That is right, as the object came from a call that warned, except on the route of T2.
+   * *`NULL` elements:* I found no call of 0.2.3 that changes. The model did not look such an element up in the workspace, so it failed there if it needed it, and gives the same value now if it did not.
+   * *Checksums:* both values are in both lists, and they are the ones I calculated.
+2. **Rounding message: right, except T1.**
+   * *Figures:* compared with my own calculation from the raw counts (own pooling, cap, adjustment and allocation of whole fish) on 1,500 random inputs, lengths and weights, one to three fisheries. 992 gave a message. Fisheries, sizes, shares, losses and samples left out agree in all but 4, where only the last printed digit differs (66.25% shown as 66.2 or 66.3).
+   * *Ways out:* full counts and the multinomial, for lengths and weights with one and two fisheries: no message, the optimiser converges, and the check passes if tau is mapped as T1 says. Estimating tau for a fishery without samples makes the check fail for weights, so that half of the first way is needed. Combined bins: also silent and fitted, but in that example the fine bins were already silent; the cure itself is shown by `n.R` and by the package's test.
+   * *Against 0.2.3:* the same 1,500 inputs, `opaka_quickstart_inputs()`, and 165 odd or incomplete ones (each data field removed, `NULL`, `NA` or cut short; odd switches; long, list and empty input): data lists, errors and warnings are `identical()`.
+   * *Old message:* gone; nothing in `R/`, `tests/`, `vignettes/` or `man/` uses its text. The fields `*_dm_zero_n_f` and `*_dm_zero_weight_f` are still there. 0.2.3 did print it for all three switches, as NEWS says.
+   * *Removal flags:* `prep_lf_data()` sets them all to 0, as before, so the length message names every fishery in the data. That is what the likelihood then reads.
+   * *Tests:* 17 changes to the code (12 for this message, 5 for the fixes), one at a time; a test failed each time. Without a change all pass.
+3. **NEWS draft:** true and clear, with T2, T3 and T5 open. The entry that waits for #369 is right. The `suppressWarnings(..., classes = )` example works, also with `options(warn = 2)`.
+
+## Not run
+
+The full suite at b09765e2 (only the files `length-grid`, `model-signature`, `prep-lf`, `prep-wf`, `composition-schemes`, `dm-rounding-message`, `spec-369` and `spec-338-catch`), R CMD check, the extended tests, `roxygenise()`, Windows.

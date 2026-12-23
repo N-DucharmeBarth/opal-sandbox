@@ -27,6 +27,7 @@ Not in it: everything from stage 1a (`opal_setup()`, `opal_config()`, imports), 
 8. `main-into-dev-0.2.4`: a merge branch from me (version, NEWS; dev's code wins in conflicts; 1/m wording and `simulate()` help also on dev; `_test-times.csv` rows of the new files). One Claude review, no Gemini unless code changes.
 
    The list of accepted checksums and `test-model-signature.R` go to dev as they are: dev's `opal_model()` has the same checksum (checked at 1e212697 and b2fa93c0; check again after #369).
+   #369 on dev: the multinomial way out of a direct call must also say that tau is fixed in the map (T1 in `review-triage.md`); check the same for `opal_setup()`.
    Expected conflict: `.opal_build(catch = )` is `warn = ` on main since fcd9bf4d.
    Versions (user, 2026-12-23), in the same branch:
    * DESCRIPTION 0.2.9000 (not 0.2.4), and a development heading in dev's NEWS above 0.2.4.

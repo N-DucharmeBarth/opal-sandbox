@@ -183,6 +183,8 @@
 
 * 2026-12-23: T1 to T5 done: release-0.2.4 at 7d29525c (pushed), local-369 at f06ac44b (one commit on it, not pushed). Full suite with extended tests on f06ac44b: 6885 passed, 0 failed, 4 skipped. dev: only the direct-call text has the T1 gap (`release/dev-t1.md`), for main-into-dev. Waiting for the merge of PR 382.
 
+* 2026-12-23: NEWS entry of #369 says that 0.2.4 keeps the rounding and the new engine will not round by default (#300), as the parent asked.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

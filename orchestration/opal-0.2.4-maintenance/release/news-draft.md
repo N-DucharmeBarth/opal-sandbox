@@ -71,7 +71,9 @@ They change no value. Those about a model are given once per call, also by
   skipped ... observations", which 0.2.3 also printed for the multinomial and
   the Dirichlet, although these do not round and skip nothing (#347). Give
   `lf_switch` or `wf_switch` in the call: there is no message when you change it
-  in the data list afterwards. The prepared data do not change.
+  in the data list afterwards. The prepared data do not change: 0.2.4 keeps the
+  rounding so that results stay the same. opal's new engine, now in
+  development, will fit unrounded counts by default (#300).
 <!-- END OF #369 -->
 
 ### Scripts that stop at warnings

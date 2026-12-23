@@ -29,9 +29,19 @@ The worker's message below is accepted, both open choices included (freeing a de
 19. **P4, printed map (finding D; the design's text was wrong)**: the call keeps the bundled map for the bundled blocks **and** the map that `get_map()` gives the added blocks, so nothing more is estimated than without it, except what the bundled map itself frees.
 20. **P4 (finding E)**: the call contains every argument it needs. Where `parameters` was not supplied, it includes `parameters = get_parameters(data)`.
 21. **P1 (finding B)**: `initial_state()` is printed only where it keeps the bounds, phase and prior of the rows that exist. Else the message names the rows to add and prints no call (ruling 1).
-22. **P1 with P2 (finding A), replaces part of 14**: the b is taken only from a source that states it, a fit or object with its data (an absent vector there is the engine's default). A bare list of parameters says nothing about b: the row keeps its b, and the message says so, with the call that sets it to 1.
+22. **P1 with P2 (finding A), replaces part of 14**: the b is taken only from a source that states it: a fit or object with its data (an absent vector there is the engine's default). A bare list of parameters says nothing about b: rows follow ruling 25, all others keep their b, and the message says that a list has no bias adjustment and that the fitted object gives it.
 23. **P1 with P2 (finding C)**: when the configuration has no b rows and the fit's b of a value put into a fixed deviation differs from what the model takes without rows, that b is lost: the message names it with the others.
 24. **Tests**: b2d53b80 goes on the PR branch, and the five of 4f8173ae with the fixes (A as in 22). `test-silent-changes.R` under 60 s; its setup test runs the printed call.
+
+**Rulings on the Claude review of 8c6d7bfc (2026-12-23)**; all findings are accepted
+
+25. **B2, replaces the last sentence of P2(c)**: a deviation fixed at 0 with b = 0 that gets another value gets b = 1, as when it is freed, with `verb_bias_adjustment`. So the order of the calls does not matter and the result is that of `dev`. A b that is not 0 stays. A row whose value was already not 0 keeps its b, also 0.
+26. **B1**: when `parameter_values()` or `recruitment()` fixes recruitment deviations at 0 and there are no `recruitment_bias_adjustment` rows, it adds them for all steps: 0 where fixed at 0, else 1 (what the engine takes without rows). It adds no rows otherwise, and none for initial ages (absent is 0 there). The setup message prints a call that runs on such a configuration.
+27. **B3**: when the fitted object is Dirichlet or Dirichlet-multinomial, every fleet with that composition type and without a theta row is reported, whatever the value, and one call covers them all.
+28. **S1**: for a bare list, the message names the theta values and says that they matter only if the fitted model was Dirichlet(-multinomial). It prints no call. `?init_from` recommends the fitted object; the list is for 0.2.0 fits.
+29. **S5**: help and CONFIG-SPEC say what is true: the priors add no difference; the b of **estimated** deviations is not taken from the fit (#373), with how to set it. The advice to free deviations says which b that gives.
+30. **S7**: at the rebase on #297, not now; note it in `notes.md`.
+31. **Nits**: all taken; nit 3 only for unused slots (say nothing), a fixed parameter's moved prior is still named.
 
 ---
 

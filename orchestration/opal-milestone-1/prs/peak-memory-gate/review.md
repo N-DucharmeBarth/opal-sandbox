@@ -7,3 +7,5 @@
 Nits taken: a warning for an RSS rise that is not gated; wording ("varies less"; sum of two maxima; which cases run on pull requests; memory outside the measured run; one method per table).
 
 Clean: a 60 MiB increase fails, a shift of collection timing passes (4%), the waiver works, engine cases keep their RSS gate.
+
+**Second round (a808aa74).** The heap above the floor also moves with collection timing (up to 12

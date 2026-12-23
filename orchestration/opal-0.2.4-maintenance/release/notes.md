@@ -164,3 +164,7 @@ The third way out, run as printed on opakapaka with 200 simulated fish a sample 
 dev: see `dev-t1.md`.
 
 **Final checks.** Full suite at the head of `local-369`, f06ac44b (`NOT_CRAN=true OPAL_EXTENDED_TESTS=true`): 836 tests in 84 files, 6885 expectations, 0 failed, 0 errors, 4 skipped, 35 warnings. `roxygenise()`: no change on either branch. On `release-0.2.4` (7d29525c) the touched files and those of the object, fit, multistart, sensitivity and catch functions: 0 failed. R CMD check was not repeated after b09765e2.
+
+## #380 on `local-380` (from f06ac44b)
+
+The warning about `tails = "truncate"` with fish outside the size range, ported from `380-truncate-warning`: the direct route only, with its help, tests and vignette paragraph. It replaces the `truncate` sentences of c22a6dd3. Details and checks: `../prs/380-truncate-warning/notes.md`, last section.

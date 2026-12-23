@@ -27,3 +27,14 @@
 
 ## Verification
 See pr-draft.md. Without the change: 21 failures and 1 error, in each of the 7 tests of test-truncate-tails.R.
+
+## Port to `main`: `local-380`, ba06fa53 (one commit on f06ac44b, not pushed)
+
+* Direct route only: `.opal_truncate_warning()` without fleet names; the text is dev's for a direct call. `.opal_warn()` is on this branch (`R/conditions.R`). The two "To adapt" points above are settled.
+* Help: figures and "when to use which" in the Details of `prep_lf_data()`; `prep_wf_data()` links there. The sentences of c22a6dd3 are merged into it.
+* Tests: `test-truncate-tails.R` (4 tests, 29 expectations), `test-spec-380-truncate-tails.R` (the 9 direct-call tests, 64 expectations), the changed test in `test-composition-schemes-prep.R`.
+* `release/news-draft.md`: entry, class in the table, "Documentation" entry removed (the new entry says it).
+* Without the change 10 of the 13 new tests fail. The other 3 (specification tests that only expect silence: `"accumulate"` or nothing outside; fisheries not kept; bins of their own) cannot fail that way. The first fails when the check on `tails` is removed, the third when every sample is treated as pooled; the second rests on the existing `*_keep_fisheries` filter and no mutation was tried for it.
+* `identical()` to f06ac44b: 228 cases (226 data lists: bundled data, prepared again with 3 likelihoods and both tails and a size range inside the grid, 200 random small ones; and objective, gradient and report of opakapaka with both tails).
+* 22 test files that prepare compositions, extended tests on: 2,733 passed, 0 failed, 0 skipped, 30 warnings (`test-prep-wf.R` 27, `test-likelihoods-schemes.R` 3, none of them the new one).
+* `roxygenise()`: no change. R CMD check without tests: 0 errors, 0 warnings, 2 NOTEs (hidden files; `head`/`tail`), no other undefined function.

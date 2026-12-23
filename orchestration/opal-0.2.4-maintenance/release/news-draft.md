@@ -74,6 +74,16 @@ They change no value. Those about a model are given once per call, also by
   the rounding so that results stay the same. opal's new engine, now in
   development, is planned to fit unrounded counts by default (#300).
 
+- `prep_lf_data()` and `prep_wf_data()` warn when `lf_tails` / `wf_tails` is
+  `"truncate"` and a fitted fishery has fish outside its size range
+  (`lf_minbin` / `lf_maxbin`, `wf_minbin` / `wf_maxbin`) (#380). The data add
+  these fish to the end bins and the prediction does not, which can bias the
+  fit strongly. The warning names the fisheries, their share of fish outside
+  and the ways out: `"accumulate"`, the default, or leaving these fish out of
+  the data. `?prep_lf_data` says when to use which. The prepared data do not
+  change. #380 stays open for opal's new engine, now in development, where
+  `"truncate"` is planned to drop these fish from the data too (#300).
+
 ### Scripts that stop at warnings
 
 With `options(warn = 2)`, or inside `tryCatch(warning = )`, a call that
@@ -88,6 +98,7 @@ warning has a class of its own:
 | `opal_data_catch_invalid` | NA, NaN or infinite observed catch |
 | `opal_data_length_grid_workspace` | length vectors read from the workspace |
 | `opal_fit_object_not_rebuilt` | a model that cannot be rebuilt from its data |
+| `opal_setup_truncate_tails` | fish outside the size range with `"truncate"` |
 
 To accept one of them and keep the others, name its class:
 
@@ -126,8 +137,4 @@ class `opal_setup_dm_integerization`.
 
 ## Documentation
 
-- `?prep_lf_data` and `?prep_wf_data`: with `tails = "truncate"` and minimum or
-  maximum bins inside the grid, the end bins hold the observed fish outside
-  these bins but not the predicted ones. The default, `"accumulate"`, is not
-  affected.
 - `?opal_build`: `simulate()` cuts multinomial sample sizes to whole numbers.

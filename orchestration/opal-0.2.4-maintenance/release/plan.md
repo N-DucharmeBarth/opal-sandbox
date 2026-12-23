@@ -27,6 +27,7 @@ Not in it: everything from stage 1a (`opal_setup()`, `opal_config()`, imports), 
 8. `main-into-dev-0.2.4`: a merge branch from me (version, NEWS; dev's code wins in conflicts; 1/m wording and `simulate()` help also on dev; `_test-times.csv` rows of the new files). One Claude review, no Gemini unless code changes.
 
    The list of accepted checksums and `test-model-signature.R` go to dev as they are: dev's `opal_model()` has the same checksum (checked at 1e212697 and b2fa93c0; check again after #369).
+   Expected conflict: `.opal_build(catch = )` is `warn = ` on main since fcd9bf4d.
    Versions (user, 2026-12-23), in the same branch:
    * DESCRIPTION 0.2.9000 (not 0.2.4), and a development heading in dev's NEWS above 0.2.4.
    * DESIGN 8.3: a row for the pre-release 0.2.9001 (tag v0.2.9001, from dev, when #320 merges). DESIGN 9: the decision and its reason (several defaults of the new interface change with stage 1b, so results would change twice for users of main; saved fits must show which opal made them).

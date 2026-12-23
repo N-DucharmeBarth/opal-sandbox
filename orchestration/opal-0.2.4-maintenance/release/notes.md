@@ -1,6 +1,6 @@
 # opal 0.2.4: port of the maintenance fixes to `main`
 
-Branch `release-0.2.4` on the fork, on `upstream/main` 898a3853 (0.2.3). Model contract v6. No version, NEWS or README change (`news-draft.md` holds the NEWS section). #369 is not in it yet.
+Branch `release-0.2.4` on the fork, on `upstream/main` 898a3853 (0.2.3). Model contract v6. No version, NEWS or README change (`news-draft.md` holds the NEWS section). #369 is not in it: its port waits on the local branch `local-369` (last section).
 
 ## Commits
 
@@ -13,6 +13,8 @@ Branch `release-0.2.4` on the fork, on `upstream/main` 898a3853 (0.2.3). Model c
 | e2652343 | #338 by hand from b69f483b (PR 346) |
 | c22a6dd3 | help sentences (can be changed or dropped alone) |
 | ac98f987 | stored fits of 0.1.5 to 0.2.3 read without a warning about the model code (can be dropped alone) |
+| fcd9bf4d | review findings S1, S2, N1, N2, N4 (`review.md`): code, help and tests |
+| f378c5d4 | one test: the CRLF checksum of 0.2.3 is stated by value (a mutation of it was not caught before) |
 
 The first three commits do not work on their own: they call `.opal_abort()` and other helpers that fbaddd39 adds.
 
@@ -27,12 +29,12 @@ The first three commits do not work on their own: they call `.opal_abort()` and 
 | # | dev | `main` | Reason |
 | --- | --- | --- | --- |
 | 1 | a list that defines no length grid is refused by `opal_obj()` and `opal_update(data = )` | accepted; error `opal_data_length_grid` when the model is built | 0.2.3 accepted it and failed at the build |
-| 2 | missing length vectors are always filled | not filled if the needed vectors are variables in the user's workspace; `opal_build()` warns (`opal_data_length_grid_workspace`) | 0.2.3 used those variables; filling could change the numbers |
+| 2 | missing length vectors are always filled | not filled if the needed vectors are variables in the user's workspace; the build warns, also for `len_mid` alone (`opal_data_length_grid_workspace`), once per call | 0.2.3 used those variables; filling could change the numbers |
 | 3 | `opal_update(x, data = x$data)` adds `len_mid` and clears a fit stored without it | nothing changes, the fit is kept | as 0.2.3 |
 | 4 | a legacy fit whose map fixes random deviations drops the caller's object; if its `data` are not those of the object, `opal_fit_object()`, `opal_fit_report()` and `update_opal_fit()` then fail or report other values | rebuilt at first use, and used only if objective and report at the caller's parameters agree within 1e-8; else the caller's object with one warning (`opal_fit_object_not_rebuilt`) | those calls worked on 0.2.3 |
 | 5 | a stored object with `-Inf` catch cannot be built, fitted or profiled | one warning per call, class `opal_data_catch_invalid`; the plots and `opal_attach_fit()`/`opal_attach_mcmc()` do not warn | 0.2.3 built and fitted it |
 | 6 | start-of-fit warnings (#359, #368) | given once by `opal_profile()`, `opal_grid()` and `opal_grid_mcmc()` too; data the #368 check cannot read are skipped | on `main` every object comes from a data list, so each profile point would warn |
-| 7 | any other checksum of `opal_model()` warns | the checksum of 0.1.5 to 0.2.3 is accepted | see "Found on the way" |
+| 7 | any other checksum of `opal_model()` warns | the checksum of 0.1.5 to 0.2.3 is accepted, with LF and with CRLF line ends | see "Found on the way" |
 
 Messages: `opal_bias_adjust_below_one` and `opal_init_bias_adj_default` name only the data-list route. `opal_setup_bias_adjustment` and the help section on keeping the adjustment in a configuration are left out (they need `opal_setup()`). `R/bias-adjustment.R` called `.opal_diagnose_tolerances()`, which `main` did not have; added to `R/opal-validation.R` (the only undefined function found).
 
@@ -61,7 +63,7 @@ One visible change without a refusal: `include` of `opal_osa()`'s residual table
 
 ## Found on the way
 
-* `opal_model()` changed (#356), so its checksum changed for the first time since 0.1.5, and every stored fit gave "The model implementation checksum differs" 1 to 5 times per read and build. Objective, gradient and report are identical (below), so the last commit accepts the old checksum, only while `opal_model()` is the compared version. `test-model-signature.R` fails when `opal_model()` changes, as a reminder. **For `main-into-dev`:** dev's `opal_model()` has another checksum, so there that test must be dropped or both values set anew.
+* `opal_model()` changed (#356), so its checksum changed for the first time since 0.1.5, and every stored fit gave "The model implementation checksum differs" 1 to 5 times per read and build. Objective and report are identical and the gradient is the same up to rounding (below; the reviewer measured a relative difference of 4e-16 where `sigma_R` is estimated), so ac98f987 accepts the old checksum, only while `opal_model()` is the compared version. `test-model-signature.R` fails when `opal_model()` changes, as a reminder. **For `main-into-dev`:** dev's `opal_model()` has the same checksum (the reviewer checked 1e212697 and b2fa93c0), so the list and its test can go to dev as they are. The commit text of ac98f987 says "identical" for the gradient; it was not rewritten.
 * `opal_grid(directory = , resume = TRUE)`: the key of a checkpoint includes the checksum of `opal_model()`. For an object made again with 0.2.4, the scenarios are fitted again (same results); for an object read from a 0.2.3 file, the checkpoints are reused. Tested with the example model.
 
 ## Checks
@@ -91,7 +93,7 @@ Compared with 1e212697. Files with no difference: `helper-bias-small.R`, `helper
 | `R/bias-adjustment.R` | no `opal_setup()` message or configuration help; `.opal_say_once()` (decision 6); `sigma_R` help |
 | `R/composition-no-catch.R` | comment; unreadable data are skipped |
 | `R/lambdas.R` | no configuration commands; 1/m; dev's other changes |
-| `R/recruitment.R`, `R/model.R`, `R/opal-residuals.R`, `R/plots.R`, `R/opal-multistart.R` | ported parts are the same; the rest is stage 1a or #355. `plots.R` uses `.opal_build(catch = FALSE)` as dev does |
+| `R/recruitment.R`, `R/model.R`, `R/opal-residuals.R`, `R/plots.R`, `R/opal-multistart.R` | ported parts are the same; the rest is stage 1a or #355. `.opal_build(catch = )` of dev is `.opal_build(warn = )` here since fcd9bf4d, because it now covers two warnings (three callers: `plots.R`, `opal-lifecycle.R`, `opal-mcmc.R`) |
 | `R/opal-fit.R` | decisions 4 and 7; no `opal_bounds_layout`, no refusal of duplicates |
 | `R/opal-io.R` | decision 5; bundled names listed in the recovery code (no `.opal_stored_model()`) |
 | `R/opal-object.R`, `R/opal-lifecycle.R`, `R/opal-mcmc.R`, `R/opal-sensitivity.R` | decisions 1, 3, 5, 6; no configuration code |
@@ -103,6 +105,40 @@ Compared with 1e212697. Files with no difference: `helper-bias-small.R`, `helper
 
 ## Open questions
 
-1. Decision 7 (accept the old checksum): keep the last commit, or let stored fits warn?
+1. Decision 7 (accept the old checksum): ruled, ac98f987 stays.
 2. Decision 5 (`-Inf` catch warns, dev refuses): in which release should the refusal come to `main`?
 3. `_test-times.csv` does not exist on `main`, so no rows were added.
+
+## Review fixes (fcd9bf4d, f378c5d4)
+
+| Finding | What was done |
+| --- | --- |
+| S1 | `.opal_equivalent_signatures` holds the LF and the CRLF checksum of 0.2.3 and of this version. The four values were calculated anew from the installed 0.2.3 and the head by writing the text with each line end; they equal the reviewer's. All pairs match, so a file of 0.2.4 from Windows also reads without the warning elsewhere. The comment and the commit say that Windows was not tried. The way the file is written is unchanged |
+| S2 | the warning also comes when only `len_mid` is read from the workspace ("the model may read it from your workspace") |
+| N1 | the warning moved from the runtime data to `.opal_build()`, next to the one about catch: once per `opal_build()`, `opal_fit()`, `opal_profile()`, `opal_grid()`, `opal_multistart()`, `opal_mcmc()` and `opal_read(rebuild = TRUE)` (tested). `opal_report()`, `opal_rtmb()`, the plots and the two `opal_attach_*()` functions no longer give it, as for the catch |
+| N2 | an element that is in the list as `NULL` is filled, as without the workspace variable, and gives no warning; for an object not built yet the warning comes after the model is built, so a build that fails gives none; the text names only the vectors that are read from the workspace |
+| N4 | comment and notes: "up to rounding" |
+| S3, N3, N6 | NEWS draft: "Scripts that stop at warnings" with the classes and an example; `opal_fit_object_not_rebuilt`; the grid checkpoints under their own heading near the top |
+| N5 | corrected above |
+
+## #369 on `local-369` (b09765e2, not pushed, not merged)
+
+One commit on f378c5d4, from `origin/369-dm-rounding-message` at 50dbdaaa. If the head of PR 382 changes, compare `git diff 50dbdaaa <new head> -- R/composition-schemes.R R/prep-lf.R R/prep-wf.R`.
+
+* Ported: `.opal_dm_rounding()` with its constant, unchanged but for two comments; the message for direct calls; the help of both functions; tests. Left out: everything about configurations, imports, `weights()`, and the option `opal.dm_report_fisheries`.
+* The class stays `opal_setup_dm_integerization`, although `main` has no `opal_setup()`: a script that catches it keeps working in the next minor release.
+* **Differences from dev's text.** `lf_switch = 1` instead of `lf_switch = "multinomial"`. dev's "with lf_var_adjust = 1 and no lf_cap" is not usable as written: `lf_var_adjust` needs one value per fishery, and `lf_var_adjust = 1` stops with "Variance adjustments must be finite and positive." The text here says "(counts in lf_wide that are not scaled down, lf_var_adjust 1 for these fisheries, no lf_cap)", and names `lf_var_adjust` and `lf_cap` only where they were used.
+* It replaces "integerization skipped", which 0.2.3 prints for all three likelihoods.
+* Each way out, run on `main` with `opaka_lf` scaled down by 50: (1) the fish measured, theta estimated for fisheries 1 and 3: message gone, fit converges (code 0), theta 774 and 50; (2) four bins combined into one: median loss 63% to 24% and 70% to 36%, still named, as the message says; with sizes of whole fish not scaled down it is gone (test); (3) `lf_switch = 1`: no message, fit converges.
+* Against installed 0.2.3 (`identical()`): opakapaka data lists, objective and gradient at the start for 3 likelihoods x scaled or not x with or without a cap; `wcpo_bet` length and weight data lists for the multinomial and the Dirichlet-multinomial; 300 random small length data sets with random likelihood, adjustment, cap, `addtocomp` and minimum bin: all the same, no call stops.
+* Bundled data at their full sizes: `opaka_lf` and `wcpo_bet_wf` none named; `wcpo_bet_lf` fishery 9 (1 of 88 left out), as on dev.
+* Tests: `test-spec-369-dm-rounding.R` (dev's specification tests; those that used a configuration now make the same samples by a direct call; imports, model years and `use = FALSE` left out) and `test-dm-rounding-message.R` (from dev's `test-setup-start-messages.R`, plus the ways out).
+
+## Checks of 2026-12-23 (review fixes and #369)
+
+* Full suite from the source on `local-369` (`NOT_CRAN=true OPAL_EXTENDED_TESTS=true`): 834 tests in 84 files, 6876 expectations, 0 failed, 0 errors, 4 skipped (the same four), 37 warnings. After that only two test files changed (the test of f378c5d4, and a muffled warning in `test-dm-rounding-message.R`); those files and `test-length-grid.R` were run again: 0 failed.
+* The full suite was not run on `release-0.2.4` alone; the touched files and those of the object, fit, plot, file and cache functions were: 0 failed.
+* `R CMD check --no-manual --ignore-vignettes --no-tests` on `local-369`: 0 errors, 0 warnings, the 2 NOTEs of `main`.
+* `roxygenise()`: no change.
+* 11 mutations of the new code: 10 failed a test at once, the 11th (the CRLF value of 0.2.3) since f378c5d4.
+* The `suppressWarnings(classes = )` example of the NEWS draft was run, also with `options(warn = 2)`.

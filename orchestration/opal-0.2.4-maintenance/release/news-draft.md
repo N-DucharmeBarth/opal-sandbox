@@ -4,10 +4,18 @@
   change to the scientific model contract: it stays
   `opal_model_contract_v6`, and fits saved with 0.2.0 to 0.2.3 read
   unchanged. No fitted value changes, and nothing that 0.2.3 built, fitted or
-  read is refused. New are two functions for the bias adjustment of penalised
+  read is refused; only scripts that turn warnings into errors can stop at the
+  new warnings (see "Scripts that stop at warnings"). New are two functions for the bias adjustment of penalised
   recruitment deviations (#359), and warnings about models that build and fit
   but may not be what you mean. The changes are from the "0.2.4 maintenance"
   milestone.
+
+## Grids with stored checkpoints
+
+`opal_grid(directory = , resume = TRUE)` fits its scenarios again after the
+update when `x` is made again, because its checkpoints record the version of
+the model code. The results are the same. If `x` is read from a file that 0.2.3
+saved, the checkpoints are used as before.
 
 ## New functions
 
@@ -25,7 +33,7 @@
 
 ## New warnings and messages
 
-They change no value. Each is given once per call, also by
+They change no value. Those about a model are given once per call, also by
 `opal_multistart()`, `opal_profile()` and `opal_grid()`.
 
 - `opal_fit()`, `opal_multistart()` and `opal_mcmc()` warn when deviations that
@@ -43,6 +51,50 @@ They change no value. Each is given once per call, also by
   0.2.3) still builds, fits and samples, now with a warning of class
   `opal_data_catch_invalid` (#338). The model treats its whole fleet as having
   no catch.
+- If length vectors (`len_lower`, `len_upper`, `len_mid`) are missing from the
+  data list but are variables in your workspace, the model reads them there, as
+  before. The functions that build a model now warn about it (#357).
+- `opal_fit_object()`, `opal_fit_report()` and the other functions for fits of
+  `opal_fit(data, obj, opt)` warn once when the map fixes some random deviations
+  and the model rebuilt from the stored data does not agree with your RTMB
+  object. They then use your object, as before; its `simulate()` also draws the
+  deviations that the map fixes (#356).
+
+<!-- WAITING FOR #369 (PR 382): this entry goes in only if the port on
+`local-369` is merged. -->
+- `prep_lf_data()` and `prep_wf_data()` with the Dirichlet-multinomial say for
+  which fisheries rounding to whole counts noticeably changes the composition
+  samples (at least a quarter of the fishery's samples lose more than 5% of
+  their fish in emptied bins, or samples are left out), and how to avoid it
+  (#369). This replaces the message "Dirichlet-multinomial integerization
+  skipped ... observations", which 0.2.3 also printed for the multinomial and
+  the Dirichlet, although these do not round and skip nothing (#347). The
+  prepared data do not change.
+<!-- END OF #369 -->
+
+### Scripts that stop at warnings
+
+With `options(warn = 2)`, or inside `tryCatch(warning = )`, a call that finished
+with 0.2.3 stops where it gives one of the new warnings, for example
+`opal_mcmc()` of a penalised fit that has a bias adjustment ramp. Each new
+warning has a class of its own:
+
+| Class | Warning about |
+| --- | --- |
+| `opal_bias_adjust_below_one` | an adjustment below 1 with random or sampled deviations |
+| `opal_composition_no_catch` | composition samples in steps without catch |
+| `opal_data_catch_invalid` | NA, NaN or infinite observed catch |
+| `opal_data_length_grid_workspace` | length vectors read from the workspace |
+| `opal_fit_object_not_rebuilt` | a model that cannot be rebuilt from its data |
+
+To accept one of them and keep the others, name its class:
+
+```r
+fit <- suppressWarnings(opal_mcmc(fit), classes = "opal_bias_adjust_below_one")
+```
+
+The note of `opal_check()` is a message of class `opal_init_bias_adj_default`
+(`suppressMessages(..., classes = )`).
 
 ## Bug fixes
 
@@ -54,9 +106,7 @@ They change no value. Each is given once per call, also by
   such as `wcpo_bet_data`, can be built (#357): `opal_obj()` and
   `opal_update(data = )` fill the grid from `len_bin_start`, `len_bin_width`
   and `n_len`. A list that does not define the grid gives an error that names
-  what is missing when the model is built. If the vectors are missing from the
-  list but are variables in your workspace, the model reads them there, as
-  before, and `opal_build()` now warns. The help of the bundled data says how
+  what is missing when the model is built. The help of the bundled data says how
   to build each model.
 - `opal_osa()`: `include` in the residual table is `TRUE` only where there is a
   residual (#349). It was also `TRUE` for, among others, the last bin of each
@@ -76,7 +126,3 @@ They change no value. Each is given once per call, also by
   these bins but not the predicted ones. The default, `"accumulate"`, is not
   affected.
 - `?opal_build`: `simulate()` cuts multinomial sample sizes to whole numbers.
-
-After the update, `opal_grid(directory = , resume = TRUE)` fits its scenarios
-again when `x` is made again, because its checkpoints record the version of the
-model code. The results are the same.

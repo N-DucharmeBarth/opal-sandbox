@@ -174,6 +174,9 @@
 * 2026-12-23: #369 open as PR 382 (head 50dbdaaa); the parent reads its CI; branch not to move.
 * 2026-12-23: Opus review of the port: nothing blocking, 3 should-fix (Windows checksum, workspace `len_mid`, NEWS on warnings as errors), 6 nits; all accepted (`release/review-triage.md`). Worker R fixes them and prepares #369's message locally.
 
+* 2026-12-23: port: review fixes done, release-0.2.4 at f378c5d4; #369 for main prepared on the local branch `local-369` b09765e2 in /home/user/opal-rel (not pushed). Suite on it, extended: 6876 passed, 0 failed, 4 skipped; check 0/0/2. The class `opal_setup_dm_integerization` stays on main (scripts keep working later). Delta check by the release reviewer started.
+* 2026-12-23: found by the port: PR 382's direct-call advice "with lf_var_adjust = 1" stops with an error when there is more than one fishery (one value per fishery; confirmed on dev). One-line correction on `tmp-369-direct-text` (a commit on 50dbdaaa; 551 passed, 0 failed); the parent decides whether it goes into 382 or into main-into-dev.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

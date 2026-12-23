@@ -1032,3 +1032,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 USER started the Gemini review of #348 (a2352e67). Do not move tmp-348-review-fixes until the report is in.
 - 2026-12-23 07:37Z #348 second fix check at a2352e67: GO. One optional nit (restore last.par too) goes in with the Gemini fixes.
 - 2026-12-23: Gemini review of #348 (a2352e67) pasted; saved, triaged (`prs/348-fit-outputs-by-name/triage.md`, rulings 32-39). Three blocking findings reproduced (age of the growth K multiplier in fits without the record; a wrong `cfg` accepted; `plot_composition()` on double years). Fixes: new worker, branch `tmp-348-gemini-fixes`. The second #297 report the user pasted was the same as the first.
+- 2026-12-23 08:47Z #348 Gemini fixes done: fd7f458c on `tmp-348-gemini-fixes` (15497 passed, 0 failed; test-outputs-by-name.R 412 s to 47 s). Fix check 3 with the reviewer (`brief-fix-check-3.md`).

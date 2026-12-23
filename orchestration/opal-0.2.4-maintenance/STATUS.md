@@ -152,6 +152,8 @@
 
 * 2026-12-23 DECISION (user, through the parent; home: DESIGN 8.3 and 9, CONTRIBUTING, in `main-into-dev-0.2.4`): dev gets version 0.2.9000; stage 1a is a pre-release from dev, 0.2.9001; the next main release after 0.2.4 is 0.3.0, after stage 1b; 0.2.5 and up stay free for maintenance. Details in `release/plan.md`. PRs 375 and 376 merged; Gemini on #369 running, branch not to move.
 
+* 2026-12-23: Gemini on #369 in (`prs/369-dm-rounding-message/gemini-review.md`, triage by the parent in `gemini-triage.md`): 1 blocking (the printed theta call can fail or skip a fleet; includes the exception B that I had let stand), 4 should-fix, 4 nits. Worker D fixes on tmp-369-gemini-fixes (dev b2fa93c0). OPEN with the user: name a fleet when a quarter of its samples lose more than 5%, instead of half.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

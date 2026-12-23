@@ -270,3 +270,31 @@ Suggested: print the sizes call only where it changes something, and for an unch
 8. **Documents:** help, CONFIG-SPEC row, NEWS entry and `pr-draft.md` match the code. They need A too: CONFIG-SPEC says "or possibly applied to stored fields". The simulation figures in `pr-draft.md` are Gemini's, as it says; I did not rerun them.
 
 Not run: the full suite, R CMD check, and the fits after the printed calls.
+
+# Check of the last commit, head 9876db1d (a175fbee..9876db1d)
+
+**Not yet clean: 1 should-fix (one line), 3 nits. The earlier findings A, B, C, D and F are fixed.**
+
+## Findings
+
+**G. Should-fix, verified. The cap call can be missing: the cap is read from fleets that are not fitted.** `R/opal-legacy.R:1814`, `table_cap = rep(r$n_cap[!is.na(r$n_cap)][1], n)`. This takes the first cap in the table, also from a fleet with `use = FALSE`. The adapter reads the cap from the fitted fleets only, and unequal caps are allowed for the others.
+Case: fleets `b`, `a` in that order; `b` is `use = FALSE` with `n_cap = 50000`; `a` has 100 fish and `n_cap = 5`. The message names `a` (5) and says "use the number of fish measured", with no call. With the order `a`, `b` the call is printed and works. At a175fbee the call was printed whenever any cap was set.
+The reverse also happens: a cap of 50 on the disabled `b` alone prints the cap call for `a`, which has no cap. That call is harmless.
+Suggested: take the cap from the rows with `use` TRUE, as `.opal_adapter_compositions()` does.
+
+**H. Nit, verified. An import scaled before it, with a table cap that binds only once the counts are corrected.** Counts divided by 50 before the import, then `n_cap = 50`: no cap call, because the cap does not bind on the scaled counts. After the counts are corrected and theta is freed, the sizes are 50, not 115 and 60, and the message is gone. For an import, printing the cap call whenever the fitted fleets have a cap would cover it.
+
+**I. Nit, verified. `var_adjust` below 1 can print a cap call that changes nothing** (`R/composition-schemes.R`, `size <- pmax(...)`). 5 fish, `var_adjust` 0.9, cap 5.5. The cap is applied before `var_adjust`, so `n * var_adjust >= cap` alone is the right test.
+
+**J. Nit, verified. "one alone does not help" was dropped, rightly, where only a theta row is missing, but the bins line still says "no cure where var_adjust or a cap has scaled the sizes down" when the cap does not touch the named fleet.** The sentence is conditional, so it is not false.
+
+## The points asked
+
+1. **A: fixed.** I corrected the counts as the message says, then ran its calls, for counts scaled before the import, `lf_cap = 5` and `lf_var_adjust = 50`. Each time the median sizes are 115 and 60, the fish measured; theta is estimated for both fleets; the message is gone.
+2. **Conditions:** right for a cap that binds only at `var_adjust` 1, a cap that binds only an unnamed fleet (rightly no call), a missing theta row with right sizes, and different `var_adjust` with and without a cap. For weights: a cap with `var_adjust`, and different `var_adjust` with a cap. The weight case with right sizes gave no message, so a missing weight theta row alone was not tested. Exceptions: G, H, I.
+3. **B, C, D: true** wherever I saw them printed, except the harmless cap call in G and I. "One alone does not help" appears only where a size changes and theta is freed.
+4. **`group == "all"` filter: safe to remove.** A theta row with another group stops `opal_setup()` before the message, on a configuration, an unchanged import and an edited one: `opal_setup_reference` if the group does not exist, `opal_stage_sex` if it does. The adapter refuses it again (`R/opal-legacy.R`, `.opal_adapter_parameters()`). A theta row with target `NA` still sets up.
+5. **CONFIG-SPEC and `pr-draft.md` match the code,** except G: both say the cap call is printed where the cap holds a named fleet's size down.
+
+Tests: `test-setup-start-messages.R` 400 expectations and `test-spec-369-dm-rounding.R` 133, 0 failed. The Opakapaka import has the same data, map, objective and gradient as at b2fa93c0. Not run: the full suite, `test-opal-legacy.R`, R CMD check, new mutations.
+Reproduction: `v.R` (G) and `v2.R` (H, I, weights, groups) in `/tmp/claude-0/s/191430816612/scratchpad/r4/`.

@@ -1,0 +1,82 @@
+# opal 0.2.4
+
+- 2026/12/XX: Maintenance release (bug fixes) on top of 0.2.3. There is no
+  change to the scientific model contract: it stays
+  `opal_model_contract_v6`, and fits saved with 0.2.0 to 0.2.3 read
+  unchanged. No fitted value changes, and nothing that 0.2.3 built, fitted or
+  read is refused. New are two functions for the bias adjustment of penalised
+  recruitment deviations (#359), and warnings about models that build and fit
+  but may not be what you mean. The changes are from the "0.2.4 maintenance"
+  milestone.
+
+## New functions
+
+- `methot_taylor_ramp()` and `opal_bias_adjust()` give the Methot and Taylor
+  (2011) recruitment bias adjustment of a fit with penalised (fixed-effect)
+  deviations (#359). With an adjustment of 1, such a fit tends to overstate
+  unfished biomass. `methot_taylor_ramp()` computes the adjustment and SS3's
+  five-parameter ramp from a fit; `opal_bias_adjust()` refits with it, once by
+  default, and says how far the adjustment is from settled (`max_refits` asks
+  for more). One refit left `B0` within 0.06% of the settled value on three
+  models. Both refuse fits the formula does not apply to: random effects, a
+  recruitment lambda other than 1, a prior on the deviations, or a deviation
+  shared by several steps or initial ages. A penalised fit underestimates
+  `sigma_R` when it is estimated, so fix it where you can.
+
+## New warnings and messages
+
+They change no value. Each is given once per call, also by
+`opal_multistart()`, `opal_profile()` and `opal_grid()`.
+
+- `opal_fit()`, `opal_multistart()` and `opal_mcmc()` warn when deviations that
+  are integrated out (random effects) or sampled have a bias adjustment below
+  1, as with the ramp of the bundled opakapaka and `io_yft_data` examples
+  (#359). They need 1, or 1/m for a deviation that m steps or ages share.
+- `opal_check()` says when initial deviations are estimated but the data have
+  no `init_bias_adj_a` (#358). The model then uses 0, although an absent
+  `bias_adj_y` means 1: about right for a penalised fit, not for random-effect
+  or MCMC fits.
+- `opal_fit()` and `opal_multistart()` warn about length and weight
+  composition samples in steps where their fleet has no catch (#368). The
+  model compares such a sample with a flat composition.
+- A stored object with `-Inf` observed catch (only possible in one made before
+  0.2.3) still builds, fits and samples, now with a warning of class
+  `opal_data_catch_invalid` (#338). The model treats its whole fleet as having
+  no catch.
+
+## Bug fixes
+
+- `simulate()` works for models with random recruitment or initial deviations
+  (#356); it stopped with an error. The simulated observations follow the
+  simulated deviations, and random deviations that the map fixes keep their
+  values. `?opal_build` describes what is simulated, and its limits.
+- Data lists without the length grid (`len_lower`, `len_upper`, `len_mid`),
+  such as `wcpo_bet_data`, can be built (#357): `opal_obj()` and
+  `opal_update(data = )` fill the grid from `len_bin_start`, `len_bin_width`
+  and `n_len`. A list that does not define the grid gives an error that names
+  what is missing when the model is built. If the vectors are missing from the
+  list but are variables in your workspace, the model reads them there, as
+  before, and `opal_build()` now warns. The help of the bundled data says how
+  to build each model.
+- `opal_osa()`: `include` in the residual table is `TRUE` only where there is a
+  residual (#349). It was also `TRUE` for, among others, the last bin of each
+  composition, which has none. The residuals are the same. Stored results keep
+  the old column until `opal_osa()` is run again.
+- Messages about NA, NaN or infinite observed catch say what each value does
+  and how to correct a stored object or a legacy fit (#338).
+  `max_relative_catch_error` compares every negative catch cell with 0.
+- The advice for stored objects with unsupported `makeadfun_args` gives code
+  that also works when two abbreviations name one argument, and
+  `opal_from_fit()` and `opal_save()` give it for legacy fits (#338).
+
+## Documentation
+
+- `?prep_lf_data` and `?prep_wf_data`: with `tails = "truncate"` and minimum or
+  maximum bins inside the grid, the end bins hold the observed fish outside
+  these bins but not the predicted ones. The default, `"accumulate"`, is not
+  affected.
+- `?opal_build`: `simulate()` cuts multinomial sample sizes to whole numbers.
+
+After the update, `opal_grid(directory = , resume = TRUE)` fits its scenarios
+again when `x` is made again, because its checkpoints record the version of the
+model code. The results are the same.

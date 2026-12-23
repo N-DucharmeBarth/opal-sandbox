@@ -166,6 +166,9 @@
 
 * 2026-12-23: #369 fix check findings done at 9876db1d; the reviewer looks at that commit, R CMD check running.
 
+* 2026-12-23: port to main done by worker R: `release-0.2.4` at ac98f987 (370, 372, 374, #338, help sentences; no version, no #369). Suite 6647 passed, 0 failed, 4 skipped; check 0/0/2; bundled models and stored fits identical to 0.2.3. No new refusals (`release/notes.md`). Rulings: ac98f987 (old model checksum accepted, values identical) stays, subject to the review; `-Inf` catch in stored objects stays a warning in 0.2.x and is an error from 0.3.0, as on dev. Opus release review of the port started; #369 and the version commit get a delta check.
+* 2026-12-23: #369 last check: 1 should-fix (cap read from a fleet that is not fitted) and nits H, I; fixed by me on opal-d.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

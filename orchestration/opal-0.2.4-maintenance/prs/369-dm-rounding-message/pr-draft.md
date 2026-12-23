@@ -32,7 +32,7 @@ None. For Dirichlet-multinomial models that get the message (`io_yft_obs` with t
 
 R 4.6.2, on `dev` b2fa93c0.
 
-- Full test suite (`NOT_CRAN=true`) at the head 50dbdaaa: @SUITE@
+- Full test suite (`NOT_CRAN=true`) at the head 50dbdaaa: 15,500 expectations passed, 0 failed, 29 skipped (9 are the comparisons with opal 0.2.1 of #307, which need that version installed).
 - With the extended tests on, at a175fbee: `test-opal-setup.R` (769 passed) and `test-opal-legacy.R` (963), 0 failed, 0 skipped.
 - R CMD check without tests, manual and vignettes, at 9876db1d: 0 errors, 0 warnings, and the 2 NOTEs of `dev`.
 - `io_yft_obs` with the default configuration and an imported Opakapaka model: engine inputs, objective and gradient identical to `dev`. After the printed calls the Opakapaka fit converges with theta estimated for both fleets.

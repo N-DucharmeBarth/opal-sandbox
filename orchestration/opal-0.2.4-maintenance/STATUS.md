@@ -169,6 +169,8 @@
 * 2026-12-23: port to main done by worker R: `release-0.2.4` at ac98f987 (370, 372, 374, #338, help sentences; no version, no #369). Suite 6647 passed, 0 failed, 4 skipped; check 0/0/2; bundled models and stored fits identical to 0.2.3. No new refusals (`release/notes.md`). Rulings: ac98f987 (old model checksum accepted, values identical) stays, subject to the review; `-Inf` catch in stored objects stays a warning in 0.2.x and is an error from 0.3.0, as on dev. Opus release review of the port started; #369 and the version commit get a delta check.
 * 2026-12-23: #369 last check: 1 should-fix (cap read from a fleet that is not fitted) and nits H, I; fixed by me on opal-d.
 
+* 2026-12-23: #369 ready: 369-dm-rounding-message at 50dbdaaa (dev b2fa93c0); suite 15,500 expectations passed, 0 failed, 29 skipped (9 are the comparisons with opal 0.2.1 of #307, which need that version installed). Reviewer: clean. Sent to the parent.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

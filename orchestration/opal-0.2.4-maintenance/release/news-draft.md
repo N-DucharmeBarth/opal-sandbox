@@ -53,7 +53,8 @@ They change no value. Those about a model are given once per call, also by
   no catch.
 - If length vectors (`len_lower`, `len_upper`, `len_mid`) are missing from the
   data list but are variables in your workspace, the model reads them there, as
-  before. The functions that build a model now warn about it (#357).
+  before. The functions that build a model now warn about it, and
+  `opal_attach_fit()` for an object that is not built (#357).
 - `opal_fit_object()`, `opal_fit_report()` and the other functions for fits of
   `opal_fit(data, obj, opt)` warn once when the map fixes some random deviations
   and the model rebuilt from the stored data does not agree with your RTMB
@@ -68,8 +69,9 @@ They change no value. Those about a model are given once per call, also by
   their fish in emptied bins, or samples are left out), and how to avoid it
   (#369). This replaces the message "Dirichlet-multinomial integerization
   skipped ... observations", which 0.2.3 also printed for the multinomial and
-  the Dirichlet, although these do not round and skip nothing (#347). The
-  prepared data do not change.
+  the Dirichlet, although these do not round and skip nothing (#347). Give
+  `lf_switch` or `wf_switch` in the call: there is no message when you change it
+  in the data list afterwards. The prepared data do not change.
 <!-- END OF #369 -->
 
 ### Scripts that stop at warnings
@@ -95,6 +97,11 @@ fit <- suppressWarnings(opal_mcmc(fit), classes = "opal_bias_adjust_below_one")
 
 The note of `opal_check()` is a message of class `opal_init_bias_adj_default`
 (`suppressMessages(..., classes = )`).
+
+<!-- WAITING FOR #369 (PR 382) -->
+The rounding message of `prep_lf_data()` and `prep_wf_data()` is a message of
+class `opal_setup_dm_integerization`.
+<!-- END OF #369 -->
 
 ## Bug fixes
 

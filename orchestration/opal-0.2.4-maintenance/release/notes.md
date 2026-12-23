@@ -15,6 +15,7 @@ Branch `release-0.2.4` on the fork, on `upstream/main` 898a3853 (0.2.3). Model c
 | ac98f987 | stored fits of 0.1.5 to 0.2.3 read without a warning about the model code (can be dropped alone) |
 | fcd9bf4d | review findings S1, S2, N1, N2, N4 (`review.md`): code, help and tests |
 | f378c5d4 | one test: the CRLF checksum of 0.2.3 is stated by value (a mutation of it was not caught before) |
+| 7d29525c | T2: `opal_attach_fit()` warns about a length grid from the workspace when the object is not built |
 
 The first three commits do not work on their own: they call `.opal_abort()` and other helpers that fbaddd39 adds.
 
@@ -106,7 +107,7 @@ Compared with 1e212697. Files with no difference: `helper-bias-small.R`, `helper
 ## Open questions
 
 1. Decision 7 (accept the old checksum): ruled, ac98f987 stays.
-2. Decision 5 (`-Inf` catch warns, dev refuses): in which release should the refusal come to `main`?
+2. Decision 5 (`-Inf` catch warns, dev refuses): ruled, the refusal comes with 0.3.0; 0.2.x only warns.
 3. `_test-times.csv` does not exist on `main`, so no rows were added.
 
 ## Review fixes (fcd9bf4d, f378c5d4)
@@ -121,20 +122,20 @@ Compared with 1e212697. Files with no difference: `helper-bias-small.R`, `helper
 | S3, N3, N6 | NEWS draft: "Scripts that stop at warnings" with the classes and an example; `opal_fit_object_not_rebuilt`; the grid checkpoints under their own heading near the top |
 | N5 | corrected above |
 
-## #369 on `local-369` (b09765e2, not pushed, not merged)
+## #369 on `local-369` (f06ac44b, not pushed, not merged)
 
-One commit on f378c5d4, from `origin/369-dm-rounding-message` at 50dbdaaa. If the head of PR 382 changes, compare `git diff 50dbdaaa <new head> -- R/composition-schemes.R R/prep-lf.R R/prep-wf.R`.
+One commit on 7d29525c, from `origin/369-dm-rounding-message` at 50dbdaaa. PR 382 is now at 7a2d6e0a, where only the "= 1" sentence changed; nothing to port from that. If the head of PR 382 changes, compare `git diff 7a2d6e0a <new head> -- R/composition-schemes.R R/prep-lf.R R/prep-wf.R`.
 
 * Ported: `.opal_dm_rounding()` with its constant, unchanged but for two comments; the message for direct calls; the help of both functions; tests. Left out: everything about configurations, imports, `weights()`, and the option `opal.dm_report_fisheries`.
-* The class stays `opal_setup_dm_integerization`, although `main` has no `opal_setup()`: a script that catches it keeps working in the next minor release.
-* **Differences from dev's text.** `lf_switch = 1` instead of `lf_switch = "multinomial"`. dev's "with lf_var_adjust = 1 and no lf_cap" is not usable as written: `lf_var_adjust` needs one value per fishery, and `lf_var_adjust = 1` stops with "Variance adjustments must be finite and positive." The text here says "(counts in lf_wide that are not scaled down, lf_var_adjust 1 for these fisheries, no lf_cap)", and names `lf_var_adjust` and `lf_cap` only where they were used.
+* The class stays `opal_setup_dm_integerization`, although `main` has no `opal_setup()`: a script that catches it keeps working in the next minor release (ruled).
+* **Differences from dev's text.** `lf_switch = 1` instead of `lf_switch = "multinomial"`. dev's "with lf_var_adjust = 1 and no lf_cap" (at 50dbdaaa; since corrected there) was not usable as written: `lf_var_adjust` needs one value per fishery, and `lf_var_adjust = 1` stops with "Variance adjustments must be finite and positive." The text here says "(counts in lf_wide that are not scaled down, lf_var_adjust 1 for these fisheries, no lf_cap)", and names `lf_var_adjust` and `lf_cap` only where they were used.
 * It replaces "integerization skipped", which 0.2.3 prints for all three likelihoods.
 * Each way out, run on `main` with `opaka_lf` scaled down by 50: (1) the fish measured, theta estimated for fisheries 1 and 3: message gone, fit converges (code 0), theta 774 and 50; (2) four bins combined into one: median loss 63% to 24% and 70% to 36%, still named, as the message says; with sizes of whole fish not scaled down it is gone (test); (3) `lf_switch = 1`: no message, fit converges.
 * Against installed 0.2.3 (`identical()`): opakapaka data lists, objective and gradient at the start for 3 likelihoods x scaled or not x with or without a cap; `wcpo_bet` length and weight data lists for the multinomial and the Dirichlet-multinomial; 300 random small length data sets with random likelihood, adjustment, cap, `addtocomp` and minimum bin: all the same, no call stops.
 * Bundled data at their full sizes: `opaka_lf` and `wcpo_bet_wf` none named; `wcpo_bet_lf` fishery 9 (1 of 88 left out), as on dev.
 * Tests: `test-spec-369-dm-rounding.R` (dev's specification tests; those that used a configuration now make the same samples by a direct call; imports, model years and `use = FALSE` left out) and `test-dm-rounding-message.R` (from dev's `test-setup-start-messages.R`, plus the ways out).
 
-## Checks of 2026-12-23 (review fixes and #369)
+## Checks of 2026-12-23 at b09765e2 (review fixes and #369)
 
 * Full suite from the source on `local-369` (`NOT_CRAN=true OPAL_EXTENDED_TESTS=true`): 834 tests in 84 files, 6876 expectations, 0 failed, 0 errors, 4 skipped (the same four), 37 warnings. After that only two test files changed (the test of f378c5d4, and a muffled warning in `test-dm-rounding-message.R`); those files and `test-length-grid.R` were run again: 0 failed.
 * The full suite was not run on `release-0.2.4` alone; the touched files and those of the object, fit, plot, file and cache functions were: 0 failed.
@@ -142,3 +143,24 @@ One commit on f378c5d4, from `origin/369-dm-rounding-message` at 50dbdaaa. If th
 * `roxygenise()`: no change.
 * 11 mutations of the new code: 10 failed a test at once, the 11th (the CRLF value of 0.2.3) since f378c5d4.
 * The `suppressWarnings(classes = )` example of the NEWS draft was run, also with `options(warn = 2)`.
+
+## Delta check (T1 to T5)
+
+| Finding | What was done |
+| --- | --- |
+| T2 | `opal_attach_fit()` gives the length warning when the object has no build; one new test (all three vectors, `len_mid` alone, attaching again, built first). Not done as the reviewer suggested: `warn = is.null(x$build)` also gives the warning about `-Inf` catch, and `opal_check()` inside the same call then warns about the same cells again. With the change made here each route gives the length warning once, and the catch warnings are as before. On the user's own optimiser route with `check = FALSE`, `-Inf` catch stays without a warning, as before |
+| T1 | the last way out ends with "lf_switch = 1, with log_lf_tau fixed in the map (NA)" (`wf` likewise) |
+| T3 | a sentence in the help of both functions and in NEWS (inside the #369 entry) |
+| T4 | "combine length bins of the composition data (can help)"; where scaled: "(can help, but no cure where var_adjust or a cap has scaled the sizes down)" |
+| T5 | NEWS names `opal_setup_dm_integerization`, marked as waiting for #369 |
+
+The third way out, run as printed on opakapaka with 200 simulated fish a sample scaled down by 40, starting from a map that estimated tau for fisheries 1 and 3 (3 Newton steps, check on):
+
+| | tau still estimated | tau fixed, as printed |
+| --- | --- | --- |
+| lengths | converged, check passed (tau has no meaning; only its prior holds it) | converged, check passed |
+| weights | converged, check **failed** (`log_wf_tau` "Bad") | converged, check passed |
+
+dev: see `dev-t1.md`.
+
+**Final checks.** Full suite at the head of `local-369`, f06ac44b (`NOT_CRAN=true OPAL_EXTENDED_TESTS=true`): 836 tests in 84 files, 6885 expectations, 0 failed, 0 errors, 4 skipped, 35 warnings. `roxygenise()`: no change on either branch. On `release-0.2.4` (7d29525c) the touched files and those of the object, fit, multistart, sensitivity and catch functions: 0 failed. R CMD check was not repeated after b09765e2.

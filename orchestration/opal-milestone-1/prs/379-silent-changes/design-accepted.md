@@ -43,6 +43,21 @@ The worker's message below is accepted, both open choices included (freeing a de
 30. **S7**: at the rebase on #297, not now; note it in `notes.md`.
 31. **Nits**: all taken; nit 3 only for unused slots (say nothing), a fixed parameter's moved prior is still named.
 
+**Rulings on the Gemini review of ece867d6 (2026-12-23)**; B1 and B2 reproduced by the orchestrator; all findings accepted, B1 in this form
+
+32. **B1, replaces the b rule of 14, 22 and 25 for `init_from()` with a fitted object.** For every **fixed** deviation whose value after the call is not 0, or changed in the call, b becomes the fit's b for that element (an absent vector is the engine's default), whatever the configuration had, with `verb_bias_adjustment`. A fixed deviation that was 0 and stays 0 keeps its b: so a configuration given its own fit does not change. A fixed 0 that comes with a b other than 0 is then reported by `opal_setup()` as before.
+    With a **bare list**: from 0 to another value, b = 0 becomes 1 (25); from another value to 0, b becomes 0. All others keep their b.
+33. **B2**: every name in a printed call goes through one helper with `encodeString(quote = "\"")`. Tests with a double quote, a backslash, an apostrophe, a space and non-ASCII letters parse and run each call.
+34. **S1**: only fleets whose compositions the fit really used are reported, and only if the configuration uses them. A call that would leave a component with two distributions is not printed; the rows are named.
+35. **S2**: `group = "all"` is printed when another group has rows of the parameter.
+36. **S3**: the count comes from the map, not from `obj$par`. The printed call stays as it is and names in words what else the user had given (`random`, `phases`, `control`, `makeadfun_args`, metadata, bounds).
+37. **S4**: as proposed. At most two end-to-end `opal_baseline` builds in the default tests of this change, with `skip_on_cran()`; the other layouts test the message function directly. `_test-times.csv` comes from CI later.
+38. **N1 to N3**: accept (N1: no message for a relative change below 1e-12, `digits = 17`).
+39. **Question 1, changes 26**: when the verb adds the missing b rows, all are 1 (what the engine takes) and only the deviations **matched by the call** and fixed at 0 get 0. A call changes nothing it was not asked about; `opal_setup()` reports the others.
+40. **Question 2**: stays; an absent `initial_bias_adjustment` is the engine's 0, as on `dev`. One sentence in the help.
+41. **Question 3**: test `kind != "unused"` by slot, with the registry at the rebase on #297 (30).
+42. **Question 4**: noted for #365.
+
 ---
 
 #379 design message (worker). I continue with these defaults without waiting. {..} = filled in. All new conditions are messages (class opal_<id>), at most one per call.

@@ -1,9 +1,9 @@
-# Project 1 Status (2026-12-23). In progress = a worker is running or a PR is open (user rule). Run as N-DucharmeBarth-NOAA.
+# Project 1 Status (2026-12-23). In progress = work has started, also when the rest waits (user rule, 2026-12-23). Run as N-DucharmeBarth-NOAA.
 set -u
 [ "$(gh api user --jq .login | tr -d '\r')" = N-DucharmeBarth-NOAA ] || { echo "Wrong login. Run: gh auth switch --user N-DucharmeBarth-NOAA"; exit 1; }
 O=N-DucharmeBarth-NOAA; P=1; R=N-DucharmeBarth-NOAA/opal
-INPROG="298 320 379 338"
-TODO="340 377 378 380 384"
+INPROG="298 320 379 338 377 380"
+TODO="340 378 384"
 gh project field-list $P --owner $O --limit 100 --format json --jq '.fields[] | select(.name == "Status") | .id' | tr -d '\r' > f.txt
 gh project field-list $P --owner $O --limit 100 --format json --jq '.fields[] | select(.name == "Status") | .options[] | "\(.name)\t\(.id)"' | tr -d '\r' > o.txt
 FID=$(cat f.txt); echo "Status options:"; cut -f1 o.txt

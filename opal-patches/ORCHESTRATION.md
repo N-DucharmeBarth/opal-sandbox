@@ -260,8 +260,9 @@ These replace the older sections above where they differ.
 * **Engine changes** get a readability check against the rule in DESIGN.md §2.
 * **After every merge**: `git merge-tree --write-tree upstream/dev <branch>`
   for each open branch, and a rebase at once if it conflicts.
-* **Project board.** "In progress" means that a worker is running or a PR is
-  open. Nothing else.
+* **Project board.** "In progress" means that work on the issue has started: a
+  worker is running, a PR is open, or a part is done and the rest waits (user,
+  2026-12-23; before, only the first two). "Todo" is for work not started.
 * **Messages to the user** hold only what needs an action, a decision or an
   input, with commands that run without editing. After a break: a short summary
   first, then the actions, then the decisions one at a time, in plain words.

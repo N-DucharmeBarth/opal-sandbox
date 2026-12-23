@@ -1,6 +1,6 @@
 # Notes: #297, one form registry
 
-Branch `297-form-registry` (fork). Review fixes: `tmp-297-review-fixes`, on `upstream/dev` 1e212697; `297-form-registry` moves there after the fix check. Design: `design.md`, with its section 9.
+Branch `297-form-registry` (fork). On `upstream/dev` b2fa93c0. Fixes of the second review: `tmp-297-gemini-fixes`, on 81f25afe. Design: `design.md`, with its section 9.
 
 ## Different from the design
 
@@ -8,7 +8,7 @@ Branch `297-form-registry` (fork). Review fixes: `tmp-297-review-fixes`, on `ups
 * **`width_checks` stays.** `opal_estimates()` reports the width findings without the form's other checks (`.opal_estimates_width_guard()`). The comment at `.opal_sel_width_findings()` says so.
 * `.opal_sel_slot_kinds()` is gone; its users and tests read `.opal_form_slots(quantity, form)$kind`.
 * The setup message for an unequal grid builds the form's name from the registry (`double normal` as before).
-* `R/` is 88 lines longer (code without comments and blank lines: 31). The reason is in the PR text.
+* `R/` is 174 lines longer (code without comments and blank lines: 89). The reason is in the PR text.
 
 ## For the reviewer
 
@@ -18,8 +18,7 @@ Branch `297-form-registry` (fork). Review fixes: `tmp-297-review-fixes`, on `ups
 
 ## For other issues
 
-* **#305 (splines):** setup does not check an option row (a knot) marked `estimate = TRUE`; no form that runs has options. The spline issue adds that check and its message.
-* **#357 (merged):** its length-grid check read `.opal_selectivity_slots`; the fix is the last commit of the branch. No other reader of a removed list came in with #356, #307, #357 or #359 (`R/`, `tests/`, `dev/`, the reference harness).
+* **#357 (merged):** its length-grid check read `.opal_selectivity_slots`; the fix is in the first commit. No other reader of a removed list came in with #356, #307, #357 or #359 (`R/`, `tests/`, `dev/`, the reference harness).
 
 ## Review fixes
 
@@ -27,6 +26,17 @@ Branch `297-form-registry` (fork). Review fixes: `tmp-297-review-fixes`, on `ups
 * **Finding 2, different from the reviewer's lines:** the check is 0.2.0's own `.is_growth_model()`. A factor therefore gets the error too (as in 0.2.0), where the reviewer's lines would accept it.
 * `dev/CONFIG-SPEC.md` 9 (`legacy_argument`) is unchanged: its general text covers the new message ("`{argument}` must be {what}").
 * `_test-times.csv` has no row for `test-form-registry.R`. CONTRIBUTING takes rows from the `test-times` artifact, the report works without one, and other test files on `dev` have none either.
+
+## Fixes of the second review (`gemini-triage.md`)
+
+All of B1, B2, S1 to S6, N1 to N4, the header points and question 3. Where a choice was made:
+
+* **B1, which rows setup reports.** Optional parameters that belong to another form: today only `growth_k_multiplier`. A leftover `growth_richards_b` on von Bertalanffy growth stays accepted, because the engine ignores it and a 0.2.0 parameter list that holds it imports and runs today; an error would stop that import.
+* **B1, other parameters listed on a form that does not use them.** `growth_age_offset` on von Bertalanffy and Richards: the engine ignores it, and `form()` uses it for the start of `growth_t50` when the form becomes cessation. `growth_L1`, `growth_L2` and `growth_k` on cessation, and the CVs on the SD form: kept for the way back, always in 0.2.0's lists. None stops the engine; all unchanged.
+* **B1, message.** `form()` was silent about the rows it drops when the form changes, because going back restores them. The multipliers have no default, so their removal is announced (`verb_form_reset`).
+* **`.opal_setup_message_grid_short()` hides other errors.** Setup passes and `opal_obj()` stops with an unclassed error for: `growth_plus_group = "ss3_approximation"` with Richards or cessation (so `form()` on `io_yft` still needs `setting(cfg, "growth_plus_group", "none")` first); a reference age that is no model age with cessation; the same for A1 with K multipliers. Same on `dev`; not changed here.
+* **S6:** `.opal_option_codes()` is a function, so `opal_globals()` also hands `.opal_form_codes` and `.opal_forms` to MCMC workers. `.opal_legacy_distributions` went too, as it was also built at load.
+* A new **growth variability**, stock-recruit or vector form has no check in the adapter; no such form is planned before the adapter goes (#309).
 
 ## Sources: what was confirmed, and what not
 
@@ -50,10 +60,9 @@ Rscript --no-init-file capture.R <library> <source tree of the base> <out.rds>
 Rscript --no-init-file compare.R before.rds after.rds
 ```
 
-The numbers for the review fixes are against 1e212697 (`<library>` built from it, helpers from its source tree). No capture has an invalid `growth_model`, the one intended difference; `test-opal-legacy.R` covers it.
+9,966 captures (5,046 end in an error, so its class and text are compared), against `dev` b2fa93c0; the library was built from it and the helpers come from its source tree. 36 of them are new: K multipliers with each growth form, through `form()`, removed, and by hand. The 8 that differ are the intended ones, Richards and cessation: the tables, setup and objective after `form()`, and setup with rows by hand. Without the multipliers both versions give the same objective and gradient.
 
-9,930 captures (5,044 end in an error, so its class and text are compared). One new fit is among them. Two runs on 3c0a5322 agree with each other.
+## Checks at 8d8f52a2, base b2fa93c0
 
-## Checks at 63aef5b0, base 1e212697
+Results are in `pr-draft.md`. The first full run found that `opal_globals()` lacked the functions `.opal_option_codes()` now calls; this is fixed in the same commit, and everything was run again. `io_yft_config`'s peak memory: 246, 246, 248, 268 MiB on `dev` and 330, 330, 331, 331 here in the benchmark; 136 to 154 and 131 to 163 MiB in a plain process with 0 to 200,000 small vectors allocated first.
 
-Results are in `pr-draft.md`. Runs on older bases (3c0a5322, 2156b980, 8a046d15) are replaced by these. Timing of single runs in the memory layer is not usable (for example `opaka_legacy` 1.82 times, engine cases 0.72 to 1.44 with identical tapes), so the six CI cases were repeated as paired runs. `git merge-tree` is clean against `296-engine-spec` 7169feab and `config-spec-wave-3` a12da3fa.

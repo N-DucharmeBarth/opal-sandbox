@@ -1,5 +1,5 @@
 # Before-and-after capture for the form registry (#297).
-#   Rscript --no-init-file capture.R <library> <source tree of 3c0a5322> <out.rds>
+#   Rscript --no-init-file capture.R <library> <source tree of the base> <out.rds>
 # <library> holds the installed opal to capture. The test helpers come from the base source
 # tree for both captures, so that only the package differs.
 args <- commandArgs(trailingOnly = TRUE)
@@ -227,8 +227,13 @@ for (f in names(slots)) capture(paste("unequal grid", f), {
 for (x in list(1L, 2, 3L, 4L, 0, "logistic", "double_richards", "cubic_spline", NA, c("cv", "sd"))) {
   capture(paste("sel_length", deparse(x)), sel_length(seq(20, 100, 5), c(0.1, 0.2, 0, 0.1, 0, 0), x))
 }
-out$option_codes <- ns$.opal_option_codes
-out$option_codes_mcmc <- opal_globals()$.opal_option_codes
+# A list before the fixes of the second review, a function since.
+option_codes <- function(x) {
+  names <- c("sel_type_f", "sel_basis_f", "distribution")
+  if (is.function(x)) sapply(names, x, simplify = FALSE) else x[names]
+}
+out$option_codes <- option_codes(ns$.opal_option_codes)
+out$option_codes_mcmc <- option_codes(opal_globals()$.opal_option_codes)
 
 # 5. Estimates of the stored fits, with and without a configuration.
 for (f in c("assessment_example.rds", "io_yft_age_sf_fit.rds", "opaka_quickstart_fit.rds")) {
@@ -246,6 +251,20 @@ out$fit_objective <- fit$fit$opt[c("par", "objective")]
 capture("estimates of a new fit", as.data.frame(opal_estimates(fit)))
 capture("estimates of a new fit, cfg", as.data.frame(opal_estimates(fit, cfg = configs$opakapaka)))
 capture("summary of a new fit", utils::capture.output(print(summary(fit)))[1:3])
+# 6. K multipliers (io_yft) with each growth form: through form(), and by hand (the one
+# place where the output changes: they are von Bertalanffy's only).
+km <- setting(configs$io_yft, "growth_plus_group", "none")
+for (f in c("von_bertalanffy", "richards", "cessation")) {
+  id <- paste("K multipliers", f)
+  cfg <- capture(id, form(km, "growth", form = f))
+  out[[id]]$value <- tables(cfg)
+  one_setup(id, cfg, objective = TRUE)
+  cfg$parameters <- cfg$parameters[cfg$parameters$parameter != "growth_k_multiplier", ]
+  one_setup(paste(id, "removed"), cfg, objective = TRUE)
+  cfg$parameters <- rbind(cfg$parameters,
+                          km$parameters[km$parameters$parameter == "growth_k_multiplier", ])
+  one_setup(paste(id, "by hand"), cfg)
+}
 cat(length(out), "captures;", sum(vapply(out, function(x) {
   is.list(x) && length(x[["said"]]) > 0L && identical(x$said[[length(x$said)]][[1]], "error")
 }, NA)), "end in an error\n")

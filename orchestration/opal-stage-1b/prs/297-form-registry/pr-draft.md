@@ -4,13 +4,16 @@
 
 Every fact about a functional form now has one place, `.opal_forms` in `R/opal-forms.R`: its parameters, its named slots with their starts, bounds and default estimation, its option rows, how many elements it has, and the functions that belong to it. Until now these were spread over seven lists and a number of constant 6s in the verbs, the defaults, setup and the adapter. The other code reads the registry through small functions such as `.opal_form_names()` and `.opal_form_slots()`.
 
-To add a selectivity form, write one entry and its functions. The number of slots is the form's own: a test registers a form with two slots, and one whose number of values comes from its option rows (as a spline's knots will). Both go through `form()`, `parameter_values()` and all of setup's checks with no other code change. Only the 0.2.0 adapter refuses them: it still reads six slots per fleet, and that limit is now stated there.
+To add a selectivity form, write one entry and its functions. The number of slots is the form's own: a test registers a form with two slots, and one whose number of values comes from its option rows (as a spline's knots will). Both go through `form()`, `parameter_values()` and all of setup's checks with no other code change. Only the 0.2.0 adapter refuses them: it still reads six slots per fleet, and that limit is now stated there. It also names a growth or catchability form it cannot run.
 
-Tables, messages, engine inputs, objective and gradient are the same as before, with **one exception**: `opal_from_legacy()` with an invalid `growth_model`. A number was read as a position in the old list (`1` gave von Bertalanffy) and a factor by its code, although 0.2.0 accepts neither; an unknown name stopped with "subscript out of bounds". All of them now stop with the classed error `opal_legacy_argument`, which names the valid values.
+Tables, messages, engine inputs, objective and gradient are the same as before, with **two exceptions**. No model that ran before changes.
+
+* **An invalid `growth_model` in `opal_from_legacy()`.** A number was read as a position in the old list (`1` gave von Bertalanffy) and a factor by its code, although 0.2.0 accepts neither; an unknown name stopped with "subscript out of bounds". All of them now stop with the classed error `opal_legacy_argument`, which names the valid values.
+* **K multipliers with Richards or cessation growth.** The engine takes them with von Bertalanffy growth only. `form()` kept their rows, `opal_setup()` passed, and `opal_obj()` stopped (also on `dev`). Now `form()` removes the rows with a message, and setup reports rows written by hand.
 
 Please check these in particular:
 
-* **`R/` gets 88 lines longer** (31 without comments and blank lines), although the issue hoped for shorter. The lists are gone, but the checks, starts and derived values of each selectivity form are now separate functions instead of branches of a `switch()`, and the registry describes its fields.
+* **`R/` gets 174 lines longer** (89 without comments and blank lines), although the issue hoped for shorter. The lists are gone, but the checks, starts and derived values of each selectivity form are now separate functions instead of branches of a `switch()`, and the registry describes its fields.
 * **The curve functions are named in the registry but not called from it yet.** #298 and #299 use them. A form with option rows is called as `f(x, par, options)`.
 * **`.opal_growth_curve()` still lists the growth forms**, because it calls 0.2.0's `get_growth()`. #299 removes it. Until then a new growth form needs a change there.
 * **What the two guard tests catch.** They fail on a second list of a quantity's forms (in `c()`, `list()`, `switch()` or a data object, however nested), and on a constant 6 in a function that handles selectivity. They do not catch a chain of `if (form == ...)`, a 6 kept in a data object, or a second list of slot or parameter names. Exceptions are listed in the tests with the reason.
@@ -23,18 +26,20 @@ Setup's new check for a missing length grid (#357) used one of the removed lists
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, on `dev` 1e212697 (every number below has this base). The branch was then rebased on b2fa93c0, which changed only documentation, `R/` stayed the same, and one test was extended; the test files of the changed code were run again on the final commit, without failures:
+**Checked** on Linux with R 4.6.2, at 8d8f52a2 on `dev` b2fa93c0. Every number has this base, except the last item's:
 
-* **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 15,876 checks passed. No extended test was left out. Four tests were skipped: the benchmark (run separately, below), the two self-tests of the Opakapaka simulation, which have their own switch, and one that needs an installed package and runs in R CMD check.
+* **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 15,953 checks passed. No extended test was left out. Four tests were skipped: the benchmark (run separately, below), the two self-tests of the Opakapaka simulation, which have their own switch, and one that needs an installed package and runs in R CMD check.
 * **R CMD check** (no vignettes, no manual; the suggested package `quarto` was not installed): 0 errors, 0 warnings, 2 NOTEs, neither from this change (`.renvignore`, and `tail` in `.opal_composition_grid_width()`).
-* **Same output as `dev`:** 9,930 captures of tables, messages and engine inputs are identical. None has an invalid `growth_model`, the one intended difference; a test covers it.
+* **Same output as `dev`:** of 9,966 captures of tables, messages and engine inputs, 9,958 are identical. The other 8 are Richards or cessation growth with K multipliers, as intended. No capture has an invalid `growth_model`; a test covers it.
 * **Reference tests against opal 0.2.1:** all four models reproduce it (Opakapaka, IO YFT, opal_baseline, WCPO BET), nothing skipped.
-* **Memory cases**, `dev` and this branch one after the other on one machine: all 25 cases pass against the committed baseline on both. Allocation is 1.000 to 1.001 times `dev`, peak memory 0.88 to 1.04 times. Object and tape sizes and fit counts are the same. `io_yft_fit_evals` was not run; pull request CI leaves it out too.
-* **Timing, the six cases of pull request CI** (paired runs): no regression by the gate. `io_yft_setup` 1.07 times `dev` (95% interval 0.82 to 1.14), `opaka_setup` 0.98 (0.75 to 1.57). The machine was noisy: `opaka_gr` gave 1.30 (0.74 to 1.68). In a second comparison over 24 interleaved rounds it was 1.02 (0.91 to 1.10) and the function 0.98 (0.90 to 1.08), and the Opakapaka tapes are identical, operation by operation.
+* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass against the committed baseline on `dev` and here. Allocation is 1.000 to 1.013 times `dev`, object sizes are the same. Peak memory is 0.90 to 1.02 times, except `io_yft_config`: 1.27 times (330 against 246 MiB, committed baseline 357), and the same in four repeats. It allocates the same amount, and in ten runs outside the benchmark, with the memory in use at the start varied, neither version was consistently higher, so this looks like the timing of garbage collection.
+* **Before the fixes of the second review** (63aef5b0 on 1e212697, whose `R/` equals b2fa93c0's): all 25 memory cases passed, and the six timing cases of pull request CI showed no regression by the gate. The fixes change no engine code, so these were not repeated.
 
-**Not run:** Windows and macOS, the vignettes and the PDF manual. `tests/testthat/_test-times.csv` has no row for the new test file yet, because that comes from the `test-times` artifact of this pull request.
+**Windows:** the second review ran the five test files of the change and R CMD check without tests on Windows 11 with R 4.6.2, at 81f25afe (before its fixes), without failures.
 
-**Tests.** 22 of the tests in `test-form-registry.R` were written from the specification by a separate author, without reading the code (their own commit).
+**Not run:** macOS, the full suite on Windows, the vignettes and the PDF manual. `tests/testthat/_test-times.csv` has no row for the new test file yet, because that comes from the `test-times` artifact of this pull request.
+
+**Tests.** 22 of the tests in `test-form-registry.R` were written from the specification by a separate author, without reading the code (their own commit). The tests of the second review's fixes fail on the code before them.
 
 **Sources.** No new method. The registry names the source of each form:
 
@@ -52,7 +57,7 @@ For later issues; nothing is built here:
 2. **Default priors of forms counted by option rows** (#305). They get none, also under the default preset; forms with named slots get theirs from the kind of slot. Should the entry carry them, or the default prior rules?
 3. **Starts of new forms of other quantities** (#299). A new growth form's own parameter is not written from its entry; `form()` asks for it. Is that left to #299?
 
-NEWS: none (internal change; a user sees only the help page of `form()` and the clearer error above).
+NEWS: none (internal change; a user sees only the help page of `form()` and the clearer messages above).
 
 Closes #297
 

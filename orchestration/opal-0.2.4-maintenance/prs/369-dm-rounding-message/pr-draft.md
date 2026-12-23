@@ -21,14 +21,15 @@ opal fits the Dirichlet-multinomial to whole-number counts. For small or scaled-
 
 ## Numerical impact
 
-None. For Dirichlet-multinomial models that get the message (`io_yft_obs` with the default configuration, and an imported Opakapaka model), the engine inputs, objective and gradient are identical to the base (2156b980).
+None. For Dirichlet-multinomial models that get the message (`io_yft_obs` with the default configuration, and an imported Opakapaka model), the engine inputs, objective and gradient are identical to `dev`.
 
 ## Verification
 
-Full test suite (`NOT_CRAN=true`, R 4.6.2) at 15c67344, on `dev` 2156b980: 14,126 expectations passed, 0 failed, 21 skipped. With the extended tests on, `test-opal-setup.R` (769 passed, 1 skipped) and `test-opal-legacy.R` (945 passed) have no failures. Among them: `test-spec-369-dm-rounding.R` 24 tests, `test-setup-start-messages.R` 45, `test-opal-legacy.R` 55 (1 skip), `test-prep-lf.R` 22, `test-prep-wf.R` 21, `test-composition-schemes-prep.R` 24, `test-opal-setup-catalogue.R` 4, all passing. R CMD check without tests, manual and vignettes: 0 errors, 0 warnings, 2 NOTEs.
+R 4.6.2, at the head 21607e32 on `dev` 1e212697.
 
-On the head (21607e32, rebased on `dev` 1e212697, after one more commit on the message): `test-setup-start-messages.R` 46 tests, `test-spec-369-dm-rounding.R` 24, `test-opal-legacy.R` 57 (1 skip), `test-opal-setup-catalogue.R` 4, `test-opal-setup.R` 99 (1 skip), and the test files added or changed by #371, #372 and #374 except the reference harness, all passing. The full suite and R CMD check were not rerun on the head.
-
+- Full test suite (`NOT_CRAN=true`): 15,303 expectations passed, 0 failed, 29 skipped, 9 of them the comparisons with opal 0.2.1 (#307), which need that version installed.
+- R CMD check without tests, manual and vignettes: 0 errors, 0 warnings, and the 2 NOTEs of `dev`.
+- With the extended tests on, at 15c67344 (one commit earlier, on `dev` 2156b980): `test-opal-setup.R` (769 passed, 1 skipped) and `test-opal-legacy.R` (945 passed), 0 failed.
 - Opakapaka import: following the message (`var_adjust` 1 and the printed call) the fit converges with theta estimated for both fleets (fixed at 0.1 before).
 - `test-spec-369-dm-rounding.R`: 24 tests written from the specification without the code. One expectation changed: a left-out sample alone no longer expects "narrow" or "combine".
 - New tests in `test-setup-start-messages.R`: by fleet for both triggers, one of several fleets, the silent cases (exactly 5%, multinomial, Dirichlet, unused fleet, whole fish), `addtocomp`, the direct LF and WF calls, the message's three cases, the cap, an unchanged import, an import without `lf_n_fi` / `wf_n_fi`, missing or mismatched fields, and the printed calls.

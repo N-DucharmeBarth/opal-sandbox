@@ -148,6 +148,8 @@
 
 * 2026-12-22: #369 at tmp-369-review-fixes 21607e32 on dev 1e212697: finding A, nits and the shorter list done. Full suite and the reviewer's last check running.
 
+* 2026-12-23: #369 last check clean; full suite at 21607e32 on dev 1e212697: 114 files, 1568 tests, 15303 passed, 0 failed, 29 skipped (9 are #307's comparisons with 0.2.1); check without tests 0/0/2. 369-dm-rounding-message moved to 21607e32; Gemini prompt sent to the parent.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

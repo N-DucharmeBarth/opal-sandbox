@@ -3,7 +3,7 @@ You are an independent code reviewer for the R package opal (fisheries stock ass
 Setup (in a terminal). Use R 4.6.2 (the version opal's CI and the sandbox use).
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-369 && cd opal-review-369
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 369-dm-rounding-message
-  git diff origin/dev...fork/369-dm-rounding-message     # the change (head @HEAD@, base @BASE@)
+  git diff origin/dev...fork/369-dm-rounding-message     # the change (head 21607e32, base 1e212697)
   git checkout fork/369-dm-rounding-message
 Read the diff in full and the code around it, plus dev/DESIGN.md §2 and §5-7 and dev/CONFIG-SPEC.md. Read the PR description on GitHub only after you have written your own findings. If R is available, run devtools::test(filter = "dm-rounding|setup-start-messages|prep-lf|prep-wf|composition-schemes|opal-legacy|opal-setup-catalogue"), and reproduce any claim you make.
 

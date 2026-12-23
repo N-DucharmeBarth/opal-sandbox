@@ -13,6 +13,19 @@ The worker's message below is accepted **with these corrections, which win where
 9. The three assertions about non-selectivity labels change, and tests that relied on selectivity-only rows filter on `parameter == "selectivity"`. No other existing assertion changes without asking.
 10. #297 changes `R/opal-forms.R` too and should merge first: keep the changes there small.
 
+**Rulings on the test author's questions (2026-12-23)**
+
+11. **`at_bound` needs a gradient.** It comes from the fit's current check, else from the `sdreport` (computed or supplied, `gradient.fixed`). With neither (an unchecked fit and `sdreport = FALSE`) it is `NA`, and nothing is evaluated.
+12. **Labels are always unique.** A stored fit whose record has no catchability version names, with several versions for one index, numbers them in table order: `llcpue:catchability (1)`, `llcpue:catchability (2)`. The same rule is the last resort for any other collision.
+13. **Unit of `B0`** is mass units times count units, as displayed elsewhere (`t` for kg and thousands).
+14. **`year`** in `opal_estimates()` and in labels is the model year, the value that `years =` of `parameter_values()` takes; **`step_in_year`** is a number, 1 in an annual model (the label then shows the year only). So a row can be given back to the verbs. The help says how model and calendar year differ when `year_start_month` is not 1. OSA tables and plots use the calendar year, and `season` is `NA` in an annual model.
+15. **`se_method`**: `"delta"` for a non-linear transform, `"direct"` for none or a constant factor (`growth_t50`).
+16. **`engine_name`** of every element of a vector has its position, also for random effects: `rdev_y[k]`, k counted over the parameter's elements.
+17. **`metrics$at_bounds$label`** of a legacy object is the engine name. **`at_bounds_labelled`** is `"label (engine name)"` for configured models.
+18. **`opal_catchability()`**: `index_name` and `fishery_name` are the labels that the plots show.
+19. **A `cfg` whose index or fleet names differ from the fit's record** is not the configuration of the fit: error `estimates_config`. When the record has no names, this is not checked.
+20. **Order**: random rows stand at their parameter block's position, blocks in the order of the parameter list.
+
 ---
 
 #348 design (my defaults; I continue without waiting). Complete enough for the test author.

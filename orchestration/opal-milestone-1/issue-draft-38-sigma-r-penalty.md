@@ -1,52 +1,57 @@
 ## Problem
 
-In a penalised fit that **estimates** `sigma_r`, opal's estimate comes out too low. A fit with `sigma_r` fixed, the default of a new configuration, is not affected.
+A penalised fit that **estimates** `sigma_r` as a parameter gives a value far too low, or none at all. A fit with `sigma_r` fixed, the default of a new configuration, is not affected.
 
-The recruitment penalty is, up to a constant, the sum over the deviations of `dev^2 / (2 sigma_r^2) + log(sigma_r)`. The second term favours a small `sigma_r`, and opal counts it once per deviation. But a penalised fit pulls poorly informed deviations towards 0, so the estimates vary less than recruitment does. Counting each of them in full then drags `sigma_r` down, and with little information it can collapse.
+The recruitment penalty is, up to a constant, the sum over the deviations of `dev^2 / (2 sigma_r^2) + log(sigma_r)`. A penalised fit pulls poorly informed deviations towards 0, so the estimates vary less than recruitment does. The second term then drags `sigma_r` down with them, often to its lower limit. What is missing is the uncertainty of the deviations: about, `sigma_r^2 = var(dev) + mean(SE^2)`.
 
-Stock Synthesis multiplies `log(sigma_r)` by the sum of the bias adjustment values b instead of the number of deviations (`sd_offset_rec = sum(biasadj) * sd_offset`, `SS_popdyn.tpl` line 62; `recr_like = sd_offset_rec * log(sigmaR)`, `SS_objfunc.tpl` line 759; source at b2b0b03). A deviation that the data hardly inform has b near 0 and counts for little.
-
-`opal_bias_adjust()` (#359) corrects mean recruitment, not this term.
+`opal_bias_adjust()` (#359) corrects mean recruitment, not this.
 
 ## Evidence
 
-Simulated deviations with a true `sigma_r` of 0.6, 60 years, 300 replicates (no population model):
+Data simulated from fitted models with a known `sigma_r`, then refitted: 600 Opakapaka data sets (100 for each of `sigma_r` 0.3, 0.6 and 0.9, with the full composition data and with a tenth of it) and 40 Indian Ocean yellowfin data sets (`sigma_r` 0.6). The bias is the mean over the usable answers of a case (range over the cases).
 
-| SE of the data on each deviation | opal's penalty | b-weighted, as SS3 |
-| --- | --- | --- |
-| 0.1 | 0.59 | 0.60 |
-| 0.2 | 0.56 | 0.60 |
-| 0.3 | 0.50 | 0.60 |
+| Method | Opakapaka: usable of 600 | Bias of `sigma_r` | Yellowfin: usable of 40 | Bias |
+| --- | --- | --- | --- | --- |
+| estimated in the penalised fit (opal today) | 251 | -74 to -38% | 14 | -73% |
+| `log(sigma_r)` weighted by the sum of b (Stock Synthesis) | 317 | -9 to +13% | 29 | -15% |
+| updated between refits | 560 | -5 to 0%; +13% at 0.3 with a tenth of the data | 40 | -1% |
+| random effects (Laplace) | 554 | -5 to 0% | not run | |
 
-At an SE of 0.3, 13% of the replicates had no estimate above the lower limit under opal's penalty, and 3% under the other; they are left out of the means.
+* The positive values mostly mean that low answers were lost.
+* The Stock Synthesis weighting has an answer close to that of the update in each of the 12 data sets that were profiled over `sigma_r`, but the refits missed it in 11.
+* Typical time on Opakapaka: 7 s for the update, 6 s for the weighting, 61 s for Laplace.
+* Limits: the data came from the model that was fitted, so there is no misspecification; two models.
 
-Opakapaka with `sigma_r` estimated: 0.21 with opal's penalty and 0.31 with the b-weighted one; B0 4,153 and 4,227. The truth is not known there, and only the recruitment deviations were weighted, not the initial-age ones.
+Scripts, tables and figures: `orchestration/opal-milestone-1/prs/sigma-r-penalty/results.md` in the sandbox.
 
-Scripts: `orchestration/opal-milestone-1/prs/sigma-r-penalty/` in the sandbox.
+## Decision
 
-## Proposal
+One function that the user calls, next to `opal_bias_adjust()`, with **both methods** as a documented choice. The objective of opal does not change. `opal_tune_sigma_r(fit, method = )`:
 
-For **penalised** fits under the **default preset** of the new engine: multiply `log(sigma_r)` by the sum of b over the estimated deviations, for recruitment and initial-age deviations alike.
+* **`"update"`, the default.** Fit with `sigma_r` fixed, set it to `sqrt(var(dev) + mean(SE^2))`, compute the bias adjustment b again, refit, until both settle. It gives no standard error of `sigma_r`.
+* **`"ss3"`.** `sigma_r` is estimated with `log(sigma_r)` multiplied by the sum of b, as Stock Synthesis does (`sd_offset_rec = sum(biasadj) * sd_offset`, `SS_popdyn.tpl` line 62; `recr_like = sd_offset_rec * log(sigmaR)`, `SS_objfunc.tpl` line 759; source at b2b0b03), b recomputed between refits. For comparison with an SS3 model that estimates `sigma_r`. It can report a standard error.
 
-* With random effects or MCMC, b is 1 and the full normal density is needed. Nothing changes.
-* The legacy preset keeps its penalty, so earlier results are reproduced.
-* With b = 1 everywhere the result is the same as today.
-* The b values are data, so there is no extra cost in speed.
-* 0.2.x is not changed. A sentence in the help says that a penalised fit underestimates `sigma_r` and advises to fix it.
+Both return an ordinary fit with `sigma_r` **fixed** at the answer and its b. With `sigma_r` fixed the weighted term is a constant, so the other estimates are those of the weighted fit, and the weight stays inside the function.
 
-## To settle first
+* **No false answer.** When `sigma_r` collapses, reaches a limit or does not settle, the function says so and does not return the value as an estimate.
+* **A message** when a penalised fit estimates `sigma_r` directly, naming this function and random effects.
+* The help compares the methods with the table above, and recommends random effects where the model can afford them.
 
-1. **A check on a full model**, by simulation: simulate from a fitted model with a known `sigma_r`, refit with both penalties, and compare `sigma_r`, B0 and depletion. The change goes in only if it holds there.
-2. **Number of refits.** b depends on `sigma_r` and the reverse. On Opakapaka `sigma_r` was 0.35 after one refit and 0.31 when settled, so the single refit that `opal_bias_adjust()` does by default is not enough when `sigma_r` is estimated. Proposed: a message that advises more refits in that case.
-3. **Shared deviations.** One that several steps share counts once, with the b that #361 derives for it.
-4. **The term is not a density** when b is below 1. Simulation of deviations keeps the full N(0, `sigma_r`), and the help says that objectives with different b are not comparable.
+## To settle in the pull request
+
+1. **Can `"ss3"` find its answer more often?** Search over fixed values of `sigma_r`, with b settled at each, instead of plain refits. Not tried yet. Tried on the study's data sets first; the help promises only what they show.
+2. **Number of refits.** The update took a median of 7 to 41 on Opakapaka and 8 on yellowfin, so a limit of 1, as in `opal_bias_adjust()`, is not enough. Can the step be accelerated without losing reliability?
+3. **Which deviations count.** The study used recruitment and initial-age deviations together. Deviations fixed at 0 or at a bound do not count; one that several steps share counts once (#361).
+4. **Uncertainty.** With `sigma_r` fixed at its answer, the intervals of B0 and depletion treat it as known. In the study the 95% intervals of the update held the truth in 90 to 96% of the Opakapaka data sets, and in 85% for B0 on yellowfin (88% with the true `sigma_r`). The help says so.
+5. **Starting values.** A refit can start where the stock cannot support the catches; the study shifted the deviations so that recruitment stayed the same.
 
 ## Acceptance
 
-* The simulation check above, reported in the PR.
-* With b = 1, and with `sigma_r` fixed at any value, estimates are unchanged; with random effects the objective and gradient are unchanged.
-* The legacy preset is unchanged, bit for bit.
-* The new term equals SS3's formula on a small example.
-* DESIGN, ENGINE-SPEC (R33, R35), the help and NEWS say how the term is weighted and credit Stock Synthesis (Methot and Wetzel 2013, doi:10.1016/j.fishres.2012.10.012) and Methot and Taylor (2011, doi:10.1139/f2011-092) for the bias adjustment.
+* On a subset of the study's data sets, both methods reproduce its results, or better ones, reported in the pull request.
+* The term of `"ss3"` equals SS3's formula on a small example. With b = 1 everywhere it is opal's own penalty.
+* A collapsed case and one that does not settle return no estimate and say why.
+* Fits that do not call the function are unchanged: objective, gradient, results and time.
+* The returned fit's configuration can be kept with `init_from()` (with #373).
+* Help, NEWS, DESIGN and ENGINE-SPEC credit Methot and Taylor (2011, doi:10.1139/f2011-092) for b and the relation behind the update, Stock Synthesis (Methot and Wetzel 2013, doi:10.1016/j.fishres.2012.10.012) for the weighting, and r4ss, which reports the same quantity as the update.
 
-Goes with #361; before #302, whose model tests should use it.
+Goes with #361 and #373.

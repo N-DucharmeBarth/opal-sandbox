@@ -175,6 +175,9 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 !orchestration/*/*.md
 !orchestration/*/prs/*/*.md
 !orchestration/*/prs/*/*.png
+!orchestration/*/prs/*/study/
+!orchestration/*/prs/*/study/*.[rR]
+!orchestration/*/prs/*/study/*.csv
 !orchestration/*/prototypes/*/*.md
 !orchestration/*/prototypes/*/*.[rR]
 !orchestration/*/prototypes/*/*.csv

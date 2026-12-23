@@ -43,6 +43,10 @@ Where the two disagree, the person's experience counts. The project lead agrees 
 * An error is not swallowed silently. A `tryCatch()` around a message had hidden that problem until the model was built.
 * A file or table that others extend says at the top what an entry needs, with the allowed values.
 * Nothing depends on the order in which files load.
+* Short names of helpers say what they mean without looking them up.
+
+**5. Names that a reader had to look up**, collected as we meet them:
+* `one()` in `.opal_parameter_spec` (`R/config-parameters.R`) becomes `single_value()`: parameters with one value per version, fleet or index. Its field `single` and the comment above follow.
 
 ## Not in scope
 

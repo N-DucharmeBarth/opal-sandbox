@@ -1029,3 +1029,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 06:54Z #377 study: machinery checks pass; long runs started (Opakapaka 6 cells x 100 replicates, 4 to 6 h; tails part first, under 1 h; then IO yellowfin). Pilot (1 to 8 replicates): the SS3 way beats opal's where it settles but collapses with little information; random effects and the Methot-Taylor formula gave an answer every time.
 - 2026-12-23 06:58Z #348 fix check at 984a250c: narrowly no-go; two small should-fix (F1 sdreport at the fit's own optimum, F2 a lost test assertion) and a nit, with the worker. Then Gemini.
 - 2026-12-23 07:18Z #348 F1 to F3 fixed at a2352e67, diff read by me, reviewer checks it in parallel. READY FOR GEMINI: prompt given to the user.
+- 2026-12-23 USER started the Gemini review of #348 (a2352e67). Do not move tmp-348-review-fixes until the report is in.

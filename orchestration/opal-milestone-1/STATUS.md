@@ -1067,3 +1067,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 USER updated the texts of #377, #378 and #380 on GitHub.
 - 2026-12-23 16:59Z PR 383: accepted run of timing-ab passed (io_yft_setup RSS +18.5% again: a repeatable shift of collection timing, R heap equal); all other checks green (16215 passed); test-coverage still running, read again at 17:12Z.
 - 2026-12-23 17:14Z PR 383 (#297): every check read, all green (coverage 16332 passed, 92.8%), mergeable. READY TO MERGE; then open-pr.sh 348.
+- 2026-12-23 17:43Z #298 part 1 code ready (two stacked PRs; only the second closes #298). Four decisions for the user in OPEN-ITEMS; the first asked now.

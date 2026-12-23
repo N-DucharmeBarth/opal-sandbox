@@ -1079,3 +1079,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 USER DECISION: the K multiplier rounding fix goes into the first #298 PR as its own commit.
 - 2026-12-23 USER DECISION: a prior on a value shared through vary()/by_mirror() counts once under both presets; imports left as they are keep 0.2.0's count (R57). Next question: creep of imported indices out of time order.
 - 2026-12-23 USER DECISION: effort creep follows time order for imported indices, with a message on import (#301). All questions of #298 are answered.
+- 2026-12-23 21:23Z #379 Gemini fixes done: cf6a33d3 (15503 passed, 0 failed; 18 round trips of init_from() equal the fit's objective). Rebase on dev (`tmp-379-on-dev`), then the reviewer's fix check on the final code.

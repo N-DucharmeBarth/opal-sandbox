@@ -20,8 +20,8 @@ Setup (the same in both shells):
   git remote add fork https://github.com/N-DucharmeBarth/opal
   git fetch fork 298-engine-inputs
   git checkout fork/298-engine-inputs
-  git rev-parse HEAD             # must be fb123e17; stop and say so if it is not
-  git diff e52c3cc4...HEAD       # issue #298, part 1; e52c3cc4 is the branch of #297 that it is stacked on
+  git rev-parse HEAD             # must be 15595513; stop and say so if it is not
+  git diff b7be73e9...HEAD       # issue #298, part 1; b7be73e9 is the dev it starts from
 
 If packages are missing, restore the project's library as .github/CONTRIBUTING.md describes.
 
@@ -34,7 +34,7 @@ PowerShell:
 Git Bash:
   NOT_CRAN=true "$RSCRIPT" -e "testthat::test_local(filter = '^(engine-inputs|spec-298-state|length-grid|opal-setup|opal-setup-catalogue|opal-config|opal-legacy)\$')"
 
-Read the diff in full and reproduce any claim you make. To compare behaviour with the version before the change, make a second folder with `git worktree add ../opal-before-298 e52c3cc4` and load each with `pkgload::load_all()` in its own R process.
+Read the diff in full and reproduce any claim you make. To compare behaviour with the version before the change, make a second folder with `git worktree add ../opal-before-298 b7be73e9` and load each with `pkgload::load_all()` in its own R process.
 
 What the PR does:
 * `.opal_engine_inputs()` (new file R/engine-inputs.R) turns a configuration into the tables of the new engine: partitions, length bins, versions, biology, parameters with map, bounds, priors and phases, initial state, options. dev/ENGINE-SPEC.md section 3 describes them. Events, catch and observations come in part 2.
@@ -42,7 +42,7 @@ What the PR does:
 * A model needs length bins only when something in it is at length. Such a model without bins, and one with biology vectors at length on a grid with as many bins as age classes, pass setup with `inputs` NULL; `opal_obj()` stops with the reason.
 * Setup reports growth settings that the growth curves cannot take.
 * Shared helpers are faster: `.opal_catch_steps()` and the unit conversions.
-* Models still run on the 0.2.0 engine. Engine inputs, messages, objective and gradient of every model that ran before should be the same.
+* Models still run on the 0.2.0 engine. Engine inputs, messages, objective and gradient of every model that ran before should be the same, except where K multipliers were read at the wrong ages (decision 12).
 
 Intended design decisions (do not report them as bugs, but do report code that does not implement them):
 1. `setup$engine_inputs` does not exist before #301; use `opal:::.opal_engine_inputs(setup$config)`.
@@ -56,13 +56,13 @@ Intended design decisions (do not report them as bugs, but do report code that d
 9. `catchability_unit` is "centred" until #302.
 10. The `index` of a K multiplier counts from the model's first age (`min_age`), the ages of growth from one step.
 11. When `inputs` is NULL, catch without `timing` rows passes setup. Part 2 reports it.
-12. The 0.2.0 adapter cuts the decimals off K-multiplier ages that are whole only but for rounding. This affects models with K multipliers, steps of 1, 2 or 4 months and a `min_age` of certain numbers of steps, such as 5, 7 or 14 (5/12 years by months), also imported models that are then changed with a verb. The new tables then differ from `setup$inputs`, which are wrong. Annual, half-year and quarterly models are not affected. The bug is older than the change and waits for a decision.
+12. Intended change of results, in its own (last) commit: the 0.2.0 adapter cut the decimals off `min_age / dt`, which can be just below a whole number, and so used the wrong K multipliers or put them one age too low (0.9, 1.1, 1.2 read as 0.9, 0.9, 1.1 with `min_age` 5/12 years by months). It now rounds. This changes only models with K multipliers, steps of 1, 2 or 4 months and a `min_age` of certain numbers of steps, such as 5, 7 or 10, also imported models that are then changed with a verb. Do check that no other model changes (objective within 2e-13), and that every affected model is now right.
 13. `random` and `mode` of `.opal_engine_map_constants()` are not used before #361.
 
 Already found and fixed (do not repeat): K multipliers one age class too late when `min_age` is 0; a fleet without selectivity that passed setup in a model without length bins; unused versions counted as vectors at length.
 
 Review areas (examples, not a checklist):
-1. Changed behaviour: any configuration whose engine inputs, messages, objective or errors differ from e52c3cc4, apart from the changes above. Try split catch rows, several pulses, missing timing, mixed units, dt = 0.25 and 1/12.
+1. Changed behaviour: any configuration whose engine inputs, messages, objective or errors differ from b7be73e9, apart from the changes above. Try split catch rows, several pulses, missing timing, mixed units, dt = 0.25 and 1/12.
 2. Wrong tables: values, map, bounds, priors or phases that differ from `setup$inputs`. Try mirrors, shares within and across versions, age selectivity, all growth forms, K multipliers, prior_mapped_only, random effects, and tables with shuffled rows.
 3. Below setup (call the builder directly): versions that change by step, several partitions, missing optional rows.
 4. A model that needs length bins but passes setup without them, or the reverse.

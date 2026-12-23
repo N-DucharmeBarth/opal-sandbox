@@ -1056,3 +1056,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 USER: the function of #377 is called `opal_tune_sigma_r()`.
 - 2026-12-23 USER asked whether PR 382 says that the new engine does not round: it did not. Description updated (`schedule/update-pr-382.sh`); 0.2.4 NEWS to say it too.
 - 2026-12-23 USER merged PR 382 (dev 8e71f5f1, fork synced) and started Gemini on #379 (ece867d6; do not move tmp-379-review-fixes). #297, #348 and #379 merge cleanly with dev; #379 conflicts with #348 in CONFIG-SPEC only. 0.2.4 orchestrator finishes the release branch, version commit approved, then the Gemini prompt for the release. Devlog entry pushed.
+- 2026-12-23 USER opened #297 as PR 383 (e52c3cc4). CI read in about an hour; then #348.

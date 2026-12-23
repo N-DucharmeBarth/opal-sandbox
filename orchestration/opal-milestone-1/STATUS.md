@@ -1078,3 +1078,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 USER merged PR 383 (#297; dev synced to the fork), opened PR 385 (peak-memory gate, ea20f92e), PR 386 (#380 warning, d1969e0b), PR 387 (#348, 66c2f94a) and started Gemini on release 0.2.4 (8012cb8d; do not move release-0.2.4).
 - 2026-12-23 USER DECISION: the K multiplier rounding fix goes into the first #298 PR as its own commit.
 - 2026-12-23 USER DECISION: a prior on a value shared through vary()/by_mirror() counts once under both presets; imports left as they are keep 0.2.0's count (R57). Next question: creep of imported indices out of time order.
+- 2026-12-23 USER DECISION: effort creep follows time order for imported indices, with a message on import (#301). All questions of #298 are answered.

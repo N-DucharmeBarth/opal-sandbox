@@ -195,6 +195,8 @@
 
 * 2026-12-23: #380: full suite at 032bb70a 15,653 passed, 0 failed, 29 skipped; review: 1 should-fix (V1), 3 nits, all accepted (`prs/380-truncate-warning/review-triage.md`); fixes on `tmp-380-fixes`. Port on local-380 ba06fa53, not concerned by V1, V2 and V4.
 
+* 2026-12-23: V1 to V4 fixed on `tmp-380-fixes` d1969e0b; port ba06fa53 unchanged; release branch locally at 8012cb8d (with #380 and the version commit), final suite and check running; reviewer confirms both.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

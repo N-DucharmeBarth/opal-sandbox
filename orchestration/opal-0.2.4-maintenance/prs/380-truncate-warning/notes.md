@@ -38,3 +38,16 @@ See pr-draft.md. Without the change: 21 failures and 1 error, in each of the 7 t
 * `identical()` to f06ac44b: 228 cases (226 data lists: bundled data, prepared again with 3 likelihoods and both tails and a size range inside the grid, 200 random small ones; and objective, gradient and report of opakapaka with both tails).
 * 22 test files that prepare compositions, extended tests on: 2,733 passed, 0 failed, 0 skipped, 30 warnings (`test-prep-wf.R` 27, `test-likelihoods-schemes.R` 3, none of them the new one).
 * `roxygenise()`: no change. R CMD check without tests: 0 errors, 0 warnings, 2 NOTEs (hidden files; `head`/`tail`), no other undefined function.
+
+## Review fixes: `tmp-380-fixes`, d1969e0b (one commit on 032bb70a, pushed)
+
+| Finding | What was done |
+| --- | --- |
+| V1 | from `opal_setup()` the second way out names `cfg$data$compositions` and `cfg$data <- opal_data(cfg$data)`; CONFIG-SPEC and tests (a sample, and all samples of a fleet, lose all their fish) |
+| V2 | no `var_adjust` in the product; without `row_fi` the order by fishery, as in the import; tested |
+| V3 | `weights()`: "For samples on the model's bins", and the range does not apply to samples on bins of their own |
+| V4 | both tests added; each fails with the reviewer's mutation |
+
+* **The printed `opal_data()` call is harmless, so it is always printed.** Any valid configuration has `identical(opal_data(cfg$data), cfg$data)` (the check in `.opal_config_check()`). Run on 8 configurations: with every sample keeping some fish (a small one, `opakapaka`) it changes nothing; with samples emptied (one sample, a fleet, every sample; `opal_baseline` lengths and lengths + weights, `io_yft`) the setup stops without the call, and with it gives no warning and a finite objective.
+* Tests at d1969e0b, the 6 files that use `truncate`: 723 passed, 0 failed, 0 skipped, 0 warnings. `roxygenise()`: no change. Not run again: full suite, R CMD check, numerical comparison (only texts and the check changed).
+* **Port:** not changed, still ba06fa53. V3 is said there: `prep_lf_data()` "Compositions on bins of their own are not pooled, so they are not concerned"; `prep_wf_data()` speaks of native (model grid) pooling only and links to it. V1 is not on `main`. V2 is not either (imports).

@@ -1007,3 +1007,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 04:13Z #348 reconciliation: 64 spec blocks, 46 new, 15 duplicates, 2 dropped, 1 finding (B0's unit with user fecundity, already being fixed). Spec tests to add: tmp-348-spec-tests 26384c21. Then the Opus review.
 - 2026-12-23 04:18Z #348 fix of the B0 unit at 8b4e0ba8 (tmp-348-review-fixes); the spec tests come as a later commit. Opus pre-PR reviewer started on 8b4e0ba8 (see list_sessions 'Reviewer: opal #348 pre-PR (v2)'; output on claude/opal-milestone-1-348-review).
 - 2026-12-23 04:25Z #348: spec tests added unchanged, tmp-348-review-fixes 64ce3276 (R/ as at 8b4e0ba8).
+- 2026-12-23 USER gave the Gemini review of #369: 1 blocking (printed theta call can fail), 4 should-fix, 4 nits, 3 questions. Triage in prs/369-dm-rounding-message/. FOR USER: quarter of the samples instead of half (5% stays); same fleets on the bundled data.

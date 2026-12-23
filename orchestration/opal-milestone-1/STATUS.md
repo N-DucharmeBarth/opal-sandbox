@@ -1047,3 +1047,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 12:16Z #379 review fixes done: `tmp-379-review-fixes` f3997fe8 (15440 passed, 0 failed; results equal dev except deviations fixed at 0). Fix check with the same reviewer; then Gemini prompt.
 - 2026-12-23 12:17Z #379 Gemini prompt written for f3997fe8; give it to the user after fix check 1 (update the SHA if it moves).
 - 2026-12-23 12:40Z #379 fix check 1: GO after C1-C4 (one message text, two tests, two help sentences); with the worker, I check that commit myself, then Gemini. opal_baseline finite when fixed at 0: explained (16% fewer recruits on dev crashed the stock).
+- 2026-12-23 12:50Z #379 at ece867d6 (C1-C4 read by me; 514 passed in the affected files): READY FOR GEMINI, prompt given. Do not move tmp-379-review-fixes until the report is in.

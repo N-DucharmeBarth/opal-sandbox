@@ -1,88 +1,72 @@
 # Notes: 348-fit-outputs-by-name
 
-Base: `upstream/dev` b2fa93c0. Head: fork `348-fit-outputs-by-name`, a0eefdbb.
-#297 also edits `R/opal-forms.R` and merges first; the change here is one line.
+Base: `upstream/dev` b2fa93c0. Head: fork `tmp-348-review-fixes`, 984a250c.
+The PR branch `348-fit-outputs-by-name` stays at a0eefdbb until the reviewer's
+fix check. #297 is not merged, so not rebased on; it also edits
+`R/opal-forms.R` (one line here).
 
 ## What was built
 * `R/opal-names.R` (new): keys and labels of every engine element, from the
   fit's record (or `cfg`). Nothing named is stored.
-* `opal_estimates()`: the 20 columns of the accepted design and rulings 11-20.
+* `opal_estimates()`: the 20 columns of the accepted design and rulings 11-31.
 * Bounds, `summary()`, `opal_compare()`, OSA, `plot_composition()`,
   `opal_catchability()` use the names; `a50`, `a95_minus_a50` everywhere.
-* The record gains catchability versions, non-default version names, the
-  growth multiplier's ages and each block's origin (io_yft record 1677 to
-  2565 bytes serialized, measured before the rulings; `b0_unit` has since
-  been dropped from it).
+* The record gains `b0_unit`, catchability versions, non-default version names,
+  the growth multiplier's ages and each block's origin (the reviewer measured
+  2510 bytes serialised for the io_yft record).
 
-## Decisions and departures from the rulings (please check)
-* **`at_bounds_labelled`** (ruling 17) keeps #337's form
-  `"<label> <value> <unit> (<engine name>)"`. The bare `"label (engine name)"`
-  would change an existing assertion (`test-selectivity-units.R`, the
-  `fleet_3:peak [0-9.]+ cm` match) and CONFIG-SPEC 5.12a's example.
-* **`engine_name`** (ruling 16): a fixed effect keeps its `opt$par` name (what
-  `opal_par_index()` and `metrics$at_bounds` use), so a vector with a single
-  estimated element has the bare name; random effects are `name[k]`, k the
-  element's place in the parameter.
-* **`B0` unit** (ruling 13) is mass times count units also when the user gave
-  fecundity or spawning potential, whose unit opal does not know.
-* **OSA and plot `year`** is the calendar year the step starts in;
-  `opal_estimates()$year` is the model year (ruling 14).
+## Review (review.md) and rulings 25-31, 984a250c
+* B1, ruling 27: a `cfg` with other numbers of model steps, indices or age
+  classes is `estimates_config`; the help says equal periods cannot be told apart.
+* S1, ruling 28: one value for several indices is one row, `shared` the others.
+* S2, ruling 25: `growth_rmax` is `<length>/yr` (spec test corrected).
+* S3, ruling 26: a diagnostic year is that of the step's last month (my own
+  year-of-a-step test corrected).
+* S4, ruling 29: `version` is `NA` without recorded catchability versions.
+* S5, ruling 30: `B0`'s unit needs default fecundity whose values are still the
+  weight vector or the weight at length (at age: averaged over the length
+  distribution at age), and no spawning potential.
+* Nits 1, 2, 3, 4, 6, 8 taken; 7 done for the OSA residual panels (the SDNR
+  plot's axis is unchanged). The three design questions are left open.
+* Nit 5: `.opal_estimates_width_guard()` and `.opal_estimates_engine_table()`
+  removed. **Tests removed with them** (`test-selectivity-units.R`): "a fixed
+  l50 with an estimated width past the grid gets the width message (N6)", "the
+  width guard looks at every version, shared elements included (B2)", and the
+  width-guard half of the N3 test (now "gives the standard errors from the
+  record (N3)"). `opal_setup()`'s width message keeps its own tests.
+* Of the 11 new tests, 10 fail on the 64ce3276 code. The eleventh (each element
+  keeps its own origin, nit 8) is a test gap, not a bug, and passes there.
 
-## Existing assertions changed (`test-selectivity-units.R`)
-Named in the design message: `largest_diff_label` `c(NA, NA)` to `c(NA, "B0")`;
-`named[2]` and `at_bounds_labelled[2]` from `"log_B0"` to `B0 <value> t (log_B0)`.
+## Earlier decisions that stand
+* `at_bounds_labelled` keeps `"<label> <value> <unit> (<engine name>)"`
+  (ruling 21); `engine_name` of a fixed effect is its `opt$par` name, of a
+  random effect `name[k]` (ruling 22); `opal_estimates()$year` is the model year.
+* Noted, not changed: `plot_biomass_spawning()` labels "Spawning output
+  (<mass x count>)" whatever the fecundity.
 
-Allowed by ruling 9: filters on selectivity rows (`parameter %in%
-"selectivity"` or `^par_sel`), including the two "every unit is yr" checks,
-now that `B0` has the unit `t`.
+## Changed existing assertions (`test-selectivity-units.R`)
+`largest_diff_label` `c(NA, NA)` to `c(NA, "B0")`; `named[2]` and
+`at_bounds_labelled[2]` from `"log_B0"` to `B0 <value> (log_B0)`; filters on
+selectivity rows (ruling 9); `"A95 of 12 yr"` to `"a95 of 12 yr"` and the 20
+columns of `opal_estimates()` (ruling 24); two tests set `fit$map$par_sel`
+instead of mocking `opal_par_index()` (ruling 24). Removed tests: above.
 
-**Not covered by ruling 9, needs the orchestrator's OK:**
-* `"A95 of 12 yr"` to `"a95 of 12 yr"` (the user's lowercase age names).
-* `names(e)` of `opal_estimates()`: the 7 old columns to the 20 accepted ones.
-* Set-up only, same assertions: two tests that mocked `opal_par_index()`
-  (shared element; single `par_sel` element) now set `fit$map$par_sel`,
-  because the table no longer calls `opal_par_index()`.
+Spec tests: `helper-spec-348.R` and `test-spec-348-*.R` from
+`tmp-348-spec-tests` (26384c21), own commit (64ce3276), then the one
+`growth_rmax` unit corrected (ruling 25).
 
-## Verification
-On a0eefdbb:
-* Extended tests (`reference|io-yft`): 2755 expectations, 0 failed, 9 skipped.
-* Memory benchmark cases, head against base: structural bytes +0.1 to +3.2%,
-  allocation within +1%; all within the baseline limits.
-* `assessment-tools` and `io-yft-new-interface` re-render with no `A50`/`A95`.
-* Full suite (`NOT_CRAN=true`): 114 files, 15221 expectations, 0 failed, 0
+## Verification on 984a250c
+* Full suite (`NOT_CRAN=true`): 122 files, 15503 expectations, 0 failed, 0
   errors, 28 skipped.
+* Extended (`reference`, `io-yft`): 2755 expectations, 0 failed, 9 skipped.
 * `R CMD check --no-manual`: 2 NOTEs (`.renvignore`; `head`/`tail` not
-  imported from utils, as on `dev`), tests 14097 pass, 0 fail, vignettes
-  rebuild. The `quarto` R package is not in the container's library; it was
-  installed into a scratch library for this run.
-* New tests on `dev` (checked before the rulings): all fail or error except
-  three compatibility guards (age names are not slots of length selectivity;
-  `sdreport = FALSE` and `summary()` do not evaluate the model; an OSA table
-  stored before the calendar columns still plots). The catalogue test fails
-  there only on its `composition_argument` expectation.
-* The tests added for the rulings were not run against `dev`.
+  imported, both also on `dev`), tests 14358 pass, 0 fail, vignettes rebuild.
+  The `quarto` R package came from a scratch library.
+* Memory cases, head against b2fa93c0: all within the baseline limits;
+  allocation up to +1.3%, structural size up to +3.3%, peak RSS -9% to +0.5%.
+* `assessment-tools` and `io-yft-new-interface` re-render, no `A50`/`A95`.
 
-## Rulings 21-24 (after a0eefdbb)
-`tmp-348-review-fixes` 8b4e0ba8 (the PR branch stays at a0eefdbb): ruling 23,
-`B0` has the unit mass x count only with default fecundity and no user
-spawning potential, else `NA`; test added. The two `B0` matches in
-`test-selectivity-units.R` are back to no unit (opaka's fecundity is the
-user's). Checked: `selectivity-units`, `outputs-by-name` and the catalogue
-tests, 248 expectations, 0 failed. Full suite, `R CMD check` and benchmarks
-not rerun on this head. This replaces the `B0` unit decision above.
-
-Noted, not changed: `plot_biomass_spawning()` (`R/plots.R`, about line 540)
-labels "Spawning output (<mass x count>)" whatever the fecundity.
-
-Tests of rulings 11-20 against `dev` (b2fa93c0): `test-outputs-by-name.R`
-with this head's file, 18 of 21 tests fail or error there. The three that pass
-are the guards: age names are not slots of length selectivity; `sdreport =
-FALSE` and `summary()` do not evaluate the model; an OSA table stored before
-the calendar columns still plots. Most fail because `dev` lacks the columns
-or functions, so this does not isolate each ruling.
-
-## Spec tests
-`tmp-348-review-fixes` 64ce3276 adds `helper-spec-348.R` and
-`test-spec-348-*.R` from `tmp-348-spec-tests` (26384c21), unchanged, as their
-own commit. With `selectivity-units`, `outputs-by-name` and the catalogue: 11
-files, 508 expectations, 0 failed, 0 errors, 0 skipped.
+## Tests against `dev` (before the review)
+`test-outputs-by-name.R` at 8b4e0ba8: 18 of 21 fail or error on b2fa93c0; the
+three that pass are compatibility guards. Most fail because `dev` lacks the
+columns or functions, so this does not isolate each ruling.

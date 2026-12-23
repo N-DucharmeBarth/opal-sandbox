@@ -15,18 +15,23 @@ gradient, stored value or contract change.
   `"direct"`), `effect` (random effects are predictions), `shared`,
   `at_bound`, `origin` and the engine name. Code that assumed only
   selectivity rows should filter on `parameter == "selectivity"`.
-  `B0` is in mass units times count units. `year` is the model year (as
-  `parameter_values(years =)` takes it).
+  `B0` has the unit mass units times count units while spawning output is
+  mature biomass, else none. `year` is the model year (as
+  `parameter_values(years =)` takes it). A `cfg` with other fleets, indices,
+  model steps or ages than the fit's is an error, as is an `sdreport` made at
+  other values.
 * **Bounds**: `metrics$at_bounds` gains `label` (the engine name for objects
   without the record); warnings and the progress
   line read `label (engine name)`; `summary()` and
   `opal_compare(parameters = TRUE)` name every parameter, not only
   selectivity.
 * **OSA** datasets are `CPUE <index>`, `LF <fleet>`, `WF <fleet>`, with
-  calendar `year` (of the step's start), `season` and `time`; the time plot is against calendar
-  years.
+  calendar `year` (the one the step ends in), `season` and `time`; the time
+  plot is against calendar years, and its panels are in index and fleet order.
 * **`plot_composition()`** names panels by fleet and time; `fishery =` takes
-  fleet ids or labels, and an unknown one is an error.
+  fleet ids or labels, and an unknown or ambiguous one is an error. On objects
+  without the record (0.2.0 objects, for example) only numbers work:
+  `fishery = "1"`, accepted before, is now an error.
 * **`opal_catchability()`** adds `index_name` and `fishery_name`.
 * **Age selectivity** slots are `a50`, `a95_minus_a50`, `ascending_a50`, ... in
   summaries, messages, outputs and help; `parameter_values()` and `priors()`
@@ -35,7 +40,8 @@ gradient, stored value or contract change.
 The names are derived on demand (`R/opal-names.R`). The fit's record gains the
 catchability version of each index, non-default version names and each
 parameter block's `origin` (run-length encoded).
-A supplied `cfg` with other index names than the fit's is now an error. CONFIG-SPEC 5.12a and section
+Two internal helpers with no caller were removed, with the tests that only
+called them. CONFIG-SPEC 5.12a and section
 9 are updated, and the message-catalogue test now requires a section 9 row for
 every id given to `.opal_abort()`, `.opal_warn()` or `.opal_inform()`.
 
@@ -53,10 +59,10 @@ every id given to `.opal_abort()`, `.opal_warn()` or `.opal_inform()`.
 
 ## Verification
 
-* Full suite: 15221 expectations, 0 failed, 0 errors, 28 skipped.
+* Full suite: 15503 expectations, 0 failed, 0 errors, 28 skipped.
 * Extended reference and io_yft tests: 2755 expectations, 0 failed.
 * `R CMD check --no-manual`: no errors or warnings, 2 NOTEs (`.renvignore`,
   unimported `head`/`tail`), neither from this change.
-* Memory benchmark cases within the baseline limits; head against base,
-  structural size +0.1 to +3.2%, allocation within +1%.
-* The user articles that print these outputs were re-rendered.
+* Memory benchmark cases within the baseline limits; against `dev`, allocation
+  up to +1.3% and structural size up to +3.3%.
+* `assessment-tools` and `io-yft-new-interface` re-render.

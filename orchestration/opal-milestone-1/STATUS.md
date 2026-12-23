@@ -1054,3 +1054,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 14:41Z #348 READY, waits for the merge of #297: `348-fit-outputs-by-name` moved to 66c2f94a (R1 fixed as proposed, read by me; 1949 passed in the affected files, full suite at eadefefc); merges cleanly with PR 382. open-pr.sh 348 refuses until #297 is in dev.
 - 2026-12-23 USER DECISION #377: one optional function with BOTH methods, update between refits as the default, Stock Synthesis weighting as the documented alternative; objective unchanged. Issue rewritten; command given. Next question: #380.
 - 2026-12-23 USER: the function of #377 is called `opal_tune_sigma_r()`.
+- 2026-12-23 USER asked whether PR 382 says that the new engine does not round: it did not. Description updated (`schedule/update-pr-382.sh`); 0.2.4 NEWS to say it too.

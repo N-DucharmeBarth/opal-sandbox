@@ -131,3 +131,50 @@ The multinomial does not use tau. A user who estimated it with the Dirichlet-mul
 ## Not run
 
 The full suite at b09765e2 (only the files `length-grid`, `model-signature`, `prep-lf`, `prep-wf`, `composition-schemes`, `dm-rounding-message`, `spec-369` and `spec-338-catch`), R CMD check, the extended tests, `roxygenise()`, Windows.
+
+---
+
+# Third check: `release-0.2.4` at f06ac44b (last pass before the version commit)
+
+**Verdict: clean. Nothing blocking and nothing to fix in the code.** The comparison with 0.2.3 shows no change of results. Two small points on the NEWS text (U1, U2) and one optional nit (U3). The head was installed anew. Scripts and logs: `/tmp/claude-0/s/191430816612/scratchpad/r5/` (`runfin.sh`, `runfin.log`, `cmpfin.R`, `cmp2.R`, and the folder `r3/`).
+
+## Findings
+
+* **U1 (minor, NEWS, "New functions").** The list of fits that `methot_taylor_ramp()` and `opal_bias_adjust()` refuse does not name a fit that has not converged. A user is likely to meet this one first. The default fit of the opakapaka quickstart model is refused: largest gradient 0.00577, limit 0.001. After `opal_fit(fit, newton_steps = 2)` it works. The error says what to do, and `?methot_taylor_ramp` says it too. Suggested: "Both need a converged fit (`newton_steps` helps), and refuse fits the formula does not apply to: ...". Verified for `methot_taylor_ramp()` (`r3/t2.R`); by reading for `opal_bias_adjust()`, which uses the same check.
+* **U2 (nit, NEWS wording).**
+  * Take out the two pairs of "WAITING FOR #369" / "END OF #369" comments, and fill in the date.
+  * Rewrap the long line in the first paragraph ("New are two functions ...").
+  * "The functions that build a model now warn about it, and `opal_attach_fit()` for an object that is not built" is true but hard to read. Suggested: "The functions that build a model now warn about it. With your own optimiser, `opal_attach_fit()` gives the warning."
+  * "opal's new engine, now in development" is not explained to a user of 0.2.3. The sentence is true as a plan: opal's `dev/DESIGN.md` on dev (line 1003, decided 2026-12-22) says that the default preset of the new engine does not round. "Is planned to fit" would be safer than "will fit", as it is not built yet.
+* **U3 (nit, optional).** With your own optimiser and `opal_attach_fit(check = FALSE)`, `-Inf` catch in a stored object gives no warning. 0.2.3 gave none either, but NEWS says such an object "still builds, fits and samples, now with a warning". Verified (`r3/t2.R`). Leaving it is fine.
+
+## Answers
+
+1. **New since b09765e2: right.** T1, T3, T4 and T5 are done as ruled.
+   * *T2: the author's version is right, and better than mine.* Mine does add a second `-Inf` warning to the one of the check (I ran it). With the author's version the workspace warning comes once with your own optimiser, for all three vectors and for `len_mid` alone. Attaching again to the fit gives none, and neither does `opal_attach_fit()` on an object of `opal_build()`, which has warned already. All other functions warn as often as before.
+2. **#369 on dev (8e71f5f1) against the port: nothing is missing for direct calls.**
+   * The rule and the calculation of the figures (`.opal_dm_rounding()`, `.opal_dm_rounding_read()`) are the same code. What dev has more is for configurations: fleet names, printed `weights()` and `parameter_values()` calls, the cap of an import, and switches given by name.
+   * The port says more in four places: tau fixed in the map; "can help"; `lf_var_adjust` and `lf_cap` only where they were used; and the sentence on giving the switch in the call. dev can take these over with `main-into-dev-0.2.4`.
+   * dev's specification tests that are not in the port use `opal_setup()` or a configuration.
+3. **Against 0.2.3: no result changes.** Compared exactly (`identical()`, or `all.equal()` with tolerance 0), except where noted.
+
+   | Compared | Result |
+   | --- | --- |
+   | Bundled models (opakapaka penalised and with random effects, `opal_baseline`): objective, gradient, report | identical |
+   | Stored fits of the package (`assessment_example`, `io_yft_age_sf_fit`, `opaka_quickstart_fit`), read and rebuilt | identical |
+   | 237 models with one data field or parameter removed, or a data field set to `NULL` | the same, except 12 without a length grid: 0.2.3 failed, 0.2.4 builds them (#357) |
+   | Default fits of opakapaka, multinomial and Dirichlet-multinomial | identical apart from run times |
+   | Profile, multistart, grid, projection, MCMC with a stub sampler | same values; the profile's fits also differ in signature, target identity and time stamps, as expected |
+   | OSA residuals | same sum and number of residuals; `include` is `TRUE` for 1284 rows instead of 1476 (#349, in NEWS) |
+   | Object and legacy fit saved by 0.2.3, read by 0.2.4 | same values |
+   | Grid checkpoints of 0.2.3 | used when `x` is read from the file; fitted again, with the same results, when `x` is made anew (as NEWS says) |
+   | `prep_lf_data()`, `prep_wf_data()`: 1,500 random and 165 odd inputs | data lists, errors and warnings identical |
+
+   * Calls that end differently do so as NEWS says: the new warnings, which become errors with `options(warn = 2)`; and `simulate()` with random deviations, which failed and now works.
+   * The figures of the rounding message again agree with my own calculation, except the last printed digit in 4 of 1,500 inputs (ties).
+   * `mcmc_fit` and `opaka_mcmc_fit` are not files for `opal_read()`; both versions refuse them with the same error.
+4. **NEWS draft:** true, clear and complete for a user of 0.2.3, with U1 and U2.
+
+## Not run
+
+The full suite, the extended tests and R CMD check (as asked), `roxygenise()`, the vignettes, Windows or macOS, and a real MCMC sampler.

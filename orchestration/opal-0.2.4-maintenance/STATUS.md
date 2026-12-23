@@ -188,6 +188,8 @@
 * 2026-12-23: PR 382 merged (dev 8e71f5f1). release-0.2.4 fast-forwarded to f06ac44b (= tested local-369) and pushed; devlog entry on main. Running: R CMD check with tests, last pass of the release reviewer with the 0.2.3 comparison. The parent gave its word for the version commit once these are clean.
 * 2026-12-23: DECISION (user, through the parent): opal 0.2.4 and dev warn when tails = "truncate" meets fish outside the size range (#380, stays open for the new engine). Home: issue #380, CONFIG-SPEC section 9. PR 380-truncate-warning from dev 8e71f5f1, one Claude review, no Gemini of its own; into release-0.2.4 before the version commit.
 
+* 2026-12-23: third check of the port (f06ac44b): clean, no result differs from 0.2.3; NEWS wording fixed.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

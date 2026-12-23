@@ -24,3 +24,7 @@ Verdict of the review: nothing blocking; the numbers of 0.2.3 are kept.
 | T3 switch set by hand after `prep_lf_data()` | one sentence in the help and in NEWS |
 | T4 "combine length bins" | "can help" |
 | T5 class not in NEWS | add |
+
+## Third check (f06ac44b), 2026-12-23: clean
+
+No result differs from 0.2.3. U1 (NEWS: a converged fit is needed) and U2 (NEWS wording) accepted; U3 (`-Inf` catch with an own optimiser and `check = FALSE`: no warning, as in 0.2.3) stays, and NEWS says where the warning comes.

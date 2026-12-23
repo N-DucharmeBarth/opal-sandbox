@@ -3,7 +3,8 @@ arg <- commandArgs(TRUE); dir <- if (length(arg)) arg[1] else "/home/user/runs/o
 x <- do.call(rbind, lapply(list.files(dir, "csv$", full.names = TRUE), read.csv))
 num <- vapply(x, is.numeric, NA); x[num] <- lapply(x[num], signif, 6)
 x <- x[order(x$sigma_true, -x$info, x$rep, x$method), ]
-saveRDS(x, file.path(dirname(dir), paste0(tag, "-replicates.rds")))
+y <- x; y[num] <- lapply(y[num], signif, 5); y$sec <- round(y$sec, 1)
+write.csv(y[setdiff(names(y), c("sd_dev", "pen"))], paste0(tag, "-replicates.csv"), row.names = FALSE, na = "")
 z <- qnorm(.975); keys <- unique(x[c("sigma_true", "info", "method")])
 one <- function(k) { d <- merge(x, k); n <- nrow(d)
   # No usable answer: failed, sigma_R at a limit or below 0.05, or not settled.

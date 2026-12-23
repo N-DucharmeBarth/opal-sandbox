@@ -1,0 +1,1 @@
+From the audit of recorded follow-ups (2026-12-23), one point of #297 that nobody holds: **starting values of new growth and catchability forms.** The form registry holds starts for selectivity slots, but a new growth or catchability form has no rule for its starts. To settle when this issue first runs a form from the registry.

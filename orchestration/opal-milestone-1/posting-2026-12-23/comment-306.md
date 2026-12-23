@@ -1,0 +1,1 @@
+From the audit of recorded follow-ups (2026-12-23): **no benchmark covers a random-effect fit**, in time or in peak memory. Memory is the known limit (IO yellowfin needed more than 12.8 GB without Hessian compression), so the engine swap could make it worse unseen. Add one case with random recruitment on a small model to the memory and timing checks.

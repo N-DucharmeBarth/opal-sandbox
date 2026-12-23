@@ -26,6 +26,12 @@ Not in it: everything from stage 1a (`opal_setup()`, `opal_config()`, imports), 
 7. The user opens and merges the release PR, and creates the release.
 8. `main-into-dev-0.2.4`: a merge branch from me (version, NEWS; dev's code wins in conflicts; 1/m wording and `simulate()` help also on dev; `_test-times.csv` rows of the new files). One Claude review, no Gemini unless code changes.
 
+   Versions (user, 2026-12-23), in the same branch:
+   * DESCRIPTION 0.2.9000 (not 0.2.4), and a development heading in dev's NEWS above 0.2.4.
+   * DESIGN 8.3: a row for the pre-release 0.2.9001 (tag v0.2.9001, from dev, when #320 merges). DESIGN 9: the decision and its reason (several defaults of the new interface change with stage 1b, so results would change twice for users of main; saved fits must show which opal made them).
+   * CONTRIBUTING: one sentence on the version scheme.
+   * Check that nothing expects dev to have main's version: tests, workflows, stored objects, renv, benchmark baselines, the reference harness, pkgdown's development mode.
+
 ## What the user does
 
 1. Open and merge #369's PR.

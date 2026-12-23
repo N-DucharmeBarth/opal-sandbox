@@ -150,6 +150,8 @@
 
 * 2026-12-23: #369 last check clean; full suite at 21607e32 on dev 1e212697: 114 files, 1568 tests, 15303 passed, 0 failed, 29 skipped (9 are #307's comparisons with 0.2.1); check without tests 0/0/2. 369-dm-rounding-message moved to 21607e32; Gemini prompt sent to the parent.
 
+* 2026-12-23 DECISION (user, through the parent; home: DESIGN 8.3 and 9, CONTRIBUTING, in `main-into-dev-0.2.4`): dev gets version 0.2.9000; stage 1a is a pre-release from dev, 0.2.9001; the next main release after 0.2.4 is 0.3.0, after stage 1b; 0.2.5 and up stay free for maintenance. Details in `release/plan.md`. PRs 375 and 376 merged; Gemini on #369 running, branch not to move.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

@@ -185,6 +185,8 @@
 
 * 2026-12-23: NEWS entry of #369 says that 0.2.4 keeps the rounding and the new engine will not round by default (#300), as the parent asked.
 
+* 2026-12-23: PR 382 merged (dev 8e71f5f1). release-0.2.4 fast-forwarded to f06ac44b (= tested local-369) and pushed; devlog entry on main. Running: R CMD check with tests, last pass of the release reviewer with the 0.2.3 comparison. The parent gave its word for the version commit once these are clean.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

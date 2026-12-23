@@ -1,0 +1,301 @@
+# #348 pre-PR review
+
+Code: fork `tmp-348-review-fixes` at `8b4e0ba8` (base `upstream/dev` `b2fa93c0`).
+Tests read and run in pass 2 at `64ce3276`, which adds only test files.
+Snippets use the helpers in the appendix; all output shown is from runs on R 4.6.2.
+
+**1 blocking, 6 should-fix, 8 nits, 3 design questions.** All findings are new
+(no earlier review file for this PR).
+
+Labels, values and delta-method SEs were right in every model with the fit's own
+record, including maps with reordered, shared and NA levels. The problems are in
+the paths around that: a `cfg` that is not the fit's, imports, older records, and
+units.
+
+## Blocking
+
+### B1. A `cfg` of another period silently shifts every year label (verified)
+
+`R/opal-estimates.R:204` (`.opal_estimates_check()`), `R/opal-names.R` (`.opal_names_context()`).
+
+For a fit without a record, the calendar comes from `cfg`, and nothing compares
+the number of steps with `fit$data$n_year`. Here the fit has 8 years from 2000 and
+`long` has 10 years from 1998:
+
+```r
+s <- opal_setup(mkcfg(mkdat())); i <- s$inputs
+fit <- fakefit(opal_obj(i$data, i$parameters, i$map, bounds = i$bounds), iter = 20)
+long <- mkcfg(mkdat(years = 1998:2007))
+opal_estimates(fit, cfg = long, sdreport = FALSE)[7:9, c("label", "estimate")]
+```
+
+| right `cfg` | `long` | estimate |
+| --- | --- | ---: |
+| `recruitment_deviation[2000, step 1]` | `recruitment_deviation[1998, step 1]` | 0.7276 |
+| `recruitment_deviation[2000, step 2]` | `recruitment_deviation[1998, step 2]` | 0.6765 |
+
+No error or warning. The same call with a `cfg` that has one index where the fit
+has two gives no error either: the q rows fall back to `log_cpue_q[1]` on the log
+scale, inside an otherwise named table. The help says a `cfg` that is not the
+fit's is an `opal_estimates_config` error.
+
+Fix: in `.opal_estimates_check()`, fail when `nrow(cfg$calendar) != fit$data$n_year`,
+or when the number of engine indices differs from the fit's. Two periods of equal
+length cannot be told apart without a record; the help should say so.
+
+Existing tests: none would catch it.
+
+## Should-fix
+
+### S1. One q for several indices (0.2.0 imports) stays an engine row (verified)
+
+`R/opal-names.R:155`. The adapter writes a recycled per-index parameter as one
+value (`R/opal-legacy.R`, "written as one value again"), so `n = 1` while there are
+two index names. The size guard then leaves the row unnamed.
+
+```r
+q <- opaka_quickstart_inputs(); d <- q$data; p <- q$parameters; m <- q$map
+d$priors <- NULL; p$log_cpue_q <- 0; m$log_cpue_q <- NULL
+for (n in c("cpue_creep", "log_cpue_tau", "log_cpue_omega")) { p[[n]] <- p[[n]][1]; m[[n]] <- factor(NA) }
+cfg <- opal_from_legacy(d, list(first_year = 1949, dt = 1), p, m)
+f <- fakefit(opal_obj(opal_setup(cfg)), iter = 3); opal_estimates(f)[1:3, ]
+```
+```
+        label   parameter version      estimate         se se_method origin engine_name
+1          B0          B0   stock 6318.69252385 332.443333     delta preset      log_B0
+2  log_cpue_q        <NA>    <NA>   -0.03049137   0.011154    direct preset  log_cpue_q
+3 fleet_1:l50 selectivity fleet_1   36.95840988   0.134660     delta preset  par_sel[1]
+```
+
+The table value is 0.970 (`init_from()` writes it to both `index_1` and `index_2`).
+The estimate is on the log scale with no sign of that, and bounds messages and
+`largest_diff_label` use the same lookup, so they lose the name too (read, not run).
+
+Fix: when a per-index block has one value and there are several indices, name it by
+the first index and list the others in `shared`. Existing tests: none.
+
+### S2. `growth_rmax` has the unit `1/yr`; it is a length per year (verified; the accepted design is wrong)
+
+`R/opal-names.R:88`. `R/growth.R:31`: "maximum growth rate, in length per model
+age"; its default is `(L2 - L1) / (A2 - A1)`.
+
+```
+                label unit    estimate         se
+          growth_rmax 1/yr 56.33761575 2.83313214     (L1 = 20 cm, L2 = 90 cm)
+   growth_k_cessation 1/yr  0.38705977 0.01935585
+```
+
+Section A of the design message lists `rmax` with the `1/yr` rates, and
+`test-spec-348-estimates.R:136` asserts it. Fix: `paste0(length_units, "/yr")`,
+correct the test, and add the unit to CONFIG-SPEC 5.12a.
+
+### S3. Annual steps that cross a year: OSA and strips show the year before the observations (verified)
+
+`R/opal-names.R:351`. The year is `floor(t_start)`. With `year_start_month = 7`
+and `dt = 1`, model year 2000 is July 1999 to June 2000.
+
+```r
+d <- mkdat(); d$compositions <- d$compositions[d$compositions$season == 2, ]
+f <- opal_osa(fakefit(opal_obj(opal_setup(mkcfg(opal_data(d), dt = 1, year_start_month = 7L))), iter = 10))
+```
+
+| | years |
+| --- | --- |
+| length samples in the data (April to June) | 2000, 2003, 2006 |
+| OSA `year` and `plot_composition()` strips | 1999, 2002, 2005 |
+
+`season` is `NA`, so nothing shows that the label is a step start. This follows
+ruling 14 as documented ("calendar year the step starts in"), but the reader looks
+for a 2000 sample and finds 1999. It matches neither the data nor the model year
+that `opal_estimates()` shows. `test-outputs-by-name.R` ("a diagnostic year is the
+calendar year the step starts in") asserts the behaviour.
+
+Fix (needs a ruling): where a step crosses a year end, show the span in the strip
+(`Jul 1999-Jun 2000`) and say in the `opal_osa()` help that an observation can fall in
+the following year; or add a `model_year` column.
+
+### S4. Older records: `version` can name a version that does not exist (verified)
+
+`R/opal-names.R:163`. Without recorded catchability versions, an unsplit index is
+given its own name as `version`. That is wrong when two indices share a version.
+
+```r
+cm <- vary(mkcfg(mkdat()), "catchability", "cpueB", by = by_mirror("cpueA"))  # the only version is "cpueA"
+```
+
+| | label | version | shared |
+| --- | --- | --- | --- |
+| record made now | `cpueA:catchability` | `cpueA` | `NA` |
+| record without `index_versions` | `cpueB:catchability` | `cpueB` | `cpueA:catchability` |
+
+A join on `cfg$parameters` finds nothing for `cpueB`. The index label is as
+designed; the key is not. Fix: `version = NA` when the record has no versions.
+
+### S5. `B0` keeps the unit `t` when fecundity was edited in the table (verified)
+
+`R/opal-names.R:37`. The test for mature biomass reads `origin` only. Editing the
+tables is a supported route (DESIGN §2, principle 1) and does not change `origin`.
+
+```r
+c1 <- mkcfg(mkdat()); w <- c1$parameters$parameter == "fecundity"
+c1$parameters$init[w] <- c1$parameters$init[w] * 1e6
+opal_obj(opal_setup(c1))$configuration$setup$b0_unit   # "t"
+```
+
+`parameter_values(c1, "fecundity", ...)` gives no unit, as ruling 23 wants. Fix:
+also compare the fecundity values with the weight at length that opal derives.
+
+### S6. `pr-draft.md` does not describe this head (verified by reading)
+
+* "`B0` is in mass units times count units" contradicts ruling 23.
+* The full suite, `R CMD check` and memory numbers are from `a0eefdbb`. The notes
+  say they were not rerun; the draft does not.
+* `plot_composition(x, fishery = "1")` worked on 0.2.0 objects on `dev` and is now an
+  `opal_composition_argument` error. That follows ruling 5, but the draft says only that
+  such objects keep their engine names, and not that this call now fails.
+* `notes.md` says `b0_unit` "has since been dropped" from the record; it is there.
+
+## Nits
+
+1. `opal_estimates(fit, sdreport = <sdreport of another point>)` uses its SEs without a
+   word (`LL1:length_comp_theta` 7.49 instead of 16.16). `dev` does the same, but
+   `.opal_estimates_at_bound()` now detects the mismatch and only sets `at_bound` to
+   `NA`. An `estimates_argument` error is one line away.
+2. The SE of a parameter held at a bound is not meaningful (`PS2:l50` 52 cm, SE 2.16).
+   The help could say so beside `at_bound`.
+3. A mirrored selectivity split by `opal_update(map =)` gives engine rows without
+   `cfg`, but with `cfg` it gives `LL1:l50 (1)` and `LL1:l50 (2)`, where the second is fleet
+   `TR3`. Engine rows in both cases would be safer.
+4. If one fleet's label is another fleet's id, `fishery = "<label>"` selects the
+   fleet with that id, not the one whose strip shows the name.
+5. `.opal_estimates_width_guard()` and `.opal_estimates_engine_table()` have no
+   callers in `R/`; `test-selectivity-units.R` still calls the first.
+6. The comment at `R/opal-selectivity-units.R:461` still says `A50`.
+7. OSA panels are in alphabetical order, not in index and fleet order (as before).
+8. Test gap: with every element of a block given the origin of the first, all spec
+   tests pass, and the `io_yft` model has no estimated block with mixed origins. A
+   split q (`user` for four versions, `data` for the other index) would cover it.
+
+## Design questions (not blocking)
+
+1. `.opal_sel_labels()` and `.opal_sel_label_bounds()` now name all parameters. The names
+   mislead; rename them when stage 5 touches this code?
+2. The record keeps one catchability version per engine index and one selectivity
+   version per fleet. Partition groups (`group` is always `"all"`) and versions that
+   change in time will need another shape (DESIGN §7). CONFIG-SPEC says so for
+   selectivity only.
+3. `origin` is the row's origin when the model was built. After
+   `opal_update(parameters =)` it still says `data` or `default`. Is that what users expect?
+
+## Entry paths
+
+| Path | Tested | Result |
+| --- | --- | --- |
+| New configuration and verbs | synthetic models: quarterly and annual, July start, 1 and 3 fleets, 0 to 3 indices | clean, except S2, S3, S5 |
+| `opal_from_legacy()` | opal_baseline, io_yft, opakapaka, wcpo_bet | clean, except S1 |
+| `init_from()` | used as the independent check of keys and values | clean |
+| Data list, no record | with and without `cfg` | B1 |
+| `opal_read()` of fits saved by `dev` | split, age-based and mirrored models; stored OSA tables plot | S4 |
+| Bundled 0.2.0 fit | `opaka_quickstart_fit.rds`, with and without `cfg` | clean |
+| `opal_from_fit()` | through the bundled fit and spec tests only | clean |
+| `opal_update()` | `map` and `bounds`; `data` drops the record | nit 3 |
+| Sandbox converters | searched `shared`, `case-studies`, `simulations`, `tests` | no use of the changed functions |
+
+## Caller sweep
+
+| Changed | Readers | Verdict |
+| --- | --- | --- |
+| `opal_estimates()` columns and rows | tests; no article or `dev/` script | tests filter on selectivity |
+| `metrics$at_bounds$label` | fit warning, MCMC warning, progress line, `summary()` | fine; tables without `label` still work |
+| `.opal_sel_labels()` | `opal_compare()`, `.opal_label_at_bounds()` | fine |
+| `.opal_sel_context()$slot` (age names) | setup messages, verbs, import message, `summary(cfg)` | messages only; the verbs match both names |
+| OSA `dataset`, `year`, `season`, `time` | SDNR and residual plots; `dev/vignettes/bet.qmd` matches `^(LF\|WF) ` | fine |
+| `.opal_composition_rows()$step` | `opal_osa()`, `plot_composition()` | fine |
+| `x$configuration$setup` | plots, start messages, `opal_update()` | fine; not part of the identity |
+| `opal_setup()$names` | `opal_obj()` | fine |
+
+## Checked and clean
+
+* **Keys, estimates and SEs.** My own check moves each estimate, maps it back with
+  `init_from()`, and takes the slope numerically and the SE from the covariance. No
+  mismatch in 13 fits: selectivity by length and age, q, dispersion, B0, steepness,
+  creep, initial F, initial and recruitment deviations, multipliers, and von
+  Bertalanffy, Richards and cessation growth. Double normal and double Richards
+  slots were not in it. SEs were NaN, so not compared, in several of the
+  barely optimised fits.
+* **Maps.** Reordered levels, NA, sharing across versions and random blocks.
+* **`at_bound`** equals `metrics$at_bounds`; without a check it comes from the
+  `sdreport`; with neither it is `NA`.
+* **Random effects**: SEs are the prediction SEs, larger than those that ignore the
+  uncertainty of the fixed effects.
+* **Unchanged against `dev`** (exact, one configured and one data-list model): engine
+  inputs, identity, objective, gradient, and for the data-list model also the OSA,
+  catchability, summary, comparison and composition outputs.
+* **Record size**: 2510 bytes serialised for io_yft, in a 1.73 MB fit.
+* **Speed**: `opal_estimates(sdreport = FALSE)` 0.05 s on io_yft (310 estimates).
+* **Figures** viewed: OSA residuals and length composition strips, quarterly model.
+* `merge-tree` with `upstream/dev` is clean.
+
+## Tests
+
+* `devtools::test()` at `64ce3276` with no environment variables: `outputs-by-name`,
+  `selectivity-units`, `opal-setup-catalogue` and the eight `spec-348` files all pass,
+  with no skips and one expected "fit check failed" warning.
+* No existing test catches B1 or S1 to S5. S2 and S3 are asserted as they are.
+* Mutations of the code:
+
+| Mutation | Caught by |
+| --- | --- |
+| map levels in order of appearance | `selectivity-units` (not by the spec tests) |
+| random SEs reversed | `spec-348-random` |
+| `at_bound` without the gradient | `spec-348-bounds` |
+| `B0` unit always given | `spec-348-estimates` |
+| `shared` always NA | `spec-348-random` |
+| index name instead of version | `spec-348-names` |
+| OSA year = model year | not by the spec tests; `outputs-by-name` asserts it (read, not run) |
+| one origin per block | not by the spec tests (nit 8); the `outputs-by-name` run was stopped at 280 s |
+
+* The changed assertions in `test-selectivity-units.R` are the accepted ones; I found no
+  weakened assertion.
+
+## Not checked
+
+The full suite, `R CMD check`, the memory and timing benchmarks, the re-rendered
+articles, Windows and macOS, weight composition panels (only the `WF` dataset names
+were seen), and MCMC sampling (the at-bounds code was read only).
+
+## Appendix: helpers for the snippets
+
+Messages and warnings are muffled in my runs.
+
+```r
+mkdat <- function(fleets=c("LL1","PS2","TR3"), years=2000:2007, seasons=1:4, idx=c("cpueB","cpueA"), idxfleet=c("LL1","PS2"), wt=FALSE, scale=1){
+  set.seed(1)
+  g <- expand.grid(season=seasons, year=years)
+  annual <- length(seasons)==1
+  tm <- function(n) if (annual) data.frame(year=g$year) else g[,c("year","season")]
+  catch <- do.call(rbind, lapply(fleets, function(f) cbind(fleet=f, tm(), value=scale*runif(nrow(g),50,150), units="t")))
+  ind <- do.call(rbind, lapply(seq_along(idx), function(i) cbind(index=idx[i], fleet=idxfleet[i], tm(), value=exp(rnorm(nrow(g),0,.15)), cv=0.2)))
+  comp <- do.call(rbind, lapply(fleets, function(f) do.call(rbind, lapply(seq(2,nrow(g),by=3), function(k) {
+    lo <- seq(20,95,5); p <- dnorm(lo+2.5, 55+5*match(f,fleets), 12);
+    cbind(fleet=f, type="length", tm()[rep(k,length(lo)),,drop=FALSE], bin_lower=lo, bin_upper=lo+5, count=as.vector(rmultinom(1,100,p)), bin_units="cm") }))))
+  rownames(comp) <- NULL
+  if (wt) { lo <- seq(1,15,1); w <- do.call(rbind, lapply(seq(3,nrow(g),by=5), function(k) cbind(fleet=fleets[2], type="weight", tm()[rep(k,length(lo)),,drop=FALSE], bin_lower=lo, bin_upper=lo+1, count=as.vector(rmultinom(1,80,dnorm(lo,5,3))), bin_units="kg")))
+    comp <- rbind(comp,w) }
+  fl <- data.frame(fleet=fleets, label=paste("Fleet", fleets))
+  opal_data(fleets=NULL, catch=catch, indices=ind, compositions=comp)
+}
+mkcfg <- function(dat, dt=0.25, ...) {
+  bio <- biology(natural_mortality=0.4, growth=c(L1=20,L2=90,k=0.3,A1=0.5,A2=6), growth_cv=0.12, maturity=c(length_50=50,length_95=65), length_weight=c(a=2e-5,b=2.95), steepness=0.8)
+  opal_config(dat, dt=dt, catch_method="harvest_rate", biology=bio, ...)
+}
+# a fit at a given point, no optimisation unless iter>0
+fakefit <- function(x, iter=0, jitter=0) {
+  o <- opal_rtmb(x); p <- o$par
+  if (jitter) { set.seed(3); p <- p + rnorm(length(p),0,jitter) }
+  if (iter) { b <- x$bounds; if (is.null(b)) b <- opal_build(x)$bounds
+    r <- nlminb(p, o$fn, o$gr, control=list(iter.max=iter,eval.max=2*iter), lower=b$lower, upper=b$upper); p <- r$par }
+  names(p) <- names(o$par)
+  opal_attach_fit(x, list(par=p, objective=as.numeric(o$fn(p)), convergence=0L), check=FALSE)
+}
+```

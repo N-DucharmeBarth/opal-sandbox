@@ -1069,3 +1069,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 17:14Z PR 383 (#297): every check read, all green (coverage 16332 passed, 92.8%), mergeable. READY TO MERGE; then open-pr.sh 348.
 - 2026-12-23 17:43Z #298 part 1 code ready (two stacked PRs; only the second closes #298). Four decisions for the user in OPEN-ITEMS; the first asked now.
 - 2026-12-23 17:46Z peak-memory-gate built: 953f4c22 (15559 passed, 0 failed; 60 MiB held in setup fails at every setting; dev against PR 383 equal to 0.1%). One independent review running; merges cleanly with #297 and #348.
+- 2026-12-23 peak-memory-gate review: nothing blocking, 4 should-fix; rulings in `prs/peak-memory-gate/review.md` (heap above the floor; only in the A/B). With the worker.

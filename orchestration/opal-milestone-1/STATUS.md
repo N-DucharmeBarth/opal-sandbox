@@ -1062,3 +1062,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 USER wants a tutorial for adding forms (users and agents). Issue draft 40 written, post command given.
 - 2026-12-23 USER DECISION: users can register forms from their own script; contributing them to opal is the second step. In issue draft 40; DESIGN with the next docs PR.
 - 2026-12-23 USER posted #384 (tutorial: add your own form).
+- 2026-12-23 16:26Z PR 383: timing-ab failed on peak RSS of io_yft_setup (+18.4%). Noise of the measure: shown from CI's rounds and repeated here (`prs/peak-memory-gate/notes.md`). Route given to the user: rationale line and label (`schedule/accept-383-memory.sh`). test-coverage and renv still running.

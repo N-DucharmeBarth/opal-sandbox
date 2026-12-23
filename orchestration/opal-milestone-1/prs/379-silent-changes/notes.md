@@ -1,40 +1,50 @@
 # #379 worker notes
 
-Branch `379-silent-changes` (fork), base `upstream/dev` b2fa93c0, head 8c6d7bfc.
-Design: `design-accepted.md` (the rulings are implemented).
+Fork branch `tmp-379-review-fixes` (on `379-silent-changes` 8c6d7bfc), base `upstream/dev` b2fa93c0.
+Rulings: `design-accepted.md`, 1 to 31. Review: `review.md`.
 
 ## Where the code is
+`R/opal-silent-changes.R` holds the rules and messages; small hooks in `init_from()`,
+`parameter_values()`, `initial_state()`, `recruitment()`, `opal_setup()` and `opal_build()`.
 
-`R/opal-silent-changes.R` holds the rules and messages; small hooks in
-`init_from()`, `parameter_values()`, `initial_state()`, `recruitment()`,
-`opal_setup()` and `opal_build()`. No open PR's functions were touched;
-`upstream/dev` had not moved at the last fetch.
+## At the rebase on #297 (ruling 30, S7)
+`.opal_selectivity_slots` is removed by #297. It is read in `.opal_init_lost()` and in
+`.opal_verb_move_priors()` (slot names). Use `.opal_form_slots(quantity, form)`, which needs the
+fleet's active selectivity quantity, and add a test with missing selectivity rows. With #348 the
+slot names of age selectivity change; the messages take whatever the table gives.
+
+## Smallest readings taken
+* Ruling 26: when the recruitment rows are added, every deviation fixed at 0 gets 0, also ones
+  the call did not match. Where only some rows are missing, none are added and the setup message
+  names them.
+* `recruitment()` needed no change for 26: it writes the adjustment rows with the deviations.
+* Ruling 22: the list message ("a parameter list has no bias adjustment") appears when an
+  adjustment changes, not for every list.
+* Ruling 28: a list still names only dispersion values other than 0 (theta 1 is silent).
+* Ruling 20: the printed call uses `get_parameters(data, "baseline")`, not `get_parameters(data)`.
+  Supplied `bounds` are not in the call; the message says to add them.
+
+## Open
+* Ruling 25 and an import that stores b = 0 for an estimated deviation (opakapaka 1, IO
+  yellowfin 3): fixing it at 0 and then giving a value sets b = 1, where `dev` keeps 0. The
+  one-call form keeps 0. Fixing alone already wrote 0 over it.
+* The b of estimated deviations is not taken from a fit (#373).
 
 ## Verification
+See `pr-draft.md` for what changes. Comparison with `dev` by script (objective, gradient,
+parameters; default priors of B0 and catchability removed on both sides): equal for deviations
+fixed at other values, freed deviations, initial F, catchability and the four bundled imports with
+their own lists; differs only where deviations are fixed at 0. `opal_baseline` with recruitment
+deviations fixed at 0 is not finite on `dev` and finite here.
 
-* New tests (`test-silent-changes.R`) fail on `dev` and pass on the branch.
-* Spec tests (`tmp-379-spec-tests` 0276a62d), run unchanged against the
-  branch: all 9 files pass. Their first run
-  found two defects, both fixed in 8c6d7bfc (selectivity slots a logistic
-  form does not read were reported; dispersion was not reported under a
-  multinomial configuration, against the accepted design). These tests are not
-  on the PR branch.
-* `R CMD check --no-manual --ignore-vignettes` with `NOT_CRAN` and
-  `OPAL_EXTENDED_TESTS=true`: see CHECK below (vignettes not built: the quarto
-  R package is not in the container's R).
-* Memory cases on 8c6d7bfc against `dev` b2fa93c0: 344 checks pass, none over
-  its limit; over 26 cases allocation is 1.000-1.002 of `dev`, peak RSS
-  0.93-1.08, tape values and structural bytes 1.000.
-* Rendered `io-yft-new-interface.qmd` and `io-yft-matches-0.2.0.qmd` on `dev`
-  and on the branch (at the first commit): the only difference is the
-  corrected sentence.
-
-CHECK (8c6d7bfc): 0 errors, 0 warnings, 2 NOTEs (hidden `.renvignore`; `head`/`tail` not imported in the composition code, neither touched here). Tests: 15182 pass, 0 fail, 17 skips, 48 warnings.
-
-## Left open
-
-* Once per call inside `opal_multistart()` and `opal_bias_adjust()`: for the
-  reviewer (ruling 18). The setup messages are raised by `opal_setup()` only
-  and the baseline message by `opal_build()` only.
-* `init_from()` changes b only where ruling 14 says; a fixed deviation with no
-  bias row is left alone (#373).
+At the head f3997fe8:
+* Whole suite, `NOT_CRAN` and `OPAL_EXTENDED_TESTS=true`, in parallel parts: 127 files, 15440
+  pass, 0 fail, 13 skips, 44 warnings (one part was killed for memory at four parts; its 7
+  remaining files were run alone).
+* `R CMD check --no-manual --ignore-vignettes` (`_R_CHECK_FORCE_SUGGESTS_=false`, quarto R
+  package absent): 0 errors, 0 warnings, 2 NOTEs (hidden files; `head`/`tail` not imported, not
+  touched here). Its tests, without the variables: 14341 pass, 0 fail, 136 skips.
+* `io-yft-new-interface.qmd` and `io-yft-matches-0.2.0.qmd` rendered on `dev` and on the head:
+  only the corrected sentence differs.
+* Every new test file runs in under 60 s on its own (longest about 53 s).
+* Memory cases not repeated (the last run was on 8c6d7bfc).

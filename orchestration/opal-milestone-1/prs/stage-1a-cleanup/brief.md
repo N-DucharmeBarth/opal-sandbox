@@ -17,7 +17,7 @@ Fork `N-DucharmeBarth/opal`, branch `stage-1a-cleanup` from `upstream/dev` 59bd4
 * Show for each file: expectations before and after (same or more), seconds before and after on the same machine. Show that a shortened test still fails when it should: break the code it guards once (locally, not pushed) for each test whose set-up you changed materially.
 * A shared object must not carry state from one test to the next.
 
-**2. Test-time table** `tests/testthat/_test-times.csv` (1,318 s, old): refresh from the `test-times` artifact of the newest `dev` push run on upstream, header lines kept, run ID and date updated. Use the artifact's values unchanged, also for the three files of part 1 (they will read as faster); say so in the PR text. If the session cannot read upstream or the download is refused, leave the table alone and tell me: do not type in local times and do not look for another route.
+**2. Test-time table** `tests/testthat/_test-times.csv` (1,318 s, old): refresh from the `test-times` artifact of the newest `dev` push run on upstream, header lines kept, run ID and date updated. Use the artifact's values unchanged, also for the three files of part 1 (they will read as faster); say so in the PR text. Your session cannot read upstream: I put the artifact in this folder as `test-times-dev.csv` on `claude/opal-milestone-1-orchestrator` (fetch that branch when you reach this part) and message you if it cannot be had; then leave the table alone. Do not type in local times.
 
 **3. Two conditions without a class**
 * The error when the second attach of a random-effects fit also fails.

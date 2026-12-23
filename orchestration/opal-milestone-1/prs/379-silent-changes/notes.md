@@ -14,20 +14,20 @@ fleet's active selectivity quantity, and add a test with missing selectivity row
 slot names of age selectivity change; the messages take whatever the table gives.
 
 ## Smallest readings taken
-* Ruling 26: when the recruitment rows are added, every deviation fixed at 0 gets 0, also ones
-  the call did not match. Where only some rows are missing, none are added and the setup message
-  names them.
+* Ruling 39 (replaces 26): added recruitment rows are 1; only matched deviations get 0. Where
+  only some rows are missing, none are added and the setup message names them.
 * `recruitment()` needed no change for 26: it writes the adjustment rows with the deviations.
-* Ruling 22: the list message ("a parameter list has no bias adjustment") appears when an
-  adjustment changes, not for every list.
+* Rulings 22 and 32: the list message appears when an adjustment changes, not for every list.
+* Ruling 32: "changed in the call" is compared exactly. An estimated deviation that the fit left
+  at exactly 0 (the last, uninformed recruitment step) and was 0 in `cfg` keeps `cfg`'s b.
+* Ruling 41 (unused slots by slot) is left to the rebase on #297, as S7.
 * Ruling 28: a list still names only dispersion values other than 0 (theta 1 is silent).
 * Ruling 20: the printed call uses `get_parameters(data, "baseline")`, not `get_parameters(data)`.
   Supplied `bounds` are not in the call; the message says to add them.
 
 ## Open
-* Ruling 25 and an import that stores b = 0 for an estimated deviation (opakapaka 1, IO
-  yellowfin 3): fixing it at 0 and then giving a value sets b = 1, where `dev` keeps 0. The
-  one-call form keeps 0. Fixing alone already wrote 0 over it.
+* An import that stores b = 0 for an estimated deviation (opakapaka 1, IO yellowfin 3): fixing
+  it at 0 and then giving a value sets b = 1, where `dev` keeps 0 (rulings 17, 25).
 * The b of estimated deviations is not taken from a fit (#373).
 
 ## Verification
@@ -52,3 +52,15 @@ At the head f3997fe8:
 ## Fix check 1 (C1-C4)
 Done at ece867d6. 16 affected test files (`NOT_CRAN=true`): 514 pass, 0 fail, 0 skips. Full suite and
 `R CMD check` not repeated (counts above are at f3997fe8).
+
+## Gemini review, rulings 32 to 42
+Head cf6a33d3 (one commit on ece867d6).
+* Whole suite (`NOT_CRAN`, `OPAL_EXTENDED_TESTS=true`, three parallel parts): 123 files, 15503
+  pass, 0 fail, 13 skips, 44 warnings (one part was killed for memory; its remaining files were
+  run alone).
+* Filter `^(silent-changes|spec-379|opal-verbs|opal-setup-catalogue)`, `devtools::test()`:
+  ece867d6 515 pass in 247 s; cf6a33d3 568 pass in 118 s.
+* Comparison with `dev` by script: unchanged from above. 18 round trips with fitted objects (fit b
+  and cfg b each ramp, 0, 1; recruitment and initial ages; deviations fixed): objective equal to
+  the fit's (difference 0).
+* `R CMD check`, article rendering and memory cases not repeated.

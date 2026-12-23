@@ -164,6 +164,8 @@
 
 * 2026-12-23: #369 fix check: no blocking finding, 1 should-fix (imports whose sizes were scaled before the import), nits (`fix-check-triage.md`). Worker D does them; then the reviewer looks at A only.
 
+* 2026-12-23: #369 fix check findings done at 9876db1d; the reviewer looks at that commit, R CMD check running.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

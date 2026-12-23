@@ -87,3 +87,10 @@ Each finding was reproduced on 1ce4461f before it was fixed (5 and 7-9 are text 
 * Rules compared (1ce4461f code against the new): io_yft_obs: the quarter rule also names fishing_gi_4 (46% of 52 samples lose more than 5%); all others equal. opaka_lf, wcpo_bet_wf: none under both. wcpo_bet_lf: fishery 9 for its left-out sample under both. Opakapaka import: fleet_1 and fleet_3 under both.
 * Engine inputs, objective and gradient identical() to b2fa93c0 (io_yft_obs default, Opakapaka DM import). The fit after the printed calls converges (theta 774, 50).
 * Mutations: each of theta sharers, missing-row sizes, sizes call, cap line, NA flags, n_ condition, missing parameter, three digits, left-out excluded, the fraction, >=, the 1e-8 tolerance fails a test when undone.
+
+## Fix check of a175fbee (fix-check-triage.md)
+
+* A: sizes call only where var_adjust is not 1 or a theta row is missing; cap call only where the table's cap holds a named fleet's size below the fish measured (pmax(n, n * var_adjust) >= cap). n_cap = NA dropped from the sizes call (redundant). Imports are told to correct the counts in cfg$data$compositions first. New tests with counts divided by 50 and with lf_cap = 5 before prep_lf_data(), compared with the fish measured.
+* B, C: comments on the calls. D: "run both" / "run all, in order". F: rewrapped.
+* Mutations not caught before: `any(capped)` is no longer part of the condition for the sizes call (it now only words the combine-bins note and the direct call); the `group == "all"` filter was removed (groups other than "all" are refused at this stage).
+* Tests: setup-start-messages 57 (400), spec-369 24 (133), opal-legacy 57 (963, 1 skip), catalogue 4 (12); 0 failed. roxygenise: no change. Against a175fbee's R code 6 of the new test file's tests fail.

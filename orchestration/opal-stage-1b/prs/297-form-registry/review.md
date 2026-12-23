@@ -176,3 +176,45 @@ The rest are right. **Proposed set: 22 tests**, the 23 without S16 and S55, plus
 ### What I ran
 
 Linux, R 4.6.2: the scripts above, and the test files `form-registry`, `length-grid`, `opal-legacy`, `selectivity-units`, `string-options`, `opal-setup`, `opal-verbs`, `config-parameters` and `opal-structure` at 63aef5b0: no failures. Not repeated, as asked: the full suite, `R CMD check`, the captures and the memory cases. Not run: Windows, macOS.
+
+## Fix check, second review (2026-12-23)
+
+`tmp-297-gemini-fixes` 8d8f52a2, on 81f25afe; `dev` is b2fa93c0. **Verdict: ready. 0 blocking, 0 should-fix, 5 nits.** Nit 11 is the one I would fix before the PR.
+
+### Nits
+
+* **Nit 11, `opal_setup()` is slower, and I missed it before.** The Opakapaka setup takes about 200 ms instead of 160 (fastest of 25 calls, in six or more processes each). My first review said "no visible difference"; that was wrong. The cause is in the first commit (81f25afe is as slow), not in these fixes: `R/opal-setup.R:394` calls `.opal_form_quantities()` for every parameter row (411 calls), and each call builds the list from the registry again. Fix: `known_quantities <- .opal_form_quantities()` before the loop at line 377, and `q %in% known_quantities` in it. With it I measured 163 to 168 ms on three of four runs (the fourth was disturbed by other load).
+* **Nit 12, K multipliers can still be removed without a message.** `form()` looks for lost rows in the old form's optional parameters only. If Richards or cessation growth holds leftover multipliers (an import, or rows by hand) and the user calls `form()` with either of these two forms, the rows disappear silently (`dev` kept them). Setup would have stopped on them, so no result changes. Fix: take the own optional parameters of all the quantity's forms, as setup's check does. Otherwise the PR text's "removes the rows with a message" needs "when the form was von Bertalanffy".
+* **Nit 13, the accepted `growth_richards_b` has no test.** I made setup report it on von Bertalanffy growth too (`other$own`): `form-registry`, `opal-legacy`, `opal-verbs`, `opal-setup`, `growth` and the `config-*` files still pass. This is a deliberate decision that protects imports. Fix: import a 0.2.0 list with a leftover `richards_b` and expect that setup passes.
+* **Nit 14, two smaller test gaps.** Also without a failing test (`form-registry`, `opal-legacy`, `opal-verbs`): the request for the knots when a reset finds none (`needs(entry$count)`), and fixed slots being left out of the clamp on starts. The code is right in both. The `origin` of kept rows and the group filter on option rows are untested too, and matter less.
+* **Nit 15.** Line 40 of `R/opal-forms.R` has 111 characters; wrap the comment.
+
+### The six questions
+
+1. **Findings.** All are fixed as ruled. With the new tests on 81f25afe's `R/`, 15 of 115 tests fail: all 10 new ones and the 5 that were extended. I also broke the fixes in 20 places: 15 make a test fail, the other five are nits 13 and 14. On `io_yft`, Gemini's B1 example now runs with both forms.
+2. **Nothing else changed.**
+   * My 659 captures: 650 identical. The other 9 have an invalid `growth_model` and now give the classed error.
+   * 768 length-grid configurations: identical.
+   * 1,841 new captures, mostly imports with leftover growth parameters (`richards_b`, the cessation parameters, the growth SDs, K multipliers, zero and empty multipliers, in the parameter or the data list, with and without the map, then through `form()`): 1,634 identical. Of the 207 others, 203 come from K multipliers with Richards or cessation: in the tables only the multiplier rows are gone, and where setup now stops, `dev` stopped too, in setup or in `opal_obj()`. The other four are an internal function that no longer crashes on a form without slots.
+   * No model that gave an objective on `dev` gives another one or an error here. All 134 objectives that these imports give on `dev` are identical here, 93 of them with a leftover `richards_b`, cessation parameters or SDs and no K multipliers added by me.
+3. **Deviations.** All three are right. The engine ignores a leftover `richards_b` and stops on K multipliers, so setup should treat them differently. `opal_globals()` is complete: I followed every function and object `opal_model()` reaches, evaluated the model in an environment that holds only the globals and RTMB, and ran `opal_mcmc()` with two chains on two cores. The existing test follows functions only, not data such as `.opal_forms`; that is worth knowing when the list changes again.
+4. **Memory and time.** Garbage-collection timing is a fair explanation. In a plain process the peak is the same as on `dev` (428 and 428 MiB; 424 and 424 in a fresh one). With a forced collection every 1,501 allocations, which shows what is really held, it is 263 MiB on `dev` and 266 here, of which 224 are there before the call. The functions of S6 return small vectors and keep nothing. Time, medians of 8 interleaved processes, with a second copy of `dev` as control:
+
+   | | `dev` | second copy | this branch |
+   |---|---|---|---|
+   | `opal_config()`, IO YFT | 4.5 s | 4.7 s | 4.8 s |
+   | `form()`, growth | 2.4 ms | 2.6 ms | 2.8 ms |
+   | `form()`, selectivity | 15.5 ms | 15.1 ms | 16.9 ms |
+   | import, Opakapaka | 103 ms | 93 ms | 113 ms |
+   | `opal_setup()`, Opakapaka | 234 ms | 222 ms | 279 ms (nit 11) |
+   | `opal_setup()`, IO YFT | 7.2 s | 6.5 s | 7.2 s |
+
+   Only the Opakapaka setup differs by more than the noise.
+5. **Whitespace.** Only line endings: every line of both files ends in CRLF on `dev` and here, and the two reported lines have no other trailing space.
+6. **PR text.** Complete and readable. Apart from nit 12 I found nothing wrong. The 174 and 89 lines are right. I did not check its numbers for the full suite, `R CMD check`, the reference tests, the memory cases or the 9,966 captures.
+
+`.opal_setup_message_grid_short()` and the growth function it calls are the same text on `dev` and here. Both versions let `"ss3_approximation"` with Richards growth through setup and stop in `opal_obj()`.
+
+### What I ran
+
+Linux, R 4.6.2, at 8d8f52a2: the scripts above and 450 tests without a failure (2 skipped): `form-registry`, `length-grid`, `string-options`, `selectivity-units`, `opal-legacy`, `opal-setup`, `opal-setup-fuzz`, `opal-verbs`, `opal-structure`, `growth`, the `config-*` files and the two integration files for weights and selectivity. Extended tests were off. Not run: the full suite, `R CMD check`, reference tests, memory cases, Windows, macOS.

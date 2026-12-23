@@ -48,3 +48,7 @@ At the head f3997fe8:
   only the corrected sentence differs.
 * Every new test file runs in under 60 s on its own (longest about 53 s).
 * Memory cases not repeated (the last run was on 8c6d7bfc).
+
+## Fix check 1 (C1-C4)
+Done at ece867d6. 16 affected test files (`NOT_CRAN=true`): 514 pass, 0 fail, 0 skips. Full suite and
+`R CMD check` not repeated (counts above are at f3997fe8).

@@ -1086,3 +1086,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 22:00Z USER merged PRs 385, 386, 387; #348 closed; dev 59bd47ab, fork synced. #320 STARTED (`replication/brief-final.md`). #298 part 1 (fb123e17) and #379 (cf6a33d3) conflict with dev in few files: rebases asked.
 - 2026-12-23 22:45Z set-status.sh updated (in progress: 298, 320, 379, 338; todo: 340, 377, 378, 380, 384; adds missing issues); command given.
 - 2026-12-23 USER DECISIONS: #377's function starts once stage 1a (0.2.9001) is out; on the board, an issue whose work has started stays "In progress", also while the rest waits (ORCHESTRATION.md changed; set-status.sh: 377 and 380 in progress).
+- 2026-12-23 23:00Z Clean-up survey for the user. OPEN-ITEMS tidied (two finished lines). opal_osa() with random effects and the Dirichlet-multinomial checked on the example model: fine; empty last bins still to check.

@@ -6,7 +6,6 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Done when |
 | --- | --- |
-| Gemini review of #348 (a2352e67), prompt given 2026-12-23 | report pasted |
 | What blue shark needs in April from the initial state over one cycle (stage 9) and MSY for two sexes | decided after 0.2.4 (DESIGN section 11) |
 | Credit audit of existing opal code (below): scope | proposed by the orchestrator, agreed |
 
@@ -17,9 +16,8 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | **#320, started 2026-12-23** after the merge of #348: final run of the case studies and the article by name; a short second pass after #379; closes stage 1a | first runs in `replication/`, `replication/brief-final.md` | milestone 1 closed |
 | `vignettes/io-yft-new-interface.qmd` shows `opal_estimates()` and `plot_composition()` by name (Gemini review of #348, question 3) | with #320 | in the vignette |
 | Benchmark baseline refresh: several measures improved beyond tolerance | CI messages on `dev` | decided and, if needed, run |
-| Peak-memory gate: RSS of R-only cases (`io_yft_setup`) has two levels, 160 and 220 MB, for the same code; gate the largest R heap instead | `prs/peak-memory-gate/notes.md` (PR 383) | small PR, before or with #348 |
 | Test times: refresh `_test-times.csv` from a `dev` run (the baseline, 1318 s, is old: `dev` takes 2023 s, so every PR warns); `test-setup-start-messages.R` takes 109 to 133 s, above the 60 s per file: attach stored fits or split; also `test-selectivity-units.R` 189 s (PR 387) and `test-truncate-tails.R` 80 s (PR 386); the suite takes 2,330 s | CI of PR 382 and b2fa93c0 | with the wave close-out |
-| Small, from the reviews of 376: the second attach error of a random-effects fit has no class; `*_at_bounds` warnings lack `opal_condition`; the catalogue test should cover every condition id | `prs/config-spec-wave-3/triage.md` | done with #348 or posted |
+| Small, from the reviews of 376: the second attach error of a random-effects fit has no class; `*_at_bounds` warnings lack `opal_condition` (the catalogue test covers every id since #348) | `prs/config-spec-wave-3/triage.md` | stage 1a clean-up |
 | Versions (user, 2026-12-23): `dev` 0.2.9000 from the `main-into-dev-0.2.4` PR; stage 1a is a pre-release from `dev`, 0.2.9001, tag `v0.2.9001`, when #320, #379 **and `main-into-dev-0.2.4`** are merged (so that it has everything of 0.2.4: #338, the fixes from the Gemini review of 0.2.4); next `main` release 0.3.0 after stage 1b; 0.2.5 and up stay free for maintenance | 0.2.4 orchestrator told | in DESIGN sections 8.3 and 9 and CONTRIBUTING; tag made |
 | **#379** (silent changes of a model), stage 1a: started 2026-12-23 (same files as #297 and #348, other functions); takes the outdated CONFIG-SPEC sentences below | brief `prs/379-silent-changes/brief.md` | merged before #320 is closed |
 | DESIGN rows and questions of the audit of 2026-12-23 | fork `tmp-design-audit-rows` ce8436a8; 0.2.4 orchestrator told | merged with `main-into-dev-0.2.4` |
@@ -29,6 +27,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | #320 gaps and the remaining part 1 findings as issues of the last stage 1a wave: sorted while #348 runs | `replication/summary.md`, `handover-review/report-part1.md` | posted or marked as covered |
 | Engine report and shared document repeat the wrong #364 attribution and have a stray comma in the intro | `engine-study-plan.md`, Claude Doc | both corrected |
 | Board dates of #340 (reference fits by 12 February, before #309) | `schedule/dates.tsv` changed | `set-dates.sh` run by the user |
+| Fork: about 40 merged branches and finished `tmp-*` branches to delete; list and command for the user at the close of stage 1a (sessions cannot delete); archive what a later stage could reuse first | `git ls-remote` 2026-12-23 | deleted |
 | Credit audit: which existing functions and texts of opal came from SS3, MULTIFAN-CL, papers or packages without a citation (user rule, 2026-12-22) | not started | issue or docs PR |
 | SS3 converter and its guide say that opal's Dirichlet-multinomial has its constant on the predictions only | with #300 | in the guide |
 
@@ -58,7 +57,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | #365: a default prior is recognised by its values, so a user's identical prior moves with a new start (#379); decide when priors for MCMC are designed whether a prior records who wrote it | Gemini review of #379, question 4 | with #365 |
 | #361: `opal_bias_adjust(form = "ramp")` sets b = 0 at a step on its bound; the ramp's own value would avoid the jumping between refits | Gemini review of 0.2.4, question 3 | decided with #361 |
 | #300: a half-integer sample size can round the other way when an imported Dirichlet-multinomial model is recomputed (io_yft: 15 of 1114 samples). Goes away for the default preset with unrounded data | in `dev`, not released | legacy preset checked in #300 |
-| Residuals of random-effect fits with the Dirichlet-multinomial: in a stand-alone test with opal's settings the last bin with fish of every sample has a non-finite residual, also for whole counts | `prs/design-wave-3/dm-obs-residuals-test.R` | reproduced with `opal_osa()`, then an issue |
+| Residuals of random-effect fits with the Dirichlet-multinomial: `opal_osa()` on the example model gives finite residuals and leaves out only the constrained final bin, as without random effects (checked 2026-12-23). Still to check: samples whose last bins are empty, where the stand-alone test had a non-finite residual in the last bin with fish | `prs/design-wave-3/dm-obs-residuals-test.R` | checked with the stage 1a clean-up; an issue if it is real |
 | `simulate()` ignores lambdas and penalties; shared random deviations are drawn separately | documented in PR 370 | decided with `opal_simulate()` (#363) |
 | `inst/extdata/assessment_example.rds` has the old `include` flag | nothing reads it | regenerated with the v7 rebuild (#309) |
 | Questions from the Gemini reviews: selectivity versions across stages 5 and 11a; survival deviations by age and step | ENGINE-SPEC 13.2 | answered there or in an issue |

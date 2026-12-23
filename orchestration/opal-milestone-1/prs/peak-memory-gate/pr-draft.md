@@ -1,15 +1,17 @@
-# Gate the R heap, not peak RSS, for the R-only benchmark cases
+# Fail an R-only benchmark case on memory only when RSS and R heap both rise
 
 ## What this changes
 
 Test and CI code only; nothing under `R/`. No issue to close.
 
-The timing A/B gates `peak_rss_bytes` at 10%. For a case that runs R code only, peak RSS takes two levels for the same code (`io_yft_setup`: about 160 and 220 MB on CI), depending on where R's last collections fall, so a pull request can fail by chance.
+The timing A/B gates `peak_rss_bytes` at 10%. For a case that runs R code only, peak RSS takes two levels for the same code (`io_yft_setup`: about 160 and 220 MB on CI), depending on where R's collections fall, so a pull request can fail by chance.
 
-* In the timing A/B only, these eight cases now also record `peak_heap_bytes`: the R heap the measured runs reach **above what was in use before them** (the "max used" cells of `gc()` after them, less the cells in use at `gc(reset = TRUE)` just before, times their size; the two kinds of cell have their own maxima, which are added). A rise below 5 MiB passes.
-* The A/B gates it at the usual tolerance. It reports these cases' `peak_rss_bytes` without gating it, with a warning above the tolerance. Cases that build tapes or fit are unchanged.
-* The memory job and the committed baseline are unchanged: `bench`'s allocation profiler inflates the heap there.
+* In the timing A/B, these eight cases now also record `peak_heap_bytes`: the R heap the measured runs reach **above what was in use before them** (the "max used" cells of `gc()` after them, less the cells in use at `gc(reset = TRUE)` just before, times their size; the two kinds of cell have their own maxima, which are added).
+* **The A/B fails such a case on memory only when both peak RSS and the peak heap rise more than the tolerance, each by 5 MiB or more.** When only one does, both are reported, not gated, and a warning names it and says by how much. A missing value on either side stops the run. The `performance-accepted` label still waives a failure.
+* Cases that build tapes or fit are unchanged (gated on RSS), and so are the memory job and the committed baseline (`bench`'s allocation profiler inflates the heap there).
 * Summary text, `.github/CONTRIBUTING.md` and tests.
+
+Why both: each measure alone moves with the timing of collections for unchanged code; an increase held by `opal_setup()` raised both in every build tried; #383's shift raised RSS only (+18.4% on CI; here its R heap is within 0.2% of `dev`'s).
 
 On pull requests only `io_yft_setup` and `opaka_setup` of these cases run in the A/B; all eight run in the full profile.
 
@@ -17,46 +19,49 @@ On pull requests only `io_yft_setup` and `opaka_setup` of these cases run in the
 
 Local, four cores, R 4.6.2, MiB. `base` is `dev` 8e71f5f1.
 
-**Padding.** `dev` against itself, with 0, 1, 2, 4 or 8 thousand small vectors (up to about 7 MB) allocated before the case, which only moves R's collections. This table calls the harness's `benchmark_child()` directly with one measured run; all other numbers below come from `dev/run-benchmark-ab.R`, whose values differ (three measured runs for most cases).
+**How often unchanged code would exceed the limit.** Two sources, both `dev` against itself:
 
-| case | R heap above the floor | spread | peak RSS over idle | spread |
+* *Padding:* 0, 1, 2, 4 or 8 thousand small vectors allocated before the case, which only moves R's collections; the 20 ordered pairs of these five settings, one measured run each (the harness's `benchmark_child()` called directly).
+* *Rounds:* the `dev` rounds of the A/B runs (15 to 49 a case), resampled as the script compares them (median of five rounds a side, seven for `io_yft_setup`).
+
+| case | padding pairs over (of 20): heap only / RSS only / both | rounds resampled: heap only / RSS only / both |
+| --- | --- | --- |
+| `io_yft_data` | 0 / 0 / 0 | 0% / 0% / **16%** |
+| `io_yft_config` | 0 / 4 / 0 | 0% / 0% / 0% |
+| `io_yft_legacy` | 0 / 6 / 0 | 0% / 0% / 0% |
+| `io_yft_setup` | 3 / 3 / 0 | 0% / 0% / 0% |
+| `io_yft_build` | 0 / 4 / 0 | 0% / 2% / 0% |
+| `opaka_legacy` | 0 / 4 / 0 | 0% / 0% / 0% |
+| `opaka_setup` | 0 / 0 / 0 | 0% / 0% / 0% |
+| `opaka_build` | 0 / 0 / 0 | 0% / 0% / 0% |
+
+So under padding RSS alone would fail 21 of 160 pairs, the heap alone 3, and the rule none.
+
+* **`io_yft_data` is not protected.** Its two measures jump together: all 15 rounds read either RSS 65 with heap 130, or RSS 117 with heap 200. The 16% is for a third of rounds reading high, as in the 15 pooled; it was 1 of 10 in one run and 4 of 5 in another. It runs only in the full profile; a failure there should be read against `rounds.csv`.
+* With `R_GC_MEM_GROW=0` as well, `opaka_setup` reads lower in both measures at one setting of five, so 4 of its 20 pairs would fail the rule. CI does not set it.
+
+**Through `dev/run-benchmark-ab.R`** (five rounds, seven for `io_yft_setup`): `dev` against `dev` and `dev` against its merge with e52c3cc4 (#383), eight cases, pass.
+
+**What is caught.** Throwaway builds changed inside `opal_setup()` (not pushed):
+
+| build | case | heap, base → head | RSS, base → head | rule |
 | --- | --- | --- | --- | --- |
-| `io_yft_data` | 185–187 | 1% | 122–127 | 4% |
-| `io_yft_config` | 190–207 | **9%** | 151–172 | 14% |
-| `io_yft_legacy` | 189–206 | **9%** | 140–178 | 27% |
-| `io_yft_setup` | 191–214 | **12%** | 151–172 | 14% |
-| `io_yft_build` | 24 | 0% | 157–190 | 20% |
-| `opaka_legacy` | 74 | 0% | 65–79 | 21% |
-| `opaka_setup` | 157–159 | 1% | 91–97 | 7% |
-| `opaka_build` | 5 | 0% | 96–101 | 5% |
+| holds 20 MiB | `io_yft_setup` | 202 → 244 (+20.9%) | 135 → 182 (+34%) | fails |
+| holds 20 MiB | `opaka_setup` | 180 → 198 (**+10.03%**) | 98 → 127 (+30%) | fails, barely |
+| holds 40 MiB | `io_yft_setup` | 202 → 253 (+25.3%) | 136 → 187 (+38%) | fails |
+| holds 40 MiB | `opaka_setup` | 180 → 199 (**+10.7%**) | 98 → 118 (+20%) | fails, barely |
+| holds 60 MiB | `io_yft_setup` | 202 → 316 (+56.8%) | 136 → 297 (+119%) | fails |
+| holds 60 MiB | `opaka_setup` | 180 → 229 (+27.5%) | 98 → 148 (+51%) | fails |
+| allocates 60 MiB and drops it | `io_yft_setup` | 202 → 252 (+24.8%) | 136 → 224 (+65%) | fails |
+| allocates 60 MiB and drops it | `opaka_setup` | 180 → 229 (+27.4%) | 99 → 147 (+49%) | fails |
 
-With `R_GC_MEM_GROW=0` as well, `io_yft_setup` reads 172–173 and `opaka_setup` 125–159 (**27%**).
-
-**Across rounds.** Through the A/B script, every case's heap is the same in every round to 0.2 MiB except `io_yft_data`, whose runs read either 130 or 200 (**54%**; its RSS reads 65 or 117). The medians agreed here, but three high rounds on one side only would fail it by chance.
-
-**Proposed limits (not implemented; the PR gates all eight at 10%).** 15% for `io_yft_config`, `io_yft_legacy` and `io_yft_setup`; every build below would still fail `io_yft_setup` at 15%. Report `io_yft_data`'s heap without gating it: no limit covers two levels 54% apart. Keep 10% for the others.
-
-**`dev` against `dev`, and against its merge with e52c3cc4** (#383), eight cases, five rounds (seven for `io_yft_setup`): both pass. Heap ratios are 0.999–1.001.
-
-**What is caught**, next to what the RSS gate (10%, 5 MiB) would catch on the same runs. Throwaway builds changed inside `opal_setup()` (not pushed):
-
-| build | case | heap, base → head | heap gate | RSS, base → head | RSS gate |
-| --- | --- | --- | --- | --- | --- |
-| holds 20 MiB | `io_yft_setup` | 202 → 244 (+20.9%) | fails | 135 → 182 (+34%) | fails |
-| holds 20 MiB | `opaka_setup` | 180 → 198 (**+10.03%**) | fails, barely | 98 → 127 (+30%) | fails |
-| holds 40 MiB | `io_yft_setup` | 202 → 253 (+25.3%) | fails | 136 → 187 (+38%) | fails |
-| holds 40 MiB | `opaka_setup` | 180 → 199 (**+10.7%**) | fails, barely | 98 → 118 (+20%) | fails |
-| holds 60 MiB | `io_yft_setup` | 202 → 316 (+56.8%) | fails | 136 → 297 (+119%) | fails |
-| holds 60 MiB | `opaka_setup` | 180 → 229 (+27.5%) | fails | 98 → 148 (+51%) | fails |
-| allocates 60 MiB and drops it | `io_yft_setup` | 202 → 252 (+24.8%) | fails | 136 → 224 (+65%) | fails |
-| allocates 60 MiB and drops it | `opaka_setup` | 180 → 229 (+27.4%) | fails | 99 → 147 (+49%) | fails |
+The 20 and 60 MiB and dropped rows were measured before the rule, which reads the same two measures; `dev` against `dev` and the 40 MiB build were run again at the head of this PR.
 
 **Not caught, or not reliably:**
 
-* On these builds RSS failed by a wider margin than the heap. The case for the heap is chance failures: on CI, RSS took two levels about 37% apart on unchanged code. Here the A/B runs did not show that on the two setup cases. Under padding the heap is clearly steadier than RSS on `opaka_setup` (1% against 7%), but hardly on `io_yft_setup` (12% against 14%).
-* The heap does not read the bytes held: an added 20 or 40 MiB shows as about 19 MiB on `opaka_setup`, so an increase there much under 20 MiB would pass.
-* Memory outside the measured run (building inputs, warm-up) is no longer covered by the A/B.
-* Native memory in an R-only case is checked only by the memory job's RSS against the baseline (+20%).
+* The heap does not read the bytes held: an added 20 or 40 MiB shows as about 19 MiB on `opaka_setup`, and clears the limit there by under 1 point. An increase much under 20 MiB would pass.
+* Native memory that does not move the R heap no longer fails the A/B for an R-only case; the memory job's RSS against the baseline (+20%) still sees it.
+* Memory outside the measured run (building inputs, warm-up) is not covered by the A/B.
 
 **Time added:** one `gc()` per run of an R-only case (about 0.3 s in a 380 MB heap), under 10 s per job.
 
@@ -69,7 +74,7 @@ None: no change under `R/`.
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally (not run; the three affected test files: 472 passed, 0 failed, 1 skipped; the whole suite passed on the first commit)
+- [ ] `devtools::check()` passes locally (not run; the whole test suite at the head, in three parallel parts: 114 files, 15544 passed, 0 failed, 29 skipped)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no output changed)
 - [x] Backward compatibility considered, and any breaking change documented (A/B results gain a metric; the memory job and the committed baseline are unchanged)
 - [x] Roxygen documentation regenerated if signatures changed (none)

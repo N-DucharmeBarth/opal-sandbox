@@ -1058,3 +1058,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 USER merged PR 382 (dev 8e71f5f1, fork synced) and started Gemini on #379 (ece867d6; do not move tmp-379-review-fixes). #297, #348 and #379 merge cleanly with dev; #379 conflicts with #348 in CONFIG-SPEC only. 0.2.4 orchestrator finishes the release branch, version commit approved, then the Gemini prompt for the release. Devlog entry pushed.
 - 2026-12-23 USER opened #297 as PR 383 (e52c3cc4). CI read in about an hour; then #348.
 - 2026-12-23 USER DECISION #380: both tails settings, accumulate stays the default, truncate drops on both sides in the new engine; a warning in the current version. 0.2.4 orchestrator: small PR to dev and into release-0.2.4 before the release's Gemini review. 1b orchestrator told.
+- 2026-12-23 USER: rename `one()` to `single_value()` in the readability work (#378), not in PR 383. In the issue text (`schedule/update-378.sh`).

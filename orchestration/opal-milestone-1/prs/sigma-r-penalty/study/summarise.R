@@ -1,6 +1,6 @@
 # Tables from the per-replicate files: Rscript summarise.R [dir] [prefix of the csv files here]
 arg <- commandArgs(TRUE); dir <- if (length(arg)) arg[1] else "/home/user/runs/opaka"; tag <- if (length(arg) > 1) arg[2] else "opaka"
-x <- do.call(rbind, lapply(list.files(dir, "csv$", full.names = TRUE), read.csv))
+x <- do.call(rbind, lapply(list.files(dir, "csv$", full.names = TRUE), function(f) read.csv(f, colClasses = c(method = "character")))) # else "F" is FALSE
 num <- vapply(x, is.numeric, NA); x[num] <- lapply(x[num], signif, 6)
 x <- x[order(x$sigma_true, -x$info, x$rep, x$method), ]
 y <- x; y[num] <- lapply(y[num], signif, 5); y$sec <- round(y$sec, 1)

@@ -32,3 +32,12 @@ Give them classes as the neighbouring conditions have (`.opal_abort()` and its w
 **Checks:** affected files as you go, then the full suite once in parallel parts (three at a time ran out of memory for #379's worker; use two) and R CMD check. NEWS entry only for part 3.
 
 **Deliver** in this folder on your sandbox branch: `notes.md` and `pr-draft.md` (first line `# <title>`, blank line, body with the headings of the repository's template, no issue to close, attribution lines from your own session, no model names). One final message to the parent: head, table of times and expectations, counts, result of part 4, open points. Message earlier only if blocked.
+
+## Test integrity comes first (user, 2026-12-23)
+
+"It is important that test integrity is not degraded." Speed is second: if a file cannot be made faster without weakening a check, leave it slow and say so.
+
+* No expectation removed, loosened, skipped or made conditional; no tolerance widened; no real fit replaced by a stored one where the test is about fitting, and no smaller model where the size, the data types or the number of fleets is what is tested.
+* `notes.md` has a table with one row per changed test: what it guards, what changed in its set-up, the deliberate break used, and that both the old and the new version fail on it.
+* Add one or two sentences with this rule to the test-times section of `.github/CONTRIBUTING.md`, in the commit of part 1.
+* A separate reviewer repeats a sample of the breaks before the PR is offered.

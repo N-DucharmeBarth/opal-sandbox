@@ -225,6 +225,9 @@ devlog entry. These rules prevent a repeat.
   devlog entry for that PR.
 * Job records reach sandbox `main` by PR at the end of each wave. A new
   session reads `main`; a record on a branch is not found.
+* **Test integrity comes before test speed** (user, 2026-12-23). A PR that speeds up
+  tests keeps every expectation and tolerance, shows with deliberate breaks that
+  the old and the new version both fail, and a separate reviewer repeats a sample.
 * A kickoff brief names the binding rules (this file, the job's README, both
   design documents and `OPEN-ITEMS.md`) instead of restating some of them.
 

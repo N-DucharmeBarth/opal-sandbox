@@ -1090,3 +1090,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 23:03Z User: start the stage 1a clean-up. Brief prs/stage-1a-cleanup/brief.md; branch stage-1a-cleanup (fork), one small PR; Sonnet worker. No overlap with #379 in the three slow test files; some in the catalogue test and CONFIG-SPEC.
 - 2026-12-23 23:05Z Clean-up worker session_01DnfY2JTvPMKTm4Zuyi2Fb7 (Sonnet) created; monitor asked for the dev test-times artifact (to go in as test-times-dev.csv).
 - 2026-12-23 23:17Z Test-times artifact of b7be73e9 read (run 51432822686): lacks the files of PRs 386, 387; waiting for run 51455329780 (59bd47ab). Correction: the three clean-up files are not the slowest; four others (OPEN-ITEMS) are profiled only. Told the user.
+- 2026-12-23 23:20Z User: test integrity must not be degraded. Rule in ORCHESTRATION.md and the clean-up brief; goes into opal's CONTRIBUTING with the clean-up PR; separate reviewer before the PR is offered.

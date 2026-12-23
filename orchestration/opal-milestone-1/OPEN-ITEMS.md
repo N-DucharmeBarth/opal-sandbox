@@ -18,6 +18,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | Benchmark baseline refresh: several measures improved beyond tolerance | CI messages on `dev` | decided and, if needed, run |
 | Small, from the reviews of 376: the second attach error of a random-effects fit has no class; `*_at_bounds` warnings lack `opal_condition`; the catalogue test should cover every condition id | `prs/config-spec-wave-3/triage.md` | done with #348 or posted |
 | Versions (user, 2026-12-23): `dev` 0.2.9000 from the `main-into-dev-0.2.4` PR; stage 1a is a pre-release from `dev`, 0.2.9001, tag `v0.2.9001`, when #320 merges; next `main` release 0.3.0 after stage 1b; 0.2.5 and up stay free for maintenance | 0.2.4 orchestrator told | in DESIGN sections 8.3 and 9 and CONTRIBUTING; tag made |
+| **Audit of 2026-12-23**: 39 items that no issue or document held, grouped A to F with a proposed home each | `audit-2026-12-23/README.md` | every row has its home |
 | #320 gaps and the remaining part 1 findings as issues of the last stage 1a wave: sorted while #348 runs | `replication/summary.md`, `handover-review/report-part1.md` | posted or marked as covered |
 | Engine report and shared document repeat the wrong #364 attribution and have a stray comma in the intro | `engine-study-plan.md`, Claude Doc | both corrected |
 | Board dates of #340 (reference fits by 12 February, before #309) | `schedule/dates.tsv` changed | `set-dates.sh` run by the user |

@@ -1061,3 +1061,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 USER: rename `one()` to `single_value()` in the readability work (#378), not in PR 383. In the issue text (`schedule/update-378.sh`).
 - 2026-12-23 USER wants a tutorial for adding forms (users and agents). Issue draft 40 written, post command given.
 - 2026-12-23 USER DECISION: users can register forms from their own script; contributing them to opal is the second step. In issue draft 40; DESIGN with the next docs PR.
+- 2026-12-23 USER posted #384 (tutorial: add your own form).

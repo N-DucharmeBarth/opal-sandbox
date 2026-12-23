@@ -1065,3 +1065,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 16:26Z PR 383: timing-ab failed on peak RSS of io_yft_setup (+18.4%). Noise of the measure: shown from CI's rounds and repeated here (`prs/peak-memory-gate/notes.md`). Route given to the user: rationale line and label (`schedule/accept-383-memory.sh`). test-coverage and renv still running.
 - 2026-12-23 USER ran accept-383-memory.sh (rationale and label on PR 383; benchmarks rerun) and wants the gate PR: worker started, `prs/peak-memory-gate/brief.md`.
 - 2026-12-23 USER updated the texts of #377, #378 and #380 on GitHub.
+- 2026-12-23 16:59Z PR 383: accepted run of timing-ab passed (io_yft_setup RSS +18.5% again: a repeatable shift of collection timing, R heap equal); all other checks green (16215 passed); test-coverage still running, read again at 17:12Z.

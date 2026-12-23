@@ -201,6 +201,9 @@
 
 * 2026-12-23: release-0.2.4 pushed at 8012cb8d (version commit, #380). Suite with extended tests: 6940 passed, 0 failed, 4 skipped; R CMD check with tests 0/0/2, 6897 passed. Gemini prompt ready (`release/gemini-review-prompt.md`); sent to the parent. Next: Gemini triage, one fix check, then the user opens the release PR.
 
+* 2026-12-23: Gemini review of release-0.2.4 (8012cb8d) started by the user: branch not to move until the parent sends the report. #380 open as PR 386 (d1969e0b); the parent reads its CI.
+* 2026-12-23: main-into-dev-0.2.4 prepared (`prs/main-into-dev/brief.md`): texts on fork branch `tmp-main-into-dev-docs` (audit rows, versions, decisions on #377, #380, #384; no other branch changes DESIGN); code and help by a worker on the local branch `mid-content`. Plan for the merge: `git merge -s ours` of main into dev, then NEWS, README, DESCRIPTION 0.2.9000 and these commits. Made only after the release and PR 386 are merged.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

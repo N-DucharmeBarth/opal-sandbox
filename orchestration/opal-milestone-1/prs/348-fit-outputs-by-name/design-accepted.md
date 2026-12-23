@@ -26,6 +26,13 @@ The worker's message below is accepted **with these corrections, which win where
 19. **A `cfg` whose index or fleet names differ from the fit's record** is not the configuration of the fit: error `estimates_config`. When the record has no names, this is not checked.
 20. **Order**: random rows stand at their parameter block's position, blocks in the order of the parameter list.
 
+**Rulings on the worker's questions (2026-12-23)**
+
+21. Replaces part of 17: `at_bounds_labelled` keeps the form of #337, `"label value unit (engine name)"`, for every parameter.
+22. Replaces part of 16: `engine_name` of a fixed effect is its name in `opt$par`, the name that `metrics$at_bounds` and the bounds messages use. Random effects are `name[k]`.
+23. Replaces part of 13: `B0` has the unit mass times count only while spawning output is mature biomass (fecundity is the weight at length, no user fecundity or spawning potential). Otherwise its unit is `NA`: opal does not know it.
+24. The changed assertions in `test-selectivity-units.R` (`a95`, 20 columns) and the two mocks are accepted.
+
 ---
 
 #348 design (my defaults; I continue without waiting). Complete enough for the test author.

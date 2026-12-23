@@ -1003,3 +1003,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-23 01:26Z #348 spec tests at tmp-348-spec-tests 363179c9 (59 blocks: 45 fail on dev, 14 pass). Six design questions ruled (design-accepted.md, 11 to 20); worker and test author told. Pilot measure: 3 design errors or gaps found before the implementation.
 - 2026-12-23 01:28Z #348 spec tests follow the rulings: tmp-348-spec-tests 5e8fbe90. Test author waits for the worker's head.
 - 2026-12-23 02:01Z #297 READY FOR GEMINI at 81f25afe (dev b2fa93c0; ENGINE-SPEC corrections in it). Prompt given to the user.
+- 2026-12-23 03:52Z #348 worker ready at a0eefdbb (suite 15221 passes, memory within +3.2%). Four rulings (21 to 24); B0's unit is NA with user fecundity (to fix). Test author asked to reconcile; Opus review after it.

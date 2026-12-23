@@ -156,6 +156,8 @@
 
 * 2026-12-23 DECISION (user, through the parent; home: CONFIG-SPEC section 9 and the help, in #369; devlog at its merge): a fleet is named when at least a quarter of its fitted samples that are not left out lose more than 5% of their fish to rounding (before: the median). The 5% and the rule for samples left out stay. Sent to worker D.
 
+* 2026-12-23: at the parent's request the port to `main` starts before #369 merges: worker R (Opus), branch `release-0.2.4`, brief `release/port-brief.md`. #369's direct-call message is added last; the version commit waits for the parent's word.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

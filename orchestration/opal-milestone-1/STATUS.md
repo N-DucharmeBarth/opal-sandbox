@@ -1150,3 +1150,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 USER: B0 without the youngest age class (A); fish spawning in the step they recruit into would be odd, rare, and shorter steps deal with it. Sent to the 1b orchestrator for R23 and DESIGN section 9.
 - 2026-12-24 USER: projections and get_cor_pairs() with a parameter at a bound, or a Hessian that is not positive definite: stop with a message (A); refitting is fine when a model is not well determined. Issue draft 42 updated; built with #310.
 - 2026-12-24 USER posted #397 (projections at a bound, stage 1b).
+- 2026-12-24 07:00Z User asks for Gemini reviews to start: #393 (prompt given), and #388 offered now (8b4d69cf; reverses my earlier 'not needed': it changes reported numbers, and Gemini found blocking points after our own review on 0.2.4 and #298). The branch stays frozen until the report; rebase after it and #379.

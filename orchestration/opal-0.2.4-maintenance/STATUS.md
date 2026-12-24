@@ -236,6 +236,8 @@
 
 * 2026-12-24: #393 fix 6d0d2710 pushed (`tmp-024-osa-random-effects`); 11 spec tests pass; in review. New finding: index residuals of fits with random effects are capped near 3.7 (`prs/osa-random-effects/index-residual-cap.R`); fix prepared on `tmp-024-osa-index`, recommended for 0.2.4, user decides.
 
+* 2026-12-24: #393, how wrong today: Dirichlet-multinomial 344 of 454, Dirichlet 460 of 504, multinomial 19 of 476 (whole) and 182 of 476 (fractional) outside; `prs/osa-random-effects/how-wrong-today.md` replaces the first, too mild table. For the message to the parent with the head.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

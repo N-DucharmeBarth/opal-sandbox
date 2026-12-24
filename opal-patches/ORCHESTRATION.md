@@ -228,6 +228,12 @@ devlog entry. These rules prevent a repeat.
 * **Test integrity comes before test speed** (user, 2026-12-23). A PR that speeds up
   tests keeps every expectation and tolerance, shows with deliberate breaks that
   the old and the new version both fail, and a separate reviewer repeats a sample.
+* **Hand-worked tests stay.** When a separate author's tests are merged with the
+  worker's, a test with answers worked out by hand is dropped only if another
+  hand-worked test has the same answers; "covered by the worker's test" is not
+  enough, since that test may share code with what it checks (Gemini on #298,
+  2026-12-24). Every table and column a change makes gets one deliberate break
+  that a hand-worked test must catch.
 * A kickoff brief names the binding rules (this file, the job's README, both
   design documents and `OPEN-ITEMS.md`) instead of restating some of them.
 

@@ -1156,3 +1156,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 USER: parallel running of opal functions in general is filed as an idea for later (OPEN-ITEMS, later stages); no issue yet.
 - 2026-12-24 07:35Z PRs 395 (3463337b) and 396 (4d81d230) and dev e7439181: every check green, read to the end. One Copilot comment on 396 (reference for n_cap), partly right, goes into the #320 article branch. Merge commands given; #320 second pass starts when both are in dev.
 - 2026-12-24 07:45Z USER merged 396 and 395 (dev abd9c282, fork synced). #379 closed with the command. Told: 320 worker (second pass), both orchestrators.
+- 2026-12-24 07:46Z Sweep: all streams on their branches and moving (#298 fixes rebased: tmp-298-gemini-rebase 4b5f6589, 38 new hand-worked tests; #299 tmp-299-wip e619e168; #393 follow-up 1076f05f; 320 second pass started). Rule on hand-worked tests added to ORCHESTRATION.md (from the 1b orchestrator).

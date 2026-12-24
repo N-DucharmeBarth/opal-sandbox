@@ -48,11 +48,10 @@ Of #393: objective, gradient, report, simulated data and the residuals of fits w
 
 R 4.6.2, Linux.
 
-- Full suite at @FINAL@, with `NOT_CRAN=true` and the extended tests: @SUITE@ expectations passed, 0 failed, 4 skipped (two self-tests, a benchmark, and one that needs an installed package).
-- R CMD check at @FINAL@, with tests, without manual and vignettes: 0 errors, 0 warnings, and the 2 NOTEs of `main` (hidden files; `head` and `tail` not imported).
+- Full suite at 1fe78a25, with `NOT_CRAN=true` and the extended tests: @SUITE@ expectations passed, 0 failed, 4 skipped (two self-tests, a benchmark, and one that needs an installed package).
+- R CMD check at 1fe78a25, with tests, without manual and vignettes: 0 errors, 0 warnings, and the 2 NOTEs of `main` (hidden files; `head` and `tail` not imported).
 - One independent Claude review of the whole branch, with follow-up checks of every later change; every finding is fixed or answered. A Gemini review of the whole release at 8012cb8d, on Windows 11: no number differs; one blocking finding (a new check could stop `opal_fit()` on a time step that is not a whole number), three to fix and six small ones, all fixed with tests and checked by the first reviewer.
-- #393 has tests by a separate author, written from the specification, and its own review: one independent Claude reviewer, who also checked every later change, and two Gemini reviews. The first Gemini review found two blocking faults (the bin that holds as many fish as the largest sample, and a stop when no residual can be calculated), the Claude reviewer two more in the follow-up (empty bins with fish left; blank index residuals with a curved mean). All are fixed, with tests that sweep the whole range. @GEMINI2@
-- @MOVEDTEST@
+- #393 has tests by a separate author, written from the specification, and its own review: one independent Claude reviewer, who also checked every later change, and two Gemini reviews. The first Gemini review found two blocking faults (the bin that holds as many fish as the largest sample, and a stop when no residual can be calculated), the Claude reviewer two more in the follow-up (empty bins with fish left; blank index residuals with a curved mean). All are fixed, with tests that sweep the whole range. The second Gemini review (at 58750fe7, Windows 11, RTMB 2.0) found nothing blocking: about 84,000 residual checks of small samples and 15,435 of nearly empty bins agree with exact values, and model output is bit-for-bit that of a582724a. It asked for two more tests and a word in NEWS; both tests fail when the fault they are for is put back.
 - Not run: the self-tests, the benchmark (this pull request runs its smoke comparison), vignettes, macOS. On Windows only the runs of the Gemini review.
 
 ## Checklist

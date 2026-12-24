@@ -1,6 +1,6 @@
 # #388: say when a fit has no (valid) standard errors
 
-Fork branch `388-no-standard-errors`, head 17ff2ab1, rebased onto `upstream/dev` abd9c282
+Fork branch `388-no-standard-errors`, head 7f8acb86, rebased onto `upstream/dev` abd9c282
 (8b4d69c was on 59bd47ab; the only conflicts were in CONFIG-SPEC).
 
 ## The rule (user's decisions of 2026-12-24, relayed by the orchestrator)
@@ -32,9 +32,9 @@ help and CONFIG-SPEC say to run `opal_check()`.
 Standard errors of good fits change slightly, being from the exact Hessian: new
 over old 0.9999 to 1.004 on the quickstart (127 rows).
 
-`summary()`/`print()` compute nothing new: beside the fit check's result they
-show the stored "Hessian not positive definite" (new field `hessian_not_pd`;
-`checks$fit` unchanged) and, as before, the parameters at bounds.
+`summary()`/`print()` compute nothing new: `summary()$failed_on`, printed on a
+"Failed on:" line, names every reason a failed fit check stored (`checks$fit`
+unchanged).
 
 **Found on the way (bug on `dev`):** a failing `sdreport()` stopped
 `opal_estimates()` with an R error (`summary(NULL, "fixed")` returns a table)
@@ -96,6 +96,13 @@ sdreport are kept and said to be conditional (orchestrator's ruling, the user
 may choose otherwise); a failing Hessian is named and held parameters still
 reported; no "run opal_check()" after an errored check; tests for the three
 untested `failed_on` reasons and the printed bound.
+
+## Third review (of 17ff2ab1)
+
+The advice now passes `control = list(iter.max = 1000, eval.max = 2000)`;
+conditional random-effect standard errors have their own class,
+`opal_estimates_conditional_se`; CONFIG-SPEC's table follows the code; the
+tests take the limit from `.opal_estimates_max_distance`.
 
 ## Which fits lose their standard errors
 

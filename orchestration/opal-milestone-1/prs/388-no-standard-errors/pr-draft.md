@@ -58,7 +58,10 @@ parameter fixed, for parameters correlated with it.
 
 **Who is affected.** A fit with any parameter held at a bound now has no
 standard errors, including one that passes `opal_check()` as converged at
-bounds, until the parameter is fixed and the model refitted.
+bounds, until the parameter is fixed and the model refitted. So has a fit that
+stopped short of its optimum (an iteration limit, a loose tolerance) or lies
+outside its bounds, until it is continued. The advice printed gives a new
+`control`, because `opal_fit()` otherwise keeps the fit's own limit.
 
 ### NEWS entry
 

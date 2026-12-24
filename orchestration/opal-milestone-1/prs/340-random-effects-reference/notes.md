@@ -47,8 +47,7 @@ Expected: 4 chains x (500 + 1000) about 1 h; a Laplace fit with its Hessian abou
 
 ## Phase 2: results
 
-Full results are on the fork branch `tmp-340-reference-results`. Not yet final: the metric
-comparison.
+Full results are on the fork branch `tmp-340-reference-results`.
 
 Terminal values are at the start of the last step (256). NUTS: posterior mean (SD). Laplace
 and penalised: estimate (delta-method SE); Laplace depletion is bias corrected, its B/B_MSY
@@ -66,8 +65,8 @@ is not.
 
 * The largest gap to NUTS is U_MSY, 0.8 posterior SD for the penalised and Laplace fits
   alike.
-* No parameter is at a bound in any optimised fit, and no draw of the three NUTS runs
-  above and `nuts-fixed` reaches the harvest cap (largest harvest rate 0.40). SparseNUTS
+* No parameter is at a bound in any optimised fit, and no draw of the five NUTS runs
+  without bounds reaches the harvest cap (largest harvest rate 0.42). SparseNUTS
   does not report non-finite evaluations. 89% of the draws of `nuts-fixed` have at least
   one selectivity parameter outside the optimiser's bounds of -7 to 7 (sampled without
   bounds).
@@ -99,11 +98,29 @@ joint density, which has no approximation: p = 0.24. Implied bias: log B0 0.01 S
 error 0.09), log sigma_R 0.08 (0.09), largest of any parameter 0.22 (0.08, a selectivity
 parameter).
 
-**Metric comparison.** Being completed with equal lengths (4 x 1000 draws, sigma_R 0.6, no
-bounds). First indication: opal's default (`metric = "stan"`) works well on this model when it
-is started correctly and without bounds (4 x 150 draws after 500 warm-up: R-hat at most 1.015,
-lowest bulk ESS 253). An earlier run with bounds started at the wrong place (finding 1) and says
-nothing about the metric; it is kept as `metric-stan-wrong-starts`.
+**Metric comparison.** sigma_R 0.6, no bounds, adapt_delta 0.9, 4 x 1000 draws, one run each.
+U_MSY is the slowest main quantity every time. ESS is bulk ESS; "all in" counts the warm-up.
+
+| Metric | warm-up | gradients per draw | U_MSY ESS | R-hat | ESS per 1000 gradients | all in | worst parameter ESS | divergent |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dense, Hessian | 500 | 81 | 389 | 1.013 | 1.2 | 0.71 | 42 | 98 |
+| diagonal, Hessian | 150 | 125 | 1185 | 1.003 | 2.4 | 2.0 | 216 | 60 |
+| stan (opal's default) | 500 | 129 | 1786 | 1.003 | 3.5 | 1.7 | 816 | 41 |
+
+**Recommendation: keep `metric = "stan"` as the default, and fix the starts (finding 1) or
+sample without bounds (#365).** It is best or level for the slowest quantity, the only one with
+ESS above 400 for all 310 parameters, and needs no Hessian. The diagonal metric is close; with
+one run each their order is uncertain. The dense metric is best for B0 (6.7 ESS per 1000
+gradients against 4.4 for stan) but slow for U_MSY and some selectivity. This is one model; a
+change of the default is the user's decision, and none is proposed.
+
+Pooled, these three runs are within 0.05 posterior SD (2.8 Monte Carlo errors) of
+`nuts-fixed-long` for all main quantities. Most are slightly lower, but they are strongly
+correlated: over all 310 parameters the differences have SD 1.02 in Monte Carlo errors, as
+expected. The largest difference of a single run is 2.9 errors, inside the proposed limit of 4.
+
+An earlier stan run with bounds started at the wrong place (finding 1) and says nothing about
+the metric; it is kept as `metric-stan-wrong-starts`.
 
 **Test.** `test-io-yft-random-effects.R` (extended): 50 s on the idle machine, 11 expectations.
 Fails (4 expectations) when the recruitment bias factor is 0.49 instead of 0.5, and when sigma_R

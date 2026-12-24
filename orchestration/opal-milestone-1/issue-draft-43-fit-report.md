@@ -26,7 +26,13 @@ Two functions cover parts of it, and neither has everything:
 * **values**: start, estimate, standard error, lower and upper bound, in the table's units;
 * **fit**: gradient and its check, at a bound or not, by `opal_check()`'s rules.
 
-An option, working name `fixed = TRUE`, adds the parameters that are not estimated; their standard error, gradient and check are empty. Estimated only stays the default. Long series (deviations, natural mortality at age) are shortened when printed, never in the data.
+Options choose the rows (working names), the same in the table and in the report:
+
+* `fixed = FALSE`: `TRUE` adds the parameters that are not estimated; their standard error, gradient and check are empty;
+* `deviations = TRUE`: `FALSE` leaves out all deviations (recruitment, initial numbers, later others), whether they are penalised or random effects;
+* `random = TRUE`: `FALSE` leaves out everything integrated out as a random effect.
+
+The last two are separate, because the same recruitment deviations are penalised parameters in one model and random effects in another. When rows are left out, printing says how many, and whether one of them is at a bound or has a large gradient, so that a problem is not hidden. Long series are shortened when printed, never in the data.
 
 Standard errors follow #388: none when they are not valid, and the message says why.
 
@@ -41,7 +47,7 @@ A separate function, name to be decided (`opal_report()` and `opal_fit_report()`
 3. the objective by data type, fleet, prior and penalty;
 4. main results: B0, current depletion and fishing mortality, with standard errors where valid;
 5. **parameters that need attention first**: at a bound, large gradient, no valid standard error, very uncertain, selectivity off the length grid (#390);
-6. the table of part 1, with the same option for fixed parameters.
+6. the table of part 1, with the same options; here deviations are left out unless asked for, so that it stays one page.
 
 It computes nothing that is not already there without saying so (standard errors can take time; an option leaves them out).
 
@@ -51,6 +57,6 @@ Stage 1b, with the outputs and plots (#311), so that it is built once, on the ne
 
 ## Acceptance
 
-* Shown on Opakapaka and a multi-fleet model in the help.
-* Every row of the model's parameters appears once with `fixed = TRUE`; values, bounds and gradient equal the engine's, by tests with shared, mirrored, fixed and random elements.
+* **Shown in the vignette of the new interface** (`io-yft-new-interface.qmd`, IO yellowfin): the report and the table after the first and the refined fit, with and without deviations and fixed parameters. Also in the help, on Opakapaka.
+* Every element of the model's parameters appears once with `fixed = TRUE`; each option removes exactly its own rows; values, bounds and gradient equal the engine's, by tests with shared, mirrored, fixed and random elements.
 * Legacy fits without a configuration work, with engine names.

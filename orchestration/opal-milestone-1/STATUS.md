@@ -1158,3 +1158,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 07:45Z USER merged 396 and 395 (dev abd9c282, fork synced). #379 closed with the command. Told: 320 worker (second pass), both orchestrators.
 - 2026-12-24 07:46Z Sweep: all streams on their branches and moving (#298 fixes rebased: tmp-298-gemini-rebase 4b5f6589, 38 new hand-worked tests; #299 tmp-299-wip e619e168; #393 follow-up 1076f05f; 320 second pass started). Rule on hand-worked tests added to ORCHESTRATION.md (from the 1b orchestrator).
 - 2026-12-24 07:58Z USER wants a complete parameter table (with an option for fixed parameters, names and index) and a one-page fit report. Issue draft 43 and script; stage 1b with #311; no work started.
+- 2026-12-24 08:03Z USER: options to leave out deviations and random effects; shown in the IO yellowfin new-interface vignette. In issue draft 43.

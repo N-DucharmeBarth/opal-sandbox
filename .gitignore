@@ -214,3 +214,5 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 !orchestration/*/wave-*/
 !orchestration/*/wave-*/*.md
 !orchestration/*/wave-*/*.sh
+
+!orchestration/**/review-scripts/*.py

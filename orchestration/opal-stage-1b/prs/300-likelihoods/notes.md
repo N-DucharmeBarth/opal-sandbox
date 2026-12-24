@@ -37,14 +37,17 @@ The legacy path is unchanged. PR text: #298 was reviewed without this rule.
   to 2e-15; batched against plain prediction; weights 0, 0.5 and 4; simulation; residuals
   with a random effect against integration (within 0.005 in probability); outliers; choice
   of fleets and years.
-* Deliberate errors in the real code: see "Mutations".
+* 21 deliberate errors in the real code, one at a time: all are noticed by one of the two
+  files, three of them only after tests were added (the sum one count past the largest
+  sample, the constants of the whole-fish copy, samples that differ in `add_to_comp` only).
+* `engine-inputs`, `engine-records`, `engine-walk` and `engine-equality` pass (one skip).
 
 ## Cost on `io_yft` (legacy preset, 310 parameters, 1,114 samples, 43,446 cells)
 
 "New" is the walk, the compositions and the penalty, with plain normal terms for the index
 and the recruitment deviations. Priors and the initial deviations are not in it.
 
-| | nodes | build | value | gradient | memory of the tape |
+| | nodes | build | value | gradient | growth of the process |
 |---|---|---|---|---|---|
 | 0.2.0, whole objective | 954,475 | 17-43 s | 3.9-6.1 ms | 12.0-15.3 ms | 168 MB |
 | new, legacy constant | 913,997 | 2.2-3.5 s | 4.5-4.9 ms | 12.0 ms | 118 MB |
@@ -70,4 +73,12 @@ Medians on a shared machine; ranges are over repeated runs, one run where a sing
 ## Not done yet (step 2)
 
 `opal_osa()` itself (expected time, progress, captions), the count of samples under five
-fish, and everything listed for step 2. The stand-ins that remain are in the report.
+fish, and everything listed for step 2.
+
+Still stand-ins in `helper-spec-300.R`: `s300_index()`, `s300_recruitment()`,
+`s300_initial()`, `s300_prior()`, `s300_penalty()`, `s300_objective()`,
+`s300_draw_deviations()`, `s300_draw_index()`, `s300_weighted_sd()`, `s300_index_osa()`,
+`s300_index_residuals()`, `s300_dirichlet_setup()`; the DM and Dirichlet cases of
+`s300_logdens()`, `s300_comp_gradient()`, `s300_draw()` and `s300_residual()`; and
+`s300_simulate_set()` and `s300_residual_table()` when a set has a DM or Dirichlet sample.
+With `S300_BREAK` set, the breaks of the multinomial use the stand-in, not the engine.

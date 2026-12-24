@@ -63,9 +63,10 @@ The new term makes nothing non-finite that was finite. The NaNs come from the cu
 |---|---|---|
 | logistic, before / now | 39 / 127 of 127 | 127 / 127 |
 | double Richards, before / now (1e-30) | 59 / 148 of 150 | 97 / 146 |
+| double Richards, 1e-24 in place of 1e-30 | 150 of 150 | 150 |
 | double Richards, 1e-20 in place of 1e-30 | 150 of 150 | 150 |
 
-No error and no value that is not finite in any run. **Proposed guard, not built:** 1e-20 in place of 1e-30. The largest gradient at those starts falls from 4.5e17 to 2.6e7, the value at V = 0 from 3.05e6 to 1.04e6, and nothing changes at a V well above 1e-20. The one expected value that depends on it is that of "selectivity exactly 0" (24 log(10) becomes 14 log(10)), besides the helper formulas.
+No error and no value that is not finite in any run. **Proposed guard, not built:** 1e-24 in place of 1e-30. The largest gradient at those starts falls from 4.5e17 to 3.4e11, and the value at V = 0 from 3.05e6 to 1.72e6. 1e-20 brings the gradient to 2.6e7, but also changes the term by about 0.1% at a selectivity of 1e-20, which the specification tests check to 1e-6.
 
 ## Two findings on #298 part 1, the engine's side
 

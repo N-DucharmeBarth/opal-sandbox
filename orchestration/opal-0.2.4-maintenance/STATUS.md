@@ -280,6 +280,7 @@ For the new engine (#300 / the issue): Dirichlet by longer walks until two agree
 * 2026-12-24: trial of main-into-dev brought up to dev b5d3d735 (PRs 402, 404): 720b171a. Two text conflicts and one silent one (`prs/main-into-dev/notes.md` section 11), resolved. Full suite running.
 * 2026-12-24: **second Gemini review: nothing blocking** (`release/gemini-review-393b.md`, triage by the parent `gemini-triage-393b-parent.md`). Done in 1fe78a25, tests and one NEWS line, R/ unchanged. Put back on purpose: `ystep = ytol / 300` fails at the new point 18; `25 + gap` fails at the new lambda 4. The left point (y = -0.21034, exact -12) is right with 0.3, ytol / 300 and ytol / 100 alike (also -4 to -22): the curve is flat there. It stays as cover of that side, but does not guard the step. DECISION: the slow test "mean 0 and SD 1" stays in the ordinary set.
 * 2026-12-24: **`release-0.2.4` at 1fe78a25** (fast-forward from a582724a; PR 392 updates itself). Full suite and R CMD check running on it.
+* 2026-12-24: trial of main-into-dev on b5d3d735 (720b171a), full suite with extended tests: 150 files, 25773 passed, 0 failed, 13 skipped, 35 warnings.
 
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |

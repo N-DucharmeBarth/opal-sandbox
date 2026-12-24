@@ -117,3 +117,27 @@ Both fail (number of failed expectations, old / new; E = the test stops with an 
 ## Not checked
 
 The full suite, R CMD check and part 4 (residuals). Times were not measured alone on the machine; in parallel runs the new files took 70 to 72, 77 to 81 and 16 to 18 s, in line with the PR text's 65, 75 and 14.
+
+# Fix check: `d186f4ab` (from `0fe438aa`)
+
+**Verdict: go.** Only two test files and the time table's header changed; no package code. Package code for these runs is therefore that of `0fe438aa`.
+
+| Point | Result |
+| --- | --- |
+| Finding 1 (`m6`, sum for median) | Fixed: fails 2 expectations, one in the whole-table cases and one in the new median test |
+| Truncate gap (`t10`, stored sum drops samples after a fishery's fifth) | Old 2 failed, new 2 failed |
+| `m1`, `m2`, `m7`, `i4` | Each now fails 1 expectation |
+| Finding 2 | Both header lines gone; the rows equal `test-times-dev.csv` |
+| Nits 3 to 5, PR text | Done; the text is true. It gives 134, about 80 s and 68, 18 s; not re-timed alone here |
+| Counts | Start messages 411 here (414 in the source tree), truncate 72; both files pass in reverse order, start messages also in file order |
+
+**"Nothing lost" in the notes, two claims tested** (failed expectations, old / new):
+
+| Test | Break | Old / new |
+| --- | --- | --- |
+| No option left (G1) | `n2` only options that had a value are restored | 2 / 2 |
+| | `n1` `opal.setup_fleets` not restored | 0 / 0 |
+| io_yft start | `n4` only the first eight fleets summed | 1 / 1 |
+| | `n3` mean harvest rate over ages, not the largest | 0 / 0 |
+
+Old and new agree on all four, so both claims hold. A fifth break, `n5`, changes nothing in this model (one season a step) and is not evidence. `n1` and `n3` are gaps from before this PR in these two tests; I did not look for them elsewhere in the suite. They need not hold it up.

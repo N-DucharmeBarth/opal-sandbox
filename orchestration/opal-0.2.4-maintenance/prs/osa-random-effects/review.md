@@ -91,3 +91,89 @@ One expectation on a residual near 7 would notice `ytol` 20. Optional.
 ## Not checked
 
 Full suite, R CMD check (run elsewhere). Opakapaka from start to end. Fits with own bin schemes and random effects. Scripts: `/tmp/claude-0/s/191430816612/scratchpad/r5/osa/`.
+
+# Review of the follow-up: 6d0d2710..d3bab2d8, and d3bab2d8..0e4240d7
+
+RTMB 2.0. Own integration for every "exact" value. Scripts and results: `/tmp/claude-0/s/191430816612/scratchpad/r5/idx/`.
+
+**No go for d3bab2d8 and for 0e4240d7 as they are.** Two small code changes (F1, F2) and the numbers in the help (F3) are needed. I tried both code changes: they remove the fault in my cases. The fault of the outside review (`largest`) is fixed. The two new commits change no residual.
+
+## Findings, by weight
+
+**F1. Dirichlet-multinomial: wrong finite residuals, new in this follow-up (reproduced, toy and whole opal model).**
+Where a bin and all bins after it have almost no expected share, but fish are left, the count is either 0 or everything that is left, each with probability 0.5. The probabilities between are so small that the walk of 25 stops before it reaches the other end, and `.opal_osa_beyond()` does not see it.
+Input: shares (1, 1e-10, 1e-10), theta 1, counts (3, 0, 30). The residual of bin 2 should always be below 0; opal draws it from the whole normal distribution.
+Whole model (`ab.R`): theta 0.5 and 1, two empty last bins, 397 fish in the last one: the exact residual is below 0, opal gives values up to 1.15. This happens with the default `lf_addtocomp` 1e-8 too. At theta 30 it happens with 1e-10, not with 1e-8.
+It happens when the concentration of the bin is below about 7e-12 times the fish left. That is rare: many fish where the model expects none. 6d0d2710 (walk of 50) does not have it.
+Fix: `walk(50, ...)` and `.opal_osa_beyond(pred, 50)`. Of the 288 residuals of the second bin in a grid of 288 samples, 154 were wrong with 25 and 0 with 50, in the same time (34 and 31 s).
+
+**F2. Index: ordinary residuals are blank when the index error is small and the mean is not linear in the random effect (reproduced, toy and opal model).**
+The step of the longer walks grows with the walk (`ystep = ytol / 100`, so 1, 3 and 6.5). The interpolation is then too coarse, no two walks agree, and the residual is blank.
+Input: y ~ N(log(1 + exp(u)), 0.02), u ~ N(0, 1), y at u = 3.4. Exact 3.40, RTMB's first value 3.41, opal: blank, "non-finite residual". In this sweep 17 of 44 cases were blank.
+In a second sweep two such values (exact 3.39 and 6.64) were called "extreme outlier ... far above". The new help text calls that "the strongest kind of misfit".
+In opal models (`oi.R`, 12 random deviations, 504 residuals), blank among the residuals above 2: 0 of 39 with sigma_R 0.4, 2 of 35 with 0.6, 10 of 42 with 1. All 12 say "non-finite residual".
+Fix: a fixed step, `ystep = 0.3`, with a larger `maxit` (I used 5000 in the toy, 20000 in opal). Then 0 of the 44 toy cases and 0 of 42 in opal (sigma_R 1) are blank.
+
+**F3. The help understates the Laplace error (reproduced).**
+Index: the help says "below 0.03, and once 0.1". That holds for the simple test, not for opal models. There the index is centred on the mean of all its years, so it depends on all deviations in a curved way. First three residuals against plain Monte Carlo (Monte Carlo error about 0.02, more at sigma_R 1), largest error:
+
+| sigma_R | error |
+| --- | --- |
+| 0.2 | 0.004 |
+| 0.4 | 0.02 (within the Monte Carlo error) |
+| 0.6 | 0.09 |
+| 1 | 0.86, and 1.26 in another model (second residual: exact -0.32, Monte Carlo error 0.11, opal gives -1.58) |
+
+The large errors are not a fault of the residual code. My own Laplace approximation gives the same first residual within 0.12 where the error is above 0.3. At sigma_R 1 the Laplace density jumps (by a factor of about 80 between two neighbouring index values in one case), so RTMB's value also depends on the step: -2.46 with step 0.5, -0.87 with 0.1, exact -1.21 (opal: blank). The likelihood of the fit uses the same approximation. This is not new in 0.2.4.
+Compositions: errors at neighbouring-bin SD 1 were up to 0.018 (help: below 0.01), at SD 2 up to 0.044 (help: up to 0.03). Values for counts are lower bounds, because only the distance outside the exact range was measured.
+Fix: give these sizes, and say that the index error grows with sigma_R and can exceed 1 when sigma_R is 1.
+
+**F4. Index: wrong reason between 24.5 and 25 (reproduced, 21 of 21).** These are blank with "non-finite residual"; they are extreme outliers. The test `abs(z) > 25` should be about 24.
+
+**F5. Dirichlet reasons.** In d3bab2d8 ordinary residuals were called "extreme outlier", sometimes with the wrong side. 0e4240d7 corrects this and is right to join the two causes. Two things are left:
+- "expected share almost zero" still comes first. In my grid at least 66 cells with an exact residual beyond 7 have it, and the help says it "does not mean that the observation is unusual". Better: it says nothing about whether the observation is unusual.
+- The help speaks of "a concentration of thousands with strong random effects". Blanks begin earlier: with neighbouring-bin SD 0.2, 8 of 512 at concentration 1000, 19 of 490 at 10,000, 67 of 434 at 100,000. With SD 1 and concentration 2000, 8 of 32.
+
+**F6. NEWS, small.** "Other index residuals change by less than 0.0001": residuals between 2 and 3 changed by up to 0.006 in the opal models. Below 2 nothing changes.
+
+**F7. Known limit, unchanged.** A NaN inside the walk still gives a finite wrong value (M2 of the first review).
+
+## What the sweeps covered
+
+| Sweep | Residuals | Result |
+| --- | --- | --- |
+| All compositions of 1 to 10 fish in 3 bins and 1 to 6 in 4 bins; equal, mixed and single samples; multinomial, DM theta 0.5, 20, 2000; six share vectors; both ends of the range | 32,800 | 0 wrong, 0 blank |
+| Up to 5000 fish, shares 1e-4 to 0.97, theta 0.01 to 1e6, fractional counts also rounding beyond the largest sample | over 6,000 | 0 wrong; blank only from 36.01 on; side always right |
+| Empty last bins (F1) | 1,176 | 72 wrong |
+| Dirichlet grid of shares and concentrations | 1,440 cells less shares of 0 and 1 | right for shares above 1e-15, but 0.03 off at concentration 1e6 |
+| Linear index, error 0.02 to 1, 0 to 100 on both sides, fine grid around 2 | 860 | error at most 8.5e-6; right up to 24.25; no extreme value got a small first value; no two walks agreed on a wrong value |
+| Curved index, error 0.02, 0.2, 0.5 | about 570 | up to 0.068 at SD 1 |
+| Compositions with real random effect, SD 1 and 2 (neighbouring bins 0.2 and 0.4), high concentration, both sides | about 3,300 | largest error 0.006 below 7; 0.05 to 1.4 in the Dirichlet at 17 to 37, 3.8 at 41 |
+| The same with neighbouring-bin SD 0.5, 1, 2 and 5 to 2000 fish | about 980 | see F3 |
+
+An earlier sweep of mine showed large composition errors. They came only from cases with an extreme random effect, probably beyond the end of my integration grid. With random effects well inside the grid, up to 4 SD, they did not come back. I did not repeat the old cases with a wider grid.
+A share of exactly 0 or 1 makes all Dirichlet residuals of its stream blank. opal cannot fit such data.
+
+## Answers
+
+- **`method = "cdf"`** is wrong for ordinary residuals, as the notes say: 1.34 for 0.5 at error 0.02, 0.70 at 0.2, 0.52 at 0.5. `oneStepGeneric` is exact in all 25 cases. I know no simple faster method that is as right.
+- **Can two walks agree on a wrong value?** Not in the linear sweep. At sigma_R 1 in opal, walks agree with each other and are still wrong, by the Laplace error (F3).
+- **Failures.** All or the only residual of a stream failing gives blanks with a reason, for the three families and the index. A real error still stops. Options, scale and random state are restored. The same seed gives the same result, also `seed = NULL` after `set.seed()`. Recognition uses the call, not the message text; I could not show it in German, because R's translations are not installed here.
+- **Unchanged against a582724a:** objective, gradient, report, simulated data and fixed-effect residuals identical; model signature the same; stored fits of 0.2.3 and a582724a read without warnings.
+- **8d4e4465:** right. With `warn` 2 or 3 every fit of `opal_grid()` fails and gives its warning; `opal_profile()` gives three warnings, one for each fit. With -1, 0 and 1 there is one warning.
+- **d3bab2d8..0e4240d7:** 320 residuals with real random effects, all families, identical. Only reasons, warnings and `failures` differ, as the diff says.
+- **NEWS and help:** 36, 24 and 7 agree with my sweeps. I did not time the 96 residuals again. A few help lines are still not wrapped.
+
+## Do the tests notice? (0e4240d7)
+
+I broke the code in 21 ways and ran `test-osa-random-effects.R`, and the spec file where that did not notice. 17 are noticed: the range, the first walk (8), the search for unfinished walks (off, or 60), conditioning (counts and index), rounding, the random draw, the side (counts and index), the smaller tail, the switch at 2 (3.5), fewer long walks, the shift left on, a real error swallowed, the all-failed case not caught, an option left changed.
+Four are not noticed:
+- `maxit = largest` instead of `largest + 1`: changes nothing in 320 residuals, so no test is needed.
+- No shift of 100 in the long index walks: 12 of 96 linear cases become blank (for example mean 0, error 0.05, exact 8). Add one with a log index near 0.
+- Walks "agree" within 2 instead of 0.001.
+- The limit for "expected share almost zero" at 1e-7 instead of 1e-3.
+F1, F2 and F4 need a test each. The inputs above can be used.
+
+## Not checked
+
+Full suite and R CMD check (run elsewhere). The times. A real assessment from start to end.

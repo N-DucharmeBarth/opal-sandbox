@@ -265,6 +265,8 @@ Points for the reviewer: (a) the index call keeps RTMB's default first and repea
 For the new engine (#300 / the issue): Dirichlet by longer walks until two agree (23 of 31 blanks recovered, errors below 0.001); a failed inner optimisation inside a walk is reachable in a small model (1.3 for -0.34).
 
 **2026-12-24: 0e4240d7 (local): new reason for blank Dirichlet residuals.** Draft of the second Gemini prompt written (`release/gemini-review-prompt-393b.md`, @HEAD@ to fill). Open: reviewer, suite on the final head.
+* 2026-12-24: `tmp-024-osa-index` at d3bab2d8: full suite 89 files, 9394 passed, 0 failed, 4 skipped; R CMD check 0 errors, 0 warnings, main's 2 NOTEs (9351 passed, 0 failed, 7 skipped).
+* 2026-12-24: follow-up review of 6d0d2710..0e4240d7: **no go**. F1: Dirichlet-multinomial, wrong finite residuals where all remaining bins have almost no expected share (new since 6d0d2710). F2: ordinary index residuals blank with a curved mean and a small index error. F3-F6: numbers and reasons in help and NEWS. Back to the fix worker with tests for each; the same reviewer checks the change. Not pushed, prompt 393b not final.
 
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |

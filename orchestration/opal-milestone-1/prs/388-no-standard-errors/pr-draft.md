@@ -4,43 +4,52 @@
 
 Closes #388.
 
-`opal_estimates()` now gives one message when standard errors were asked for
-(computed, or from a given `sdreport`) and cannot be used:
+opal gives no standard error that is not valid. When standard errors are asked
+for (computed, or from a given `sdreport`), `opal_estimates()` now returns every
+`se` and `se_method` as `NA`, random effects included, with a message that says
+why, if
 
-* `opal_estimates_hessian`: the Hessian is not positive definite. This includes
-  the case where the Hessian can be inverted and some standard errors look
-  ordinary: they are not valid, because the point is not a well-determined
-  minimum.
-* `opal_estimates_no_se`: `RTMB::sdreport()` failed or gave no finite value.
+* the Hessian is not positive definite (`opal_estimates_hessian`; the test is
+  `opal_check()`'s), or
+* a parameter is held at a bound (`opal_estimates_at_bound`; the rule behind
+  `at_bound`). The message names the parameters and their bounds and says to fix
+  them there and refit.
 
-The message says which, how many are `NA`, and points to `opal_check()`. The
-Hessian test is that of `opal_check()`, so a parameter held at a bound does not
-trigger it. It is quiet with `sdreport = FALSE` and for a good fit with a single
-`NA`.
+It also says so when `RTMB::sdreport()` fails or gives nothing
+(`opal_estimates_no_se`). A failing `sdreport()` used to stop with an R error.
+Estimates and `at_bound` are unchanged; `summary()` is unchanged.
 
-Also fixed: a failing `sdreport()` stopped `opal_estimates()` with an R error
-instead of returning `NA` standard errors.
+**Why.** At a point that is not a minimum `sdreport()` can still return ordinary
+looking values. At stopped or displaced fits, 2 to 62% of the finite ones were
+more than 1.5 times off their value at the optimum (up to 10 times); one stored
+case-study fit showed 88 of 92 of them. With a parameter at a bound the values
+come from the whole Hessian: up to about 2 times the standard error with that
+parameter fixed, for parameters correlated with it.
 
-The standard errors themselves are returned as before. `summary()` is unchanged.
+**Who is affected.** A fit with any parameter held at a bound now has no
+standard errors, including one that passes `opal_check()` as converged at
+bounds, until the parameter is fixed and the model refitted.
 
 ### NEWS entry
 
-- `opal_estimates()` says when the standard errors it was asked for cannot be
-  used: a Hessian that is not positive definite (`opal_estimates_hessian`), or
-  `RTMB::sdreport()` failing or giving no finite value (`opal_estimates_no_se`)
-  (#388). It also no longer stops with an R error when `sdreport()` fails.
+- **Changed output:** `opal_estimates()` returns no standard error (every `se`
+  `NA`) when the Hessian is not positive definite or a parameter is held at a
+  bound, and says why (`opal_estimates_hessian`, `opal_estimates_at_bound`,
+  `opal_estimates_no_se`) (#388). Fix a parameter held at a bound and refit to
+  get the others'. No fitted value changes. A failing `RTMB::sdreport()` no
+  longer stops it with an R error.
 
 ## Numerical impact
 
-None. No estimate or standard error changes.
+Reported standard errors only; no fit, estimate or objective changes.
 
-- [x] No change to model output
-- [ ] Changes model output (described above)
+- [ ] No change to model output
+- [x] Changes model output (described above)
 
 ## Checklist
 
 - [ ] `devtools::check()` passes locally
-- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no output changed)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (only reported standard errors change; no golden output holds them)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed
 

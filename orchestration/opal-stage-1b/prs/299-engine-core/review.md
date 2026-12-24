@@ -204,3 +204,67 @@ The extended suite, R CMD check, `document()`, the memory and timing cases, buil
 **The change of 6985d453's series since my fix check** (F1, F2) is right: `B0`, `alpha` and `beta` may be left out, are then not in the output, and both documents say it.
 
 Not run: the extended suite, R CMD check, captures, the tape cost, MCMC.
+
+## Fixes of the Gemini review (`tmp-299-gemini-fixes`, 1efb2d29)
+
+**One must-fix (a performance gate), three should-fix. The findings are closed in the code, and S5 keeps every case.**
+
+**Must-fix**
+
+* **G1. The memory gate fails on `opaka_setup`.** I installed both heads and ran that one memory case: 15.84 MB at 6985d453 (+8.5% on the committed baseline), 16.07 MB at 1efb2d29 (+10.07%, limit +10%, "FALSE" in `comparison.csv`). The check of B1 makes every curve of the model in `opal_setup()` (`.opal_setup_check_terminal_mortality()` calls `.opal_engine_curves()`), of which it reads only M. Make only what M needs: its curve, and growth with the key when M is at length or its form reads mean length. `notes.md` does not list the memory cases as run.
+
+**Should-fix**
+
+* **G2. A model without compositions and with biology that changes over time stops with "subscript out of bounds".** `.opal_engine_biology_at()` is called with no step there (`compositions$step` is empty), and `id[, 1L]` then has no column. Input: `engine_config_at_age()` with a second maturity version from step 3. Not a fault of these fixes: it came with the partition lookup in the first commit of #299, and neither Gemini nor I had found it. `opal_setup()` refuses such models until stage 8, so nobody meets it today. `if (!length(step)) return(integer())` cures it; with that the model runs.
+* **G3. Nothing tests the keys of the store of curves (S5).** Leaving growth out of the key of a biology curve, or growth or growth variability out of the key of a mean over lengths, passes all tests of the curves, the walk, the records and the specification. Such a mistake gives the biology of another step without an error. The code is right (below); one test would keep it so: maturity or weight at length, and M that reads mean length, with growth and its variability changing at different steps.
+* **G4. Text.** ENGINE-SPEC section 5 still says that the walk checks names and one element per fleet "at the first removal"; it is every removal, with dimensions. And `pr-draft.md` does not list the changes to existing tests on this branch (below).
+
+**Nits**
+
+* **G5.** Of S1, only `vulnerable` and the recruits are tested. Spawning output cut short, 0 for compositions not walked, and `cap` for the walked events only pass all tests.
+* **G6.** `test-spec-299-gemini.R` says that the last two of the six values in `par_sel` "are the mean and SD that place it". They are not: `sel_logistic()` takes mean and SD of the bins, as the header of `R/opal-forms.R` now says. The result is right because the first value is 0.
+* **G7.** The test of a form without parameters uses `1 + sum(par)`, which is 1 for `numeric()` and for 0 alike.
+
+**Each finding**
+
+| | Result |
+|---|---|
+| B1 | Closed. One value of 0, -0.1 or infinite stops, 0.2 passes; -0.1 at age 3 stops under both presets; 0 before the last age passes. Refusing M below 0 or not finite at any age is as ruled. Cost: G1. |
+| S1 | Closed. I walked a five-step model with five rows of biology step by step: every record has its full length, each element comes from the step that makes it, and all equal the full walk exactly. The full walk has no NA. |
+| S2, S3, S4 | Closed; an error for each case of the review, at every event. |
+| S5 | Closed, see below. |
+| S6 | Closed, but for G3 and G5. The new hand values agree with my working. |
+| N1, N2, N3, N4, N5 | Closed. N3: read, not looked up again. |
+| D1, D2, D3 | In 13.2 and the header. The worker is right on D3: `par` has six values for a logistic curve and no mean or SD. |
+
+**S5.** I compared the store with the same code without it, and each biology row with a model that has only that row. All biology and selectivity curves and the walk are bit-identical in 22 models in which one of growth, its variability (CV and SD), M, maturity, length-weight, fecundity, sex ratio or weight changes in step 3; in one in which growth, variability, M, maturity and length-weight change at different steps (five rows); and in three in which M and maturity read mean length at age. The length bins are one table for the whole model and cannot change between steps.
+
+**My implementation again:** 120 random models agree to 5e-13, six gradients to 1e-9.
+
+**Tests changed on the branch.** In the files that existed: `test-engine-records.R`, the deviation map (N2: rows 2 to 5 instead of an entry with NA); `test-spec-299-cap.R`, "R29: one term per removal event" (catches 60, 30, 30, 4 instead of 20, 20, 8, 8; rates and penalties by hand instead of from the engine) and "R53: the factor and the catch not taken" (V and cap by hand). All three are stronger or follow a ruling. No other expected value was changed or removed. None is in `pr-draft.md` (G4).
+
+**Errors put in:** 22 in the changed parts, against `spec-299` and `engine-(walk|removal|curves|records)`. Not noticed: the three of G3; the four of S1 (G5, and removals left out of what the walk has not reached); an empty `par` of 0 (G7); M checked in the first biology only, which matters from stage 8. The other 13 are noticed.
+
+## Penalty on lost catch, second part (ba52831b)
+
+**No must-fix, no should-fix. L1 to L4 are closed.**
+
+* **Never below the exact rate:** 20,000 random events with 1 to 4 fleets, 1 or 2 partitions, selectivities down to 1e-300 and catches of 0. Smallest bound / exact - 1: -4e-16, rounding. Equal for one fleet to 4e-16. With V of 1 or more for every fleet it is above by 5e-8 at most, with V of 0.01 or more by 3e-5. In events with a fleet off the fish it was up to 2.4 times the exact rate, which only makes the charge on an impossible point larger.
+* **0 where the catch is taken:** the lost-catch part is exactly 0 from V = 1, the rate part 0 to rounding well below a rate of 1. The four bundled models, default preset, two points each: values bit-identical with and without both parts; gradients differ by 7e-15 relative at most.
+* **It pushes back in my cases.** 100 fish, a flat selectivity:
+
+  | Catch | Penalty on the fish | Smallest at any selectivity | d penalty / d log s at 1e-8 |
+  |---|---|---|---|
+  | 120 | 40.4 | 40.4 | -693 |
+  | 300 | 4,004 | 4,004 | -693 (was +58) |
+  | 1,000 | 81,018 | 81,018 | -693 (was +19,300) |
+
+  Small model with a catch of 1,000, 100 starts: logistic 100 take the catch (95 before), double Richards 95 (86 before). The other five of double Richards are the kind of (c) above.
+* **A collapsed stock.** The rate part now grows down to V = 1e-24 (1.6e20 at V = 1e-6, 1.6e56 at V = 0, catch 400) but stays finite. Fits from B0 of 300 down to 1e-6, penalised and Laplace, all reached the same optimum as with `hmax` in the penalty, without a warning.
+* **My implementation** with the bound: 250 random models agree to 4e-14, ten gradients to the precision of central differences.
+* **Tests changed:** the four in `test-spec-299-cap.R` and the one in `test-engine-walk.R` are those that `pr-draft.md` lists; the four move by about 1e-8 in the rate, as the rule says. In the author's own new file "both losses in one event add up" changed with the rule (1,002 to 13,717, right by hand). No other value was changed or removed.
+* **Errors put in:** 27. All 17 of the first list that still apply are noticed, L2 and L3 among them, and 8 of 10 in the bound. Nit: a guard of 1e-20 or 1e-30 in the bound passes (in the lost-catch term both were noticed).
+
+**For the rebase:** the two branches conflict in `R/engine-removal.R`, `R/engine-walk.R` and `ENGINE-SPEC.md`. Keep `N * (u * sel)` (S3). The check of a method's value should then cover `lost_penalty` too: one value per fleet when it is there; a shorter one would be reported as NA.
+
+Not run by me on either branch: the extended suite, R CMD check, captures, the other memory cases, timing.

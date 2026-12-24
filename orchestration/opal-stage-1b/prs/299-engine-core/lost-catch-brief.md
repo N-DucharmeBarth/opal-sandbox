@@ -27,3 +27,11 @@ Branch: `tmp-299-lost-catch`, from `299-engine-core` 6985d453, which stays froze
 in place of the rates with 1e-6 in the denominator. The **cap**, the harvest rates, the numbers and everything reported about the catch stay as they are. Reason: with the 1e-6 the rate falls to 0 with V. When the catch also exceeds the fish that the fleet can reach, moving the selectivity off the fish then lowers the total penalty: with 100 fish and a catch of 300 it is 4,004 on the fish and 731 at a selectivity of 1e-8, and the gradient pushes away, against the user's condition. With the rate above, the first part stays 4,004 at every level of the selectivity (it depends on its shape only), and the lost-catch term always adds to it.
 
 This is not double counting: the rate part says that the catch is more than the fish, whatever the selectivity finds; the lost part says that the fleet does not find them. A fleet with an ordinary V keeps its value: the two rates differ by 1e-6 / V in relative terms, and below the limit the penalty is exactly 0 in both. A fleet with a catch of 0 adds nothing.
+
+**Form chosen for the second part (2026-12-24).** The exact rate above needs the rates of every fleet at every age a second time: +20.7% tape on `io_yft`, +27.7% on `wcpo_bet`. The penalty reads this instead (+1.5% and +1.4%):
+
+    H_penalty = hmax + sum over fleets of catch * max(sel) * 1e-6 / ((V + 1e-24) * (V + 1e-6))
+
+`hmax` is the largest uncapped rate as now (1e-6 in the denominator), `max(sel)` the fleet's largest selectivity over ages and partitions, and the last factor is `1/(V + 1e-24) - 1/(V + 1e-6)` without the loss of digits. Each fleet's missing part is added at its own largest age, in place of the age where the sum is largest. So it equals the exact rule for one fleet, and is never below it for several. It is above it only where a fleet that finds almost no fish (V near 1e-6 or less) fishes other ages than the largest rate.
+
+This does not go against "statistics before speed": both forms are exactly 0 for a model that takes its catch, so no estimate depends on the choice. They differ only in how strongly an impossible trial point is charged. In the worker's trials both bring back the same number of starts.

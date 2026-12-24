@@ -1,6 +1,6 @@
 # #388: say when a fit has no (valid) standard errors
 
-Fork branch `388-no-standard-errors`, head 10f6a64, rebased onto `upstream/dev` abd9c282
+Fork branch `388-no-standard-errors`, head 17ff2ab1, rebased onto `upstream/dev` abd9c282
 (8b4d69c was on 59bd47ab; the only conflicts were in CONFIG-SPEC).
 
 ## The rule (user's decisions of 2026-12-24, relayed by the orchestrator)
@@ -62,11 +62,40 @@ FALSE)` on `B0` also re-centres its default prior (it says so): the objective
 differs by a constant (0.011 in the test), estimates and standard errors of the
 others do not. The new test compares estimates, not objectives.
 
-**Q1 (not switched on).** With the user. It slots into `opal_estimates()` beside
-`not_pd`, `held` and `failure`: one more flag in the blanking condition and one
-message; `.opal_estimates_hessian_pd()` already has the Hessian, the gradient and
-the non-held set for `max |solve(H, gradient)| / se`. For a given `sdreport`,
-`cov.fixed` and `gradient.fixed` give the same quantity without a Hessian.
+## Short of the optimum (Q1, the user's decision of 2026-12-24)
+
+No `se` when the largest Newton step over the parameters not held, each over its
+standard error, is more than 0.1, or a parameter is outside its bounds
+(`opal_estimates_not_optimum`). `study/distance.R` and `distance-results.txt`:
+
+| distance | points | SE over SE at the optimum |
+| --- | --- | --- |
+| <= 0.001 (every default and stored fit) | 45 | 1.00 |
+| 0.001 - 0.03 | 4 | 0.99 - 1.01 |
+| 0.03 - 0.1 (kept) | 9 | 0.82 - 1.26 (the 319-parameter io_yft fit; others 0.95 - 1.15) |
+| 0.1 - 0.3 | 10 | 0.62 - 4.9 |
+| 0.3 - 1 | 10 | 0.61 - 1.76 |
+| > 1 | 9 | 0.30 - 13 |
+
+The threshold is `.opal_estimates_max_distance`. 0.01 would hold the error to
+about 1% and lose no finished fit studied; put to the orchestrator.
+
+Fixtures: `spec348_sdreport()` now stands in for a finished fit (its gradient is
+0 except at a bound). With the true gradient of the configured start 7
+expectations of #348's tests were blanked; no expectation was edited, and one
+new test gives the stand-in its true gradient.
+
+## Second review (of 10f6a64c)
+
+The render workflow's commit (README) was dropped by the force-push. No refit is
+advised when no fixed effect would be left; deviations are named by `years` and
+`step_in_year`, other vector elements by `index`; the verb advice says to repeat
+`opal_update()` changes (the set-up record holds no map, so a changed model
+cannot be told reliably); random-effect SEs of an `ignore.parm.uncertainty`
+sdreport are kept and said to be conditional (orchestrator's ruling, the user
+may choose otherwise); a failing Hessian is named and held parameters still
+reported; no "run opal_check()" after an errored check; tests for the three
+untested `failed_on` reasons and the printed bound.
 
 ## Which fits lose their standard errors
 

@@ -13,7 +13,13 @@ why, if
 * a parameter is held at a bound (`opal_estimates_at_bound`; the rule behind
   `at_bound`). The message names the parameters and their bounds and says to fix
   them there and refit: with a configuration, in table units with
-  `parameter_values()`; without one, in engine values with `opal_update()`.
+  `parameter_values()`; without one, in engine values with `opal_update()`, or
+* the fit stopped short of its optimum, or a parameter is outside its bounds
+  (`opal_estimates_not_optimum`): the largest Newton step over the parameters
+  not held at a bound is more than 0.1 standard errors. It is an estimate from
+  the slope and curvature at the fitted point and does not detect another,
+  better minimum (`opal_multistart()`). Default and stored fits are far inside
+  it (at most 0.0004).
 
 It also says so when `RTMB::sdreport()` fails or gives nothing
 (`opal_estimates_no_se`), when the Hessian cannot be computed, and when the
@@ -33,10 +39,15 @@ Hessian and tested the same way. An `sdreport` you give is judged by its own
 `pdHess`, so on an unchecked, very flat fit a numerical Hessian can still show
 standard errors; run `opal_check()` to be sure.
 
-**One existing test changed.** `test-outputs-by-name.R`, "standard errors are at
-the fit's estimates...": its reference `sdreport()` now gets `hessian.fixed`,
-because a numerical Hessian is 1.7e-6 (relative) from the exact one. The
-expectation and tolerance are unchanged.
+**Existing tests.** No expectation changed; two set-ups did. The helper
+`spec348_sdreport()`, a stand-in for `sdreport()`, now has a zero gradient
+except at a bound, as a finished fit would: with the true gradient of the
+starting values the new rule rightly withholds the standard errors those tests
+of names, units and order look at (a new test checks that). And in
+`test-outputs-by-name.R`, "standard errors are at the fit's estimates...": its
+reference `sdreport()` now gets `hessian.fixed`, because a numerical Hessian is
+1.7e-6 (relative) from the exact one. The expectation and tolerance are
+unchanged.
 
 **Why.** At a point that is not a minimum `sdreport()` can still return ordinary
 looking values. At stopped or displaced fits, 2 to 62% of the finite ones were
@@ -54,12 +65,14 @@ bounds, until the parameter is fixed and the model refitted.
 - **Changed output:** `opal_estimates()` returns no standard error (every `se`
   `NA`) when the Hessian is not positive definite or a parameter is held at a
   bound, and says why (`opal_estimates_hessian`, `opal_estimates_at_bound`,
-  `opal_estimates_no_se`) (#388). Fix a parameter held at a bound and refit to
-  get the others'. `print()` of an object names why a fit check failed. A given
+  `opal_estimates_no_se`, `opal_estimates_not_optimum`) (#388). Fix a parameter held at a bound and refit to
+  get the others'. A fit short of its optimum or outside its bounds has none
+  either. `print()` of an object names why a fit check failed. A given
   `sdreport` of another fit is refused, and one made with
-  `ignore.parm.uncertainty = TRUE` no longer gives 0. Standard errors of good fits also change slightly, being from
-  the exact Hessian (quickstart: 0.9999 to 1.004). No fitted value changes. A failing `RTMB::sdreport()` no
-  longer stops it with an R error.
+  `ignore.parm.uncertainty = TRUE` no longer gives 0. Standard errors of good
+  fits also change slightly, being from the exact Hessian (quickstart: 0.9999
+  to 1.004). No fitted value changes. A failing `RTMB::sdreport()` no longer
+  stops it with an R error.
 
 ## Numerical impact
 

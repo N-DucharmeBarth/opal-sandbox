@@ -47,50 +47,90 @@ Expected: 4 chains x (500 + 1000) about 1 h; a Laplace fit with its Hessian abou
 
 ## Phase 2: results
 
-Interim (2026-12-24, 12:55 UTC); the longer run at sigma_R 0.6, the metric
-comparison and the simulated-data check are still running. Full results are on the
-fork branch `tmp-340-reference-results`.
+Full results are on the fork branch `tmp-340-reference-results`. Not yet final: the metric
+comparison.
 
-Terminal depletion is at the start of the last step. NUTS values are posterior
-means (SD), Laplace values bias corrected (delta-method SE), penalised values at the
-estimates.
+Terminal values are at the start of the last step (256). NUTS: posterior mean (SD). Laplace
+and penalised: estimate (delta-method SE); Laplace depletion is bias corrected, its B/B_MSY
+is not.
 
-| | B0 (1000 t) | depletion | sigma_R |
-| --- | --- | --- | --- |
-| penalised, b = 1 | 4422 | 0.279 | 0.6 fixed |
-| penalised, bias adjusted | 4052 | 0.304 | 0.6 fixed |
-| Laplace | 4150 | 0.307 (0.032) | 0.6 fixed |
-| NUTS (4 x 1000) | 4094 (290) | 0.302 (0.035) | 0.6 fixed |
-| penalised, bias adjusted | 3748 | 0.324 | 0.345 fixed |
-| Laplace | 3815 | 0.325 (0.032) | 0.345 (log SE 0.104) |
-| NUTS (4 x 1000) | 3769 (212) | 0.319 (0.033) | 0.346 (0.037) |
+| | B0 (1000 t) | depletion | MSY (1000 t per quarter) | U_MSY | B/B_MSY | sigma_R |
+| --- | --- | --- | --- | --- | --- | --- |
+| penalised, b = 1 | 4422 (320) | 0.279 (0.032) | 160.9 (11.4) | 0.178 (0.005) | 1.044 (0.120) | 0.6 fixed |
+| penalised, bias adjusted | 4052 (293) | 0.304 (0.035) | 147.4 (10.4) | 0.178 (0.005) | 1.139 (0.131) | 0.6 fixed |
+| Laplace | 4150 (306) | 0.307 (0.032) | 150.8 (10.9) | 0.177 (0.005) | 1.053 (0.121) | 0.6 fixed |
+| NUTS (4 x 1500) | 4110 (302) | 0.303 (0.034) | 150.5 (10.7) | 0.173 (0.005) | 1.133 (0.130) | 0.6 fixed |
+| penalised, bias adjusted | 3748 (218) | 0.324 (0.033) | 136.5 (7.7) | 0.177 (0.005) | 1.191 (0.125) | 0.345 fixed |
+| Laplace | 3815 (227) | 0.325 (0.032) | 138.8 (8.0) | 0.177 (0.005) | 1.121 (0.118) | 0.345 (0.036) |
+| NUTS (4 x 1000) | 3769 (212) | 0.319 (0.033) | 138.3 (7.4) | 0.173 (0.005) | 1.171 (0.123) | 0.346 (0.037) |
 
-* No parameter is at a bound in any optimised fit, and no draw reaches the harvest
-  cap. SparseNUTS does not report non-finite evaluations.
+* The largest gap to NUTS is U_MSY, 0.8 posterior SD for the penalised and Laplace fits
+  alike.
+* No parameter is at a bound in any optimised fit, and no draw of the three NUTS runs
+  above and `nuts-fixed` reaches the harvest cap (largest harvest rate 0.40). SparseNUTS
+  does not report non-finite evaluations. 89% of the draws of `nuts-fixed` have at least
+  one selectivity parameter outside the optimiser's bounds of -7 to 7 (sampled without
+  bounds).
 * sigma_R from the starts 0.4 and 0.9: same optimum (objective 14132.991855, largest
   parameter difference 8e-9).
 * The sigma_R prior moves log sigma_R by 0.06 SE (0.3452 with, 0.3431 without), log
   B0 by 0.008 SE and depletion by 0.004 SE.
 * A Laplace fit's derived quantities need `sdreport(bias.correct = TRUE)`. At the mode
-  of the deviations depletion is 0.281 (sigma_R 0.6); corrected 0.307; NUTS 0.302.
+  of the deviations depletion is 0.281 (sigma_R 0.6); corrected 0.307; NUTS 0.303.
   Draws from the joint normal approximation are no substitute (mean 0.346).
-* NUTS, sigma_R 0.6: 98 divergent transitions in 4000 (2.5%); U_MSY misses the limits
-  (R-hat 1.013, bulk ESS 389), so the run is being repeated with adapt_delta 0.98 and
-  4 x 1500 draws. NUTS, sigma_R estimated (adapt_delta 0.95): 31 divergent (0.8%), all
-  main quantities within the limits (lowest bulk ESS 482, U_MSY).
-* A few selectivity parameters mix poorly (R-hat to 1.08, bulk ESS from 42): two
-  selectivity shapes fit about equally well. B0 and depletion differ little between
-  them (4.10 against 4.14 million t; 0.302 against 0.298).
+
+**Convergence, worst main quantity (U_MSY each time)**
+
+| Run | adapt_delta | R-hat | bulk ESS | divergent |
+| --- | --- | --- | --- | --- |
+| nuts-fixed, 4 x 1000 | 0.90 | 1.013 | 389 | 98 (2.5%) |
+| nuts-fixed-long, 4 x 1500 | 0.98 | 1.004 | 774 | 20 (0.3%) |
+| nuts-estimated, 4 x 1000 | 0.95 | 1.006 | 482 | 31 (0.8%) |
+
+`nuts-fixed` misses the limits, so `nuts-fixed-long` is the reference. A few selectivity
+parameters mix poorly (long run: R-hat to 1.015, bulk ESS from 186; sigma_R estimated: 1.030,
+85): two selectivity shapes fit about equally well. B0 and depletion differ little between them
+(4.10 against 4.14 million t; 0.302 against 0.298). E-BFMI is 0.93 or more, and 0.47 to 0.49
+with sigma_R estimated.
+
+**Laplace check.** 120 data sets simulated at the Laplace estimates (4 seeds, about 40 min on 4
+cores). Mean gradient of all 55 fixed effects, prior part removed: p = 0.27. Control on the
+joint density, which has no approximation: p = 0.24. Implied bias: log B0 0.01 SE (Monte Carlo
+error 0.09), log sigma_R 0.08 (0.09), largest of any parameter 0.22 (0.08, a selectivity
+parameter).
+
+**Metric comparison.** Being completed with equal lengths (4 x 1000 draws, sigma_R 0.6, no
+bounds). First indication: opal's default (`metric = "stan"`) works well on this model when it
+is started correctly and without bounds (4 x 150 draws after 500 warm-up: R-hat at most 1.015,
+lowest bulk ESS 253). An earlier run with bounds started at the wrong place (finding 1) and says
+nothing about the metric; it is kept as `metric-stan-wrong-starts`.
+
+**Test.** `test-io-yft-random-effects.R` (extended): 50 s on the idle machine, 11 expectations.
+Fails (4 expectations) when the recruitment bias factor is 0.49 instead of 0.5, and when sigma_R
+is dropped from the normalising constant of the deviations' prior.
 
 ### Findings about opal, for possible issues
 
-1. `simulate()` returns no length data at all when one fleet's samples are switched off
+1. **`opal_mcmc()` starts the chains in the wrong place when the object has finite bounds,
+   which is its default (`metric = "stan"`, `init = "auto"`).** SparseNUTS and StanEstimators
+   take starting values on the unbounded (logit) scale when bounds are given; `opal_mcmc()`
+   passes natural values. Here log B0 = 15.30 with bounds 0 and 22 started at 21.999995 =
+   22 plogis(15.30), B0 about 3.6 billion t, and no chain reached the posterior in 300
+   iterations. A two-parameter RTMB model without opal shows the same (start 15, first draw
+   21.99999; 14.9 when the start is converted; 15.1 without bounds), also for
+   `init = "last.par.best"`. Converting the starts with
+   `qlogis((p - lower) / (upper - lower))` is not a fix: StanEstimators also evaluates the
+   model at the values as they are, which gives NaN here, and the run stops. What works is to
+   sample without bounds (#365 proposes that). Seen with SparseNUTS 1.0.2 and StanEstimators
+   0.4.0. Not checked: stored posteriors made with the default, such as those of the projection
+   articles; a long warm-up may recover.
+2. `simulate()` returns no length data at all when one fleet's samples are switched off
    (`use = FALSE`): RTMB drops a data vector that is simulated only in part, with no
    message.
-2. `RTMB::checkConsistency()` in its fast mode stops on an opal object with priors: it
+3. `RTMB::checkConsistency()` in its fast mode stops on an opal object with priors: it
    puts the observations in front of the parameters, and opal finds the parameter of a
    prior by its position.
-3. The Laplace build of 256 deviations needs `TMB::config(tmbad.sparse_hessian_compress
+4. The Laplace build of 256 deviations needs `TMB::config(tmbad.sparse_hessian_compress
    = 1)` (1.45 GB instead of over 14 GB); opal does not set it.
 
-The script works around all three; none is changed in opal here.
+The script works around all four; none is changed in opal here.

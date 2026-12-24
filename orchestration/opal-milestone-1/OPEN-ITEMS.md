@@ -13,7 +13,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | #351 (not urgent): a fleet whose selectivity finds almost no fish loses its catch without a penalty under the default preset. Proposed: the penalty covers it; until then #299 reports it | 1b orchestrator, 2026-12-24 | decided and in #351 |
 | **#388, the limit** (user's starting point 0.1). Just inside a limit, on the five largest models: 0.06 has up to 19% of the standard errors more than 10% off (worst 4.8 times), 0.03 up to 7%, 0.01 up to 2% (worst 1.7 times), 0.003 0.1%. No finished fit studied loses its standard errors at any of them (all at 0.0002 or less). Risk of 0.01: weakly informed random-effects fits (noise of the Laplace gradient) or a nearly singular model could lose them; none here to test. **Proposed: 0.01** | #388 notes, `study/` | decided, number and texts changed |
 | #388: random effects keep standard errors that leave out the fixed effects' uncertainty when the user asks for them (`ignore.parm.uncertainty = TRUE`), with a message (my ruling 2026-12-24) | `prs/388-no-standard-errors/review-2.md`, 4 | user has seen it |
-| #340: prior on sigma_R in the reference fits: lognormal, centre 0.6, SD 1 on the log scale (worker's default, in use) | `prs/340-random-effects-reference/` | user has seen it |
+| #340: prior on sigma_R in the reference fits: lognormal, centre 0.6, SD 1 on the log scale. It moves sigma_R by 0.06 and B0 by 0.008 standard errors, so the choice hardly matters | `prs/340-random-effects-reference/` | user has seen it |
 
 ## With the top-level orchestrator
 
@@ -40,6 +40,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | SS3 converter and its guide say that opal's Dirichlet-multinomial has its constant on the predictions only | with #300 | in the guide |
 | #379's message "the default prior moved" is about 300 characters and comes once per `parameter_values()` call: 34 of them on the swordfish build hide the bias messages. Proposed: one short line per call | `replication/summary.md`, second pass | branch `prior-moved-message` (clean-up worker, 2026-12-24) merged |
 | A model ported from a fit without bias adjustment: nothing says that the estimated deviations keep an adjustment of 1 (albacore 14312 against 5785 at the old estimates) | same | the stage 1b rules for b (ENGINE-SPEC R33 to R36) cover it, or a sentence in the porting help |
+| Found by #340 on today's engine: (1) `simulate()` returns no length data at all when one fleet's samples are switched off, without a message; (2) `RTMB::checkConsistency()` in fast mode stops on an opal object with priors, because a prior's parameter is found by position; (3) opal does not set the Hessian compression that a Laplace fit of 256 deviations needs (1.45 GB instead of over 14 GB). Check each against ENGINE-SPEC and #363; (1) is a silent loss: message or fix also in 0.2.x? | `prs/340-random-effects-reference/notes.md` | each in an issue or the specification |
 
 ## With the 0.2.4 orchestrator
 

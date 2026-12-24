@@ -110,6 +110,7 @@ strictly held parameter was found.
 
 * Full suite, two parallel parts: 127 files, 17,026 expectations, 0 failures,
   29 skipped.
-* `R CMD check`: see below.
+* `R CMD check` (vignettes not built: the R `quarto` package is not installed
+  here): tests OK, 0 errors, 0 warnings, 2 notes, neither from this change.
 * Help rebuilt with roxygen. Memory benchmarks not run: no change to building or
   fitting.

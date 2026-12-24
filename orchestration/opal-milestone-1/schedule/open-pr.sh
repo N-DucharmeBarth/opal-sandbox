@@ -18,6 +18,7 @@ case "${1:-}" in
   peak-memory-gate) b=peak-memory-gate; j=$M1;;
   388) b=388-no-standard-errors; j=$M1;;
   stage-1a-cleanup) b=stage-1a-cleanup; j=$M1;;
+  credit) b=credit-borrowed-work; j=$M1; d=credit-audit;;
   380) b=380-truncate-warning; j=$M024;;
   320) b=320-article-named-outputs; j=$M1; d=320-article;;
   *) echo "say which: 297, 298, 320, 348, 379, 380"; exit 1;;

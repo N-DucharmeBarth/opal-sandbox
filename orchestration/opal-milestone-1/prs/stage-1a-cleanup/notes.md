@@ -23,11 +23,11 @@ Same machine, each file alone, installed package (`before` is 59bd47ab).
 | File | Seconds before / after | Expectations before / after | CI seconds on `dev` |
 | --- | --- | --- | --- |
 | `test-selectivity-units.R` | 221 / 65 | 142 / 142 | 177 |
-| `test-setup-start-messages.R` | 134 / 75 | 406 / 407 | 141 |
-| `test-truncate-tails.R` | 68 / 14 | 67 / 68 | 77 |
+| `test-setup-start-messages.R` | 134 / 82 | 406 / 414 | 141 |
+| `test-truncate-tails.R` | 68 / 18 | 67 / 72 | 77 |
 
 **Not certain to be under 60 s in CI:** the first two. CI over local has been
-0.8 to 1.1 here, so about 50 to 70 and 60 to 80 s. What is left is mostly two
+0.8 to 1.1 here, so about 50 to 70 and 65 to 90 s. What is left is mostly two
 tapes of a quarterly model in each (age selectivity; io_yft start), which the
 public path needs. Going lower needs a hack (skipping `opal_build()` in the
 fixture) or a rebuilt legacy io_yft on fewer years; neither was done.

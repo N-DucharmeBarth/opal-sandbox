@@ -99,10 +99,11 @@ joint density, which has no approximation: p = 0.24. Implied bias: log B0 0.01 S
 error 0.09), log sigma_R 0.08 (0.09), largest of any parameter 0.22 (0.08, a selectivity
 parameter).
 
-**Metric comparison.** Being repeated. The first run of opal's default (`metric = "stan"` with
-bounds) started at the wrong place (finding 1) and says nothing about the metric; it is kept as
-`metric-stan-wrong-starts`. The diagonal metric from the Hessian had 119 effective draws of
-U_MSY in 600, too few to compare with the dense one, and is run longer.
+**Metric comparison.** Being completed with equal lengths (4 x 1000 draws, sigma_R 0.6, no
+bounds). First indication: opal's default (`metric = "stan"`) works well on this model when it
+is started correctly and without bounds (4 x 150 draws after 500 warm-up: R-hat at most 1.015,
+lowest bulk ESS 253). An earlier run with bounds started at the wrong place (finding 1) and says
+nothing about the metric; it is kept as `metric-stan-wrong-starts`.
 
 **Test.** `test-io-yft-random-effects.R` (extended): 50 s on the idle machine, 11 expectations.
 Fails (4 expectations) when the recruitment bias factor is 0.49 instead of 0.5, and when sigma_R
@@ -117,7 +118,9 @@ is dropped from the normalising constant of the deviations' prior.
    22 plogis(15.30), B0 about 3.6 billion t, and no chain reached the posterior in 300
    iterations. A two-parameter RTMB model without opal shows the same (start 15, first draw
    21.99999; 14.9 when the start is converted; 15.1 without bounds), also for
-   `init = "last.par.best"`. Fix: convert with `qlogis((p - lower) / (upper - lower))`, or
+   `init = "last.par.best"`. Converting the starts with
+   `qlogis((p - lower) / (upper - lower))` is not a fix: StanEstimators also evaluates the
+   model at the values as they are, which gives NaN here, and the run stops. What works is to
    sample without bounds (#365 proposes that). Seen with SparseNUTS 1.0.2 and StanEstimators
    0.4.0. Not checked: stored posteriors made with the default, such as those of the projection
    articles; a long warm-up may recover.

@@ -1148,3 +1148,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 USER: the index-residuals fix goes into 0.2.4. Sent to the 0.2.4 orchestrator.
 - 2026-12-24 USER: incomplete model years stay, with a warning (A). Sent to the 1b orchestrator for CONFIG-SPEC 4.2.
 - 2026-12-24 USER: B0 without the youngest age class (A); fish spawning in the step they recruit into would be odd, rare, and shorter steps deal with it. Sent to the 1b orchestrator for R23 and DESIGN section 9.
+- 2026-12-24 USER: projections and get_cor_pairs() with a parameter at a bound, or a Hessian that is not positive definite: stop with a message (A); refitting is fine when a model is not well determined. Issue draft 42 updated; built with #310.

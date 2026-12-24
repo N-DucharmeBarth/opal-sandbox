@@ -18,7 +18,7 @@ invert the whole Hessian, including parameters held at a bound:
 of order 4 is not positive"; `get_cor_pairs()` returns a data frame of `NA`
 rows with a warning.
 
-**Proposed.** As in #388: stop with a classed error naming the held parameters,
+**Decided (2026-12-24).** As in #388: stop with a classed error naming the held parameters,
 or the Hessian, and the ways out. `get_cor_pairs()` needs the bounds (an
 argument, or an `opal_obj`).
 

@@ -137,4 +137,6 @@ memory cases and the article renders were not repeated at this head.
   from which all recruitment deviation rows were removed by hand.
 * G4: semicolon added in the PR text.
 * Silent-changes, spec-379 and catalogue files pass; documentation regenerated. R CMD check at
-  this head: running.
+  this head (`--no-manual --ignore-vignettes`, `_R_CHECK_FORCE_SUGGESTS_=false`): 0 errors,
+  0 warnings, 2 NOTEs; its tests 15930 pass, 0 fail, 212 skips, 44 warnings. The two-part full
+  suite, memory cases and article renders were not repeated after 5d471bdb.

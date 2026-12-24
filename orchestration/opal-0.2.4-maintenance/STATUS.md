@@ -260,6 +260,10 @@ Points for the reviewer: (a) the index call keeps RTMB's default first and repea
 **2026-12-24: Gemini findings fixed, `tmp-024-osa-index` d3bab2d8.** Sweep over every count: wrong in 58 of 64 cases on 8d4e4465, 0 after. A stream whose residuals all fail is blank with reasons.
 **DECISION: the index does not use `method = "cdf"`** (against the triage, reported to the parent): ordinary residuals are wrong where the index error is small next to the random effect (exact 0.5 comes out as 0.70 at an error of 0.2, 1.34 at 0.02; reproduced, `prs/osa-random-effects/check-cdf-ordinary.R`). Permanent home: comment above `.opal_osa_index()` and a test. Reviewer (own sweep), full suite and R CMD check running on d3bab2d8.
 
+**2026-12-24: small observation errors tested** (afdec32b, tests and help, local). Index: right to 8.3e-6, both sides of the switch at 2. Counts: Laplace error up to 0.009 at SD 1 and 0.031 at SD 2 on the logit, first bin of the first sample only; stated in the help. Dirichlet: at a concentration of thousands with a strong random effect an ordinary residual can be blank (up to 12 of 72 in a small model at 20,000; 0 of 96 in an opal model), because RTMB's unused mean integral fails; no wrong finite value.
+**DECISION: a blank Dirichlet residual is not called an extreme outlier**, but "could not be calculated: an extreme outlier, or a failure of the integration", because the two cannot be told apart. Permanent home: help of `opal_osa()`.
+For the new engine (#300 / the issue): Dirichlet by longer walks until two agree (23 of 31 blanks recovered, errors below 0.001); a failed inner optimisation inside a walk is reachable in a small model (1.3 for -0.34).
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

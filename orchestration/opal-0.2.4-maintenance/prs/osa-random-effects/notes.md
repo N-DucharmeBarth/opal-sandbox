@@ -207,6 +207,28 @@ to 2 are bit-identical; those up to 3.5 change by at most 2.6e-5.
   The reviewer's checks used the first kind.
 * The Dirichlet's unused mean integral is inside RTMB; not a few lines.
 
+## Data that say much more than the random effects (tests only, afdec32b, not pushed)
+
+* Index, y ~ N(u, sd), u ~ N(0, 1), sd 0.02, 0.2, 0.5, exact z from -6 to 15, also 1.9, 1.99,
+  2.01, 2.1 on both sides: error at most 8.3e-6 up to 2 and 1e-13 above. RTMB's default walk and the walk
+  of 30 agree within 8.3e-6 up to 3, so there is no jump at the switch.
+* Compositions, 3 bins, random effect moving the logits of neighbouring bins by SD 0.5, 1 and 2,
+  200 and 2000 fish or concentration, against a grid (twice as fine: changes below 1e-10). Largest
+  error: SD 0.5: 0.002; SD 1: 0.009; SD 2: 0.031. Almost only in the first bin of the first
+  sample, where the random effect is not known yet; elsewhere mostly below 0.001. Large
+  residuals (-6 to -30) agree within 0.001.
+* **Dirichlet, blank ordinary residuals.** With a concentration of thousands and a strong random
+  effect, RTMB's third integral (the mean, which nobody uses) meets a point where the inner
+  optimisation fails, and the residual is lost although its own two integrals are right. Random
+  data sets, 72 residuals each, blank ones: concentration 200: 0 (SD 1), 1 (SD 2); 2000: 0, 6;
+  20,000: 9, 12. With SD 0.17: none. In the toy model the reason was often "extreme
+  outlier", which is wrong; its prediction is not at the fitted random effect, opal's is. In
+  the opal example with a concentration of 12,000 and sigma_R 0.4 and 1: 0 of 96 blank.
+  A cure was tried in a script, not built: the index's method (longer walks until two agree) for the
+  blank ones only. It gave 23 of 31 back, all within 0.001. The other 8 (SD 2) stayed blank:
+  the longer walks meet failed optimisations there and give finite wrong values (1.3 to 2.5
+  for -0.3 to 0.3), which do not agree with each other. This is M2, reached in a toy model.
+
 ## Time
 
 Opakapaka, `rdev_y` random, 1197 residuals, loaded machine. **No full run was seen to its

@@ -239,6 +239,11 @@ devlog entry. These rules prevent a repeat.
   enough, since that test may share code with what it checks (Gemini on #298,
   2026-12-24). Every table and column a change makes gets one deliberate break
   that a hand-worked test must catch.
+* **Check a numerical method at the edges of its range before recommending it**,
+  against a known answer: for approximations over random effects, small and large
+  observation error against the random effect; for counts, every value of a small
+  case (2026-12-24, #393: a residual method that three checks called exact was
+  wrong where the index error was small).
 * A kickoff brief names the binding rules (this file, the job's README, both
   design documents and `OPEN-ITEMS.md`) instead of restating some of them.
 

@@ -245,3 +245,10 @@ Branches `mid-content-3` (25dc083c), `mid-docs-3`; trial 720b171a (`tmp-main-int
 * `R/bias-adjustment.R`: #298 gives `.opal_setup_message_bias_adjustment()` the new engine's inputs (`.opal_bias_engine_inputs()`); ours protects the computation with `.opal_informing()`. Both kept.
 * `dev/CONFIG-SPEC.md`: #298's row `setup_parameter_unused` and our text of `setup_bias_adjustment`.
 * **Not a text conflict (second pair of eyes):** `.opal_bias_has_prior()` built the runtime data, which stops for the new engine's inputs (no length grid); `.opal_informing()` hid that, so the message on the bias adjustment was lost. It now reads the priors directly (`prior_mapped_only` only matters for elements that the map fixes, which do not count), and `.opal_bias_engine_inputs()` passes the priors' lambdas and the lambda of all priors. `test-engine-inputs.R` found it; a case with `weights(cfg, "prior", lambda = 0)` is added to `test-bias-adjustment-config.R`.
+
+## 12. Rebase onto dev 3a12ea7d (PR 405), orchestrator, 2026-12-24
+
+Branches `mid-content-4`, `mid-docs-4`; trial 132939a5, with 1fe78a25 as the release. The tests of the second Gemini review (1fe78a25) are ported.
+
+* `R/bias-adjustment.R`: #298 part 2 reads the recruitment adjustment from the `settlement` table and drops `cfg`; our protection and the priors' lambdas are kept on top.
+* `dev/DESIGN.md` section 9: dev now has its own rows for the decisions of #377, #380 and #384. Dev's rows are kept and ours dropped, except the row on the version scheme (0.2.9000, 0.2.9001, 0.3.0), which dev did not have. What only our dropped rows said: `opal_tune_sigma_r()` returns a fit with sigma_R fixed at the answer, or says that there is none, and the counts of the 600 simulated data sets; the bias of B0 at 5, 15 and 30% of the fish outside; fits mark a user's own form, keep a fingerprint of its function, and opal never runs code stored in a file.

@@ -10,7 +10,7 @@ Under the legacy preset it reproduces 0.2.0 on the four bundled models, apart fr
 * **The penalty on catch that cannot be taken** reads that same rate. 0.2.0 reads the sum of the fleets' rates, which can pass 1 although every age has fish left. The legacy preset keeps the 0.2.0 rule.
 * **The youngest age class does not count in spawning output** under the default preset, neither in B0 nor later (decided 2026-12-24). This is a change of rule. 0.2.0 counts it in B0 but takes later spawning output before recruits arrive, so an unfished stock whose youngest class spawns settles below B0. If the bundled models used the default preset, numbers at age would change by 1.2e-7 at most and spawning output by 4e-8. The legacy preset keeps the 0.2.0 rule. From #301 on, `opal_setup()` will say when more than 0.1% of the spawning output is left out, and stop when no other class spawns.
 * **Catch not taken** is reported by fleet and step: the catch in the data minus the catch that the model takes, whether the cap cuts it or the fleet finds almost no fish that it selects. The message to the user comes with #301.
-* **A new form** of growth, natural mortality or recruitment needs a function and an entry in the form registry; the engine has no list of forms (#384). A user's own script cannot make that entry yet (#305, #384): until then the registry is inside the package. The engine stops, and names the form, when its function returns a curve of the wrong length or, for growth and stock-recruit, lacks a value that the engine uses. A stock-recruit form may leave out B0, alpha and beta, which are only reported.
+* **A new form** of growth, natural mortality or recruitment needs a function and an entry in the form registry; the engine has no list of forms (#384). A user's own script cannot make that entry yet (#305, #384): until then the registry is inside the package. The engine stops, and names the form, when its function returns a curve of the wrong length, a matrix or a list or, for growth and stock-recruit, lacks a value that the engine uses. A stock-recruit form may leave out B0, alpha and beta, which are only reported.
 
 To review, read the commits in order:
 
@@ -43,6 +43,19 @@ Please check these in particular:
 * **The gradient where the cap acts** has a kink if a second fleet catches only some of the ages that tie for the largest rate. There the tests ask only for finite values.
 * **The default penalty does not see catch that is lost to the 1e-6**, so an optimiser can move a selectivity off all fish at no cost. It stays reported. Whether the penalty should read it is an open point of #351.
 
+## NOT YET IN THE BRANCH: fixes of the last review
+
+*(Text for when `tmp-299-gemini-fixes` is added. The first point goes to the top, as it changes what `opal_setup()` accepts.)*
+
+* **`opal_setup()` checks natural mortality at every age.** It must be above 0 at the last age, for every form, and finite and not below 0 at the others. Two cases passed before: a single value of 0 without a `basis`, which on `dev` stops later when the model is built, and a negative value at a younger age, which runs on `dev`. No bundled model is affected.
+* A step without a recruitment deviation has a deviation of 0; its recruitment was NA.
+* Maturity and fecundity with no age in common have their own message (given from #301 on).
+* What a catch method or a form returns is checked at every event, with its dimensions and types.
+* A walk over some of the steps gives NA for what it did not reach.
+* Each curve is calculated once per version, also when biology changes by step.
+
+On the four bundled models value, gradient and every reported value are bit-identical to before these fixes, and building the walk's tape takes 3% to 5% longer.
+
 ## NOT YET IN THE BRANCH: penalty on catch that finds no fish
 
 *(Text for when `tmp-299-lost-catch` is added, after the Gemini fixes. It replaces the point "The default penalty does not see catch that is lost to the 1e-6" above.)*
@@ -64,7 +77,7 @@ Please check these in particular:
   | `wcpo_bet` | 3.8% | 5.1% | 9.1% |
 
   The first and last columns are relative to no cap, the second to the cap alone. The limit of 5% in R28 was set for the cap alone.
-* **Four expected values changed** in `test-spec-299-cap.R`, because the rate in the penalty has 1e-24 where it had 1e-6. The rate itself changes by 1e-8 or less:
+* **Four expected values changed** in `test-spec-299-cap.R`, because the rate in the penalty has 1e-24 where it had 1e-6. The rate itself changes by about 1e-8:
   * "R29: the engine takes each eps from the options";
   * "R26/R53: a cap on two overlapping fleets" (63.0010000000 to 63.0010010335);
   * "R26: the largest rate is over ages, with the numbers over partitions";

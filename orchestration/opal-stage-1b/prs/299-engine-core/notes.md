@@ -111,6 +111,94 @@ Starts that take the catch, 20 ages, a composition, `nlminb()` (of 100; random r
 
 Tests of `tmp-299-lost-catch-tests-3` (25219be8): all hold for the exact rule. For the bound two of the new expectations do not: "two fleets, one off the fish, both on the same age" (4.4%) and "a cap on two overlapping fleets" (1.6e-8 against a tolerance of 1e-8).
 
+## Audit of settings and input fields
+
+Every setting and input field that the code of #299 reads. "Test": does a hand-worked test use a value other than the default, or in which a mistake would show? Found by replacing the read by its default, one at a time (71 changes, at ba52831b), and running the hand-worked tests until one failed. The tests of `tmp-299-gemini-tests` were then run on those that no test had noticed. "Trial": my own, against the author's reference walk or an equal model; all agree to rounding unless stated. **No fault found; one limit, on units, below.**
+
+| Setting or field | Read in | Test | Trial |
+|---|---|---|---|
+| `cap_eps`, `catch_penalty_eps` (both penalties) | removal | yes | 0.05 and 0.3 |
+| `penalty_reads` (both penalties) | removal | yes | `sum_of_rates` |
+| `catch_method` | walk | no: there is one method; the tests pass others as a function | |
+| `mass_units`, `count_units` | not read: the tables are converted (#298) | no | t against kg, fish against thousands: rates differ by 3e-7 and 3e-10, from the 1e-6 (limit below) |
+| `in_weight` of catch and index | removal, walk, report | yes | |
+| tolerance of R53 | removal | yes | |
+| `initial_f_pulses`; smooth floor | initial state | yes | |
+| `initial_removals`: source, selectivity | initial state | yes | initial F as constants; rows reversed |
+| `initial_removals`: position of F | initial state | only with the Gemini tests | rows reversed |
+| `initial_ages`: class, bias | initial state | yes | rows reversed |
+| `initial_ages`: position of the deviation | initial state | only with the Gemini tests | rows reversed |
+| `settlement`: step, set, share, bias, deviation, event | walk | yes | two rows with shares 0.3 and 0.7; rows reversed |
+| `settlement`: spawning record | walk | only with the Gemini tests | one step earlier |
+| `deviation_map`: r0, weight, row, column | walk | yes | weight 2; no entries, one entry less, rows reversed, on the tape |
+| `sigma_r` in both bias terms | initial state, walk | yes; for initial ages only through equality with 0.2.0 | |
+| `events`: order, ids, `fished`, fraction of survival | walk | yes | ids 17, 27, ...; index just before, at and after a catch at 0.4 (at the same time it sees the fish before the catch) |
+| `events`: biology of survival | walk | yes | |
+| `events`: biology of the walk and of the report | walk | only with the Gemini tests | |
+| `events`: start of an interval that a removal owns | walk | **no** (all start at 0) | a removal that owns 0.25 to 1: right |
+| Survival factors, 12 digits of the interval | walk | **no** (a coarser rounding is not noticed) | 1/3 and 0.33333 have their own factors |
+| Position of a spawning record | walk | no: equal to the order in every full walk | |
+| `removals`: order of rows, event, fleet, accumulator | walk, report | yes | reversed within and across events |
+| `index_records`: selectivity, the 1e-6 | walk | yes | |
+| `accumulators`: selectivity | walk | only with the Gemini tests | |
+| `spawning_classes` | curves, setup | yes | |
+| First age: selectivity, K multipliers | curves | yes | `min_age` 0, 2, 3 |
+| First age: biology; first age of growth; `growth_plus_group` | curves | only with the Gemini tests | |
+| `dt` | not read: rates and ages are per step (#298) | yes, a quarterly model | 0.5 and 0.25 |
+| `year_start_month` | not read (#298) | no | 4, with all months 3 later: the same model |
+| `versions`: order; `basis` | curves | yes | versions in another order |
+| `version_values`: position | curves | yes | rows reversed |
+| `version_values`: order of `index` | curves | only with the Gemini tests | rows reversed |
+| Options of a form | curves | only with the Gemini tests | |
+| Length bins: edges, midpoints | curves | yes | other width and start: 0.2% |
+| Length bins of unequal width | curves | **no** | first bin twice as wide: the key equals `pnorm()` by hand |
+| `biology`: growth and variability, length-weight, sex ratio, spawning potential | curves | yes | |
+| `biology`: selectivity by row | curves | only with the Gemini tests | |
+| `biology`: which row step 1 uses | initial state, setup | **no** (always row 1) | rows of `biology` swapped: identical |
+| Partitions and sets | walk, initial state | yes | three partitions equal one |
+| Tables without rows, with one row, two age classes | all | yes | also on the tape |
+
+**For the author**, the four "no" in bold: an owning removal that starts after 0, two intervals that differ in the fifth digit, unequal length bins, and a `biology` table whose first row is not that of step 1. The first needs a method that owns its interval, which stage 1b does not have.
+
+**Limit: the 1e-6 has no unit.** The harvest rate, index quantity, R53 and the penalty on lost catch use a fixed 1e-6 in units of the model (kg x thousands = t by default). With `mass_units = "t"` the unit is 1,000 t. A small stock then loses more to it. The same small model, in kg and in t:
+
+| Unfished spawning stock | Rates differ by | Penalty on lost catch, kg / t | Rows of R53, kg / t |
+|---|---|---|---|
+| B0 = 861 | 3e-7 | 0 / 0 | 0 / 0 |
+| B0 = 1 | 3e-4 | 0 / 5e-4 | 0 / 10 |
+| B0 = 0.05 | 6e-3 | 1e-7 / 0.21 | 10 / 10 |
+
+So R53 lists a fleet that has less than about one unit, whatever that is, and the penalty stops being exactly 0 there. 0.2.0 has the same 1e-6 in the rate. Harmless with the default units (1 t); not with t x thousands. *Proposed:* a row for #351, whether the 1e-6 becomes relative or setup names a stock that is small in its units. Not changed.
+
+## Fixes of the Gemini review (`tmp-299-gemini-fixes`, from 6985d453)
+
+One commit per finding; the rows of N4 and D share the commits named. The author's tests (3d30c822) are on top, unchanged, and pass; no error pattern had to change. The lost-catch commits are not in.
+
+| Finding | Commit | What it does |
+|---|---|---|
+| B1 | f2acfb22 | M at age from the curves at the starting values, every form and biology: above 0 at the last age, elsewhere finite and not below 0. The second part is new for vectors too: M of -0.1 at a younger age passed setup before |
+| S1 | b53b489b | Index quantities, spawning output, compositions, recruits, cap and penalty by event keep their full length, NA where not walked. `numbers` still has the walked steps only, as documented and tested |
+| S2 | 8d69ac70 | Internal error |
+| S3 | cbff3e79 | Every event: one element per fleet, dimensions of `N`, one cap, one penalty |
+| S4 | a6305d4f | Empty `par`; a matrix, a list, several values of R0 or no functions are refused |
+| N1 | 2a68481f | Own message, also under `"all"`; id `setup_parameter_value` |
+| N2 | bb888a9f | No entry in the map; one expectation of my test in `test-engine-records.R` changed with it |
+| N4, N5 | 08266ed1, 8d0fbf91 | |
+| D1, D2, D3 | 7167202b | Rows in 13.2; header |
+| N3 | 284ad733 | |
+| S5 | 86560883 | Once per version, and per growth curve where a form may read mean length (every biology form gets it, and the engine cannot know which reads it) |
+
+* **B1 on `dev` (a53ae269):** the same configuration (one value of M, no basis) passes setup, with 0, -0.1 and also 0.2. Building the model then stops: "M has length 1, which matches neither n_age (6) nor n_len (9)". So no fit was wrong; the new engine is the first to run it.
+* **D3: the review is wrong.** `par` of a form with slots has one element per slot and no mean and SD after them (checked with a form of two slots: length 2). What a form's author has to know is the scale: a location is `(value - mean(x)) / sd(x)`, a width `log(value / sd(x))`. The header says that.
+* **S3, a trap of RTMB:** on the tape `x * N` loses the dimensions of `N` when both have the same length (one partition), `N * x` keeps them. Catch at age was a plain vector there, harmless. The product now has `N` first; the header says so for users' methods.
+* **S3, cost:** 0.1 ms per event with 16 fleets.
+* **S5, S3 together, four models, both presets, two points:** value, gradient and every reported value bit-identical to 6985d453. Tape: the same length, but for one operation on `opal_baseline` (the first tape of a session, see "First tape under `load_all()`"). They have one biology row each. Five small models, four of them with two rows: identical too, tape included; RTMB had already merged the repeated operations.
+* **Time to build the walk's tape** (s, before S3 / after S5): Opakapaka 0.19 / 0.20, `io_yft` 1.17 / 1.21, `opal_baseline` 1.26 / 1.31, `wcpo_bet` 1.21 / 1.26. With 40 biology rows on two keys, the tape of the curves: 95 / 23 ms.
+* **N3, checked at Crossref** (authors, year, title, volume, pages): Fournier et al. 1990 and 1998, Kim, Schnute, Richards (last page is 301, corrected), Maunder et al. 2018, Methot and Wetzel, Thorson et al., Thygesen et al., Trijoulet et al. By a web search only: Candy 2008, Methot and Taylor 2011 (both match). In the source code of Stock Synthesis: SD at age (`SS_ALK.tpl`), growth (`SS_biofxn.tpl`), `Comp_logL_Dirichlet`. Issue 7 of kaskr/adcomp read: it has `posfun` and the smooth forms.
+* **N3, not checked:** Mace and Doonan (1988), a report that I could not find online; Maunder (2025), unpublished; Beverton and Holt (1957), found only as the reprint of 1993; Baranov (1918), known only from secondary sources. The text of the papers behind a paywall was not read, Kim (2026) among them.
+* **SD at age below 0 with `growth_variability = "cv"`** (note of the author): with L1 = 30, L2 = 60, A1 = 2 and CVs of 0.05 and 0.6, the class of 15 cm has an SD of -3.4. Setup says nothing. The key divides by its own sum, so the class gets exactly the key of +3.4 (to 2e-12); value and gradient are finite. The function is that of 0.2.0. Row in 13.2, for #384.
+* **Tests run, no failures:** engine-walk, -curves, -removal, -inputs, -records, extended -equality, spec-298 (records, tables), spec-299 (engine, cap, gemini, steps, findings), form-registry, opal-setup, its fuzz, catalogue and start messages, config-biology. `test-spec-299-gemini.R` gives one warning of its own, at line 242 (`longer object length`): for the author. Not run: full suite, R CMD check, captures.
+
 ## Two findings on #298 part 1, the engine's side
 
 Now in part 1 (rebase): the rounding of `first_age`, and the sets of partitions. What follows is the state before.

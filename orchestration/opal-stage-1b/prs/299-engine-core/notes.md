@@ -36,7 +36,7 @@ Catch in `io_yft`: 4.3e-16. A single number is the larger of the two points. The
 
 ## Tape, time, memory (Q3)
 
-@@BENCH@@
+Being measured; to follow.
 
 ## Do the tests notice errors?
 

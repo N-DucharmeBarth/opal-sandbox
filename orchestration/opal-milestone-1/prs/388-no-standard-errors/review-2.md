@@ -161,3 +161,72 @@ So the third is now caught in one file instead of three. Without breaks, all six
 1 (README commit): gone. 2, 3 (as a sentence), 4 (kept, with a message, by ruling), 5 and the nits: done. The cause of 1 is still on `dev`: `README.Rmd` has no credits.
 
 Not repeated: the full suite and `R CMD check`. Scripts: `study/review-2/` (`pre6.R`, `Y0.R`, `Z1.R`, `Z2.R`, `breaks6.R`, `run6.R`, `run6o.R`).
+
+# Pass 3: `1bfaf3a7` (`tmp-388-limit-001`)
+
+**Verdict: go.** No finding on what the function returns. Finding 1 is the usage line; the others are small. The findings of pass 2 are dealt with, except that the limit itself is still not pinned (finding 2).
+
+## Findings
+
+### 1. Should fix: `?opal_estimates` shows an internal name
+
+The usage line, `args(opal_estimates)` and an editor's hint all show `max_distance = .opal_estimates_max_distance`. A user cannot look that up: evaluating it gives "object not found".
+
+Best way: write the number in the signature and derive the constant from it. opal already does this for the gradient tolerance (`formals(opal_check)$gradient_tolerance`, `R/bias-adjustment.R`, `R/opal-estimates.R`).
+
+```r
+opal_estimates <- function(fit, cfg = NULL, sdreport = NULL, max_distance = 0.01) {
+...
+.opal_estimates_max_distance <- formals(opal_estimates)$max_distance
+```
+
+Tried on a copy: it installs, roxygen writes `opal_estimates(fit, cfg = NULL, sdreport = NULL, max_distance = 0.01)`, the constant is 0.01, and the optimum test file passes except for the one expectation that asks for the internal name (`quote(.opal_estimates_max_distance)`). The number in the prose of the help and in CONFIG-SPEC stays written out, as it is now.
+
+### 2. Nit: the user's number is not pinned
+
+All tests take the limit from the constant, so they pass with 0.005 or 0.045 in its place. With finding 1, change that one expectation to `expect_identical(formals(opal_estimates)$max_distance, 0.01)`: it then guards the decision.
+
+### 3. Nit: two conditions of the option are untested
+
+Behaviour is right in both (table below), but the tests pass without them. One fit that is both held at a bound and short covers both:
+
+* the message must not offer `max_distance` when it would not help (`option`);
+* no override warning when nothing is shown (`option &&` before the warning).
+
+### 4. Nit: the printed value depends on two R options
+
+`format(value)` follows `options(OutDec = ",")`, giving `max_distance = 0,05`, which does not run, and `options(digits = 1)`, which can round down to a value that is too small (60 of 200). `format(value, digits = 15, decimal.mark = ".")` avoids both. With R's defaults the value worked for all 3012 distances tried, from 0.01 to 1e8, and is at most 10% above the distance.
+
+### 5. Nit: PR text
+
+The NEWS entry and the description do not name `opal_estimates_conditional_se`, and the description says of `ignore.parm.uncertainty = TRUE` only that fixed effects get `NA`, not that the random effects keep theirs, with a message. NEWS does not name the class of the new warning.
+
+## For information
+
+* **0.01 does not bound the error of a parameter the data say almost nothing about.** In the small test model `log_B0` has a standard error of 35.5 on the log scale. At a distance of 0.0058 `opal_estimates()` gives 50.6 for it (1.42 times) with no message; after 4 iterations, at 0.0037, 1.25 times. The help says "nearly all", which is right, and the worker's figures for larger models agree with it (at 0.01, at most 1.8% of standard errors were more than 10% off). Both values say "not estimated", so I would not change the limit for this.
+* **With `rdev_y` random, the quickstart does not pass `opal_check()` after the advice** (largest gradient 0.0017, limit 0.001), but neither does its default `opal_fit()` (0.0011). The advice does bring the standard errors back (127 of 127). Not caused by this PR.
+
+## What was checked
+
+| Case | At 0.01 | With `max_distance = Inf` |
+| --- | --- | --- |
+| Short (0.05), computed or given `sdreport` | `NA`, names `max_distance = 0.05`, which works | shown, with the warning |
+| Short, random effects, computed or given | `NA` | 3 of 3 shown, with the warning |
+| Short, random effects, `ignore.parm.uncertainty = TRUE` | `NA` | random effects shown, with the warning and the conditional message |
+| Short, fixed effects only, `ignore.parm.uncertainty = TRUE` | `NA` | `NA`, `no_se`, no warning |
+| Hessian indefinite, or singular | `NA`, option not named | `NA`, no warning |
+| Held at a bound; held and short | `NA`, option not named | `NA`, no warning |
+| Outside its bounds | `NA`, option not named | `NA` (the PR's test) |
+| Hessian cannot be computed; current check ended in an error; covariance `NaN` | `NA`, option not named | `NA`, no warning |
+| `sdreport = FALSE` | | no message, no warning |
+
+* **Values of `max_distance`:** -1, -Inf, `NA`, `NaN`, a vector, an empty vector, text, `TRUE`, a list, `NULL` and a date are refused with `opal_estimates_argument`. 0 is allowed and withholds everything, even at the optimum (it says 3e-13 short). `1L` works.
+* **Within 0.01:** no warning, whatever `max_distance` is.
+* **The sentence for a passed check** appears only with a current, passed check: not without a check, with a failed one or with a stale one. It is reachable with `opal_check()`'s defaults (`log_B0` moved by 0.5: gradient 0.0003).
+* **Positional calls** with up to three arguments behave as before; the new argument is last.
+* **The continue advice (pass 2, finding 1):** quickstart stopped after 10, 20 and 40 iterations now converges, passes the check and has 127 of 127 standard errors.
+* **`test-outputs-by-name.R`:** the two cases (without and with random effects) now compare finite numbers. When I made `opal_estimates()` take its values at the better point, the test failed, as it should.
+* **Tests on this head:** optimum 23 tests, 116 expectations; advice 18, 65; main 24, 157; outputs by name 45, 189; no failure. Of 10 deliberate breaks of the new code 6 are caught: no warning, warning always, value rounded down, argument check, sentence for any check, option overriding a parameter at a bound. Not caught: the two limits (finding 2) and the two conditions (finding 3).
+* **Help, CONFIG-SPEC, NEWS and PR text** agree with the code apart from finding 5. CONFIG-SPEC's rows now match the messages.
+
+Not repeated: the full suite and `R CMD check`. Scripts: `study/review-2/` (`pre7.R`, `V1.R` to `V5.R`, `T7.R`).

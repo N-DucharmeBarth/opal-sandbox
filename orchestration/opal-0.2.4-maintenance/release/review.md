@@ -193,3 +193,53 @@ The full suite, the extended tests and R CMD check (as asked), `roxygenise()`, t
 * **NEWS:** the entry and the class in the table are right.
 
 Not run: the full suite and R CMD check (running elsewhere), `roxygenise()`. Scripts: `/tmp/claude-0/s/191430816612/scratchpad/r5/t380/` (`pf.R`).
+
+---
+
+# Fifth check: the fixes of the Gemini review, `tmp-024-gemini-fixes` at 3cd56619 (`8012cb8d..3cd56619`), and the help text 4a63d2f2
+
+**Verdict: good to release. No blocker, no result differs, nothing that ran with 0.2.3 stops.** Y1 is worth fixing before the release, because a class name is hard to change later. Y2 to Y5 can wait.
+
+## Findings
+
+**Y1 (small, fix before the release). One class now has two meanings.** `opal_bias_adjust_random` is the new name of the warning (adjustment below 1, or above 1/m). It was already the class of the *error* with which `methot_taylor_ramp()` and `opal_bias_adjust()` refuse a fit with random effects (`R/bias-adjustment.R:99` and `:713`). `tryCatch(..., opal_bias_adjust_random = )` around `opal_bias_adjust()` catches both. NEWS says "Each new warning has a class of its own". Both are new since 0.2.3, so a rename costs nothing now, for example the error to `opal_bias_adjust_random_effects`. `tests/testthat/test-bias-adjustment.R:107-108` name the error's class.
+Reproduce: `tryCatch(opal_bias_adjust(fit_with_random_rdev), opal_bias_adjust_random = class)` gives `"opal_bias_adjust_random" "opal_condition" "error" "condition"`.
+
+**Y2 (minor, not new in this diff). "Below 1" is also said where another lambda is on the deviations.** With `lambdas$rec = L`, the prior variance of a deviation is `sigma_R^2 / (L m)`, so the right adjustment is `1 / (L m)`. For `L = 2` and `b = 0.5` (right) opal warns and asks for 1; for `L = 2` and `b = 1` (too high) it says nothing. The new "above" part is limited to a lambda of 1; the "below" part is not. The simple way out is the same limit for both. The general way is to compare with `1 / (L m)`. The help limits its statement to a lambda of 1, so it is right. The same holds for a prior in `data$priors` on the deviations, which neither part looks at.
+Reproduce: `opal_example_inputs()`, `rdev_y` free and random, `data$lambdas <- list(rec = 2)`, `data$bias_adj_y <- rep(0.5, 12)`, `opal_fit()`.
+
+**Y3 (nit). A rounded 1/m warns.** The tolerance is 1e-8, so `b = 0.333` for three shared steps gives "Bias adjustment below 1 ... mean 0.333". A tolerance of about 0.01 would do.
+
+**Y4 (nit). Two odd inputs on which the no-catch check is silent although the model fits them.** (a) `first_yr` or `first_yr_catch` as a 1x1 matrix, an array or a `ts`; `as.vector()` would do. (b) The Dirichlet-multinomial with `lf_n_fi` set to `NULL`, where the likelihood reads only `lf_n_int_fi`. `prep_lf_data()` makes neither.
+
+**Y5 (nit). Text.** `release/news-draft.md` still has the old class `opal_bias_adjust_below_one` (lines 96 and 106) and the old description. If the GitHub release text is made from it, copy NEWS.md instead. In opal the old class name is gone; only the internal function names keep "below_one". One line of NEWS.md is overlong ("about such an object, which cannot be built, and ...").
+
+## The questions
+
+1. **Nothing stops, no result differs.** 2,679 short fits of altered `opal_example_inputs()` with 0.2.3 and with this head: 47 data fields and the map, about 30 changes each (character, fraction, factor, logical, names, class, list, data frame, repeated, reversed, NA, negative, 0, removed, `NULL`, complex, matrix, array, date, Inf, huge, one value, empty, `ts`, `I()`, raw, hexmode), for three likelihoods and shared random deviations. 1,616 run in both with identical objective and optimum, 1,057 fail in both, 0 fail only in 0.2.4, and 6 run only in 0.2.4 (`len_lower`, `len_upper` or `len_mid` absent). No warning other than opal's new ones differs.
+2. **No silence on good data.** Among the 1,622 that run, the no-catch warning is missing only where the change removes its cause, for a data frame as catch, and for Y4. `.opal_informing()` lets interrupts through and hides only errors and warnings of the check itself. The user's own code does not run inside it.
+3. **Subscripts.** Against the flat predictions in the model's report (`lf_pred_row`): 600 random models with fractional steps, lambdas of 0, removal switches 0 to 2, samples of size 0 and a later first year of catch. The number of samples agrees in all 600 (105 of them with such samples). Factors, logicals, negatives, 0 and NA are in the sweep above. A step of 1e9 costs no time or memory.
+4. **`.opal_fishery_fitted()`** agrees with the likelihood for each switch and lambda in those 600 models. An unreadable field counts as fitted, so at worst it warns too much; the likelihood itself fails for a switch of NA.
+5. **The 1/m rule is right.** The recruitment prior counts each copy, so a deviation that m steps share has variance `sigma_R^2 / m`. Drawing six pairs with that variance (4,000 draws, `sigma_R` 0.4) gives mean recruitment of 0.954 of the deterministic value for `b = 1` (theory 0.961, Monte Carlo error about 0.005) and 1.001 for `b = 1/2`. Partly shared groups, fixed elements and shared initial deviations get the right m. Deviations that are not shared, or are penalised, do not get the new part, so an ordinary annual model does not. The branch's own test covers the bundled models; I read it but did not repeat it.
+6. **`opal_bias_adjust()`.** A converted legacy fit whose optimum is 1e-10 or 9e-9 outside a lower or an upper bound is refitted. The result lies inside the bounds, and building, fitting, updating, multistart, jitter, saving and `opal_read(rebuild = TRUE)` work, also with an empty cache. `opal_profile()` works too; at the upper bound it refuses profile values beyond the bound, as it should. The workspace and catch warnings come once per call, not once per refit. For adjustments that are all 0 and priors of weight 0 I read the code and the new tests and found nothing wrong; I did not test them separately.
+7. **NEWS and help** agree with the behaviour, apart from Y1 and Y2. Reading, converting or saving a legacy fit now gives the workspace warning once. `opal_from_fit()` followed by `opal_fit()` gives it twice, because these are two calls.
+
+**4a63d2f2 (help of `opal_profile()` and `opal_mcmc()`): true for this branch.** `do_dynamics()` takes `sum_F <- sum(F_f)` over all fleets of the time step, whatever ages they catch, and penalises `1 - sum_F` with `posfun()`. When `log_B0` is lowered, the penalty starts while the largest harvest rate at age is still 0.88 (`opal_baseline`) or 0.73 (`opal_example_inputs()`). I did not reproduce the figures of the commit message (109 and 0.49 for a shift of 0.05): at the bundled starting values and at my fit of `opal_baseline_data` the penalty is 0 for that shift. They are not in the help.
+
+## Comparison with 0.2.3
+
+| What | Result |
+| --- | --- |
+| Bundled models and stored fits | identical, except that the version notice names 0.2.4; `mcmc_fit` and `opaka_mcmc_fit` are refused by both with the same error |
+| 237 altered models (149 opaka, 88 small) | 225 the same; 12 (length grid absent or `NULL`) failed and now build |
+| 2,679 altered inputs, short fits | 1,616 identical, 1,057 fail in both, 6 now run, 0 newly fail |
+| Default fits, profile, multistart, grid, OSA, projection | identical apart from times and version fields; the `include` column of `opal_osa()` as in NEWS (1,476 to 1,284) |
+| `prep_lf_data()`, `prep_wf_data()`: 1,500 random and 165 odd inputs | identical |
+| 3,000 more `prep_*` calls, against the stored run of my #380 check, not against 0.2.3 | identical |
+
+The remaining differences are the new warnings, and calls with `options(warn = 2)` or `tryCatch(warning = )` that stop at them, as NEWS says. One run of the sweep hung in 0.2.3; the same inputs passed when repeated, and 0.2.4 did not hang.
+
+Not run: the full suite and R CMD check (running elsewhere), `roxygenise()`, the vignettes, a real MCMC sampler, and any code at 4a63d2f2 (text only). Scripts: `/tmp/claude-0/s/191430816612/scratchpad/r5/g4/` (`g.R` and `gc.R` sweep, `t.R` and `t1.R` checks, `st.R` 1/m, `pp.R` penalty).
+
+**Addendum, a582724a (read only, nothing run): right and complete.** Y1 to Y3 are fixed: the class `opal_bias_adjust_value` is used in the code, NEWS and all tests of the warning, `opal_bias_adjust_random` remains only for the error, a lambda other than 1 (`rec` or `init_rec`) skips both directions, and 0.333 for three steps is accepted.
+18306387 has the same diff as 4a63d2f2, without the figures I could not reproduce. Y4 stays open as a nit, as decided.

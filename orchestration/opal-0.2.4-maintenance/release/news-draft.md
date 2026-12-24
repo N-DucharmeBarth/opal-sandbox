@@ -93,7 +93,7 @@ warning has a class of its own:
 
 | Class | Warning about |
 | --- | --- |
-| `opal_bias_adjust_below_one` | an adjustment below 1 with random or sampled deviations |
+| `opal_bias_adjust_value` | an adjustment below 1 with random or sampled deviations |
 | `opal_composition_no_catch` | composition samples in steps without catch |
 | `opal_data_catch_invalid` | NA, NaN or infinite observed catch |
 | `opal_data_length_grid_workspace` | length vectors read from the workspace |
@@ -103,7 +103,7 @@ warning has a class of its own:
 To accept one of them and keep the others, name its class:
 
 ```r
-fit <- suppressWarnings(opal_mcmc(fit), classes = "opal_bias_adjust_below_one")
+fit <- suppressWarnings(opal_mcmc(fit), classes = "opal_bias_adjust_value")
 ```
 
 The note of `opal_check()` is a message of class `opal_init_bias_adj_default`

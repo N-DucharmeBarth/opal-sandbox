@@ -15,6 +15,7 @@ Fixes #338, #349, #356, #357, #358, #359, #368 and #369 on `main`. They are alre
 | A warning when `tails = "truncate"` meets fish outside the size range, for direct `prep_lf_data()` / `prep_wf_data()` calls | #380 (stays open) | branch `380-truncate-warning` |
 | Messages on invalid catch, and recovery advice for stored objects | #338 | three points of PR 346, by hand |
 | Help sentences: shared deviations (1/m), `sigma_R` in penalised fits, sample sizes in `simulate()` | #377 | this branch |
+| Fixes from the Gemini review of this branch: the new checks only inform and never stop a fit; a warning for shared random deviations with an adjustment above 1/m; help on the penalty for infeasible catch in `opal_profile()` and `opal_mcmc()` | #359, #368, #369, #380, #351 | this branch |
 
 The first three are cherry-picks (`-m 1 -x`) with a release-only commit that adapts them to `main`: `main` has no `opal_setup()` or `opal_config()`, so their messages and tests are left out.
 
@@ -24,13 +25,13 @@ The first three are cherry-picks (`-m 1 -x`) with a release-only commit that ada
 - Length vectors that are missing from the list but are variables in the workspace are still used, now with a warning.
 - A stored object with `-Inf` catch still builds and fits, now with a warning. The refusal comes with 0.3.0.
 
-**Stored fits.** #356 changed the text of `opal_model()`, and so its checksum, but not its results. `main` accepts the earlier checksum, so fits stored by earlier versions read without a warning about it. The checksum depends on the line ends of the system; both forms are accepted, but this was not tried on Windows itself.
+**Stored fits.** #356 changed the text of `opal_model()`, and so its checksum, but not its results. `main` accepts the earlier checksum, so fits stored by earlier versions read without a warning about it. The checksum depends on the line ends of the system; both forms are accepted. The Gemini review confirmed this on Windows 11.
 
 **Known limits, unchanged from 0.2.3.** The Dirichlet-multinomial still rounds to whole counts; the new engine will not by default (#300). `tails = "truncate"` still drops predicted but not observed fish outside the bin limits; it now warns (#380). A penalised fit still underestimates `sigma_R` when it is estimated; the help says so (#377).
 
 ## Numerical impact
 
-None. Against installed 0.2.3, at f06ac44b: objective, gradient and report of the bundled models, the stored fits, default fits, and 1,665 random or odd inputs to `prep_lf_data()` and `prep_wf_data()` are identical. The two commits after it add the `truncate` warning and the version; 3,000 further random inputs, and objective, gradient and report of Opakapaka, are identical before and after the warning. The only differences: data lists without a length grid now build, and `include` in the `opal_osa()` table (#349).
+None. Against installed 0.2.3, objective, gradient and report of the bundled models, the stored fits, default fits, profile, multistart, grid and projection, and 1,665 random or odd inputs to `prep_lf_data()` and `prep_wf_data()` are identical (at 3cd56619; the two commits after it change the text and the conditions of one warning, and help). Of 2,679 altered models and inputs, 1,616 give identical short fits, 1,057 fail in both versions, 6 failed and now run, and none stops that ran before. The only differences: new warnings, data lists without a length grid now build, and `include` in the `opal_osa()` table (#349).
 
 - [x] No change to model output
 - [ ] Changes model output (described above)
@@ -39,10 +40,10 @@ None. Against installed 0.2.3, at f06ac44b: objective, gradient and report of th
 
 R 4.6.2, Linux.
 
-- Full suite at 8012cb8d, with `NOT_CRAN=true` and the extended tests: 6,940 expectations passed, 0 failed, 4 skipped (two self-tests, a benchmark, and one that needs an installed package).
-- R CMD check at 8012cb8d, with tests, without manual and vignettes: 0 errors, 0 warnings, and the 2 NOTEs of `main` (hidden files; `head` and `tail` not imported).
-- One independent Claude review of the whole branch, with follow-up checks of every later change; every finding is fixed or answered. A Gemini review of the whole release: @GEMINI@.
-- Not run: the self-tests, the benchmark (this pull request runs its smoke comparison), vignettes, Windows and macOS.
+- Full suite at a582724a, with `NOT_CRAN=true` and the extended tests: @N@ expectations passed, 0 failed, 4 skipped (two self-tests, a benchmark, and one that needs an installed package).
+- R CMD check at a582724a, with tests, without manual and vignettes: 0 errors, 0 warnings, and the 2 NOTEs of `main` (hidden files; `head` and `tail` not imported).
+- One independent Claude review of the whole branch, with follow-up checks of every later change; every finding is fixed or answered. A Gemini review of the whole release at 8012cb8d, on Windows 11: no number differs; one blocking finding (a new check could stop `opal_fit()` on a time step that is not a whole number), three to fix and six small ones, all fixed with tests and checked by the first reviewer.
+- Not run: the self-tests, the benchmark (this pull request runs its smoke comparison), vignettes, macOS. On Windows only the runs of the Gemini review.
 
 ## Checklist
 

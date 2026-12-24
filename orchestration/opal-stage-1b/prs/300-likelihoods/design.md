@@ -24,7 +24,7 @@ Words used: *n* is the sample size the likelihood uses, after `n_cap` and `var_a
 | Statistics before speed | An optimised form equals the plain form | 2026-12-22 | R30, R55 | Plain forms first, kept in the tests |
 | Dirichlet with empty bins | Likelihood, default constant and `add_to_comp` unchanged; setup message; pooling is left to the user. Residuals of bins with a concentration below 1e-4 blank, with the reason | 2026-12-24 | here and STATUS; to 13.2 and CONFIG-SPEC's messages in the documentation commit | Q1 |
 | Residual of a sample with n below 1 | None, and the user is told. From 1 up: the nearest whole number | 2026-12-24 | here and STATUS; to R7 and 13.2 | Section 4.3; count samples, not cells |
-| Weights in simulation and residuals | **Open** | | 13.2 | Q3 |
+| Weights (lambda) in simulation and residuals | Followed: SD / sqrt(lambda) for normal terms, n x lambda fish for the multinomial. Dirichlet and DM unweighted, with a warning that names them. Lambda 0: no residual, simulated unweighted with a warning | 2026-12-24 | here and STATUS; to 13.2 in the documentation commit, and #363 | Section 5, "Weights" |
 
 **Where the spec and the records differ, or something is missing.** These five are corrected in ENGINE-SPEC in #300's documentation commit and listed one by one in its PR text.
 
@@ -192,7 +192,11 @@ Without random effects: seconds. With them, one residual is about 25 evaluations
 * **What follows from a random size.** The n of a simulated sample is the sum of its fish, not the n of the fit, and changes between simulations. #363 writes that sum as the sample's n, and `n_cap` NA and `var_adjust` 1 in the simulated configuration, or setup would apply both a second time. A refit then weighs the sample by the fish it has. A Dirichlet sample has no fish to round: it keeps the n of the fit. Under the legacy preset the DM's n is whole already, so nothing changes for it.
 * **A sample with 0 fish in one simulation** gives no term in that refit. **[proposed]** #363 keeps its rows with counts of 0, so that every simulated data set has the same rows; setup makes no record for it, as for any sample without fish. Refits of one model can then differ in their number of records. When all samples of a fleet are empty, its selectivity rests on priors only: `opal_simulate()` says so.
 * **Dirichlet:** a gamma draw of 0 becomes the smallest positive number; a message when a concentration is below 0.01.
-* **Weights:** Q3.
+* **Weights** (decided on 2026-12-24; the same in residuals).
+  * *Order for a multinomial sample:* `n_cap`, then `var_adjust`, then lambda; only then the rounding: at random in simulation, to the nearest whole number in residuals, where a size n x lambda below 1 has no residual. A sample of 3 with lambda 0.3 is 0.9 fish and has none; one of 0.5 with lambda 4 is 2 fish and has them. Lambdas above 1 need no other rule.
+  * *Normal terms:* index, recruitment and initial deviations, with SD / sqrt(lambda). As a function of the data, lambda times the log density of a normal is that of a normal with this SD, plus a constant. The fit itself keeps lambda times the term: with an *estimated* SD the two differ in the weight of `log(SD)`, so only simulation and residuals, where the SD is at its estimate, use the replaced SD.
+  * *Dirichlet and DM:* unweighted. In a fit with random effects their residuals then come from a build in which the random effects see the unweighted samples; the warning covers this.
+  * *A simulated configuration* (#363) has lambda 1 for a term whose weight is already in its data (SD or n written as used), or the weight would count twice in the refit. **[proposed]**
 * **Random effects:** drawn first, where their density is evaluated, then used by the walk. In a small model their SD was 0.60 to 0.61 for 0.6 **[ran: simulation-mixed]**. A fixed element of a random vector must keep its value; #300 reads that from the map (section 7, gap 4). A prior on a random deviation: setup refuses (default); under legacy the fit stays and simulation stops with an error.
 
 ## 6. Numerics on the tape
@@ -292,6 +296,7 @@ The help of `opal_osa()` says why, and that residuals of a few fish are coarse; 
 In 0.2.x fits without random effects ignore it and fits with them half follow it, both with a warning.
 
 * A (**default**, the spec's proposal, extended to residuals): follow the weight where the weighted term is a known distribution: SD / `sqrt(lambda)` for normal terms, n x lambda fish for the multinomial (rounded by the rule of Q2). Dirichlet and DM: unweighted, with a warning. A weight of 0: no residual, and simulated unweighted with a warning.
+* **Decided on 2026-12-24: A.**
 * B: ignore it everywhere, with a warning. A test found refits of such data to have half the SD that the fit reports (0.14 against 0.28) **[recorded]**.
 
 **Q4. Residuals of fits with random effects take hours: what is the default?**

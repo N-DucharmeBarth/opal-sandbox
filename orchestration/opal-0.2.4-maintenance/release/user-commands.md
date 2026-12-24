@@ -1,5 +1,7 @@
 # Commands for the user, release 0.2.4
 
+**Replaced on 2026-12-24** by one script, `orchestration/opal-milestone-1/schedule/release-0.2.4.sh` on the branch claude/opal-milestone-1-orchestrator. Do not run steps 1 to 4 as well.
+
 In one terminal, in this order. `gh` is logged in as N-DucharmeBarth-NOAA; in a Codespace run `unset GITHUB_TOKEN && gh auth login` first. Git Bash on Windows works.
 
 **1. Update the text of pull request 392.** The text is final for 1fe78a25; the command stops if a placeholder is left.

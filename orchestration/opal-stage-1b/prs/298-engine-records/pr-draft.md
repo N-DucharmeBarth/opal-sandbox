@@ -7,7 +7,7 @@
 Models still run on the 0.2.0 engine, and no model that ran before changes. What a user can notice:
 
 * **Model years that do not start in January now take annual data rows.** `opal_setup()` used to stop (`opal_stage_year_start`). An annual index or composition row belongs to the model year that contains the middle of its calendar year; annual catch is split by months. The 0.2.0 engine runs these models already. It takes every observation at the start of its step, so an annual index lies 9 months before its midpoint with an October start (6 with January).
-* **A warning about incomplete model years** (`opal_config_years_incomplete`). `opal_config()` takes the first and last model year from the data. With annual catch and a start other than January, both hold only part of a year's catch. Their harvest rate is then too low, and spawning biomass can seem to recover at the end. The warning names the years and gives the `first_year` and `last_year` that leave them out. It covers monthly and seasonal catch too. The default years do not change.
+* **A warning about incomplete model years** (`opal_config_years_incomplete`). `opal_config()` takes the first and last model year from the data. With annual catch and a start other than January, both hold only part of a year's catch. Their harvest rate is then too low, and spawning biomass can seem to recover at the end. The warning names the years and gives the `first_year` and `last_year` that leave them out. It covers monthly and seasonal catch too. The default years do not change (decided by the user, 2026-12-24).
 * **Weight compositions without the settings `weight_bin_start`, `weight_bin_width` and `weight_bin_count` pass setup.** Only the 0.2.0 engine needs these settings, so `opal_obj()` stops for such a model until the new engine is there, and setup says so. The legacy preset still needs them.
 * **The message on the start of model years** (`opal_config_year_start`) now counts the observations that move to the next model year (index rows and composition samples). It also counted catch rows, which are split by month instead.
 * **A catch interval with a method that takes the catch at one instant** is now named as such (`opal_setup_catch_interval`) instead of as something for a later stage.
@@ -21,24 +21,27 @@ Please check these in particular:
 * **The size range now applies to every sample**, as `CONFIG-SPEC.md` section 5.2 says. 0.2.0 ignores `min_size` and `max_size`, without a message, for samples whose bins are not the model's. A default-preset model with such samples and a size range will therefore change with #301. A sample bin that lies partly inside the range is kept whole, because its fish cannot be divided.
 * **Weight compositions with fish heavier than the weight grid** also change with #301 under the default preset: the new tables put these predicted fish in the last bin, 0.2.0 in none.
 * **Samples in a step without catch.** Under the default preset they will be compared with the numbers at age times selectivity, not with a flat composition. Setup does not say this yet of a model that `opal_obj()` runs, because it is not true there until #301.
-* **The tests compare the tables with the 0.2.0 inputs**, which other code makes from the same configuration. Both use the same functions for catch by step, for units and for rounding counts, so an error there would not show.
+* **The tests compare the tables with the 0.2.0 inputs**, which other code makes from the same configuration. Both use the same functions for catch by step, for units and for rounding counts, so an error there would show only in the tests with values worked out by hand.
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, at 004241a8 on part 1 (fb360819). "Before" is `dev` 59bd47ab, so the comparisons cover both parts. Three commits came after:
+**Checked** on Linux with R 4.6.2. The head is b6dc0dab, on part 1 (fe93a767), which is on `dev` abd9c282. "Before" is `dev`, so the comparisons cover both parts.
 
-* 6a66c6ee skips the search for incomplete years when both years are given. The five affected test files and the 8 memory cases passed on it.
-* 4ee830d4 changes when the warning about incomplete model years is given and which years it suggests; 9d7311a5 changes documents only. At 9d7311a5, `test-opal-config.R` (242 checks), `test-opal-setup-catalogue.R` (15), `test-spec-298-records.R` (32) and `test-spec-298-state.R` (85) pass, the memory case `opaka_setup` allocates the same as before, and `document()` changes nothing. The full suite, R CMD check, captures and reference tests were not run again.
-
-The other results, at 004241a8:
-
-* **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 22,603 checks passed. Four tests were skipped: the benchmark (its memory cases ran separately, below), the two Opakapaka simulation self-tests, which have their own switch, and one that runs only in R CMD check.
-* **R CMD check** (no vignettes, no manual): 0 errors, 0 warnings, 2 NOTEs (`.renvignore`, and `head` and `tail` without their package), as before.
+* **Tests:** 142 of the 144 test files, each on its own: 25,367 checks, 0 failures, 19 skipped. The other two are the reference and the memory tests below. 84 files ran on the final code. The other 58, the captures and the reference tests ran on 22d67ea9, before the last rebase. After it came only tests and a default for one argument of an internal function, which `opal_setup()` does not use.
+* **Not run at this commit:** the extended tests other than the reference tests, and R CMD check. At 004241a8, before the last changes and the rebase, they gave 0 failures (22,603 checks passed) and 0 errors, 0 warnings, 2 NOTEs (`.renvignore`, and `head` and `tail` without their package).
 * **Same output as before:** 9,963 of 9,966 captures of tables, messages, engine inputs and objectives are identical. The other three are messages of setup: Opakapaka with cessation growth and a first reference age of 0 now stops (part 1), and the message about `fraction_end` on index and composition rows is reworded (two captures).
 * **Reference tests against opal 0.2.1:** all four models reproduce it (Opakapaka, IO YFT, opal_baseline, WCPO BET).
-* **Swordfish B7 and albacore M3**, converted with their case-study scripts: every table of both parts equals the 0.2.0 inputs to 1e-12.
-* **Do the tests notice errors?** 18 errors were put into the new code one at a time; the new tests found each one. One needed a test that was then added. Four more tests, in `test-spec-298-records.R`, are by a separate author, who wrote them from the specification.
-* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass, and no object grows. `opaka_setup` allocates 15.73 MB, 7.7% more than the committed baseline; the gate is 10%. `dev` is at 15.48 MB and part 1 at 15.65 MB.
+* **Swordfish B7 and albacore M3**, converted with their case-study scripts: every table of both parts equals the 0.2.0 inputs to 1e-12 (at 004241a8).
+* **Hand-worked tests:** `test-spec-298-records.R` is by a separate author, who wrote it from the specification. All of it is in, except for these expectations, which we changed or removed:
+  * "R12: unedited catch rows follow the catch method" and "R12: a split row keeps its step and share": the expected catch times under `"pope"` are removed, one in each. They come with that method (stage 6).
+  * "design section 2: the steps are the calendar" is removed. `test-spec-298-tables.R` has the same expected values.
+  * "R18: asking for catch_weighted in a step without catch gives a message": the message may now say "1 ... sample" as well as "1 ... samples".
+
+  The author changed one expected value (862582de): observations with `add_to_comp` are divided by 1 + 4 × the constant, as R54 and R32 say. The author removed none.
+* **Do the tests notice errors?** 192 errors were put in one at a time: 121 in the code and 71 in single columns of the tables. The separate author's tests found 133. The other 59 are found by tests in `test-engine-records.R`, without their comparison with the 0.2.0 inputs; most of these tests are new.
+* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass, and no object grows beyond its gate. `opaka_setup` allocates 15.77 MB (run on the final code), 8.0% more than the committed baseline and the same as part 1; the gate is 10%.
+
+Times of an earlier version (004241a8) against `dev` 59bd47ab:
 
 | `opal_setup()` | Before | After | Allocation |
 |---|---|---|---|
@@ -67,7 +70,7 @@ Closes #298. Stacked on part 1 (`298-engine-inputs`): merge that first.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (run as `R CMD check`, without vignettes and manual)
+- [ ] `devtools::check()` passes locally (to run on the final commit; passed at 004241a8)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed (none changed)

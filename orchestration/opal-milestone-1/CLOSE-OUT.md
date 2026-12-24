@@ -17,7 +17,7 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 - [x] Gaps of #320 and of `handover-review/report-part1.md`: all covered (`handover-review/coverage.md`)
 - [ ] Pre-release: version 0.2.9001, NEWS of `dev` complete (entries of the PR drafts), PR (**U**), tag `v0.2.9001` marked as a pre-release (**U**), `R CMD check` and the articles from a clean install
 - [ ] **U** issues and milestone 1 closed; board (`set-status.sh`)
-- [ ] Benchmark: `bet_fit` measures a real fit (PR 400 merged); short prior message (PR 401 merged); after the last merge into `dev` **U** dispatches the baseline refresh (hours); baseline files in a PR
+- [ ] Benchmark: `bet_fit` measures a real fit (PR 400 merged); short prior message (PR 401 merged); after #299 is merged **U** dispatches the baseline refresh (hours); baseline files in a PR
 - [ ] Test times after the refresh; the four slowest test files profiled (`prs/stage-1a-cleanup/notes.md`), user decides on a second PR
 
 ## Housekeeping

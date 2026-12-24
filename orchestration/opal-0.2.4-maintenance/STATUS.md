@@ -242,6 +242,8 @@
 
 **2026-12-24, #393: Gemini review started by the user** on `tmp-024-osa-random-effects` 6d0d2710 (prompt: the parent's `orchestration/opal-milestone-1/prs/osa-random-effects/gemini-review-prompt.md`, which replaces `release/gemini-review-prompt-393.md`). That branch is frozen until the report is in. Follow-ups: `tmp-024-osa-index` on top of it, index commit last. Index residuals: the user has not decided.
 
+**DECISION 2026-12-24 (user, through the parent): the index residual fix goes into 0.2.4 with #393.** Own last commit on `tmp-024-osa-index`; tests against exact values (3, 4, 5, 6, 8, both signs, several indices, a real random effect), reason "extreme outlier" where the value cannot be reached, NEWS and help with the run times. The reviewer checks the follow-up only after the Gemini report, which also tests `ytol = 50`. Permanent home: NEWS 0.2.4. dev: PR 394 merged (e7439181); 395 (#379) and 396 (credits) open; main-into-dev waits for them.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

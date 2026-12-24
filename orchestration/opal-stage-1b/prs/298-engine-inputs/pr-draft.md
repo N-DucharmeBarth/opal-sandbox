@@ -34,10 +34,11 @@ Please check these in particular:
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, at 4b5f6589 on `dev` abd9c282, except where an earlier commit is named.
+**Checked** on Linux with R 4.6.2, at 4b5f6589 on `dev` abd9c282, except where an earlier commit is named. The one commit after it (fe93a767) adds checks to one test file, which passes.
 
 * **Ordinary test suite, file by file:** 0 failures, about 20,860 checks passed, 20 tests skipped (they need `OPAL_EXTENDED_TESTS`, their own switch or R CMD check).
-* **The extended suite and R CMD check have not run at this commit.** At fb360819, before the last review's fixes and the rebase: extended suite 0 failures (20,402 checks passed); R CMD check without vignettes and manual 0 errors, 0 warnings and 2 NOTEs, both there before (`.renvignore`, and `tail`).
+* **Extended suite:** 0 failures, 21,318 checks, 4 tests skipped (they need a switch of their own or an installed package).
+* **R CMD check** without vignettes and manual: 0 errors, 0 warnings and 2 NOTEs, both there before (`.renvignore`; `head` and `tail` without import).
 * **Same output as `dev`:** 9,965 of 9,966 captures of tables, messages, engine inputs and objectives are identical. The other one is Opakapaka changed to cessation growth, whose first reference age is 0: setup now stops, where `opal_obj()` stopped before.
 * **Reference tests against opal 0.2.1:** all four models reproduce it (Opakapaka, IO YFT, opal_baseline, WCPO BET).
 * **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass. `opaka_setup` allocates 8.0% more than the committed baseline; the gate is 10%. `io_yft_config` allocates 60% less than its baseline, `io_yft_setup` 24% less.
@@ -82,7 +83,7 @@ Only models with the K multiplier error change. At the start values of small inv
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally (to run on the final commit; passed at fb360819)
+- [x] `devtools::check()` passes locally (R CMD check without vignettes and manual)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded: no stored result changes; new tests cover steps of 1, 2 and 4 months and an imported model
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed (`opal_setup()`'s help page)

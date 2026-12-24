@@ -1244,3 +1244,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 23:28Z USER DECISION #300: prototype our own sum for the residuals of random-effect models; if feasible, use it; if not, keep oneStepPredict() and report to TMB. Sent to 1b with five conditions.
 - 2026-12-24 23:29Z main-into-dev-0.2.4 made (local 6f2a74f9 on 3a12ea7d), check and suite running, head and PR text about 02:00Z. Three more DESIGN rows of 2026-12-24 asked for (#388 limit, #300/#363 compositions, #398).
 - 2026-12-24 23:30Z USER asks whether the board is up to date: not readable from here; expected behind since about 08:50Z. set-status.sh renewed (in progress 299 300 340 351 377 380; closed ones to Done; missing ones added), dry run passed, command given. #406 has no milestone, like #365.
+- 2026-12-24 23:34Z USER ran set-status.sh: only #300 and #351 had to move to in progress; the rest of the board was right, nothing in progress that is not on the list.

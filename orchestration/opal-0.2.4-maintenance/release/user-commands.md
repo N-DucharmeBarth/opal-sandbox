@@ -14,10 +14,10 @@ curl -fsSL https://raw.githubusercontent.com/N-DucharmeBarth/opal-sandbox/claude
 gh pr merge N-DucharmeBarth:release-0.2.4 --repo N-DucharmeBarth-NOAA/opal --merge
 ```
 
-**3. Tag and GitHub release.** It takes the merge commit of step 2, and stops if that does not have version 0.2.4.
+**3. Tag and GitHub release.** It takes the merge commit of step 2, and stops if that does not have version 0.2.4. The notes are the 0.2.4 part of NEWS and a "Known problem" section on the start values of `opal_mcmc()`.
 
 ```bash
-SHA=$(gh api "repos/N-DucharmeBarth-NOAA/opal/pulls?state=closed&base=main&head=N-DucharmeBarth:release-0.2.4" --jq '.[0].merge_commit_sha') && curl -fsSL "https://raw.githubusercontent.com/N-DucharmeBarth-NOAA/opal/$SHA/DESCRIPTION" | grep -q "^Version: 0.2.4" && curl -fsSL "https://raw.githubusercontent.com/N-DucharmeBarth-NOAA/opal/$SHA/NEWS.md" | awk '/^# opal /{n++} n==1' | tail -n +2 > notes-0.2.4.md && gh release create v0.2.4 --repo N-DucharmeBarth-NOAA/opal --target "$SHA" --title "opal 0.2.4" --notes-file notes-0.2.4.md
+SHA=$(gh api "repos/N-DucharmeBarth-NOAA/opal/pulls?state=closed&base=main&head=N-DucharmeBarth:release-0.2.4" --jq '.[0].merge_commit_sha') && curl -fsSL "https://raw.githubusercontent.com/N-DucharmeBarth-NOAA/opal/$SHA/DESCRIPTION" | grep -q "^Version: 0.2.4" && curl -fsSL "https://raw.githubusercontent.com/N-DucharmeBarth-NOAA/opal/$SHA/NEWS.md" | awk '/^# opal /{n++} n==1' | tail -n +2 > notes-0.2.4.md && curl -fsSL https://raw.githubusercontent.com/N-DucharmeBarth/opal-sandbox/claude/opal-0.2.4-orchestrator/orchestration/opal-0.2.4-maintenance/release/known-problem.md >> notes-0.2.4.md && gh release create v0.2.4 --repo N-DucharmeBarth-NOAA/opal --target "$SHA" --title "opal 0.2.4" --notes-file notes-0.2.4.md
 ```
 
 **4. Close #338, #393 and the milestone.** First look at what is still open in it:

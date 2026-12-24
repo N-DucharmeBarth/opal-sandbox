@@ -251,6 +251,8 @@ Points for the reviewer: (a) the index call keeps RTMB's default first and repea
 
 **2026-12-24, full suite on 1076f05f: 9254 passed, 1 failed, 4 skipped (89 files); R CMD check: the same 1 failure, main's 2 NOTEs.** The failure comes from the #393 fix (already in 6d0d2710): `opal_globals()`, the list for parallel MCMC workers, lacks `.opal_dcounts_osa`; `.opal_osa_scale` is missing too, which the test cannot see. With the worker. After it: the `warn = 2` nit (d68ddca3), then suite and check again.
 
+**2026-12-24: `tmp-024-osa-index` is at 8d4e4465.** 7e014c14: `opal_globals()` lists `.opal_dcounts_osa` and `.opal_osa_scale`, its test also covers objects; two-core `opal_mcmc()` ran with and without the entries, so nobody was hit. 8d4e4465: with `options(warn = 2)` no warning of a profile or grid is held back (test fails with the old code). Full suite and check running again.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

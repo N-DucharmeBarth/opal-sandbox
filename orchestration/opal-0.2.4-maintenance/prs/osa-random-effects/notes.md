@@ -1,7 +1,7 @@
 # Notes: OSA residuals of compositions in fits with random effects (#393)
 
 Branch `tmp-024-osa-random-effects` (fork), base a582724a, head 6d0d2710; follow-up on
-`tmp-024-osa-index`, head 1076f05f (section below).
+`tmp-024-osa-index`, head 7e014c14 (section below).
 Commit 1: counts (multinomial, Dirichlet-multinomial). Commit 2: Dirichlet.
 
 ## What RTMB 2.0 computes
@@ -136,7 +136,8 @@ Model checksum unchanged (`opal_model()` is not edited).
 ## Follow-up on `tmp-024-osa-index` (from 6d0d2710)
 
 6fe18c18 specification tests; 10c4ec79 extreme outliers, shorter walk; b1536835 reasons for
-blank residuals; 1076f05f index residuals (last, can be dropped alone).
+blank residuals; 1076f05f index residuals; 7e014c14 adds `.opal_dcounts_osa` and
+`.opal_osa_scale` to `opal_globals()`.
 
 * **Extreme outliers.** The residual is computed on the log scale from the smaller tail
   (`nll`, `nlcdf.lower`, `nlcdf.upper`), with opal's own random draw, not RTMB's 1 - p.

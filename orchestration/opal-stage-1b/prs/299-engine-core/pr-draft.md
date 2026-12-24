@@ -2,7 +2,7 @@
 
 ## What this changes
 
-This adds the population model of the new engine: growth and the other curves, the unfished and initial states, and a walk through the events of each step (catch, natural mortality, ageing, spawning, recruitment). It reads only the tables that `opal_setup()` already makes (#298). **Nothing uses it yet:** `opal_obj()` stays on the 0.2.0 engine until #301, so no model, message or result changes.
+This adds the population model of the new engine: growth and the other curves, the unfished and initial states, and a walk through the events of each step (catch, natural mortality, ageing, spawning, recruitment). It reads only the tables that `opal_setup()` already makes (#298). **Nothing uses it yet:** `opal_obj()` stays on the 0.2.0 engine until #301, so no result changes. `opal_setup()` refuses two kinds of natural mortality that it accepted before (see "Fixes of the last review").
 
 Under the legacy preset it reproduces 0.2.0 on the four bundled models, apart from rounding. New compared with 0.2.0:
 
@@ -38,14 +38,11 @@ To review, read the commits in order:
 
 The first two and the last compare to 1e-6 instead of 1e-10, because the difference of two nearly equal catches has fewer digits. The reference walk in `helper-spec-299.R` follows the same rule. No other expected value changed.
 
-Please check these in particular:
+Please check this in particular:
 
 * **The gradient where the cap acts** has a kink if a second fleet catches only some of the ages that tie for the largest rate. There the tests ask only for finite values.
-* **The default penalty does not see catch that is lost to the 1e-6**, so an optimiser can move a selectivity off all fish at no cost. It stays reported. Whether the penalty should read it is an open point of #351.
 
-## NOT YET IN THE BRANCH: fixes of the last review
-
-*(Text for when `tmp-299-gemini-fixes` is added. The first point goes to the top, as it changes what `opal_setup()` accepts.)*
+## Fixes of the last review
 
 * **`opal_setup()` checks natural mortality at every age.** It must be above 0 at the last age, for every form, and finite and not below 0 at the others. Two cases passed before: a single value of 0 without a `basis`, which on `dev` stops later when the model is built, and a negative value at a younger age, which runs on `dev`. No bundled model is affected.
 * A step without a recruitment deviation has a deviation of 0; its recruitment was NA.
@@ -53,12 +50,20 @@ Please check these in particular:
 * What a catch method or a form returns is checked at every event, with its dimensions and types.
 * A walk over some of the steps gives NA for what it did not reach.
 * Each curve is calculated once per version, also when biology changes by step.
+* Biology that changes by step no longer stops the tables of a model without compositions.
+
+**Memory of `opal_setup()`.** The check of parameters that share a value copied the rows for every label, also for labels with one element, which have nothing to agree with. It now looks only at labels that several elements share, with the same checks and messages. This is not part of the engine; it is here because the memory gate measures `opal_setup()` (numbers below). It saves more than the new tables cost, so the gate would not show later growth of up to about 3 MB until its baseline is refreshed.
+
+**Tests that changed with these fixes:**
+
+* `test-engine-records.R`, the deviation map: rows for steps 2 to 5 instead of an entry with NA;
+* `test-spec-299-cap.R`, "R29: one term per removal event": catches of 60, 30, 30 and 4 instead of 20, 20, 8 and 8, with rates and penalties by hand;
+* `test-spec-299-cap.R`, "R53: the factor and the catch not taken": the fish that a fleet can take and the cap by hand;
+* `test-spec-299-gemini.R`: one comment said which values place a logistic curve, and was wrong. No expected value changed.
 
 On the four bundled models value, gradient and every reported value are bit-identical to before these fixes, and building the walk's tape takes 3% to 5% longer.
 
-## NOT YET IN THE BRANCH: penalty on catch that finds no fish
-
-*(Text for when `tmp-299-lost-catch` is added, after the Gemini fixes. It replaces the point "The default penalty does not see catch that is lost to the 1e-6" above.)*
+## Penalty on catch that finds no fish
 
 **Under the default preset, the infeasible-catch penalty now also covers catch that is lost because a fleet's selectivity finds almost no fish** (#351, decided 2026-12-24). Before, an optimiser could move a selectivity off all fish at no cost. Each fleet with catch adds a term on the logarithm of the share of its catch that is found (ENGINE-SPEC R29). It is exactly 0 when the fleet can take one unit or more. A small number, 1e-24, keeps it finite when a curve rounds to exactly 0; with 1e-30, 4 of 150 such starts of a small model with a double Richards curve did not converge in `nlminb()`, with 1e-24 all did. The numeric pass reports it per removal event and fleet as `lost_catch_penalty`, beside `catch_not_taken`. The legacy preset has no such term.
 
@@ -97,7 +102,14 @@ On the four bundled models value, gradient and every reported value are bit-iden
 * **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 26,890 checks passed. Four tests were skipped: the benchmark (its memory cases ran separately, below), the two Opakapaka simulation self-tests, which have their own switch, and one that runs only in R CMD check. The tests against opal 0.2.1 are included and pass.
 * **R CMD check** (no vignettes, no manual): 0 errors, 0 warnings, 2 NOTEs (`.renvignore`, and `head` and `tail` without their package), as before.
 * **Same output as before:** all 9,966 captures of tables, messages, engine inputs and objectives are identical to those of the base.
-* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass. `opaka_setup` allocates 15.84 MB (gate 16.06 MB).
+* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass. `opaka_setup`, baseline 14.60 MB, gate 1.10:
+
+  | | MB | Relative to the baseline |
+  |---|---|---|
+  | `dev` (c4926d37) | 15.51 | 1.062 |
+  | with #298, part 2 | 15.77 | 1.080 |
+  | with this engine, with or without the penalty on lost catch | 15.84 | 1.085 |
+  | with the check of shared elements | 12.60 | 0.863 |
 
 Whole objective with the likelihoods of 0.2.0:
 

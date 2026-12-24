@@ -268,3 +268,12 @@ The whole objective of 0.2.0 against the same likelihood code on the new engine'
 * **#300:** `.opal_engine_object()` takes an objective that calls `.opal_engine()` itself, so that the density of the deviations can come first. The engine returns `vulnerable` with the 1e-6 of 0.2.0.
 * **#301:** `.opal_catch_not_taken()` makes the table for the message of R53.
 * **#310:** `.opal_walk()` starts from any state, and returns one.
+
+## G1 to G7 and `tmp-299-combined` (2026-12-24)
+
+* `tmp-299-gemini-fixes` 0e5aaed9 has G1 to G7. `tmp-299-combined` e80a348f is `tmp-298-records-final` 098d8a11 (on `dev` c4926d37), #299 with the Gemini fixes, the lost-catch commits, and two commits of its own: the check of `lost_penalty`, and the saving in `opal_setup()`.
+* **M is checked for every biology row already**; a test of `test-engine-inputs.R` fails when only the first is read. No row in 13.2 is needed.
+* **Ten errors put in one at a time** (keys of the store three, records not walked five, empty `par`, M of the first biology only): all noticed.
+* **What `opaka_setup` allocates**, by step, before the last commit: check of shared elements 3.4 MB (also on `dev`), engine tables 2.9, 0.2.0 adapter 1.9 (4.4 on `dev`), composition bins 1.7, format check 1.5, composition steps 1.0. The engine tables and #299's own 0.07 MB (curve of M, settlement, accumulators) are needed. Largest tables: composition records 0.64 MB, parameters 0.48, map constants 0.40, events 0.32, catch 0.28, index records 0.23.
+* **After the saving the gate hides growth of about 3 MB** until the baseline is refreshed. Proposed: refresh it openly with the next baseline run.
+* **Checked at e80a348f:** 23 test files of the engine, setup and #298/#299 specifications (0 failures), the 8 memory cases, and four models with both presets at two points against 6985d453: values and reports bit-identical; gradients identical under the legacy preset, up to 1.2e-14 apart under the default. Not run there: the full extended suite (nor extended equality), R CMD check, captures.

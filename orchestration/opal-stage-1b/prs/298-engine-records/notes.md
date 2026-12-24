@@ -7,7 +7,7 @@ Branch `298-engine-records` (fork), built on part 1 at fb123e17, rebased on fb36
 1. **n under `"truncate"`.** Built as n of the fish inside = n times the share inside, before `n_cap` and `var_adjust`. 0.2.0 counts all fish, also those outside.
 2. **The size range on samples with other bins than the model's.** `CONFIG-SPEC.md` 5.2 says it applies to every sample; 0.2.0 ignores it there. Built as the specification says, for the default preset. It changes such models with #301. No bundled model has a size range on such samples.
 3. **Predicted fish above the weight grid**, default preset, `weight_bin_*` settings given: in the last bin (`CONFIG-SPEC.md` 3.4 and 5.2), 0.2.0: in none. Changes with #301.
-4. **Imported index with creep, rows out of time order** (design, section 11, question 3): still open, before #301. The tables count creep in order of time. No message on import is written yet.
+4. **Imported index with creep, rows out of time order** (design, section 11, question 3): decided on 2026-12-23: creep follows time for imported models too, with a message on import (#301). The tables do so already.
 
 ## Settled while building, by the specification
 
@@ -26,9 +26,10 @@ Branch `298-engine-records` (fork), built on part 1 at fb123e17, rebased on fb36
 ## After the review (`review.md`, `fix-brief.md`)
 
 * **Incomplete model years** (`config_years_incomplete`). The brief says "all months" of the year. Built a little narrower: a month counts when at least half of the model years with catch have catch in it. Read literally, a fishery that is open from April to September would get the warning in every model. Rows with value 0 cover their months.
-  * The remedy names the nearest model year inside that has catch. If there is none, the text says to add the catch or give the years.
+  * The remedy names the nearest model year inside that has catch in its own outer month. If there is no such pair, the text says to add the catch or give the years.
   * A last model year that only an index or a composition reaches gives the warning too ("0 of the 12 months").
   * **Who gets it now:** no bundled data set (`io_yft_obs`, and the data of Opakapaka, `opal_baseline` and WCPO bigeye given to `opal_config()`), no article and no help example. Imports never do. Of the two sandbox models, albacore M3 would, for 1954, if its data were given to `opal_config()` without `first_year` (3 of 8 fishing months); its script gives the years. Swordfish B7 would not.
+* **After the fix check** (`review.md`): the warning asks only for the outer fishing month at each end, and the suggested years pass the same test. The reviewer proposed to suggest complete years only; the coordinator chose the same test for both, because "complete" would skip good years of monthly data with one empty month. One fleet's data that stop early while another's go on give no warning (accepted, in the code comment).
 * **`creep_step`** is in order of the rows' midpoints. Rows with the same midpoint are ordered by month, then season.
 * **`"pope"`:** `ENGINE-SPEC.md` R12 and `CONFIG-SPEC.md` 5.4 now say that the builder follows it from stage 6 on.
 * **Spec tests:** four tests of `tmp-298-spec-tests` are in `test-spec-298-records.R`, unchanged, with the helpers they need. The creep test has a second one beside it, with the reviewer's two examples. It fails without the fix.

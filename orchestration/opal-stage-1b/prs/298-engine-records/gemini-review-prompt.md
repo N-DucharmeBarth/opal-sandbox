@@ -20,7 +20,7 @@ Setup (the same in both shells):
   git remote add fork https://github.com/N-DucharmeBarth/opal
   git fetch fork 298-engine-inputs 298-engine-records
   git checkout fork/298-engine-records
-  git rev-parse HEAD             # must be 6a66c6ee; stop and say so if it is not
+  git rev-parse HEAD             # must be 9d7311a5; stop and say so if it is not
   git diff fb360819...HEAD       # issue #298, part 2; fb360819 is part 1, that it is stacked on
 
 If packages are missing, restore the project's library as .github/CONTRIBUTING.md describes.
@@ -44,7 +44,7 @@ What the PR does:
 * New conditions: `setup_catch_interval`, `setup_composition_snapshot` (dev/CONFIG-SPEC.md 9.4).
 * `opal_config()` warns when the catch covers only part of the first or last model year that it took from the data (`config_years_incomplete`). It changes no default.
 * The 0.2.0 adapter no longer repeats the structure check that `opal_setup()` makes first.
-* Models still run on the 0.2.0 engine. Engine inputs, messages, objective and gradient of every model that ran before should be the same.
+* Models still run on the 0.2.0 engine. Engine inputs, messages, objective and gradient of every model that ran before should be the same, apart from the new warning and the reworded `config_year_start` message, which now counts observations only.
 
 Intended design decisions (do not report them as bugs, but do report code that does not implement them):
 1. `setup$engine_inputs` does not exist before #301; use `opal:::.opal_engine_inputs(setup$config)`.
@@ -56,14 +56,14 @@ Intended design decisions (do not report them as bugs, but do report code that d
 7. `setup_composition_snapshot` is left out by opal_setup() while the model still runs on the 0.2.0 engine, where it is not true.
 8. The interval checks other than the first are reached only by calling the builder: catch_method "continuous" is still refused by setup.
 9. Spawning and settlement are always at the end of the step; other times are refused by setup until stage 7.
-10. `creep_step` counts in order of time, also for imported models (a question for the maintainer, before #301).
+10. `creep_step` counts in order of time, also for imported models (decided by the maintainer on 2026-12-23; the message on import comes with #301).
 11. The deviation map is the identity until #361. Bias adjustment without a row is 1 for recruitment.
 12. The items on the state tables in the review of part 1 (K multipliers, catchability_unit, priors of shared values) are settled.
-13. `config_years_incomplete`: a month counts when at least half of the model years with catch have catch in it, so a closed season gives no warning. Whether incomplete years stay in by default is a question for the maintainer.
+13. `config_years_incomplete`: a fishing month is one with catch, of any fleet, in at least half of the model years with catch. The warning asks only whether the first fishing month of the first year and the last one of the last year have a catch row; the suggested years pass the same test. One fleet's data that stop early while another's go on give no warning (accepted). Whether incomplete years stay in by default is a question for the maintainer.
 14. `creep_step` follows the midpoints of the rows. The 0.2.0 inputs can have another order within a step and stay as they are until #301.
 15. The builder keeps catch_method "pope" at fraction 0 until stage 6; setup refuses it.
 
-Already found and fixed (do not repeat): creep_step out of time order within a step; a legacy-preset model with weight compositions and no weight grid that passed setup; no word about incomplete model years.
+Already found and fixed (do not repeat): creep_step out of time order within a step; a legacy-preset model with weight compositions and no weight grid that passed setup; no word about incomplete model years; suggested model years that were incomplete themselves; a warning for single empty months in monthly catch.
 
 Review areas (examples, not a checklist):
 1. Changed behaviour: any configuration whose 0.2.0 inputs, messages, objective or errors differ from fb360819, apart from the changes above. Also: can a configuration with a broken structure now reach the adapter?

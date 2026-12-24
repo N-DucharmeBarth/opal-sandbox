@@ -9,12 +9,13 @@ Models still run on the 0.2.0 engine, and no model that ran before changes. What
 * **Model years that do not start in January now take annual data rows.** `opal_setup()` used to stop (`opal_stage_year_start`). An annual index or composition row belongs to the model year that contains the middle of its calendar year; annual catch is split by months. The 0.2.0 engine runs these models already. It takes every observation at the start of its step, so an annual index lies 9 months before its midpoint with an October start (6 with January).
 * **A warning about incomplete model years** (`opal_config_years_incomplete`). `opal_config()` takes the first and last model year from the data. With annual catch and a start other than January, both hold only part of a year's catch. Their harvest rate is then too low, and spawning biomass can seem to recover at the end. The warning names the years and gives the `first_year` and `last_year` that leave them out. It covers monthly and seasonal catch too. The default years do not change.
 * **Weight compositions without the settings `weight_bin_start`, `weight_bin_width` and `weight_bin_count` pass setup.** Only the 0.2.0 engine needs these settings, so `opal_obj()` stops for such a model until the new engine is there, and setup says so. The legacy preset still needs them.
+* **The message on the start of model years** (`opal_config_year_start`) now counts the observations that move to the next model year (index rows and composition samples). It also counted catch rows, which are split by month instead.
 * **A catch interval with a method that takes the catch at one instant** is now named as such (`opal_setup_catch_interval`) instead of as something for a later stage.
 * **A model with no `timing` rows for its catch stops in setup** also when `opal_obj()` cannot run it (left open in part 1).
 
 Please check these in particular:
 
-* **Which months count as missing.** A month counts when at least half of the model years with catch have catch in it. Otherwise every fishery with a closed season would get the warning. Catch rows with value 0 cover their months.
+* **When the catch counts as incomplete.** The warning asks only whether the first fishing month of the first year and the last fishing month of the last year have a catch row. A fishing month is one with catch in at least half of the model years with catch. So a closed season or a single empty month gives no warning, and catch rows with value 0 cover their months. A month counts when any fleet has catch in it: if one fleet's data stop early while another's go on, there is no warning.
 * **Creep in the order of time.** An index can have several rows in one step. The new tables order them by their midpoints. The 0.2.0 inputs can have them in another order, for example a November row before a first-quarter row; `opal_obj()` uses that order until #301.
 * **Tails (#380).** The new tables follow the decision: `"accumulate"` puts fish outside `min_size` and `max_size` in the end bins, `"truncate"` drops them, both in data and prediction. Under `"truncate"` the sample size is that of the fish inside, before `n_cap` and `var_adjust`. The legacy preset keeps the rule of 0.2.0, which the tables call `"truncate_predicted"`. Until #301 `opal_obj()` still uses the rule of 0.2.0 under both presets, so the warning `opal_setup_truncate_tails` stays as it is; with #301 it must be for the legacy preset only.
 * **The size range now applies to every sample**, as `CONFIG-SPEC.md` section 5.2 says. 0.2.0 ignores `min_size` and `max_size`, without a message, for samples whose bins are not the model's. A default-preset model with such samples and a size range will therefore change with #301. A sample bin that lies partly inside the range is kept whole, because its fish cannot be divided.
@@ -24,7 +25,12 @@ Please check these in particular:
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, at 004241a8 on part 1 (fb360819). "Before" is `dev` 59bd47ab, so the comparisons cover both parts. The last commit, 6a66c6ee, came after: it skips the search for incomplete years when both years are given. The five test files that it touches and the memory cases were run again on it.
+**Checked** on Linux with R 4.6.2, at 004241a8 on part 1 (fb360819). "Before" is `dev` 59bd47ab, so the comparisons cover both parts. Three commits came after:
+
+* 6a66c6ee skips the search for incomplete years when both years are given. The five affected test files and the 8 memory cases passed on it.
+* 4ee830d4 changes when the warning about incomplete model years is given and which years it suggests; 9d7311a5 changes documents only. At 9d7311a5, `test-opal-config.R` (242 checks), `test-opal-setup-catalogue.R` (15), `test-spec-298-records.R` (32) and `test-spec-298-state.R` (85) pass, the memory case `opaka_setup` allocates the same as before, and `document()` changes nothing. The full suite, R CMD check, captures and reference tests were not run again.
+
+The other results, at 004241a8:
 
 * **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 22,603 checks passed. Four tests were skipped: the benchmark (its memory cases ran separately, below), the two Opakapaka simulation self-tests, which have their own switch, and one that runs only in R CMD check.
 * **R CMD check** (no vignettes, no manual): 0 errors, 0 warnings, 2 NOTEs (`.renvignore`, and `head` and `tail` without their package), as before.

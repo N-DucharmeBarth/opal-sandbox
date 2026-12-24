@@ -4,10 +4,10 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 
 ## 0.2.4
 - [x] #393 with the index residuals: Gemini's points, sweep over every count, reviewer, suite, `R CMD check`; **U** second Gemini look; its points
-- [ ] `release-0.2.4` fast-forwarded; NEWS, date, PR text, `gh pr edit 392` (**U**); every check read
-- [ ] **U** post the issue on the opal_mcmc() starts; its number into the release notes (known problem)
-- [ ] **U** merge 392, tag and GitHub release; the release's notes and version read afterwards
-- [ ] **U** close #338, #393 and the milestone; also the milestones 0.2.1 and 0.2.3 (0 open issues, still open)
+- [x] `release-0.2.4` fast-forwarded; NEWS, date, PR text, `gh pr edit 392` (**U**); every check read
+- [x] **U** post the issue on the opal_mcmc() starts; its number into the release notes (known problem)
+- [x] **U** merge 392, tag and GitHub release; the release's notes and version read afterwards
+- [x] **U** close #338, #393 and the milestone; also the milestones 0.2.1 and 0.2.3 (0 open issues, still open)
 - [ ] `main-into-dev-0.2.4` rebased, reviewed, PR (**U** open, merge); DESIGN rows of 2026-12-23 and the decisions of 2026-12-24 in DESIGN section 9; version 0.2.9000; `_test-times.csv`
 
 ## Stage 1a

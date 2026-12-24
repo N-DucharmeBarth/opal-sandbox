@@ -219,6 +219,8 @@
 * 2026-12-24: **release-0.2.4 at a582724a, ready to open.** Fix check clean (3 small points fixed); suite with extended tests 9009 passed, 0 failed, 4 skipped; R CMD check with tests 0 errors, 0 warnings, 2 NOTEs of main; results identical to 0.2.3. NEWS dated 2026/12/24. The warning class ended as `opal_bias_adjust_value` (`opal_bias_adjust_random` was an error already).
 * 2026-12-24: PR 386 (#380 warning) merged into dev (bd820ddc). Dev also has PR 385 and 387 now: `mid-content` needs a rebase onto 59bd47ab.
 
+* 2026-12-24: release PR is upstream #392 (a582724a into main); the parent reads its CI and says when it is merged. main-into-dev is rebased onto dev 59bd47ab; #379 (`tmp-379-on-dev` 2c475f9f) may merge at the same time.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

@@ -14,6 +14,8 @@ case "${1:-}" in
   369) b=369-dm-rounding-message; j=$M024;;
   297) b=297-form-registry; j=$S1B;;
   298) b=298-engine-inputs; j=$S1B;;
+  298b) b=298-engine-records; j=$S1B;;
+  299) b=299-engine-core; j=$S1B;;
   348) b=348-fit-outputs-by-name; j=$M1;;
   379) b=379-silent-changes; j=$M1;;
   peak-memory-gate) b=peak-memory-gate; j=$M1;;
@@ -25,7 +27,7 @@ case "${1:-}" in
   credit) b=credit-borrowed-work; j=$M1; d=credit-audit;;
   380) b=380-truncate-warning; j=$M024;;
   320) b=320-article-named-outputs; j=$M1; d=320-article;;
-  *) echo "say which: 298, 320, 388, benchmark-bet-fit, prior-moved-message"; exit 1;;
+  *) echo "say which: 298b, 299, 340"; exit 1;;
 esac
 who=$(gh api user --jq .login | tr -d '\r')
 [ "$who" = "$O" ] || { echo "logged in as $who; run: gh auth switch --user $O"; exit 1; }
@@ -33,6 +35,7 @@ old=$(gh api "repos/$R/pulls?state=open&head=N-DucharmeBarth:$b" --jq '.[0].numb
 [ -z "$old" ] || { echo "already open: https://github.com/$R/pull/$old"; exit 0; }
 M=${j%%|*}; j=${j#*|}; F=${j%%|*}; REF=${j#*|}
 if [ "$1" = 296 ] && [ "$(gh api repos/$R/pulls/367 --jq .merged | tr -d '\r')" != true ]; then echo "PR 367 is not merged yet; open 296 after it"; exit 1; fi
+if [ "$1" = 299 ] && [ "$(gh api "repos/$R/compare/dev...N-DucharmeBarth:298-engine-records" --jq .ahead_by | tr -d '\r')" != 0 ]; then echo "part 2 of 298 is not merged yet; open 299 after it"; exit 1; fi
 if [ "$1" = 348 ] && [ "$(gh api repos/$R/issues/297 --jq .state | tr -d '\r')" != closed ] && [ "$(gh api "repos/$R/compare/dev...N-DucharmeBarth:297-form-registry" --jq .ahead_by | tr -d '\r')" != 0 ]; then echo "297 is not merged yet; open 348 after it"; exit 1; fi
 gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/$F/prs/${d:-$b}/pr-draft.md?ref=$REF" > pr.md
 tail -n +3 pr.md > body.md

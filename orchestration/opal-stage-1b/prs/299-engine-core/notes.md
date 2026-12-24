@@ -39,6 +39,34 @@ Unfolded fixes: `tmp-299-review-fixes` (93569707, from d4d3b6cb). `299-engine-co
 * The first commit fails those two tests until the second.
 * **Checks at 44123c62, all pass:** extended suite 26,890 (4 skipped), R CMD check 0 errors, 0 warnings, 2 NOTEs, 9,966 of 9,966 captures identical to 3069dc76, 8 memory cases (`opaka_setup` 15.84 MB, gate 16.06). `document()` changed nothing at 264d8995, before the last small rebase. Tape, value and gradient of three small models (that head, against d4d3b6cb) are identical, except that #359's bias adjustment of 0 for initial deviations of 0 makes one tape 15 operations shorter; with the old adjustment it is identical too.
 
+## Penalty on lost catch (`tmp-299-lost-catch`, 04b1f31c on 6985d453)
+
+Built as in `lost-catch-brief.md`. Tests of the engine and the specification, form registry and extended equality: no failures. The full suite, R CMD check and the captures were not run again.
+
+**Gradient bits.** Under the default preset the gradient is not always bit-identical to 6985d453. Which elements differ changes with any operation added to the tape. Adding 1 to 1001 unrelated operations to the old code gave differences of up to 1.5e-14 relative on `io_yft` and `opal_baseline`, with the value unchanged.
+
+**Tape.** Operations added: 1,501 / 36,423 / 30,621 / 30,521 (Opakapaka, `io_yft`, `opal_baseline`, `wcpo_bet`), which is 1.7 / 5.7 / 3.0 / 3.4% of the tape of the walk with a small objective, and 1.7 / 3.6 / 0.8 / 3.4% of the whole objective in the table below. With the cap, `io_yft` is then 8.7% above no cap, against the 5% of R28, which was set for the cap alone. Gradient time: up to about 0.5 to 1 ms more on `io_yft`, within the noise elsewhere.
+
+**V of exactly 0.** Random parameters between the bounds, 20 ages, each form by age and by length, compared with 6985d453:
+
+| Form | Points (V = 0) | Gradient not finite: before / now | Hessian not finite: before / now | Largest gradient now |
+|---|---|---|---|---|
+| logistic | 3,000 (1,266) | 0 / 0 | 1,844 / 1,844 | 2e8 |
+| double normal | 459 (0) | 16 / 16 | 453 / 453 | 1e6 |
+| double Richards | 3,000 (2,263) | 0 / 0 | 0 / 0 | 1e24 |
+
+The new term makes nothing non-finite that was finite. The NaNs come from the curves of 0.2.0 themselves (`exp()` overflows). The double normal reached no V below 1e-12 without `start` and `end` far below their bounds. The double Richards curve is a difference that rounds to 0 while its derivative does not, hence the 1e24.
+
+`nlminb()` with bounds, in a small model with a composition and a weak prior, from starts with V = 0:
+
+| | Takes the catch | Converged |
+|---|---|---|
+| logistic, before / now | 39 / 127 of 127 | 127 / 127 |
+| double Richards, before / now (1e-30) | 59 / 148 of 150 | 97 / 146 |
+| double Richards, 1e-20 in place of 1e-30 | 150 of 150 | 150 |
+
+No error and no value that is not finite in any run. **Proposed guard, not built:** 1e-20 in place of 1e-30. The largest gradient at those starts falls from 4.5e17 to 2.6e7, the value at V = 0 from 3.05e6 to 1.04e6, and nothing changes at a V well above 1e-20. The one expected value that depends on it is that of "selectivity exactly 0" (24 log(10) becomes 14 log(10)), besides the helper formulas.
+
 ## Two findings on #298 part 1, the engine's side
 
 Now in part 1 (rebase): the rounding of `first_age`, and the sets of partitions. What follows is the state before.

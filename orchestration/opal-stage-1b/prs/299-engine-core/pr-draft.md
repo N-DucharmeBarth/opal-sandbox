@@ -43,6 +43,17 @@ Please check these in particular:
 * **The gradient where the cap acts** has a kink if a second fleet catches only some of the ages that tie for the largest rate. There the tests ask only for finite values.
 * **The default penalty does not see catch that is lost to the 1e-6**, so an optimiser can move a selectivity off all fish at no cost. It stays reported. Whether the penalty should read it is an open point of #351.
 
+## NOT YET IN THE BRANCH: penalty on catch that finds no fish
+
+*(Text for when `tmp-299-lost-catch` is added, after the Gemini fixes. It replaces the point "The default penalty does not see catch that is lost to the 1e-6" above.)*
+
+**Under the default preset, the infeasible-catch penalty now also covers catch that is lost because a fleet's selectivity finds almost no fish** (#351, decided 2026-12-24). Before, an optimiser could move a selectivity off all fish at no cost. Each fleet with catch adds a term on the logarithm of the share of its catch that is found (ENGINE-SPEC R29). It is exactly 0 when the fleet can take one unit or more. The numeric pass reports it per removal event and fleet as `lost_catch_penalty`, beside `catch_not_taken`. The legacy preset has no such term.
+
+* **Models that take their catch:** on the four test models (`opakapaka`, `io_yft`, `opal_baseline`, `wcpo_bet`), at the start values and with every parameter changed, the objective and every reported value are bit-identical under both presets. The term's own value and gradient are exactly 0. Gradients are bit-identical under the legacy preset. Under the default preset 6 of 477 elements on `io_yft` differ, by at most 2e-15 relative. One unrelated operation added to the tape of the old code does the same (up to 1.5e-14).
+* **The way back:** the gradient agrees with central differences at selectivities of 1e-6, 1e-9, 1e-12 and 1e-20. In a small model with a logistic curve, `nlminb()` from 173 starts that find almost no fish took the catch in none before and in all now.
+* **Cost on the tape of the whole objective:** 1.7% on Opakapaka, 3.6% on `io_yft`, 0.8% on `opal_baseline`, 3.4% on `wcpo_bet`, calculated from the operations added to the walk.
+* **One expectation changed** in `test-engine-walk.R`, "catch that a fleet finds no fish for is not taken, with a factor of 1": the penalty was 0 there and is now the new term alone.
+
 ## Checks and sources
 
 **Checked** on Linux with R 4.6.2, at 6985d453 on 3069dc76 (part 2 of #298). The full test suite, R CMD check, the captures and the memory cases ran at 44123c62. After that only the values that a stock-recruit form must return changed, with one test more; the tests of the engine, the specification and the equality with 0.2.0 were run again. The exact differences from 0.2.0, the gradients and the table below were measured before the review fixes and the rebase. Those leave tape, value and gradient of three small models identical, except where #359 changed the bias adjustment of initial deviations; the tests of equality with 0.2.0 were run again.

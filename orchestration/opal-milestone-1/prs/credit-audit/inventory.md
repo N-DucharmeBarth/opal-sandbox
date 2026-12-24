@@ -27,7 +27,7 @@ Counts: **A** not credited, sure: 8. **B** not credited, to check: 18. **C** cre
 
 | # | What | Where | Looks like | Why not sure |
 |---|---|---|---|---|
-| 9 | **Core model inherited from `sbt`**: population walk, initial state, harvest rate from catch, likelihoods, priors, selectivity, plots of the first version | `R/dynamics.R`, `R/likelihoods.R`, `R/priors.R`, `R/selectivity.R`, `R/recruitment.R` | quantifish/`sbt` (CCSBT) | README and ENGINE-SPEC 14 say opal "builds on" it; no file says which code, and its **licence is unknown**. First commits of these files are by D. Webber, an `aut` of opal |
+| 9 | (Origin confirmed by the user 2026-12-24: ported by D. Webber from his own package) **Core model inherited from `sbt`**: population walk, initial state, harvest rate from catch, likelihoods, priors, selectivity, plots of the first version | `R/dynamics.R`, `R/likelihoods.R`, `R/priors.R`, `R/selectivity.R`, `R/recruitment.R` | quantifish/`sbt` (CCSBT) | README and ENGINE-SPEC 14 say opal "builds on" it; no file says which code, and its **licence is unknown**. First commits of these files are by D. Webber, an `aut` of opal |
 | 10 | CPUE likelihood: centred catchability, power, effort creep, extra SD | `R/likelihoods.R:31-92` | `sbt`; extra SD and power as in SS3 | no comment; cannot read `sbt` |
 | 11 | Normal age-length key from mean and SD at age | `R/selectivity.R:256` `get_pla()` | SS3 (`SS_ALK.tpl`), MULTIFAN-CL (Fournier et al. 1990) | standard; which one it followed is not recorded |
 | 12 | Logistic selectivity with `log(19)` and a 95% width | `R/selectivity.R:14` | SS3 pattern 1 / common form | common parametrisation |

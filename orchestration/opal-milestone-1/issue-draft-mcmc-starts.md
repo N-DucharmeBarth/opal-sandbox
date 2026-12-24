@@ -26,8 +26,8 @@ first(lower = c(0, 0), upper = c(22, 22))  # both about 21.99999
 * The chains start far from the fit, and all at the same place. How far depends on the value and its bounds.
 * A long enough warm-up can recover: the small example does within 200 iterations. Until then the draws are not from the posterior.
 * **`opal_check()` caught the run that never arrived.** On the yellowfin run (150 warm-up iterations, 150 draws per chain) its MCMC check fails: R-hat of log B0 is 2.7 and its effective sample size 5. The chains leave the bound at different times, which R-hat sees. This is one run. That run was made with `check = FALSE`, and the check was applied to it afterwards.
-* A run that passes the check has lost time in the warm-up, but there is no sign that its draws are wrong.
-* opal's stored posteriors are fine: `assessment_example.rds` was made with the default metric and bounds, and passes its checks; `mcmc_fit.rds` and `opaka_mcmc_fit.rds` used the dense metric, which is not affected.
+* Where a run passes the check, the start has probably only cost warm-up time. That was not tested in general, so use a long warm-up or the workaround.
+* opal's stored posteriors were checked separately and are fine: `assessment_example.rds` was made with the default metric and bounds, and passes its checks; `mcmc_fit.rds` and `opaka_mcmc_fit.rds` used the dense metric, which is not affected.
 
 ## Workaround
 
@@ -43,7 +43,7 @@ free <- opal_mcmc(free)
 
 * `parameters` matters: changing the bounds drops the stored fit, and without it the chains start at the configured starting values. Keep `x`, which still has the fit.
 * Every free parameter needs a proper prior. opal's defaults give one to all but sigma_R.
-* Checked on the penalised yellowfin fit: log B0 starts at 15.20 to 15.21 (fitted 15.21), against 21.99999 with bounds and 15.96 when only the bounds are changed.
+* Checked on the penalised yellowfin fit: two chains start at a log B0 of 15.20 and 15.22 (fitted 15.21), against 21.99999 with bounds and 15.96 when only the bounds are changed.
 
 ## Options for a repair
 

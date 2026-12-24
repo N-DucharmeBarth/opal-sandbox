@@ -176,5 +176,23 @@ A refit of C can start with a sigma_R at which the stock cannot support the catc
 ## Files
 Scripts in `study/`: `lib.R`, `checks.R`, `run-opaka.R`, `run-io-yft.R`, `run-truncate.R`, `profile-collapse.R`, `summarise*.R`, `profile-summary.R`, `figures.R`; `run-all.sh` runs the queue and continues where it stopped. Tables: `*-replicates.csv` (every fit, failed ones too), `*-summary.csv` (own answers), `*-summary-common*.csv` (shared data sets).
 
+### Remaking the runs
+The per-replicate files are not committed (every fit is in `*-replicates.csv`); the seeds are fixed in the scripts. With R from `shared/setup/install-r-opal-fast.sh` and opal `dev` b2fa93c0 installed in a library of its own:
+
+```bash
+export PATH=/opt/renv46/bin:$PATH LANG=C.UTF-8 LC_ALL=C.UTF-8 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export R_LIBS=/home/user/lib-dev   # the library with opal b2fa93c0
+cd orchestration/opal-milestone-1/prs/sigma-r-penalty/study
+Rscript --no-init-file checks.R
+bash run-all.sh                    # 4 cores; Opakapaka about 5 h, yellowfin about 1.5 h
+Rscript --no-init-file summarise.R /home/user/runs/opaka opaka
+Rscript --no-init-file summarise.R /home/user/runs/io-yft io-yft
+Rscript --no-init-file summarise-truncate.R
+Rscript --no-init-file profile-collapse.R 1 4 && Rscript --no-init-file profile-summary.R
+Rscript --no-init-file figures.R
+```
+
+The scripts write one file per replicate under `/home/user/runs/` and skip those that exist.
+
 ## Sources
 Methot, R.D. and Taylor, I.G. (2011), Adjusting for bias due to variability of estimated recruitments in fishery assessment models, *Can. J. Fish. Aquat. Sci.* 68: 1744-1760 (the bias adjustment b and the relation behind F). Methot, R.D. and Wetzel, C.R. (2013), Stock synthesis, *Fish. Res.* 142: 86-99; the b-weighted term is that of `SS_popdyn.tpl` and `SS_objfunc.tpl` (source b2b0b03). r4ss reports F's quantity in its sigma_R table.

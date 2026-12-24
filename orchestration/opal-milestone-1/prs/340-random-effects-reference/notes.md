@@ -4,7 +4,7 @@ Fork branch `340-random-effects-reference` from `upstream/dev` abd9c282.
 
 ## Phase 1: plan (2026-12-24)
 
-**Model.** The refined model of the article `io-yft-new-interface`, data unchanged. 310 free parameters with sigma_R fixed: 256 recruitment deviations, B0, 4 catchabilities, 49 selectivity values. Reasons: it is documented and built with today's interface; the fishery without compositions shares another fishery's selectivity, which removes the worst mixing of the December trial (first model of the article, R-hat 1.48); it is within 1% of C2, whose legacy layout goes with #309. One change: the bias adjustment ramp is left out, so b is set per fit.
+**Model.** The refined model of the article `io-yft-new-interface`, data unchanged. 310 free parameters with sigma_R fixed: 256 recruitment deviations, B0, 4 catchabilities, 49 selectivity values. Reasons: it is documented and built with today's interface; the fishery without compositions shares another fishery's selectivity, which removes the worst mixing of the December trial (first model of the article, R-hat 1.48); it is close to C2 (B0 within 0.1%, terminal depletion within 2%), whose legacy layout goes with #309. One change: the bias adjustment ramp is left out, so b is set per fit.
 
 **Fits**
 

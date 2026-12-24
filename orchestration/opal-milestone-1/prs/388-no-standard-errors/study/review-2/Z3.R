@@ -1,0 +1,1 @@
+source("/tmp/w/pre6.R"); i<-opaka_inputs(); x<-q(opal_build(opal_obj(i$data,i$parameters,i$map))); f<-q(opal_fit(x,check=FALSE,newton_steps=0L,control=list(iter.max=10,eval.max=20))); say("10 iterations",opal_estimates(f))

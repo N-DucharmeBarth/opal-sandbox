@@ -22,7 +22,7 @@ Words used: *n* is the sample size the likelihood uses, after `n_cap` and `var_a
 | Simulated data: whole fish | Under both presets every fractional n is rounded up or down at random, with its fraction as the probability; reproducible with the seed. Replaces `floor(n + 0.5)` for simulation only (Q2, option D) | 2026-12-24 | here and STATUS; to R7, R54, R56, 13.1 and 13.2 in the documentation commit | `size = floor(n + runif(1))` in the simulation branch only; the fit draws no random number |
 | Residual tests | Every count of small samples against its exact range; `method = "cdf"` is not used | 2026-12-24 | STATUS only | Sections 4 and 8 |
 | Statistics before speed | An optimised form equals the plain form | 2026-12-22 | R30, R55 | Plain forms first, kept in the tests |
-| Dirichlet with empty bins | **Open** | | 13.2 | Q1 |
+| Dirichlet with empty bins | Likelihood, default constant and `add_to_comp` unchanged; setup message; pooling is left to the user. Residuals of bins with a concentration below 1e-4 blank, with the reason | 2026-12-24 | here and STATUS; to 13.2 and CONFIG-SPEC's messages in the documentation commit | Q1 |
 | Residual of a sample with n below 1 | None, and the user is told. From 1 up: the nearest whole number | 2026-12-24 | here and STATUS; to R7 and 13.2 | Section 4.3; count samples, not cells |
 | Weights in simulation and residuals | **Open** | | 13.2 | Q3 |
 
@@ -258,7 +258,8 @@ A Dirichlet cannot have a proportion of 0, so an empty bin is given the constant
 The residual of such a bin is misleading too: with 1e-8 expected, 1e-8 put in and `n theta` = 100, it is **+4.2** [ran: worked-numbers], an "outlier" where data and model agree.
 
 * A (**default**): the likelihood stays; setup gives a message that names the fleets and the number of empty bins, and advises `min_size` and `max_size` (tails pooled), wider bins or the DM when bins in the middle are empty. Residuals of bins with a concentration below 1e-4 are blank, with the reason.
-* B: the default preset pools the tails for the Dirichlet by itself. Results of default-preset Dirichlet fits change; empty bins in the middle remain.
+* **Decided on 2026-12-24: A.** The message names the fleets and the number of empty bins and gives both ways out: pool the tails (`min_size`, `max_size` with `tails = "accumulate"`; wider bins when bins in the middle are empty), or keep the constant (`add_to_comp`) and choose it knowingly, since the supported sample size depends on it. The example above goes into the help, not into the message.
+* B (not chosen): the default preset pools the tails for the Dirichlet by itself. Results of default-preset Dirichlet fits change; empty bins in the middle remain.
 
 **Q2. Sample sizes that are not whole: how many fish does a simulated sample have, and what residual has a sample below half a fish?** (new: residuals make it due with #300).
 Data sets and residuals consist of whole fish. Rounded to the nearest number, a sample with n below 0.5 has none. In `opal_baseline` these are 375 of 568 length samples and 676 of 1,194 weight samples; they hold 15% and 12% of the total n **[ran: bundled-models]**. The fit is not affected by any choice here.

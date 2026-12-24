@@ -1151,3 +1151,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 USER: projections and get_cor_pairs() with a parameter at a bound, or a Hessian that is not positive definite: stop with a message (A); refitting is fine when a model is not well determined. Issue draft 42 updated; built with #310.
 - 2026-12-24 USER posted #397 (projections at a bound, stage 1b).
 - 2026-12-24 07:00Z User asks for Gemini reviews to start: #393 (prompt given), and #388 offered now (8b4d69cf; reverses my earlier 'not needed': it changes reported numbers, and Gemini found blocking points after our own review on 0.2.4 and #298). The branch stays frozen until the report; rebase after it and #379.
+- 2026-12-24 07:10Z USER: Gemini reviews of #393 and #388 are running. Both branches frozen (6d0d2710, 8b4d69cf); #388 is rebased only after its report, also if 395 is merged before.

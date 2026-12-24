@@ -86,3 +86,27 @@ Not repeated: the full suite and `R CMD check`.
 ## Scripts
 
 `study/review/`: `pre.R` (set-up; expects opal 72b77ce installed in `/tmp/l3` and its source in `/home/user/opal`), `A.R` (ways in), `C.R` and `D.R` (configured fit, advice), `E.R`, `B2.R` and `G.R` (agreement, proposed fix), `breaks388.R` and `run388.R` (breaks). Paths are those of the review container.
+
+# Fix check: `1d46620` (with `7da9955`)
+
+**Verdict: go for the code.** Before the PR is opened, bring `pr-draft.md` and `notes.md` up to `1d46620` (item 1); at the time of this check they described `7da9955`. The verdict also assumes that the full suite and `R CMD check`, which the worker was running, pass; I did not run them.
+
+| Asked | Result |
+| --- | --- |
+| 1. The 22 nearly flat cases | `opal_estimates()` agrees with `opal_check()` in all 22, for an unchecked and a checked fit, computed and given `sdreport`, with the same messages |
+| One Hessian for an ordinary fit | Yes: one for a computed or a given `sdreport`; none for a checked fit given its `sdreport` |
+| Standard errors of good fits, new over old | small model and spec-348 (28 parameters) within 3e-6 of 1; random effects model the same; quickstart (127) 0.9999 to 1.0036. Estimates identical, no new `NA` |
+| 2. The advice as printed, both routes | B0, a `par_sel` element, a mirrored slot and three parameters at once: all remaining standard errors finite, no message, the objective within 4e-10 of the fit at the bound, and the two routes agree. Also with bounds whose printed digits fall just outside the lower and the upper bound |
+| 3. The three missed breaks | All caught: a second Hessian, a stale check, near a bound |
+| 4. The `summary()` line | Right for a failed, an unchecked, a stale and a converged-at-bounds check; no Hessian computed |
+| 5. Help, CONFIG-SPEC | True and plain. The stored "not positive definite" is now also said when `sdreport()` fails |
+
+`test-estimates-no-se.R`: 22 tests, 131 expectations, no failures, about 15 s with four running at once (5 s before).
+
+## Left over
+
+1. **Before opening:** `pr-draft.md` and `notes.md`. The PR text should say that standard errors of good fits also change slightly, because they now come from the exact Hessian (quickstart: ratio 0.9999 to 1.004). The NEWS entry should say it too, and "No fitted value changes" stays true. In the notes, the description of the Hessian test, the head commit, the withdrawn "1.00 (0.96-1.03)" and "were not broken again" are out of date.
+2. Optional: three breaks of the new code pass the tests. `hessian.fixed` not handed to `sdreport()` (`n1`: the values then come from a second, numerical Hessian); the `summary()` line shown from a stale check (`u1`); the positions printed for several parameters (`m5`: no test holds two at once). One expectation each would do; a stale check on `summary(x)$hessian_not_pd` is the cheapest.
+3. Nit: the message prints the unit inside the value ("init = 3456.789123 t"), so that piece cannot be pasted as it stands. "3456.789123" has to be taken without the "t".
+
+Scripts: `study/review/B4.R` (22 cases), `D4.R` (advice), `S4.R` (good fits), `breaks4.R` and `run4.R`.

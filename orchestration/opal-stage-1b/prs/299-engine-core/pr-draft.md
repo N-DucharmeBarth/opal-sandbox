@@ -4,29 +4,32 @@
 
 This adds the population model of the new engine: growth and the other curves, the unfished and initial states, and a walk through the events of each step (catch, natural mortality, ageing, spawning, recruitment). It reads only the tables that `opal_setup()` already makes (#298). **Nothing uses it yet:** `opal_obj()` stays on the 0.2.0 engine until #301, so no model, message or result changes.
 
-It reproduces 0.2.0 on the four bundled models, apart from rounding. New compared with 0.2.0:
+Under the legacy preset it reproduces 0.2.0 on the four bundled models, apart from rounding. New compared with 0.2.0:
 
 * **The catch can no longer remove more fish than there are** (#351). One factor per removal event keeps the largest harvest rate at age, summed over fleets, below 1. It is exactly 1 in the bundled models and starts to act at a rate of about 0.97.
 * **The penalty on catch that cannot be taken** reads that same rate. 0.2.0 reads the sum of the fleets' rates, which can pass 1 although every age has fish left. The legacy preset keeps the 0.2.0 rule.
+* **The youngest age class does not count in spawning output** under the default preset, neither in B0 nor later (decided 2026-12-24). This is a change of rule. 0.2.0 counts it in B0 but takes later spawning output before recruits arrive, so an unfished stock whose youngest class spawns settles below B0. If the bundled models used the default preset, numbers at age would change by 1.2e-7 at most and spawning output by 4e-8. The legacy preset keeps the 0.2.0 rule. From #301 on, `opal_setup()` will say when more than 0.1% of the spawning output is left out, and stop when no other class spawns.
 * **Catch not taken** is reported by fleet and step. The message to the user comes with #301.
 * **A new form** of growth, natural mortality or recruitment needs a function and an entry in the form registry; the engine has no list of forms (#384).
 
-To review, read the five commits in order:
+To review, read the eight commits in order:
 
 1. Columns and options that the engine needs and the tables lacked. This also fixes a table without rows, which could get a column of length 1.
 2. Curves (`R/engine-curves.R`) and the registry.
 3. Catch and the cap (`R/engine-removal.R`).
 4. Initial state and walk (`R/engine-walk.R`).
 5. Equality with 0.2.0.
+6. Biology that differs by partition has a table with a row for each set of partitions that shares it. The engine still runs one biology for all, and stops where an event asks for another.
+7. The first age is a whole number of steps where `min_age / dt` is one but for rounding (5 months are not exactly 5 steps of a month).
+8. The youngest age class and spawning output.
 
 Please check these in particular:
 
-* **When the youngest age class spawns**, an unfished stock settles below B0, because B0 counts its spawning output and the walk does not. This is the rule of 0.2.0, kept until you decide (question 1 in the notes). In the bundled models the youngest class has almost no spawning output (6e-7 at most).
 * **The gradient where the cap acts** has a kink if a second fleet catches only some of the ages that tie for the largest rate. There the tests ask only for finite values.
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, at 91c426cb on `dev` 9d7311a5.
+**Checked** on Linux with R 4.6.2, at @@HEAD@@ on 9d7311a5 (part 2 of #298).
 
 * **Against 0.2.0**, at the start values and with every parameter changed: numbers at age, spawning output, harvest rates, catch, index quantities and compositions differ by 5e-14 at most, relative. Unfished numbers, R0 and the stock-recruit values are identical on the bundled models. Quarterly steps, two catches in a step and the other growth forms are covered too.
 * **Gradients** of every parameter agree with 0.2.0: the largest absolute difference is 9e-13, beside a largest element of 1,311. Relative to the element itself the worst is 1.8e-10, in one that is nearly 0.

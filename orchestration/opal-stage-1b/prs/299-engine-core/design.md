@@ -223,7 +223,7 @@ About 450 lines of R. Only the whole can be compared with 0.2.0, so a first part
 
 ## 11. Questions, with my default
 
-1. **Spawning in age class 1** (section 8, item 1). For the user (section 12). Built as 0.2.0 until then. `opal_msy()` already refuses such models.
+1. **Spawning in age class 1** (section 8, item 1). Decided by the user on 2026-12-24: A of section 12. `options$spawning_classes` is `"from_second"`, or `"all"` under the legacy preset; class 1 of `biology[[b]]$spawning_potential` is then 0. `opal_msy()` already refuses such models.
 2. **Initial F of 1e-8** under the legacy preset. Default: in the tables, as section 4 says.
 3. **Partitions of one set.** Default: equal split. Stage 11a decides for sexes.
 4. **Threshold of R53.** Default: 1e-6 as proposed. That is reached at an `hmax` of about .9924; the factor first leaves 1 at .9695.
@@ -253,4 +253,4 @@ One round, 2026-12-24, by the orchestrator. All findings are taken. Where an ans
 | Q6 one age class | The worker checks whether setup refuses it. If not, the builder does |
 | ENGINE-SPEC, R26 and areas | A row in 13.2: one factor per event would cut every area's catch; settled in stage 11b |
 
-**For the user, not blocking.** *An unfished stock and B0, when the youngest age class spawns.* Recruits are made before the youngest class is filled, so its spawning output counts in B0 but never in the walk, and an unfished stock settles below B0: at 52% of it in the review's example, where the youngest class is as fecund as the next. In the bundled models the effect is at most 6e-7. A (recommended): under the default preset the youngest class is left out of B0 as well, so that an unfished stock stays at B0; the legacy preset keeps 0.2.0's rule. B: 0.2.0's rule under both presets, with a setup message when the stock moves by more than 0.1%. Until the decision: 0.2.0's rule.
+**For the user, not blocking.** *An unfished stock and B0, when the youngest age class spawns.* Recruits are made before the youngest class is filled, so its spawning output counts in B0 but never in the walk, and an unfished stock settles below B0: at 52% of it in the review's example, where the youngest class is as fecund as the next. In the bundled models the effect is at most 6e-7. A (recommended): under the default preset the youngest class is left out of B0 as well, so that an unfished stock stays at B0; the legacy preset keeps 0.2.0's rule. B: 0.2.0's rule under both presets, with a setup message when the stock moves by more than 0.1%. **Decided on 2026-12-24: A.**

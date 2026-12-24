@@ -1,10 +1,18 @@
 # Notes: #299, engine core and cap
 
-Branch `299-engine-core` (fork), seven commits on 9d7311a5: the five of the design, and two for findings on #298 part 1 (below). Design: `design.md` (section 12 holds the answers to its review). Head and checks: `pr-draft.md`.
+Branch `299-engine-core` (fork), eight commits on 9d7311a5: the five of the design, two for findings on #298 part 1 (below) and the user's decision on the youngest age class. Design: `design.md` (section 12 holds the answers to its review). Head and checks: `pr-draft.md`.
 
 ## For the user
 
-1. **An unfished stock and B0, when the youngest age class spawns** (`design.md`, section 12). Its spawning output counts in B0, but the walk never counts it, so an unfished stock settles below B0. In the bundled models f[1] is at most 6e-7. **A (recommended):** under the default preset the youngest class is left out of B0 as well; the legacy preset keeps the rule of 0.2.0. B: the rule of 0.2.0 under both presets, with a setup message when the stock moves by more than 0.1%. Built until the decision: the rule of 0.2.0 under both presets.
+Nothing open.
+
+**Decided by the user, 2026-12-24: A.** Under the default preset the youngest age class does not count in spawning output, neither in B0 nor in the walk, so an unfished stock stays at B0. The legacy preset keeps the rule of 0.2.0. Reason: it would be odd for fish to contribute to spawning in the step in which they recruit; the case is rare, and shorter steps deal with it.
+
+* Built in e619e168: `options$spawning_classes` (`"from_second"`, legacy `"all"`), read in the curves, where class 1 of the spawning potential becomes 0.
+* **Effect if the bundled models used the default preset:** numbers at age by 1.2e-7 at most and spawning output by 4.3e-8 (`opal_baseline`), 7e-9 on `wcpo_bet`, none on Opakapaka and `io_yft`. In the example of the review (three classes, the youngest as fecund as the next) the legacy rule starts at 150 and goes to 90, 87 and 83.8; the default stays at 150.
+* **Message** above 0.1% of the unfished spawning output at the start values (`setup_spawning_youngest`), and an **error** when no other class spawns (`setup_spawning_youngest_only`). Both are written and tested; `opal_setup()` calls them from #301 on. Until then only the tests' tape builder gives the error. The engine itself has no such check (R51).
+* **Comparison with 0.2.0 that changed:** one, "the default preset differs from 0.2.0 only where the specification says" (`test-engine-equality.R`). Its maturity at age 1 was above 0 and is now 0. All others use the legacy preset.
+* The fixed point holds for mean recruitment. With deviations of 0 and a bias adjustment of 1 the walk has median recruitment, as before, so the test sets the adjustment to 0.
 
 ## Settled while building
 
@@ -24,7 +32,7 @@ In their own commits, to be reconciled with part 1's version when this branch is
 * **First age (c781677c).** `options$first_age` is now rounded with `.opal_whole_steps()`, the one line that part 1 changes too: the test needs it. The test runs the engine at 5 / 12 and 7 / 12 of a year by steps of 1 month and at twice those by steps of 2; it fails without the rounding. No double next to 5 / 12 gives exactly 5 steps, so the reference has the whole number written into the options.
   * **Other quotients by `dt`:** the reference ages and the ages of the K multipliers were rounded already. The age offset of cessation growth is not, but nothing compares it. `R/config-defaults.R:349` (start values of selectivity at age) divides without rounding: the start values can differ in their last digit. Left alone, because rounding would change start values of existing models.
 * **Biology by partition (6b1ef97d).** Built in the settled form; I see no reason against it. The name of an added set is `biology of p1, p3`, made unique if a group has it. A row is looked up by its versions *and* by covering all partitions: with versions that part or meet at some step, two rows can have the same versions and different sets.
-  * **Left for stage 11a:** `.opal_engine_growth_at_start()` (setup's growth checks) and `.opal_engine_bin_grid()` (weight samples) read the first row of `biology`. The second also matters for a length-weight relationship that changes by step, which would use the first one for every sample; I have not checked whether setup lets such a model through (#298 part 2).
+  * **Left for stages 8 and 11a:** `.opal_engine_growth_at_start()` (setup's growth checks) and `.opal_engine_bin_grid()` (weight samples) read the first row of `biology`. The second also matters for a length-weight relationship that changes by step, which would use the first one for every sample. `opal_setup()` stops such a model today (`opal_stage_versions`), so this is for stage 8.
 
 ## Equality with 0.2.0
 

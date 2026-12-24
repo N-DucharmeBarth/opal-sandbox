@@ -48,6 +48,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | `opal_check()` message on the bias adjustment says 1; for a deviation shared by m steps it is 1/m | PR 370 or the release PR | corrected (in the release branch a582724a, done with the merge of PR 392) |
 | `_test-times.csv` rows of 370, 372, 374 | release PR | added (`main` has no such file; with `main-into-dev`) |
 | Help of `opal_profile()` and `opal_mcmc()`: the infeasible-catch penalty adds the fleets' rates and can set the lower limit of B0 | proposed | in the release PR or declined (in the release branch a582724a, done with the merge of PR 392) |
+| `dev/vignettes/bet.qmd` calls `oneStepPredict()` itself with the settings that show index outliers near 3 to 4: use `opal_osa()`, own small PR on `dev` after `main-into-dev-0.2.4` | 0.2.4 orchestrator, 2026-12-24 | merged |
 
 ## With the stage 1b orchestrator
 

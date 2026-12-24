@@ -19,3 +19,11 @@ Why this form:
 Branch: `tmp-299-lost-catch`, from `299-engine-core` 6985d453, which stays frozen while Gemini reads it.
 
 **After the worker's trial (2026-12-24):** the guard is 1e-24, not 1e-30 as first written: `nlminb()` from 150 starts with a selectivity of exactly 0 (double Richards) converges in all 150, against 146 with 1e-30 and 97 without the term. "No change" means: objective and reported values identical to the last bit in the four bundled models under both presets, legacy gradients too; default-preset gradients differ by up to 2e-15 relative, because one more operation on the tape changes the order of a sum (any unrelated operation does this). Tape: +0.8% to +3.6%.
+
+**After the review (2026-12-24, L1 in `review.md`): second part of the rule.** The rate that the *penalty* reads under the default preset is the one that would take the whole catch:
+
+    H_penalty(a) = sum over fleets of catch * sel(a) / (V + 1e-24);   hmax_penalty = its largest value over ages and partitions
+
+in place of the rates with 1e-6 in the denominator. The **cap**, the harvest rates, the numbers and everything reported about the catch stay as they are. Reason: with the 1e-6 the rate falls to 0 with V. When the catch also exceeds the fish that the fleet can reach, moving the selectivity off the fish then lowers the total penalty: with 100 fish and a catch of 300 it is 4,004 on the fish and 731 at a selectivity of 1e-8, and the gradient pushes away, against the user's condition. With the rate above, the first part stays 4,004 at every level of the selectivity (it depends on its shape only), and the lost-catch term always adds to it.
+
+This is not double counting: the rate part says that the catch is more than the fish, whatever the selectivity finds; the lost part says that the fleet does not find them. A fleet with an ordinary V keeps its value: the two rates differ by 1e-6 / V in relative terms, and below the limit the penalty is exactly 0 in both. A fleet with a catch of 0 adds nothing.

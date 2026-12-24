@@ -20,7 +20,7 @@ gh pr merge N-DucharmeBarth:release-0.2.4 --repo N-DucharmeBarth-NOAA/opal --mer
 SHA=$(gh api "repos/N-DucharmeBarth-NOAA/opal/pulls?state=closed&base=main&head=N-DucharmeBarth:release-0.2.4" --jq '.[0].merge_commit_sha') && curl -fsSL "https://raw.githubusercontent.com/N-DucharmeBarth-NOAA/opal/$SHA/DESCRIPTION" | grep -q "^Version: 0.2.4" && curl -fsSL "https://raw.githubusercontent.com/N-DucharmeBarth-NOAA/opal/$SHA/NEWS.md" | awk '/^# opal /{n++} n==1' | tail -n +2 > notes-0.2.4.md && gh release create v0.2.4 --repo N-DucharmeBarth-NOAA/opal --target "$SHA" --title "opal 0.2.4" --notes-file notes-0.2.4.md
 ```
 
-**4. Close #338 and the milestone.** First look at what is still open in it:
+**4. Close #338, #393 and the milestone.** First look at what is still open in it:
 
 ```bash
 gh issue list --repo N-DucharmeBarth-NOAA/opal --milestone "0.2.4 maintenance" --state open
@@ -28,6 +28,10 @@ gh issue list --repo N-DucharmeBarth-NOAA/opal --milestone "0.2.4 maintenance" -
 
 ```bash
 gh issue close 338 --repo N-DucharmeBarth-NOAA/opal --comment "Released in 0.2.4."
+```
+
+```bash
+gh issue close 393 --repo N-DucharmeBarth-NOAA/opal --comment "Fixed in 0.2.4."
 ```
 
 ```bash

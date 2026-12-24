@@ -1147,3 +1147,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 06:40Z USER merged PR 394 (dev e7439181, fork synced), opened 395 (#379) and 396 (credits), updated #393. CI reader on both and on dev. User asks for the open decisions one at a time: index residuals, incomplete model years, B0 with a spawning youngest class, projections at a bound.
 - 2026-12-24 USER: the index-residuals fix goes into 0.2.4. Sent to the 0.2.4 orchestrator.
 - 2026-12-24 USER: incomplete model years stay, with a warning (A). Sent to the 1b orchestrator for CONFIG-SPEC 4.2.
+- 2026-12-24 USER: B0 without the youngest age class (A); fish spawning in the step they recruit into would be odd, rare, and shorter steps deal with it. Sent to the 1b orchestrator for R23 and DESIGN section 9.

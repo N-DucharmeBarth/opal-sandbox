@@ -15,6 +15,10 @@ Models still run on the 0.2.0 engine, and no model that ran before changes, exce
 * **`opal_obj()` cannot run these two kinds of model yet.** Setup says so in a message, `setup$inputs` is `NULL`, `print()` shows the reason, and `opal_obj()` stops with `opal_setup_inputs_unavailable`.
 * **Setup now reports growth settings on which `opal_obj()` used to stop later**: the SS3 plus-group approximation with Richards or cessation growth; a reference age that is not the age of a class, for cessation growth or for K multipliers; and a K multiplier at an age that the growth curve does not have.
 * **Reference ages such as 7/12 years with monthly steps now work** for K multipliers and cessation. In computer arithmetic, 7/12 divided by 1/12 is not exactly 7, so `opal_obj()` stopped. A reference age within 1e-8 of a whole number of steps is now that number, which can change the objective of other models with such ages: by at most 6e-14 where the age is whole but for rounding (six monthly models), and by 6e-7 for an age at the edge of the tolerance.
+* **New errors in setup, for models that could not run or were ambiguous:** a vector of natural mortality, maturity, fecundity or sex ratio with more than one row whose version does not say whether it is at age or at length (the import and `biology()` always say it), and two equal growth reference ages under cessation growth (before, only the other growth forms were checked).
+* **New message `opal_setup_parameter_unused`:** an estimated parameter that the model's form does not use, such as `growth_k` under cessation growth. It reached the optimizer with a gradient of 0, in 0.2.0 too, and nothing said so. The message prints the call that fixes it; the model is unchanged.
+* **Versions and compositions that nothing uses are no longer checked.** An unused version with wrong rows does not stop setup, and a composition outside the model years or with `use = FALSE` does not need length bins.
+* **The message about bias adjustment** also appears for the two kinds of model below that `opal_obj()` cannot run.
 * **`opal_setup()` is faster**, because catch and unit conversion no longer work row by row (numbers below).
 
 Please check these in particular:
@@ -22,21 +26,21 @@ Please check these in particular:
 * **Two routes to the same numbers.** The tests compare every table here with the 0.2.0 inputs, which other code makes from the same configuration. They share the unit, prior and selectivity conversions, so an error there would not show.
 * **Not every error is reported yet for the two kinds of model that `opal_obj()` cannot run.** The old engine's data preparation does not see them, so missing `timing` rows for catch pass setup until part 2 builds the events, and the warning about `tails = "truncate"` (#380) is not given.
 * **K multipliers and `min_age`.** The index of a K multiplier counts from the model's first age, but the ages of growth start at one step. The rule is now in `ENGINE-SPEC.md` section 3 and tested with `min_age` 0.
-* **Two checks no longer hide errors.** The message about a length grid that is too short and the check of natural mortality at the last age used to skip themselves when something failed. They now read the new tables, and an error stops setup.
+* **Two checks no longer hide errors.** The message about a length grid that is too short and the check of natural mortality at the last age used to skip themselves when something failed. They now read the new tables, and an error stops setup. Mortality is checked for every partition, not only the first.
 * **The ages in the reference-age errors.** Growth counts its ages from one step whatever `min_age` is (#360). Opakapaka has `min_age` 0, so the error lists 1 to 44 years for a model whose classes are labelled 0 to 43.
 * **Initial fishing mortality.** A fleet without an `initial_f` row has no initial catch in the new tables. When no fleet has a row, 0.2.0 uses 1e-8 for every fleet, so #299 will differ from it by about that much.
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, at fb360819 on `dev` 59bd47ab, except where an earlier commit is named: those checks ran before the branch was rebased past PRs 382, 385, 386 and 387.
+**Checked** on Linux with R 4.6.2, at 4b5f6589 on `dev` abd9c282, except where an earlier commit is named.
 
-* **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 20,402 checks passed. Four tests were skipped: the benchmark (its memory cases ran separately, below), the two Opakapaka simulation self-tests, which have their own switch, and one that runs only in R CMD check.
-* **R CMD check** (no vignettes, no manual): 0 errors, 0 warnings, 2 NOTEs, both there before (`.renvignore`, and `tail`).
+* **Ordinary test suite, file by file:** 0 failures, about 20,860 checks passed, 20 tests skipped (they need `OPAL_EXTENDED_TESTS`, their own switch or R CMD check).
+* **The extended suite and R CMD check have not run at this commit.** At fb360819, before the last review's fixes and the rebase: extended suite 0 failures (20,402 checks passed); R CMD check without vignettes and manual 0 errors, 0 warnings and 2 NOTEs, both there before (`.renvignore`, and `tail`).
 * **Same output as `dev`:** 9,965 of 9,966 captures of tables, messages, engine inputs and objectives are identical. The other one is Opakapaka changed to cessation growth, whose first reference age is 0: setup now stops, where `opal_obj()` stopped before.
-* **K multipliers, 256 small models** (steps of 1, 2, 3, 4, 6 and 12 months, `min_age` typed in years or imported): before, 18 ran with wrong multipliers or ages and 18 stopped with a "missing" parameter; all 36 are now right. The 194 that were right keep their objective and gradient exactly. The other 26 have multipliers outside the ages of growth and stop as before. (At 28dbb6b5; the reviewer's 87 models give the same results at both commits.)
 * **Reference tests against opal 0.2.1:** all four models reproduce it (Opakapaka, IO YFT, opal_baseline, WCPO BET).
+* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass. `opaka_setup` allocates 8.0% more than the committed baseline; the gate is 10%. `io_yft_config` allocates 60% less than its baseline, `io_yft_setup` 24% less.
+* **K multipliers, 256 small models** (steps of 1, 2, 3, 4, 6 and 12 months, `min_age` typed in years or imported; at 28dbb6b5): before, 18 ran with wrong multipliers or ages and 18 stopped with a "missing" parameter; all 36 are now right. The 194 that were right keep their objective and gradient exactly. The other 26 have multipliers outside the ages of growth and stop as before.
 * **Swordfish B7 and albacore M3**, converted with their case-study scripts: the tables equal the 0.2.0 inputs to 1e-12 (at 28dbb6b5).
-* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass, and no object grows. `opaka_setup` allocates 1.1% more than `dev` and 7.2% more than the committed baseline; the gate is 10%. `io_yft_config` allocates 60% less than `dev`, `io_yft_setup` 25% less. Peak memory is 0.77 to 1.09 times that of `dev`; every case is below its baseline.
 
 Times and allocation before and after, measured at ad8da334 against #297:
 
@@ -49,7 +53,9 @@ Times and allocation before and after, measured at ad8da334 against #297:
 
 **Not run:** Windows, macOS, the timing cases, the instruction counts, the vignettes and the PDF manual.
 
-**Tests.** The eight tests in `test-spec-298-state.R` were written from the specification by a separate author, without reading the code (their own commit). Each test of a review fix fails without that fix.
+**Tests.** The eight tests in `test-spec-298-state.R` were written from the specification by a separate author, without reading the code (their own commit). Another 38, in `test-spec-298-tables.R`, check every table against values worked out by hand; a separate author wrote them too, and their expected values are unchanged. Each test of a review fix fails without that fix.
+
+**Mutations.** 183 deliberate errors, one at a time: 66 in the code and 117 in single columns of the tables. The 38 tests catch 136. The other 47 led to more checks worked out by hand, which catch 46; the last one cannot change a result (the order of two sort keys of which one is always empty).
 
 **Sources.** No new method and no borrowed code.
 
@@ -59,6 +65,8 @@ NEWS (for the release that has it):
 > * `opal_setup()` no longer needs length bins for a model with nothing at length, and accepts biology vectors at length when there are as many length bins as age classes. `opal_obj()` cannot build these models yet and says so (#298).
 > * `opal_setup()` reports growth settings that `opal_obj()` stopped on: `growth_plus_group = "ss3_approximation"` with Richards or cessation growth, and reference ages between age classes with cessation growth or K multipliers, and K multipliers outside the ages of growth (#298).
 > * Growth reference ages that are a whole number of steps but for rounding, such as 7/12 years with monthly steps, are accepted (#298).
+> * `opal_setup()` says when an estimated parameter is not used by the form of its version (`opal_setup_parameter_unused`), and stops on a biology vector that does not say whether it is at age or at length and on equal growth reference ages under cessation growth (#298).
+> * `opal_setup()` no longer checks versions and compositions that the model does not use (#298).
 > * `opal_setup()` is faster for models with many catch and composition rows (#298).
 
 Part of #298 (part 2 closes it).
@@ -72,7 +80,7 @@ Only models with the K multiplier error change. At the start values of small inv
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (run as `R CMD check`, without vignettes and manual)
+- [ ] `devtools::check()` passes locally (to run on the final commit; passed at fb360819)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded: no stored result changes; new tests cover steps of 1, 2 and 4 months and an imported model
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed (`opal_setup()`'s help page)

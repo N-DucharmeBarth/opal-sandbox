@@ -333,3 +333,52 @@ Other jobs ran at the same time, so I draw nothing from the times.
 "Closes #379" is there, and it is plain. F3 and F5 are the corrections. I could not read the issue on GitHub from this session.
 
 **Not done:** `R CMD check`, `test-benchmark-models.R`, article rendering, the baseline with random effects.
+
+## Fix check 3
+
+Head 5d471bdb, one commit on 2c475f9f; notes and PR text at b96f6a3. Only what changed.
+
+**Verdict: go, once G1 (wording) and the two cheap tests of G2 are in.** No number is wrong and no further check by me is needed.
+
+| | Severity | Finding | Input |
+| --- | --- | --- | --- |
+| G1 | should fix (wording) | `init_from_bias_kept` says something untrue in the most ordinary case. The last recruitment deviation of a fit is usually estimated at exactly 0, so an ordinary fit put into a configuration with fixed deviations always raises it: "on deviations fixed at 0 ... its starting objective differs from the fit's". The fit did not fix that deviation, and the objective is the same. Naming it is right (that step's recruitment does change). Suggested: "on deviations that are 0 in the fit and held at 0 in `cfg`" and "its starting objective **can** differ". The same "differs" is in `?init_from` and the CONFIG-SPEC row. | Small model, recruitment estimated with b = 1, `init_from()` into the same configuration with the deviations fixed at 0: message for index 15, difference 0. |
+| G2 | should fix (tests) | Both stated gaps are real; see below. | |
+| G3 | nit | "give those adjustment rows the fit's values" cannot be followed when `cfg` has no such rows. | `initial_state(cfg, initial_f = 0.05)` without deviations, fit with b = 1: `parameter_values(cfg, "initial_bias_adjustment", init = 1)` stops with "no parameter". |
+| G4 | nit | PR text, row 2: after the cut the sentence runs on: "gets 1 back (`verb_bias_adjustment`), a configuration without ...". A semicolon is missing. | |
+
+### The points
+
+* **F1:** fixed. The break now fails.
+* **F2:** fixed apart from G1 and G3. The old fit is named (24 initial-age deviations, 1 in the fit, 0 in `cfg`), the numbers do not change (still 1.736 above the fit) and following the advice gives difference 0 (tried for recruitment). Quiet for a configuration's own fit (estimated and fixed), for equal adjustments, for estimated deviations and for a list.
+* **F4:** fixed. Breaks (a), (b) and (c) each fail a test.
+* **F3, F5:** fixed, but for G4.
+* Four further breaks are caught: no `init_from_bias_kept` message, naming estimated deviations, the message raised for the bundled layout, and the message removed from `opal_build()`.
+
+### The two stated gaps
+
+**1. A build with only `map` supplied.** Not covered. Treating a lone `map` as not supplied in `opal_build()` passes all three `silent-changes-baseline` files (39 of 39). The bundled model is not needed for this: a small model marked `model = "baseline"` has another layout and raises the message. This test takes about 2 s, and fails under that break:
+
+```r
+i <- spec379_quiet(opal_setup(spec379_config()))$inputs
+out <- spec379_capture(opal_build(opal_obj(i$data, i$parameters, map = i$map, model = "baseline")),
+                       "obj_bundled_map_unused")
+expect_identical(out$n, 1L)
+expect_match(out$text, "so the bounds come from get_bounds()", fixed = TRUE)
+expect_identical(out$value$map, i$map)
+```
+
+**2. A user-written `intersect()` map.** Its last line covers this too: a supplied map must be used as given. Replacing the supplied map by `get_map()` passes the same 39, and fails that line.
+
+A related gap: the `opal_baseline_map[intersect(...)]` form of the printed call, used when a bundled block is absent, is never tested. Without it the printed call stops with "The map contains unknown parameters". No build is needed, in `test-silent-changes-baseline.R`:
+
+```r
+parameters <- opal_baseline_parameters
+parameters$log_wf_tau <- NULL
+x <- printed(said(parameters), data = opal_baseline_data, parameters = parameters)
+expect_true(all(names(x$map) %in% names(parameters)))
+```
+
+I read the rest of the table against the tests: each replacement exists and tests what the table says.
+
+**Not done:** full suite, `R CMD check`.

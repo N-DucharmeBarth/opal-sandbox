@@ -1,6 +1,7 @@
 # #340 part A: notes
 
-Fork branch `340-random-effects-reference` from `upstream/dev` abd9c282.
+Fork branch `340-random-effects-reference`, rebased onto `upstream/dev` b5d3d735; the fits were
+made on abd9c282.
 
 ## Phase 1: plan (2026-12-24)
 
@@ -117,18 +118,23 @@ change of the default is the user's decision, and none is proposed.
 Pooled, these three runs are within 0.05 posterior SD (2.8 Monte Carlo errors) of
 `nuts-fixed-long` for all main quantities. Most are slightly lower, but they are strongly
 correlated: over all 310 parameters the differences have SD 1.02 in Monte Carlo errors, as
-expected. The largest difference of a single run is 2.9 errors, inside the proposed limit of 4.
+expected. For the main quantities the largest difference of a single run is 2.9 errors, inside the proposed limit of 4.
 
 An earlier stan run with bounds started at the wrong place (finding 1) and says nothing about
 the metric; it is kept as `metric-stan-wrong-starts`.
 
-**Test.** `test-io-yft-random-effects.R` (extended): 50 s on the idle machine, 11 expectations.
+**Test.** `test-io-yft-random-effects.R` (extended): 47 s on the idle machine, 11 expectations.
 Fails (4 expectations) when the recruitment bias factor is 0.49 instead of 0.5, and when sigma_R
-is dropped from the normalising constant of the deviations' prior.
+is dropped from the normalising constant of the deviations' prior. Run by hand it needs
+`NOT_CRAN=true` as well as `OPAL_EXTENDED_TESTS=true`; otherwise it is skipped without a failure.
+
+**Newer `dev`.** The branch is rebased onto b5d3d735; the fits were made on abd9c282. There the
+objectives, B0 and terminal biomass of the penalised optima and of 8 draws of `nuts-estimated`
+are bit-identical, and so are both Laplace objectives.
 
 ### Findings about opal, for possible issues
 
-1. **`opal_mcmc()` starts the chains in the wrong place when the object has finite bounds,
+1. (`issue-draft-44-mcmc-start-bounds.md`) **`opal_mcmc()` starts the chains in the wrong place when the object has finite bounds,
    which is its default (`metric = "stan"`, `init = "auto"`).** SparseNUTS and StanEstimators
    take starting values on the unbounded (logit) scale when bounds are given; `opal_mcmc()`
    passes natural values. Here log B0 = 15.30 with bounds 0 and 22 started at 21.999995 =

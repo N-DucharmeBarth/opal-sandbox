@@ -106,11 +106,6 @@ the quickstart.
 - [ ] No change to model output
 - [x] Changes model output (described above)
 
-**Checked after the last rebase.** The full suite ran on `dev` a53ae269
-(17,742 expectations, 0 failed, 29 skipped). After rebasing on c4926d37 (#400,
-#401) `R CMD check` (which runs the fast tests) and the test files those two
-and this PR touch were run again.
-
 ## Checklist
 
 - [ ] `devtools::check()` passes locally (not run; `R CMD check` was, without vignettes)

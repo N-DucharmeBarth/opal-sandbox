@@ -188,3 +188,44 @@ Head b6dc0dab (`tmp-298-records-rebase`) on part 1 fe93a767. **Ready after two s
 * **Interval ends** follow the same rule. What the rule makes invalid (an empty interval, an observation at 1) gives setup's own `setup_fraction` error, from the check that moved unchanged out of the structure check. In setup, an edited time, 1e-12 too, is still refused by the stage checks first.
 * **Mutations.** My nine (the seven, and `sd_log` and `constant`) each fail a "by hand" test now. So do four on the new function: no rule, 1e-7 for 1e-9, ends left out, 0 and 1 not preferred.
 * **Ran at 3069dc76:** `test-engine-records.R`, `test-spec-298-records.R`, `test-opal-setup.R`: 5,180 checks, 0 failures, 1 skip. Nothing else was run.
+
+## Check after the Gemini fixes: 3069dc76..fef96747
+
+**Ready after one should-fix in the code and three missing tests. No must-fix.** Every finding is closed as ruled.
+
+### Should-fix
+
+1. **With an edge tolerance of 0 a size range can keep one bin too many** (`.opal_engine_scheme()`, the end of the last bin). `max_size + width` is not always exactly the next edge of the grid, and with tolerance 0 the snap does not correct it. Older than this round (3069dc76 has it), but of the kind of B3. Example that `opal_setup()` accepts: bins from 0 by 0.3, 9 bins of 1 fish, `max_size = 1.5`, `"truncate"`, `length_edge_tol = 0` (same for weights). The new tables keep 7 bins, n = 7. 0.2.0 keeps 6 bins, and so does the new code with tolerance 1e-9. Take the edge from the grid instead:
+
+   ```r
+   sum(on_grid[-(n + 1L)] < own[which.min(abs(own - limit[2])) + 1L])
+   ```
+
+   Tried: the example gives 6, the six test files below still pass, and no difference of this kind is left in the random sets.
+2. **Three errors pass the tests worked out by hand:**
+   * `(legacy && native)` made `legacy` in the line that puts edges on the grid. By hand: legacy, weight grid 0 to 6 by 2, tolerance 0.05, sample edges 0, 2.04, 6. The scheme keeps 0, 2.04, 6, as 0.2.0 does.
+   * The message on a range without fish given when only one of the samples has none inside. By hand: `min_size` 20, a sample with fish in 10 to 20 only and one with fish in 30 to 40 only: no message.
+   * The same message without the type in its key. By hand: fleet a has a length sample outside its range and a weight sample without a range: one message, for length.
+3. **The remaining difference from 0.2.0 is only in `notes.md`.** Keeping it is right: 0.2.0 gives the second sample the first one's mapping, so its result depends on the order of the samples; the difference is of the size of the tolerance (1e-8 of a bin by default). Put it in the PR text and in ENGINE-SPEC, in the #298 row of the acceptance table, which now allows only the exceptions of CONFIG-SPEC 8.5.
+
+### Checked
+
+* **Random sets.** About 10,000 configurations with two samples each: random grids, edges, limits and tolerances (0 to 0.49 of a bin), lengths and weights, cm, mm, kg and lb, both `tails`. 5,031 under legacy against 0.2.0's inputs (observations and `rebin`), 5,026 under the default preset against a separate calculation of my own.
+  * Tolerance above 0: no difference, apart from the shared scheme of point 3 (3 sets).
+  * Tolerance 0: 66 sets differ under legacy, and 24 samples under the default preset. Some are point 1. The others stay with its fix: numbers equal but for rounding are not equal at tolerance 0, in 0.2.0 or after a change of units. Nothing to do.
+  * 3069dc76 in the same test fails with tolerances above 0 as well.
+* **Messages.** `setup_composition_outside` has the right id and text for `"truncate"` and `"accumulate"`, and does not appear for the four bundled models, unused samples or samples partly outside. `setup_no_version` for `length_weight` replaces R's error `invalid 'ncol' value (< 0)`; in the four cases I tried (used or not, with a weight grid or not), none that ran before is refused.
+* **Mutations.** I put in 29 errors of my own in the changed code and the bins, with the comparison with 0.2.0 switched off. 24 fail a test. Of the 5 that pass, 3 are point 2. The other two matter little: limits put on the sample's edges first (only for a limit off its edge by less than the tolerance), and the message for samples without any fish (`opal_data()` drops them). Of the 24, 7 fail only in `test-engine-records.R`; all 7 fail there on written values or texts, not on a helper. The worker's list of 59 is not in `notes.md` by name for this round, so I could not repeat it one by one.
+* **The author's files.** `test-spec-298-records-review.R` is the same file as on the author's branch (57386f3a). `test-spec-298-records.R` differs from 0b5e99f3 only in the two `"pope"` values and the singular text, as the PR text says.
+
+### Memory of `opaka_setup`
+
+Measured with `profmem`: 15.56 to 15.67 MB, 0.11 MB more. In the composition records 0.084 MB: the midpoint times 0.041, the message 0.014, and mostly the sums of fish by sample for the rest. The key in full precision costs 0.003, the snapping 0.004. About 0.08 MB can be had back with the same results (15.59 MB):
+
+* take `count <- d$count[b]` once per sample, and use `fish[i]` for `inside[i]` when all bins are kept;
+* call `.opal_engine_message_outside()` only `if (any(fish > 0 & inside == 0))`;
+* in `engine-inputs.R`, use row numbers (`which(events$kind == "index")`) and not a copy of the rows.
+
+Worth it, as 1.089 is close to the gate of 1.10, but not needed for the merge.
+
+**Ran at fef96747**, and again with the fix of point 1 and the memory changes: `engine-records`, `engine-inputs`, `spec-298-records`, `spec-298-records-review`, `opal-config`, `opal-setup-catalogue`: 20,321 checks, 0 failures. **Not run:** the full and extended suites, R CMD check, captures, reference tests, the memory gate itself, times.

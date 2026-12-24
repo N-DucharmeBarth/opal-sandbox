@@ -35,7 +35,7 @@ Please check these in particular:
 * **Gradients** of every parameter agree with 0.2.0: the largest absolute difference is 9e-13, beside a largest element of 1,311. Relative to the element itself the worst is 1.8e-10, in one that is nearly 0.
 * **Hand calculations** for each part, and central differences where the cap acts. Of 23 errors put into the walk and the removal one at a time, the hand calculations found 21; the two missing checks were added.
 @@SUITE@@
-* **Same output as before:** all 9,966 captures of tables, messages, engine inputs and objectives are identical to `dev`. They were made before the last edits, which change tests only.
+* **Same output as before:** all 9,966 captures of tables, messages, engine inputs and objectives are identical to those of the base.
 * **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass. `opaka_setup` allocates 15.78 MB (gate 16.06 MB).
 
 Whole objective with the likelihoods of 0.2.0:

@@ -1202,3 +1202,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 15:15Z USER DECISION #300: Dirichlet with empty bins: a setup message, the pooling left to the user, the existing option of a small constant stays. Sent to the 1b orchestrator.
 - 2026-12-24 15:16Z USER DECISION #300/#363: simulated data and residuals follow the likelihood weights (normal and multinomial terms; Dirichlet and Dirichlet-multinomial unweighted, with a warning). Sent to the 1b orchestrator.
 - 2026-12-24 15:18Z USER DECISION #300: opal_osa() calculates all residuals exactly, says the expected time first, choice of fleets or years. All four questions of #300 answered. Devlog entry pushed.
+- 2026-12-24 15:20Z USER DECISION #351: the default penalty also covers catch lost because a selectivity finds almost no fish. Sent to the 1b orchestrator (after Gemini on #299).

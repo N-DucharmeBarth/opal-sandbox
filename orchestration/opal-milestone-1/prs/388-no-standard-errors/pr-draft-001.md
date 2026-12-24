@@ -47,7 +47,10 @@ of names, units and order look at (a new test checks that). And in
 `test-outputs-by-name.R`, "standard errors are at the fit's estimates...": its
 reference `sdreport()` now gets `hessian.fixed`, because a numerical Hessian is
 1.7e-6 (relative) from the exact one. The expectation and tolerance are
-unchanged.
+unchanged. The same test
+also gets a different set-up and one more expectation: its two fits now run 4
+iterations instead of 2, so that they are within 0.01 of their optimum, and it
+expects finite standard errors, so that it cannot compare `NA` with `NA`.
 
 **Why.** At a point that is not a minimum `sdreport()` can still return ordinary
 looking values. At stopped or displaced fits, 2 to 62% of the finite ones were

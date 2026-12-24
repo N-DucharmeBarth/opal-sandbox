@@ -123,7 +123,7 @@ gives 0.00014 (with the fit's own control, 0.033). Finished fits sit near
 
 ## Limit 0.01, prepared (`tmp-388-limit-001` on the fork, ee138bc7; `pr-draft-001.md`)
 
-Full suite 17,669 expectations, 0 failed; no example computes standard errors, no article calls `opal_estimates()`, no bundled or stored fit is above 0.0004. But in `test-outputs-by-name.R`, "standard errors are at the fit's estimates after a better point was evaluated", the `random = TRUE` fit (2 iterations, distance 0.04) then has all 3 `se` `NA`, as has its reference: the expectation passes comparing `NA` with `NA`. To keep it a test, give that fit more iterations (a set-up change, not made).
+Full suite 17,669 expectations, 0 failed; no example computes standard errors, no article calls `opal_estimates()`, no bundled or stored fit is above 0.0004. `test-outputs-by-name.R`, "standard errors are at the fit's estimates ...", would have passed comparing `NA` with `NA` (both cases blanked after 2 iterations); on that branch it runs 4 and expects finite `se` (fails when the Hessian is taken at the better point). No other test compares `se` from two fits that could both be `NA`.
 
 Random effects at 0.01 (`study/random-0.01.R`, opakapaka, `rdev_y`): fits blanked when stopped early (distance 0.15) come to 0.00014 with the printed advice, all 127 `se` finite.
 With the initial F of fishery 1 also estimated (`se` 2.06): blanked stops (not positive definite; 0.22) come to 0.0001, all 128 finite; the finished fit is at 0.0002.

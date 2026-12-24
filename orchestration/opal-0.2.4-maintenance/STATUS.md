@@ -234,6 +234,8 @@
 
 * 2026-12-24: DECISION (user, through the parent): Gemini reviews the #393 fix before the release (`release/gemini-review-prompt-393.md`). Order: spec tests, reviewer's go, push of the tmp branch, head and prompt to the parent, suite on the tmp branch meanwhile, Gemini fixes, then release-0.2.4, texts, `gh pr edit`.
 
+* 2026-12-24: #393 fix 6d0d2710 pushed (`tmp-024-osa-random-effects`); 11 spec tests pass; in review. New finding: index residuals of fits with random effects are capped near 3.7 (`prs/osa-random-effects/index-residual-cap.R`); fix prepared on `tmp-024-osa-index`, recommended for 0.2.4, user decides.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

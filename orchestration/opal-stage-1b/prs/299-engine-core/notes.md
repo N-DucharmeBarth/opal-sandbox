@@ -39,7 +39,7 @@ Unfolded fixes: `tmp-299-review-fixes` (93569707, from d4d3b6cb). `299-engine-co
 * The first commit fails those two tests until the second.
 * **Checks at 44123c62, all pass:** extended suite 26,890 (4 skipped), R CMD check 0 errors, 0 warnings, 2 NOTEs, 9,966 of 9,966 captures identical to 3069dc76, 8 memory cases (`opaka_setup` 15.84 MB, gate 16.06). `document()` changed nothing at 264d8995, before the last small rebase. Tape, value and gradient of three small models (that head, against d4d3b6cb) are identical, except that #359's bias adjustment of 0 for initial deviations of 0 makes one tape 15 operations shorter; with the old adjustment it is identical too.
 
-## Penalty on lost catch (`tmp-299-lost-catch`, f0ec2099 on 6985d453)
+## Penalty on lost catch (`tmp-299-lost-catch`, ba52831b on 6985d453)
 
 Built as in `lost-catch-brief.md`, with 1e-24 in place of its 1e-30 (below). Tests of the engine and the specification, form registry and extended equality: no failures. The full suite, R CMD check and the captures were not run again.
 
@@ -70,9 +70,17 @@ No error and no value that is not finite in any run. **The guard is 1e-24** (acc
 
 **Starts that still fail.** Of 150 double Richards starts with 0 < V < 1e-6, 6 do not take the catch (146 before the term). They end on curves with one or two ages and a height of about 1e-8 (the descending limb starts right behind the ascending one, and this form is not scaled to a maximum of 1) and take 79% to 81% of the catch. A wider curve takes all of it, but fits the composition much worse on the way, and the optimiser does not cross that. They are 500 to 810 units worse than the best fit, and R53 names the fleet. (Explanation from the review, (c).)
 
-### Second part of the rule (L1): not built, over the tape limit
+### Second part of the rule (L1): built as the bound (46cbd48e)
 
-Measured in copies of f0ec2099. Share of the whole objective's tape, and gradient time of the walk (medians, one thread):
+`hmax + sum_r catch[r] * max(sel[r]) * 1e-6 / ((V[r] + 1e-24) * (V[r] + 1e-6))`, as `lost-catch-brief.md` has it. Tests of `tmp-299-lost-catch-tests-3` (f04d5c90) taken unchanged.
+
+* **Tests at ba52831b, no failures:** engine-walk 186, engine-removal 74, spec-299-cap 146, spec-299-engine 335, spec-299-lost-catch 154, extended equality 130, engine-curves 135, form-registry 869; one amend earlier engine-inputs 3,427 and engine-records 2,422. Not run: full suite, R CMD check, captures (at the final head).
+* **Four models, both presets, two points:** objective and every reported value bit-identical to 6985d453, legacy tapes and gradients too. Default-preset gradients: at most 1.2e-14 relative, in 4 elements of `io_yft`, 2 of `wcpo_bet` and 40 of `opal_baseline`, both points together (4e-14 with the first way of writing the bound).
+* **Operations added to 6985d453, both parts** (Opakapaka, `io_yft`, `opal_baseline`, `wcpo_bet`): 2,337 / 54,179 / 45,560 / 45,553, or 2.7 / 5.4 / 1.2 / 5.1% of the whole objective; the bound's share 836 / 17,757 / 14,999 / 15,032, or 1.0 / 1.8 / 0.4 / 1.7%. Cap and penalty over no cap: 17.0 / 10.6 / 3.6 / 9.1%.
+* **Starts:** logistic 173 of 173 and 127 of 127, double Richards with V = 0 150 of 150 take the catch and converge; with 0 < V < 1e-6 144 of 150 take it, all converge (the 6 above).
+* **Changed author values:** two fleets with curves that differ, penalty 2448.216297 to 2556.706093; cap on two overlapping fleets 63.0010000000 to 63.0010010335.
+
+The measurements that led to the choice, in copies of f0ec2099. Share of the whole objective's tape, and gradient time of the walk (medians, one thread):
 
 | | `io_yft` | `wcpo_bet` | `opal_baseline` | Opakapaka |
 |---|---|---|---|---|

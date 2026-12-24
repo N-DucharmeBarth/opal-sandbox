@@ -49,11 +49,27 @@ Please check these in particular:
 
 **Under the default preset, the infeasible-catch penalty now also covers catch that is lost because a fleet's selectivity finds almost no fish** (#351, decided 2026-12-24). Before, an optimiser could move a selectivity off all fish at no cost. Each fleet with catch adds a term on the logarithm of the share of its catch that is found (ENGINE-SPEC R29). It is exactly 0 when the fleet can take one unit or more. A small number, 1e-24, keeps it finite when a curve rounds to exactly 0; with 1e-30, 4 of 150 such starts of a small model with a double Richards curve did not converge in `nlminb()`, with 1e-24 all did. The numeric pass reports it per removal event and fleet as `lost_catch_penalty`, beside `catch_not_taken`. The legacy preset has no such term.
 
-* **Models that take their catch:** on the four test models (`opakapaka`, `io_yft`, `opal_baseline`, `wcpo_bet`), at the start values and with every parameter changed, the objective and every reported value are bit-identical under both presets. The term's own value and gradient are exactly 0. Gradients are bit-identical under the legacy preset. Under the default preset the measured differences are at most 2e-15 relative, and mostly none. They come from the order of a sum on the tape: unrelated operations added to the tape of the old code change gradients by up to 1.5e-14.
+**The rate that the first part of the penalty reads now counts that lost catch too.** The model loses catch / V - catch / (V + 1e-6) of a fleet's rate to the 1e-6, so a fleet that finds almost no fish looked as if its catch were easy to take. The penalty adds, per fleet, the lost part times the largest value of its curve. This is a bound on the largest rate at age without the 1e-6: equal to it with one fleet, never below it, and above it only when a fleet that finds almost no fish is off the ages with the largest rate. The exact rate would add 6.5% to 27.7% to the tape, the bound 0.4% to 1.8%. The cap and the catch taken do not change.
+
+* **Models that take their catch:** on the four test models (`opakapaka`, `io_yft`, `opal_baseline`, `wcpo_bet`), at the start values and with every parameter changed, the objective and every reported value are bit-identical under both presets. The term's own value and gradient are exactly 0. Gradients are bit-identical under the legacy preset. Under the default preset they differ by up to 4e-14 relative in a few elements (at most 36 per model). They come from the order of a sum on the tape: unrelated operations added to the tape of the old code change gradients by up to 1.5e-14.
 * **The way back:** the gradient agrees with central differences at selectivities of 1e-6, 1e-9, 1e-12 and 1e-20. In a small model with a logistic curve, `nlminb()` from 173 starts that find almost no fish took the catch in none before and in all now.
 * **Starts that still fail:** of 150 double Richards starts with a very small but non-zero amount to take, 6 converge without taking the catch (146 did before). They end on curves with one or two ages and a height of about 1e-8 (the descending limb starts right behind the ascending one, and this form is not scaled to a maximum of 1) and take 79% to 81% of the catch. A wider curve takes all of it, but fits the composition much worse on the way, and the optimiser does not cross that. They are 500 to 810 units worse than the best fit, and R53 names the fleet.
-* **Cost on the tape of the whole objective:** 1.7% on Opakapaka, 3.6% on `io_yft`, 0.8% on `opal_baseline`, 3.4% on `wcpo_bet`, calculated from the operations added to the walk. The cap and this term together add 8.7% on `io_yft`. The limit of 5% in R28 was set for the cap alone, which adds 4.9% there.
-* **One expectation changed** in `test-engine-walk.R`, "catch that a fleet finds no fish for is not taken, with a factor of 1": the penalty was 0 there and is now the new term alone.
+* **Cost on the tape of the whole objective:**
+
+  | | Cap alone | Both parts of the penalty add | Cap and penalty together |
+  |---|---|---|---|
+  | Opakapaka | 13.9% | 2.7% | 17.0% |
+  | `io_yft` | 4.9% | 5.4% | 10.6% |
+  | `opal_baseline` | 2.3% | 1.2% | 3.6% |
+  | `wcpo_bet` | 3.8% | 5.1% | 9.1% |
+
+  The first and last columns are relative to no cap, the second to the cap alone. The limit of 5% in R28 was set for the cap alone.
+* **Four expected values changed** in `test-spec-299-cap.R`, because the rate in the penalty has 1e-24 where it had 1e-6. The rate itself changes by 1e-8 or less:
+  * "R29: the engine takes each eps from the options";
+  * "R26/R53: a cap on two overlapping fleets" (63.0010000000 to 63.0010010335);
+  * "R26: the largest rate is over ages, with the numbers over partitions";
+  * "#351: an infeasible catch leaves positive numbers, under both demands".
+* **One expectation changed** in `test-engine-walk.R`, "catch that a fleet finds no fish for is not taken, with a factor of 1": the penalty was 0 there and now has the new terms.
 
 ## Checks and sources
 

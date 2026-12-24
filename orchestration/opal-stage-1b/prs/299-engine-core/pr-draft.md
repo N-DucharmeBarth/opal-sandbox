@@ -29,12 +29,13 @@ Please check these in particular:
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, at @@HEAD@@ on 9d7311a5 (part 2 of #298).
+**Checked** on Linux with R 4.6.2, at e619e168 on 9d7311a5 (part 2 of #298).
 
 * **Against 0.2.0**, at the start values and with every parameter changed: numbers at age, spawning output, harvest rates, catch, index quantities and compositions differ by 5e-14 at most, relative. Unfished numbers, R0 and the stock-recruit values are identical on the bundled models. Quarterly steps, two catches in a step and the other growth forms are covered too.
 * **Gradients** of every parameter agree with 0.2.0: the largest absolute difference is 9e-13, beside a largest element of 1,311. Relative to the element itself the worst is 1.8e-10, in one that is nearly 0.
 * **Hand calculations** for each part, and central differences where the cap acts. Of 23 errors put into the walk and the removal one at a time, the hand calculations found 21; the two missing checks were added.
-@@SUITE@@
+* **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 22,984 checks passed. Four tests were skipped: the benchmark (its memory cases ran separately, below), the two Opakapaka simulation self-tests, which have their own switch, and one that runs only in R CMD check. The tests against opal 0.2.1 are included and pass.
+* **R CMD check** (no vignettes, no manual): 0 errors, 0 warnings, 2 NOTEs (`.renvignore`, and `head` and `tail` without their package), as before.
 * **Same output as before:** all 9,966 captures of tables, messages, engine inputs and objectives are identical to those of the base.
 * **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass. `opaka_setup` allocates 15.78 MB (gate 16.06 MB).
 

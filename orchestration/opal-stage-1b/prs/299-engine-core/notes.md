@@ -34,6 +34,10 @@ In their own commits, to be reconciled with part 1's version when this branch is
 * **Biology by partition (6b1ef97d).** Built in the settled form; I see no reason against it. The name of an added set is `biology of p1, p3`, made unique if a group has it. A row is looked up by its versions *and* by covering all partitions: with versions that part or meet at some step, two rows can have the same versions and different sets.
   * **Left for stages 8 and 11a:** `.opal_engine_growth_at_start()` (setup's growth checks) and `.opal_engine_bin_grid()` (weight samples) read the first row of `biology`. The second also matters for a length-weight relationship that changes by step, which would use the first one for every sample. `opal_setup()` stops such a model today (`opal_stage_versions`), so this is for stage 8.
 
+## Checks of phase 2
+
+All at e619e168, all pass: extended suite with the tests against 0.2.1 (22,984 checks), R CMD check, the 8 memory cases (`opaka_setup` 15.78 MB, gate 16.06), 9,966 of 9,966 captures identical to 9d7311a5, `document()` without changes. Commits 1 to 7 passed the engine tests one by one. Timings, tape and the gradient table are from the fifth commit; the later ones do not change the walk or a model under the legacy preset. **To be repeated after the rebase** on part 1 and `dev`.
+
 ## Equality with 0.2.0
 
 Largest relative difference at the start values / with every parameter changed. Unfished numbers and spawning output, R0, alpha, beta, M, spawning potential and the initial penalty are identical in all four; the cap is exactly 1.

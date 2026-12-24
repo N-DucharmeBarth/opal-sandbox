@@ -1119,3 +1119,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 03:47Z #388 review: no-go for two points (numerical against exact Hessian: 3 of 22 nearly flat cases still showed values; printed advice did not work literally), three missing tests; accepted, back to the worker. Open item: the same rule in project_dynamics() and get_cor_pairs().
 - 2026-12-24 USER: hold 0.2.4 for the residuals fix. Sent to the 0.2.4 orchestrator (release branch only after its reviewer's go; texts, PR body, CI again). Issue script schedule/post-osa-issue.sh given to the user.
 - 2026-12-24 03:50Z OSA fix: written, incl. the Dirichlet (54 of 56 residuals wrong too); release head expected 07:00 to 08:00Z after review. Issue text and script updated.
+- 2026-12-24 User posted #393 (residuals) and opened PR 394 (clean-up, d186f4ab). Number sent to the 0.2.4 orchestrator; CI reader on 394.

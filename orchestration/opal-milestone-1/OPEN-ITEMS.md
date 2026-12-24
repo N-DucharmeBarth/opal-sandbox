@@ -25,7 +25,8 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | Outdated sentences in CONFIG-SPEC: status "draft until merged", 5.12a "after approval", section 2 on derived tables, `(s-1)/n_season` in two stage rows, 6.1 without `opal_estimates()`, `opal_data_weights()`, `opal_catchability()` | `audit-2026-12-23/milestone-lists.md` L26 | with the "silent changes" PR |
 | Benchmark case `bet_fit` starts at the optimum and measures no fit; articles are rendered on every push, forks too; the coverage job has no times per file | same, L25 and L27 | with the baseline refresh |
 | Sandbox: the epo-bet converter stores the month within the quarter where opal reads a calendar month | same, L29 | fixed or noted in the converter |
-| Four issues from the #320 final run (standard errors all `NA` without a message; plot arguments; selectivity messages; growth from length at age): `schedule/post-replication-issues.sh` | `replication/issue-draft-*.md` | posted by the user |
+| **#388** (standard errors that are missing or not valid, no message; stage 1a), started 2026-12-24 | `prs/388-no-standard-errors/` | merged |
+| From the #320 final run, posted 2026-12-24: #389 plot arguments (stage 1b, with #311), #390 selectivity messages (stage 1b, with the fit summaries), #391 growth from length and SD at age (no milestone; decided with #384 after the engine) | the issues | taken up there |
 | #320 gaps and the remaining part 1 findings as issues of the last stage 1a wave: sorted while #348 runs | `replication/summary.md`, `handover-review/report-part1.md` | posted or marked as covered |
 | Engine report and shared document repeat the wrong #364 attribution and have a stray comma in the intro | `engine-study-plan.md`, Claude Doc | both corrected |
 | Board dates of #340 (reference fits by 12 February, before #309) | `schedule/dates.tsv` changed | `set-dates.sh` run by the user |

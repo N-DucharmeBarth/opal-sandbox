@@ -108,3 +108,45 @@ The curves were not part of this. For those I read the code against 3.3 and reli
 ## Not run
 
 The extended suite, R CMD check, `document()`, the memory and timing cases, build times, gradient times and peak memory; the 9,966 captures; `test-engine-equality.R` as a file (I used its helpers); the tape of the whole objective with likelihoods; other platforms. The rebase on the final #298 is still to be checked.
+
+## Fix check (head 44123c62 on 3069dc76)
+
+**No must-fix. One should-fix (text), two nits.**
+
+**Should-fix**
+
+* **F1. That `B0` of a stock-recruit form is optional is written only in a comment of `.opal_check_form_value()`** (`R/engine-curves.R`). `R/opal-forms.R` still lists `list(B0, R0, alpha, beta, ...)` as what the function returns, and ENGINE-SPEC does not mention it. The behaviour itself is right: Beverton-Holt with its `B0` taken out gives identical results, and a tape with a gradient. Nothing in `R/` reads that `B0` except the output line of `.opal_engine()`. But the output then has an element named `NA`, and `w$B0` is `NULL` without a message. Say in both places that `B0` is for reporting only, and what the output holds without it (`intersect()` of the names in `.opal_engine()` would drop the nameless element).
+
+**Nits**
+
+* **F2.** `alpha` and `beta` are reported only, too: the engine uses `R0`, `recruits` and `equilibrium`. Yet a form without them stops, so constant recruitment has to invent them (the test of #384 returns `alpha = R0, beta = 0`). Treat them as `B0`, or say why not.
+* **F3.** The first lines of `notes.md` still give branch `299-engine-core` and eight commits on 9d7311a5.
+
+**Each finding**
+
+| | Result |
+|---|---|
+| M1 | Fixed. My example: 464.6 of 500 reported as not taken, five rows. The rule is in R53 and the open point on the penalty in R29 and 13.1. |
+| M2 | Fixed. Each of my six errors, put in again one at a time, now fails a test with values worked by hand. Before, five failed none. |
+| S1, S2 | Fixed. 21 of my wrong forms and 7 wrong removal functions now stop, nearly all with a message that names the form or the missing part. A negative M still runs, which a check of names and lengths cannot see. |
+| N1 to N5 | Done. |
+| D1 to D3 | D1 in R29 and 13.1 (#351), D2 in 13.2 (#305 with #384), D3 in 13.2 (stage 7). |
+
+**Expected values changed in 44123c62**, each worked from u = C / (V + 1e-6) and taken = u x cap x V: 266e-6 / 280; 0.21 V x 1e-6 / (V + 1e-6), which is 0.21e-6; and C (1 - cap x V / (V + 1e-6)) for the two fleets (V 140 and 170), the catch of 840 (V 280) and the two-step model. All right. The tolerance of 1e-6 is needed where a difference of two nearly equal catches is compared. No other expectation changed in that commit.
+
+**f2675940** (two tests of #298): right. `R/model.R` gives a fleet without an initial F `log(1e-8)`. The survey is the third row, a constant; without initial rows the legacy preset has three constants and the default preset no row. `pr-draft.md` says it.
+
+**The rebase**
+
+* Range-diff: the specification tests are unchanged commits; two commits are dropped because #298 has them; the others differ by the folded fixes and the new tables. No test of #299 was lost.
+* Biology that changes in step 3: events of steps 1 and 2 get row 1, later ones row 2, and unfished survival is exp(-0.2), then exp(-0.3), as given. Two partitions that share it equal one partition exactly.
+* Partitions that differ: `.opal_engine_one_biology()` stops and names the step. Partition rows in another order give the same tables.
+* Times that differ by 5e-17 or 5e-10 are one time, with the same events in the same order. Times 1e-6 apart stay two.
+* One value of M without a basis equals six values; six without a basis stop in setup.
+* `first_age`: growth starts at age 1 whatever the model's first age (error 22 is found by hand values).
+
+**Independent implementation again:** 150 random models agree, the largest difference 5e-13 relative (cap active in 46, the initial floor in 13), with catch not taken by the new rule to 6e-14. 12 gradients agree with central differences to 1e-9. The quarterly comparison with 0.2.0: 2e-15 in values, 2e-12 relative in the gradient, 4e-16 with two pulses.
+
+**Later issues:** the row of #301 in section 12 names `.opal_engine_one_biology()` and `.opal_engine_spawning_message()`; #351, #305/#384 and stages 7 and 11a have their rows.
+
+**Tests run at this head:** `spec-299`, `spec-298-tables`, `engine-walk`, `-removal`, `-curves` and `-inputs`: 203 tests, no failure. Not run by me: the extended suite, R CMD check, captures, memory and timing.

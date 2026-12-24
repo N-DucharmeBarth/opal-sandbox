@@ -1,6 +1,6 @@
 # #388: say when a fit has no (valid) standard errors
 
-Fork branch `388-no-standard-errors`, head 7da9955, base `upstream/dev` 59bd47ab.
+Fork branch `388-no-standard-errors`, head 8b4d69c, base `upstream/dev` 59bd47ab.
 
 ## The rule (user's decisions of 2026-12-24, relayed by the orchestrator)
 
@@ -16,9 +16,20 @@ Both problems give both messages. `opal_estimates_no_se`: `sdreport()` failed or
 gave no finite value and the Hessian does not fail. Estimates and `at_bound`
 stay. Where `at_bound` is `NA`, only the Hessian decides.
 
-The Hessian test: a current fit check's `metrics$positive_hessian`; else
-`sdreport$pdHess = TRUE`; else `opal_check()`'s test on the parameters not
-strictly held (only this case computes a Hessian again).
+The Hessian test: a current fit check's `metrics$positive_hessian`. Without
+one, the `sdreport` opal computes is given `opal_check()`'s Hessian
+(`hessian.fixed`; exact for fixed effects) and tested by `opal_check()`'s rule
+on the parameters not strictly held. A given `sdreport` is judged by its own
+`pdHess`, and no Hessian is computed for it (orchestrator's choice after the
+exact test of a given `sdreport` blanked the #348 fixtures, which sit at start
+values: 8 existing expectations failed at 1d46620).
+
+Gap left: on an unchecked, nearly flat fit a user's own numerical `sdreport`
+can show standard errors (the new nearly-flat block pins three such cases); the
+help and CONFIG-SPEC say to run `opal_check()`.
+
+Standard errors of good fits change slightly, being from the exact Hessian: new
+over old 0.9999 to 1.004 on the quickstart (127 rows).
 
 `summary()`/`print()` compute nothing new: beside the fit check's result they
 show the stored "Hessian not positive definite" (new field `hessian_not_pd`;
@@ -98,23 +109,26 @@ parameters and the other stored non-PD fits give no finite value.
 
 ## Tests
 
-`tests/testthat/test-estimates-no-se.R`: message and blanks for each state, the
-bound message with names and table units, both problems together, and following
-the advice (map to `NA`, refit) gives finite standard errors. The first version's
-quiet guards were each broken on purpose and caught; the blocks changed since
-were not broken again.
+`tests/testthat/test-estimates-no-se.R` (24 blocks, 151 expectations): message
+and blanks for each state, the bound message with names and table units,
+several parameters at bounds, both problems together, the printed advice run by
+both routes (scalar, `par_sel` element, mirrored slot), given against computed
+`sdreport`, `hessian.fixed` reaching `sdreport()`, one Hessian, a stale check,
+near a bound. Deliberate breaks of the first version's quiet guards and of the
+stale-check, single-Hessian and near-bound rules were caught.
 
-Expectations changed: only in this PR's own new test file (finite values under a
-non-PD Hessian are now `NA`; "quiet at a bound" is now the message). No existing
-expectation changed. `test-outputs-by-name.R` now prints one
-`opal_estimates_at_bound` message from a model with q held at its bound.
+One existing test changed: `test-outputs-by-name.R` ("standard errors are at the
+fit's estimates...") now passes `hessian.fixed` to its reference `sdreport()`,
+whose numerical Hessian is 1.7e-6 (relative) from the exact one; expectation and
+tolerance unchanged. That file also prints one `opal_estimates_at_bound` message
+from a model with q held at its bound.
 
 The Hessian-test block mocks `.opal_hessian_pd()`, as
 `test-converged-at-bounds.R` does.
 
 ## Verification
 
-* Full suite, two parallel parts: 127 files, 17,061 expectations, 0 failures,
+* Full suite, two parallel parts: 127 files, 17,142 expectations, 0 failures,
   29 skipped.
 * `R CMD check` (vignettes not built: the R `quarto` package is not installed
   here): tests OK, 0 errors, 0 warnings, 2 notes, neither from this change.

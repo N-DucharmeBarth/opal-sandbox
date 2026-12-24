@@ -1,6 +1,6 @@
 # Notes: #298, part 2 (time and data)
 
-Branch `tmp-298-records-rebase` (fork; later `298-engine-records`), head 3069dc76, on part 1 at fe93a767 (`tmp-298-part1-final`, on `dev` abd9c282). Before: `298-engine-records` (9d7311a5) on fb360819. Design: `../298-engine-inputs/design.md` sections 9 and 12, and `part-2-brief.md` there. Head and checks: `pr-draft.md`.
+Branch `tmp-298-records-rebase` (fork; later `298-engine-records`), head 3069dc76 (then `tmp-298-records-gemini`, fef96747: see "After the Gemini review"), on part 1 at fe93a767 (`tmp-298-part1-final`, on `dev` abd9c282). Before: `298-engine-records` (9d7311a5) on fb360819. Design: `../298-engine-inputs/design.md` sections 9 and 12, and `part-2-brief.md` there. Head and checks: `pr-draft.md`.
 
 ## For the user
 
@@ -48,7 +48,7 @@ Captures: 9,963 of 9,966 the same as `dev`. With one thread for linear algebra f
 
 ### Tests by the separate author
 
-All of `test-spec-298-records.R` of `tmp-298-spec-tests` is in, as the author's three commits. A commit of ours then takes out: the two `"pope"` expectations (stage 6), and "the steps are the calendar", which `test-spec-298-tables.R` has. The message on one sample may be singular or plural. The PR text lists every expectation that differs from the author's file (0b5e99f3). The author's own commits change one expected value (the constant of `add_to_comp`, R54 and R32) and remove none. The second creep test is now in `test-engine-records.R`.
+All of `test-spec-298-records.R` of `tmp-298-spec-tests` is in, as the author's three commits. A commit of ours then takes out: the two `"pope"` expectations (stage 6), and "the steps are the calendar", which `test-spec-298-tables.R` has. The message on one sample may be singular or plural. (Changed after the Gemini review: the deleted test is back and the singular text is exact.) The PR text lists every expectation that differs from the author's file (0b5e99f3). The author's own commits change one expected value (the constant of `add_to_comp`, R54 and R32) and remove none. The second creep test is now in `test-engine-records.R`.
 
 ### Mutations
 
@@ -188,6 +188,67 @@ Test names are cut at 70 characters. Of the columns, the spec tests miss `log_no
 * **`group` ignored** in likelihood rows, thetas and bias adjustments: ENGINE-SPEC 13.2, stage 11a.
 * **Memory:** `opaka_setup` 15.78 MB, 1.081 times the baseline.
 
+## After the Gemini review (2026-12-24)
+
+Branch `tmp-298-records-gemini` from 3069dc76, head fef96747. `298-engine-records` did not move. Rulings: `gemini-triage-parent.md`. "Before" is 3069dc76.
+
+| Finding | Input | Before | After |
+|---|---|---|---|
+| B1, lengths | grid 10 to 50 by 10, tolerance 0.5, sample edges 10.3 to 50.3, `min_size` 19.7, `max_size` 30, legacy | observations 10, 20, 70; edges 10, 20, 30, 40 | 30, 70; edges 20, 30, 40, as 0.2.0 |
+| B1, weights | grid 0 to 10 by 2, tolerance 0.05, edges from 2.04, legacy | `rebin` differs from 0.2.0's by up to 0.044 | equal |
+| B2 | weight samples that are not used, no length bins | warning "no non-missing arguments to min; returning Inf" | none |
+| B2 | `weight_bin_*` without `length_weight` | R's error "invalid 'ncol' value (< 0)" | `opal_setup_no_version`, which names `length_weight` |
+| B3 | `weight_edge_tol` 0, bins of 2 kg, range 2 to 4, `"truncate"` | n 10, the last bin lost; a range of one bin: no record | n 25; n 10 |
+| B4 | two samples, one edge 4e-8 apart, tolerance 1e-8 | both get the scheme of the first; other results with the years swapped | each has its own, in either order |
+| S1 | October start: February and November | February first | November first, as the index records |
+| S2 | `min_size` -5, Inf or NaN for weights without `weight_bin_*` | accepted | `opal_setup_likelihood` |
+| S2 | a range without any fish of the fleet | nothing said | message `opal_setup_composition_outside` with fleet, type, `min_size` and `max_size` |
+| N1 | one fishing month | "1 fishing months" | "1 fishing month" |
+| D1 | index events | by position in the sorted table | by reference |
+| D3 | February 2001 to 2005, June 2002 to 2004, January 2003 and 2004 | suggests 2004 as last year, then warns about 2001 | suggests 2003 to 2004; no second warning |
+
+N2 (help of the limits in CONFIG-SPEC), N3 (comment) and D2 (ENGINE-SPEC 13.2, stage 8) are texts only.
+
+* **The message on a range without fish** is left out while the 0.2.0 engine runs the model, like `setup_composition_snapshot`: 0.2.0 treats these fish in another way. #301 removes that handler.
+* **What still differs from 0.2.0 under the legacy preset:** two samples whose edges are *not* the grid's and agree within the tolerance share the first one's scheme in 0.2.0. The new tables keep them apart. The difference is of the size of the tolerance, and 0.2.0's result depends on the order of the samples.
+* **Not changed:** `min_size` above `max_size` by less than the tolerance (20.04 and 20) is an error in setup, although both mean the same edge.
+
+### Settings that the new code reads
+
+"At 3069dc76" and "now": is there a test with a value other than the default? Tests of the separate author are marked (a). No gap is left for the author.
+
+| Setting | Where read | At 3069dc76 | Now |
+|---|---|---|---|
+| `preset` | records, schemes, observations | yes | yes |
+| `catch_method` | catch times | yes | yes |
+| `first_year` | calendar | yes | yes |
+| `year_start_month` | times of samples | yes (7, 10) | yes |
+| `dt` | catch, options, ages | 1/4; 1/12 not for the records | 1/12 (a, M27) |
+| `first_catch_step` | removals, bias adjustment | yes | yes |
+| `mass_units` | catch, weight bins | bins no | lb (a), and against 0.2.0 |
+| `count_units` | catch in numbers | catch only | n (a), and against 0.2.0 |
+| `length_units` | length bins | **no** | mm (a), and against 0.2.0 |
+| `length_bin_start`, `_width`, `_count` | grids | yes | yes, also a width of 0.1 |
+| `length_edge_tol` | schemes | once, default preset | 1e-9 to 0.5, both presets, also (a) |
+| `weight_bin_start`, `_width`, `_count` | grids | yes, start always 0 | start 1 too |
+| `weight_edge_tol` | schemes | **no** | 0 to 0.5, both presets, also (a, M11) |
+| `n_age`, `min_age` | options | yes | yes |
+| `growth_plus_group`, `prior_mapped_only` | options | yes | yes |
+| `initial_state` | options | no (setup refuses others) | yes, builder only |
+| `min_size` | likelihood rows | yes | yes, also near an edge |
+| `max_size` | likelihood rows | only with `min_size` | alone too (a, M23) |
+| `tails`, `form`, `n_cap`, `var_adjust`, `add_to_comp`, `lambda`, `distribution`, `use` | likelihood rows | yes | yes |
+| `bin_units` | composition rows | weights only | lengths too (a, M13) |
+
+`composition_require_aligned` is read by setup's checks, not by the new code.
+
+### Mutations again
+
+The whole list again on the new code, one error at a time: 171 changes of the code (our 121 and 17, some adapted to the new `.opal_engine_scheme()`; new ones on the snapping, the keys and the message; Gemini's 19, M29 and M30 by hand in `opal-config.R`) and 71 of a column. The separate author's two files, without the comparison with 0.2.0, find 183 (115 and 68). The other 59 (56 and 3) are found by `test-engine-records.R` with its comparison with the adapter switched off. None survives.
+
+* Two on the snapping were found by no test at first: weight samples keep their own edges under the default preset, and the end of the last bin where start + k × width is not exact (width 0.1 from 0.3). Each now has a test by hand.
+* The table above is of the first round; its test names still hold, but the author's new file finds more of them.
+
 ## The warning `setup_truncate_tails` (PR 386)
 
 * **Does its text still fit?** Yes, until #301. Setup builds the new tables too, but `opal_obj()` runs on 0.2.0's inputs, where `"truncate"` treats data and prediction differently under both presets.
@@ -207,7 +268,7 @@ At b6dc0dab, on part 1 with Gemini's fixes: **15.77 MB, 1.080 times the baseline
 
 * **#299:** `removals$ref` of an event is the first row; the rows of one event are together. An accumulator that nothing adds to has `open` and `close` NA and stays 0 (69 of `io_yft`, legacy).
 * **#300:** `index_records$creep`, `hyperstability` and `extra_sd` are NA when the model has no such row; creep then means 0. `n` and `comp_obs` already follow the tails rule.
-* **#301:** the warning about `"truncate"` (above); remove the handler around `.opal_engine_inputs()` in `opal_setup()` that leaves out `setup_composition_snapshot`, and `.opal_adapter_limits()`.
+* **#301:** the warning about `"truncate"` (above); remove the handler around `.opal_engine_inputs()` in `opal_setup()` that leaves out `setup_composition_snapshot` and `setup_composition_outside`, and `.opal_adapter_limits()`.
 * **#361:** `.opal_engine_settlement()` and `.opal_engine_deviation_map()` are called by `.opal_engine_map_constants()`, so they are made again when the map changes.
 * **ENGINE-SPEC (item 6 of the brief):** the orchestrator's text for #377, #380 and #384 is in the branch (44f28dc9).
 

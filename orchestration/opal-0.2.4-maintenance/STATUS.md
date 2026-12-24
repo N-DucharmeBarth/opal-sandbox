@@ -253,6 +253,8 @@ Points for the reviewer: (a) the index call keeps RTMB's default first and repea
 
 **2026-12-24: `tmp-024-osa-index` is at 8d4e4465.** 7e014c14: `opal_globals()` lists `.opal_dcounts_osa` and `.opal_osa_scale`, its test also covers objects; two-core `opal_mcmc()` ran with and without the entries, so nobody was hit. 8d4e4465: with `options(warn = 2)` no warning of a profile or grid is held back (test fails with the old code). Full suite and check running again.
 
+**2026-12-24: Gemini review of #393 (6d0d2710) in: two blocking findings, all accepted by the parent** (`prs/osa-random-effects/gemini-review.md`, `gemini-triage.md`). (1) A bin that holds as many fish as the stream's largest sample gets a finite wrong residual; also in 8d4e4465. Missed by the spec tests, the worker's tests and the reviewer: all chose cases instead of sweeping every count. (2) `opal_osa()` stops when every residual of a stream fails. Index residuals: `method = "cdf"`. With the worker on `tmp-024-osa-index`; then the reviewer (with the sweep over every count), suite and check, head to the parent, who decides with the user on a second Gemini look. The suite on 8d4e4465 was stopped.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

@@ -1,0 +1,8 @@
+descending_width of 'F1_1994_97' is 2000 cm: the width exceeds the grid span, 250 cm; the curve is nearly flat over the grid. Check the value, or set bounds on it.
+
+peak of 'S6' is 0 yr, outside the range of the model grid's bin midpoints (1-16 yr); the curve has one limb over the grid.
+
+The model length grid ends at 265 cm, below 273.2 cm (mean length + 2 SD of the oldest age); length-at-age is renormalised over the grid (no plus bin). Extend the grid with opal_config(length_bins = ).
+
+Estimated parameters starting from opal's defaults (origin "default" or "data"): stock_recruit 1, catchability 7, recruitment_deviation 46. Change them with parameter_values() and priors(), or by editing cfg$parameters.
+

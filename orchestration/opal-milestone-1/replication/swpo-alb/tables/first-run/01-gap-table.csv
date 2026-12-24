@@ -1,0 +1,16 @@
+cache,fit,n_season,gap,owner,contract
+opal-fits,O1,4,seasons within a step (n_season = 4); also fixed selectivity at age (sel_fa_external),out of scope (user decision 2026-12-18); sel_fa_external: stage 5,v6
+opal-fits,O1-mid,4,seasons within a step (n_season = 4); also fixed selectivity at age (sel_fa_external),out of scope (user decision 2026-12-18); sel_fa_external: stage 5,v6
+opal-sel-fits,O1i,4,n_season = 4; sel_fa_external,out of scope; sel_fa_external: stage 5,"v6 (sandbox cache, opal_sha 02a0ad2)"
+opal-sel-fits,O2,4,n_season = 4,out of scope,"v6 (sandbox cache, opal_sha 02a0ad2)"
+opal-sel-fits,O2-split,4,n_season = 4; per-season fisheries,out of scope,"v6 (sandbox cache, opal_sha 02a0ad2)"
+opal-sel-fits,O1q,1,quarterly steps (dt = 0.25) with annual recruitment; sel_fa_external,stage 7 (recruitment(deviations = 'per_year')); sel_fa_external: stage 5,"v6 (sandbox cache, opal_sha 02a0ad2)"
+opal-sel-fits,O2q,1,quarterly steps with annual recruitment,stage 7,"v6 (sandbox cache, opal_sha 02a0ad2)"
+age-sel-fits,O3,4,n_season = 4 (age-based or hybrid selectivity),out of scope,"v6 (sandbox cache, opal_sha 02a0ad2)"
+age-sel-fits,O3-SD2,4,n_season = 4 (age-based or hybrid selectivity),out of scope,"v6 (sandbox cache, opal_sha 02a0ad2)"
+age-sel-fits,O3-all,4,n_season = 4 (age-based or hybrid selectivity),out of scope,"v6 (sandbox cache, opal_sha 02a0ad2)"
+age-sel-fits,O4,4,n_season = 4 (age-based or hybrid selectivity),out of scope,"v6 (sandbox cache, opal_sha 02a0ad2)"
+age-sel-fits,O4-all,4,n_season = 4 (age-based or hybrid selectivity),out of scope,"v6 (sandbox cache, opal_sha 02a0ad2)"
+hybrid-fits,O4-fix,4,n_season = 4,out of scope,"v6 (sandbox cache, opal_sha 02a0ad2)"
+hybrid-fits,O4q,1,quarterly steps with annual recruitment,stage 7,"v6 (sandbox cache, opal_sha 02a0ad2)"
+hybrid-fits,O4q-fix,1,quarterly steps with annual recruitment,stage 7,"v6 (sandbox cache, opal_sha 02a0ad2)"

@@ -1,5 +1,30 @@
 # #320: epo-bet (EPO bigeye B1, quarterly) through the stage 1a interface
 
+## Final run (2026-12-24)
+
+Date 2026-12-24. opal `dev` 59bd47ab, private library, R 4.6.2. The scripts in `scripts/` ran **unchanged**: no interface change since 12864ad3 broke one. The first run's tables are in `first-run/` subfolders; the new ones are at the old paths. By-name outputs: `../named-outputs.R` (tables `10-*`).
+
+**Result: replicates, as in the first run.** O2 identical; O1 is the same gap.
+
+| Figure | First run | Final run |
+|---|---|---|
+| Legacy round trip of O2 | identical | identical |
+| Refit, `jitter_2` / default start | 6169.818 / 6180.923 | the same |
+| Verb-built at the stored estimates, difference | 8.2e-8 | the same |
+| Verb setup messages, simulated refit, OSA values | as below | the same; dataset names are now fleet names |
+
+**By name:** names (`fleet_02` ... as the legacy import gives them), units (cm), shared selectivity, calendar years, steps and OSA quarters are right; the refit's recruitment equals the cached O2's, and on the same calendar the cached O0 (SS3's parameters) matches SS3 at lag 0 with correlation 1.000. O2's estimated recruitment correlates better with SS3's one quarter later (0.83) than the same quarter (0.77); this is in the stored fit too and is not from the interface.
+
+**Finding (silent, not wrong):** all 262 standard errors are `NA` and nothing says why. The Hessian is not positive definite (9 negative eigenvalues). Draft `../issue-draft-silent-na-se.md`.
+
+`plot_composition()` draws one panel per sample (57 for `fleet_15`): `../issue-draft-plot-arguments.md`.
+
+The first run's "wrong" message about Dirichlet-multinomial integerization for multinomial fleets no longer appears (#347).
+
+---
+
+The first run (2026-12-18, opal 12864ad3) follows as it was written.
+
 Worker report, 2026-12-19. Base: opal upstream `dev` 12864ad3 (0.2.3), installed in a private library; R 4.6.2.
 Scripts in `scripts/` (`01`, `02a`, `02`, `03`, `04a`, `04b`), tables in `tables/`, one figure in `figures/`.
 Stored fits: `case-studies/epo-bet/vignettes/data/epo-bet-opal-fits.rds`, two fits (O1, O2), both contract v6 (no refit needed). Quarterly model: `n_season = 1`, calendar `first_year = 1975, dt = 0.25`, 188 steps, 41 age classes (`min_age = 0`), 23 fleets, 1 index, two composition bin schemes (2 cm lengths, 10 cm generalised size compositions).

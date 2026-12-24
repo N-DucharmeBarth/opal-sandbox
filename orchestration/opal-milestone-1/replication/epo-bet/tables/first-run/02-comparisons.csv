@@ -1,0 +1,5 @@
+pair,par_maxdiff,ssb_maxreldiff,dep_maxreldiff,hrate_maxabsdiff,obj_diff
+"setup vs legacy, default start",0,0,0,0,0
+"setup vs legacy, jitter_2 start",0,0,0,0,0
+setup (jitter_2) vs stored O2,0,0,0,0,0
+ridge: default-start end point vs jitter_2 end point (setup),19.9866490174771,0.331879205101101,0.225326303149778,0.0302915881108157,11.1052669193687

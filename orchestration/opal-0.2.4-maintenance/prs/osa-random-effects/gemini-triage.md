@@ -1,5 +1,7 @@
 # Gemini review of #393 (6d0d2710): triage, 2026-12-24
 
+**Overtaken (0.2.4 orchestrator, 2026-12-24):** `method = "cdf"` is not used for the index residuals; it gives wrong ordinary residuals where the index error is small next to the random effect (`check-cdf-ordinary.R`).
+
 The follow-up branch `tmp-024-osa-index` (1076f05f) was not in the review. All findings accepted.
 
 | Finding | Verdict |

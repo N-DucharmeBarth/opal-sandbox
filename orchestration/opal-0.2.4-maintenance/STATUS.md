@@ -257,6 +257,9 @@ Points for the reviewer: (a) the index call keeps RTMB's default first and repea
 
 **DECISION 2026-12-24 (user, through the parent): Gemini takes a short second look in the morning**, only at what changed since 6d0d2710. Ready with the reviewed head: `release/gemini-review-prompt-393b.md` without placeholders (diff from 6d0d2710; sweep over every count; both tails of the index residuals and the switch between methods; the error path; times; decisions so far; R 4.6.2 with the RTMB and TMB of renv.lock). Then `tmp-024-osa-index` is frozen, and the parent gets one message. `release-0.2.4` stays untouched until that report is answered.
 
+**2026-12-24: Gemini findings fixed, `tmp-024-osa-index` d3bab2d8.** Sweep over every count: wrong in 58 of 64 cases on 8d4e4465, 0 after. A stream whose residuals all fail is blank with reasons.
+**DECISION: the index does not use `method = "cdf"`** (against the triage, reported to the parent): ordinary residuals are wrong where the index error is small next to the random effect (exact 0.5 comes out as 0.70 at an error of 0.2, 1.34 at 0.02; reproduced, `prs/osa-random-effects/check-cdf-ordinary.R`). Permanent home: comment above `.opal_osa_index()` and a test. Reviewer (own sweep), full suite and R CMD check running on d3bab2d8.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

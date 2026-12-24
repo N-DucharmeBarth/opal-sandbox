@@ -1,7 +1,7 @@
 # Notes: OSA residuals of compositions in fits with random effects (#393)
 
 Branch `tmp-024-osa-random-effects` (fork), base a582724a, head 6d0d2710; follow-up on
-`tmp-024-osa-index`, head 7e014c14 (section below).
+`tmp-024-osa-index`, head d3bab2d8 (sections below).
 Commit 1: counts (multinomial, Dirichlet-multinomial). Commit 2: Dirichlet.
 
 ## What RTMB 2.0 computes
@@ -164,6 +164,49 @@ random effect (480 residuals, SD 0.3 to 1, against integration): largest 0.022, 
 before the change (Laplace); before, 110 of the 480 were off by more than 0.02, now that one. Residuals up
 to 2 are bit-identical; those up to 3.5 change by at most 2.6e-5.
 
+## External review of 6d0d2710 (d3bab2d8, on 8d4e4465)
+
+* **A bin that holds the stream's largest sample.** `range = c(0, largest)` ended the walk at
+  the observed count. RTMB then sums the upper tail over `(obs + 1):obs`, which counts the
+  observed one again. Now `largest + 1`. Sweep over every count of all samples of 1, 2, 3, 6 and 10
+  fish in 3 bins (equal and mixed sizes), a single sample (1,0,0), and 120 fish in one bin;
+  multinomial and Dirichlet-multinomial (theta 0.5, 20, 2000), a common and a rare first bin.
+  Before: finite wrong values in 58 of the 64 cases, only where the count is the
+  stream's largest sample, by up to 0.69 in probability. After: 0, and both ends of every
+  range (draw 0 and draw 1) are within 1e-6. One blank: 120 of 120 fish at p = 0.001,
+  a true extreme outlier. No other end (count 0, one fish, the walk of 25, the longer walk,
+  `maxit`) showed a fault.
+* **All residuals of a stream fail.** RTMB stops then (`pred$nlcdf.lower` of a vector). opal
+  recognises that error by its call, not its text, which is translated; the residuals are
+  blank with their reason. Any other error stops, also in the longer walks, where
+  1076f05f had hidden it. RTMB's printed `integrate()` errors are off during the call.
+* **Dirichlet far tails.** `integrate()` fails from about 7 on for distributions like
+  Beta(100, 100), and goes on to 20 for skewed ones. Such a blank residual is now "extreme
+  outlier" if the beta probability at the fitted values is beyond 7, else "non-finite".
+  With shares below about 1e-30 a finite value can be too small (Beta(0.5, 2): -8.9 for -15);
+  such shares do not occur in data.
+* **`method = "cdf"` for the index: not used.** With the sign switch both tails are exact to
+  36, and it is fast, but only while the random effects hardly move the index. Laplace's
+  approximation is then of a normal distribution function in the random effect, which is a
+  step when the index error is small. One observation y ~ N(u, sd), u ~ N(0, 1), error of the
+  residual by exact z (the present method: 0.0000 everywhere):
+
+  | sd | 0.5 | 1 | 2 | 3 | 5 | 7 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 0.02 | 0.84 | 0.67 | 0.41 | 0.26 | 0.14 | 0.08 |
+  | 0.1 | 0.47 | 0.31 | 0.14 | 0.08 | 0.03 | 0.015 |
+  | 0.2 | 0.20 | 0.20 | 0.07 | 0.03 | 0.010 | 0.004 |
+  | 0.5 | 0.02 | 0.05 | 0.02 | 0.005 | 0.001 | 0.000 |
+  | 1 | 0.002 | 0.005 | 0.006 | 0.001 | 0.000 | 0.000 |
+
+  60 random data sets with a non-linear or linear index against integration, largest error, cdf /
+  present: up to 3: 0.92 / 0.10; 3 to 7: 0.04 / 0.02; -7 to -3: 0.12 / 0.001; 7 to 15: 0.012 / 0.004.
+  opal model, index of adults (12 random deviations, sigma_R 0.4): the two differ by at most
+  0.0002 with an index error of 0.13 and 0.003 with 0.03. Index of recruits (age 1 only,
+  sigma_R 0.6): by up to 0.72, 0.40, 0.17 and 0.06 with errors of 0.05, 0.1, 0.2 and 0.4.
+  The reviewer's checks used the first kind.
+* The Dirichlet's unused mean integral is inside RTMB; not a few lines.
+
 ## Time
 
 Opakapaka, `rdev_y` random, 1197 residuals, loaded machine. **No full run was seen to its
@@ -183,6 +226,12 @@ Large samples: the multinomial's number of evaluations grows with the square roo
 sample size; the Dirichlet-multinomial's can be the whole number of fish left in every bin,
 because its distribution is wide: up to 4000 per bin for a sample of 4000 fish. Before,
 it was a few tens at any size.
+
+Final code, `opal_example_inputs()` (12 random deviations, 120 fish per sample, 48 LF and 48 WF
+residuals, 48 indices), idle machine, seconds for the 96 composition residuals; before is
+a582724a, two runs each: multinomial 16 / 13 before, 15 / 17 after; Dirichlet-multinomial
+12 / 12, 28 / 22; Dirichlet 18 / 22, 123 / 121. All of `opal_osa()`: 26, 23 and 30 before; 28, 39
+and 134 after. The reviewer measured 2.6, 3.6 and 8.7 times for 6d0d2710 on Windows.
 
 Dirichlet (reviewer's numbers): 16 residuals of Opakapaka's first sample 35 s before,
 436 s after, about 12 times; about 9 h for all 1197, scaled from these 16.
@@ -214,11 +263,10 @@ the first two of its longer walks (busy machine), so some minutes per outlier.
 
 ## Tests
 
-`tests/testthat/test-osa-random-effects.R`: 8 tests, 60 expectations, about 150 s on the
-loaded machine. With a582724a 10 failures by value, then the reporter's limit.
-On the branch: the 28 residual, OSA, simulation, likelihood, golden, signature and spec
-files passed with `NOT_CRAN=true OPAL_EXTENDED_TESTS=true`. `roxygenise()` leaves no change.
-Full suite not run.
+d3bab2d8, with `NOT_CRAN=true OPAL_EXTENDED_TESTS=true`: `test-osa-random-effects.R` 268
+expectations, `test-osa-residuals.R` 159, `test-spec-osa-random-effects.R` 112, and 19 other files
+(spec, likelihood, signature, model-weight-integration, fit-start-warnings), no failures.
+Full suite not run here.
 
 ## dev
 

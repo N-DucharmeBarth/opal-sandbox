@@ -104,6 +104,23 @@ conditional random-effect standard errors have their own class,
 `opal_estimates_conditional_se`; CONFIG-SPEC's table follows the code; the
 tests take the limit from `.opal_estimates_max_distance`.
 
+## Changing the threshold
+
+One constant, `.opal_estimates_max_distance` (`R/opal-estimates.R`; the tests
+read it), and the texts that quote the number:
+
+* the `opal_estimates()` roxygen block ("more than 0.1 of that parameter's
+  standard error") and `man/opal_estimates.Rd`, rebuilt from it;
+* `dev/CONFIG-SPEC.md` 5.12a, "Short of the optimum";
+* `pr-draft.md`, the `opal_estimates_not_optimum` bullet (and its "at most
+  0.0004" for default and stored fits, which holds at 0.01);
+* this file, "Short of the optimum".
+
+Random effects (`study/random-tolerance.R`, opakapaka, `rdev_y`): stopped at 20
+iterations the distance is 0.15; `newton_steps = 5` with the printed control
+gives 0.00014 (with the fit's own control, 0.033). Finished fits sit near
+0.00012 whatever the inner tolerance (default to 1e-12).
+
 ## Which fits lose their standard errors
 
 | Fit | on `dev` (finite fixed SE) | now | why | passes `opal_check()` |

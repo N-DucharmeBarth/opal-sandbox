@@ -44,10 +44,11 @@ The untested behaviours that the review found (S3) now have tests. We also went 
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2. The head is 098d8a11, on part 1 (44965c60), which is on `dev` c4926d37. "Before" is `dev`, so the comparisons cover both parts.
+**Checked** on Linux with R 4.6.2. The numbers below are from 098d8a11, on `dev` c4926d37 with part 1. The extended suite and R CMD check ran on the same commits on `dev` as it is after part 1 (PR 402) is merged. "Before" is `dev`, so the comparisons cover both parts.
 
 * **Tests at this commit:** `engine-inputs`, `engine-records`, `length-grid`, `opal-config`, `opal-legacy`, `opal-setup-catalogue`, `opal-setup`, `opal-structure`, `setup-start-messages`, `silent-changes-gemini`, `silent-changes-registry`, `silent-changes`, `spec-298-records-review`, `spec-298-records`, `spec-298-state`, `spec-298-tables`, `spec-379-priors`: 23,293 checks, 0 failures, 2 skipped. At b6dc0dab and shortly before, 142 of the 144 test files, each on its own: 25,367 checks, 0 failures, 19 skipped. The other two are the reference and the memory tests below.
-* **Not run at this commit:** the extended tests other than the reference tests, and R CMD check. At 004241a8, before the last changes and the rebase, they gave 0 failures (22,603 checks passed) and 0 errors, 0 warnings, 2 NOTEs (`.renvignore`, and `head` and `tail` without their package).
+* **Extended suite:** 0 failures, 37,937 checks, 4 tests skipped (they need a switch of their own or an installed package).
+* **R CMD check** without vignettes and manual: 0 errors, 0 warnings and 2 NOTEs, both there before (`.renvignore`; `head` and `tail` without import).
 * **Same output as before:** 9,963 of 9,966 captures of tables, messages, engine inputs and objectives are identical to `dev`. The other three are messages of setup: Opakapaka with cessation growth and a first reference age of 0 now stops (part 1), and the message about `fraction_end` on index and composition rows is reworded (two captures).
 * **Reference tests against opal 0.2.1:** all four models reproduce it (Opakapaka, IO YFT, opal_baseline, WCPO BET).
 * **Swordfish B7 and albacore M3**, converted with their case-study scripts: every table of both parts equals the 0.2.0 inputs to 1e-12 (at 004241a8).
@@ -90,7 +91,7 @@ Closes #298. Stacked on part 1 (`298-engine-inputs`): merge that first.
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally (to run on the final commit; passed at 004241a8)
+- [x] `devtools::check()` passes locally (R CMD check without vignettes and manual)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed (none changed)

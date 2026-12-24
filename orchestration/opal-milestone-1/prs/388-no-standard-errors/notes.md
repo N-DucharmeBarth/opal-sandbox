@@ -1,6 +1,6 @@
 # #388: say when a fit has no (valid) standard errors
 
-Fork branch `388-no-standard-errors`, final head d7964147 on `upstream/dev` a53ae269 (before: abd9c282)
+Fork branch `388-no-standard-errors`, final head 3e12cb93 on `upstream/dev` c4926d37 (before: abd9c282)
 (8b4d69c was on 59bd47ab; the only conflicts were in CONFIG-SPEC).
 
 ## The rule (user's decisions of 2026-12-24, relayed by the orchestrator)

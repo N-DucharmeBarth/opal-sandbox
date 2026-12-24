@@ -28,5 +28,5 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 - [ ] Sandbox PR of the orchestrator branches (`claude/opal-milestone-1-orchestrator`, stage 1b, 0.2.4) into `main` (**U**); worker branches merged or listed
 - [ ] Fork: `delete-merged-branches.sh` (**U**, fork login), list remade first; finished `tmp-*` branches looked through
 - [ ] epo-bet converter month; engine report and shared document corrections
-- [ ] (#379 done, #377 being checked) Finished sessions archived after their work is on a branch
+- [ ] (#379 and #377 done) Finished sessions archived after their work is on a branch
 - [ ] New CI reader; handover to a new orchestrator (brief, open items, this file); devlog entry of the close-out

@@ -1170,3 +1170,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 08:30Z #377 study: final notes ("Remaking the runs", 5e06f35) merged here. Its record still shows unpushed work, so it was asked to check git once more before it is archived. #379 worker archived.
 - 2026-12-24 08:31Z #379 reviewer: scripts of its deliberate breaks merged here (715ccb6); session archived. All four #379 branches are in this branch. Monitor is still reading dev abd9c282.
 - 2026-12-24 08:31Z Close-out: all 17 findings of the hand-over review and the gaps of #320 checked; each is done or has an issue (handover-review/coverage.md).
+- 2026-12-24 08:32Z #377 study session archived: nothing unpushed (the flag came from the shallow clone); lost on purpose: per-replicate files, which results.md says how to remake.

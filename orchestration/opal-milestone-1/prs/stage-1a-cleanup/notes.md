@@ -119,16 +119,50 @@ there; `discreteSupport` to the sample size (as in
 `opal_osa()` with random effects is also slow: 2 to 11 minutes for 12 samples
 or for the Opakapaka CPUE series.
 
-## The four other slow files (profiled only)
+## The four other slow files (profiled only, nothing changed)
 
-| File | Seconds here | Slowest tests |
-| --- | --- | --- |
-| `test-opal-legacy.R` | 179 | seasonal catchability versions 41, mirror as version_map rows 34, baseline inputs reproduced 18, initial_bias_adjustment rows 17 |
-| `test-opal-setup.R` | 160 | opal_baseline inputs and objective 39, io_yft's 33, weight min/max size 15, initial_f = 0 15 |
-| `test-opal-baseline.R` | 155 | defaults follow the model 48, equivalent map bounds 35, SC22 objective 30, edited copy's indices 27 |
-| `test-opal-setup-fuzz.R` | 97 | the fuzz test 66, the fixed cases 31 |
+For the user to decide. The speed-ups below were **not tried**: savings are
+guesses from the per-test times, and any of them would need the same
+old-and-new break check as part 1. CI seconds are the orchestrator's, on `dev`
+b7be73e9. Almost all the time is importing, setting up and taping
+`opal_baseline` and io_yft.
 
-Most are about the full baseline or io_yft model itself (inputs, objective).
+### `test-opal-legacy.R` (179 s here, 190 s CI)
+
+| Test | Seconds | Where the time goes | Safe speed-up | Must stay as it is |
+| --- | --- | --- | --- | --- |
+| index with seasonal catchability versions (U1) | 41 | two io_yft objectives | perhaps the same comparison on io_yft cut to fewer years (all four quarters kept); building the legacy configuration for that is the work | 4 indices; `cpue_data`, `log_cpue_q`, `log_cpue_tau`, `lambdas` identical; same `par` and objective; `opal_stage_versions` error |
+| mirror as `version_map` rows (A1) | 34 | adapter and one `opal_baseline` objective | none found: the count of estimated `par_sel` is what RTMB builds | shared rows and map levels, the count, finite objective |
+| adapter reproduces `opal_baseline` | 18 | first import of the baseline, shared through the cache | none: the cost would move to the next test | every input field identical |
+| `initial_bias_adjustment` rows at 0 (#358) | 17 | one io_yft Dirichlet-multinomial objective | none: the value is pinned to the full model | 35078.4448993 at 1e-10, `lf_*` identical |
+
+### `test-opal-setup.R` (160 s here, 172 s CI)
+
+| Test | Seconds | Where the time goes | Safe speed-up | Must stay as it is |
+| --- | --- | --- | --- | --- |
+| `opal_baseline` and io_yft 0.2.0 inputs and objective | 39, 33 | two tapes each, plus `fn` and `gr` | little: both sides of the comparison must be built. For the baseline the direct side could be `baseline_runtime()` (about 10 s), but that changes which path builds the reference | identical inputs, `par`, `fn`, `gr` |
+| C7 weight min/max size; `setup_composition_n` | 15, 13 | setups of the whole baseline compositions | the 52-sample set-up of part 1 (both fleet types stay) | the three `setup_likelihood` errors and messages; the two `setup_composition_n` checks |
+| R13 `initial_f = 0` | 15 | sets up all four bundled models again | cache each model's `setup_quiet()` result and share it with the identity tests (plain values, no state), about 10 s | all four set up; the `initial_f` error |
+
+### `test-opal-baseline.R` (155 s here, 162 s CI)
+
+Every test but the cheap decision checks tapes `opal_baseline` once to three
+times (F1 48 s, G3 35 s, SC22 30 s, indices S2 27 s, random bounds 23 s,
+G1 20 s). SC22 also pays for the shared runtime. The builds are already few and
+each checks that what RTMB builds matches a decision (map, bounds, length of
+`par`). One small saving: G1 could use the cached
+`setup_legacy_config("opal_baseline")` instead of importing again. Otherwise no
+safe speed-up found. All pinned values stay: the SC22 objective and 294/295
+parameters, bounds identical to the bundled ones.
+
+### `test-opal-setup-fuzz.R` (97 s here, 110 s CI)
+
+The fuzz test (66 s) is its 240 drawn and 15 pinned cases, and the number of
+objectives built on the large models is already capped. The first test (31 s)
+draws the cases and sets up three starting configurations, which
+`fuzz_base_setup()` later sets up again: caching the setup object for both
+would save a few seconds. Fewer cases or builds would be less coverage, so no
+real speed-up: every case and the no-finding property stay.
 
 ## Checks
 

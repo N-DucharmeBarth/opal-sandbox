@@ -1,0 +1,4 @@
+Observations converted to the model's units (lengths cm, masses kg, numbers 1000s, biomass t): catch of 'LL_DWFN_1a': n to 1000s (x 0.001); catch of 'LL_DWFN_1b': n to 1000s (x 0.001); catch of 'LL_DWFN_1c': n to 1000s (x 0.001); catch of 'LL_DWFN_1d': n to 1000s (x 0.001); catch of 'LL_PICT_1ab_5': n to 1000s (x 0.001); catch of 'LL_PICT_1ab_6': n to 1000s (x 0.001); catch of 'LL_AUNZ_1ab': n to 1000s (x 0.001); catch of 'LL_DWFN_1cd': n to 1000s (x 0.001); catch of 'LL_PICT_1cd': n to 1000s (x 0.001); catch of 'LL_AUNZ_1cd': n to 1000s (x 0.001).
+
+Estimated parameters starting from opal's defaults (origin "default" or "data"): stock_recruit 1, selectivity_length 2, catchability 2, recruitment_deviation 66. Change them with parameter_values() and priors(), or by editing cfg$parameters.
+

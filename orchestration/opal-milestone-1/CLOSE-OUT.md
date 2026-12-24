@@ -13,7 +13,7 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 - [x] #379, clean-up (394), credits (396)
 - [ ] `dev` green after each merge (abd9c282: to be read)
 - [ ] #388: Gemini's points, the 0.1 limit on other models (user if it does not hold), reviewer, PR (**U**)
-- [ ] #320: second pass, article PR (**U**), issue closed
+- [ ] #320: second pass done, article ready (62759fe0); PR (**U**), issue closed
 - [x] Gaps of #320 and of `handover-review/report-part1.md`: all covered (`handover-review/coverage.md`)
 - [ ] Pre-release: version 0.2.9001, NEWS of `dev` complete (entries of the PR drafts), PR (**U**), tag `v0.2.9001` marked as a pre-release (**U**), `R CMD check` and the articles from a clean install
 - [ ] **U** issues and milestone 1 closed; board (`set-status.sh`)

@@ -35,6 +35,8 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | Which design ideas came from WHAM, SPoRC and CASAL2 (the user says some time; not blocking) | README names them without details | in README or DESIGN |
 | Credits, rest of group B (code that the new engine replaces, and design elements): sources written with #299 to #306 | `prs/credit-audit/inventory.md` | each row credited or found to be opal's own |
 | SS3 converter and its guide say that opal's Dirichlet-multinomial has its constant on the predictions only | with #300 | in the guide |
+| #379's message "the default prior moved" is about 300 characters and comes once per `parameter_values()` call: 34 of them on the swordfish build hide the bias messages. Proposed: one short line per call | `replication/summary.md`, second pass | shortened, in the pre-release PR or a small one before it |
+| A model ported from a fit without bias adjustment: nothing says that the estimated deviations keep an adjustment of 1 (albacore 14312 against 5785 at the old estimates) | same | the stage 1b rules for b (ENGINE-SPEC R33 to R36) cover it, or a sentence in the porting help |
 
 ## With the 0.2.4 orchestrator
 

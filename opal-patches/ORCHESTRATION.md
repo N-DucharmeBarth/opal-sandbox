@@ -102,6 +102,11 @@ context, so cost per turn grows with the session's age. The drivers were:
 
 ### 4. Everything a cold session needs is in files
 
+* opal's `README.md` is made from `README.Rmd`: edit the `.Rmd` and render it. The
+  fork's `document.yaml` and `render-rmarkdown.yaml` push commits to PR branches,
+  so read `git log upstream/dev..origin/<branch>` on the fork just before a PR is
+  announced, not the worker's last report (2026-12-24: a rebuilt README dropped
+  the credits of #396).
 * The plan (`orchestration/<job>/README.md`): issues, dependencies, merge order, branch
   names, the worker prompt.
 * `STATUS.md`: one row per issue; the log at the bottom; updated with one

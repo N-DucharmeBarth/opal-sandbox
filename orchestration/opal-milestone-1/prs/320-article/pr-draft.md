@@ -8,6 +8,8 @@
 
 A second commit adds the MULTIFAN-CL reference (Fournier et al. 1998) to the help of the sample-size cap (`weights(n_cap = )`, `prep_lf_data()`, `prep_wf_data()`), which the README's credit sentence points to (review comment on #396). Documentation only.
 
+A last commit puts the README's credits (#396) into `README.Rmd`, the file `README.md` is made from. They were in `README.md` only, so the next rendering would have removed them, as it did on this branch.
+
 **Checked.** The article renders and its figures were looked at. The two article test files with the extended tests (`NOT_CRAN=true`, `OPAL_EXTENDED_TESTS=true`) and the setup catalogue test pass. `devtools::check()` was not run; CI does.
 
 NEWS entry:

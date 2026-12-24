@@ -13,8 +13,8 @@ h='''# opal 0.2.9000 (development version)
   0.2.4. The new interface (`opal_config()`, `opal_setup()` and the functions
   around them) is described here with its first pre-release, 0.2.9001.
 - Data that 0.2.4 still accepts, some with a warning, are refused here with an
-  error that says what to change: a data list without a length grid, also when
-  the length vectors are variables in the workspace (#357), and `-Inf` observed
+  error that says what to change: a data list that defines no length grid, also
+  when its vectors are variables in the workspace (#357), and `-Inf` observed
   catch in a stored object (#338).
 
 '''

@@ -223,6 +223,9 @@
 
 * 2026-12-24: main-into-dev-0.2.4 assembled as a trial on fork `tmp-main-into-dev` (dev 59bd47ab, main side a582724a) with `prs/main-into-dev/assemble.sh <main merge commit> <dev tip>`; code identical to `mid-content` ed770ace: suite 19126 passed, 0 failed, 13 skipped. Review by the release reviewer started. With #379: two trivial conflicts (notes). For the parent: #379's `init_from()` stops on 10 of 468 bad inputs, and `.opal_init_lost()` has its own rule for fitted fleets.
 
+* 2026-12-24: main-into-dev reviewed (`prs/main-into-dev/review.md`): good; M1 (warnings once per profile or grid call, in 0.2.4 but not on dev) to be added by the worker; texts fixed. **For the parent / 1b orchestrator:** ENGINE-SPEC line 1338 still asks the #377 question as proposed, and the new meaning of `"truncate"` (#380) has no rule or preset row there.
+* 2026-12-24: new defect (parent, `prs/osa-random-effects/issue.md`): composition residuals of fits with random effects wrong since 0.2.0. Fix on `tmp-024-osa-random-effects` from a582724a, NOT in the release unless the parent says so (user decides whether PR 392 waits). Spec tests b5bb9e06 (/home/user/opal-tosa): 11, 5 fail today. The Dirichlet is wrong too (54 of 56).
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

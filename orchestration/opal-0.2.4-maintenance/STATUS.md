@@ -221,6 +221,8 @@
 
 * 2026-12-24: release PR is upstream #392 (a582724a into main); the parent reads its CI and says when it is merged. main-into-dev is rebased onto dev 59bd47ab; #379 (`tmp-379-on-dev` 2c475f9f) may merge at the same time.
 
+* 2026-12-24: main-into-dev-0.2.4 assembled as a trial on fork `tmp-main-into-dev` (dev 59bd47ab, main side a582724a) with `prs/main-into-dev/assemble.sh <main merge commit> <dev tip>`; code identical to `mid-content` ed770ace: suite 19126 passed, 0 failed, 13 skipped. Review by the release reviewer started. With #379: two trivial conflicts (notes). For the parent: #379's `init_from()` stops on 10 of 468 bad inputs, and `.opal_init_lost()` has its own rule for fitted fleets.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

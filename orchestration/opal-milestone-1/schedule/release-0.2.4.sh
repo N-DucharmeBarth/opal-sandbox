@@ -24,7 +24,7 @@ prepare)
   gh api -X PATCH repos/$R/pulls/392 -F body=@pr-0.2.4.md --jq '"Text of PR 392 updated: \(.html_url)"';;
 merge)
   if [ "$(gh api repos/$R/pulls/392 --jq .merged | tr -d '\r')" = true ]; then echo "PR 392 is merged already"; exit 0; fi
-  gh pr merge 392 --repo $R --merge --match-head-commit $HEAD_SHA
+  gh pr merge 392 --repo $R --merge --match-head-commit $HEAD_SHA ${2:-}
   echo "PR 392 merged: $(gh api repos/$R/pulls/392 --jq .merged | tr -d '\r')";;
 publish)
   [ "$(gh api repos/$R/pulls/392 --jq .merged | tr -d '\r')" = true ] || { echo "PR 392 is not merged yet"; exit 1; }

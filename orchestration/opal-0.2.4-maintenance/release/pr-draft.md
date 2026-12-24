@@ -40,7 +40,7 @@ None. Against installed 0.2.3, objective, gradient and report of the bundled mod
 
 R 4.6.2, Linux.
 
-- Full suite at a582724a, with `NOT_CRAN=true` and the extended tests: @N@ expectations passed, 0 failed, 4 skipped (two self-tests, a benchmark, and one that needs an installed package).
+- Full suite at a582724a, with `NOT_CRAN=true` and the extended tests: 9,009 expectations passed, 0 failed, 4 skipped (two self-tests, a benchmark, and one that needs an installed package).
 - R CMD check at a582724a, with tests, without manual and vignettes: 0 errors, 0 warnings, and the 2 NOTEs of `main` (hidden files; `head` and `tail` not imported).
 - One independent Claude review of the whole branch, with follow-up checks of every later change; every finding is fixed or answered. A Gemini review of the whole release at 8012cb8d, on Windows 11: no number differs; one blocking finding (a new check could stop `opal_fit()` on a time step that is not a whole number), three to fix and six small ones, all fixed with tests and checked by the first reviewer.
 - Not run: the self-tests, the benchmark (this pull request runs its smoke comparison), vignettes, macOS. On Windows only the runs of the Gemini review.

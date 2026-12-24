@@ -216,6 +216,9 @@
 
 * 2026-12-23: Gemini fixes on `tmp-024-gemini-fixes` 3cd56619: all 10 findings reproduced and fixed, question 1 added (no bundled case gets it). A sweep with bad input: 8 of 187 calls that ran in 0.2.3 stopped at 8012cb8d, none now. DECISION: the warning class `opal_bias_adjust_below_one` becomes `opal_bias_adjust_random` before its first release, on dev too (main-into-dev). Fix check, suite and package check running.
 
+* 2026-12-24: **release-0.2.4 at a582724a, ready to open.** Fix check clean (3 small points fixed); suite with extended tests 9009 passed, 0 failed, 4 skipped; R CMD check with tests 0 errors, 0 warnings, 2 NOTEs of main; results identical to 0.2.3. NEWS dated 2026/12/24. The warning class ended as `opal_bias_adjust_value` (`opal_bias_adjust_random` was an error already).
+* 2026-12-24: PR 386 (#380 warning) merged into dev (bd820ddc). Dev also has PR 385 and 387 now: `mid-content` needs a rebase onto 59bd47ab.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

@@ -72,7 +72,7 @@ Read: the five commits on 16e32a2c. Run on Linux with R 4.6.2. Nothing was pushe
 1. **The suggested years can themselves be incomplete, and then nothing says so.** The remedy names the nearest model year inside that has *any* catch (`R/opal-config.R`, `inside <- all_years[fished]`). A year that the user gives is not checked, so following the advice silences the warning.
    * Example: annual catch 2001-2015 (200 t a year), an annual index to 2017, October start. The warning says "Give first_year = 2002 and last_year = 2016". With these years the last catches are 200, 200, 200, **50** t and the last harvest rate falls from 0.0191 to 0.0048, without a message. The right last year is 2015.
    * The same happens when an index starts before the catch (first year), with an isolated early year of catch, and when catch in the first two years covers only a few months. An index that runs beyond the catch is common.
-   * Fix: `inside <- all_years[fished & covered == sum(expected)]`. The "Add the missing catch" text then also covers a model with no complete year. `CONFIG-SPEC.md` 9.3 ("the nearest ones inside with catch") changes with it.
+   * Fix: `inside <- all_years[fished & covered == sum(expected)]`. The "Add the missing catch" text then also covers a model with no complete year. `CONFIG-SPEC.md` 9.2 ("the nearest ones inside with catch") changes with it.
 2. **Complete monthly data without zero rows often get the warning.** One month without catch anywhere in the first or last year is enough. Simulated complete monthly catch, 2001-2015, January start, each month having catch with probability p (150 data sets each):
 
    | p | Warned at 6a66c6ee | With the fix below |

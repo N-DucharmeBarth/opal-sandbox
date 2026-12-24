@@ -1160,3 +1160,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 07:58Z USER wants a complete parameter table (with an option for fixed parameters, names and index) and a one-page fit report. Issue draft 43 and script; stage 1b with #311; no work started.
 - 2026-12-24 08:03Z USER: options to leave out deviations and random effects; shown in the IO yellowfin new-interface vignette. In issue draft 43.
 - 2026-12-24 08:08Z USER: get_par_table() is removed in 0.3.0 (very few users besides the developers). In issue draft 43.
+- 2026-12-24 USER posted #398 (parameter table and fit report, stage 1b).

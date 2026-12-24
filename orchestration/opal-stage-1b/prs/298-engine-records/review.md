@@ -118,3 +118,13 @@ A month counts as covered when any fleet has catch in it. If the main fleet's da
 * **Tests** at 6a66c6ee: engine-inputs, engine-records, opal-config, opal-setup, opal-setup-catalogue, setup-start-messages, spec-298-records, spec-298-state: 6,785 checks, 0 failures, 1 skip.
 * **Rerun?** 6a66c6ee needs nothing more: its line only returns early when both years are given, where nothing could be reported. After the two fixes, `test-opal-config.R` and the memory case `opaka_setup` are enough.
 * **Not run**, as agreed: the extended suite, the captures and the memory cases.
+
+## Second fix check: 6a66c6ee..9d7311a5 (2026-12-24)
+
+**Ready.** Both should-fix points and the seven nits are closed. One wording nit is left in the PR text.
+
+* **The changed rule for the suggested years is right.** They must pass the same test as the warning. In my 312 cases the calendars equal 16e32a2c, the same cases warn as with my proposal, and no suggested year gives an error or a second warning; each has a catch row in its outer fishing month. In the example (index to 2017, October start) it suggests 2002 and 2015. The simulated complete monthly data warn in 4, 8, 26 and 29% of cases (38, 73, 95 and 99% before).
+* **Accepted difference from "complete years only":** where the early data have a gap (catch in 1950, then from 2001, October start), it suggests 1951, which has 3 of 12 months. The default years do not warn of gaps inside the series either.
+* **#384** agrees with the DECISION line of 24 December in both documents: registering a form from a script is the user's decision, the rest is named as our design.
+* **PR text and Gemini prompt** are true at 9d7311a5, except: "So a closed season or a single empty month gives no warning". An empty first or last fishing month does (January 2001 in the new test). Write "a single empty month in between".
+* **Tests** at 9d7311a5: opal-config 242, opal-setup-catalogue 15, spec-298-records 32, no failures. Nothing more needs a rerun.

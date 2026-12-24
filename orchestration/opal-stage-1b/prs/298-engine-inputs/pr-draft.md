@@ -34,13 +34,14 @@ Please check these in particular:
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, at 4b5f6589 on `dev` abd9c282, except where an earlier commit is named. The one commit after it (fe93a767) adds checks to one test file, which passes.
+**Checked** on Linux with R 4.6.2, at 4b5f6589 on `dev` abd9c282, except where an earlier commit is named. The two commits after it change only tests and the workflow of the reference job: fe93a767 adds checks to one test file, which passes, and 07d5c3e7 is the repair described below.
 
 * **Ordinary test suite, file by file:** 0 failures, about 20,860 checks passed, 20 tests skipped (they need `OPAL_EXTENDED_TESTS`, their own switch or R CMD check).
 * **Extended suite:** 0 failures, 21,318 checks, 4 tests skipped (they need a switch of their own or an installed package).
 * **R CMD check** without vignettes and manual: 0 errors, 0 warnings and 2 NOTEs, both there before (`.renvignore`; `head` and `tail` without import).
 * **Same output as `dev`:** 9,965 of 9,966 captures of tables, messages, engine inputs and objectives are identical. The other one is Opakapaka changed to cessation growth, whose first reference age is 0: setup now stops, where `opal_obj()` stopped before.
 * **Reference tests against opal 0.2.1:** all four models reproduce it (Opakapaka, IO YFT, opal_baseline, WCPO BET).
+  * **Repair of this test (last commit, 07d5c3e7).** With random recruitment deviations, 47 of the 52 gradient values of Opakapaka differed from 0.2.1 in the last digits (4.6e-13 in a gradient of up to 28,000) on GitHub's Intel Xeon 8573C machines, on `dev` as on this branch. The reason is #356, which evaluates the recruitment prior before the dynamics, so the terms of the gradient are added in another order; with the prior moved back no value differs, and at the points of this test no other processor shows it. The gradient of this one case now has a relative tolerance of 1e-15. The objective, all reported values and every fixed-effect case stay exact, and the test still catches an error of 1e-14 in the gradient and of one unit in the last place in the objective or spawning biomass. The four such machines of the last run failed before and pass now, and the job prints its processor.
 * **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass. `opaka_setup` allocates 8.0% more than the committed baseline; the gate is 10%. `io_yft_config` allocates 60% less than its baseline, `io_yft_setup` 24% less.
 * **K multipliers, 256 small models** (steps of 1, 2, 3, 4, 6 and 12 months, `min_age` typed in years or imported; at 28dbb6b5): before, 18 ran with wrong multipliers or ages and 18 stopped with a "missing" parameter; all 36 are now right. The 194 that were right keep their objective and gradient exactly. The other 26 have multipliers outside the ages of growth and stop as before.
 * **Swordfish B7 and albacore M3**, converted with their case-study scripts: the tables equal the 0.2.0 inputs to 1e-12 (at 28dbb6b5).

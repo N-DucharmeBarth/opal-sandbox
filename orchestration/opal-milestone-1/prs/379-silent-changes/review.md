@@ -277,8 +277,6 @@ So dev gives the fix's number once it has the same b. Where both are finite the 
 Read in full; true and readable except C1, C3 and C4. The CONFIG-SPEC rows match the messages.
 
 **Not done:** full suite, `R CMD check` (not needed), article rendering, the baseline with random effects.
-<<<<<<< HEAD
-=======
 
 ## Fix check 2 (last check before the PR)
 
@@ -335,4 +333,3 @@ Other jobs ran at the same time, so I draw nothing from the times.
 "Closes #379" is there, and it is plain. F3 and F5 are the corrections. I could not read the issue on GitHub from this session.
 
 **Not done:** `R CMD check`, `test-benchmark-models.R`, article rendering, the baseline with random effects.
->>>>>>> 33e67d36ece233d5860ea8e6766dbd45531e1ca1

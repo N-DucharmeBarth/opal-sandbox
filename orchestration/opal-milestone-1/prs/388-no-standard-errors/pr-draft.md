@@ -12,12 +12,20 @@ why, if
 * the Hessian is not positive definite (`opal_estimates_hessian`), or
 * a parameter is held at a bound (`opal_estimates_at_bound`; the rule behind
   `at_bound`). The message names the parameters and their bounds and says to fix
-  them there and refit.
+  them there and refit: with a configuration, in table units with
+  `parameter_values()`; without one, in engine values with `opal_update()`.
 
 It also says so when `RTMB::sdreport()` fails or gives nothing
-(`opal_estimates_no_se`). A failing `sdreport()` used to stop with an R error.
-Estimates and `at_bound` are unchanged. `print()` of a fitted object now shows
-"Hessian not positive definite" beside a failed fit check that found it.
+(`opal_estimates_no_se`), when the Hessian cannot be computed, and when the
+fit's current check ended in an error. A failing `sdreport()` used to stop with
+an R error. Estimates and `at_bound` are unchanged. `print()` of a fitted object
+now names on a "Failed on:" line every reason a failed fit check stored
+(`summary()$failed_on`).
+
+**A given `sdreport`.** It must be of the fit: the same parameter names, the same
+values (estimated or not), else `opal_estimates_argument`. One made with
+`ignore.parm.uncertainty = TRUE` used to give standard errors of 0 for fixed
+effects; it now gives `NA`, and opal judges the Hessian itself.
 
 **The Hessian test.** A current `opal_check()` of the fit decides. Without one,
 the `sdreport` that `opal_estimates()` computes is given `opal_check()`'s exact
@@ -47,10 +55,11 @@ bounds, until the parameter is fixed and the model refitted.
   `NA`) when the Hessian is not positive definite or a parameter is held at a
   bound, and says why (`opal_estimates_hessian`, `opal_estimates_at_bound`,
   `opal_estimates_no_se`) (#388). Fix a parameter held at a bound and refit to
-  get the others'. Standard errors of good fits also change slightly, being from
+  get the others'. `print()` of an object names why a fit check failed. A given
+  `sdreport` of another fit is refused, and one made with
+  `ignore.parm.uncertainty = TRUE` no longer gives 0. Standard errors of good fits also change slightly, being from
   the exact Hessian (quickstart: 0.9999 to 1.004). No fitted value changes. A failing `RTMB::sdreport()` no
-  longer stops it with an R error. Printing an object shows "Hessian not
-  positive definite" when its fit check found that.
+  longer stops it with an R error.
 
 ## Numerical impact
 

@@ -1,6 +1,7 @@
 # #388: say when a fit has no (valid) standard errors
 
-Fork branch `388-no-standard-errors`, head 8b4d69c, base `upstream/dev` 59bd47ab.
+Fork branch `388-no-standard-errors`, head 10f6a64, rebased onto `upstream/dev` abd9c282
+(8b4d69c was on 59bd47ab; the only conflicts were in CONFIG-SPEC).
 
 ## The rule (user's decisions of 2026-12-24, relayed by the orchestrator)
 
@@ -38,6 +39,34 @@ show the stored "Hessian not positive definite" (new field `hessian_not_pd`;
 **Found on the way (bug on `dev`):** a failing `sdreport()` stopped
 `opal_estimates()` with an R error (`summary(NULL, "fixed")` returns a table)
 instead of giving `NA`. Fixed.
+
+## Gemini review (of 8b4d69c), fixed at 10f6a64
+
+Each was reproduced by a test that failed first; 21 deliberate breaks of the new
+and reviewed rules are each caught.
+
+| | Fix |
+| --- | --- |
+| B1 | `cov.fixed` all 0 (`ignore.parm.uncertainty`): fixed effects `NA`; without a current check opal's own sdreport judges the Hessian |
+| B2 | names of fixed and random parameters, fixed values to 1e-8 (was 1e-6 relative on the mean), values not estimated (from `sdreport$env$parameters`) |
+| S1, Q3 | advice by model: configuration (record or `cfg`) gives table units and the verb; else engine values and the map |
+| S2 | side from the check's record, else the gradient |
+| S3 | shared rows named; 17 digits where 10 round to 0 or 1; "a map made with factor()"; no advice about others when there are none |
+| S4 | a failing Hessian or an errored check gives `estimates_no_se`, not a numerical Hessian |
+| S5 | tests for the six surviving mutations |
+| S6, N1-N3 | help; "strictly held" spelled out; one standard error; `.opal_at_fit()` sets `last.par`, `last.par1`, `last.par2` too |
+| Q2 | `summary()$failed_on`, printed on its own line: the check line keeps its form, which an existing expectation requires |
+
+Since the rebase (#379), `parameter_values(..., init = <the bound>, estimate =
+FALSE)` on `B0` also re-centres its default prior (it says so): the objective
+differs by a constant (0.011 in the test), estimates and standard errors of the
+others do not. The new test compares estimates, not objectives.
+
+**Q1 (not switched on).** With the user. It slots into `opal_estimates()` beside
+`not_pd`, `held` and `failure`: one more flag in the blanking condition and one
+message; `.opal_estimates_hessian_pd()` already has the Hessian, the gradient and
+the non-held set for `max |solve(H, gradient)| / se`. For a given `sdreport`,
+`cov.fixed` and `gradient.fixed` give the same quantity without a Hessian.
 
 ## Which fits lose their standard errors
 
@@ -109,7 +138,8 @@ parameters and the other stored non-PD fits give no finite value.
 
 ## Tests
 
-`tests/testthat/test-estimates-no-se.R` (24 blocks, 151 expectations): message
+`tests/testthat/test-estimates-no-se.R` (24 blocks, 157 expectations) and
+`test-estimates-no-se-advice.R` (18, 65), helpers in `helper-no-se.R`: message
 and blanks for each state, the bound message with names and table units,
 several parameters at bounds, both problems together, the printed advice run by
 both routes (scalar, `par_sel` element, mirrored slot), given against computed
@@ -128,7 +158,7 @@ The Hessian-test block mocks `.opal_hessian_pd()`, as
 
 ## Verification
 
-* Full suite, two parallel parts: 127 files, 17,142 expectations, 0 failures,
+* Full suite, two parallel parts: 141 files, 17,617 expectations, 0 failures,
   29 skipped.
 * `R CMD check` (vignettes not built: the R `quarto` package is not installed
   here): tests OK, 0 errors, 0 warnings, 2 notes, neither from this change.

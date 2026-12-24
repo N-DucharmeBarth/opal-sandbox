@@ -1134,3 +1134,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 04:22Z #299 design written (e396f00e); Fable review runs as an agent inside the 1b session (nesting limit for sessions); model to be confirmed; no build before it is answered.
 - 2026-12-24 04:25Z #388: review fixes in at 1d46620; fix check with the reviewer while the worker runs the full suite. #299 review confirmed on Fable.
 - 2026-12-24 04:30Z #388: go for the code at 1d46620; one last small commit (unit outside the printed code, three tests) and PR text; then I read it and give open-pr.sh 388.
+- 2026-12-24 04:35Z #299 design review by Fable read (22cede3d): no error in the equations; 1 must-fix (no test with the cap on several fleets), 9 should-fix (four interfaces, tests, names), 6 questions; all answered and taken (design.md section 12); build started. One question for the user: B0 when the youngest class spawns.

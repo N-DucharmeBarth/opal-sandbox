@@ -146,14 +146,14 @@ blank residuals; 1076f05f index residuals; 7e014c14 adds `.opal_dcounts_osa` and
   The clip near -9 is gone.
 * **Telling an outlier from a failure.** Counts: RTMB's integrals are finite, but more than
   exp(650) times the probability of the observation. Index: the longest walk still gives
-  a finite value above 25 without settling. Anything else is "non-finite residual".
+  a finite value above 30 without settling (25 until 0e4240d7). Anything else is "non-finite residual".
 * **Dirichlet, almost no expected share.** Concentration of the bin, or of all bins after
   it, below about 1e-4: `integrate()` fails. Own reason (given for blank residuals below
   1e-3) and warning. A cure for later: use the beta probability at the fitted values as the
   scale instead of the logit. Any increasing scale gives the same residual, so that would
   be exact, and nearly flat to integrate. Not built.
-* **Index.** The default call, then for a residual above 2 longer walks (30, 100, 300, 650)
-  until two agree within 1e-3. A walk that ends too early gives about 3 to 4, 6 to 7.4, 11 to
+* **Index.** The default call, then for a residual above 2 longer walks (30, 100, 300, 650;
+  since the last round 30, 45, 70, 100, 150, 225, 340, 500, 650) until two agree within 1e-3. A walk that ends too early gives about 3 to 4, 6 to 7.4, 11 to
   14, 20 to 23, 30 to 33: never the same twice. `ytol = 50` alone gives finite wrong
   values from about 9 on. The log indices are shifted by 100 for the longer walks only,
   because RTMB also integrates their mean, which fails near 0.
@@ -231,6 +231,50 @@ to 2 are bit-identical; those up to 3.5 change by at most 2.6e-5.
   the longer walks meet failed optimisations there and give finite wrong values (1.3 to 2.5
   for -0.3 to 0.3), which do not agree with each other. This is M2, reached in a toy model.
 
+## Last round: review of 0e4240d7 (no go), findings F1 to F7
+
+* **F1, cause.** Beta-binomial with both shapes a, b far below 1: nearly all probability is on 0
+  and on n (all fish left). The counts between have about a n / (k (n - k)) of the probability of 0,
+  at least 4a / n. The walk stops where the probability has changed by exp(ytol), so with ytol 25
+  it stops between the ends when 4a / n < exp(-25), and the other end is missed.
+* **Is 50 always enough? No.** It fails for 4a / n < 2e-22: for example a share of 1e-15 with
+  theta 0.01 and 400 fish gives 1e-19, so 50 holds there, but the bins' expected numbers are not on a
+  fixed scale and `lf_addtocomp` can be smaller. Bound used: 25 + lambda log(n / (4 max(a, b))).
+  max(a, b) is enough: from the end with the smaller probability b / a the gap is deeper by
+  log(a / b), but what is missed is smaller by the same factor. 25 is the room left for what the
+  random effects do to a and b. It exceeds 25 only where a bin and all after it are nearly empty.
+  The multinomial has one peak: no gap. The Dirichlet is integrated, not walked.
+* **F1, sweep.** 5 bins, 16 patterns of 1 to 4 empty bins (last, first, middle, mixed), shares
+  1e-8, 1e-10, 1e-15, theta 0.01 to 1000, 1 to 400 fish, both ends of each range against the exact
+  ones. Dirichlet-multinomial: 1399 of 86,254 wrong in 0e4240d7 (up to 0.75 in probability),
+  0 now (largest error 6e-9). Multinomial, also fractional: 0 of 14,208 wrong. The only blanks are
+  beyond 37. Whole model (the reviewer's `ab.R`): right in all six cases; 9.4 min, before 9.7.
+* **F2.** Fixed step 0.3 as proposed; `maxit = 80 ytol` cannot be reached. The walks also get
+  longer in smaller steps: from 100 to 300 `integrate()` missed the narrow part near the
+  observation when the walk was much longer than needed, and an exact 8 was called an extreme
+  outlier (mean exp(0.6 u)). Curved toys, 4 curves, errors 0.02 to 0.5, -4 to 8: 0 of 380 blank, largest error
+  0.06 (Laplace; first walk below 2). Opal models: blank among residuals above 2, before / now:
+  sigma_R 0.4: 0 / 0 of 39; 0.6: 2 / 0 of 35; 1: 10 / 0 of 42. A step of ytol / 300 is 3 times
+  faster for extreme values, but made right residuals of 18 and 22 blank. Not used.
+  Still blank, as "non-finite": exact 11 and more on the curve exp(0.6 u), which are log indices of 700.
+* **F2, time.** 36 small opal models, one to six residuals above 2 each: 161 s before, 149 to 162 s
+  now. One outlier in 14 indices, whole `opal_osa()`, before / now: 5: 4.1 / 4.9 s; 10: 4.5 / 8.1; 20:
+  6.6 / 42; 45: 9.1 / 65. On Opakapaka a walk of 30 took 175 s, so an index residual of 20
+  or more would take an hour or more there (scaled, not measured).
+* **F3.** Checked with my own Monte Carlo (12,000 draws, first three index residuals, 16 models):
+  largest error at sigma_R 0.2 / 0.4 / 0.6 / 1: 0.003 / 0.019 / 0.088 / 0.57 (median 0.22 at 1). Agrees with
+  the reviewer's 0.004 / 0.02 / 0.09 / 0.86 and 1.26. Composition sizes are the reviewer's.
+* **F5.** My count of blank ordinary Dirichlet residuals, of 128 each, neighbouring-bin SD 0.2:
+  0 / 2 / 11 / 31 at concentration 300 / 1000 / 10,000 / 100,000; SD 1: 7 / 10 / 20 / 34.
+* **F6.** Residuals between 2 and 3 change by up to 0.00004 / 0.003 / 0.036 at sigma_R 0.4 / 0.6 / 1; none below 2.
+* **F7.** No change; see M2 below and "Limits".
+* **Linear index** again, errors 0.02 to 1, -25 to 30.8: 0 of 84 blank or wrong, error at most 8.2e-6.
+* **Tests** (extended on): `test-osa-random-effects.R` 1917, `test-osa-residuals.R` 159, `test-spec-osa-random-effects.R`
+  112, `test-spec-349-osa-include.R` 108, `test-composition-schemes-reporting.R` 176, `test-model-weight-integration.R` 34
+  (`opal_globals()`), no failures. On 0e4240d7 the four new sweeps fail (10, 3, 140 and 10 expectations). Mutations
+  noticed: no gap, no 25, no shift, walks agree within 2, almost-zero limit 1e-7 and 0.03, outlier limit 33,
+  the old step, the old walk lengths, `maxit` 200. Not noticed: agreement within 0.05 (no case differs).
+
 ## For the new engine (#300)
 
 1. **Blank Dirichlet residuals.** RTMB loses a residual when only its unused mean integral
@@ -288,7 +332,7 @@ the first two of its longer walks (busy machine), so some minutes per outlier.
   0.005 below a concentration of 1e5, 0.014 up to 1e6, for residuals of ordinary size; at
   1e6, exact 5 and 7 came out as 5.6 and 7.7. My scan of 500 bins, 2 observations each:
   one error above 0.02 (exact 22.80, given 23.07, concentration 1.7e5).
-* The index residual reaches about 24, not 36: two walks must agree.
+* The index residual reaches about 31, not 36: two walks must agree (500 and 650).
 * If every residual of a stream fails, RTMB itself stops with an error, as before.
 * The SDNR leaves out blank residuals; the help says so.
 * An existing test ("latent OSA does not announce ... rounding") stated that nothing is

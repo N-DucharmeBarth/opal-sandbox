@@ -9,6 +9,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | Item | Done when |
 | --- | --- |
 | What blue shark needs in April from the initial state over one cycle (stage 9) and MSY for two sexes | decided after 0.2.4 (DESIGN section 11) |
+| #300: a Dirichlet likelihood (not the default) cannot use samples with empty bins as they are. Proposed: a setup message that advises pooling the tails; no silent constant | 1b orchestrator, 2026-12-24 | decided, in ENGINE-SPEC |
 | #351 (not urgent): a fleet whose selectivity finds almost no fish loses its catch without a penalty under the default preset. Proposed: the penalty covers it; until then #299 reports it | 1b orchestrator, 2026-12-24 | decided and in #351 |
 | **#388, the limit** (user's starting point 0.1). Just inside a limit, on the five largest models: 0.06 has up to 19% of the standard errors more than 10% off (worst 4.8 times), 0.03 up to 7%, 0.01 up to 2% (worst 1.7 times), 0.003 0.1%. No finished fit studied loses its standard errors at any of them (all at 0.0002 or less). Risk of 0.01: weakly informed random-effects fits (noise of the Laplace gradient) or a nearly singular model could lose them; none here to test. **Proposed: 0.01** | #388 notes, `study/` | decided, number and texts changed |
 | #388: random effects keep standard errors that leave out the fixed effects' uncertainty when the user asks for them (`ignore.parm.uncertainty = TRUE`), with a message (my ruling 2026-12-24) | `prs/388-no-standard-errors/review-2.md`, 4 | user has seen it |

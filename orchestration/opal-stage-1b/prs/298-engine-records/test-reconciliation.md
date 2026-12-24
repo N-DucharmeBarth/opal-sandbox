@@ -89,3 +89,9 @@ Add to `test-spec-298-records.R` in the branch (or move into `test-engine-record
 Not needed: the #380 tests, the October tests, brief item 2 and the section 12 test,
 which `test-engine-records.R` covers in substance. The two R12 method tests only after
 the decision above.
+
+## Decision (orchestrator, 2026-12-24)
+
+* **`"pope"` at fraction 0 (two R12 failures):** the rule stays, catch at the catch-weighted month. It belongs to stage 6, and setup refuses `"pope"` until then. ENGINE-SPEC R12 gets a sentence that the builder follows it from stage 6. The two expectations stay out of the pull request; they are kept on `tmp-298-spec-tests` for stage 6.
+* **R18 failure:** the test is too strict; the message is right in the singular. Accept both forms if the test goes in.
+* **Into the pull request**, as their own commit, `tests/testthat/test-spec-298-records.R`: shared accumulator (R17), an event inside an owned interval (R12), creep order (3.4), shuffled rows (invariant 8). The creep test gets the reviewer's two examples with several rows in one step.

@@ -177,3 +177,44 @@ F1, F2 and F4 need a test each. The inputs above can be used.
 ## Not checked
 
 Full suite and R CMD check (run elsewhere). The times. A real assessment from start to end.
+
+# Check of 287b8461
+
+RTMB 2.0, scripts in `/tmp/claude-0/s/191430816612/scratchpad/r5/idx/`. **Go.** F1, F2 and F4 are fixed. Nothing below blocks.
+
+## Findings, by weight
+
+**C1. Help: "0.1 with 0.6" holds only without outliers (reproduced).** One opal model with sigma_R 0.6, index error 0.1, 8 indices, the third one pushed 5 SD down: residual 5 is -2.72 in opal, exact -2.3 (two runs of importance sampling: -2.33, -2.28). Without outliers I found at most 0.10 at sigma_R 0.6 (25 residuals, 7 models), as the help says. Suggestion: add "in data without outliers; more after an outlier".
+
+**C2. Do not make the step smaller later.** At sigma_R 0.6 and 1 the Laplace density has jumps, and the value then depends on the step. In the cases I checked, step 0.3 is close to the exact value and step 0.06 is not:
+
+| Case | exact | opal (0.3) | step 0.06 |
+| --- | --- | --- | --- |
+| sigma_R 1, error 0.3 | -12.96 | -13.38 | -7.83 |
+| sigma_R 1, error 0.3 | -4.34 | -4.56 | -3.37 |
+| sigma_R 1, error 0.1 | 8.76 | 8.80 | 7.65 |
+| sigma_R 1, error 0.1 | -3.23 | -3.25 | -2.99 |
+| sigma_R 0.6, error 0.02 | about -7.7 (rough) | -7.64 | -4.12 |
+
+This is not proof that 0.3 is best. A sentence in the code comment would keep someone from "improving" it.
+
+**C3. A far outlier can still say "non-finite residual".** Mean exp(0.3 u), exact 23 to 33: `integrate()` fails in the longest walks (10 of 54 cases on this curve). Blank and honest, not wrong. Not seen in opal models.
+
+**C4. Two small gaps in the tests.** Nothing notices if `row$lambda` is dropped from the bound, which would be too short for a lambda above 1. No test needs `pmax` either, but `pmin` only makes the walk longer.
+
+**C5. Counts, with very strong random effects.** The comment says 25 is ample for the change of the shapes. With a neighbouring-bin SD of 5, 1 of 269 residuals was finite and wrong (-0.27; about -10.5 with a walk of 60). That sample contradicts the one before it: its residuals of -9 and -12 show it. At SD 0.5, 2 and 10 there was none (841 residuals). In 1,706 more residuals with 30 to 600 fish the walk length changed two, both next to residuals beyond 9. Too extreme to matter; 25 was there before.
+
+## The questions
+
+1. **F1.** The bound is right. From count 0 the depth is log(n / 4a), and what is missed at the far end is a / b as large, so `max(a, b)` is enough; from n the same with a and b exchanged. A lambda scales all logs. Own sweep: 9,984 residuals, both ends of every range. Near-empty bins 1e-3 to 1e-15, equal and up to 1e9 apart, 1 to 2000 fish, theta 0.01 to 30; shapes 0.5 to 3 (also 0.99, 0.999, 1) against 1 to 1e-14; 700 random streams with mixed samples and lambda 0.1, 0.5, 1, 3. **0 wrong** (largest error 2e-9 in probability); 8 blank, all beyond 36. The Dirichlet-multinomial uses whole numbers, so fractional sizes do not reach the bound.
+2. **F2.** No two walks agreed on a wrong value. Toys: 529 residuals, linear and six curves, error 0.01 to 0.5, exact 2 to 40 on both sides. Largest error 0.012 (Laplace). The only blanks below 31 are those of C3. Reason: a walk that ends too early gives about 7.4, 9.2, 11.6, 13.9, 17.1, 21.0, 25.9 and 31.5 for the lengths 30 to 500, at least 1.8 apart. Opal models: 504 residuals, 12 blank before, 0 now; 133 more with pushed observations, 0 blank. `maxit`: 40 times ytol gives identical results in all 36 cases, so there is at least a factor of 2 left.
+3. **F4.** Consistent. 30.5 and 31.0 are given, 32 to 40 are blank as "extreme outlier" with the right side (except C3).
+4. **Unchanged:** all 388 index residuals up to 2 in the 36 opal models, composition residuals (320, and four whole models), objective, gradient, report, simulated data: identical.
+5. **Help and NEWS.** 31, "0.04 with a sigma_R of 1" (0.036 here; 0.003 at 0.6), 0.02, 0.1 and 1 for the index, 0.02 and 0.04 for compositions, "one in five" at 100,000 (15 to 24%): supported. Only C1 is missing. Time: 35 to 91 s for a small model with one far outlier and often others above 2, on a busy machine; "up to a minute" is fair. "Possibly hours in a large one" is an estimate, as the notes say.
+6. **Tests.** Noticed: 25 instead of the bound, bound without the 25, old step, old lengths, limit 33, no shift, agreement within 2, almost-zero limit 1e-7 and 0.03, `maxit` 200. Not noticed: limit 24, which changes nothing.
+
+**Proposal for the time.** "residuals of simulated data have mean 0 and SD 1" takes 165 of about 750 s here (busy machine). Eight broken versions (range, walk 8, no search for unfinished walks, no conditioning, half-even rounding, wrong draw, interpolation, old tail formula) are all noticed by other tests, which compare exact values. It could run with the extended tests only. "every count from 0 to the fish left" (113 s) must stay: of the tests I ran it alone notices the wrong range.
+
+## Not checked
+
+Full suite, R CMD check, the extended-only test, large real models, the stated composition times.

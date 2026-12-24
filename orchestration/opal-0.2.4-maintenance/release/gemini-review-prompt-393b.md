@@ -5,7 +5,7 @@ Use R 4.6.2, on Windows if you can. Rscript is usually not on the PATH there; lo
 Setup (Git Bash):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-393b && cd opal-review-393b
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork tmp-024-osa-index
-  git checkout --detach @HEAD@        # stop and say so if this commit is not there
+  git checkout --detach 58750fe727288927d649fd7f2c9ffcb42e7e5cca        # stop and say so if this commit is not there
   git diff 6d0d2710...HEAD            # the change
 Restore the project's library as .github/CONTRIBUTING.md describes. Install 6d0d2710 and the head into two separate libraries.
 Read the diff in full with the code around it, and the entries on #393 in NEWS.md. Write your own findings before you read any pull request text, issue or notes. Reproduce every claim you make.
@@ -24,9 +24,10 @@ What changed since 6d0d2710:
 Intended decisions (do not report them as bugs, but do say so if one is statistically wrong):
 a. The index does not use `method = "cdf"`, which the first review proposed. It is exact where the random effect hardly moves the index, but wrong for ordinary residuals where the index error is small next to the random effect, because the Laplace approximation is then one of a step. With y ~ N(u, sd) and u ~ N(0, 1), an exact residual of 0.5 comes out as 0.70 for sd 0.2 and as 1.34 for sd 0.02; the method that stays gives 0.50.
 b. A blank Dirichlet residual says "an extreme outlier, or a failure of the integration", because the two cannot be told apart. At a concentration of thousands with a strong random effect, an ordinary one can be blank too.
-c. The Laplace approximation itself has an error, which the fit's likelihood has too. For the index it was up to about 0.02 / 0.1 / 1 at a `sigma_R` of 0.4 / 0.6 / 1, for compositions up to 0.02 / 0.04 where the logits of neighbouring bins vary with SD 1 / 2. The help and NEWS say so; it is not repaired in 0.2.4. Tell this error apart from a fault of the residual code, for example with your own Laplace approximation.
+c. The Laplace approximation itself has an error, which the fit's likelihood has too. For the index it was up to about 0.02 / 0.1 / 1 at a `sigma_R` of 0.4 / 0.6 / 1, for compositions up to 0.02 / 0.04 where the logits of neighbouring bins vary with SD 1 / 2. The help and NEWS say so; after an outlier it can be larger (0.4 in one model at 0.6); it is not repaired in 0.2.4. Tell this error apart from a fault of the residual code, for example with your own Laplace approximation.
 d. If the inner optimisation fails inside a sum, a finite wrong value is possible. This was reached in a small test model, never in an opal model. If you can reach it in an opal model, that is a finding.
 e. Fractional multinomial counts are rounded for these residuals, with a message.
+f. On a strongly curved toy mean (exp(0.3 u)), some outliers beyond about 23 are blank with the reason "non-finite residual" instead of "extreme outlier". This was not seen in opal models.
 
 Project rule: statistical correctness comes before computational gains, and an approximation must be stated.
 

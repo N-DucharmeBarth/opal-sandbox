@@ -229,3 +229,39 @@ At ad8da334: the captures, edits and allocation profile of the first round; the 
 * "Checks", with the new base: "The last commit, fb123e17, came after" is no longer true; the last commit is the K multiplier fix, fb360819.
 
 **Ran at fb360819:** the comparisons above, and the 14 test files on the new tables, the setup catalogue, the length grid, #348 and #380: 3,850 checks, no failures, no skips. **Not run:** the full suite, R CMD check, the reference tests, B7, M3, and memory.
+
+## Gemini fix check
+
+Head 4b5f6589 (`tmp-298-gemini-rebase`) on dev abd9c282. **Ready after two corrections, both of text and tests: the code needs no change.** No blocking finding.
+
+### Should-fix
+
+1. **An expected value of the separate test author was deleted, and the texts say none was changed.** Commit 13f2ac1b, "correct two set-ups of the hand-worked tables", also removes `expect_equal(c(x$biology$maturity, x$biology$fecundity), c(NA_integer_, NA_integer_))` from "weight at age and spawning potential" (`tests/testthat/test-spec-298-tables.R:366`). The code gives 6 and 2 there. The code is right: with a spawning potential, `biology()` writes maturity and fecundity of 1 at every age, so both have a version. But the sentence in ENGINE-SPEC 3.3 that says so ("also beside a version of spawning potential") came 19 minutes after the deletion. `pr-draft.md` ("their expected values are unchanged") and `notes.md` ("unchanged") are therefore wrong.
+   * Fix: put the check back with the right value (the versions `maturity` and `fecundity` "base", with five values of 1 each), and say in the PR that one expected value was wrong and why.
+2. **The new stop on equal reference ages does hit models that ran.** Cessation growth, everything at age (weight and selectivity at age, no compositions), length bins present, both reference ages 3: on abd9c282 `opal_obj()` runs, with a finite objective and gradient (17.7030 with CVs, 17.1329 with SDs), because nothing reads the SDs. Now setup stops (`R/opal-setup.R`, `.opal_setup_check_growth_values()`). With anything at length the model never ran (objective not finite, CV and SD, also with equal CVs or SDs). The stop is what the brief chose and von Bertalanffy growth stops in the same case, so I would keep it. But `pr-draft.md` says "for models that could not run or were ambiguous", and "no model that ran before changes". Name this case.
+3. **`pr-draft.md` and its NEWS entry: "no longer checks versions and compositions that the model does not use" is too wide.** Only the number of rows, the need for length bins and the selectivity checks leave them out. An unused version with a missing `init`, a value outside its bounds or an invalid prior still stops setup, as on dev. Write "An unused version with a wrong number of rows no longer stops setup, and versions and compositions that nothing uses do not need length bins".
+
+### Nits
+
+* **Three of my mutations pass every hand-worked test** (see 4): `growth_plus_group` always `"none"`, `target` left out of the sort key of the parameters, and `share` ignored for random elements. The other tests catch the first two; nothing catches the third. Three short checks close them.
+* `setup_parameter_unused` does not name unused selectivity slots: `parameter_values(cfg, "selectivity", version = "a", index = 4, estimate = TRUE)` on a logistic gives a gradient of 0 and no message. `form()` itself releases such slots.
+* `pr-draft.md`, the bias adjustment bullet: "the two kinds of model below" are above it.
+
+### By scope
+
+**1. Findings of Gemini.** I ran an example of each at the head: 1 to 9 and 11 to 14 are fixed at the cause. For 2: 18 pairs of first age and step length, all whole. For 6: identical tables with the partition rows reversed. For 13: the zero mortality of the second biology is named. For 10, see 4. The two test files run against fb360819 give 33 failing tests, among them tests of findings 1 to 9 and 11 to 14; at the head none fails.
+
+**2. New faults.**
+
+* *Vector without a basis:* no import is hit. The four bundled models import with a basis on every vector, before and after a verb, and their 0.2.0 inputs are identical to dev's. `biology()`, `vary()` and `parameter_values()` keep the basis. `form(form = "vector")` for weight or spawning potential leaves it NA, but writes no rows, so dev stopped there too. Only an edited configuration is hit: with `basis` set to NA for natural mortality, maturity, fecundity or sex ratio the model ran on dev and now stops. The PR says so.
+* *Equal reference ages:* should-fix 2. No bundled model has them.
+* *Length bins:* right for compositions outside the calendar and with `use = FALSE`; `use = NA` and a missing likelihood row stop with their own errors. With length bins, `use = FALSE` still runs.
+* *`setup_parameter_unused`:* for the three growth forms with CVs and SDs, I estimated each parameter in turn. The message comes exactly for those that no curve reads: changing them moves only their own prior. No bundled model gets it. The printed call runs, also with three parameters, and the message is then gone.
+
+**3. Rebase: right.** The range-diff shows only context changes and the resolved lists. The diagnostics keep #379's message, the catalogue keeps the entries of both sides, `init_from()` keeps #379's code after the check of the fleets, and CONFIG-SPEC has the rows of both.
+
+**4. Tests.** No expected value calls a function of the code. Two checks by hand take names or lengths from the output ("which elements are fixed", "the bounds of every element"), but not the values. 29 mutations of my own, one at a time: 25 fail a spec test or a check by hand, one has no effect (observation rows of an index without data, which setup refuses), and three are missed (nits). Mutations that fail include `>` for `>=` in the version lookup, maturity and sex ratio swapped, positions reversed, prior weights reversed, the offset sign, CV1 and CV2 swapped, and phases in reverse order.
+
+**5. Documents.** ENGINE-SPEC section 3 agrees with the code: columns, types, order and options, on three models. `pr-draft.md`: the findings above. I did not repeat its counts of the full suite, the 9,966 captures, memory or times.
+
+**Ran at 4b5f6589:** the two new test files (3,733 checks), `test-spec-298-state.R`, `test-length-grid.R`, `test-opal-setup.R`, `test-opal-setup-catalogue.R`, `test-opal-legacy.R` and `test-silent-changes.R` (1,861 checks, 2 skipped): no failures. **Not run:** the full and extended suites, R CMD check, the reference tests, memory, times, B7 and M3.

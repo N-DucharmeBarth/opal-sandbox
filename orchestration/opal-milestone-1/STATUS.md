@@ -1121,3 +1121,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 03:50Z OSA fix: written, incl. the Dirichlet (54 of 56 residuals wrong too); release head expected 07:00 to 08:00Z after review. Issue text and script updated.
 - 2026-12-24 User posted #393 (residuals) and opened PR 394 (clean-up, d186f4ab). Number sent to the 0.2.4 orchestrator; CI reader on 394.
 - 2026-12-24 03:55Z User asks whether Gemini should review 392, 393, 394. Proposed: 394 no; 392 not again; the #393 fix alone yes, short, after the Claude reviewer's go and before it goes into PR 392. Prompt being written; user decides.
+- 2026-12-24 USER: yes to a short Gemini review of the #393 fix, before it goes into PR 392. None for PR 394 or the rest of 392.

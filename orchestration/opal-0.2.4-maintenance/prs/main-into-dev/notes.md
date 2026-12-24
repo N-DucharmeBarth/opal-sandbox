@@ -1,6 +1,6 @@
 # `main-into-dev`: code and help (`mid-content`)
 
-Base: 59bd47ab (dev with PR 385, 386 and 387); before 2026-12-24 it was 442ac136. Head: ed770ace. Checkout `/home/user/opal-mid`, not pushed. Compared with the release at 8012cb8d, the Gemini fixes at a582724a. The commits were rebased; this file has the new SHAs. Checks reported "at" a commit before round 3 were run on its state before the rebase.
+Base: 59bd47ab (dev with PR 385, 386 and 387); before 2026-12-24 it was 442ac136. Head: cac328b9. Checkout `/home/user/opal-mid`, not pushed. Compared with the release at 8012cb8d, the Gemini fixes at a582724a. The commits were rebased; this file has the new SHAs. Checks reported "at" a commit before round 3 were run on its state before the rebase.
 
 ## Commits
 
@@ -26,6 +26,8 @@ Base: 59bd47ab (dev with PR 385, 386 and 387); before 2026-12-24 it was 442ac136
 | b47f4bf6 | G | warning above 1/m; class `opal_bias_adjust_value` (471e56ed, a582724a) |
 | 08937e7c | 7 | shorter import test of `test-truncate-tails.R` |
 | ed770ace | 7 | times of the new test files, #348's included |
+| d68ddca3 | M1 | a profile or grid gives each warning of the start of a fit once |
+| cac328b9 | M5 | comment on the rebuilt legacy fit: the same to 1e-8 |
 
 G: fixes of the Gemini review (round 3, section 8). The two rows before them were added after the rulings of 2026-12-23.
 
@@ -141,7 +143,22 @@ Checked: it is in `do_dynamics()` (`R/dynamics.R`; `R/model.R` only adds it to t
 * `.opal_init_lost()` has its own rule for a fitted fleet: only a removal switch of 1 leaves it out, and a lambda of 0 does not. It could use `.opal_fishery_fitted()`.
 * `.opal_message_bundled_unused()` runs in `opal_build()` without protection; not tested with bad input.
 
+## 9. Review of the assembled branch (M1, M5)
+
+**M1 (d68ddca3):** `.opal_say_once()` as in 0.2.4, in `opal_profile()`, `opal_grid()` and `opal_grid_mcmc()`. It covers `opal_bias_adjust_value`, `opal_composition_no_catch` and the note `opal_init_bias_adj_default`; the other two classes of 0.2.4 are errors on dev.
+
+* It compares the full text, so a message that differs between scenarios comes for each. Tested with scenarios of other data, and with a posterior grid.
+* `opal_setup()` route: a grid or profile of a configured fit gives the bias warning and the note (with its commands for `cfg`) once, and does not repeat the warning about samples without catch that `opal_setup()` gave (except a profile with `prior_mapped_only`, or a scenario with new data, where dev drops the setup record: then once).
+* **Differs from 0.2.4:** with `options(warn = 2)` nothing is held back. There a warning stops its fit, and holding back the later ones made only the first two of three scenarios fail.
+* `opal_bias_adjust()` keeps dev's own way, which already warns once.
+* Warnings of the check (parameters at a bound, lambdas) still come for each scenario, as in 0.2.4.
+* The release's test is there, extended; three of its tests fail with the old `R/`.
+
+**M5 (cac328b9):** comment only.
+
 ## Checks
+
+After the review, at cac328b9: 29 test files (fit start, profile, grid, multistart, MCMC, bias adjustment, catalogue; extended tests): 0 failed, 1 skipped (needs an installed package). `roxygenise()`: no change. The full suite was not run again.
 
 Round 3, at ed770ace:
 

@@ -226,6 +226,8 @@
 * 2026-12-24: main-into-dev reviewed (`prs/main-into-dev/review.md`): good; M1 (warnings once per profile or grid call, in 0.2.4 but not on dev) to be added by the worker; texts fixed. **For the parent / 1b orchestrator:** ENGINE-SPEC line 1338 still asks the #377 question as proposed, and the new meaning of `"truncate"` (#380) has no rule or preset row there.
 * 2026-12-24: new defect (parent, `prs/osa-random-effects/issue.md`): composition residuals of fits with random effects wrong since 0.2.0. Fix on `tmp-024-osa-random-effects` from a582724a, NOT in the release unless the parent says so (user decides whether PR 392 waits). Spec tests b5bb9e06 (/home/user/opal-tosa): 11, 5 fail today. The Dirichlet is wrong too (54 of 56).
 
+* 2026-12-24: main-into-dev M1 and M5 done (`mid-content` cac328b9). Nit in 0.2.4 found there: with `options(warn = 2)` the once-per-call rule lets the third of three equal grid scenarios pass while two stop. Only if the release is changed anyway: take the condition from d68ddca3.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

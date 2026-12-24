@@ -228,6 +228,8 @@
 
 * 2026-12-24: main-into-dev M1 and M5 done (`mid-content` cac328b9). Nit in 0.2.4 found there: with `options(warn = 2)` the once-per-call rule lets the third of three equal grid scenarios pass while two stop. Only if the release is changed anyway: take the condition from d68ddca3.
 
+* 2026-12-24: DECISION (user, through the parent): 0.2.4 waits for the residuals fix. After the reviewer's go: fast-forward release-0.2.4, suite and check there, NEWS and PR text ("no result changes" is no longer true for these residuals), issue number from the parent, `gh pr edit 392` command, the same fix in main-into-dev. Then also the `warn = 2` nit (d68ddca3).
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

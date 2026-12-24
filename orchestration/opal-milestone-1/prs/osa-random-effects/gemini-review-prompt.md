@@ -10,7 +10,7 @@ Setup (Git Bash):
 If packages are missing, restore the project's library as .github/CONTRIBUTING.md describes. Install a582724a and the head into two separate libraries, so that you can compare them.
 Read the diff in full with the code around it, and the entry on #393 in NEWS.md. Write your own findings before you read any pull request text, issue or notes. Reproduce every claim you make.
 
-The defect: `opal_osa()` gives one-step-ahead residuals. For fits without random effects it uses exact sequential distributions. For fits with random effects it calls `RTMB::oneStepPredict()`, and since 0.2.0 the residuals of length and weight compositions were wrong there: finite and normal-looking, without a warning. The fix covers the multinomial, the Dirichlet-multinomial and the Dirichlet.
+The defect: `opal_osa()` gives one-step-ahead residuals. For fits without random effects it uses exact sequential distributions. For fits with random effects it calls `RTMB::oneStepPredict()`, and since 0.1.0 the residuals of length and weight compositions were wrong there: finite and normal-looking, without a warning. The fix covers the multinomial, the Dirichlet-multinomial and the Dirichlet.
 
 What right means: the residual of a bin is the quantile residual of its count (or proportion) given the bins before it in the same sample. Counts are randomised between the CDF just below the count and the CDF at the count. Without random effects, or with ones of nearly no variance, the distributions are the binomial (multinomial), the beta-binomial (Dirichlet-multinomial) and the beta (Dirichlet). The last bin has no residual.
 
@@ -20,7 +20,7 @@ Intended decisions (do not report them as bugs, but do say so if one is statisti
 1. Multinomial counts that are not whole are rounded for these residuals, with a message, as for fits without random effects. The fit itself does not change.
 2. A residual that the calculation cannot reach is blank with a reason. Exact values beyond about 8 can be blank, and values beyond about 9 are cut off there.
 3. A Dirichlet bin with almost no expected share (concentration below about 1e-4) can be blank. The help does not say so yet; the sentence is being added.
-4. The counts are summed over whole numbers up to the largest sample, but the sum stops where the probability is negligible (`ytol`), because summing over all of them would take many times longer. The calculation takes about 1.6 times as long as before.
+4. The counts are summed over whole numbers up to the largest sample, but the sum stops where the probability is negligible (`ytol`), because summing over all of them would take many times longer. For counts this takes about 1.6 times as long as before; the Dirichlet takes about 12 times as long.
 5. If the inner optimisation over the random effects fails part of the way, RTMB gives a finite wrong value. This was never seen in an opal model; it is listed for the new engine. If you can make it happen in an opal model, that is a finding.
 
 Review areas:

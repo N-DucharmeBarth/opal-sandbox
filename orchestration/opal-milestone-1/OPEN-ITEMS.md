@@ -32,8 +32,8 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | #320 gaps and the remaining part 1 findings as issues of the last stage 1a wave: sorted while #348 runs | `replication/summary.md`, `handover-review/report-part1.md` | posted or marked as covered |
 | Engine report and shared document repeat the wrong #364 attribution and have a stray comma in the intro | `engine-study-plan.md`, Claude Doc | both corrected |
 | Board dates of #340 (reference fits by 12 February, before #309) | `schedule/dates.tsv` changed | `set-dates.sh` run by the user |
-| Fork: about 40 merged branches and finished `tmp-*` branches to delete; list and command for the user at the close of stage 1a (sessions cannot delete); archive what a later stage could reuse first | `git ls-remote` 2026-12-23 | deleted |
-| Credit audit: which existing functions and texts of opal came from SS3, MULTIFAN-CL, papers or packages without a citation (user rule, 2026-12-22) | not started | issue or docs PR |
+| Fork: 118 merged branches to delete (`schedule/delete-merged-branches.sh`, checks each branch is unchanged); the unmerged finished `tmp-*` branches after a look at what later stages can reuse (engine prototypes, study branches) | `schedule/merged-fork-branches.tsv` | run by the user (fork login) at the close of stage 1a |
+| Credit audit: which existing functions and texts of opal came from SS3, MULTIFAN-CL, papers or packages without a citation (user rule, 2026-12-22) | inventory started 2026-12-24 (`prs/credit-audit/`); not started | issue or docs PR |
 | SS3 converter and its guide say that opal's Dirichlet-multinomial has its constant on the predictions only | with #300 | in the guide |
 
 ## With the 0.2.4 orchestrator

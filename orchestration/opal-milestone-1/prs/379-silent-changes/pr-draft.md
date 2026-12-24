@@ -2,7 +2,7 @@
 
 Closes #379.
 
-<!-- head: tmp-379-on-dev 5d471bdb, on upstream/dev 59bd47ab -->
+<!-- head: tmp-379-on-dev 3463337b, on upstream/dev 59bd47ab -->
 
 ## What changes
 
@@ -11,7 +11,7 @@ opal now says when it changes a model, or leaves part of one behind. A model tha
 | # | Before | Now |
 | --- | --- | --- |
 | 1 | `init_from()` dropped the fit's values that the configuration has no rows for | a message (`init_from_no_rows`) names them, with the `initial_state()` or `weights()` call that adds their rows and changes nothing else, or the rows to add. From a bare parameter list, composition dispersion is named without a call: a list does not say whether the model was Dirichlet(-multinomial). Only fleets whose compositions are used are named, and no call is printed that would leave a component with two distributions |
-| 2 | deviations fixed at 0 kept a bias adjustment of 1 | `initial_state()`, `recruitment()` and `parameter_values()` write 0; one that is freed again, or then given another value, gets 1 back (`verb_bias_adjustment`), a configuration without recruitment adjustment rows gets them when deviations are fixed at 0; `init_from()` says when zeros that `cfg` holds keep another adjustment than the fitted object's, and changes nothing (`init_from_bias_kept`); `opal_setup()` says when fixed zeros keep an adjustment and how large the effect is (`setup_bias_adjustment_fixed`), and changes nothing |
+| 2 | deviations fixed at 0 kept a bias adjustment of 1 | `initial_state()`, `recruitment()` and `parameter_values()` write 0; one that is freed again, or then given another value, gets 1 back (`verb_bias_adjustment`); a configuration without recruitment adjustment rows gets them when deviations are fixed at 0; `init_from()` says when deviations that are 0 in the fitted object and held at 0 in `cfg` keep another adjustment than the fit's, and changes nothing (`init_from_bias_kept`); `opal_setup()` says when fixed zeros keep an adjustment and how large the effect is (`setup_bias_adjustment_fixed`), and changes nothing |
 | 3 | `parameter_values(init = )` left a default prior on the old start | the default prior moves with the new start (`verb_prior_moved`, with the `priors()` call that restores it); any other prior stays |
 | 4 | the bundled baseline map and bounds were silently not used for another parameter layout | a message (`obj_bundled_map_unused`) names the differences and the number of selectivity values estimated |
 | 5 | the article called a bias adjustment of all ones "no adjustment" | it is the full adjustment |

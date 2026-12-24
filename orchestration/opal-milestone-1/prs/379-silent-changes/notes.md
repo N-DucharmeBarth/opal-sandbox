@@ -122,3 +122,19 @@ Full suite at 5d471bdb, in two parts (NOT_CRAN, OPAL_EXTENDED_TESTS): 139 of 139
 17407 pass, 0 fail, 0 errors, 13 skips, 44 warnings. Both parts ran out of memory when run
 side by side, and each one's remaining files were then run on their own. R CMD check, the
 memory cases and the article renders were not repeated at this head.
+
+## Fix check 3 (G1 to G4), head 3463337b
+* G1: `init_from_bias_kept` names deviations "that are 0 in the fit and held at 0 in `cfg`" and
+  says the starting objective "can differ" (message, `?init_from`, CONFIG-SPEC). Test on an
+  ordinary fit (last recruitment deviation at 0): message, objective equal to the fit's. The
+  message is not kept quiet there: knowing the objective is the same needs an evaluation.
+* G2: a map given alone is used as given; the printed call without a bundled block. Each of the
+  three breaks (lone map treated as not supplied; supplied map replaced; no `intersect()`)
+  fails a test.
+* G3: where `cfg` has no adjustment rows the message also says what adds them
+  (`initial_state(cfg, deviations = TRUE)`, or `parameter_values(cfg,
+  "recruitment_deviation", estimate = FALSE)`); both are run in tests. Not covered: a `cfg`
+  from which all recruitment deviation rows were removed by hand.
+* G4: semicolon added in the PR text.
+* Silent-changes, spec-379 and catalogue files pass; documentation regenerated. R CMD check at
+  this head: running.

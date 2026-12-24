@@ -30,13 +30,37 @@ Largest relative difference at the start values / with every parameter changed. 
 
 Catch in `io_yft`: 4.3e-16. A single number is the larger of the two points. These were measured before the last changes to the test helpers; the tests now hold every quantity to 1e-12 at both points.
 
-**Gradient** of the scalar of `design.md` section 6, every parameter free, worst element, relative to that element, start / changed: Opakapaka 1.2e-14 / 6.2e-15; `io_yft` 8.2e-14 / 3.8e-13; `opal_baseline` 1.2e-12 (`log_k`) / 6.0e-14; `wcpo_bet` 2.0e-13 / 2.1e-13. The tests ask 1e-10, with no floor.
+**Gradient** of the scalar of `design.md` section 6, every parameter free, installed (compiled) package, start / changed. Relative to the element itself:
 
-**Whole objective** (the new engine's records in the likelihood code of 0.2.0): equal to 2e-12 in absolute value. Its gradient at the start values differs by at most 8e-12 of the largest element. By element the worst on `opal_baseline` is 5e-8, in elements that are nearly 0 there: the start is almost an optimum (largest element 0.13), and the absolute differences are 1e-14 or less. With every parameter changed it is 3e-14.
+| | Largest absolute difference | Worst element | Its size, beside the largest |
+|---|---|---|---|
+| Opakapaka | 2.9e-15 / 5.8e-15 | 1.2e-14 (`rdev_y`) / 7.2e-15 (`log_sigma_r`) | 3e-3 of 2.1 / 7e-3 of 2.1 |
+| `io_yft` | 1.1e-14 / 1.2e-14 | 8.2e-14 (`par_sel`) / 6.4e-14 (`rdev_y`) | 8e-14 of 16 / 1e-3 of 9 |
+| `opal_baseline` | 4.5e-13 / 9.1e-13 | 1.4e-12 (`log_k`) / 1.8e-13 (`rdev_y`) | 0.09 of 119 / 5e-3 of 1,311 |
+| `wcpo_bet` | 4.2e-14 / 3.2e-14 | 1.8e-10 / 8.0e-11 (`par_sel`, not estimated) | 5e-8 of 2.8 / 5e-6 of 3.4 |
+
+The tests ask 1e-9 by element, with a floor of 1e-8 of the largest element (the design: 1e-8 with that floor). I first had 1e-10 without a floor, set from runs of code that was not compiled; the extended suite then failed on `wcpo_bet` at 2e-10. The element is 4.8e-8 and differs by 8.6e-18, which is rounding, so the limit was wrong and not the engine.
+
+**Whole objective** (the new engine's records in the likelihood code of 0.2.0): equal to 2e-12 in absolute value. Its gradient at the start values differs by at most 8e-12 of the largest element. By element the worst on `opal_baseline` is 5e-8, in elements that are nearly 0 there: the start is almost an optimum (largest element 0.13), and no element differs by more than 1e-12. With every parameter changed the worst is 3e-14.
+
+**First tape under `load_all()`.** On `opal_baseline` the first tape of a session has 40 operations more than later ones (1,102,100 against 1,102,060), and its gradient differs by 2e-14 (1e-12 for the whole objective). It comes from code that R has not compiled yet: with the installed package, which is compiled, all tapes are the same. A difference of this size between two tapes in a development session is therefore no error.
 
 ## Tape, time, memory (Q3)
 
-Being measured; to follow.
+The whole objective of 0.2.0 against the same likelihood code on the new engine's records, with and without the cap; one thread. 0.2.0 is `opal_model()` as users run it.
+
+| | Tape: 0.2.0 / no cap / with cap | Cap adds | Gradient, ms, same order | First build, s: 0.2.0 / new | Peak memory, MB: 0.2.0 / new |
+|---|---|---|---|---|---|
+| Opakapaka | 75,401 / 75,401 / 85,871 | +13.9% | 0.59 / 0.60 / 0.72 | 0.7 / 0.5 | 72 / 87 |
+| `io_yft` | 954,475 / 954,488 / 1,001,317 | +4.9% | 9.4 / 9.4 / 10.6 | 35 / 1.4 | 267 / 218 |
+| `opal_baseline` | 3,703,938 / 3,703,363 / 3,789,788 | +2.3% | 60.8 / 60.0 / 59.8 | 36 to 43 / 5.3 to 6.1 | 625 / 534 |
+| `wcpo_bet` | 857,371 / 857,332 / 890,035 | +3.8% | 9.4 / 8.6 / 9.1 | 30 / 1.2 | 260 / 247 |
+
+* Within R28 (about 5%, waived for Opakapaka). R28 quotes +1.5% for `opal_baseline`; the tape that had been measured then was not this one.
+* **Gradient time:** medians of 60 interleaved rounds (`opal_baseline`: 25), while the test suite ran on another core. The quartiles overlap. On `io_yft` the new engine was slower in both runs made (12% and 24% by the median, 7% by the lower quartile), and on Opakapaka by about 20%: the cap's share there. On the other two there is no clear difference.
+* **Build:** the second build of 0.2.0 in a session is faster (13 to 20 s on the three large models), the new engine's is about the same.
+* **Memory** is what building the tape, one value and one gradient add to the peak of the process, two runs each. Only Opakapaka needs more (15 MB).
+* Not a user's experience yet: `opal_obj()` uses the new engine from #301 on.
 
 ## Do the tests notice errors?
 

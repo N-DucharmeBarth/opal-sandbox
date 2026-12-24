@@ -1204,3 +1204,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 15:18Z USER DECISION #300: opal_osa() calculates all residuals exactly, says the expected time first, choice of fleets or years. All four questions of #300 answered. Devlog entry pushed.
 - 2026-12-24 15:20Z USER DECISION #351: the default penalty also covers catch lost because a selectivity finds almost no fish. Sent to the 1b orchestrator (after Gemini on #299).
 - 2026-12-24 15:21Z USER posted the comment on #312 (mean-size plot).
+- 2026-12-24 15:38Z 1b: #300 design note and 75 hand-worked tests final (81 breaks noticed; #403 covered); #351 lost-catch rule written, 15 tests, code on tmp-299-lost-catch. Waiting for PR 402 and the two Gemini reports.

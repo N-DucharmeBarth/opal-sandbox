@@ -1,0 +1,3 @@
+source("/tmp/w/pre5.R") # quickstart with rdev_y random: SEs of random effects with ignore.parm.uncertainty
+i<-opaka_inputs(); t0<-proc.time()[[3]]; x<-tryCatch(q(opal_build(opal_obj(i$data,i$parameters,i$map,random="rdev_y"))),error=function(e){cat("ERR",conditionMessage(e),"\n");quit()}); f<-q(opal_fit(x,check=FALSE,newton_steps=5L)); cat("fit secs",proc.time()[[3]]-t0,"\n")
+a<-say("full",opal_estimates(f)); s<-q(RTMB::sdreport(opal_rtmb(f),par.fixed=f$fit$opt$par,ignore.parm.uncertainty=TRUE)); b<-say("ignored",opal_estimates(f,sdreport=s)); k<-a$effect=="random"; r<-b$se[k]/a$se[k]; print(summary(r)); cat("share below 0.67:",mean(r<.67),"\n"); w<-order(r)[1:4]; print(data.frame(l=a$label[k],full=a$se[k],ign=b$se[k])[w,])

@@ -88,3 +88,76 @@ Only `test-outputs-by-name.R` changed: one set-up line, no expectation or tolera
 The full suite and `R CMD check` (not repeated), and the numbers in the notes' study tables.
 
 Scripts: `study/review-2/` (`pre5.R` is the set-up and expects the branch installed in `/tmp/l5`; paths are those of the review container).
+
+# Pass 2: `17ff2ab1`
+
+**Verdict: no-go until finding 1 is fixed** (the text of one message, and a test for it). The distance itself is right in every case I tried, findings 1 to 5 of pass 1 are dealt with, and the changed helper loses no check.
+
+## Findings
+
+### 1. Must fix: the advice to continue the fit does not work for a fit that ran out of iterations
+
+`R/opal-estimates.R`, `.opal_estimates_inform_optimum()`: "Continue the fit, for example with opal_fit(fit, newton_steps = 5)".
+
+`opal_fit()` keeps the fit's own `control` (`.opal_optimise()`, `x$control`), so a fit that stopped at its iteration limit stops at the same limit again. That is the main way to be short of the optimum. Quickstart, 127 parameters:
+
+| Stopped after | Distance | Following the advice as printed | With `control = list(iter.max = 1000, eval.max = 2000)` added |
+| --- | --- | --- | --- |
+| 10 iterations | 13 | stops after 10 more: largest gradient 258, Hessian not positive definite, all `NA` | converges, passes the check, 127 of 127 |
+| 20 | 1.7 | stops after 20 more: largest gradient 5.2, Hessian not positive definite, all `NA` | converges, passes the check, 127 of 127 |
+| 40 | 0.086 (kept) | optimum reached by the Newton steps, but the check fails: "the optimiser did not report convergence" | converges, passes |
+
+The fit stopped after 40 iterations gets no message, being within 0.1; it shows that the check fails even where the Newton steps reach the optimum.
+
+Print the `control` too, at least when `fit$fit$opt$convergence` is not 0 or the fit has its own `control`. The new test follows the advice on a fit attached by hand, which has no iteration limit, so it does not see this. Add one with `control = list(iter.max = ...)`.
+
+Reproduce: `Z1.R`, `Y0.R quick`, `Z2.R`.
+
+### 2. Should fix: CONFIG-SPEC's message table is behind the code
+
+Rows `estimates_at_bound` and `estimates_no_se`. Missing are "with the keys shown; repeat the changes you made with opal_update()", the `years` / `step_in_year` / `index` keys, "No fixed effect would be left ...", "the Hessian could not be computed (...)", "opal_check() cannot pass the fit until that error is solved", and the message about random effects with `ignore.parm.uncertainty = TRUE`.
+
+### 3. Nits
+
+* No test fixes the threshold: with 0.45 in place of 0.1 the new file passes (it tries 0.05 and 0.5 standard errors). Once the user has decided the number, one expectation on it is enough.
+* The `ignore.parm.uncertainty` message for random effects has the class `opal_estimates_no_se`, although standard errors are given. Someone who catches that class to detect "no standard errors" is misled.
+* `pr-draft.md`, "Who is affected": add fits that stopped short of the optimum.
+* `notes.md` still describes the field `hessian_not_pd`; it is now `failed_on`.
+
+## The distance
+
+| Case | Result |
+| --- | --- |
+| Fixed effects, quickstart stopped at 20, 40, 60 iterations | 1.65, 0.0855, 0.0076; computed and given `sdreport` agree to 0.02% |
+| Default `opal_fit()`, quickstart | 0.00005, far inside |
+| A parameter held at a bound (`log_B0`), the rest short | 0.1885 from the free block directly, computed and given: the formula for a given `sdreport` is right. Both messages appear |
+| Random effects (`rdev_y`, 52 fixed and 75 random) | 0.000125, computed and given; standard errors kept. The small model moved off its optimum: both agree |
+| Scale | Parameters scaled by up to 100 and 1/100: the same distance to 6 digits. From 1e4 and 1/1e4 the Hessian cannot be inverted: no distance, but `sdreport()` then has no standard error either, so nothing wrong is shown |
+| Nearly singular, positive definite (constructed) | A gradient of rounding size (1e-9) gives at most 0.045 down to a curvature of 1e-15; a real gradient of 1e-3 gives more than 100. Behind that no distance can be had, and `opal_check()`'s test fails too |
+| Converged fits with a flat or nearly flat parameter | 14 sets of parameters, with and without Newton steps: the distance is at most 4e-7, so none is wrongly called short. Those that lose their standard errors do so for the Hessian or a bound, as `opal_check()` says |
+| `ignore.parm.uncertainty = TRUE` on a fit that is short | Reported as short |
+| Outside a bound | Only up to the tolerance is possible: `opal_attach_fit()` refuses 1e-7 and more. 5e-9 outside is reported, and following the advice brings it back |
+
+This says that the distance is computed as documented. Whether 0.1 is the right limit is the user's decision; the worker's table shows standard errors 0.82 to 1.26 times the right ones between 0.03 and 0.1.
+
+## The changed stand-in `sdreport`
+
+It weakens no rule. I broke the at-bound rule in three ways and ran the six `test-spec-348-*` files that use the stand-in with the new helper, and again with the old one (and the distance rule switched off, as before):
+
+| Break | New helper | Old helper |
+| --- | --- | --- |
+| Nothing is ever at a bound | 4 failures in `-bounds` | the same 4 |
+| At a bound whatever the gradient's sign | 6 in `-bounds` | the same 6 |
+| Any parameter with a gradient counts as held | 6 in `-bounds` | 6 in `-bounds`, 5 in `-estimates`, 1 in `-random` |
+
+So the third is now caught in one file instead of three. Without breaks, all six files pass with both helpers, so no expectation depended on the change. The new test with the true gradient does catch the distance rule being switched off.
+
+## Tests of the new rule
+
+`test-estimates-no-se-optimum.R`: 14 tests, 46 expectations, about 8 s. Of 10 deliberate breaks it catches 9 (rule off, held parameters not left out, for a computed and a given `sdreport`, not divided by the standard error, given `sdreport` ignored, wrong parameter named, outside the bounds ignored, not blanked, a limit of 0.01); the tenth is the first nit. The other two files pass as well (24 tests, 157 expectations; 18 tests, 65).
+
+## Pass 1 findings
+
+1 (README commit): gone. 2, 3 (as a sentence), 4 (kept, with a message, by ruling), 5 and the nits: done. The cause of 1 is still on `dev`: `README.Rmd` has no credits.
+
+Not repeated: the full suite and `R CMD check`. Scripts: `study/review-2/` (`pre6.R`, `Y0.R`, `Z1.R`, `Z2.R`, `breaks6.R`, `run6.R`, `run6o.R`).

@@ -11,7 +11,7 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 
 ## Stage 1a
 - [x] #379, clean-up (394), credits (396)
-- [ ] `dev` green after each merge (abd9c282: green; c4926d37: green; b5d3d735: being read)
+- [ ] `dev` green after each merge (abd9c282: green; c4926d37: green; b5d3d735: green)
 - [x] #388: PR 404 merged, issue closed
 - [x] #320: article merged (PR 399), issue closed
 - [x] Gaps of #320 and of `handover-review/report-part1.md`: all covered (`handover-review/coverage.md`)

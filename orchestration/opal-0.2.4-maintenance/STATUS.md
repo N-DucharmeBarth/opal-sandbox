@@ -244,6 +244,9 @@
 
 **DECISION 2026-12-24 (user, through the parent): the index residual fix goes into 0.2.4 with #393.** Own last commit on `tmp-024-osa-index`; tests against exact values (3, 4, 5, 6, 8, both signs, several indices, a real random effect), reason "extreme outlier" where the value cannot be reached, NEWS and help with the run times. The reviewer checks the follow-up only after the Gemini report, which also tests `ytol = 50`. Permanent home: NEWS 0.2.4. dev: PR 394 merged (e7439181); 395 (#379) and 396 (credits) open; main-into-dev waits for them.
 
+**2026-12-24, #393 follow-up ready: `tmp-024-osa-index` 1076f05f**, four commits on 6d0d2710 (spec tests; extreme outliers; reasons for blank ones; index residuals, last). Full suite and R CMD check running on it. Waits for the Gemini report, then the reviewer.
+Points for the reviewer: (a) the index call keeps RTMB's default first and repeats only residuals above 2: can a cut-off value of a very extreme observation (exact 10 to 100) land below 2? (b) `get_cpue_like()` now reads `.opal_osa_scale$index_shift`: stored fits, signature, objective; reset after an error; (c) the walk of 25 instead of 50 and the own random draw: same seed gives the same residuals, the caller's random state kept although `seed = 1L` goes to RTMB; (d) NEWS and help say about 24 for the index, checked to 20; (e) wrapping of the changed help lines.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

@@ -1,6 +1,7 @@
 # Notes: OSA residuals of compositions in fits with random effects (#393)
 
-Branch `tmp-024-osa-random-effects` (fork), base a582724a, head 6d0d2710.
+Branch `tmp-024-osa-random-effects` (fork), base a582724a, head 6d0d2710; follow-up on
+`tmp-024-osa-index`, head 1076f05f (section below).
 Commit 1: counts (multinomial, Dirichlet-multinomial). Commit 2: Dirichlet.
 
 ## What RTMB 2.0 computes
@@ -76,25 +77,38 @@ bend for alpha about 0.01 (error up to 0.46 in the residual), so `splineApprox =
 else; a package-internal switch (`.opal_osa_scale`) is on only during the call.
 Errors in the residual against `pbeta()`, by total concentration:
 0.1: 1.3e-4; 1: 7e-7; 100: 1.5e-8; 1e3: 7e-8; 1e4: 7e-8; 1e5: 2.7e-5;
-1e6: up to 5e-3 and 4 of 80 blank (integration fails).
+1e6: up to 5e-3 and 4 of 80 blank (integration fails). Larger scan: see the limits.
 
 ## Before and after (opal model, `rdev_y` random with SD 1e-4, exact ranges)
 
-Eight samples of 4 to 60 fish, 10 or 15 bins, LF and WF, 4 data sets; "outside" by more
-than 1e-3 in probability.
+12 samples per case (LF and WF, 2 fisheries), last bin 0.5% (8 bins) or 0.1% (15 bins) of
+the fish; "outside" by more than 1e-3 in probability; exhausted bins left out.
+a582724a through `opal_osa()`. **After, all 16 cases have 0 blank and 0 outside.**
 
-| | n | blank before / after | outside before / after | largest distance before | SD before / after |
+| | bins, fish, theta | n | blank | outside | largest miss |
 | --- | --- | --- | --- | --- | --- |
-| multinomial, whole counts | 336 | 0 / 0 | 5 / 0 | 0.063 | 1.10 / 1.12 |
-| multinomial, fractional counts | 336 | 4 / 0 | 138 / 0 | 0.44 | 0.94 / 1.12 |
-| Dirichlet | 368 | 85 / 0 | 276 / 0 | 0.42 | 0.96 / 1.02 |
-| Dirichlet-multinomial | 336 | 0 / 0 | 7 / 0 | 0.016 | 1.06 / 1.05 |
+| Dirichlet-multinomial | 8, 40, 20 | 78 | 0 | 66 | 0.48 |
+| | 8, 200, 200 | 84 | 0 | 75 | 0.62 |
+| | 15, 100, 50 | 152 | 0 | 133 | 0.52 |
+| | 15, 30, 30 | 140 | 0 | 70 | 0.39 |
+| Dirichlet | 8, -, 20 | 84 | 0 | 82 | 0.80 |
+| | 8, -, 200 | 84 | 0 | 70 | 0.74 |
+| | 15, -, 50 | 168 | 8 | 154 | 0.80 |
+| | 15, -, 30 | 168 | 12 | 154 | 0.60 |
+| multinomial, whole counts | 8, 40 | 83 | 0 | 5 | 0.08 |
+| | 8, 200 | 84 | 0 | 0 | 0 |
+| | 15, 100 | 158 | 0 | 5 | 0.09 |
+| | 15, 30 | 151 | 0 | 9 | 0.15 |
+| multinomial, fractional | 8, 37.2 | 83 | 6 | 29 | 0.15 |
+| | 8, 186 | 84 | 3 | 38 | 0.12 |
+| | 15, 93 | 158 | 4 | 64 | 0.33 |
+| | 15, 27.9 | 151 | 7 | 51 | 0.40 |
 
-The issue's data give more (63 of 84 for the Dirichlet-multinomial, with a wider spread).
-
-Issue's own data (12 samples of 8 bins, after): multinomial 78 residuals, 0 blank, 0
-outside; Dirichlet-multinomial 78, 0, 0, mean 0.00, SD 1.08. (84 in the issue; the 6 others are
-exhausted bins.)
+An earlier table here (7 of 336 for the Dirichlet-multinomial) came from mild cases: at
+least 11% of the fish were in the last bin. In a582724a a higher count under test takes fish
+from the later bins; when fewer are left than a later bin holds, that bin gives NaN and the
+walk stops. The sum above the observed count thus ends after as many fish as the last bin
+holds. Theta matters too: a narrow distribution does not reach that far.
 
 ## Real random effect against integration in base R (3 samples, 5 bins)
 
@@ -119,30 +133,77 @@ fractional counts, with and without random effects) and Opakapaka: objective, gr
 report, simulated observations; all residuals of fixed-effect fits; index residuals.
 Model checksum unchanged (`opal_model()` is not edited).
 
+## Follow-up on `tmp-024-osa-index` (from 6d0d2710)
+
+6fe18c18 specification tests; 10c4ec79 extreme outliers, shorter walk; b1536835 reasons for
+blank residuals; 1076f05f index residuals (last, can be dropped alone).
+
+* **Extreme outliers.** The residual is computed on the log scale from the smaller tail
+  (`nll`, `nlcdf.lower`, `nlcdf.upper`), with opal's own random draw, not RTMB's 1 - p.
+  Counts and proportions are right to about 36 on either side. The largest I compared
+  with exact values: 34 and -14 (multinomial), 20 (Dirichlet-multinomial), 30 (Dirichlet).
+  The clip near -9 is gone.
+* **Telling an outlier from a failure.** Counts: RTMB's integrals are finite, but more than
+  exp(650) times the probability of the observation. Index: the longest walk still gives
+  a finite value above 25 without settling. Anything else is "non-finite residual".
+* **Dirichlet, almost no expected share.** Concentration of the bin, or of all bins after
+  it, below about 1e-4: `integrate()` fails. Own reason (given for blank residuals below
+  1e-3) and warning. A cure for later: use the beta probability at the fitted values as the
+  scale instead of the logit. Any increasing scale gives the same residual, so that would
+  be exact, and nearly flat to integrate. Not built.
+* **Index.** The default call, then for a residual above 2 longer walks (30, 100, 300, 650)
+  until two agree within 1e-3. A walk that ends too early gives about 3 to 4, 6 to 7.4, 11 to
+  14, 20 to 23, 30 to 33: never the same twice. `ytol = 50` alone gives finite wrong
+  values from about 9 on. The log indices are shifted by 100 for the longer walks only,
+  because RTMB also integrates their mean, which fails near 0.
+
+Index residuals against exact values, errors 0.05, 0.2 and 1, -60 to 60: at most 7e-6 up to
+3.5; 1.3e-7 beyond, up to 20 on either side; blank with the reason from 26. With a real
+random effect (480 residuals, SD 0.3 to 1, against integration): largest 0.022, the same as
+before the change (Laplace); before, 110 of the 480 were off by more than 0.02, now that one. Residuals up
+to 2 are bit-identical; those up to 3.5 change by at most 2.6e-5.
+
 ## Time
 
-Opakapaka, `rdev_y` random, 1197 residuals, loaded machine. **Neither full run was seen
-to its end**: the run after was stopped by the 2 h limit of background jobs, the run
-before was stopped by me after about 1 h. Estimated from six stretches of 8 residuals each
-(tape time taken off): before 6.1 s per residual, about 2.0 h; after 10.1 s, about 3.3 h
-(1.6 times). One evaluation takes about 0.25 s (5 Newton steps).
+Opakapaka, `rdev_y` random, 1197 residuals, loaded machine. **No full run was seen to its
+end**: the run after was stopped by the 2 h limit of background jobs, the run before was
+stopped by me after about 1 h. Estimated from six stretches of 8 residuals each (tape time
+taken off), at 6d0d2710: before 6.1 s per residual, about 2.0 h; after 10.1 s, about 3.3 h
+(1.6 times). The walk of 25 instead of 50 (10c4ec79) takes 28% less in two stretches of 8
+late in the stream (108 to 84 s and 181 to 140 s, tape included): about 1.3 times.
+
+Where it goes (profile): 97% is the objective, that is Newton steps with a sparse Hessian;
+about 32 evaluations per bin at 6d0d2710, 25 now, 0.25 s each late in the stream and 1 ms at
+its start. An evaluation with an impossible count costs no more than another.
 
 `discreteSupport = 0:754` would need about 24 times the evaluations, some 80 h (scaled).
 
-Large samples: about 32 evaluations per bin in Opakapaka. The multinomial's number grows
-with the square root of the sample size; the Dirichlet-multinomial's can be the whole number
-of fish left in every bin, because its distribution is wide: up to 4000 evaluations per bin for a sample
-of 4000 fish. Before, it was a few tens at any size.
+Large samples: the multinomial's number of evaluations grows with the square root of the
+sample size; the Dirichlet-multinomial's can be the whole number of fish left in every bin,
+because its distribution is wide: up to 4000 per bin for a sample of 4000 fish. Before,
+it was a few tens at any size.
+
+Dirichlet (reviewer's numbers): 16 residuals of Opakapaka's first sample 35 s before,
+436 s after, about 12 times; about 9 h for all 1197, scaled from these 16.
+
+Index, 82 residuals, none above 2: 1022 s with the old call, 984 s with the new one, same
+values. On this model one residual pushed to 8 took 32 s in the old call and 175 and 95 s for
+the first two of its longer walks (busy machine), so some minutes per outlier.
 
 ## Limits and other findings
 
-* **Index residuals of fits with random effects are capped near 3.7.** RTMB's walk stops
-  at an objective difference of 10, so an outlier's distribution is cut off before its
-  mode. Exact 4, 5, 6, 8 come out as 3.72, 3.75, 3.14, 3.68. Values up to 3.5 are right.
-  `ytol = 50` in that call would probably cure it. Not changed (index residuals were to
-  stay identical).
-* A composition residual above about 8.2 is blank ("non-finite residual"), because RTMB computes 1 - p.
-  Fixed-effect fits give a value there. A count residual below about -9 is given as about -9.
+* If the inner optimisation fails at a count inside the walk, RTMB drops the point but still
+  sums up to it with an extrapolated spline, and the residual is finite and wrong. The
+  reviewer forced it on a sample of 50 fish: -2.52 and -1.66 instead of -3.9 to -3.6. Never
+  seen in an opal model (0 of 1248 walks). RTMB returns nothing that shows it. For the new
+  engine.
+* Dirichlet accuracy: `integrate()` can miss its tolerance. Reviewer's scan of 60,000: up to
+  0.005 below a concentration of 1e5, 0.014 up to 1e6, for residuals of ordinary size; at
+  1e6, exact 5 and 7 came out as 5.6 and 7.7. My scan of 500 bins, 2 observations each:
+  one error above 0.02 (exact 22.80, given 23.07, concentration 1.7e5).
+* The index residual reaches about 24, not 36: two walks must agree.
+* If every residual of a stream fails, RTMB itself stops with an error, as before.
+* The SDNR leaves out blank residuals; the help says so.
 * An existing test ("latent OSA does not announce ... rounding") stated that nothing is
   rounded. It now expects one message.
 * No stored fit, article or reference value holds residuals of a fit with random

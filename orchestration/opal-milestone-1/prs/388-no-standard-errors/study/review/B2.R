@@ -1,0 +1,4 @@
+source("/tmp/w/pre.R"); for(k in commandArgs(TRUE)){fr<-strsplit(k,"+",fixed=TRUE)[[1]]
+r<-try({x<-no_se_obj(fr); f<-q(opal_fit(x,check=FALSE,newton_steps=5L)); par<-f$fit$opt$par
+for(j in 1:2){ if(j==2) f<-no_se_at(x,par+1e-3); o<-opal_rtmb(f);p<-f$fit$opt$par; H<-as.matrix(.opal_fit_hessian(o,p)); s<-q(RTMB::sdreport(o,par.fixed=p)); s2<-q(RTMB::sdreport(o,par.fixed=p,hessian.fixed=H)); c<-q(opal_check(f))$validation$fit$metrics$positive_hessian; e<-q(opal_estimates(f))
+ev<-range(eigen(H)$values); cat(sprintf("%-24s %s n=%d eig %.2e..%.1e | check PD %s | sdreport pdHess %s, with exact H %s | shown %d %s\n",k,c("fit","shift")[j],length(p),ev[1],ev[2],c,s$pdHess,s2$pdHess,sum(is.finite(e$se)),if(any(is.finite(e$se))&&!c)"DISAGREE" else ""))}},TRUE); if(inherits(r,"try-error"))cat(k,"ERR",substr(r,1,150),"\n")}

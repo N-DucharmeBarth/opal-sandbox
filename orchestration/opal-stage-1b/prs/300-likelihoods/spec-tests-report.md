@@ -1,7 +1,7 @@
 # #300 likelihoods: tests from the specification (2026-12-24)
 
-Branch `tmp-300-spec-tests` of the fork, head `5b8afa17` (from 6985d453):
-`tests/testthat/test-spec-300-likelihoods.R` (75 tests) and `helper-spec-300.R`.
+Branch `tmp-300-spec-tests` of the fork, head `6f3796d7` (from 6985d453):
+`tests/testthat/test-spec-300-likelihoods.R` (85 tests) and `helper-spec-300.R`.
 
 ## How to connect the code
 
@@ -97,6 +97,16 @@ close to #298's.
 * weight 0: no residual, an unweighted draw with a warning
 * index residuals of a chosen fleet or year are those of the full calculation
 * composition residuals of a chosen fleet or year are those of the full one
+* scalar weights above 1
+* sample bins in mm, inches and lb on a model in cm and kg
+* an edge tolerance away from its default
+* lambda comes after n_cap and var_adjust
+* residual counts carry a large add_to_comp where the data do
+* priors on rates at a quarter and a month: per step on the estimation scale
+* a prior on a length, with the model in mm
+* prior_mapped_only leaves out the prior of a fixed value
+* theta's prior and bounds away from the defaults
+* unsorted rows, an October start: each record has its own sample and fields
 
 ## Decisions of 2026-12-24 added after the first report
 
@@ -119,6 +129,39 @@ Expected values that changed with random rounding:
 `s300_simulate_set()` (a whole set in one simulation), `s300_residual_table()` (one call of the
 composition residuals, with fleets and years), `s300_index_osa()`, `s300_dirichlet_setup()`,
 `s300_records()`; `lambda` on the draw and index-residual wrappers.
+
+## Settings and record fields away from their defaults (after the Gemini review of #298)
+
+"Before" says whether a hand-worked value already used a non-default one. New tests are
+marked with their break.
+
+| Setting or field | Before | Now | Break |
+|---|---|---|---|
+| Sample bins in mm, inches, lb (`bin_units`, `length_units`, `mass_units`) | no | wrapper | `units_ignored` |
+| A length prior with the model in mm | no | opal's setup | `prior_length_in_cm` |
+| `count_units` (single fish) | yes, the constant at 1000 x the numbers | | `pred_numbers_always` |
+| `add_to_comp` in the prediction and the data | yes | | |
+| `add_to_comp` in residual counts, both presets | no | wrapper | `resid_without_constant` |
+| `n_cap`, `var_adjust` | yes | | |
+| `lambda` after `n_cap` and `var_adjust` | no | wrapper | `lambda_before_cap` |
+| `tails`, `min_size`, `max_size`, legacy rule | yes | | |
+| `length_edge_tol`, `weight_edge_tol` (one code path in the wrapper) | no | wrapper | `tol_ignored` |
+| Index `lambda`, `sd_log`, creep, omega, tau, q, centred | yes | | |
+| Composition `lambda`, distributions, theta | yes | | |
+| `lambda_recruitment`, `_initial`, `_prior`, `_penalty` above 1 | no | wrapper | `lambda_capped_at_one` |
+| `prior_lambda`, prior forms and parameters | yes | | |
+| `prior_mapped_only` | no | opal's setup | `prior_mapped_only_ignored` |
+| theta's prior, per fleet | no | opal's setup | `prior_theta_default` |
+| theta's bounds, per fleet | no | opal's setup | `theta_bounds_default` |
+| `dt` of a quarter and a month (rate priors) | no | opal's setup | `prior_dt_ignored` |
+| Start month October, rows backwards, fleets in another order: each record's `obs`, `n`, `lambda`, theta, index `sd_log` | no | opal's setup | `records_in_row_order`, `index_in_row_order`, `records_theta_by_appearance` |
+| `cap_eps`, `catch_penalty_eps`, `penalty_reads` | #299's spec tests (0.05, 0.2, `sum_of_rates`) | not repeated | |
+| `catchability_unit`, preset | yes | | |
+
+Left at defaults: `composition_require_aligned` and `biology_timing` (setup only, no likelihood
+value); logit-normal and selectivity priors in natural units (#337's tests); `growth_t50` and
+other age-valued priors at `dt` other than 1; `n` of a sample with monthly steps. A break of a
+setup test edits what `.opal_engine_inputs()` returns, not opal's code.
 
 ## Not covered
 
@@ -153,10 +196,10 @@ gradient against finite differences.
 
 ## Deliberate breaks
 
-`S300_BREAK=<name>` sets one error in the stand-in; 81 names, each noticed (run from a clean
-checkout of the head; 605 expectations pass without a break). Not noticed at first:
-`sim_legacy_dm_fitted`, fixed by drawing the legacy cases with y summing to 1. The test of
-records and weights calls opal's setup, which no break touches.
+`S300_BREAK=<name>` sets one error; 94 names, each noticed; 688 expectations pass without a
+break, from a clean checkout. Not noticed at first: `sim_legacy_dm_fitted` (fixed by drawing
+the legacy cases with y summing to 1) and `records_theta_by_appearance` (the shuffled rows
+happened to start with the first fleet by name; now they are backwards).
 
 Break, number of failing tests, first of them:
 
@@ -181,7 +224,7 @@ dens_round_counts             6  multinomial: unrounded counts, all constants | 
 dir_blank_on_p                1  Dirichlet residuals are blank below a concent
 dir_blank_shifts              1  Dirichlet residuals are blank below a concent
 empty_before_pooling          1  empty bins are counted after tails and poolin
-fit_random_draw               7  multinomial: unrounded counts, all constants | Dirichlet-multinomial: the saturating form, o
+fit_random_draw               8  multinomial: unrounded counts, all constants | Dirichlet-multinomial: the saturating form, o
 idx_centre_of_logs            1  R37: centred catchability (legacy) takes log
 idx_creep_compound            1  section 6, index: prediction, sigma and term
 idx_jacobian                  4  section 6, index: prediction, sigma and term  | section 6: lambda multiplies an index term, 0
@@ -189,9 +232,12 @@ idx_no_centre                 1  R37: centred catchability (legacy) takes log
 idx_no_lambda                 3  section 6: lambda multiplies an index term, 0 | the objective is the sum of its seven weighte
 idx_omega_on_creep            1  section 6, index: prediction, sigma and term
 idx_sd_added                  1  section 6, index: prediction, sigma and term
-init_omitted                  4  R33: recruitment and initial deviations are N | R35: the bias adjustment does not enter the d
-init_sd_one                   4  R33: recruitment and initial deviations are N | R35: the bias adjustment does not enter the d
+index_in_row_order            1  unsorted rows, an October start: each record
+init_omitted                  5  R33: recruitment and initial deviations are N | R35: the bias adjustment does not enter the d
+init_sd_one                   5  R33: recruitment and initial deviations are N | R35: the bias adjustment does not enter the d
 lambda_after_rounding         5  residuals need one fish: 0.3 and 0.99 none, 1 | the one fish is counted after n_cap and var_a
+lambda_before_cap             1  lambda comes after n_cap and var_adjust
+lambda_capped_at_one          1  scalar weights above 1
 lambda_limit_without          1  weights come before rounding and before the l
 lambda_on_dm                  1  weights: Dirichlet and Dirichlet-multinomial
 lambda_sd_times               2  weights, normal terms: the simulation of SD / | weights, index residuals: those of SD / sqrt(
@@ -204,29 +250,36 @@ osa_no_tolerance              2  residuals need one fish: 0.3 and 0.99 none, 1 |
 osa_percent_of_samples        1  one message per call: counts by type and the
 osa_small_takes_a_draw        1  a small sample between two others leaves thei
 osa_unchosen_left_out         1  index residuals of a chosen fleet or year are
-penalty_no_lambda             2  penalty: the walk's penalties times lambda | each term alone: the others' weights 0
+penalty_no_lambda             3  penalty: the walk's penalties times lambda | each term alone: the others' weights 0
 pred_first_partition          3  section 6: key per partition, summed, rebinne | #352: default preset independent of the numbe
 pred_no_guard                 2  R32: an all-zero prediction is uniform, also  | #300: an all-zero prediction gives a finite o
 pred_numbers_always           6  section 6: key per partition, summed, rebinne | #352: default preset independent of the numbe
 pred_proportions_always       4  section 6: key per partition, summed, rebinne | #352: default preset independent of the numbe
 prior_beta_shapes             1  priors: each form on the estimation scale, wi
-prior_ignores_use             1  priors: prior_lambda, use and the component's
-prior_jacobian                6  priors: each form on the estimation scale, wi | priors: prior_lambda, use and the component's
+prior_dt_ignored              1  priors on rates at a quarter and a month: per
+prior_ignores_use             2  priors: prior_lambda, use and the component's | prior_mapped_only leaves out the prior of a f
+prior_jacobian               11  priors: each form on the estimation scale, wi | priors: prior_lambda, use and the component's
+prior_length_in_cm            1  a prior on a length, with the model in mm
+prior_mapped_only_ignored     1  prior_mapped_only leaves out the prior of a f
 prior_no_lambda               2  priors: prior_lambda, use and the component's | CONFIG-SPEC 5.9: a lognormal prior is a norma
 prior_student_df              1  priors: each form on the estimation scale, wi
+prior_theta_default           1  theta's prior and bounds away from the defaul
 r57_default_per_element       2  R57: a shared value counts once under the def | R57: setup stops and names both rows when one
 r57_legacy_once               1  R57: the legacy preset keeps a term per eleme
 r57_no_check                  1  R57: setup stops and names both rows when one
 rec_b_scales_sd               1  R35: the bias adjustment does not enter the d
-rec_bias_in_density           4  R33: recruitment and initial deviations are N | R35: the bias adjustment does not enter the d
-rec_no_constant               4  R33: recruitment and initial deviations are N | R35: the bias adjustment does not enter the d
-rec_no_lambda                 2  R33: recruitment and initial deviations are N | each term alone: the others' weights 0
+rec_bias_in_density           5  R33: recruitment and initial deviations are N | R35: the bias adjustment does not enter the d
+rec_no_constant               5  R33: recruitment and initial deviations are N | R35: the bias adjustment does not enter the d
+rec_no_lambda                 3  R33: recruitment and initial deviations are N | each term alone: the others' weights 0
+records_in_row_order          1  unsorted rows, an October start: each record
+records_theta_by_appearance   1  unsorted rows, an October start: each record
 resid_dir_marginal            3  residuals: the Dirichlet, exact beta conditio | a Dirichlet sample keeps its residuals below
 resid_dm_as_mult              1  residuals: every count of small samples, Diri
 resid_index_unconditional     3  index residuals against the exact normal answ | weights, index residuals: those of SD / sqrt(
 resid_index_wrong_sd          3  index residuals against the exact normal answ | weights, index residuals: those of SD / sqrt(
 resid_marginal                3  residuals: every count of small samples, mult | residuals: every count of small samples, Diri
-resid_upper_end               6  residuals: every count of small samples, mult | residuals: every count of small samples, Diri
+resid_upper_end               7  residuals: every count of small samples, mult | residuals: every count of small samples, Diri
+resid_without_constant        1  residual counts carry a large add_to_comp whe
 sim_constant_again            1  R56/R54: draws of each discrete likelihood, b
 sim_dev_bias                  1  simulation of deviations and index values
 sim_dir_no_constant           1  R54: the Dirichlet is drawn from the density
@@ -240,6 +293,9 @@ sim_round_reversed            6  R56/R54: draws of each discrete likelihood, b |
 sim_round_up                  6  R56/R54: draws of each discrete likelihood, b | fractional n: 0.3 gives one fish in 3 of 10,
 sim_set_all_lost              4  the mean total over a set of samples is the s | #403: a fleet with use = FALSE leaves the oth
 sim_set_shifted               3  #403: a fleet with use = FALSE leaves the oth | #403: a sample of 0 fish has counts of 0, its
-whole_cellwise                4  R56: whole counts for residuals keep floor(n  | residuals keep the nearest whole number of fi
+theta_bounds_default          1  theta's prior and bounds away from the defaul
+tol_ignored                   1  an edge tolerance away from its default
+units_ignored                 1  sample bins in mm, inches and lb on a model i
+whole_cellwise                5  R56: whole counts for residuals keep floor(n  | residuals keep the nearest whole number of fi
 whole_random                  3  R56: whole counts for residuals keep floor(n  | residuals keep the nearest whole number of fi
 ```

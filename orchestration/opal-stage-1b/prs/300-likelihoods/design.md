@@ -1,4 +1,6 @@
-# #300 likelihoods: design note (2026-12-24)
+# #300 likelihoods: design note (final, 2026-12-24)
+
+**All four questions are decided (section 10).** The code starts when #298 part 1 (PR 402) is merged and Gemini's findings on part 2 are in.
 
 No package code exists for this yet. "Spec" is `dev/ENGINE-SPEC.md` at `299-engine-core` (6985d453); R numbers are its rules. A claim is marked **[ran: name]** (checked by me on 2026-12-24 with R 4.6.2, RTMB 2.0, TMB 1.9.25, RTMBdist 1.2.1; the script is `checks/name.R` beside this note, its output `checks/name.txt`, and `checks/run.R` reruns all), **[recorded]** (measured by others, in the job folders) or **[proposed]**; everything else was read in the spec or the code. Sections 1, 2 and 10 need no R.
 
@@ -24,6 +26,7 @@ Words used: *n* is the sample size the likelihood uses, after `n_cap` and `var_a
 | Statistics before speed | An optimised form equals the plain form | 2026-12-22 | R30, R55 | Plain forms first, kept in the tests |
 | Dirichlet with empty bins | Likelihood, default constant and `add_to_comp` unchanged; setup message; pooling is left to the user. Residuals of bins with a concentration below 1e-4 blank, with the reason | 2026-12-24 | here and STATUS; to 13.2 and CONFIG-SPEC's messages in the documentation commit | Q1 |
 | Residual of a sample with n below 1 | None, and the user is told. From 1 up: the nearest whole number | 2026-12-24 | here and STATUS; to R7 and 13.2 | Section 4.3; count samples, not cells |
+| Residuals of fits with random effects | All, exact, by default; expected time before the start, progress, arguments for fleets or years with the same numbers for the residuals calculated. No fast approximation; no parallel running for now | 2026-12-24 | here and STATUS; to R7 in the documentation commit | Section 4.5 |
 | Weights (lambda) in simulation and residuals | Followed: SD / sqrt(lambda) for normal terms, n x lambda fish for the multinomial. Dirichlet and DM unweighted, with a warning that names them. Lambda 0: no residual, simulated unweighted with a warning | 2026-12-24 | here and STATUS; to 13.2 in the documentation commit, and #363 | Section 5, "Weights" |
 
 **Where the spec and the records differ, or something is missing.** These five are corrected in ENGINE-SPEC in #300's documentation commit and listed one by one in its PR text.
@@ -183,7 +186,9 @@ Reasons:
 
 ### 4.5 Cost **[recorded]**
 
-Without random effects: seconds. With them, one residual is about 25 evaluations of the Laplace objective: Opakapaka with 1,197 composition residuals took about 2 h before the fixes and an estimated 3.3 h after; the Dirichlet about 9 h, scaled up from a small model. Summing over every possible count for every bin would be about 24 times more, so the sum walks outward from the observed count and stops when the rest cannot matter (`ytol` 25). See Q4.
+Without random effects: seconds. With them, one residual is about 25 evaluations of the Laplace objective: Opakapaka with 1,197 composition residuals took about 2 h before the fixes and an estimated 3.3 h after; the Dirichlet about 9 h, scaled up from a small model. Summing over every possible count for every bin would be about 24 times more, so the sum walks outward from the observed count and stops when the rest cannot matter (`ytol` 25).
+
+Decided on 2026-12-24 (Q4): `opal_osa()` calculates all residuals by default and exactly. **[proposed]** It times the first few residuals of each kind to give the expected time before the rest starts, shows progress, and takes `fleets` and `years`; a residual that is left out has no row value and the reason "not calculated". Each residual is still given all observations before it, so the choice does not change a number.
 
 ## 5. Simulation
 
@@ -196,7 +201,7 @@ Without random effects: seconds. With them, one residual is about 25 evaluations
   * *Order for a multinomial sample:* `n_cap`, then `var_adjust`, then lambda; only then the rounding: at random in simulation, to the nearest whole number in residuals, where a size n x lambda below 1 has no residual. A sample of 3 with lambda 0.3 is 0.9 fish and has none; one of 0.5 with lambda 4 is 2 fish and has them. Lambdas above 1 need no other rule.
   * *Normal terms:* index, recruitment and initial deviations, with SD / sqrt(lambda). As a function of the data, lambda times the log density of a normal is that of a normal with this SD, plus a constant. The fit itself keeps lambda times the term: with an *estimated* SD the two differ in the weight of `log(SD)`, so only simulation and residuals, where the SD is at its estimate, use the replaced SD.
   * *Dirichlet and DM:* unweighted. In a fit with random effects their residuals then come from a build in which the random effects see the unweighted samples; the warning covers this.
-  * *A simulated configuration* (#363) has lambda 1 for a term whose weight is already in its data (SD or n written as used), or the weight would count twice in the refit. **[proposed]**
+  * *A simulated configuration* (#363) keeps its lambda, SD, `n_cap` and `var_adjust` rules so that the weight counts once (13.2 of the spec): index values and deviations are drawn with SD / sqrt(lambda) and the SD of the configuration stays as it is; a multinomial sample is drawn with n x lambda fish and its n is written as those fish divided by lambda. A refit then has the weight of the original fit. In a test at lambda 0.25 refits had the SD that the fit reports (0.29 and 0.28) **[recorded]**.
 * **Random effects:** drawn first, where their density is evaluated, then used by the walk. In a small model their SD was 0.60 to 0.61 for 0.6 **[ran: simulation-mixed]**. A fixed element of a random vector must keep its value; #300 reads that from the map (section 7, gap 4). A prior on a random deviation: setup refuses (default); under legacy the fit stays and simulation stops with an error.
 
 ## 6. Numerics on the tape
@@ -241,7 +246,10 @@ Expected values come from arithmetic by the separate author, not from 0.2.0 or o
 9. *Residuals, no random effects:* every sample of 1 to 3 fish against its exact range to 1e-10. *With them:* the same, tolerance 0.005 in probability for the Laplace error; mixed distributions in one vector; an index with SD 0.02, 0.2, 0.5 and 2 beside an SD of 1 against the exact normal answer to 0.01; an outlier of 6 and of 12; a bin with the largest count; samples of one fish; equal sizes with one bin holding all.
 10. *Simulation:* frequencies of all outcomes against exact probabilities; totals, with the mean size equal to n (D); the same seed twice; the fit draws no random number; no constant added twice; random recruitment and initial deviations; R options without effect.
 11. *#380:* recovery with 5, 15 and 30% of the fish outside the range.
-12. *Messages:* theta at its bound; Q1; blank residuals counted with their reasons.
+12. *Messages:* theta at its bound; empty Dirichlet bins; blank residuals counted with their reasons; samples below one fish.
+13. *Weights:* index with SD 0.2 and lambda 0.25 equals SD 0.4, in simulated data (same seed) and residuals; multinomial of 100 fish with 0.25 equals 25; the limit of one fish on n x lambda; lambda 4; lambda 0; Dirichlet and DM unweighted with the warning.
+14. *A sample or fleet left out* (#403): the others keep their simulated data, in their own cells.
+15. *Choice of fleets or years* in `opal_osa()`: the same numbers as in the full calculation.
 
 *Mutations*, each of which a test must notice: drop `log(sigma)`; drop `log_norm`; theta x n in the DM; n x p in the Dirichlet; constant on the wrong side, or before dividing; `var_adjust` before the cap; skip an empty cell of the Dirichlet; `size` from the sum of the counts; end the sum at the largest count; `-Inf` for the impossible; add the constant to simulated multinomial data twice; draw `floor(n)` or `floor(n + 0.5)` fish; count a shared prior twice; add `initial_penalty` twice; mark observations before the deviations are drawn; `method = "cdf"`.
 
@@ -254,7 +262,7 @@ On `opakapaka`, `io_yft`, `opal_baseline` and `wcpo_bet`: time of objective and 
 * If (c) is clearly faster on `opal_baseline` or `io_yft`, that is reported to the user; the design does not change by itself (R55).
 * Residual time is recorded for one model with random effects. It is no gate.
 
-## 10. Questions for the user
+## 10. Questions for the user (all decided on 2026-12-24)
 
 **Q1. The Dirichlet with empty bins** (known; before #300).
 A Dirichlet cannot have a proportion of 0, so an empty bin is given the constant instead, and that tiny number then counts as a measurement.
@@ -302,7 +310,26 @@ In 0.2.x fits without random effects ignore it and fits with them half follow it
 **Q4. Residuals of fits with random effects take hours: what is the default?**
 *Example [recorded]:* Opakapaka with random recruitment, 1,197 composition residuals, about 3.3 h on one core.
 
-* A (**default**): all residuals, exact, with the expected time said at the start, a progress line, and arguments to choose fleets or steps. The numbers do not depend on that choice: each residual is still given all observations before it.
+* A (**default**): all residuals, exact, with the expected time said at the start, a progress line, and arguments to choose fleets or years. The numbers do not depend on that choice: each residual is still given all observations before it.
 * B: a fast approximation by default (fixing the random effects at their estimates: seconds). It uses each observation to predict itself, so residuals look too small. Not advised.
+* **Decided on 2026-12-24: A.** No parallel running for now.
 
 No question: shared priors, rounding, `tails`, sides of the constant and bias adjustment are decided; the recruitment density of #300 waits for #361 as planned.
+
+## 11. Changes to the specification (#300's documentation commit)
+
+Each is named in the PR text. Texts marked *(proposed, #300)* become decided when the PR is merged.
+
+| Where | Change |
+|---|---|
+| ENGINE-SPEC R7 | Observations are marked by the objective, after the density of the deviations and before the walk, not "at the top of `engine()`". `opal_osa()`: a call for the index, one for whole counts and one for the Dirichlet, on the logit; repeats for outliers. Row "simulation": n rounded at random. All residuals by default, exact; expected time, progress, choice of fleets or years |
+| R54 | Simulation: the size of a sample is random; the help and converter notes on `add_to_comp` as written |
+| R56 | `floor(n + 0.5)` stays for residuals; simulation rounds every fractional n up or down at random; no residual below one fish for the multinomial and the DM, with the reason |
+| R57 | The rule for different priors on one label is no longer proposed |
+| Section 9 (what changes in `simulate()` and residuals) | The sentence "a sample has `floor(n + 0.5)` fish" and its counts of changed samples hold for residuals only |
+| Section 12, row #300 | Exact ranges of residuals, no `cdf`; converter notes; tests 13 to 15 above |
+| 13.1 | The row of 2026-12-22 on `floor(n + 0.5)`: "replaced for simulation on 2026-12-24". New rows of 2026-12-24: simulated size; residuals below one fish; empty Dirichlet bins; weights; residuals with random effects; exact ranges |
+| 13.2 | The rows on empty Dirichlet bins, on weights and on n below 0.5 are removed (decided) |
+| CONFIG-SPEC, message catalogue | New: empty Dirichlet bins (setup); samples below one fish (`opal_osa()`); weighted Dirichlet or DM and weight 0 (simulation and residuals); theta at its bound |
+| Help | `weights()`: the sizes used by simulation and residuals, the example of the Dirichlet's constant, comparable likelihood values, `add_to_comp` and SS3. `opal_osa()`: why no residual below one fish, coarse residuals of a few fish |
+| #363 | `constant_added`; n of a simulated sample; weights once |

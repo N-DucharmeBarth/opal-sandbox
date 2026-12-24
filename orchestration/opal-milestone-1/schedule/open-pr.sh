@@ -20,11 +20,12 @@ case "${1:-}" in
   388) b=388-no-standard-errors; j=$M1;;
   stage-1a-cleanup) b=stage-1a-cleanup; j=$M1;;
   benchmark-bet-fit) b=benchmark-bet-fit; j=$M1;;
+  prior-moved-message) b=prior-moved-message; j=$M1;;
   340) b=340-random-effects-reference; j=$M1;;
   credit) b=credit-borrowed-work; j=$M1; d=credit-audit;;
   380) b=380-truncate-warning; j=$M024;;
   320) b=320-article-named-outputs; j=$M1; d=320-article;;
-  *) echo "say which: 298, 320, 388, benchmark-bet-fit"; exit 1;;
+  *) echo "say which: 298, 320, 388, benchmark-bet-fit, prior-moved-message"; exit 1;;
 esac
 who=$(gh api user --jq .login | tr -d '\r')
 [ "$who" = "$O" ] || { echo "logged in as $who; run: gh auth switch --user $O"; exit 1; }

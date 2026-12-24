@@ -1,5 +1,13 @@
 # #320 replication: simulation studies (simulations/timing, simulations/selectivity)
 
+## Final run (2026-12-24)
+
+Date 2026-12-24. opal `dev` 59bd47ab. Both scripts ran unchanged and their tables are identical to the first run's (`results/first-run/`). There are still no opal fits in these studies.
+
+---
+
+The first run (2026-12-18, opal 12864ad3) follows as it was written.
+
 Date 2026-12-18. opal upstream `dev` 12864ad32d81 (0.2.3), R 4.6.2, installed from a clone into a private library (`OPAL_LIB`, default `/tmp/lib`). Scripts in `scripts/` (run `Rscript --no-init-file`, in order 01-02), tables in `results/`.
 
 ## Summary

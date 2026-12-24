@@ -1,5 +1,30 @@
 # #320 replication: io-yft (simulated Indian Ocean yellowfin) through the stage 1a interface
 
+## Final run (2026-12-24)
+
+Date 2026-12-24. opal `dev` 59bd47ab, private library, R 4.6.2. The scripts in `scripts/` ran **unchanged**: no interface change since 12864ad3 broke one. The first run's tables are in `first-run/` subfolders; the new ones are at the old paths. By-name outputs: `../named-outputs.R` (tables `10-*`).
+
+**Result: replicates, as in the first run.**
+
+| Figure | First run | Final run |
+|---|---|---|
+| Legacy round trip, F1_C2 and F2_AGESF | identical | identical |
+| Refit objective, F1_C2 / F2_AGESF | 14406.5848 / 15601.9872 | the same |
+| Verb-built C2, every likelihood term and gradient | equal | equal |
+| Refit, derived series, check status, simulated refit | as below | 0 differences |
+| OSA composition rows marked `include` | 43446 / 45224 | 24787 / 26259 |
+| OSA dataset names | `CPUE 1`, `LF 1` | `CPUE index_1`, `LF fleet_01` |
+
+The two differences are fixes: #349 (`include` is now TRUE only where there is a residual, so the issue draft here is done) and #348 (names). Reading a stored fit warns that the implementation checksum differs; the code changed and the contract (v6) did not.
+
+**By name** (F2_AGESF refit): age-based selectivity is in years and matches `opal_report()$sel_fya` (fleet_01 peak 2.25 yr is where the plateau starts); quarterly year and step labels are right. The import message about 16 selectivity slots set to the limit of their natural unit is true.
+
+**Messages on the article's models** (`io_yft` data): `composition_no_catch` is true (69 of 1114 samples, of `fishing_bb_1`, `fishing_ps_2` and `fishing_ps_4`, are in quarters with no catch and are compared with a flat composition, in the bundled data's C2 fit too); `setup_dm_integerization` and `setup_bias_adjustment` are true.
+
+---
+
+The first run (2026-12-18, opal 12864ad3) follows as it was written.
+
 Date 2026-12-18. opal upstream `dev` 12864ad32d81 (0.2.3), R 4.6.2, installed from a clone of the fork into a private library (`OPAL_LIB`). Scripts in `scripts/` (run with `Rscript --no-init-file`, in order 01-05; 02 and 04 take a fit id), tables in `results/`, issue draft `issue-draft-osa-include-flag.md`.
 
 ## Summary

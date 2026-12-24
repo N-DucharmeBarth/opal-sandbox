@@ -1,5 +1,32 @@
 # #320: swpo-alb (South Pacific albacore, MFCL model M3, region 1) through the stage 1a interface
 
+## Final run (2026-12-24)
+
+Date 2026-12-24. opal `dev` 59bd47ab, private library, R 4.6.2. The scripts in `scripts/` ran **unchanged**: no interface change since 12864ad3 broke one. The first run's tables are in `first-run/` subfolders; the new ones are at the old paths. By-name outputs: `../named-outputs.R` (tables `10-*`).
+
+**Result: as in the first run.** No stored fit is in scope; the annual variant replicates exactly.
+
+| Figure | First run | Final run |
+|---|---|---|
+| Annual legacy round trip | identical | identical |
+| Setup refit objective | 5785.065 | the same |
+| Verb build at legacy estimates, bias adjustments 0 / 1 | 5783.734 / 14340.40 | the same |
+| Verb refit objective, B0, bounds | 5782.894, 388,457, 7 | the same |
+| Estimates table | 35 selectivity rows | 106 rows, all quantities (#348); the 35 rows identical |
+| OSA dataset names | `CPUE n`, `LF n` | fleet names |
+
+One message of the first run no longer appears: "multinomial have large input sample sizes". `setup_composition_n` now applies `n_cap` and `var_adjust` first, so the sizes it judges are under 1000. Correct.
+
+**By name** (verb build, bias adjustments 0): recruitment years align with MFCL's October model years (correlation 0.52 at lag 0, lower at other lags). Fleet names are right: the troll and troll-survey selectivities correlate with their own MFCL curves at 0.97 or more (`10-selectivity-vs-mfcl.csv`); the longline curves of this build differ in form from MFCL's, so they do not discriminate. `B0` has no standard error. The parameters at bounds are reported by name.
+
+**Messages:** unit conversion and defaults, true. The build with adjustment 1 gets no bias-adjustment message (a shared initial deviation and `init_rec` lambda 0 make `opal_bias_adjust()` refuse, and setup is then silent by specification) although its recruitment deviations are adjusted; the 14340 above is what that costs. #379 should be checked against this model.
+
+**Silent:** `LL_index` `l50` is estimated at 178 cm on a grid whose bin midpoints end at 129 cm (`../issue-draft-selectivity-messages.md`).
+
+---
+
+The first run (2026-12-18, opal 12864ad3) follows as it was written.
+
 Worker report, 2026-12-18. Base: opal upstream `dev` 12864ad3 (0.2.3), private library; R 4.6.2.
 Scripts in `scripts/` (`00`, `01`, `02`, `03a`, `03b`, `03d`, `03e`), tables in `tables/`, one figure in `figures/`.
 

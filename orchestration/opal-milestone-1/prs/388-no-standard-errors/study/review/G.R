@@ -1,0 +1,1 @@
+source("/tmp/w/pre.R"); for(k in commandArgs(TRUE)){f<-q(opal_fit(no_se_obj(strsplit(k,"+",fixed=TRUE)[[1]]),check=FALSE,newton_steps=5L)); s<-no_se_sdreport(f); k2<-q(opal_check(f)); cat(k,"unchecked",sum(is.finite(q(opal_estimates(f))$se)),"given",sum(is.finite(q(opal_estimates(f,sdreport=s))$se)),"checked",sum(is.finite(q(opal_estimates(k2))$se)),"\n")}

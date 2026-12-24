@@ -68,6 +68,41 @@ The new term makes nothing non-finite that was finite. The NaNs come from the cu
 
 No error and no value that is not finite in any run. **The guard is 1e-24** (accepted by the orchestrator, 2026-12-24), not 1e-30. The largest gradient at those starts falls from 4.5e17 to 3.4e11, and the value at V = 0 from 3.05e6 to 1.72e6. 1e-20 brings the gradient to 2.6e7, but also changes the term by about 0.1% at a selectivity of 1e-20, which the specification tests check to 1e-6.
 
+**Starts that still fail.** Of 150 double Richards starts with 0 < V < 1e-6, 6 do not take the catch (146 before the term). They end on curves with one or two ages and a height of about 1e-8 (the descending limb starts right behind the ascending one, and this form is not scaled to a maximum of 1) and take 79% to 81% of the catch. A wider curve takes all of it, but fits the composition much worse on the way, and the optimiser does not cross that. They are 500 to 810 units worse than the best fit, and R53 names the fleet. (Explanation from the review, (c).)
+
+### Second part of the rule (L1): not built, over the tape limit
+
+Measured in copies of f0ec2099. Share of the whole objective's tape, and gradient time of the walk (medians, one thread):
+
+| | `io_yft` | `wcpo_bet` | `opal_baseline` | Opakapaka |
+|---|---|---|---|---|
+| Exact rule | +20.7% | +27.7% | +6.5% | +15.5% |
+| Only a second maximum, of rates already on the tape | +1.4% | +2.4% | +0.6% | +7.6% |
+| Bound (below) | +1.5% | +1.4% | +0.3% | +0.8% |
+| Gradient, ms: now / exact / bound | 5.6 / 8.9 / 5.8 | 10.1 / 14.0 / 9.9 | 11.4 / 15.9 / 11.1 | 0.7 / 0.8 / 0.7 |
+
+The cost of the exact rule is the second set of rates at age (ages x fleets per event, 9 to 16 fleets on `io_yft`), not the maximum. One matrix product for both sets has the same tape and changes the last bits of the numbers at age. Every event of the four models has several fleets, so a shortcut for a single fleet saves nothing. No branch on V is possible on the tape.
+
+**Bound:** `hmax + sum_r (C[r] / (V[r] + 1e-24) - C[r] / (V[r] + 1e-6)) * max(sel[r])`. Equal to the exact rule for one fleet, never below it, and equal to about 1e-6 / V for fleets with an ordinary V. It is larger only when a fleet with a V near or below 1e-6 is off the ages with the largest rate. Then it also does not depend on the height of that fleet's curve. Two fleets without shared ages, 60 fish of 100 each, the second at V = 1e-10: 84,873 against 84,832; with a catch of 300: 91,596 against 88,836.
+
+Both: objective and every reported value of the four models bit-identical to 6985d453 under both presets, legacy gradients too; default-preset gradients differ by up to 2e-14 (exact) and 4e-14 (bound) relative.
+
+Starts that take the catch, 20 ages, a composition, `nlminb()` (of 100; random recruitment of 30):
+
+| | logistic: now / exact / bound | double Richards: now / exact / bound |
+|---|---|---|
+| Low catch, V tiny | 100 / 100 / 100 | 97 / 97 / 97 |
+| Low catch, V = 0 | 100 / 100 / 100 | 98 / 99 / 99 |
+| High catch (8.5% of the biomass), V tiny | 94 / 100 / 100 | 88 / 98 / 98 |
+| High catch, V = 0 | 82 / 100 / 100 | 96 / 99 / 99 |
+| Two fleets, one off the fish | 89 / 100 / 100 | 91 / 99 / 99 |
+| Two fleets, both off the fish | 92 / 100 / 100 | 87 / 96 / 98 |
+| Random recruitment, 8 years | 30 / 30 / 30 | 29 / 30 / 30 |
+
+100 fish and a catch of 300: smallest penalty 4,004 on the fish for both (now 731 at 1e-8); slope at 1e-8 -693 (now +58).
+
+Tests of `tmp-299-lost-catch-tests-3` (25219be8): all hold for the exact rule. For the bound two of the new expectations do not: "two fleets, one off the fish, both on the same age" (4.4%) and "a cap on two overlapping fleets" (1.6e-8 against a tolerance of 1e-8).
+
 ## Two findings on #298 part 1, the engine's side
 
 Now in part 1 (rebase): the rounding of `first_age`, and the sets of partitions. What follows is the state before.

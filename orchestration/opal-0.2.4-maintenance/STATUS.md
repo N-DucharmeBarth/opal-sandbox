@@ -240,6 +240,8 @@
 
 **2026-12-24, #393: reviewer's go on 6d0d2710.** `prs/osa-random-effects/review.md`: no blocking finding; no residual outside its exact range in any realistic case, nothing else changes. Sent to the worker: help and reason for Dirichlet bins with almost no expected share (M1), limits and times in the notes, one more expectation. For the new engine's issue: a failed inner optimisation inside the walk would give a finite wrong value (M2, never seen in an opal model); `parallel = TRUE`. "Since 0.2.0" in the issue text corrected to 0.1.0.
 
+**2026-12-24, #393: Gemini review started by the user** on `tmp-024-osa-random-effects` 6d0d2710 (prompt: the parent's `orchestration/opal-milestone-1/prs/osa-random-effects/gemini-review-prompt.md`, which replaces `release/gemini-review-prompt-393.md`). That branch is frozen until the report is in. Follow-ups: `tmp-024-osa-index` on top of it, index commit last. Index residuals: the user has not decided.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

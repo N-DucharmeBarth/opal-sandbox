@@ -1,0 +1,3 @@
+root<-"/home/user/opal"; Sys.setenv(OPAL_BENCHMARK_ROOT=root, TMPDIR="/tmp"); if(nzchar(Sys.getenv("LAY"))) Sys.setenv(OPAL_BENCHMARK_LAYER=Sys.getenv("LAY"))
+source(file.path(root,"tests/testthat/helper-benchmark.R")); L<-c(dev="/tmp/lib9d",head="/tmp/lib9")
+for(r in 1:3) for(l in if(r%%2) names(L) else rev(names(L))){ x<-suppressMessages(run_benchmarks("io_yft_setup",library=L[[l]],iterations=3L,count_starts=FALSE)); k<-x$metric%in%c("mem_alloc_bytes","peak_rss_bytes","peak_heap_bytes","median_seconds"); cat(r,l,paste(x$metric[k],signif(x$value[k]/ifelse(grepl("bytes",x$metric[k]),2^20,1),6)),"\n") }

@@ -2,6 +2,8 @@
 
 Closes #379.
 
+<!-- head: tmp-379-on-dev 2c475f9f, on upstream/dev 59bd47ab -->
+
 ## What changes
 
 opal now says when it changes a model, or leaves part of one behind. A model that is set up correctly gives the same results.

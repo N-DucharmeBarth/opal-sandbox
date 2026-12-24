@@ -64,3 +64,30 @@ Head cf6a33d3 (one commit on ece867d6).
   and cfg b each ramp, 0, 1; recruitment and initial ages; deviations fixed): objective equal to
   the fit's (difference 0).
 * `R CMD check`, article rendering and memory cases not repeated.
+
+## Rebase on upstream/dev 59bd47ab (#380, #348 and #297 merged)
+Head `tmp-379-on-dev` 2c475f9f: code (7d4e7c74), specification tests by the separate author
+(337df6c7), review fixes (2c475f9f). `tmp-379-review-fixes` (cf6a33d3) is superseded. The two
+earlier commits do not run on their own on this base (they read the removed
+`.opal_selectivity_slots`); the head does.
+
+* Conflicts: `dev/CONFIG-SPEC.md` (9.x rows: #348's `estimates_*` rows kept, `init_from_no_rows`
+  kept) and `test-opal-setup-catalogue.R` (both entries kept).
+* #297: slots and kinds from `.opal_form_slots()`, slot by slot, for the fleet's active
+  selectivity quantity. New `test-silent-changes-registry.R` (missing selectivity rows; a
+  registered two-slot form). Registry guard tests pass without new exceptions.
+* #348: `verb_prior_moved` names age selectivity slots through `.opal_slot_display()` (a50, ...),
+  in words and in the printed `priors()` call; tested. #379's rows keep origin "user", which
+  `opal_estimates()` now shows.
+
+At 2c475f9f:
+* Whole suite (`NOT_CRAN`, `OPAL_EXTENDED_TESTS=true`, three parallel parts): 137 files, 17378
+  pass, 0 fail, 13 skips, 44 warnings (one part was killed for memory; its remaining files were
+  run alone).
+* `R CMD check --no-manual --ignore-vignettes` (`_R_CHECK_FORCE_SUGGESTS_=false`): 0 errors,
+  0 warnings, 2 NOTEs (hidden files; R code). Its tests: 15892 pass, 0 fail, 210 skips.
+* Memory layer, 12 cases that load, build or set up a model (all R-only cases and the
+  `makeadfun` cases), head and dev, one run each: allocation within 0.2%, structural and tape
+  sizes identical; peak RSS from -20% to +8.3% (`io_yft_setup`, `io_yft_config` -20%), single runs.
+* `io-yft-new-interface.qmd` and `io-yft-matches-0.2.0.qmd` rendered on dev and head: only the
+  corrected sentence differs.

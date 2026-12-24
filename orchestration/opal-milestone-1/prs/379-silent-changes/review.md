@@ -277,3 +277,59 @@ So dev gives the fix's number once it has the same b. Where both are finite the 
 Read in full; true and readable except C1, C3 and C4. The CONFIG-SPEC rows match the messages.
 
 **Not done:** full suite, `R CMD check` (not needed), article rendering, the baseline with random effects.
+
+## Fix check 2 (last check before the PR)
+
+Fork branch `tmp-379-on-dev`, 2c475f9f on dev 59bd47ab, against rulings 11 to 42, this review and `gemini-review.md`.
+
+**Verdict: no-go until F1 to F3 are done; all are small.** The code gives the right results in every case run. F1 is a check of an earlier blocking finding that was lost, F2 is a change of model without a message, F3 is PR text that is not true. F4 is wanted in the same commit. Another full review is not needed: the F1 mutation and the F2 input are enough.
+
+### Findings
+
+| | Severity | Finding | Input |
+| --- | --- | --- | --- |
+| F1 | should fix (test lost) | The blocking finding B4 (the printed map call frees the K multipliers, without bounds) no longer has a test that fails. `test-spec-379-findings-map.R` caught it at f3997fe8 and was removed under ruling 37. Its replacement in `test-silent-changes-baseline.R`, `expect_true(all(is.na(x$map$log_k_mult)))`, also passes when the map has no such entry, because `all(is.na(NULL))` is TRUE. The Richards and SD check has the same flaw. Suggested: first `expect_length(x$map$log_k_mult, 2)`, and for Richards and SD that the added names are in `names(x$map)`. No extra model build is needed. | Break: `utils::modifyList(list(a = parameters)[0], opal_baseline_map)` in the printed call. The file passes (27 of 27); the model then estimates 2 `log_k_mult` with infinite bounds. |
+| F2 | should fix, or a decision for the user | `init_from()` says nothing when the fit has fixed zeros with b = 1 and the configuration has b = 0. This is every fit made before this change with `initial_state(deviations = TRUE)`, or with recruitment deviations fixed at 0. Ruling 32 keeps the configuration's b, which is fine; the silence is the problem. The 0 has no row changed and `opal_setup()` sees b = 0. Suggested: a message that names them, with no change of numbers. | Small model, `initial_state(cfg, initial_f = 0.05, deviations = TRUE)`: fit on dev, then the same script and `init_from(cfg, fit)` here starts 1.736 above the fit's objective, no message. On dev the difference is 0. With recruitment deviations fixed at 0 and b = 1 in the fit: 2.468. |
+| F3 | should fix (PR text) | Two sentences are not true. (a) "Priors do not move with `init_from()`, so they add no difference from the fit's objective": only if the configuration has the fit's priors (C3; the help was corrected, the PR text was not). (b) "so the order of the calls does not matter": not with a ramp (C4; the text says so itself under "Choices to check"). | (a) 0.0014 in fix check 1. (b) 400.16 against 396.70 in fix check 1. |
+| F4 | should fix (tests) | Three more rules can be broken without a failing test. (a) Gemini S1: a fleet whose compositions the **fit** did not use is not reported; the test only covers a configuration that does not use them. (b) Gemini S3: `opal_build()` passing on which arguments the user gave. (c) S6: `opal_build()` passing on that `parameters` was not supplied, so that the call has no `parameters` object. For (b) and (c) only the message function is tested, with the values given by hand. | (a) `TRUE` for the `removal_switch_f` condition. (b) `given` not passed. (c) `FALSE` for the origin of `parameters`. |
+| F5 | nit | The PR text says two tests build the bundled model; it is one test with two builds. | |
+
+### 1. Accepted findings
+
+31 deliberate breaks at 2c475f9f. 27 are caught, among them: the fit's b for every fixed deviation (B1 of Gemini, four ways), the list rules, the engine default, quoting, mixed distributions, group, rounding, largest change, added rows at 1, advice for every row, `initial_f` bounds, theta of 1, the slots read one by one, the age names, the count of selectivity values, and each verb and message removed in turn. The four that pass are F1 and F4. The breaks in `opal_build()` and in the printed map call, and the selectivity count, ran against `test-silent-changes-baseline.R`; the others against the other `silent-changes` and `spec-379` files.
+
+### 2. Rebase
+
+* `git range-diff` pairs little, because nine commits became three. Instead I merged cf6a33d3 into 59bd47ab and compared the result with the head. They differ only in the two conflicts, the slot code in `opal-silent-changes.R` and the new `test-silent-changes-registry.R`.
+* CONFIG-SPEC: #348's newer `estimates_*` rows are kept, the older copies dropped, and `init_from_no_rows` kept. Catalogue test: both entries kept. Nothing of #297, #348 or #380 is undone.
+* Slots come from `.opal_form_slots()`. The two-slot form and the a50 names are tested, and breaking either fails.
+
+### 3. Existing expectations
+
+Against dev, two existing test files change. `test-opal-verbs.R` has one expectation changed, as point 2 of the issue asks (b of deviations fixed at 0: 1 to 0). `test-opal-setup-catalogue.R` gains one entry. Nothing is removed, skipped or loosened. Within the branch, F1 is the one loss I found.
+
+### 4. Warnings and memory
+
+* **Warnings: not new.** I ran 136 test files one by one (all but `benchmark-models`; `NOT_CRAN`, extended): 16,992 pass, 0 fail, 12 skips, 44 warnings in seven files. The same seven files on dev give the same 44 warnings, text for text. No #379 test file warns.
+* **Peak RSS: the +8.3% did not repeat.** `io_yft_setup`, three alternating rounds, MiB:
+
+| | dev | head |
+| --- | --- | --- |
+| Peak RSS, memory layer | 456.0, 454.9, 454.6 | 437.5, 457.2, 457.2 |
+| Allocation | 1588.94 | 1589.00 |
+| Peak RSS, timing A/B layer | 165.8, 167.2, 166.9 | 159.7, 159.6, 160.2 |
+| R heap, timing A/B layer | 220.8 | 201.5 |
+
+Other jobs ran at the same time, so I draw nothing from the times.
+
+### 5. Round trips and silent changes
+
+* Fits with b as a ramp, 1 and 0, into configurations fixed at 0, fixed at other values and half fixed: nine of nine give the fit's objective (largest difference 3e-14). A configuration given its own fit does not change.
+* Against dev, the ten unaffected configurations of fix check 1 are again identical to 12 digits.
+* The exception is F2.
+
+### 6. PR text
+
+"Closes #379" is there, and it is plain. F3 and F5 are the corrections. I could not read the issue on GitHub from this session.
+
+**Not done:** `R CMD check`, `test-benchmark-models.R`, article rendering, the baseline with random effects.

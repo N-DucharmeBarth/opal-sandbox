@@ -62,7 +62,7 @@ A[[accumulator[r]]] += catch at age[r];  catch not taken[r] = catch[r] * (1 - ca
 
 ## 2. Functions
 
-New files `R/engine-walk.R` (first table) and `R/engine-curves.R` (second table). All internal.
+New files `R/engine-walk.R` and `R/engine-removal.R` (first table: the removal, the cap, its penalty and the catch not taken are in the second file) and `R/engine-curves.R` (second table). All internal.
 
 | Signature | Makes |
 |---|---|
@@ -183,7 +183,7 @@ G without the A term, one thread, medians of 15:
 | `opal_baseline` | 813,395 / 813,395 / 836,444 | +2.8% | 6.4 / 5.9 / 6.6 | 33 / 1.4 |
 | `wcpo_bet` | 661,035 / 661,034 / 684,083 | +3.5% | 4.9 / 4.8 / 5.3 | 35 / 1.5 |
 
-Without likelihoods, so not R28's percentages; times are noisy at this size. 0.2.0's side here was the test's copy, with values kept on the tape. Phase 2 measures again like for like, interleaved, with 0.2.0 as users run it, peak memory and build time; no statement on speed holds before that.
+Without likelihoods, so not R28's percentages; times are noisy at this size. 0.2.0's side here was the test's copy, with values kept on the tape. Phase 2 measures again like for like, interleaved, with 0.2.0 as users run it, peak memory and build time; no statement on speed holds before that: its numbers are in `notes.md` and replace this table.
 
 ## 8. Specification and 0.2.0
 
@@ -219,7 +219,7 @@ Named in the header of each new file and at the function; the same list goes in 
 
 ## 10. One pull request
 
-About 450 lines of R. Only the whole can be compared with 0.2.0, so a first part would be reviewed without its main proof. Commits to read in order: (1) input tables, (2) process functions and registry, (3) initial state and walk, (4) removal and cap, (5) builder and equality tests.
+About 450 lines of R. Only the whole can be compared with 0.2.0, so a first part would be reviewed without its main proof. Commits to read in order: (1) input tables, (2) process functions and registry, (3) removal and cap, (4) initial state and walk, (5) builder and equality tests (3 before 4, so that each commit passes its tests alone).
 
 ## 11. Questions, with my default
 

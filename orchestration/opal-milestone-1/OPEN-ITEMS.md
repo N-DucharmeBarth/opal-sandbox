@@ -1,5 +1,7 @@
 # Open items across all work streams
 
+The steps to close stage 1a and 0.2.4 are in `CLOSE-OUT.md`.
+
 One list, so nothing depends on a session's memory. Checked at every merge and at the start of each wave. Remove a line only when its "done when" holds. Last audit: 2026-12-22, at the wave 3 close-out. Finished lines are in this file's git history.
 
 ## With the user

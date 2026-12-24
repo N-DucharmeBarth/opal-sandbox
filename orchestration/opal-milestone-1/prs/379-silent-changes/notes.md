@@ -91,3 +91,29 @@ At 2c475f9f:
   sizes identical; peak RSS from -20% to +8.3% (`io_yft_setup`, `io_yft_config` -20%), single runs.
 * `io-yft-new-interface.qmd` and `io-yft-matches-0.2.0.qmd` rendered on dev and head: only the
   corrected sentence differs.
+
+## Fix check 2 (F1 to F5), head 5d471bdb
+* F1: the map test asks for two `log_k_mult` entries and no subset of the bundled map; the
+  Richards and SD check asks that the added names are in the map.
+* F2: `init_from_bias_kept` (message only). On fits made with dev: initial zeros with b = 1 and
+  recruitment zeros with b = 1 are both named (objective 2.78 and 2.19 above the fit's here).
+* F4: three tests; the reviewer's breaks (F1, F4a to c) each fail one now.
+* F3, F5: PR text.
+
+### Tests removed or replaced since the first version
+Compared by `test_that()` body with 8c6d7bfc (first worker), 355d86d5 (specification tests),
+ece867d6 and f3997fe8. Upstream's own changes in `test-opal-verbs.R` are not listed.
+
+| Test | What it caught | What catches it now |
+| --- | --- | --- |
+| `test-silent-changes.R`: a bundled model with another layout says the map is not used | one message; `opal_baseline_map[intersect()]` keeps 21 selectivity values; bundled layout silent | `-baseline.R` (first test), `-baseline-silent.R`. A user-written `intersect()` map is no longer built |
+| `-silent.R`: the bundled baseline layout is silent (removed for ruling 37) | the message raised for the bundled layout | restored in this commit |
+| `spec-379-baseline-growth.R`: Richards; SD (2 tests) | the message for those growth options in a built model | `-baseline.R`, Richards and SD (message function, not built); `-baseline-args.R` for what `opal_build()` passes on |
+| `spec-379-baseline-supplied.R`: one supplied, the other named; both silent | the same in built models | `-baseline.R`: both supplied silent (built), one supplied (message function). A build with only `map` supplied is no longer made |
+| `spec-379-findings-map.R`: the printed call does not estimate the added parameters | K multipliers freed; `par_sel` count; `opal_baseline_map[` not used | `-baseline.R` (F1: lengths, all NA, no `[`), from the object, not a build; the second build's "bounds" message is not repeated |
+| `spec-379-findings-map-defaults.R`: a printed call runs without `parameters` | a call naming an object the user lacks | `-baseline-args.R` (built object, evaluated with `data` only) |
+| `spec-379-bias-verbs.R`: rows that do not exist are not added | rows added on fixing | expectation reversed by a ruling: `-review.R`, "without bias adjustment rows, fixing at 0 adds them" |
+| `spec-379-init-from.R`: theta without rows: named, with a call | list and fitted theta | "theta without rows: a fitted object gets a call, a parameter list none" (ruling: no call for a list) |
+| Expectations changed inside tests | | `-review.R` "takes a fitted object's vector": "steps 1-5" to "steps 1-4" (Gemini rulings: a kept zero keeps its b); `-silent-changes.R` setup message runs the printed call, not a typed one; prior test expects a prior instead of skipping |
+
+Other added assertions only: `-review.R` (a prior exists), `spec-379-init-from.R` (24 rows).

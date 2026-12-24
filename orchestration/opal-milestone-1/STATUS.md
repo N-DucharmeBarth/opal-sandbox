@@ -1212,3 +1212,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 16:55Z PR 402: not reproduced so far by 1b; the gradient's last digits depend on the OpenBLAS kernel (CPU type). Monitor asked for the CPU and BLAS lines of the failed and passing jobs.
 - 2026-12-24 17:16Z #388 with the limit 0.01 and max_distance: head 1bfaf3a7 (suite 17735, 0 failed; R CMD check clean); reviewer started on pass 3. PR 402: logs show the same settings in the failed and the passing jobs; sent to 1b.
 - 2026-12-24 17:33Z #388 review pass 3: GO; five small points and the rebase on dev a53ae269 with the worker, then the final head. PR 402: 0 differences in 41 repeats, alignment and settings excluded; eight hosted runners measuring (fork tmp-402-reference).
+- 2026-12-24 18:34Z USER merged PRs 400 and 401; dev c4926d37, fork dev synced.

@@ -11,13 +11,13 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 
 ## Stage 1a
 - [x] #379, clean-up (394), credits (396)
-- [ ] `dev` green after each merge (abd9c282: green)
+- [ ] `dev` green after each merge (abd9c282: green; c4926d37: being read)
 - [ ] #388 (after #320 is merged): Gemini's points done, review pass 1 done, limit 0.01 with an override (user, 2026-12-24) in work, reviewer, PR (**U**)
 - [x] #320: article merged (PR 399); issue to be closed (**U**)
 - [x] Gaps of #320 and of `handover-review/report-part1.md`: all covered (`handover-review/coverage.md`)
 - [ ] Pre-release: version 0.2.9001, NEWS of `dev` complete (entries of the PR drafts), PR (**U**), tag `v0.2.9001` marked as a pre-release (**U**), `R CMD check` and the articles from a clean install
 - [ ] **U** issues and milestone 1 closed; board (`set-status.sh`)
-- [ ] Benchmark: `bet_fit` measures a real fit (branch `benchmark-bet-fit` d9d8a597, PR **U**); short prior message (`prior-moved-message`); after the last merge into `dev` **U** dispatches the baseline refresh (hours); baseline files in a PR
+- [ ] Benchmark: `bet_fit` measures a real fit (PR 400 merged); short prior message (PR 401 merged); after the last merge into `dev` **U** dispatches the baseline refresh (hours); baseline files in a PR
 - [ ] Test times after the refresh; the four slowest test files profiled (`prs/stage-1a-cleanup/notes.md`), user decides on a second PR
 
 ## Housekeeping

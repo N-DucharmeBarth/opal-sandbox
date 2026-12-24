@@ -2,7 +2,7 @@
 
 ## What this changes
 
-`opal_setup()` now makes the rest of the new engine's inputs: the events of every step in the order the engine will run them, the catch each one takes, recruitment, the index and composition records with their observations, and how each sample's bins are compared with the model's length bins. The code is in the new file `R/engine-records.R`, one function per table (`dev/ENGINE-SPEC.md` sections 3.1, 3.2 and 3.4). As in part 1, setup makes and checks the tables for every model but does not store them: nothing uses them before #299 to #301.
+`opal_setup()` now makes the rest of the new engine's inputs: the events of every step in the order the engine will run them, the catch each one takes, recruitment, the index and composition records with their observations, and how each sample's bins are compared with the model's length bins. The code is in the new file `R/engine-records.R`, one function per table (`dev/ENGINE-SPEC.md` sections 3.1, 3.2 and 3.4). As in part 1 (PR 402), setup makes and checks the tables for every model but does not store them: nothing uses them before #299 to #301.
 
 Models still run on the 0.2.0 engine, and no model that ran before changes. What a user can notice:
 
@@ -44,11 +44,11 @@ The untested behaviours that the review found (S3) now have tests. We also went 
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2. The numbers below are from 098d8a11, on `dev` c4926d37 with part 1. The extended suite and R CMD check ran on the same commits on `dev` as it is after part 1 (PR 402) is merged. "Before" is `dev`, so the comparisons cover both parts.
+**Checked** on Linux with R 4.6.2. The branch (2daba8fa) is on `dev` b5d3d735, which has part 1 (PR 402) and PR 404. "Before" in the comparisons is `dev` without part 1 (c4926d37), so they cover both parts.
 
-* **Tests at this commit:** `engine-inputs`, `engine-records`, `length-grid`, `opal-config`, `opal-legacy`, `opal-setup-catalogue`, `opal-setup`, `opal-structure`, `setup-start-messages`, `silent-changes-gemini`, `silent-changes-registry`, `silent-changes`, `spec-298-records-review`, `spec-298-records`, `spec-298-state`, `spec-298-tables`, `spec-379-priors`: 23,293 checks, 0 failures, 2 skipped. At b6dc0dab and shortly before, 142 of the 144 test files, each on its own: 25,367 checks, 0 failures, 19 skipped. The other two are the reference and the memory tests below.
+* **On this commit:** the 19 test files that this branch or PR 404 touches, with the engine, specification and reference tests: 22,319 checks, 0 failures, none skipped. R CMD check without vignettes and manual: 0 errors, 0 warnings and 2 NOTEs, both there before (`.renvignore`; `head` and `tail` without import).
+* **On the same code before the rebase onto PR 404** (ef2e394a; the only difference is PR 404 itself): everything below, except where an earlier commit is named.
 * **Extended suite:** 0 failures, 37,937 checks, 4 tests skipped (they need a switch of their own or an installed package).
-* **R CMD check** without vignettes and manual: 0 errors, 0 warnings and 2 NOTEs, both there before (`.renvignore`; `head` and `tail` without import).
 * **Same output as before:** 9,963 of 9,966 captures of tables, messages, engine inputs and objectives are identical to `dev`. The other three are messages of setup: Opakapaka with cessation growth and a first reference age of 0 now stops (part 1), and the message about `fraction_end` on index and composition rows is reworded (two captures).
 * **Reference tests against opal 0.2.1:** all four models reproduce it (Opakapaka, IO YFT, opal_baseline, WCPO BET).
 * **Swordfish B7 and albacore M3**, converted with their case-study scripts: every table of both parts equals the 0.2.0 inputs to 1e-12 (at 004241a8).
@@ -82,7 +82,7 @@ NEWS (for the release that has it):
 > * `opal_setup()` stops for a `min_size` or `max_size` that is negative or not finite, for every composition (#298).
 > * A `fraction_end` for catch that is taken at one instant is the error `opal_setup_catch_interval` (#298).
 
-Closes #298. Stacked on part 1 (`298-engine-inputs`): merge that first.
+Closes #298 (part 1 was PR 402).
 
 ## Numerical impact
 

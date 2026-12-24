@@ -91,7 +91,7 @@ On the four bundled models value, gradient and every reported value are bit-iden
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, at 6985d453 on 3069dc76 (part 2 of #298). The full test suite, R CMD check, the captures and the memory cases ran at 44123c62. After that only the values that a stock-recruit form must return changed, with one test more; the tests of the engine, the specification and the equality with 0.2.0 were run again. The exact differences from 0.2.0, the gradients and the table below were measured before the review fixes and the rebase. Those leave tape, value and gradient of three small models identical, except where #359 changed the bias adjustment of initial deviations; the tests of equality with 0.2.0 were run again.
+**Checked** on Linux with R 4.6.2. The full test suite, R CMD check and the captures ran on this code on `dev` with #298 (d58398b1), before `dev` got PR 404; the memory cases ran on the same code. After the rebase onto `dev` with PR 404 the files are those that were tested plus those of 404. The comparisons with 0.2.0 by hand, the gradients and the table of times below are from before the fixes of the reviews; the tests of equality with 0.2.0 ran again, and the four bundled models give the same values as then, bit for bit.
 
 * **Against 0.2.0**, at the start values and with every parameter changed: numbers at age, spawning output, harvest rates, catch, index quantities and compositions differ by 5e-14 at most, relative. Unfished numbers, R0 and the stock-recruit values are identical on the bundled models. Quarterly steps, two catches in a step and the other growth forms are covered too.
 * **Gradients** of every parameter agree with 0.2.0: the largest absolute difference is 9e-13, beside a largest element of 1,311. Relative to the element itself the worst is 1.8e-10, in one that is nearly 0.
@@ -99,9 +99,9 @@ On the four bundled models value, gradient and every reported value are bit-iden
   * 23 by the author of the engine: 21 noticed, two checks added.
   * 52 by the author of the specification tests: 46 noticed, six checks added. All 52 are noticed.
   * 34 by the reviewer: 29 noticed, five checks added, and a sixth for the ages of growth. Each fails on its error.
-* **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 26,890 checks passed. Four tests were skipped: the benchmark (its memory cases ran separately, below), the two Opakapaka simulation self-tests, which have their own switch, and one that runs only in R CMD check. The tests against opal 0.2.1 are included and pass.
+* **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 40,306 checks (`dev` with #298: 37,937). Four tests were skipped: the benchmark (its memory cases ran separately, below), the two Opakapaka simulation self-tests, which have their own switch, and one that runs only in R CMD check. The tests against opal 0.2.1 are included and pass.
 * **R CMD check** (no vignettes, no manual): 0 errors, 0 warnings, 2 NOTEs (`.renvignore`, and `head` and `tail` without their package), as before.
-* **Same output as before:** all 9,966 captures of tables, messages, engine inputs and objectives are identical to those of the base.
+* **Same output as before:** all 9,966 captures of tables, messages, engine inputs and objectives are identical to those of `dev` with #298.
 * **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass. `opaka_setup`, baseline 14.60 MB, gate 1.10:
 
   | | MB | Relative to the baseline |

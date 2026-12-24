@@ -2,8 +2,6 @@
 
 Closes #379.
 
-<!-- head: tmp-379-on-dev 3463337b, on upstream/dev 59bd47ab -->
-
 ## What changes
 
 opal now says when it changes a model, or leaves part of one behind. A model that is set up correctly gives the same results.
@@ -61,6 +59,18 @@ No results change for imported 0.2.0 models or the bundled models: neither `opal
   `initial_state(deviations = )` or with fixed recruitment deviations give
   other numbers than before; imported 0.2.0 models do not.
 ```
+
+## Numerical impact
+
+- [ ] No change to model output
+- [x] Changes model output: configurations with initial or recruitment deviations fixed at 0 by a verb (adjustment 0 instead of 1), and those where a new `init` moves a default prior. Bundled models, imported 0.2.0 models and stored fits give the same numbers.
+
+## Checklist
+
+- [x] `devtools::check()` passes locally (as `R CMD check`: 0 errors, 0 warnings, 2 older NOTEs)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (one assertion, above)
+- [x] Backward compatibility considered, and any breaking change documented
+- [x] Roxygen documentation regenerated if signatures changed
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

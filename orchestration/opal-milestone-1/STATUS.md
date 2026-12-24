@@ -1127,3 +1127,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 04:00Z Credit inventory in (47 rows); licences compatible (opal GPL >= 3; TMBhelper GPL-3); proposal in prs/credit-audit/proposal.md for the user's return. #299: build waits for the Fable design review (confirmed).
 - 2026-12-24 USER on credits: Darcy Webber ported the first version of opal from sbt, his own package; licence of sbt not known. Recorded in prs/credit-audit/; to be stated in README and DESIGN with the credit PR.
 - 2026-12-24 USER: go ahead with the credit proposal. Brief prs/credit-audit/brief.md, branch credit-borrowed-work, documentation only; worker: the #320 session that made the inventory.
+- 2026-12-24 04:12Z #379 ready: 379-silent-changes moved to 3463337b (from 8c6d7bfc; same as tmp-379-on-dev), last diff read, PR text completed. open-pr.sh 379 for the user on return; then rebase of 320-article-named-outputs with the second pass.

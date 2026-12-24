@@ -117,3 +117,8 @@ ece867d6 and f3997fe8. Upstream's own changes in `test-opal-verbs.R` are not lis
 | Expectations changed inside tests | | `-review.R` "takes a fitted object's vector": "steps 1-5" to "steps 1-4" (Gemini rulings: a kept zero keeps its b); `-silent-changes.R` setup message runs the printed call, not a typed one; prior test expects a prior instead of skipping |
 
 Other added assertions only: `-review.R` (a prior exists), `spec-379-init-from.R` (24 rows).
+
+Full suite at 5d471bdb, in two parts (NOT_CRAN, OPAL_EXTENDED_TESTS): 139 of 139 files,
+17407 pass, 0 fail, 0 errors, 13 skips, 44 warnings. Both parts ran out of memory when run
+side by side, and each one's remaining files were then run on their own. R CMD check, the
+memory cases and the article renders were not repeated at this head.

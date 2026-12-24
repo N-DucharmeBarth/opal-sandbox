@@ -14,7 +14,7 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 - [ ] `dev` green after each merge (abd9c282: to be read)
 - [ ] #388: Gemini's points, the 0.1 limit on other models (user if it does not hold), reviewer, PR (**U**)
 - [ ] #320: second pass, article PR (**U**), issue closed
-- [ ] Gaps of #320 and of `handover-review/report-part1.md`: each posted or marked as covered
+- [x] Gaps of #320 and of `handover-review/report-part1.md`: all covered (`handover-review/coverage.md`)
 - [ ] Pre-release: version 0.2.9001, NEWS of `dev` complete (entries of the PR drafts), PR (**U**), tag `v0.2.9001` marked as a pre-release (**U**), `R CMD check` and the articles from a clean install
 - [ ] **U** issues and milestone 1 closed; board (`set-status.sh`)
 - [ ] Benchmark: `bet_fit` measures a real fit; then **U** dispatches the baseline refresh (hours); baseline files in a PR
@@ -28,5 +28,5 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 - [ ] Sandbox PR of the orchestrator branches (`claude/opal-milestone-1-orchestrator`, stage 1b, 0.2.4) into `main` (**U**); worker branches merged or listed
 - [ ] Fork: `delete-merged-branches.sh` (**U**, fork login), list remade first; finished `tmp-*` branches looked through
 - [ ] epo-bet converter month; engine report and shared document corrections
-- [ ] Finished sessions archived after their work is on a branch
+- [ ] (#379 done, #377 being checked) Finished sessions archived after their work is on a branch
 - [ ] New CI reader; handover to a new orchestrator (brief, open items, this file); devlog entry of the close-out

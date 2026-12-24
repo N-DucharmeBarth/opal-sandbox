@@ -104,6 +104,13 @@ conditional random-effect standard errors have their own class,
 `opal_estimates_conditional_se`; CONFIG-SPEC's table follows the code; the
 tests take the limit from `.opal_estimates_max_distance`.
 
+## The user's decision (2026-12-24): 0.01 with an option
+
+On `tmp-388-limit-001`: `opal_estimates(max_distance = 0.01)`, a warning beyond
+it (`opal_estimates_distance_override`), and a sentence for fits that passed
+`opal_check()`. The help's usage shows the default as
+`.opal_estimates_max_distance`, so that the constant stays its only place.
+
 ## Changing the threshold
 
 One constant, `.opal_estimates_max_distance` (`R/opal-estimates.R`; the tests

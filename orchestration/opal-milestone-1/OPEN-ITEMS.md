@@ -9,6 +9,9 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | Item | Done when |
 | --- | --- |
 | What blue shark needs in April from the initial state over one cycle (stage 9) and MSY for two sexes | decided after 0.2.4 (DESIGN section 11) |
+| #351 (not urgent): a fleet whose selectivity finds almost no fish loses its catch without a penalty under the default preset. Proposed: the penalty covers it; until then #299 reports it | 1b orchestrator, 2026-12-24 | decided and in #351 |
+| #388: random effects keep standard errors that leave out the fixed effects' uncertainty when the user asks for them (`ignore.parm.uncertainty = TRUE`), with a message (my ruling 2026-12-24) | `prs/388-no-standard-errors/review-2.md`, 4 | user has seen it |
+| #340: prior on sigma_R in the reference fits: lognormal, centre 0.6, SD 1 on the log scale (worker's default, in use) | `prs/340-random-effects-reference/` | user has seen it |
 
 ## With the top-level orchestrator
 

@@ -13,6 +13,7 @@ case "${1:-}" in
   359) b=359-bias-adjustment; j=$M024;;
   369) b=369-dm-rounding-message; j=$M024;;
   297) b=297-form-registry; j=$S1B;;
+  298) b=298-engine-inputs; j=$S1B;;
   348) b=348-fit-outputs-by-name; j=$M1;;
   379) b=379-silent-changes; j=$M1;;
   peak-memory-gate) b=peak-memory-gate; j=$M1;;
@@ -23,7 +24,7 @@ case "${1:-}" in
   credit) b=credit-borrowed-work; j=$M1; d=credit-audit;;
   380) b=380-truncate-warning; j=$M024;;
   320) b=320-article-named-outputs; j=$M1; d=320-article;;
-  *) echo "say which: 297, 298, 320, 348, 379, 380"; exit 1;;
+  *) echo "say which: 298, 320, 388, benchmark-bet-fit"; exit 1;;
 esac
 who=$(gh api user --jq .login | tr -d '\r')
 [ "$who" = "$O" ] || { echo "logged in as $who; run: gh auth switch --user $O"; exit 1; }

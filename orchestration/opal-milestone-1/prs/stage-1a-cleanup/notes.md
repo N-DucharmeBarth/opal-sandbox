@@ -23,11 +23,11 @@ Same machine, each file alone, installed package (`before` is 59bd47ab).
 | File | Seconds before / after | Expectations before / after | CI seconds on `dev` |
 | --- | --- | --- | --- |
 | `test-selectivity-units.R` | 221 / 65 | 142 / 142 | 177 |
-| `test-setup-start-messages.R` | 134 / 75 | 406 / 407 | 141 |
-| `test-truncate-tails.R` | 68 / 14 | 67 / 68 | 77 |
+| `test-setup-start-messages.R` | 134 / 82 | 406 / 414 | 141 |
+| `test-truncate-tails.R` | 68 / 18 | 67 / 72 | 77 |
 
 **Not certain to be under 60 s in CI:** the first two. CI over local has been
-0.8 to 1.1 here, so about 50 to 70 and 60 to 80 s. What is left is mostly two
+0.8 to 1.1 here, so about 50 to 70 and 65 to 90 s. What is left is mostly two
 tapes of a quarterly model in each (age selectivity; io_yft start), which the
 public path needs. Going lower needs a hack (skipping `opal_build()` in the
 fixture) or a rebuilt legacy io_yft on fewer years; neither was done.
@@ -52,22 +52,47 @@ old test file (59bd47ab) and on the new one. **Both fail in every row.**
 | io_yft DM start diagnosed | the start is named under the DM | run ends 1988 with the whole period's starts | `.opal_start_report()`: no multinomial fallback for lengths | 2 / 2 |
 | import checked, truncate | stored and prepared warnings agree | five samples a fishery | `.opal_truncate_warning_stored()`: proportions not scaled by n | 2 / 2 |
 
-What the smaller set-ups keep and lose:
+### After the review (`review.md`, 57933e24)
+
+The first version lost a check: with three or four samples a fleet, the large-n
+rule using the **sum** instead of the median passed (break `m6`), though these
+notes had said nothing in the two tests depended on many samples. Restored, and
+each shortened set-up gone through again:
+
+| Test (shortened set-up) | Rules that depend on the amount of data | Out of reach on the small set-up | Now |
+| --- | --- | --- | --- |
+| `setup_composition_n` (52 samples) | the median over a fleet's samples; `n_cap` 50 and a sum needing over 20 samples | median vs sum | the four cases also run on the whole tables by the rule alone; `m6` fails (2 expectations) |
+| no option left (G1, 52 samples) | none: the options are restored whatever the data | none | unchanged |
+| io_yft start (to 1988) | first step over the biomass (later steps also exceed it: the "last step" break fails); fleet list cut at four (same list); "x of y values" counts (not asserted, before or now); multinomial fallback (still runs) | 4 of 16 fleet-type pairs have no sample before 1989; no rule of the diagnosis reads them | unchanged |
+| import checked, truncate (five samples a fishery) | the share is a sum over all a fishery's samples | a stored-field sum that drops samples after the fifth (`t10`, passed here) | preparation and stored-field shares also compared on the whole tables; `t10` fails, old and new |
+| selectivity (three tests) | no data reduced | none | unchanged |
+
+The reviewer's four breaks that neither version caught now fail a new test:
+smallest or largest n in place of the median and a limit of 5000 (`m1`, `m2`,
+`m7`: "median sample, against 1000"), and a term named only when all its values
+are not finite (`i4`: "only some of its values"). Each new test runs in under 2 s.
+None of the four is left to list. `s8` (attach no longer builds) is caught by
+`test-projection-workflows.R`, not by these three files.
+
+Also: only the `last_year = 1988` configuration muffles warnings, its comment no
+longer says "same model", and both "measured locally" header lines are gone.
+
+Counts now: start messages 414 (in the source tree; one test needs `dev/`, so a
+run from a copy of the tests skips it, which is the review's 403 against 406),
+truncate 72. One run each: 82 s and 18 s.
+
+What the smaller set-ups keep:
 
 * 52 samples: all 14 fleet-type pairs; the large-n message with `var_adjust = 1`
-  is identical, text and medians, to the whole tables'. Lost: many samples per
-  fleet (nothing in the two tests depends on it).
-* io_yft to 1988: same 16 fleets and catch, same error (step 137, model year
-  1986, rate 1.4, same fleets named). Lost: 4 of 16 fleet-type pairs have no
-  composition sample before 1989, and fewer CPUE and composition cells.
+  is identical, text and medians, to the whole tables'.
+* io_yft to 1988: same 16 fleets and catch, same step (137, model year 1986),
+  rate 1.4 and fleets named. Fewer CPUE and composition cells, so other counts.
 * truncate: the same 4 length and 7 weight fisheries are named as with the
-  whole tables (the shares differ; the test compares stored with prepared).
-  A first version (the first five samples) named one length fishery and would
-  have made the unfitted-fleet check empty; corrected before the end.
+  whole tables. A first version (the first five samples) named one length
+  fishery and would have made the unfitted-fleet check empty.
 
-Table refresh (part 2): the orchestrator's `test-times-dev.csv` unchanged.
-The two header lines on locally measured files (#337, #307) are kept as told,
-but the #337 one is now out of date.
+Table refresh (part 2): the orchestrator's `test-times-dev.csv`, values
+unchanged; the two header lines on locally measured files are removed.
 
 ## Part 3
 
@@ -119,16 +144,50 @@ there; `discreteSupport` to the sample size (as in
 `opal_osa()` with random effects is also slow: 2 to 11 minutes for 12 samples
 or for the Opakapaka CPUE series.
 
-## The four other slow files (profiled only)
+## The four other slow files (profiled only, nothing changed)
 
-| File | Seconds here | Slowest tests |
-| --- | --- | --- |
-| `test-opal-legacy.R` | 179 | seasonal catchability versions 41, mirror as version_map rows 34, baseline inputs reproduced 18, initial_bias_adjustment rows 17 |
-| `test-opal-setup.R` | 160 | opal_baseline inputs and objective 39, io_yft's 33, weight min/max size 15, initial_f = 0 15 |
-| `test-opal-baseline.R` | 155 | defaults follow the model 48, equivalent map bounds 35, SC22 objective 30, edited copy's indices 27 |
-| `test-opal-setup-fuzz.R` | 97 | the fuzz test 66, the fixed cases 31 |
+For the user to decide. The speed-ups below were **not tried**: savings are
+guesses from the per-test times, and any of them would need the same
+old-and-new break check as part 1. CI seconds are the orchestrator's, on `dev`
+b7be73e9. Almost all the time is importing, setting up and taping
+`opal_baseline` and io_yft.
 
-Most are about the full baseline or io_yft model itself (inputs, objective).
+### `test-opal-legacy.R` (179 s here, 190 s CI)
+
+| Test | Seconds | Where the time goes | Safe speed-up | Must stay as it is |
+| --- | --- | --- | --- | --- |
+| index with seasonal catchability versions (U1) | 41 | two io_yft objectives | perhaps the same comparison on io_yft cut to fewer years (all four quarters kept); building the legacy configuration for that is the work | 4 indices; `cpue_data`, `log_cpue_q`, `log_cpue_tau`, `lambdas` identical; same `par` and objective; `opal_stage_versions` error |
+| mirror as `version_map` rows (A1) | 34 | adapter and one `opal_baseline` objective | none found: the count of estimated `par_sel` is what RTMB builds | shared rows and map levels, the count, finite objective |
+| adapter reproduces `opal_baseline` | 18 | first import of the baseline, shared through the cache | none: the cost would move to the next test | every input field identical |
+| `initial_bias_adjustment` rows at 0 (#358) | 17 | one io_yft Dirichlet-multinomial objective | none: the value is pinned to the full model | 35078.4448993 at 1e-10, `lf_*` identical |
+
+### `test-opal-setup.R` (160 s here, 172 s CI)
+
+| Test | Seconds | Where the time goes | Safe speed-up | Must stay as it is |
+| --- | --- | --- | --- | --- |
+| `opal_baseline` and io_yft 0.2.0 inputs and objective | 39, 33 | two tapes each, plus `fn` and `gr` | little: both sides of the comparison must be built. For the baseline the direct side could be `baseline_runtime()` (about 10 s), but that changes which path builds the reference | identical inputs, `par`, `fn`, `gr` |
+| C7 weight min/max size; `setup_composition_n` | 15, 13 | setups of the whole baseline compositions | the 52-sample set-up of part 1 (both fleet types stay) | the three `setup_likelihood` errors and messages; the two `setup_composition_n` checks |
+| R13 `initial_f = 0` | 15 | sets up all four bundled models again | cache each model's `setup_quiet()` result and share it with the identity tests (plain values, no state), about 10 s | all four set up; the `initial_f` error |
+
+### `test-opal-baseline.R` (155 s here, 162 s CI)
+
+Every test but the cheap decision checks tapes `opal_baseline` once to three
+times (F1 48 s, G3 35 s, SC22 30 s, indices S2 27 s, random bounds 23 s,
+G1 20 s). SC22 also pays for the shared runtime. The builds are already few and
+each checks that what RTMB builds matches a decision (map, bounds, length of
+`par`). One small saving: G1 could use the cached
+`setup_legacy_config("opal_baseline")` instead of importing again. Otherwise no
+safe speed-up found. All pinned values stay: the SC22 objective and 294/295
+parameters, bounds identical to the bundled ones.
+
+### `test-opal-setup-fuzz.R` (97 s here, 110 s CI)
+
+The fuzz test (66 s) is its 240 drawn and 15 pinned cases, and the number of
+objectives built on the large models is already capped. The first test (31 s)
+draws the cases and sets up three starting configurations, which
+`fuzz_base_setup()` later sets up again: caching the setup object for both
+would save a few seconds. Fewer cases or builds would be less coverage, so no
+real speed-up: every case and the no-finding property stay.
 
 ## Checks
 

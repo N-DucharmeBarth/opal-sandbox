@@ -128,3 +128,54 @@ A month counts as covered when any fleet has catch in it. If the main fleet's da
 * **#384** agrees with the DECISION line of 24 December in both documents: registering a form from a script is the user's decision, the rest is named as our design.
 * **PR text and Gemini prompt** are true at 9d7311a5, except: "So a closed season or a single empty month gives no warning". An empty first or last fishing month does (January 2001 in the new test). Write "a single empty month in between".
 * **Tests** at 9d7311a5: opal-config 242, opal-setup-catalogue 15, spec-298-records 32, no failures. Nothing more needs a rerun.
+
+## Check after the rebase
+
+Head b6dc0dab (`tmp-298-records-rebase`) on part 1 fe93a767. **Ready after two should-fix points: one in the builder, one in the tests.** No blocking finding, and neither point can change a model that runs today.
+
+### Should-fix
+
+1. **Times that are equal but for rounding break the order of the events** (Gemini's finding 2 on part 1, in part 2's own code). `.opal_engine_events()` sorts by the exact `fraction` (`R/engine-records.R:360`), while the survival intervals and the keys use `paste()`, which keeps 15 digits (`:376`, and the event keys). With one index at 0.3 and another at 0.1 + 0.2 in the same step, the order is index, survival 0.3 to 1, index: the second index sees the numbers of the end of the step. With a removal at 0.3 and a snapshot at 0.1 + 0.2, the snapshot runs after the removal, against R10. No error is given.
+   * Reach: only times that a user edits. The times that opal derives from month, season and year did not differ in the last digits (steps of 12, 6, 3 and 1 months; 1, 2, 4 and 12 seasons). Setup refuses any time other than 0 until stage 6.
+   * Fix: round `fraction` and `fraction_end` once where they are read (`:55`, the index records and `:201`), for example to 12 decimals, with a test on 0.3 and 0.1 + 0.2.
+2. **Seven of my 32 mutations pass every test of both files**, the comparison with the adapter included. Each needs one short check by hand:
+
+   | Change | Check that finds it |
+   |---|---|
+   | `fished` looks at the fraction only, not at the step | `"continuous"` with a step without catch: its survival has `fished` TRUE, those of the steps with catch FALSE |
+   | `distribution` of the records in reverse order | lengths and weights with different distributions |
+   | a size range that keeps one bin gives no record under `"truncate"` | counts 1, 2, 1 with `min_size` and `max_size` 20: n = 2, one observation, edges 20 and 30 |
+   | `year` is the model year | October start, sample of November 2002: `year` 2002, step of model year 2003 |
+   | `extra_sd` points at the hyperstability | an index without an `index_extra_sd` row beside one with it |
+   | n of the default Dirichlet-multinomial rounded | `var_adjust` that gives n = 4 / 0.7 |
+   | samples of one step in reverse order of time | two snapshots in a step: records in order of time |
+
+### Nits
+
+* Two more mutations are found only by the comparison with the adapter: `sd_log` in reverse order, and the column `constant` always 0. Both columns go with the adapter in #309, so give them a check by hand as well.
+* The builder ignores the `group` of likelihood rows, thetas and recruitment bias adjustments (`:204` and the matches by `target` or `index`): the first row wins without a word. Setup refuses such models until stage 11a. Add it to the list for that stage in `notes.md`.
+* `gemini-review-prompt.md`: see 5.
+
+### By scope
+
+**1. Rebase: right.** In the range-diff only context changes in the commits that were there before; the new commits are those that `notes.md` names. In the event and record tables:
+
+* *Order of input rows:* identical tables, except `index_records$row`, for three models with every table of the configuration and the data shuffled, and for reversed partitions.
+* *Induced sets:* mortality by area gives two biology rows and the right sets. Events then name the biology of the first partition without an error. Setup refuses such models, and #299 adds the error.
+* *Empty tables:* right types, also without any index row, and with compositions left out by `use = FALSE` or outside the calendar and no length bins.
+* *Quotients by `dt`:* none in the record code; its times come from months. See should-fix 1 for edited ones.
+* *Messages that need 0.2.0's inputs:* the bias adjustment now reads `settlement`. `composition_no_catch` still reads them, which is right: it describes 0.2.0, and the new engine makes a snapshot there. `setup_truncate_tails` is missing for models with `inputs` NULL, as `notes.md` and the PR say.
+
+**2. The author's tests: every change is listed, with a right reason.** Against 0b5e99f3 there are four: the two `"pope"` times, the steps test, and "sample" or "samples". The three commits of the author are complete. The value changed by 862582de is right: by R54 and R32 an observed proportion is (p + a) / (1 + n_bin a), here with 4 bins, and only then do the observations sum to n. It was changed at 16:06 on 23 December, before the builder was committed.
+
+**3. Test integrity.** The spec file calls one function of the package, the builder itself. The "by hand" tests in `test-engine-records.R` (11, not 10) take no expected value from the code; `name()` and the pointers read the tables. Of 32 mutations of my own, 22 fail a check worked out by hand, 2 only the comparison with the adapter, 1 has no effect on the model (the numbering of the deviation rows, which the map follows), and 7 pass everything (should-fix 2). `pr-draft.md` says that all 192 were found. That is true of those, but say that a second set found gaps, once these are closed.
+
+**4. Documents: right.** CONFIG-SPEC 4.2 has the decision on incomplete years with its date and the user's reason. ENGINE-SPEC (R46, the #310 row and the table of decisions) and DESIGN section 9 have #397 as decided: both functions, both conditions, the classed error, the two ways out, and nothing held fixed silently. The figure of 1.5 to 1.8 agrees with the draft of the issue.
+
+**5. `gemini-review-prompt.md`.** The hashes and branches are right, and the scope is right. It asks for mutations first, which found the most in part 1. To add:
+
+* the other kinds of error found in part 1, by name: times or quotients equal but for rounding, shuffled input rows, keys that ignore the `group`, tables without rows, and messages that are lost when `inputs` is NULL;
+* the question whether an expected value is taken from the code, and whether the author's file 0b5e99f3 differs in anything that the PR does not list;
+* `setup-start-messages` and `silent-changes` in the test filter: b6dc0dab changes a message that they test.
+
+**Ran at b6dc0dab:** `test-engine-records.R`, `test-spec-298-records.R`, `test-engine-inputs.R`, `test-spec-298-state.R`, `test-spec-298-tables.R`, `test-setup-start-messages.R`, `test-opal-setup-catalogue.R` and `test-silent-changes.R`: no failures. **Not run:** the full and extended suites, R CMD check, captures, reference tests, memory, times, B7 and M3.

@@ -9,31 +9,50 @@ Under the legacy preset it reproduces 0.2.0 on the four bundled models, apart fr
 * **The catch can no longer remove more fish than there are** (#351). One factor per removal event keeps the largest harvest rate at age, summed over fleets, below 1. It is exactly 1 in the bundled models and starts to act at a rate of about 0.97.
 * **The penalty on catch that cannot be taken** reads that same rate. 0.2.0 reads the sum of the fleets' rates, which can pass 1 although every age has fish left. The legacy preset keeps the 0.2.0 rule.
 * **The youngest age class does not count in spawning output** under the default preset, neither in B0 nor later (decided 2026-12-24). This is a change of rule. 0.2.0 counts it in B0 but takes later spawning output before recruits arrive, so an unfished stock whose youngest class spawns settles below B0. If the bundled models used the default preset, numbers at age would change by 1.2e-7 at most and spawning output by 4e-8. The legacy preset keeps the 0.2.0 rule. From #301 on, `opal_setup()` will say when more than 0.1% of the spawning output is left out, and stop when no other class spawns.
-* **Catch not taken** is reported by fleet and step. The message to the user comes with #301.
-* **A new form** of growth, natural mortality or recruitment needs a function and an entry in the form registry; the engine has no list of forms (#384).
+* **Catch not taken** is reported by fleet and step: the catch in the data minus the catch that the model takes, whether the cap cuts it or the fleet finds almost no fish that it selects. The message to the user comes with #301.
+* **A new form** of growth, natural mortality or recruitment needs a function and an entry in the form registry; the engine has no list of forms (#384). A user's own script cannot make that entry yet (#305, #384): until then the registry is inside the package. The engine stops, and names the form, when its function returns a curve of the wrong length or, for growth and stock-recruit, lacks a named value.
 
-To review, read the eight commits in order:
+To review, read the commits in order:
 
-1. Columns and options that the engine needs and the tables lacked. This also fixes a table without rows, which could get a column of length 1.
-2. Curves (`R/engine-curves.R`) and the registry.
-3. Catch and the cap (`R/engine-removal.R`).
-4. Initial state and walk (`R/engine-walk.R`).
-5. Equality with 0.2.0.
-6. Biology that differs by partition has a table with a row for each set of partitions that shares it. The engine still runs one biology for all, and stops where an event asks for another.
-7. The first age is a whole number of steps where `min_age / dt` is one but for rounding (5 months are not exactly 5 steps of a month).
-8. The youngest age class and spawning output.
+1. Columns and options that the engine needs and the tables lacked.
+2. Two tests of #298's tables follow the first commit, see below.
+3. Curves (`R/engine-curves.R`) and the registry.
+4. Catch and the cap (`R/engine-removal.R`).
+5. Initial state and walk (`R/engine-walk.R`).
+6. Equality with 0.2.0.
+7. The youngest age class and spawning output.
+8. Tests written from the specification (five commits, `test-spec-299-*.R`), first written before the engine was seen, then adapted to its names and extended.
+9. Catch not taken in those tests (last commit), see below.
+
+**Models whose partitions differ in biology** have correct tables, but the engine runs one biology for all partitions until stage 11a. A check stops such a model; `opal_setup()` calls it from #301 on, and does not accept partitions today.
+
+**Tests of #298 that changed.** Under the legacy preset a fleet without an initial F has the 1e-8 of 0.2.0, held as a constant. In `test-spec-298-tables.R`, "initial_removals: fleet, position of its F and selectivity at step 1" now expects a third row, for the survey, and "without initial rows both tables are empty" expects no rows under the default preset only.
+
+**Expected values changed in the specification tests.** Only for catch not taken, which now includes the catch lost to the 1e-6 in the denominator of the harvest rate (at most 1e-6 x the harvest rate while the fleet has fish). The last commit changes, in `test-spec-299-cap.R`:
+
+* "a catch below 0.96 is taken in full": 266e-6 / 280 instead of 0;
+* "many small rates with sum(u) near 1 are not capped": 0.21e-6 per fleet instead of 0;
+* "a cap on two overlapping fleets": catch x (1 - cap x V / (V + 1e-6)), with V the fish that the fleet can take, instead of catch x (1 - cap); twice, for the walk and for the table;
+* "an infeasible catch leaves positive numbers": the same formula;
+* "the factor and the catch not taken are reported per event and fleet": the same formula; twice.
+
+The first two and the last compare to 1e-6 instead of 1e-10, because the difference of two nearly equal catches has fewer digits. The reference walk in `helper-spec-299.R` follows the same rule. No other expected value changed.
 
 Please check these in particular:
 
 * **The gradient where the cap acts** has a kink if a second fleet catches only some of the ages that tie for the largest rate. There the tests ask only for finite values.
+* **The default penalty does not see catch that is lost to the 1e-6**, so an optimiser can move a selectivity off all fish at no cost. It stays reported. Whether the penalty should read it is an open point of #351.
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, at e619e168 on 9d7311a5 (part 2 of #298).
+**Checked** on Linux with R 4.6.2, at 264d8995 on b6dc0dab (part 2 of #298). The exact differences from 0.2.0, the gradients and the table below were measured before the review fixes and the rebase. Those leave tape, value and gradient of three small models identical, except where #359 changed the bias adjustment of initial deviations; the tests of equality with 0.2.0 were run again.
 
 * **Against 0.2.0**, at the start values and with every parameter changed: numbers at age, spawning output, harvest rates, catch, index quantities and compositions differ by 5e-14 at most, relative. Unfished numbers, R0 and the stock-recruit values are identical on the bundled models. Quarterly steps, two catches in a step and the other growth forms are covered too.
 * **Gradients** of every parameter agree with 0.2.0: the largest absolute difference is 9e-13, beside a largest element of 1,311. Relative to the element itself the worst is 1.8e-10, in one that is nearly 0.
-* **Hand calculations** for each part, and central differences where the cap acts. Of 23 errors put into the walk and the removal one at a time, the hand calculations found 21; the two missing checks were added.
+* **Hand calculations** for each part, and central differences where the cap acts. Errors were put into the engine one at a time, in three separate rounds, to see whether a hand calculation notices them:
+  * 23 by the author of the engine: 21 noticed, two checks added.
+  * 52 by the author of the specification tests: 46 noticed, six checks added. All 52 are noticed.
+  * 34 by the reviewer: 29 noticed, five checks added, and a sixth for the ages of growth. Each fails on its error.
 * **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 22,984 checks passed. Four tests were skipped: the benchmark (its memory cases ran separately, below), the two Opakapaka simulation self-tests, which have their own switch, and one that runs only in R CMD check. The tests against opal 0.2.1 are included and pass.
 * **R CMD check** (no vignettes, no manual): 0 errors, 0 warnings, 2 NOTEs (`.renvignore`, and `head` and `tail` without their package), as before.
 * **Same output as before:** all 9,966 captures of tables, messages, engine inputs and objectives are identical to those of the base.

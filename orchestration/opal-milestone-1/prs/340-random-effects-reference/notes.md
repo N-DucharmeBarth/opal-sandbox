@@ -134,7 +134,7 @@ are bit-identical, and so are both Laplace objectives.
 
 ### Findings about opal, for possible issues
 
-1. (`issue-draft-44-mcmc-start-bounds.md`) **`opal_mcmc()` starts the chains in the wrong place when the object has finite bounds,
+1. (`issue-draft-mcmc-starts.md`) **`opal_mcmc()` starts the chains in the wrong place when the object has finite bounds,
    which is its default (`metric = "stan"`, `init = "auto"`).** SparseNUTS and StanEstimators
    take starting values on the unbounded (logit) scale when bounds are given; `opal_mcmc()`
    passes natural values. Here log B0 = 15.30 with bounds 0 and 22 started at 21.999995 =
@@ -145,8 +145,9 @@ are bit-identical, and so are both Laplace objectives.
    `qlogis((p - lower) / (upper - lower))` is not a fix: StanEstimators also evaluates the
    model at the values as they are, which gives NaN here, and the run stops. What works is to
    sample without bounds (#365 proposes that). Seen with SparseNUTS 1.0.2 and StanEstimators
-   0.4.0. Not checked: stored posteriors made with the default, such as those of the projection
-   articles; a long warm-up may recover.
+   0.4.0. opal's stored posteriors are
+   fine (checked by the orchestrator), and `opal_check()` fails the run that did not arrive
+   (R-hat of log B0 2.7).
 2. `simulate()` returns no length data at all when one fleet's samples are switched off
    (`use = FALSE`): RTMB drops a data vector that is simulated only in part, with no
    message.

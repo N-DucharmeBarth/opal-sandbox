@@ -60,3 +60,61 @@ R17 and the maintainer's decision on creep ask for order of time. Nothing change
 **Tests at 16e32a2c** (the same result with the fix of finding 2)**:** `test-engine-inputs.R`, `test-engine-records.R`, `test-opal-setup.R`, `test-opal-setup-catalogue.R`, `test-spec-298-state.R`: 6,111 checks, no failures, 1 skipped.
 
 **Not run:** the full suite, the extended tests, R CMD check, the reference tests, the memory cases (the numbers above are my own profile), setup times, B7 and M3. I did not repeat the test with 18 errors put into the code.
+
+## Fix check: `tmp-298-records-fixes` 6a66c6ee (2026-12-24)
+
+Read: the five commits on 16e32a2c. Run on Linux with R 4.6.2. Nothing was pushed to an opal branch.
+
+**Not quite ready: two small should-fix points in the new warning, both in `.opal_config_incomplete_years()`. No model result is affected.** All findings of the first review are closed.
+
+### Should fix
+
+1. **The suggested years can themselves be incomplete, and then nothing says so.** The remedy names the nearest model year inside that has *any* catch (`R/opal-config.R`, `inside <- all_years[fished]`). A year that the user gives is not checked, so following the advice silences the warning.
+   * Example: annual catch 2001-2015 (200 t a year), an annual index to 2017, October start. The warning says "Give first_year = 2002 and last_year = 2016". With these years the last catches are 200, 200, 200, **50** t and the last harvest rate falls from 0.0191 to 0.0048, without a message. The right last year is 2015.
+   * The same happens when an index starts before the catch (first year), with an isolated early year of catch, and when catch in the first two years covers only a few months. An index that runs beyond the catch is common.
+   * Fix: `inside <- all_years[fished & covered == sum(expected)]`. The "Add the missing catch" text then also covers a model with no complete year. `CONFIG-SPEC.md` 9.3 ("the nearest ones inside with catch") changes with it.
+2. **Complete monthly data without zero rows often get the warning.** One month without catch anywhere in the first or last year is enough. Simulated complete monthly catch, 2001-2015, January start, each month having catch with probability p (150 data sets each):
+
+   | p | Warned at 6a66c6ee | With the fix below |
+   |---|---|---|
+   | 0.98 | 38% | 4% |
+   | 0.95 | 73% | 8% |
+   | 0.90 | 95% | 26% |
+   | 0.80 | 99% | 29% |
+
+   The text then advises leaving out two good years. Data that start or stop inside a year always miss the *outer* months, so it is enough to ask whether the first fishing month of the first year, and the last fishing month of the last year, has a row:
+
+   ```r
+   if (!any(expected)) return(invisible(NULL))
+   rows <- months_with(TRUE)[, expected, drop = FALSE]
+   covered <- rowSums(rows)
+   short <- derived & !c(rows[1L, 1L], rows[length(all_years), sum(expected)])
+   ```
+
+   The rule of "at least half of the years" stays. I tried both fixes together: in the 312 cases below the same cases warn as before, only the suggested years change, and `test-opal-config.R` passes unchanged (235 checks). Each fix needs a test.
+
+### Nits
+
+1. `DESIGN.md` section 9, row "the prior of a value shared by several elements counts once": "The legacy preset keeps that" is now true of imported sharing only (decision of 23 December, R57). Add "for imported models".
+2. `ENGINE-SPEC.md` after the table of R49: "Penalised legacy fits below that `hmax` therefore reproduce 0.2.0, apart from the recompute exceptions". The new creep row is a further exception; name it there.
+3. `ENGINE-SPEC.md` section 12, #300: "recover B0 and selectivity under both `tails` settings". In the study `"truncate"` on both sides gives a selectivity width 9 to 94% too high on average; #380 asks only for the length at 50%. Write "selectivity at 50%".
+4. `ENGINE-SPEC.md`: the function for `sigma_r` (#377) is in the order of work and in 13.1, but has no row of tests in section 12.
+5. STATUS.md records #384 as a new issue with a "to do", not as a DECISION line; the two documents list it as decided on 23 December. Confirm it with the user. They also do not say when it comes (selectivity with #305, growth and M with stage 8).
+6. Gemini prompt, item 10, and `notes.md`, "For the user", item 4: creep of imported models is no longer a question; it was decided on 23 December.
+7. PR text: the reworded `config_year_start` message (observations only) is not mentioned, neither there nor in the Gemini prompt, which says that messages should be the same. "The five test files that it touches": 6a66c6ee touches none; write "the five affected test files".
+
+### Limit of the warning, acceptable
+
+A month counts as covered when any fleet has catch in it. If the main fleet's data stop in March and a small fleet has all 12 months, there is no warning. A check by fleet would warn whenever a fleet starts or ends, so I would leave it and say so in the comment. A fishery that grew from two months to twelve and whose last year stops in July is missed too.
+
+### What was checked
+
+* **First review.** July example: `creep_step` 0 to 7 in time order (November 2001 before February 2002). January example: the first quarter before November in each year. October annual catch: the warning gives 9 and 3 months, and 2002 to 2015; with these years every catch is 200 t. Legacy preset without `weight_bin_*`: error `setup_bins`; default preset: accepted with `inputs` NULL. The long lines are gone from the two engine files.
+* **Calendar.** 432 hand-checked models all right; 162 event timings all right (the other 138 of 300 gave the intended interval error); the 44 odd models give the same as 16e32a2c.
+* **The warning.** 312 cases: 26 kinds of data (annual, quarterly, monthly, closed seasons, mixed fleets, a start in mid-year, a growing fishery, one and two years, a gap, an index beyond the catch at either end), six start months, two step lengths. The calendar is identical to 16e32a2c in every case. The numbers of months are right where I worked them out. The suggested years never gave an error or a second warning, but see should-fix 1. Also right: only one of the years given, a composition beyond the catch, December-February seasons, zero rows. Imports do not call `opal_config()`.
+* **`state$samples`.** Safe. `state$cfg` is set once and no check changes it. If the calculation fails, nothing is stored, and a phase with a problem stops setup before the second use.
+* **Year-start message.** Now true: it counts index rows and composition samples, and catch is left out. Text and specification agree.
+* **Specification.** #380, #377, shared priors, creep and `"pope"` agree with the DECISION lines, with `CONFIG-SPEC.md` and with the code, except for the nits.
+* **Tests** at 6a66c6ee: engine-inputs, engine-records, opal-config, opal-setup, opal-setup-catalogue, setup-start-messages, spec-298-records, spec-298-state: 6,785 checks, 0 failures, 1 skip.
+* **Rerun?** 6a66c6ee needs nothing more: its line only returns early when both years are given, where nothing could be reported. After the two fixes, `test-opal-config.R` and the memory case `opaka_setup` are enough.
+* **Not run**, as agreed: the extended suite, the captures and the memory cases.

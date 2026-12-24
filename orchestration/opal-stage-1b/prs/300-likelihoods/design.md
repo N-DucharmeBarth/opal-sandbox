@@ -326,7 +326,7 @@ Each is named in the PR text. Texts marked *(proposed, #300)* become decided whe
 | R54 | Simulation: the size of a sample is random; the help and converter notes on `add_to_comp` as written |
 | R56 | `floor(n + 0.5)` stays for residuals; simulation rounds every fractional n up or down at random; no residual below one fish for the multinomial and the DM, with the reason |
 | R57 | The rule for different priors on one label is no longer proposed |
-| Section 9 (what changes in `simulate()` and residuals) | The sentence "a sample has `floor(n + 0.5)` fish" and its counts of changed samples hold for residuals only |
+| Section 11 (what changes in `simulate()` and residuals) | The sentence "a sample has `floor(n + 0.5)` fish" and its counts of changed samples hold for residuals only |
 | Section 12, row #300 | Exact ranges of residuals, no `cdf`; converter notes; tests 13 to 15 above |
 | 13.1 | The row of 2026-12-22 on `floor(n + 0.5)`: "replaced for simulation on 2026-12-24". New rows of 2026-12-24: simulated size; residuals below one fish; empty Dirichlet bins; weights; residuals with random effects; exact ranges |
 | 13.2 | The rows on empty Dirichlet bins, on weights and on n below 0.5 are removed (decided) |

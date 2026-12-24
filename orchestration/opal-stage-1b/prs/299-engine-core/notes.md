@@ -1,6 +1,6 @@
 # Notes: #299, engine core and cap
 
-Branch `299-engine-core` (fork), eight commits on 9d7311a5: the five of the design, two for findings on #298 part 1 (below) and the user's decision on the youngest age class. Design: `design.md` (section 12 holds the answers to its review). Head and checks: `pr-draft.md`.
+Branch `tmp-299-rebase` (fork), 13 commits on 3069dc76, head 6985d453; it becomes `299-engine-core`, which still has the state before the review (eight commits on 9d7311a5). Design: `design.md` (section 12 holds the answers to its review). Head and checks: `pr-draft.md`.
 
 ## For the user
 
@@ -25,12 +25,12 @@ Nothing open.
 * **ENGINE-SPEC:** new sentences for the tables, for R15 (functions of forms, start values of a new form; #384) and for R22 (a state in, a state out), and a row in 13.2 (one factor per event cuts the catch of every area; stage 11b). CONFIG-SPEC: the `initial_state()` row.
 * **Ties for the largest harvest rate:** tape and central differences agree when the tied ages belong to one fleet. Where a second fleet touches some of the tied ages there is a kink, and only finite values are tested.
 
-## Review fixes and rebase (`tmp-299-rebase`, 44123c62 on 3069dc76)
+## Review fixes and rebase (`tmp-299-rebase`, 6985d453 on 3069dc76)
 
 Unfolded fixes: `tmp-299-review-fixes` (93569707, from d4d3b6cb). `299-engine-core` has not moved.
 
 * **M1, M2, S1, S2, N1 to N5, D1 to D3** are in. Each of the 23 errors put into the code of the fixes (the five of M2, the sixth, and the thin cover of both error lists) makes a hand-worked test fail.
-* **S1, one name less than asked:** a stock-recruit form without `B0` is not an error. The specification test of #384 registers such a form, and its author's tests may be changed for the rule of catch not taken only. The engine only reports `B0`. To check it too, add `"B0"` in `.opal_check_form_value()` and `B0 = exp(par[["log_B0"]])` to the form of that test.
+* **After the fix check (F1, F2):** the rule is now that a stock-recruit form must return only what the walk uses: `R0`, `recruits` and `equilibrium`. `B0`, `alpha` and `beta` are reported when it returns them and are absent otherwise. In R15, `R/opal-forms.R` and a test with constant recruitment.
 * **S1 and S2 use plain errors**, not classed ones: an id needs a row in CONFIG-SPEC section 9, which is for messages of the functions users call. #305 or #384 can class them when users can register forms.
 * **Partition stop moved.** Tests of #298 build the tables of models whose partitions differ in biology, so the builder cannot stop on them. `.opal_engine_one_biology()` stops where the engine is set up, like the check of the youngest class; **#301 calls both from `opal_setup()`** (ENGINE-SPEC section 12).
 * **Biology of a step when partitions part:** the row of partition 1 and its set. Part 2's lookup took the first row with those versions, which could be the row of an earlier step.

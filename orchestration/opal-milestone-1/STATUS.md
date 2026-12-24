@@ -1113,3 +1113,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 02:43Z Clean-up fixes at d186f4ab (lost check restored, a second one found by the worker in the truncate tests restored, four older gaps tested); fix check with the reviewer. #384: decision date confirmed to the 1b orchestrator for script registration only.
 - 2026-12-24 02:46Z #298 part 2 ready: 298-engine-records 9d7311a5 on part 1 fb360819; full checks at 004241a8, repeated after the rebase; its Gemini review after part 1's is in and part 1 is final.
 - 2026-12-24 02:50Z Clean-up: go at d186f4ab. open-pr.sh stage-1a-cleanup given to the user. Merges cleanly with #379 and #388; conflicts with #298 part 1 in two files (rebased anyway).
+- 2026-12-24 03:04Z #379 second round of fixes at 5d471bdb (suite 17,407 passed, 0 failed); fix check with the reviewer, who also judges two gaps left by tests the branch itself replaced.

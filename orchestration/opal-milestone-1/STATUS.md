@@ -1115,3 +1115,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 02:50Z Clean-up: go at d186f4ab. open-pr.sh stage-1a-cleanup given to the user. Merges cleanly with #379 and #388; conflicts with #298 part 1 in two files (rebased anyway).
 - 2026-12-24 03:04Z #379 second round of fixes at 5d471bdb (suite 17,407 passed, 0 failed); fix check with the reviewer, who also judges two gaps left by tests the branch itself replaced.
 - 2026-12-24 03:30Z #379: go at 5d471bdb after one wording point and three small tests (G1 to G4), with the worker; then I check the diff and give open-pr.sh 379.
+- 2026-12-24 03:38Z #388 built with both user decisions: 72b77ce (17,054 passed, 0 failed); to the reviewer who did the clean-up. Correction of the worker: one stored fit that is not at a minimum (npo-swo sexavg O2) did show 88 of 92 invalid values.

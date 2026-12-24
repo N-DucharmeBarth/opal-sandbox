@@ -28,15 +28,17 @@ Please check these in particular:
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, at ad8da334 on e52c3cc4 (the branch of #297). The last commit, fb123e17, came after: it changes two error texts and comments, and the 29 test files that use setup, the new tables or `init_from()` pass on it.
+**Checked** on Linux with R 4.6.2, at fb360819 on `dev` 59bd47ab, except where an earlier commit is named: those checks ran before the branch was rebased past PRs 382, 385, 386 and 387.
 
-* **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 18,265 checks passed. Four tests were skipped: the benchmark (its memory cases ran separately, below), the two Opakapaka simulation self-tests, which have their own switch, and one that runs only in R CMD check.
+* **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 20,402 checks passed. Four tests were skipped: the benchmark (its memory cases ran separately, below), the two Opakapaka simulation self-tests, which have their own switch, and one that runs only in R CMD check.
 * **R CMD check** (no vignettes, no manual): 0 errors, 0 warnings, 2 NOTEs, both there before (`.renvignore`, and `tail`).
-* **Same output as before:** 9,965 of 9,966 captures of tables, messages, engine inputs and objectives are identical. The other one is Opakapaka changed to cessation growth, whose first reference age is 0: setup now stops, where `opal_obj()` stopped before.
-* **K multipliers, 256 small models** (steps of 1, 2, 3, 4, 6 and 12 months, `min_age` typed in years or imported): before, 18 ran with wrong multipliers or ages and 18 stopped with a "missing" parameter; all 36 are now right. The 194 that were right keep their objective and gradient exactly. The other 26 have multipliers outside the ages of growth and stop as before.
+* **Same output as `dev`:** 9,965 of 9,966 captures of tables, messages, engine inputs and objectives are identical. The other one is Opakapaka changed to cessation growth, whose first reference age is 0: setup now stops, where `opal_obj()` stopped before.
+* **K multipliers, 256 small models** (steps of 1, 2, 3, 4, 6 and 12 months, `min_age` typed in years or imported): before, 18 ran with wrong multipliers or ages and 18 stopped with a "missing" parameter; all 36 are now right. The 194 that were right keep their objective and gradient exactly. The other 26 have multipliers outside the ages of growth and stop as before. (At 28dbb6b5; the reviewer's 87 models give the same results at both commits.)
 * **Reference tests against opal 0.2.1:** all four models reproduce it (Opakapaka, IO YFT, opal_baseline, WCPO BET).
-* **Swordfish B7 and albacore M3**, converted with their case-study scripts: the tables equal the 0.2.0 inputs to 1e-12.
-* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass, and no object grows. `opaka_setup` allocates 1.2% more than #297 and 5.4% more than the committed baseline; the gate is 10%. Peak memory is 0.84 to 1.14 times that of #297; the highest is `io_yft_legacy`, which allocates the same amount and is below its baseline.
+* **Swordfish B7 and albacore M3**, converted with their case-study scripts: the tables equal the 0.2.0 inputs to 1e-12 (at 28dbb6b5).
+* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass, and no object grows. `opaka_setup` allocates 1.1% more than `dev` and 7.2% more than the committed baseline; the gate is 10%. `io_yft_config` allocates 60% less than `dev`, `io_yft_setup` 25% less. Peak memory is 0.77 to 1.09 times that of `dev`; every case is below its baseline.
+
+Times and allocation before and after, measured at ad8da334 against #297:
 
 | `opal_setup()`, median | Before | After | Allocation |
 |---|---|---|---|

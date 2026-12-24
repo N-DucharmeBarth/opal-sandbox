@@ -1,6 +1,6 @@
 # #388: say when a fit has no (valid) standard errors
 
-Fork branch `388-no-standard-errors`, head 7f8acb86, rebased onto `upstream/dev` abd9c282
+Fork branch `388-no-standard-errors`, final head d7964147 on `upstream/dev` a53ae269 (before: abd9c282)
 (8b4d69c was on 59bd47ab; the only conflicts were in CONFIG-SPEC).
 
 ## The rule (user's decisions of 2026-12-24, relayed by the orchestrator)
@@ -62,11 +62,14 @@ FALSE)` on `B0` also re-centres its default prior (it says so): the objective
 differs by a constant (0.011 in the test), estimates and standard errors of the
 others do not. The new test compares estimates, not objectives.
 
-## Short of the optimum (Q1, the user's decision of 2026-12-24)
+## Short of the optimum (the user's decisions of 2026-12-24)
 
 No `se` when the largest Newton step over the parameters not held, each over its
-standard error, is more than 0.1, or a parameter is outside its bounds
-(`opal_estimates_not_optimum`). `study/distance.R` and `distance-results.txt`:
+standard error, is more than 0.01, or a parameter is outside its bounds
+(`opal_estimates_not_optimum`). `opal_estimates(max_distance = 0.01)` lets the
+user allow more, with a warning (`opal_estimates_distance_override`); a fit that
+passed `opal_check()` is told why it can still be short. 0.1 was tried first;
+`study/distance.R` and `distance-results.txt` are why it is 0.01:
 
 | distance | points | SE over SE at the optimum |
 | --- | --- | --- |
@@ -77,8 +80,9 @@ standard error, is more than 0.1, or a parameter is outside its bounds
 | 0.3 - 1 | 10 | 0.61 - 1.76 |
 | > 1 | 9 | 0.30 - 13 |
 
-The threshold is `.opal_estimates_max_distance`. 0.01 would hold the error to
-about 1% and lose no finished fit studied; put to the orchestrator.
+The number is written once, in the signature; `.opal_estimates_max_distance`
+reads it. The help, CONFIG-SPEC 5.12a, the message table and `pr-draft.md` quote
+it.
 
 Fixtures: `spec348_sdreport()` now stands in for a finished fit (its gradient is
 0 except at a bound). With the true gradient of the configured start 7
@@ -104,26 +108,17 @@ conditional random-effect standard errors have their own class,
 `opal_estimates_conditional_se`; CONFIG-SPEC's table follows the code; the
 tests take the limit from `.opal_estimates_max_distance`.
 
-## Changing the threshold
+## Checks at 0.01
 
-One constant, `.opal_estimates_max_distance` (`R/opal-estimates.R`; the tests
-read it), and the texts that quote the number:
-
-* the `opal_estimates()` roxygen block ("more than 0.1 of that parameter's
-  standard error") and `man/opal_estimates.Rd`, rebuilt from it;
-* `dev/CONFIG-SPEC.md` 5.12a, "Short of the optimum";
-* `pr-draft.md`, the `opal_estimates_not_optimum` bullet (and its "at most
-  0.0004" for default and stored fits, which holds at 0.01);
-* this file, "Short of the optimum".
+No example computes standard errors, no article calls `opal_estimates()`, no
+bundled or stored fit is above 0.0004. `test-outputs-by-name.R`, "standard
+errors are at the fit's estimates ...", would have compared `NA` with `NA` at
+0.01: it now runs 4 iterations instead of 2 and expects finite `se`.
 
 Random effects (`study/random-tolerance.R`, opakapaka, `rdev_y`): stopped at 20
 iterations the distance is 0.15; `newton_steps = 5` with the printed control
 gives 0.00014 (with the fit's own control, 0.033). Finished fits sit near
 0.00012 whatever the inner tolerance (default to 1e-12).
-
-## Limit 0.01, prepared (`tmp-388-limit-001` on the fork, ee138bc7; `pr-draft-001.md`)
-
-Full suite 17,669 expectations, 0 failed; no example computes standard errors, no article calls `opal_estimates()`, no bundled or stored fit is above 0.0004. But in `test-outputs-by-name.R`, "standard errors are at the fit's estimates after a better point was evaluated", the `random = TRUE` fit (2 iterations, distance 0.04) then has all 3 `se` `NA`, as has its reference: the expectation passes comparing `NA` with `NA`. To keep it a test, give that fit more iterations (a set-up change, not made).
 
 Random effects at 0.01 (`study/random-0.01.R`, opakapaka, `rdev_y`): fits blanked when stopped early (distance 0.15) come to 0.00014 with the printed advice, all 127 `se` finite.
 With the initial F of fishery 1 also estimated (`se` 2.06): blanked stops (not positive definite; 0.22) come to 0.0001, all 128 finite; the finished fit is at 0.0002.

@@ -36,7 +36,7 @@ The last two are separate, because the same recruitment deviations are penalised
 
 Standard errors follow #388: none when they are not valid, and the message says why.
 
-`get_par_table()` stays for now and points to the new table; its removal is decided with the other old functions (#309).
+`opal_estimates()` keeps its name, its present columns and its default rows. **`get_par_table()` is removed in 0.3.0** (decided 2026-12-24: there are very few users besides the developers), in the same pull request that completes the new table, not before. NEWS says what replaces it; `dev/vignettes/bet.qmd` and `opakapaka.qmd`, README, `_pkgdown.yml` and its tests move to `opal_estimates()`, each old test with a counterpart there.
 
 ## 2. The one-page report
 

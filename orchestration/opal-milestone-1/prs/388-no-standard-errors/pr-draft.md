@@ -17,7 +17,8 @@ why, if
 
 It also says so when `RTMB::sdreport()` fails or gives nothing
 (`opal_estimates_no_se`). A failing `sdreport()` used to stop with an R error.
-Estimates and `at_bound` are unchanged; `summary()` is unchanged.
+Estimates and `at_bound` are unchanged. `print()` of a fitted object now shows
+"Hessian not positive definite" beside a failed fit check that found it.
 
 **Why.** At a point that is not a minimum `sdreport()` can still return ordinary
 looking values. At stopped or displaced fits, 2 to 62% of the finite ones were
@@ -37,7 +38,8 @@ bounds, until the parameter is fixed and the model refitted.
   bound, and says why (`opal_estimates_hessian`, `opal_estimates_at_bound`,
   `opal_estimates_no_se`) (#388). Fix a parameter held at a bound and refit to
   get the others'. No fitted value changes. A failing `RTMB::sdreport()` no
-  longer stops it with an R error.
+  longer stops it with an R error. Printing an object shows "Hessian not
+  positive definite" when its fit check found that.
 
 ## Numerical impact
 

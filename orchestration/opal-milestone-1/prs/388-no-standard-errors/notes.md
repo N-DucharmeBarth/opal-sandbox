@@ -1,6 +1,6 @@
 # #388: say when a fit has no (valid) standard errors
 
-Fork branch `388-no-standard-errors`, head 72b77ce, base `upstream/dev` 59bd47ab.
+Fork branch `388-no-standard-errors`, head 7da9955, base `upstream/dev` 59bd47ab.
 
 ## The rule (user's decisions of 2026-12-24, relayed by the orchestrator)
 
@@ -20,7 +20,9 @@ The Hessian test: a current fit check's `metrics$positive_hessian`; else
 `sdreport$pdHess = TRUE`; else `opal_check()`'s test on the parameters not
 strictly held (only this case computes a Hessian again).
 
-`summary()` is unchanged: it shows `Fit check: failed`, not the reason.
+`summary()`/`print()` compute nothing new: beside the fit check's result they
+show the stored "Hessian not positive definite" (new field `hessian_not_pd`;
+`checks$fit` unchanged) and, as before, the parameters at bounds.
 
 **Found on the way (bug on `dev`):** a failing `sdreport()` stopped
 `opal_estimates()` with an R error (`summary(NULL, "fixed")` returns a table)
@@ -113,7 +115,7 @@ The Hessian-test block mocks `.opal_hessian_pd()`, as
 
 ## Verification
 
-* Full suite, two parallel parts: 127 files, 17,054 expectations, 0 failures,
+* Full suite, two parallel parts: 127 files, 17,061 expectations, 0 failures,
   29 skipped.
 * `R CMD check` (vignettes not built: the R `quarto` package is not installed
   here): tests OK, 0 errors, 0 warnings, 2 notes, neither from this change.

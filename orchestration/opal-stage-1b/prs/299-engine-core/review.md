@@ -268,3 +268,34 @@ Not run: the extended suite, R CMD check, captures, the tape cost, MCMC.
 **For the rebase:** the two branches conflict in `R/engine-removal.R`, `R/engine-walk.R` and `ENGINE-SPEC.md`. Keep `N * (u * sel)` (S3). The check of a method's value should then cover `lost_penalty` too: one value per fleet when it is there; a shorter one would be reported as NA.
 
 Not run by me on either branch: the extended suite, R CMD check, captures, the other memory cases, timing.
+
+## Last check (`tmp-299-combined`, e80a348f)
+
+**No must-fix, no should-fix. G1 to G7 are closed.** 507 tests of `spec-298`, `spec-299`, `engine-*`, `opal-setup*` and `opal-forms` pass.
+
+| | Result |
+|---|---|
+| G1 | Closed. M alone equals M of all curves bit for bit in 10 models: one to three rows of biology, M at age, at length and from mean length. Memory case `opaka_setup`, whole branch: 12.60 MB, 13.7% below the baseline (1efb2d29: 16.07 MB, +10.07%). |
+| G2 | Closed. My case runs; without the new line its test fails. |
+| G3 | Closed. Each of the three wrong keys fails the new test. |
+| G4 | Closed. ENGINE-SPEC says "at every removal"; `pr-draft.md` lists the changed tests. |
+| G5 | Closed. The four errors that passed before all fail now. |
+| G6 | Closed. |
+| G7 | Closed. An empty `par` of 0 fails. |
+
+An error left over from the last round, M checked in the first biology only, is noticed by `test-engine-inputs.R`, which my list of files had left out then.
+
+**Joined conflicts.** Nothing is lost from either side. Range-diff against 0e5aaed9: every #299 commit is there, seven differ in their context lines only. Against ba52831b: seven of eight commits are equal; the eighth, 18a6648b, has the joined conflicts, and they are right. `N * (u * sel)` is kept (the other order fails 9 tests). `lost_penalty` may be left out, and has one value per fleet when it is there (each half fails a test when it is wrong). The event's penalty is still the total of both parts. My own implementation agrees with the joined code: 250 random models to 4e-14; `catch_not_taken`, a small difference of large numbers, to 7e-7.
+
+**The memory saving.** Old and new `.opal_setup_check_shares()` give the same errors in 20,000 random tables: same ids, texts, order and number. 6,360 of the tables had two or more faults and 13,433 a label with one element. They cover missing labels, empty tables, labels as text, factor, integer and decimal numbers, labels such as "1", "01", "1.0" and "NA", missing quantities and parameters, and every kind of message. By reading: with one element each comparison is of a value with itself, so the old loops could not report anything.
+
+**Nits**
+
+* No test has two labels at fault at once: a first loop that stops after its first label passes all tests. The same held before this branch.
+* ENGINE-SPEC, the paragraph after the table of a catch method's value: one line is 137 characters long.
+
+**Note.** Until #301, `opal_setup()` no longer tries the curves other than M, so what a user's form of another quantity returns is not checked there. The engine that runs until then does not use those functions, and the check of spawning output that #301 switches on makes all curves.
+
+**Errors put in:** 16. Noticed: all but the first nit.
+
+Not run: the extended suite, R CMD check, captures, the other memory cases, timing.

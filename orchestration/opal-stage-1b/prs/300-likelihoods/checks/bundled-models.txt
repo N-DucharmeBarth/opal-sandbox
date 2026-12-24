@@ -1,19 +1,24 @@
 opakapaka, length_composition (multinomial): 82 samples, median n 88.46, 1394 cells, 1394 of them used
   n below 0.5: 0 samples with 0.0 of 11396.7
+  n below 1 (no residual): 0 samples with 0.0 (0.0% of n); n from 1 to 5: 0 samples; near 1 by rounding: 0
   mean simulated total: A nearest 11397, B 11397, C 11397, D 11397 (SD between simulations 3.1); samples without fish: A 0, D 0
   par_sel elements that repeat another: 0 
 io_yft, length_composition (multinomial): 1114 samples, median n 5.25, 43446 cells, 43446 of them used
   n below 0.5: 0 samples with 0.0 of 8964.4
+  n below 1 (no residual): 0 samples with 0.0 (0.0% of n); n from 1 to 5: 464 samples; near 1 by rounding: 0
   mean simulated total: A nearest 8948, B 8948, C 8948, D 8964 (SD between simulations 13.1); samples without fish: A 0, D 0
   par_sel elements that repeat another: 14 
 opal_baseline, length_composition (multinomial): 568 samples, median n 0.24, 53960 cells, 53960 of them used
   n below 0.5: 375 samples with 55.5 of 367.5
+  n below 1 (no residual): 444 samples with 104.4 (28.4% of n); n from 1 to 5: 120 samples; near 1 by rounding: 0
   mean simulated total: A nearest 327, B 383, C 702, D 367 (SD between simulations 8.7); samples without fish: A 375, D 340
 opal_baseline, weight_composition (multinomial): 1194 samples, median n 0.38, 238800 cells, 238800 of them used
   n below 0.5: 676 samples with 109.4 of 881.8
+  n below 1 (no residual): 885 samples with 260.1 (29.5% of n); n from 1 to 5: 304 samples; near 1 by rounding: 0
   mean simulated total: A nearest 824, B 933, C 1500, D 882 (SD between simulations 12.9); samples without fish: A 676, D 625
   par_sel elements that repeat another: 0 
 wcpo_bet, length_composition (multinomial): 210 samples, median n 969.57, 19950 cells, 19950 of them used
   n below 0.5: 1 samples with 0.2 of 408255.8
+  n below 1 (no residual): 1 samples with 0.2 (0.0% of n); n from 1 to 5: 0 samples; near 1 by rounding: 0
   mean simulated total: A nearest 408259, B 408259, C 408260, D 408256 (SD between simulations 6.0); samples without fish: A 1, D 1
   par_sel elements that repeat another: 0 

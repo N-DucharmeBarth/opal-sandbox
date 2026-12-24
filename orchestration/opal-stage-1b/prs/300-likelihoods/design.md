@@ -23,7 +23,7 @@ Words used: *n* is the sample size the likelihood uses, after `n_cap` and `var_a
 | Residual tests | Every count of small samples against its exact range; `method = "cdf"` is not used | 2026-12-24 | STATUS only | Sections 4 and 8 |
 | Statistics before speed | An optimised form equals the plain form | 2026-12-22 | R30, R55 | Plain forms first, kept in the tests |
 | Dirichlet with empty bins | **Open** | | 13.2 | Q1 |
-| Residual of a sample with n below 0.5 | None, since it has no fish at the nearest whole number; reason and count (follows from the decision; the message is **[proposed]**) | 2026-12-24 | 13.2 | Q2 |
+| Residual of a sample with n below 1 | None, and the user is told. From 1 up: the nearest whole number | 2026-12-24 | here and STATUS; to R7 and 13.2 | Section 4.3; count samples, not cells |
 | Weights in simulation and residuals | **Open** | | 13.2 | Q3 |
 
 **Where the spec and the records differ, or something is missing.** These five are corrected in ENGINE-SPEC in #300's documentation commit and listed one by one in its PR text.
@@ -167,7 +167,9 @@ Reasons:
 | Largest count of a sample; all fish in one bin | The upper end is probability 1. The sum must run past the largest count, or this bin is wrong (the fault found last in #393) |
 | Impossible counts (more than the fish left) | Log density -1e6, computed at count 0. Not `-Inf`: the search for the random effects then fails |
 | `tails` | Nothing special: the bins are those of the record, after pooling or dropping |
-| n below 0.5 | Q2 |
+| Multinomial or DM sample with n below 1 (after `n_cap` and `var_adjust`) | No residual (user, 2026-12-24). A share of a bin has variance `p (1 - p) / n` under the multinomial and `p (1 - p) (n + theta) / (n (1 + theta))` under the DM: both exceed `p (1 - p)`, the most that any proportions can have, exactly when n < 1. Such an n is a weight and not a distribution. An n within 1e-9 of 1 counts as 1 |
+| The same, what the user sees **[proposed]** | One message per call of `opal_osa()`: "{a} of {b} length samples and {c} of {d} weight samples count as less than one fish (after n_cap and var_adjust), so they have no residual; together they hold {x}% of the sample size. The fit still uses them." In the table `include = FALSE` with the reason "sample size below 1"; the count by fleet in the printed summary; the same in the caption of `plot_osa_residuals()` and `plot_osa_sdnr()`. When no sample is left, the result is an empty table with this message, not an error |
+| Dirichlet with n below 1 **[proposed, for the user]** | Has residuals. It does not count fish: a share has variance `p (1 - p) / (n theta + 1)`, below `p (1 - p)` at every n, so the reason above does not hold |
 | Far outliers | Computed from the smaller tail, so 8 is reported as 8; beyond the reach of the calculation, blank with a reason |
 | Failure of the inner search within a sum | Blank with a reason. A failed point must never be skipped silently: #393 saw a finite wrong value |
 | Dirichlet bin with expected concentration below 1e-4 | Blank with a reason, also without random effects, see Q1 |
@@ -272,7 +274,17 @@ Data sets and residuals consist of whole fish. Rounded to the nearest number, a 
 
 D is right on average for every sample and is one rule, without a limit at 0.5. With A, simulated data hold less information than the model gives the real data, so a self-test overstates the uncertainty; the samples with less than half a fish never appear. The price of D: the size of a sample differs between simulations, and the total a little (SD 9 for lengths, 13 for weights). For large samples nothing changes: Opakapaka has 11,397 under every rule. D comes from the study of rounding (`release/simulate-sample-sizes.md` of the 0.2.4 job; the #300/#363 row of OPEN-ITEMS, milestone 1 branch). **Decided on 2026-12-24: D. It replaces `floor(n + 0.5)` for simulation only.**
 
-*Residuals.* The nearest whole number stays: a residual looks at the real data, which should not change by chance. **Default** below 0.5: no residual, with the reason, and a count in the summary ("375 of 568 samples have n below 0.5"). The alternative, giving them one fish, shows a fish that the likelihood hardly used.
+*Residuals.* **Decided on 2026-12-24: no residual below n = 1, and the user is told; from 1 up the nearest whole number.** Reason and message in section 4.3. Counted as one fish, such samples had residuals with a spread near 1 whatever the data (0.99, 0.91 and 0.90 for 5, 50 and 500 real fish) **[recorded]**. In the bundled models **[ran: bundled-models]**:
+
+| | Samples | n below 1 | Their part of the total n | n from 1 to 5 (coarse residuals) |
+|---|---|---|---|---|
+| Opakapaka, length | 82 | 0 | 0% | 0 |
+| IO YFT, length | 1,114 | 0 | 0% | 464 |
+| `opal_baseline`, length | 568 | 444 | 28.4% | 120 |
+| `opal_baseline`, weight | 1,194 | 885 | 29.5% | 304 |
+| WCPO BET, length | 210 | 1 | 0% | 0 |
+
+The help of `opal_osa()` says why, and that residuals of a few fish are coarse; `weights()` has a sentence where `var_adjust` and `n_cap` are described; CONFIG-SPEC's list of messages a row. The message names another check only if opal has one by then.
 
 **Q3. Weights (lambda) in simulated data and in residuals** (the spec asks this for simulation only, before #363).
 *Example:* an index with SD 0.2 and lambda 0.25 is fitted exactly as one with SD 0.4. A deviation of 0.4 is then a residual of 2 if lambda is ignored, and of 1 if it is followed. A multinomial sample of 100 fish, 30 in a first bin where 20 are expected: 2.5 ignored, 1.25 followed (25 fish, 7.5 and 5; normal approximation) **[ran: worked-numbers]**.

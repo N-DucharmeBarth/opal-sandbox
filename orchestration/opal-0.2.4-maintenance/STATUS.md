@@ -277,6 +277,7 @@ For the new engine (#300 / the issue): Dirichlet by longer walks until two agree
 * Open, for the parent: `dev/vignettes/bet.qmd` line 1552 calls `oneStepPredict()` itself for the index (outliers shown near 3 to 4); `dev/ENGINE-SPEC.md` line 178 plans one `oneStepPredict()` call for all count cells, which the fix of #393 shows is not enough (#300, #312).
 * 2026-12-24, parent: PR 404 (#388) merges soon and goes into the final main-into-dev. DECISION: `dev/vignettes/bet.qmd` gets `opal_osa()` for the index in its own small PR on dev after main-into-dev; first state how long its cache or render takes, and compare the residuals before and after. ENGINE-SPEC line 178 is corrected with #300 (its design note has it).
 * 2026-12-24: trial of main-into-dev (1e13e0dd): full suite with extended tests, all 144 files, 21603 passed, 0 failed, 13 skipped, 35 warnings. R CMD check not run on it.
+* 2026-12-24: trial of main-into-dev brought up to dev b5d3d735 (PRs 402, 404): 720b171a. Two text conflicts and one silent one (`prs/main-into-dev/notes.md` section 11), resolved. Full suite running.
 
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |

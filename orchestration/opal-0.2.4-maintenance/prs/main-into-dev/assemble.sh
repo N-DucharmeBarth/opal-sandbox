@@ -1,17 +1,17 @@
 # usage: assemble.sh <main commit> <dev commit> ; in /home/user/opal-mtd
-# Trial of 2026-12-24: assemble.sh 58750fe7 c4926d37
+# Trials of 2026-12-24: assemble.sh 58750fe7 c4926d37, then 58750fe7 b5d3d735
 # On the day of the release replace:
 #   <main commit>: 58750fe7 is the frozen head of tmp-024-osa-index and stands for
 #     the release. Give the merge commit of 0.2.4 on upstream/main instead (after
 #     `git fetch upstream`), so that main becomes an ancestor of dev.
-#   <dev commit>: upstream/dev of that day. If it is not c4926d37, rebase
-#     mid-docs-2 and mid-content-2 onto it first and set BASE to it.
-# Commits of the release after 58750fe7 are not in mid-content-2: port them first.
+#   <dev commit>: upstream/dev of that day. If it is not b5d3d735, rebase
+#     mid-docs-3 and mid-content-3 onto it first and set BASE to it.
+# Commits of the release after 58750fe7 are not in mid-content-3: port them first.
 # 898a3853 is main before 0.2.4 (0.2.3); it stays.
 # This resets the branch checked out in /home/user/opal-mtd (local-main-into-dev).
 set -e
 cd /home/user/opal-mtd; M=$1; DEV=$2
-BASE=c4926d37  # the dev commit that mid-docs-2 and mid-content-2 start from
+BASE=b5d3d735  # the dev commit that mid-docs-3 and mid-content-3 start from
 [ "$(git rev-parse $BASE^{commit})" = "$(git rev-parse $DEV^{commit})" ] || { echo "rebase onto $DEV first"; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "work tree not clean"; exit 1; }
 git reset -q --hard $DEV
@@ -44,6 +44,6 @@ gets a heading for the development version.
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01DnfY2JqmnMX5ckE6WEs1Fo
 E
-git cherry-pick $BASE..mid-docs-2 >/dev/null
-git cherry-pick $BASE..mid-content-2 >/dev/null
+git cherry-pick $BASE..mid-docs-3 >/dev/null
+git cherry-pick $BASE..mid-content-3 >/dev/null
 git log --oneline --first-parent $DEV..HEAD; git diff --stat $DEV | tail -1

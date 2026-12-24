@@ -237,3 +237,11 @@ Item 2 applied; 685020c6 stays; the orchestrator takes the README in the merge; 
 
 * `opal_osa()` texts in `bet.qmd` and `ENGINE-SPEC.md`, see section 10.
 * `.opal_init_lost()` (#379) still has its own rule for a fitted fleet (a lambda of 0 does not count as left out).
+
+## 11. Rebase onto dev b5d3d735 (PRs 402, 404), orchestrator, 2026-12-24
+
+Branches `mid-content-3` (25dc083c), `mid-docs-3`; trial 720b171a (`tmp-main-into-dev-0.2.4-trial`).
+
+* `R/bias-adjustment.R`: #298 gives `.opal_setup_message_bias_adjustment()` the new engine's inputs (`.opal_bias_engine_inputs()`); ours protects the computation with `.opal_informing()`. Both kept.
+* `dev/CONFIG-SPEC.md`: #298's row `setup_parameter_unused` and our text of `setup_bias_adjustment`.
+* **Not a text conflict (second pair of eyes):** `.opal_bias_has_prior()` built the runtime data, which stops for the new engine's inputs (no length grid); `.opal_informing()` hid that, so the message on the bias adjustment was lost. It now reads the priors directly (`prior_mapped_only` only matters for elements that the map fixes, which do not count), and `.opal_bias_engine_inputs()` passes the priors' lambdas and the lambda of all priors. `test-engine-inputs.R` found it; a case with `weights(cfg, "prior", lambda = 0)` is added to `test-bias-adjustment-config.R`.

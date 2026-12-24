@@ -25,3 +25,5 @@ Other open branches: `stage-1a-cleanup` gives `*_at_bounds` warnings a class in 
 **Deliver** here on your sandbox branch: `notes.md`, `pr-draft.md` (first line `# <title>`, blank line, template headings, "Closes #388", attribution lines from your session, no model names). Final message to the parent: head, counts, the table of point 5, open points.
 
 **Point 5, user's direction 2026-12-24:** no standard errors when they are not valid: all `NA` with the message, written in the help and CONFIG-SPEC. The table is still wanted. A parameter at a bound (free Hessian positive definite, full one not) is reported before it is settled.
+
+**Bound case, decided by the user 2026-12-24: blank everything.** A parameter held at a bound (`opal_check()`'s rule) blanks all standard errors; the message names it and says to fix it at that value and refit. No recalculation by opal.

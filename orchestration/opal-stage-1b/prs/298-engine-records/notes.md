@@ -1,6 +1,6 @@
 # Notes: #298, part 2 (time and data)
 
-Branch `tmp-298-records-rebase` (fork), head b6dc0dab, on part 1 at fe93a767 (`tmp-298-part1-final`, on `dev` abd9c282). Before: `298-engine-records` (9d7311a5) on fb360819. Design: `../298-engine-inputs/design.md` sections 9 and 12, and `part-2-brief.md` there. Head and checks: `pr-draft.md`.
+Branch `tmp-298-records-rebase` (fork; later `298-engine-records`), head 3069dc76, on part 1 at fe93a767 (`tmp-298-part1-final`, on `dev` abd9c282). Before: `298-engine-records` (9d7311a5) on fb360819. Design: `../298-engine-inputs/design.md` sections 9 and 12, and `part-2-brief.md` there. Head and checks: `pr-draft.md`.
 
 ## For the user
 
@@ -179,6 +179,14 @@ All of `test-spec-298-records.R` of `tmp-298-spec-tests` is in, as the author's 
 | index: fraction 0 | R10, R11: a record inside a step splits its survival |  |
 
 Test names are cut at 70 characters. Of the columns, the spec tests miss `log_norm`, `constant_form`, `season`, `sex` of `composition_records`; "by hand: the keys and constants of composition records" has them.
+
+## After the check of the rebase (2026-12-24, 3069dc76)
+
+* **Times equal but for rounding:** `.opal_engine_times()` gives them one value in `cfg$timing`, before anything is read from it. It looks at all steps together, not at each step, because a catch row without a step holds for every step. So a time also moves, by 1e-9 at most, when its near neighbour is in another step. The times that opal derives from the calendar did not differ in their last digits (the review), so they stay.
+* **After that rule** the checks of times (`setup_fraction`) run again, now in `.opal_check_event_times()`, shared with setup: 1 - 1e-12 for a sample is 1, which is no time for a sample.
+* **Mutations:** the reviewer's nine and eight on the new rule. All 17 fail a "by hand" test.
+* **`group` ignored** in likelihood rows, thetas and bias adjustments: ENGINE-SPEC 13.2, stage 11a.
+* **Memory:** `opaka_setup` 15.78 MB, 1.081 times the baseline.
 
 ## The warning `setup_truncate_tails` (PR 386)
 

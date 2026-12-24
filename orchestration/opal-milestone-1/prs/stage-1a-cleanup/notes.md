@@ -52,22 +52,47 @@ old test file (59bd47ab) and on the new one. **Both fail in every row.**
 | io_yft DM start diagnosed | the start is named under the DM | run ends 1988 with the whole period's starts | `.opal_start_report()`: no multinomial fallback for lengths | 2 / 2 |
 | import checked, truncate | stored and prepared warnings agree | five samples a fishery | `.opal_truncate_warning_stored()`: proportions not scaled by n | 2 / 2 |
 
-What the smaller set-ups keep and lose:
+### After the review (`review.md`, 57933e24)
+
+The first version lost a check: with three or four samples a fleet, the large-n
+rule using the **sum** instead of the median passed (break `m6`), though these
+notes had said nothing in the two tests depended on many samples. Restored, and
+each shortened set-up gone through again:
+
+| Test (shortened set-up) | Rules that depend on the amount of data | Out of reach on the small set-up | Now |
+| --- | --- | --- | --- |
+| `setup_composition_n` (52 samples) | the median over a fleet's samples; `n_cap` 50 and a sum needing over 20 samples | median vs sum | the four cases also run on the whole tables by the rule alone; `m6` fails (2 expectations) |
+| no option left (G1, 52 samples) | none: the options are restored whatever the data | none | unchanged |
+| io_yft start (to 1988) | first step over the biomass (later steps also exceed it: the "last step" break fails); fleet list cut at four (same list); "x of y values" counts (not asserted, before or now); multinomial fallback (still runs) | 4 of 16 fleet-type pairs have no sample before 1989; no rule of the diagnosis reads them | unchanged |
+| import checked, truncate (five samples a fishery) | the share is a sum over all a fishery's samples | a stored-field sum that drops samples after the fifth (`t10`, passed here) | preparation and stored-field shares also compared on the whole tables; `t10` fails, old and new |
+| selectivity (three tests) | no data reduced | none | unchanged |
+
+The reviewer's four breaks that neither version caught now fail a new test:
+smallest or largest n in place of the median and a limit of 5000 (`m1`, `m2`,
+`m7`: "median sample, against 1000"), and a term named only when all its values
+are not finite (`i4`: "only some of its values"). Each new test runs in under 2 s.
+None of the four is left to list. `s8` (attach no longer builds) is caught by
+`test-projection-workflows.R`, not by these three files.
+
+Also: only the `last_year = 1988` configuration muffles warnings, its comment no
+longer says "same model", and both "measured locally" header lines are gone.
+
+Counts now: start messages 414 (in the source tree; one test needs `dev/`, so a
+run from a copy of the tests skips it, which is the review's 403 against 406),
+truncate 72. One run each: 82 s and 18 s.
+
+What the smaller set-ups keep:
 
 * 52 samples: all 14 fleet-type pairs; the large-n message with `var_adjust = 1`
-  is identical, text and medians, to the whole tables'. Lost: many samples per
-  fleet (nothing in the two tests depends on it).
-* io_yft to 1988: same 16 fleets and catch, same error (step 137, model year
-  1986, rate 1.4, same fleets named). Lost: 4 of 16 fleet-type pairs have no
-  composition sample before 1989, and fewer CPUE and composition cells.
+  is identical, text and medians, to the whole tables'.
+* io_yft to 1988: same 16 fleets and catch, same step (137, model year 1986),
+  rate 1.4 and fleets named. Fewer CPUE and composition cells, so other counts.
 * truncate: the same 4 length and 7 weight fisheries are named as with the
-  whole tables (the shares differ; the test compares stored with prepared).
-  A first version (the first five samples) named one length fishery and would
-  have made the unfitted-fleet check empty; corrected before the end.
+  whole tables. A first version (the first five samples) named one length
+  fishery and would have made the unfitted-fleet check empty.
 
-Table refresh (part 2): the orchestrator's `test-times-dev.csv` unchanged.
-The two header lines on locally measured files (#337, #307) are kept as told,
-but the #337 one is now out of date.
+Table refresh (part 2): the orchestrator's `test-times-dev.csv`, values
+unchanged; the two header lines on locally measured files are removed.
 
 ## Part 3
 

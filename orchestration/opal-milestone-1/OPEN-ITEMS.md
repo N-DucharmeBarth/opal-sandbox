@@ -13,7 +13,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Where it is now | Done when |
 | --- | --- | --- |
-| **#320, started 2026-12-23** after the merge of #348: final run of the case studies and the article by name; a short second pass after #379; closes stage 1a | first runs in `replication/`, `replication/brief-final.md` | milestone 1 closed |
+| **#320**: final run done 2026-12-24 (every stored fit stage 1a can express replicates; nothing wrong). Left: article PR (branch `320-article-named-outputs` e7253c24) rebased on #379 (both change the article), with the second pass (albacore verb build: is the change of the recruitment deviations now said?), in one PR | `replication/summary.md`, `prs/320-article/` | milestone 1 closed |
 | `vignettes/io-yft-new-interface.qmd` shows `opal_estimates()` and `plot_composition()` by name (Gemini review of #348, question 3) | with #320 | in the vignette |
 | Benchmark baseline refresh: several measures improved beyond tolerance | CI messages on `dev` | decided and, if needed, run |
 | Slower than the three files of the clean-up PR (dev b7be73e9): `test-opal-legacy.R` 190 s, `test-opal-setup.R` 172 s, `test-opal-baseline.R` 162 s, `test-opal-setup-fuzz.R` 110 s; the clean-up worker profiles them only | test-times artifact, run 51432822686 | user decides on a second PR; test integrity comes first (user, 2026-12-23) |
@@ -25,6 +25,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | Outdated sentences in CONFIG-SPEC: status "draft until merged", 5.12a "after approval", section 2 on derived tables, `(s-1)/n_season` in two stage rows, 6.1 without `opal_estimates()`, `opal_data_weights()`, `opal_catchability()` | `audit-2026-12-23/milestone-lists.md` L26 | with the "silent changes" PR |
 | Benchmark case `bet_fit` starts at the optimum and measures no fit; articles are rendered on every push, forks too; the coverage job has no times per file | same, L25 and L27 | with the baseline refresh |
 | Sandbox: the epo-bet converter stores the month within the quarter where opal reads a calendar month | same, L29 | fixed or noted in the converter |
+| Four issues from the #320 final run (standard errors all `NA` without a message; plot arguments; selectivity messages; growth from length at age): `schedule/post-replication-issues.sh` | `replication/issue-draft-*.md` | posted by the user |
 | #320 gaps and the remaining part 1 findings as issues of the last stage 1a wave: sorted while #348 runs | `replication/summary.md`, `handover-review/report-part1.md` | posted or marked as covered |
 | Engine report and shared document repeat the wrong #364 attribution and have a stray comma in the intro | `engine-study-plan.md`, Claude Doc | both corrected |
 | Board dates of #340 (reference fits by 12 February, before #309) | `schedule/dates.tsv` changed | `set-dates.sh` run by the user |

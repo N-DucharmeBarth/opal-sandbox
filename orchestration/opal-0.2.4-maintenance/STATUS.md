@@ -255,6 +255,8 @@ Points for the reviewer: (a) the index call keeps RTMB's default first and repea
 
 **2026-12-24: Gemini review of #393 (6d0d2710) in: two blocking findings, all accepted by the parent** (`prs/osa-random-effects/gemini-review.md`, `gemini-triage.md`). (1) A bin that holds as many fish as the stream's largest sample gets a finite wrong residual; also in 8d4e4465. Missed by the spec tests, the worker's tests and the reviewer: all chose cases instead of sweeping every count. (2) `opal_osa()` stops when every residual of a stream fails. Index residuals: `method = "cdf"`. With the worker on `tmp-024-osa-index`; then the reviewer (with the sweep over every count), suite and check, head to the parent, who decides with the user on a second Gemini look. The suite on 8d4e4465 was stopped.
 
+**DECISION 2026-12-24 (user, through the parent): Gemini takes a short second look in the morning**, only at what changed since 6d0d2710. Ready with the reviewed head: `release/gemini-review-prompt-393b.md` without placeholders (diff from 6d0d2710; sweep over every count; both tails of the index residuals and the switch between methods; the error path; times; decisions so far; R 4.6.2 with the RTMB and TMB of renv.lock). Then `tmp-024-osa-index` is frozen, and the parent gets one message. `release-0.2.4` stays untouched until that report is answered.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

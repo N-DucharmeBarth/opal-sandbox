@@ -183,3 +183,17 @@ test_that("seeded double normals reproduce SS3's selectivity-at-length", {
                   1e-3, label = sprintf("fishery %d", f))
     }
 })
+
+test_that("index months are the calendar months of their quarters", {
+    cpue = d$cpue_data
+    # The window starts in 1975 Q1, so ts 1 is January.
+    expect_equal(cpue$month, 3 * ((cpue$ts - 1) %% 4) + 1)
+    expect_setequal(cpue$month, c(1, 4, 7, 10))
+    # Without the setting the labels are passed on as they are.
+    cfg_labels = cfg
+    cfg_labels$index$step_months = NULL
+    labels = ss3_index_to_opal(converted$ss3, cfg_labels, converted$meta$dims, fish)
+    expect_true(all(labels$month == 1))
+    expect_equal(labels[, !"month"], data.table::as.data.table(cpue)[, !"month"],
+                 ignore_attr = TRUE)
+})

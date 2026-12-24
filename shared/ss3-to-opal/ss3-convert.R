@@ -323,6 +323,16 @@ ss3_index_to_opal = function(ss3, cfg, dims, fish) {
 
     month_labels = as.numeric(cfg$index$month_labels %||% 1)
     cpue[, month := month_labels[((index - 1L) %% length(month_labels)) + 1L]]
+    # opal's month is a calendar month. Where an SS3 "year" stands for part of
+    # a calendar year and the labels are months within it,
+    # cfg$index$step_months gives the calendar months one SS3 "year" covers, and
+    # the labels become calendar months. SS3 year 1 starts in January. The data
+    # file cannot say this: an SS3 model that treats each quarter as a year
+    # has months_per_seas = 12.
+    step_months = cfg$index$step_months
+    if (!is.null(step_months)) {
+        cpue[, month := ((year - 1L) * as.integer(step_months) + month - 1) %% 12 + 1]
+    }
 
     cpue[, metric := "cpue"]
     data.table::setorder(cpue, index, ts)

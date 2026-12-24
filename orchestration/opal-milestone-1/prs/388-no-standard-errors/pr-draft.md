@@ -16,10 +16,20 @@ why, if
   `parameter_values()`; without one, in engine values with `opal_update()`, or
 * the fit stopped short of its optimum, or a parameter is outside its bounds
   (`opal_estimates_not_optimum`): the largest Newton step over the parameters
-  not held at a bound is more than 0.1 standard errors. It is an estimate from
+  not held at a bound is more than 0.01 standard errors. It is an estimate from
   the slope and curvature at the fitted point and does not detect another,
   better minimum (`opal_multistart()`). Default and stored fits are far inside
-  it (at most 0.0004).
+  it (at most 0.0004). Where a fit that passed `opal_check()` is short, the
+  message says why that can be.
+
+**`max_distance` (new, last argument of `opal_estimates()`, default 0.01).** The
+largest distance at which standard errors are given. A larger value shows them
+for a fit up to that far, with a warning every time
+(`opal_estimates_distance_override`); the message names a value that works. It
+overrides this rule only: never a Hessian that is not positive definite, a
+parameter at a bound or one outside its bounds. In stopped fits of the models
+studied, within 0.01 about 98% or more of standard errors were within 10% of
+those at the optimum; between 0.01 and 0.1 some were several times off.
 
 It also says so when `RTMB::sdreport()` fails or gives nothing
 (`opal_estimates_no_se`), when the Hessian cannot be computed, and when the
@@ -32,6 +42,8 @@ now names on a "Failed on:" line every reason a failed fit check stored
 values (estimated or not), else `opal_estimates_argument`. One made with
 `ignore.parm.uncertainty = TRUE` used to give standard errors of 0 for fixed
 effects; it now gives `NA`, and opal judges the Hessian itself.
+With random effects, theirs are still given, without the fixed effects'
+uncertainty, and a message says so (`opal_estimates_conditional_se`).
 
 **The Hessian test.** A current `opal_check()` of the fit decides. Without one,
 the `sdreport` that `opal_estimates()` computes is given `opal_check()`'s exact
@@ -47,7 +59,10 @@ of names, units and order look at (a new test checks that). And in
 `test-outputs-by-name.R`, "standard errors are at the fit's estimates...": its
 reference `sdreport()` now gets `hessian.fixed`, because a numerical Hessian is
 1.7e-6 (relative) from the exact one. The expectation and tolerance are
-unchanged.
+unchanged. The same test
+also gets a different set-up and one more expectation: its two fits now run 4
+iterations instead of 2, so that they are within 0.01 of their optimum, and it
+expects finite standard errors, so that it cannot compare `NA` with `NA`.
 
 **Why.** At a point that is not a minimum `sdreport()` can still return ordinary
 looking values. At stopped or displaced fits, 2 to 62% of the finite ones were
@@ -68,14 +83,18 @@ outside its bounds, until it is continued. The advice printed gives a new
 - **Changed output:** `opal_estimates()` returns no standard error (every `se`
   `NA`) when the Hessian is not positive definite or a parameter is held at a
   bound, and says why (`opal_estimates_hessian`, `opal_estimates_at_bound`,
-  `opal_estimates_no_se`, `opal_estimates_not_optimum`) (#388). Fix a parameter held at a bound and refit to
-  get the others'. A fit short of its optimum or outside its bounds has none
-  either. `print()` of an object names why a fit check failed. A given
-  `sdreport` of another fit is refused, and one made with
-  `ignore.parm.uncertainty = TRUE` no longer gives 0. Standard errors of good
-  fits also change slightly, being from the exact Hessian (quickstart: 0.9999
-  to 1.004). No fitted value changes. A failing `RTMB::sdreport()` no longer
-  stops it with an R error.
+  `opal_estimates_no_se`, `opal_estimates_not_optimum`) (#388). Fix a
+  parameter held at a bound and refit to get the others'. A fit more than 0.01
+  standard errors short of its optimum, or outside its bounds, has none
+  either; `max_distance` allows a longer distance, with a warning
+  (`opal_estimates_distance_override`). `print()` of an object names why a fit
+  check failed. A given `sdreport` of another fit is refused, and one made
+  with `ignore.parm.uncertainty = TRUE` no longer gives 0 for fixed effects;
+  random effects keep theirs, with a message that they are conditional
+  (`opal_estimates_conditional_se`). Standard errors of good fits also change
+  slightly, being from the exact Hessian (quickstart: 0.9999 to 1.004). No
+  fitted value changes. A failing `RTMB::sdreport()` no longer stops it with
+  an R error.
 
 ## Numerical impact
 

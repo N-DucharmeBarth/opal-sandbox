@@ -1,0 +1,51 @@
+# Notes: #298, part 2 (time and data)
+
+Branch `298-engine-records` (fork), built on part 1 at fb123e17, rebased on fb360819 (`tmp-298-rebase`, on `dev` 59bd47ab). Design: `../298-engine-inputs/design.md` sections 9 and 12, and `part-2-brief.md` there. Head and checks: `pr-draft.md`.
+
+## For the user
+
+1. **n under `"truncate"`.** Built as n of the fish inside = n times the share inside, before `n_cap` and `var_adjust`. 0.2.0 counts all fish, also those outside.
+2. **The size range on samples with other bins than the model's.** `CONFIG-SPEC.md` 5.2 says it applies to every sample; 0.2.0 ignores it there. Built as the specification says, for the default preset. It changes such models with #301. No bundled model has a size range on such samples.
+3. **Predicted fish above the weight grid**, default preset, `weight_bin_*` settings given: in the last bin (`CONFIG-SPEC.md` 3.4 and 5.2), 0.2.0: in none. Changes with #301.
+4. **Imported index with creep, rows out of time order** (design, section 11, question 3): still open, before #301. The tables count creep in order of time. No message on import is written yet.
+
+## Settled while building, by the specification
+
+* The third rule of `schemes$tails` is `"truncate_predicted"`: only predicted fish are dropped. Under the legacy preset `"truncate"` always has this name, also when no fish lie outside.
+* **No message of its own for `"truncate"` under the legacy preset.** I had written one (`setup_tails_legacy`). After the rebase it said the same as the warning `setup_truncate_tails` of PR 386, and also when no fish lie outside, where nothing is wrong. It is gone; the warning, unchanged, is the "setup message" of the decision.
+* A sample bin that lies partly inside the size range is kept whole. A range without any bin of the sample: no record under `"truncate"`; all fish in the nearest bin under `"accumulate"`.
+* Weight samples of a model without a weight grid: `max_size` is the lower edge of the last bin of the sample that is kept.
+* **Weight compositions without `weight_bin_*`** are an adapter limit: the specification uses the settings only for the legacy two-stage mapping, and with a grid that holds all fish both routes give the same matrix. It is a third reason in `.opal_adapter_limits()`.
+* For the Dirichlet, `cells` has every bin and `log_norm` is NA.
+* Under the legacy preset the `form` of a likelihood row is not read, as in 0.2.0 (R18).
+* `setup_catch_interval`: `opal_setup()` makes the first check only. The second ("no fraction_end") is made by the builder, so that a user of `"continuous"` reads that the method is not there yet, and not first that an interval is missing.
+* `setup_composition_snapshot` can be reached from `opal_setup()`, other than the design says: `stage_composition_form` stops only models with other catch or observation times. The message is not true of the 0.2.0 engine, so setup leaves it out while `inputs` exists.
+* Spawning and settlement are at fraction 1; setup refuses other times until stage 7. The times of `"pope"` come with that method (stage 6).
+* `min_size` above `max_size` is now an error for weight compositions without a weight grid too.
+
+## The warning `setup_truncate_tails` (PR 386)
+
+* **Does its text still fit?** Yes, until #301. Setup builds the new tables too, but `opal_obj()` runs on 0.2.0's inputs, where `"truncate"` treats data and prediction differently under both presets.
+* **With #301** the text is wrong for the default preset, which then drops the fish on both sides. The warning should be given only for schemes with the rule `"truncate_predicted"`. It should be made from the new tables, as it comes from the 0.2.0 data preparation, which goes. The help of `weights()` ("Use it only when the data hold no fish outside the range") and the `tails` row of `CONFIG-SPEC.md` 5.10 change with it.
+* **A model whose `inputs` is `NULL`** (brief, item 7) gets no warning today.
+  * Default preset: it needs none. Only the new engine will run it, and there both sides are treated alike. The warning would be wrong.
+  * Legacy preset: the warning would be right. It is missing until #301, when the change above adds it. No fit is affected before that, as `opal_obj()` stops for such a model.
+  * Possible later, not needed: under the default preset, a message with the share of fish left out, because n becomes smaller.
+
+## Allocation
+
+`opaka_setup` had 0.67 MB left. The new tables cost about 1.7 MB. The largest single cost in setup was `.opal_config_check()`, 1.5 MB, which ran twice on the same configuration: once in setup's structure phase and again at the start of the adapter. The adapter's call is gone (nothing else calls the adapter). Result, by the memory case on the new base: 15.91 MB, 1.090 times the baseline, against 15.65 MB for part 1 and 15.48 MB for `dev` 59bd47ab. The gate is 16.06 MB.
+
+**0.15 MB is left.** #379 and #299 to #301 also touch setup, so one of them will probably need a new baseline or a saving. #301 gives much back: the 0.2.0 inputs go.
+
+## For other issues
+
+* **#299:** `removals$ref` of an event is the first row; the rows of one event are together. An accumulator that nothing adds to has `open` and `close` NA and stays 0 (69 of `io_yft`, legacy).
+* **#300:** `index_records$creep`, `hyperstability` and `extra_sd` are NA when the model has no such row; creep then means 0. `n` and `comp_obs` already follow the tails rule.
+* **#301:** the warning about `"truncate"` (above); remove the handler around `.opal_engine_inputs()` in `opal_setup()` that leaves out `setup_composition_snapshot`, and `.opal_adapter_limits()`.
+* **#361:** `.opal_engine_settlement()` and `.opal_engine_deviation_map()` are called by `.opal_engine_map_constants()`, so they are made again when the map changes.
+* **ENGINE-SPEC (item 6 of the brief):** the text for #380 and #377 is not in the branch yet. The documentation commit has only the columns of the record tables.
+
+## Outside the package tests
+
+Swordfish B7 (468 events, 106 compositions) and albacore M3 (793 events, 346 compositions), converted with their case-study scripts: every table of both parts equals the 0.2.0 inputs to 1e-12, by the functions the tests use.

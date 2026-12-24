@@ -226,7 +226,7 @@ The NEWS entry and the description do not name `opal_estimates_conditional_se`, 
 * **Positional calls** with up to three arguments behave as before; the new argument is last.
 * **The continue advice (pass 2, finding 1):** quickstart stopped after 10, 20 and 40 iterations now converges, passes the check and has 127 of 127 standard errors.
 * **`test-outputs-by-name.R`:** the two cases (without and with random effects) now compare finite numbers. When I made `opal_estimates()` take its values at the better point, the test failed, as it should.
-* **Tests on this head:** optimum 23 tests, 116 expectations; advice 18, 65; main 24, 157; outputs by name 45, 189; no failure. Of 9 deliberate breaks of the new code 5 are caught: no warning, warning always, value rounded down, argument check, sentence for any check. Not caught: the two limits (finding 2) and the two conditions (finding 3). Letting the option override a parameter at a bound is caught too.
+* **Tests on this head:** optimum 23 tests, 116 expectations; advice 18, 65; main 24, 157; outputs by name 45, 189; no failure. Of 10 deliberate breaks of the new code 6 are caught: no warning, warning always, value rounded down, argument check, sentence for any check, option overriding a parameter at a bound. Not caught: the two limits (finding 2) and the two conditions (finding 3).
 * **Help, CONFIG-SPEC, NEWS and PR text** agree with the code apart from finding 5. CONFIG-SPEC's rows now match the messages.
 
 Not repeated: the full suite and `R CMD check`. Scripts: `study/review-2/` (`pre7.R`, `V1.R` to `V5.R`, `T7.R`).

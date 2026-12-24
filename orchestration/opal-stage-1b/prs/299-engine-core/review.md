@@ -292,7 +292,7 @@ An error left over from the last round, M checked in the first biology only, is 
 **Nits**
 
 * No test has two labels at fault at once: a first loop that stops after its first label passes all tests. The same held before this branch.
-* ENGINE-SPEC, the paragraph after the table of a catch method's value: one line is 137 characters long.
+* ENGINE-SPEC, the paragraph after the table of a catch method's value: one line is 138 characters long.
 
 **Note.** Until #301, `opal_setup()` no longer tries the curves other than M, so what a user's form of another quantity returns is not checked there. The engine that runs until then does not use those functions, and the check of spawning output that #301 switches on makes all curves.
 

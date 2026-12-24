@@ -1,6 +1,6 @@
 # opal_osa() gives wrong composition residuals for fits with random effects
 
-Found 2026-12-24 in the stage 1a clean-up and reproduced separately. In every version since 0.2.0, `dev` included. The fix goes into 0.2.4 (decided 2026-12-24).
+Found 2026-12-24 in the stage 1a clean-up and reproduced separately. In every version so far, `dev` included. The fix goes into 0.2.4 (decided 2026-12-24).
 
 ## What happens
 
@@ -15,7 +15,9 @@ For a fit with random effects, `opal_osa()` computes the length and weight compo
 
 Most wrong values look normal, so nothing warns. Only the blank ones do.
 
-**Not affected:** fits, estimates and standard errors; residuals of fits without random effects, which use an exact calculation; index residuals.
+**Not affected:** fits, estimates and standard errors; residuals of fits without random effects, which use an exact calculation.
+
+**Index residuals of the same fits** are right up to about 4, but larger ones are cut off without a warning: exact values of 5, 6 and 8 come out as 3.50, 3.49 and 3.93, so an outlier looks moderate. The cause is another one: `oneStepPredict()` integrates only the part of the density within its default `ytol`.
 
 ## Why
 

@@ -25,7 +25,7 @@ Nothing open.
 * **ENGINE-SPEC:** new sentences for the tables, for R15 (functions of forms, start values of a new form; #384) and for R22 (a state in, a state out), and a row in 13.2 (one factor per event cuts the catch of every area; stage 11b). CONFIG-SPEC: the `initial_state()` row.
 * **Ties for the largest harvest rate:** tape and central differences agree when the tied ages belong to one fleet. Where a second fleet touches some of the tied ages there is a kink, and only finite values are tested.
 
-## Review fixes and rebase (`tmp-299-rebase`, 264d8995 on b6dc0dab)
+## Review fixes and rebase (`tmp-299-rebase`, 44123c62 on 3069dc76)
 
 Unfolded fixes: `tmp-299-review-fixes` (93569707, from d4d3b6cb). `299-engine-core` has not moved.
 
@@ -37,6 +37,7 @@ Unfolded fixes: `tmp-299-review-fixes` (93569707, from d4d3b6cb). `299-engine-co
 * **One value without a basis** is that value at every age (`.opal_vector_at()`), in ENGINE-SPEC 3.3 and tested.
 * **Tests of #298 changed:** two in `test-spec-298-tables.R` (legacy initial F of 1e-8), in their own commit; and in the worker's tests two expected tables with the new columns.
 * The first commit fails those two tests until the second.
+* **Checks at 44123c62, all pass:** extended suite 26,890 (4 skipped), R CMD check 0 errors, 0 warnings, 2 NOTEs, 9,966 of 9,966 captures identical to 3069dc76, 8 memory cases (`opaka_setup` 15.84 MB, gate 16.06). `document()` changed nothing at 264d8995, before the last small rebase. Tape, value and gradient of three small models (that head, against d4d3b6cb) are identical, except that #359's bias adjustment of 0 for initial deviations of 0 makes one tape 15 operations shorter; with the old adjustment it is identical too.
 
 ## Two findings on #298 part 1, the engine's side
 

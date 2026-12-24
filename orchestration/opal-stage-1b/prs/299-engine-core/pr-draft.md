@@ -45,7 +45,7 @@ Please check these in particular:
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, at 264d8995 on b6dc0dab (part 2 of #298). The exact differences from 0.2.0, the gradients and the table below were measured before the review fixes and the rebase. Those leave tape, value and gradient of three small models identical, except where #359 changed the bias adjustment of initial deviations; the tests of equality with 0.2.0 were run again.
+**Checked** on Linux with R 4.6.2, at 44123c62 on 3069dc76 (part 2 of #298). The exact differences from 0.2.0, the gradients and the table below were measured before the review fixes and the rebase. Those leave tape, value and gradient of three small models identical, except where #359 changed the bias adjustment of initial deviations; the tests of equality with 0.2.0 were run again.
 
 * **Against 0.2.0**, at the start values and with every parameter changed: numbers at age, spawning output, harvest rates, catch, index quantities and compositions differ by 5e-14 at most, relative. Unfished numbers, R0 and the stock-recruit values are identical on the bundled models. Quarterly steps, two catches in a step and the other growth forms are covered too.
 * **Gradients** of every parameter agree with 0.2.0: the largest absolute difference is 9e-13, beside a largest element of 1,311. Relative to the element itself the worst is 1.8e-10, in one that is nearly 0.
@@ -53,10 +53,10 @@ Please check these in particular:
   * 23 by the author of the engine: 21 noticed, two checks added.
   * 52 by the author of the specification tests: 46 noticed, six checks added. All 52 are noticed.
   * 34 by the reviewer: 29 noticed, five checks added, and a sixth for the ages of growth. Each fails on its error.
-* **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 22,984 checks passed. Four tests were skipped: the benchmark (its memory cases ran separately, below), the two Opakapaka simulation self-tests, which have their own switch, and one that runs only in R CMD check. The tests against opal 0.2.1 are included and pass.
+* **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 26,890 checks passed. Four tests were skipped: the benchmark (its memory cases ran separately, below), the two Opakapaka simulation self-tests, which have their own switch, and one that runs only in R CMD check. The tests against opal 0.2.1 are included and pass.
 * **R CMD check** (no vignettes, no manual): 0 errors, 0 warnings, 2 NOTEs (`.renvignore`, and `head` and `tail` without their package), as before.
 * **Same output as before:** all 9,966 captures of tables, messages, engine inputs and objectives are identical to those of the base.
-* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass. `opaka_setup` allocates 15.78 MB (gate 16.06 MB).
+* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass. `opaka_setup` allocates 15.84 MB (gate 16.06 MB).
 
 Whole objective with the likelihoods of 0.2.0:
 

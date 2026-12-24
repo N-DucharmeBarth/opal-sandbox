@@ -7,7 +7,6 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | Item | Done when |
 | --- | --- |
 | What blue shark needs in April from the initial state over one cycle (stage 9) and MSY for two sexes | decided after 0.2.4 (DESIGN section 11) |
-| Credit audit of existing opal code (below): scope | proposed by the orchestrator, agreed |
 
 ## With the top-level orchestrator
 
@@ -43,10 +42,10 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Where it is now | Done when |
 | --- | --- | --- |
-| #338: port to `main` | on `dev` | released in 0.2.4 |
-| `opal_check()` message on the bias adjustment says 1; for a deviation shared by m steps it is 1/m | PR 370 or the release PR | corrected |
-| `_test-times.csv` rows of 370, 372, 374 | release PR | added |
-| Help of `opal_profile()` and `opal_mcmc()`: the infeasible-catch penalty adds the fleets' rates and can set the lower limit of B0 | proposed | in the release PR or declined |
+| #338: port to `main` | on `dev` | released in 0.2.4 (in the release branch a582724a, done with the merge of PR 392) |
+| `opal_check()` message on the bias adjustment says 1; for a deviation shared by m steps it is 1/m | PR 370 or the release PR | corrected (in the release branch a582724a, done with the merge of PR 392) |
+| `_test-times.csv` rows of 370, 372, 374 | release PR | added (`main` has no such file; with `main-into-dev`) |
+| Help of `opal_profile()` and `opal_mcmc()`: the infeasible-catch penalty adds the fleets' rates and can set the lower limit of B0 | proposed | in the release PR or declined (in the release branch a582724a, done with the merge of PR 392) |
 
 ## With the stage 1b orchestrator
 

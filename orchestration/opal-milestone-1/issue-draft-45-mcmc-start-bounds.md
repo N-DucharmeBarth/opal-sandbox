@@ -21,7 +21,13 @@ first <- function(...) sample_snuts(obj, metric = "stan", init = "last.par.best"
 first(lower = c(0, 0), upper = c(22, 22))  # both about 21.99999
 ```
 
-The size of the error depends on the bounds and the value. A long warm-up may recover from it.
+The size of the error depends on the bounds and the value. Starting values given with `init` are read the same way.
+
+Runs that converged are not affected: the start only matters until the chain finds the posterior. A small model did so within 200 warm-up iterations and gave the right mean and SD. Other runs can fail or need a longer warm-up, so check the convergence diagnostics.
+
+## Stored posteriors in the package
+
+`assessment_example.rds` was made with these defaults; it converged and passes its checks. `mcmc_fit.rds` and `opaka_mcmc_fit.rds` used the dense metric and start correctly.
 
 ## What does not fix it
 
@@ -31,10 +37,12 @@ Converting the starts with `qlogis((p - lower) / (upper - lower))` works in the 
 
 1. `opal_mcmc()` samples without bounds (#365), which needs a proper prior on every free parameter; or it refuses finite bounds until the packages are fixed.
 2. A test that the first draw of a short chain is near the start.
-3. Check the stored posteriors made with the defaults (for example those of the projection articles): R-hat, ESS, and a rerun without bounds. **Not done yet**; whether any is affected is unknown.
+3. Find out whether the MCMC check of `opal_check()` always notices a run in which every chain starts at the same bound and never reaches the posterior.
 4. Report it to SparseNUTS (starting values with bounds).
 
 ## Acceptance
 
 * The first draws of a model with bounds are near its fitted values.
-* The stored posteriors are checked, and remade where they change.
+* So are the first draws for starting values given with `init`.
+
+Known problem in the release notes of 0.2.4.

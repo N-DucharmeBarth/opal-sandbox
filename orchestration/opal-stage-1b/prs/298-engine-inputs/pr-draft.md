@@ -4,7 +4,7 @@
 
 `opal_setup()` now also makes the inputs of the new engine, as tables: partitions, length bins, versions of growth, selectivity and the other quantities, biology, parameters with their map, bounds, priors and phases, the initial state, and options. `.opal_engine_inputs()` in the new file `R/engine-inputs.R` builds them from the configuration alone, with one function per table (`dev/ENGINE-SPEC.md` section 3). Setup makes and checks them for every model but does not store them: nothing uses them before #299 to #301. Catch, events and observations follow in part 2, on top of this branch.
 
-Models still run on the 0.2.0 engine, and no model that ran before changes, except those with the K multiplier error below (and see reference ages). What a user can notice:
+Models still run on the 0.2.0 engine, and no model that ran before changes, except those with the K multiplier error below (and see reference ages). Two kinds of model that could run now stop in setup, with an error that says what to write (see new errors). What a user can notice:
 
 * **Length bins are needed only when something is at length**: a composition, selectivity, a biological vector, or weight from the length-weight relationship. Otherwise setup accepts a model without them. If bins are missing, the error `opal_setup_length_grid_missing` names what needs them.
 * **Changed results: K multipliers now act at the right ages when `min_age` is a whole number of steps only but for rounding** (own commit). In computer arithmetic 5/12 divided by 1/12 is not exactly 5. opal then used the wrong multipliers or put them one age too low, without an error, or setup stopped because a parameter was "missing". For example, with multipliers 0.9, 1.1 and 1.2 and `min_age` 5/12 years by months, it used 0.9, 0.9 and 1.1.
@@ -15,10 +15,12 @@ Models still run on the 0.2.0 engine, and no model that ran before changes, exce
 * **`opal_obj()` cannot run these two kinds of model yet.** Setup says so in a message, `setup$inputs` is `NULL`, `print()` shows the reason, and `opal_obj()` stops with `opal_setup_inputs_unavailable`.
 * **Setup now reports growth settings on which `opal_obj()` used to stop later**: the SS3 plus-group approximation with Richards or cessation growth; a reference age that is not the age of a class, for cessation growth or for K multipliers; and a K multiplier at an age that the growth curve does not have.
 * **Reference ages such as 7/12 years with monthly steps now work** for K multipliers and cessation. In computer arithmetic, 7/12 divided by 1/12 is not exactly 7, so `opal_obj()` stopped. A reference age within 1e-8 of a whole number of steps is now that number, which can change the objective of other models with such ages: by at most 6e-14 where the age is whole but for rounding (six monthly models), and by 6e-7 for an age at the edge of the tolerance.
-* **New errors in setup, for models that could not run or were ambiguous:** a vector of natural mortality, maturity, fecundity or sex ratio with more than one row whose version does not say whether it is at age or at length (the import and `biology()` always say it), and two equal growth reference ages under cessation growth (before, only the other growth forms were checked).
-* **New message `opal_setup_parameter_unused`:** an estimated parameter that the model's form does not use, such as `growth_k` under cessation growth. It reached the optimizer with a gradient of 0, in 0.2.0 too, and nothing said so. The message prints the call that fixes it; the model is unchanged.
-* **Versions and compositions that nothing uses are no longer checked.** An unused version with wrong rows does not stop setup, and a composition outside the model years or with `use = FALSE` does not need length bins.
-* **The message about bias adjustment** also appears for the two kinds of model below that `opal_obj()` cannot run.
+* **Two new errors in setup:**
+  * a vector of natural mortality, maturity, fecundity or sex ratio with more than one row whose version does not say whether it is at age or at length. The import and `biology()` always say it, so only an edited configuration is affected; it ran before, with 0.2.0's guess from the length of the vector.
+  * two equal growth reference ages under cessation growth, as for the other growth forms. With anything at length such a model gave an objective that is not finite. It ran only with everything at age (weight and selectivity at age, no compositions), because nothing used the spread of length at age.
+* **New message `opal_setup_parameter_unused`:** an estimated parameter that the model's form does not use, such as `growth_k` under cessation growth. It reached the optimizer with a gradient of 0, in 0.2.0 too, and nothing said so. The message prints the call that fixes it; the model is unchanged. It does not cover selectivity values that a form does not use; `form()` fixes those itself.
+* **What nothing uses asks for less.** An unused version with a wrong number of rows does not stop setup, and unused versions, compositions outside the model years and compositions with `use = FALSE` do not need length bins. An unused version with a missing or invalid value still stops setup, as before.
+* **The message about bias adjustment** also appears for the two kinds of model above that `opal_obj()` cannot run.
 * **`opal_setup()` is faster**, because catch and unit conversion no longer work row by row (numbers below).
 
 Please check these in particular:
@@ -53,9 +55,9 @@ Times and allocation before and after, measured at ad8da334 against #297:
 
 **Not run:** Windows, macOS, the timing cases, the instruction counts, the vignettes and the PDF manual.
 
-**Tests.** The eight tests in `test-spec-298-state.R` were written from the specification by a separate author, without reading the code (their own commit). Another 38, in `test-spec-298-tables.R`, check every table against values worked out by hand; a separate author wrote them too, and their expected values are unchanged. Each test of a review fix fails without that fix.
+**Tests.** The eight tests in `test-spec-298-state.R` were written from the specification by a separate author, without reading the code (their own commit). Another 38, in `test-spec-298-tables.R`, check every table against values worked out by hand; a separate author wrote them too. One of their expected values was wrong and is corrected: maturity and fecundity are not empty beside a supplied spawning potential, because `biology()` writes 1 at every age (the specification did not say so, and now does). Two more tests and one check followed from the review. Each test of a review fix fails without that fix.
 
-**Mutations.** 183 deliberate errors, one at a time: 66 in the code and 117 in single columns of the tables. The 38 tests catch 136. The other 47 led to more checks worked out by hand, which catch 46; the last one cannot change a result (the order of two sort keys of which one is always empty).
+**Mutations.** 183 deliberate errors, one at a time: 66 in the code and 117 in single columns of the tables. The 38 tests catch 136. The other 47 led to more checks worked out by hand, which catch 46; the last one cannot change a result (the order of two sort keys of which one is always empty). The reviewer put in 29 others: 25 failed a check worked out by hand, one has no effect, and the last three now fail one too.
 
 **Sources.** No new method and no borrowed code.
 
@@ -66,7 +68,7 @@ NEWS (for the release that has it):
 > * `opal_setup()` reports growth settings that `opal_obj()` stopped on: `growth_plus_group = "ss3_approximation"` with Richards or cessation growth, and reference ages between age classes with cessation growth or K multipliers, and K multipliers outside the ages of growth (#298).
 > * Growth reference ages that are a whole number of steps but for rounding, such as 7/12 years with monthly steps, are accepted (#298).
 > * `opal_setup()` says when an estimated parameter is not used by the form of its version (`opal_setup_parameter_unused`), and stops on a biology vector that does not say whether it is at age or at length and on equal growth reference ages under cessation growth (#298).
-> * `opal_setup()` no longer checks versions and compositions that the model does not use (#298).
+> * An unused version with a wrong number of rows no longer stops `opal_setup()`, and versions and compositions that the model does not use do not need length bins (#298).
 > * `opal_setup()` is faster for models with many catch and composition rows (#298).
 
 Part of #298 (part 2 closes it).

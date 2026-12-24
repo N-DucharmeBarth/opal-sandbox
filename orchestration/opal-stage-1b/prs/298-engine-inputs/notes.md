@@ -73,7 +73,7 @@ Branch `tmp-298-gemini-fixes` from fb360819, rebased onto `dev` abd9c282 as `tmp
 
 ### Mutations
 
-66 changes of the code (one at a time) and 117 changes of a column (the last element of each column of each table made wrong). First against the 38 hand-worked tests of the separate author, unchanged: 136 fail there. The other 47 got a check worked out by hand in `test-engine-inputs.R` (tests named "by hand: ...", not from the adapter), and 46 of them then fail. The one left, "rows: versions by target order", cannot change a result: a parameter's rows have a version or a target, never both (CONFIG-SPEC 5.9), so it does not matter which is sorted first. Run at ddbb8e32 and 1a98b9ed, before the rebase; the rebase did not touch the tables' code.
+66 changes of the code (one at a time) and 117 changes of a column (the last element of each column of each table made wrong). First against the 38 hand-worked tests of the separate author (correction, 2026-12-24: one expected value, NA for maturity and fecundity beside a spawning potential, was wrong and had been deleted in 13f2ac1b; it is back with the right value in `tmp-298-part1-final`): 136 fail there. The other 47 got a check worked out by hand in `test-engine-inputs.R` (tests named "by hand: ...", not from the adapter), and 46 of them then fail. The one left, "rows: versions by target order", cannot change a result: a parameter's rows have a version or a target, never both (CONFIG-SPEC 5.9), so it does not matter which is sorted first. Run at ddbb8e32 and 1a98b9ed, before the rebase; the rebase did not touch the tables' code.
 
 | Change of the code | First failing test of the spec tests | Else the check by hand |
 |---|---|---|

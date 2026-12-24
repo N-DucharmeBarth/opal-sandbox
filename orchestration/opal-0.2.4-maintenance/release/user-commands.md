@@ -2,13 +2,13 @@
 
 In one terminal, in this order. `gh` is logged in as N-DucharmeBarth-NOAA; in a Codespace run `unset GITHUB_TOKEN && gh auth login` first. Git Bash on Windows works.
 
-**1. Update the text of pull request 392.** (It is already open. Run this when the orchestrator says that the text is final; it stops if the text still has a placeholder.)
+**1. Update the text of pull request 392.** The text is final for 1fe78a25; the command stops if a placeholder is left.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/N-DucharmeBarth/opal-sandbox/claude/opal-0.2.4-orchestrator/orchestration/opal-0.2.4-maintenance/release/pr-draft.md | tail -n +3 > pr-0.2.4.md && ! grep -nE '@[A-Z0-9]+@' pr-0.2.4.md && gh api -X PATCH repos/N-DucharmeBarth-NOAA/opal/pulls/392 -F body=@pr-0.2.4.md --jq .html_url
 ```
 
-**2. Wait for CI** (the orchestrator reads it too), then merge **with a merge commit**, not squash:
+**2. Wait for CI** (look at it on the pull request; the orchestrator cannot read it), then merge **with a merge commit**, not squash:
 
 ```bash
 gh pr merge N-DucharmeBarth:release-0.2.4 --repo N-DucharmeBarth-NOAA/opal --merge

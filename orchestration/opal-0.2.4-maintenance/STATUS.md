@@ -282,6 +282,7 @@ For the new engine (#300 / the issue): Dirichlet by longer walks until two agree
 * 2026-12-24: **`release-0.2.4` at 1fe78a25** (fast-forward from a582724a; PR 392 updates itself). Full suite and R CMD check running on it.
 * 2026-12-24: trial of main-into-dev on b5d3d735 (720b171a), full suite with extended tests: 150 files, 25773 passed, 0 failed, 13 skipped, 35 warnings.
 * 2026-12-24: DECISION (user, via the parent): 0.2.4 is released first; the start values of `opal_mcmc()` are a known problem, repaired separately. `release/known-problem.md` is added to the notes of the GitHub release by step 3 of `user-commands.md`, not to NEWS; the issue link follows. Confirmed with the sampler alone (`prs/mcmc-starts/check-inits.R`): StanEstimators 0.4.0 with bounds (0, 10) and (0, 40) and start values 9 and 2 starts at 9.9988 and 35.23, the inverse logit; without bounds at 9 and 2. The same holds for start values that the user gives, not only for the default.
+* 2026-12-24: **1fe78a25 is ready for the merge**: full suite 89 files, 11047 passed, 0 failed, 4 skipped, 35 warnings; R CMD check 0 errors, 0 warnings, main's 2 NOTEs (10644 passed, 0 failed, 8 skipped). PR text final, no placeholder left. CI of PR 392 cannot be read from here (upstream refuses this session). Waiting for the user: steps 1 to 4 of `release/user-commands.md`, then main-into-dev.
 
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |

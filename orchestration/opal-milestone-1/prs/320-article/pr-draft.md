@@ -4,7 +4,9 @@
 
 `vignettes/io-yft-new-interface.qmd` reads the first and the refined model with the by-name outputs of #348: `plot_composition(fishery = "fishing_other_4")` and `opal_estimates()` for B0, catchability and selectivity, after the fits and before stock status. It also explains the `composition_no_catch` warning (69 samples are in quarters where their fleet has no catch) and why the observed points differ between the Dirichlet-multinomial and multinomial figures. No refit: the article reads its cache.
 
-**Replication result (#320).** The sandbox case studies were rerun on `dev` 59bd47ab with their scripts unchanged. Every stored fit that stage 1a can express replicates exactly (IO yellowfin, both fits; North Pacific swordfish O2 and O2b; EPO bigeye O2; an annual variant of South Pacific albacore). The rest are known gaps: fixed selectivity at age (#308), seasons within a step (stage 6) and annual recruitment in quarterly steps (stage 7). No wrong number, name or message was found.
+**Replication result (#320).** The sandbox case studies were rerun on `dev` 59bd47ab with their scripts unchanged. Every stored fit that stage 1a can express replicates exactly (IO yellowfin, both fits; North Pacific swordfish O2 and O2b; EPO bigeye O2; an annual variant of South Pacific albacore). The rest are known gaps: fixed selectivity at age (#308), seasons within a step (stage 6) and annual recruitment in quarterly steps (stage 7). No wrong number, name or message was found. A second pass on `dev` abd9c282 (#379) changed only what #379 intends: the verb-built albacore model now sets the bias adjustment of its fixed recruitment deviations to 0.
+
+A second commit adds the MULTIFAN-CL reference (Fournier et al. 1998) to the help of the sample-size cap (`weights(n_cap = )`, `prep_lf_data()`, `prep_wf_data()`), which the README's credit sentence points to (review comment on #396). Documentation only.
 
 **Checked.** The article renders and its figures were looked at. The two article test files with the extended tests (`NOT_CRAN=true`, `OPAL_EXTENDED_TESTS=true`) and the setup catalogue test pass. `devtools::check()` was not run; CI does.
 

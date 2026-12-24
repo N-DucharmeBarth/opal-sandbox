@@ -36,13 +36,29 @@ Still there:
 * An estimated selectivity location off the length grid is silent; `unused_3` slot names appear in an error. Draft `issue-draft-selectivity-messages.md`.
 * Catchability is the centred value; the usual q comes from `opal_catchability()` (#302).
 * One value and one slot per `parameter_values()` call, `initial_f` for every fishery, `biology()` without units, `summary()` printing priors that are off (#381 covers most).
-* A verb build from another platform differs by default where that platform differs: bias adjustment 1 (albacore 14340 against 5785), default priors that stay at the old start (#379), a local minimum from the data-derived start (swordfish; #381 asks for the advice).
+* A verb build from another platform differs by default where that platform differs: bias adjustment 1 (albacore 14340 against 5785), a local minimum from the data-derived start (swordfish; #381 asks for the advice).
+
+## Second pass after #379 (`dev` abd9c282, 2026-12-24)
+
+Every replication script was rerun unchanged on `dev` with #379 and the credit PR (#396). Stored-fit replications are unchanged. One verb-built number moved, by intent.
+
+| Where | What changed |
+| --- | --- |
+| Albacore verb build (`03b`) | fixing the last 3 recruitment deviations now sets their bias adjustment to 0, and says so. Refit 5783.15 -> 5782.05; at the legacy estimates with opal's defaults 14340.40 -> 14311.77 (`swpo-alb/tables/03-verb-bias0-at-legacy-estimates.csv`). With both adjustments at 0 (`03d`): 5783.73, as before |
+| Albacore and swordfish verb builds | `parameter_values(estimate = TRUE)` on initial deviations now says their adjustment became 1; `init =` on a parameter with a default prior says the prior moved |
+| IO yellowfin article model (`03-verb-built.R`, messages shown) | `init_from()` now says the fit's `log_lf_tau` values are not carried over (multinomial compositions do not use them) |
+| Fits and objectives elsewhere | unchanged: the moved priors have lambda 0 in the albacore build and the swordfish objective is the same 2444.303 |
+
+**Does setup or a verb now say that the albacore recruitment deviations were adjusted?** Partly. The verbs say what they change (3 deviations to 0, the initial ones to 1). Neither says that the estimated recruitment deviations keep the default adjustment of 1, which is what moves the legacy estimates to 14312 (against 5785): `opal_setup()` gives only the units and defaults messages, because `opal_bias_adjust()` cannot be applied to this model. So the warning of the first final run stands for a user porting a fit that had no adjustment.
+
+The new messages read correctly (counts, indices, the printed calls' values). One observation: the swordfish verb build prints 34 default-prior messages of about 300 characters each, one per `parameter_values()` call, which hides the two bias messages.
+
+The article renders, shows no new message, and its two test files (extended) and the setup catalogue test pass. The two small differences in the albacore perturbed-refit tables (an unconverged start) also appear with the old `dev`, so they are run-to-run noise and those tables were left as they were.
 
 ## For the project lead
 
-* #320 can close on this summary once the article PR (branch `320-article-named-outputs`) is merged. A short second pass follows #379.
+* #320 can close on this summary once the article PR (branch `320-article-named-outputs`) is merged.
 * Four issue drafts to post or drop: silent `NA` standard errors, plot arguments, selectivity messages, empirical growth.
 * New fact for the IO yellowfin data: 69 composition samples are in quarters with no catch, so C2 and the article's models compare them with a flat composition. The new warning says so; whether the data are right is a question about the data.
-* #379 should be tried on the albacore verb build, where setup is silent about adjusted recruitment deviations.
 
 The first run's summary is in the git history of this file.

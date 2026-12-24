@@ -181,8 +181,10 @@ to 2 are bit-identical; those up to 3.5 change by at most 2.6e-5.
   blank with their reason. Any other error stops, also in the longer walks, where
   1076f05f had hidden it. RTMB's printed `integrate()` errors are off during the call.
 * **Dirichlet far tails.** `integrate()` fails from about 7 on for distributions like
-  Beta(100, 100), and goes on to 20 for skewed ones. Such a blank residual is now "extreme
-  outlier" if the beta probability at the fitted values is beyond 7, else "non-finite".
+  Beta(100, 100), and goes on to 20 for skewed ones. d3bab2d8 called such a blank
+  residual an extreme outlier if the beta probability at the fitted values was beyond 7; since the
+  commit after afdec32b it is "could not be calculated: an extreme outlier, or a failure of the
+  integration", because the two cannot be told apart. It counts in `failures` and has its own warning.
   With shares below about 1e-30 a finite value can be too small (Beta(0.5, 2): -8.9 for -15);
   such shares do not occur in data.
 * **`method = "cdf"` for the index: not used.** With the sign switch both tails are exact to
@@ -228,6 +230,19 @@ to 2 are bit-identical; those up to 3.5 change by at most 2.6e-5.
   blank ones only. It gave 23 of 31 back, all within 0.001. The other 8 (SD 2) stayed blank:
   the longer walks meet failed optimisations there and give finite wrong values (1.3 to 2.5
   for -0.3 to 0.3), which do not agree with each other. This is M2, reached in a toy model.
+
+## For the new engine (#300)
+
+1. **Blank Dirichlet residuals.** RTMB loses a residual when only its unused mean integral
+   fails. Longer walks on the logit scale until two agree within 1e-3, for the blank ones only,
+   gave back 23 of 31 (all within 0.001) and would tell outliers from failures. An engine that
+   does not compute the mean needs no cure.
+2. **M2, a failed inner optimisation inside a walk.** RTMB drops the point but integrates up to it: a
+   finite wrong value, with nothing in the result that shows it. Reached in a toy model
+   (Dirichlet, SD 2 on the logit): single longer walks gave 1.3 to 2.5 where the exact values are
+   -0.3 to 0.3. The rule that two walks must agree rejected all 8. The count
+   walks have no such rule; never seen in an opal model (0 of 1248 walks). The new engine should
+   stop at a NaN in the walk and say so.
 
 ## Time
 

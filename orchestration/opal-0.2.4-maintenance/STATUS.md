@@ -264,6 +264,8 @@ Points for the reviewer: (a) the index call keeps RTMB's default first and repea
 **DECISION: a blank Dirichlet residual is not called an extreme outlier**, but "could not be calculated: an extreme outlier, or a failure of the integration", because the two cannot be told apart. Permanent home: help of `opal_osa()`.
 For the new engine (#300 / the issue): Dirichlet by longer walks until two agree (23 of 31 blanks recovered, errors below 0.001); a failed inner optimisation inside a walk is reachable in a small model (1.3 for -0.34).
 
+**2026-12-24: 0e4240d7 (local): new reason for blank Dirichlet residuals.** Draft of the second Gemini prompt written (`release/gemini-review-prompt-393b.md`, @HEAD@ to fill). Open: reviewer, suite on the final head.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

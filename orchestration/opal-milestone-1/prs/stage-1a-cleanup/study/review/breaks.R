@@ -45,3 +45,10 @@ breaks$c2[[2]]$old <- 'if (identical(context, "fit")) {\n    .opal_condition("co
 breaks$c2[[2]]$new <- 'warningCondition(text, class = if (identical(context, "fit")) "opal_converged_at_bounds" else "opal_posterior_at_bounds", call = NULL)'
 breaks$c2 <- breaks$c2[2]
 breaks$s8 <- list(b("opal-lifecycle.R", ".opal_attach_fit", "\n  x <- opal_build(x)\n", "\n  if (is.null(x$build)) stop('unbuilt')\n", 2L))
+late <- 'counts <- Map(`*`, p, field("n")); late <- stats::ave(seq_along(p), field("fishery"), FUN = seq_along) > 5; counts[late] <- lapply(counts[late], `*`, 0)'
+breaks$t10 <- list(b(C_, ".opal_truncate_warning_stored", 'counts <- Map(`*`, p, field("n"))', late))
+breaks$n1 <- list(b(L_, ".opal_prepare_quietly", "on.exit(options(old))", 'on.exit(options(old["opal.dm_report_fisheries"]))'))
+breaks$n2 <- list(b(L_, ".opal_prepare_quietly", "on.exit(options(old))", "on.exit(options(Filter(Negate(is.null), old)))"))
+breaks$n3 <- list(b(O_, ".opal_start_findings", "NA_real_ else max(v))", "NA_real_ else mean(v))"))
+breaks$n4 <- list(b(O_, ".opal_start_findings", "total <- apply(per_fleet, 1:2, sum)", "total <- apply(per_fleet[, , 1:8, drop = FALSE], 1:2, sum)"))
+breaks$n5 <- list(b(O_, ".opal_start_findings", "(over[1] - 1L) * n_season + over[2]", "over[1] + (over[2] - 1L) * dim(hrate)[1]"))

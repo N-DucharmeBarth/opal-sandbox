@@ -31,3 +31,5 @@ Opakapaka quickstart, stopped after n iterations; distance = largest Newton step
 | with Newton steps | 9e-12 | passes | 1e-13 | 1 |
 
 The gradient alone is a poor guide: the default fit fails the check although its standard errors are right. The distance needs no second Hessian.
+
+**Decided by the user 2026-12-24:** no standard errors when the estimated distance is more than 0.1 standard errors, with a message to continue the fit; 0.1 is a starting point, to be tested on the other models first. Estimated against true distance on the quickstart: 13 and 8, 1.7 and 4, then equal (0.086, 0.0076, 0.00014, 0.00005).

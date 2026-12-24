@@ -1162,3 +1162,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 08:08Z USER: get_par_table() is removed in 0.3.0 (very few users besides the developers). In issue draft 43.
 - 2026-12-24 USER posted #398 (parameter table and fit report, stage 1b).
 - 2026-12-24 08:20Z USER pasted the Gemini review of #388 (2 blocking, 6 should-fix, 4 nits, 5 questions). Saved and triaged: accepted but N4; Q1 (standard errors away from the optimum) measured, goes to the user. Sent to the worker with the rebase on dev abd9c282.
+- 2026-12-24 08:35Z USER: #388 also blanks standard errors when the fit stopped more than 0.1 standard errors short of its optimum (estimated by one Newton step); 0.1 as the starting point, tested on the other models. Sent to the worker.

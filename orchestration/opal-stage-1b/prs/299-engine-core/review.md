@@ -150,3 +150,57 @@ The extended suite, R CMD check, `document()`, the memory and timing cases, buil
 **Later issues:** the row of #301 in section 12 names `.opal_engine_one_biology()` and `.opal_engine_spawning_message()`; #351, #305/#384 and stages 7 and 11a have their rows.
 
 **Tests run at this head:** `spec-299`, `spec-298-tables`, `engine-walk`, `-removal`, `-curves` and `-inputs`: 203 tests, no failure. Not run by me: the extended suite, R CMD check, captures, memory and timing.
+
+## Penalty on lost catch (`tmp-299-lost-catch`, f0ec2099)
+
+**No must-fix. One design point to decide before merging (L1), three should-fix. The log form is right; the code does what the brief says.**
+
+**To decide**
+
+* **L1. When the catch is also more than the fish that the fleet can reach, hiding from the fish is cheaper than facing the penalty on the rate.** That penalty reads `hmax`, which has the 1e-6 in it: `hmax` = C sel / (V + 1e-6), so it falls to 0 as V does. The two terms then pull in opposite directions, and the total has a minimum off the fish. Flat selectivity s, 100 fish:
+
+  | Catch | Penalty at s = 1 | Smallest penalty | at s | d penalty / d log s at 1e-8 |
+  |---|---|---|---|---|
+  | 50 | 0 | 0 | 1 | -693 (pushes back) |
+  | 120 | 40 | 18 | 1e-7 | -693 |
+  | 300 | 4,004 | 731 | 1e-8 | +58 (pushes away) |
+  | 1,000 | 81,018 | 3,575 | 2e-9 | +19,300 (pushes away) |
+
+  So the condition "a gradient that pushes the selectivity back" holds only where the catch is below about the fish present. At 1e-9 it does push back in all four. It happens in fits: a small model (20 ages, one fleet, a composition, `nlminb()`, 100 starts with 0 < V < 1e-6) with a catch of 1,000 from a biomass of 11,694, where only a curve on the oldest ages meets too few fish:
+
+  | Starts that take the catch | Without the term | Now | With the change below |
+  |---|---|---|---|
+  | logistic | 46 | 95 | 100 |
+  | double Richards | 54 | 86 | 95 |
+
+  The five logistic starts that fail are reported as converged, take half of the catch and are 510 units worse than the best.
+
+  **Proposal:** under the default preset the rate penalty reads the rate that would take the *whole* catch, `max(sum_r(C[r] sel[r] / (V[r] + 1e-24)))`, and the cap keeps reading `hmax`. This demand does not depend on the height of the curve, so only the new term acts on the height and always pushes back. For V of 1 or more the demand changes by 1e-6 relative at most, and only matters where the rate penalty already acts. I tried it only in the small model above; bundled models, a stock at V near 0 (the demand can then be far larger than now) and tape cost still need a check. The alternative is to accept the limit and state it in R29. Either way the present term is much better than none.
+
+**Should-fix**
+
+* **L2. No test notices the cap's `eps` in the new term** (`cap_eps` for `catch_penalty_eps`): both are 0.001. #351 will vary them separately, so one case with two values is needed, as "R29: the engine takes each eps from the options" has for the rate.
+* **L3. No test checks `lost_catch_penalty` by fleet.** Reporting the first fleet's value for every fleet passes all tests. One event with two fleets, one of which finds its catch, would do.
+* **L4. The starts that still fail are in `STATUS.md` only.** `pr-draft.md` says that with 1e-24 all double Richards starts converge; that is the 150 with V exactly 0. Of the 150 with a tiny V above 0, 6 do not take the catch. Say so in `pr-draft.md` and `notes.md`.
+
+**The four questions**
+
+* **(a) By share, whatever the size of the catch: right.** A curve that finds no fish is wrong for a small fleet too, and a charge by size would leave small fleets free to drift. The charge is mild where little is lost: 1e-9 for a share of 2e-6, about 0.1 for 1%, 11 for 10%. It depends on the unit only through the 1e-6, as the lost catch itself does.
+* **(b) A collapsed stock: nothing is charged twice.** With one selectivity of 1 for all fleets, -log(share taken) = L - log(cap) held to rounding in every event I ran, and each factor is charged once. The new term is also negligible there: with B0 cut until V is about 1e-3, the rate penalty is 1e11 to 1e13 and the new term 1e-5 to 1e-3; at a B0 of 1e-6 they are 1e18 and at most 3,050. With several fleets each pays its own term, though the cause is one, which does not matter at that size.
+* **(c) The six double Richards starts: reproduced, and it does not matter for this term.** They end on curves with one or two ages and a height of about 1e-8: the descending limb starts right behind the ascending one, and this form is not scaled to a maximum of 1. V is 4e-6 and 79% to 81% of the catch is taken (penalty 42 to 56). There the push of the penalty is balanced by the composition term: a curve wider by a factor of e takes the catch but has an objective above 2,400 against 750 to 1,060, and the optimiser does not cross that. These points are 500 to 810 worse than the best fit, and the message of R53 names the fleet. They come from the form and the start, not from the guard. My proposal in L1 does not change them.
+* **(d) Size and random effects.** The term reaches 1.7e6 at V = 0, and about 2 x 2,300 x L per factor of 10 in selectivity, so it outweighs any likelihood (thousands) until the fleet finds its fish; near the solution it is 0. In a model with recruitment as a random effect, the inner optimisation first pays with recruitment: at a selectivity moved off the fish it ends at deviations of up to 57, against 0.01 without the term. All values and gradients were finite, and the fits from six starts (selectivity 0 to 16 SD too far right), penalised and Laplace, all reached the same optimum as without the term, with no warning and 56 to 73 evaluations against 38 to 59. An index does the same to the deviations in the old code (20 at a shift of 6). One small model with five deviations; no larger one was run.
+
+**Checked with my own implementation**
+
+* 300 random models with selectivities scaled down by up to 1e-300 and some catches of 0: penalty, term per fleet and catch taken agree to 4e-14; the term acts in 100, both losses in 18, several partitions in 66. No legacy model has it.
+* Gradient of the penalty in the model's parameters: 20 models agree with central differences to their precision. Gradient in the selectivity, two fleets (weight and numbers), two partitions, 1e-6 to 1e-30: equal to my formula to 2e-13.
+* V about the limit: exactly 0 at 1 - 1e-9 and above; 2.5e-22 at 1 - 1e-6.
+* The four bundled models under the default preset, term on and off, at two points: values and gradients bit-identical. The smallest V of a fleet with catch is 1,002.
+
+**Conditions of the decision:** no change for a model that takes its catch: yes. Smooth: yes; the second derivative jumps at the limit by a negligible amount. Pushes back at 1e-9: yes, except for L1. Not counted twice: yes. Legacy unchanged: yes. Reported: yes.
+
+**Tests:** 19 errors, one at a time, against `spec-299-(lost|cap)` and `engine-(walk|removal)`: 17 noticed, L2 and L3 not. Noticed: share instead of log; no limit; another limit; no `max(0, )`; not squared; guard 1e-30 and 1e-20; catch 0 charged; legacy charged; first fleet only; left out of the total; one V for all fleets; V after the removal; the 1e-6 counted in V; the cap charged again; weighted by catch; first partition only.
+
+**The change of 6985d453's series since my fix check** (F1, F2) is right: `B0`, `alpha` and `beta` may be left out, are then not in the output, and both documents say it.
+
+Not run: the extended suite, R CMD check, captures, the tape cost, MCMC.

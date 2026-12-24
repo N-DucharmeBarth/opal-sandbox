@@ -20,7 +20,7 @@ Setup (the same in both shells):
   git remote add fork https://github.com/N-DucharmeBarth/opal
   git fetch fork 298-engine-inputs 298-engine-records
   git checkout fork/298-engine-records
-  git rev-parse HEAD             # must be 16e32a2c; stop and say so if it is not
+  git rev-parse HEAD             # must be 6a66c6ee; stop and say so if it is not
   git diff fb360819...HEAD       # issue #298, part 2; fb360819 is part 1, that it is stacked on
 
 If packages are missing, restore the project's library as .github/CONTRIBUTING.md describes.
@@ -29,10 +29,10 @@ Run the tests of the change (a few minutes). Set NOT_CRAN, because the tests tha
 
 PowerShell:
   $env:NOT_CRAN = "true"
-  & $rscript -e "testthat::test_local(filter = '^(engine-inputs|engine-records|spec-298-state|length-grid|opal-setup|opal-setup-catalogue|opal-config|opal-legacy)$')"
+  & $rscript -e "testthat::test_local(filter = '^(engine-inputs|engine-records|spec-298-state|spec-298-records|length-grid|opal-setup|opal-setup-catalogue|opal-config|opal-legacy)$')"
 
 Git Bash:
-  NOT_CRAN=true "$RSCRIPT" -e "testthat::test_local(filter = '^(engine-inputs|engine-records|spec-298-state|length-grid|opal-setup|opal-setup-catalogue|opal-config|opal-legacy)\$')"
+  NOT_CRAN=true "$RSCRIPT" -e "testthat::test_local(filter = '^(engine-inputs|engine-records|spec-298-state|spec-298-records|length-grid|opal-setup|opal-setup-catalogue|opal-config|opal-legacy)\$')"
 
 Read the diff in full and reproduce any claim you make. To compare behaviour with the version before the change, make a second folder with `git worktree add ../opal-before-298 fb360819` and load each with `pkgload::load_all()` in its own R process.
 
@@ -40,8 +40,9 @@ What the PR does:
 * `.opal_engine_inputs()` also returns the tables of time and data (new file R/engine-records.R): events, removals, settlement, deviation_map, accumulators, index_records, index_obs, composition_records, comp_obs, schemes. dev/ENGINE-SPEC.md sections 3.1, 3.2, 3.4, 6 and 7 describe them.
 * `opal_setup()` makes them for every configuration, so that errors come at setup, and does not store them.
 * Model years that do not start in January take annual data rows (`stage_year_start` is gone).
-* Weight compositions without the weight_bin_* settings pass setup with `inputs` NULL; `opal_obj()` stops with the reason.
+* Under the default preset, weight compositions without the weight_bin_* settings pass setup with `inputs` NULL; `opal_obj()` stops with the reason.
 * New conditions: `setup_catch_interval`, `setup_composition_snapshot` (dev/CONFIG-SPEC.md 9.4).
+* `opal_config()` warns when the catch covers only part of the first or last model year that it took from the data (`config_years_incomplete`). It changes no default.
 * The 0.2.0 adapter no longer repeats the structure check that `opal_setup()` makes first.
 * Models still run on the 0.2.0 engine. Engine inputs, messages, objective and gradient of every model that ran before should be the same.
 
@@ -58,6 +59,11 @@ Intended design decisions (do not report them as bugs, but do report code that d
 10. `creep_step` counts in order of time, also for imported models (a question for the maintainer, before #301).
 11. The deviation map is the identity until #361. Bias adjustment without a row is 1 for recruitment.
 12. The items on the state tables in the review of part 1 (K multipliers, catchability_unit, priors of shared values) are settled.
+13. `config_years_incomplete`: a month counts when at least half of the model years with catch have catch in it, so a closed season gives no warning. Whether incomplete years stay in by default is a question for the maintainer.
+14. `creep_step` follows the midpoints of the rows. The 0.2.0 inputs can have another order within a step and stay as they are until #301.
+15. The builder keeps catch_method "pope" at fraction 0 until stage 6; setup refuses it.
+
+Already found and fixed (do not repeat): creep_step out of time order within a step; a legacy-preset model with weight compositions and no weight grid that passed setup; no word about incomplete model years.
 
 Review areas (examples, not a checklist):
 1. Changed behaviour: any configuration whose 0.2.0 inputs, messages, objective or errors differ from fb360819, apart from the changes above. Also: can a configuration with a broken structure now reach the adapter?

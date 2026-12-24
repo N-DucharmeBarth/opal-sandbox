@@ -23,6 +23,17 @@ Branch `298-engine-records` (fork), built on part 1 at fb123e17, rebased on fb36
 * Spawning and settlement are at fraction 1; setup refuses other times until stage 7. The times of `"pope"` come with that method (stage 6).
 * `min_size` above `max_size` is now an error for weight compositions without a weight grid too.
 
+## After the review (`review.md`, `fix-brief.md`)
+
+* **Incomplete model years** (`config_years_incomplete`). The brief says "all months" of the year. Built a little narrower: a month counts when at least half of the model years with catch have catch in it. Read literally, a fishery that is open from April to September would get the warning in every model. Rows with value 0 cover their months.
+  * The remedy names the nearest model year inside that has catch. If there is none, the text says to add the catch or give the years.
+  * A last model year that only an index or a composition reaches gives the warning too ("0 of the 12 months").
+  * **Who gets it now:** no bundled data set (`io_yft_obs`, and the data of Opakapaka, `opal_baseline` and WCPO bigeye given to `opal_config()`), no article and no help example. Imports never do. Of the two sandbox models, albacore M3 would, for 1954, if its data were given to `opal_config()` without `first_year` (3 of 8 fishing months); its script gives the years. Swordfish B7 would not.
+* **`creep_step`** is in order of the rows' midpoints. Rows with the same midpoint are ordered by month, then season.
+* **`"pope"`:** `ENGINE-SPEC.md` R12 and `CONFIG-SPEC.md` 5.4 now say that the builder follows it from stage 6 on.
+* **Spec tests:** four tests of `tmp-298-spec-tests` are in `test-spec-298-records.R`, unchanged, with the helpers they need. The creep test has a second one beside it, with the reviewer's two examples. It fails without the fix.
+* **For the user, still open:** whether incomplete model years stay in by default (review, design question 1).
+
 ## The warning `setup_truncate_tails` (PR 386)
 
 * **Does its text still fit?** Yes, until #301. Setup builds the new tables too, but `opal_obj()` runs on 0.2.0's inputs, where `"truncate"` treats data and prediction differently under both presets.
@@ -34,9 +45,7 @@ Branch `298-engine-records` (fork), built on part 1 at fb123e17, rebased on fb36
 
 ## Allocation
 
-`opaka_setup` had 0.67 MB left. The new tables cost about 1.7 MB. The largest single cost in setup was `.opal_config_check()`, 1.5 MB, which ran twice on the same configuration: once in setup's structure phase and again at the start of the adapter. The adapter's call is gone (nothing else calls the adapter). Result, by the memory case on the new base: 15.91 MB, 1.090 times the baseline, against 15.65 MB for part 1 and 15.48 MB for `dev` 59bd47ab. The gate is 16.06 MB.
-
-**0.15 MB is left.** #379 and #299 to #301 also touch setup, so one of them will probably need a new baseline or a saving. #301 gives much back: the 0.2.0 inputs go.
+`opaka_setup` had 0.67 MB left. The new tables cost about 1.7 MB. The largest single cost in setup was `.opal_config_check()`, 1.5 MB, which ran twice on the same configuration: once in setup's structure phase and again at the start of the adapter. The adapter's call is gone (nothing else calls the adapter). Result at 16e32a2c, by the memory case: 15.91 MB, 1.090 times the baseline. After the review the composition samples by step are made once: **15.73 MB, 1.077 times the baseline** (part 1: 15.65 MB, `dev` 59bd47ab: 15.48 MB). The gate is 16.06 MB, so 0.33 MB is left. #301 gives much back: the 0.2.0 inputs go.
 
 ## For other issues
 
@@ -44,7 +53,7 @@ Branch `298-engine-records` (fork), built on part 1 at fb123e17, rebased on fb36
 * **#300:** `index_records$creep`, `hyperstability` and `extra_sd` are NA when the model has no such row; creep then means 0. `n` and `comp_obs` already follow the tails rule.
 * **#301:** the warning about `"truncate"` (above); remove the handler around `.opal_engine_inputs()` in `opal_setup()` that leaves out `setup_composition_snapshot`, and `.opal_adapter_limits()`.
 * **#361:** `.opal_engine_settlement()` and `.opal_engine_deviation_map()` are called by `.opal_engine_map_constants()`, so they are made again when the map changes.
-* **ENGINE-SPEC (item 6 of the brief):** the text for #380 and #377 is not in the branch yet. The documentation commit has only the columns of the record tables.
+* **ENGINE-SPEC (item 6 of the brief):** the orchestrator's text for #377, #380 and #384 is in the branch (44f28dc9).
 
 ## Outside the package tests
 

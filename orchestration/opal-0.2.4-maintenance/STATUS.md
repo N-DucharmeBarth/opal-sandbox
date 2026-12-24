@@ -238,6 +238,8 @@
 
 * 2026-12-24: #393, how wrong today: Dirichlet-multinomial 344 of 454, Dirichlet 460 of 504, multinomial 19 of 476 (whole) and 182 of 476 (fractional) outside; `prs/osa-random-effects/how-wrong-today.md` replaces the first, too mild table. For the message to the parent with the head.
 
+**2026-12-24, #393: reviewer's go on 6d0d2710.** `prs/osa-random-effects/review.md`: no blocking finding; no residual outside its exact range in any realistic case, nothing else changes. Sent to the worker: help and reason for Dirichlet bins with almost no expected share (M1), limits and times in the notes, one more expectation. For the new engine's issue: a failed inner optimisation inside the walk would give a finite wrong value (M2, never seen in an opal model); `parallel = TRUE`. "Since 0.2.0" in the issue text corrected to 0.1.0.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

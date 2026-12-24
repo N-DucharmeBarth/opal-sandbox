@@ -1,6 +1,6 @@
 # opal_osa() gives wrong composition residuals for fits with random effects
 
-Found 2026-12-24 in the stage 1a clean-up and reproduced separately. In every version since 0.2.0, `dev` and 0.2.4 included.
+Found 2026-12-24 in the stage 1a clean-up and reproduced separately. In every version since 0.1.0, `dev` and 0.2.4 included.
 
 ## What happens
 

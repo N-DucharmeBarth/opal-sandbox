@@ -1,6 +1,6 @@
 # OSA residuals of compositions in fits with random effects (0.2.x)
 
-**Defect** (`issue.md`; scripts beside it): `opal_osa()` calls `RTMB::oneStepPredict()` with `range = c(0, Inf)` for count compositions, and `.opal_ddirmult()` gives a density to counts above the fish that are left. Dirichlet-multinomial residuals are wrong without any warning, multinomial ones partly blank. In every version since 0.2.0.
+**Defect** (`issue.md`; scripts beside it): `opal_osa()` calls `RTMB::oneStepPredict()` with `range = c(0, Inf)` for count compositions, and `.opal_ddirmult()` gives a density to counts above the fish that are left. Dirichlet-multinomial residuals are wrong without any warning, multinomial ones partly blank. In every version since 0.1.0.
 
 **Affected:** only residuals of length and weight compositions in fits with random effects. Not fits, estimates, standard errors, fixed-effect residuals or index residuals: these must stay bit-identical.
 

@@ -33,7 +33,7 @@ One model, the refined model of `io-yft-new-interface`, is fitted with penalised
 
 * sigma_R has no default prior, and estimating it needs one. The fits use a lognormal prior, centre 0.6 and SD 1 on the log scale. It moves sigma_R by 0.06 standard errors and B0 and depletion by less than 0.01.
 
-**Found on the way, not fixed here**: `opal_mcmc()` starts the chains in the wrong place when the object has bounds, which is the default (issue draft 44). The fits here use no bounds.
+**Found on the way, not fixed here**: `opal_mcmc()` starts the chains in the wrong place when the object has bounds, which is the default (`issue-draft-mcmc-starts.md`). The fits here use no bounds.
 
 NEWS entry (Internal):
 
@@ -48,7 +48,7 @@ Test-time rationale: none needed; the new file takes under 60 s and runs only wi
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (@CHECK@)
+- [x] `devtools::check()` passes locally (run as `R CMD check` with `NOT_CRAN=true`, without vignettes, manual and the other extended tests: no errors or warnings, 0 test failures; 2 NOTEs, none from files of this PR)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no output changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed (none changed)

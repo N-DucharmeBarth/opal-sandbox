@@ -4,7 +4,7 @@ Found in #340 on `dev` abd9c282 (SparseNUTS 1.0.2, StanEstimators 0.4.0). Relate
 
 ## What happens
 
-With its defaults (`metric = "stan"`, `init = "auto"`) `opal_mcmc()` passes the object's finite bounds to the sampler. With bounds, SparseNUTS and StanEstimators read the starting values on the unbounded (logit) scale. `opal_mcmc()` passes them on the parameter's own scale.
+With its defaults (`metric = "stan"`, `init = "auto"`) `opal_mcmc()` passes the object's finite bounds to the sampler. With bounds, SparseNUTS and StanEstimators read the starting values on the unbounded (logit) scale. `opal_mcmc()` passes them on the parameter's own scale. Starting values that you give with `init` are read the same way.
 
 In the Indian Ocean yellowfin model log B0 is 15.30 with bounds 0 and 22. The chains started at 22 × plogis(15.30) = 21.999995, a B0 of about 3.6 billion t. In a run of 4 chains with 300 iterations each, none reached the posterior. Without bounds, the same model and metric converge (R-hat at most 1.003 for the main quantities).
 
@@ -21,28 +21,41 @@ first <- function(...) sample_snuts(obj, metric = "stan", init = "last.par.best"
 first(lower = c(0, 0), upper = c(22, 22))  # both about 21.99999
 ```
 
-The size of the error depends on the bounds and the value. Starting values given with `init` are read the same way.
+## What it does to your results
 
-Runs that converged are not affected: the start only matters until the chain finds the posterior. A small model did so within 200 warm-up iterations and gave the right mean and SD. Other runs can fail or need a longer warm-up, so check the convergence diagnostics.
+* The chains start far from the fit, and all at the same place. How far depends on the value and its bounds.
+* A long enough warm-up can recover: the small example does within 200 iterations. Until then the draws are not from the posterior.
+* **`opal_check()` caught the run that never arrived.** On the yellowfin run (150 warm-up iterations, 150 draws per chain) its MCMC check fails: R-hat of log B0 is 2.7 and its effective sample size 5. The chains leave the bound at different times, which R-hat sees. This is one run. That run was made with `check = FALSE`, and the check was applied to it afterwards.
+* Where a run passes the check, the start has probably only cost warm-up time. That was not tested in general, so use a long warm-up or the workaround.
+* opal's stored posteriors were checked separately and are fine: `assessment_example.rds` was made with the default metric and bounds, and passes its checks; `mcmc_fit.rds` and `opaka_mcmc_fit.rds` used the dense metric, which is not affected.
 
-## Stored posteriors in the package
+## Workaround
 
-`assessment_example.rds` was made with these defaults; it converged and passes its checks. `mcmc_fit.rds` and `opaka_mcmc_fit.rds` used the dense metric and start correctly.
+Remove the bounds and give the fitted values as starting values, in one call:
 
-## What does not fix it
+```r
+b <- x$bounds
+b$lower[] <- -Inf
+b$upper[] <- Inf
+free <- opal_update(x, bounds = b, parameters = x$fit$parameters)
+free <- opal_mcmc(free)
+```
 
-Converting the starts with `qlogis((p - lower) / (upper - lower))` works in the small model, but not in the yellowfin model: StanEstimators also evaluates the model at the values as they are, which gives NaN there, and the run stops.
+* `parameters` matters: changing the bounds drops the stored fit, and without it the chains start at the configured starting values. Keep `x`, which still has the fit.
+* Every free parameter needs a proper prior. opal's defaults give one to all but sigma_R.
+* Checked on the penalised yellowfin fit: two chains start at a log B0 of 15.20 and 15.22 (fitted 15.21), against 21.99999 with bounds and 15.96 when only the bounds are changed.
 
-## Proposal
+## Options for a repair
 
-1. `opal_mcmc()` samples without bounds (#365), which needs a proper prior on every free parameter; or it refuses finite bounds until the packages are fixed.
-2. A test that the first draw of a short chain is near the start.
-3. Find out whether the MCMC check of `opal_check()` always notices a run in which every chain starts at the same bound and never reaches the posterior.
-4. Report it to SparseNUTS (starting values with bounds).
+1. **`opal_mcmc()` samples without bounds** (#365) and keeps the fitted values as starts. Simplest, and the priors already limit the parameters. It must stop, or say so, when a free parameter has no prior. Draws can lie outside the optimiser's bounds. *Proposed.*
+2. **Convert the starts to the logit scale.** Works in the small example but not in the yellowfin model: StanEstimators also evaluates the model at the values as they are, which gives NaN there, and the run stops. Needs a change in that package.
+3. **Refuse finite bounds** with the metric `"stan"` until the packages are fixed. Safe, but the default call then fails.
+
+In every case, report it to SparseNUTS.
 
 ## Acceptance
 
-* The first draws of a model with bounds are near its fitted values.
-* So are the first draws for starting values given with `init`.
+* The first draws of a model with bounds are near its fitted values, or near the values given with `init`, in a test that fails on today's code.
+* The help of `opal_mcmc()` says what happens to bounds.
 
-Known problem in the release notes of 0.2.4.
+Listed as a known problem in the release notes of 0.2.4.

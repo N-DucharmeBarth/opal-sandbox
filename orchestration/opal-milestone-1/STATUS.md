@@ -1130,3 +1130,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 04:12Z #379 ready: 379-silent-changes moved to 3463337b (from 8c6d7bfc; same as tmp-379-on-dev), last diff read, PR text completed. open-pr.sh 379 for the user on return; then rebase of 320-article-named-outputs with the second pass.
 - 2026-12-24 04:15Z #388 worker reported done at 7da99553, without the review's findings (sent while it was finishing); sent again with a confirmation asked. Not ready.
 - 2026-12-24 04:18Z Credit branch ready: credit-borrowed-work 4d81d230, whole diff read: comments and text only. For the user on return: open-pr.sh credit, after confirming the Opakapaka sentence.
+- 2026-12-24 USER confirmed the Opakapaka sentence (research model, not used for management). Credit PR can be opened as it is.

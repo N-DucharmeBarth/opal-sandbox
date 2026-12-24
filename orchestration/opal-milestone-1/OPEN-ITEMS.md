@@ -33,7 +33,7 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 | Engine report and shared document repeat the wrong #364 attribution and have a stray comma in the intro | `engine-study-plan.md`, Claude Doc | both corrected |
 | Board dates of #340 (reference fits by 12 February, before #309) | `schedule/dates.tsv` changed | `set-dates.sh` run by the user |
 | Fork: 118 merged branches to delete (`schedule/delete-merged-branches.sh`, checks each branch is unchanged); the unmerged finished `tmp-*` branches after a look at what later stages can reuse (engine prototypes, study branches) | `schedule/merged-fork-branches.tsv` | run by the user (fork login) at the close of stage 1a |
-| Credits: branch ready (4d81d230, `open-pr.sh credit`); the user confirms the Opakapaka wording and says which design ideas came from WHAM, SPoRC and CASAL2 (not blocking); documentation PR for the clear cases (branch `credit-borrowed-work`) | `prs/credit-audit/brief.md` | merged |
+| Credits: branch ready (4d81d230, `open-pr.sh credit`); Opakapaka wording confirmed by the user 2026-12-24; the user says some time which design ideas came from WHAM, SPoRC and CASAL2 (not blocking); documentation PR for the clear cases (branch `credit-borrowed-work`) | `prs/credit-audit/brief.md` | merged |
 | Credits, rest of group B (code that the new engine replaces, and design elements): sources written with #299 to #306 | `prs/credit-audit/inventory.md` | each row credited or found to be opal's own |
 | SS3 converter and its guide say that opal's Dirichlet-multinomial has its constant on the predictions only | with #300 | in the guide |
 

@@ -44,13 +44,16 @@ bounds, until the parameter is fixed and the model refitted.
 ## Numerical impact
 
 Reported standard errors only; no fit, estimate or objective changes.
+Standard errors of good fits also change slightly, because `opal_estimates()`
+now computes them from the exact Hessian: new over old is 0.9999 to 1.004 on
+the quickstart.
 
 - [ ] No change to model output
 - [x] Changes model output (described above)
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally
+- [ ] `devtools::check()` passes locally (not run; `R CMD check` was, without vignettes)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (only reported standard errors change; no golden output holds them)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed

@@ -90,7 +90,6 @@ optimum. "Pushed off" adds `sd * N(0,1)` to the stored estimates (seed 1).
 | epo-bet O1 pushed off (0.02 / 0.1) | 189, 143 of 214 | 0.93 (0.15-10) 12%; 0.66 (0.22-2.7) 62% |
 | exactly flat parameter, quickstart without the selectivity prior (8 states) | 0 of 128 | - |
 | stored non-PD fits: epo-bet O2 (the issue's), npo-bsh O2, npo-swo O2 (4 at bounds) | 0 of 262, 108, 92 | - |
-| for contrast: parameter at a bound, Hessian PD | all finite | 1.00 (0.96-1.03) 0% |
 
 Partly finite values appeared far from convergence (largest gradient 360 or
 more) and in one stored fit: npo-swo sexavg O2 (88 of 92 finite, not PD, at

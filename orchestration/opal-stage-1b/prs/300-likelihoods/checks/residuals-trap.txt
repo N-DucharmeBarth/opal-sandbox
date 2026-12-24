@@ -1,0 +1,4 @@
+index, without the indicator: 0.5576368 0.7773159 
+index, with it:               0 0 
+counts, upper ends of the ranges without it: 0.8501407 1 
+counts, with it:                             0.75 0.5 

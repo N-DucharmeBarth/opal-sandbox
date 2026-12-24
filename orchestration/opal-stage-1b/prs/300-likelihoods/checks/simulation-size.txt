@@ -1,0 +1,7 @@
+fit leaves the random number state alone: TRUE 
+value and gradient after 50 simulations: TRUE ; of a new build: TRUE 
+same seed, same data: TRUE 
+the same inside a call with an unused argument `z`: TRUE ; `y`: FALSE 
+multinomial n = 2.4: exact probabilities sum to 1.000000; 16 outcomes, chi-square p = 0.86; largest difference 0.0026; mean size 2.39945; sizes 2, 3
+dm          n = 2.4: exact probabilities sum to 1.000000; 16 outcomes, chi-square p = 0.39; largest difference 0.0028; mean size 2.4019; sizes 2, 3
+multinomial n = 0.3: exact probabilities sum to 1.000000; 4 outcomes, chi-square p = 0.18; largest difference 0.0048; mean size 0.304775; sizes 0, 1

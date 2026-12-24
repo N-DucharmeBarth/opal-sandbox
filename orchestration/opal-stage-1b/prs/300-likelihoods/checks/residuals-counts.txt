@@ -1,0 +1,4 @@
+multinomial  sum over all counts  19 samples, largest error of a range end 0.00079
+multinomial  walk outward         19 samples, largest error of a range end 0.00079
+dm           sum over all counts  19 samples, largest error of a range end 0.0015
+dm           walk outward         19 samples, largest error of a range end 0.0015

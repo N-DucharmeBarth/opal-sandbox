@@ -1,0 +1,7 @@
+add_to_comp 0.001 : best concentration 315 
+add_to_comp 1e-05 : best concentration 81 
+add_to_comp 1e-08 : best concentration 37 
+last two bins pooled: 1454 
+residual of an empty bin, share 1e-8 expected and put in, concentration 100: 4.2 
+index, SD 0.2, deviation 0.4: 2 and 1 
+multinomial, 30 of 100 fish where 20 are expected: 2.5 and 1.25 

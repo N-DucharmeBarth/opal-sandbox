@@ -1,6 +1,6 @@
 # #300 likelihoods: design note (2026-12-24)
 
-No package code exists for this yet. "Spec" is `dev/ENGINE-SPEC.md` at `299-engine-core` (6985d453); R numbers are its rules. A claim is marked **[ran]** (checked by me today, R 4.6.2, RTMB 2.0, TMB 1.9.25, RTMBdist 1.2.1), **[recorded]** (measured by others, in the job folders) or **[proposed]**; everything else was read in the spec or the code. Sections 1, 2 and 10 need no R.
+No package code exists for this yet. "Spec" is `dev/ENGINE-SPEC.md` at `299-engine-core` (6985d453); R numbers are its rules. A claim is marked **[ran: name]** (checked by me on 2026-12-24 with R 4.6.2, RTMB 2.0, TMB 1.9.25, RTMBdist 1.2.1; the script is `checks/name.R` beside this note, its output `checks/name.txt`, and `checks/run.R` reruns all), **[recorded]** (measured by others, in the job folders) or **[proposed]**; everything else was read in the spec or the code. Sections 1, 2 and 10 need no R.
 
 Words used: *n* is the sample size the likelihood uses, after `n_cap` and `var_adjust`; it is rarely a whole number. *a* is `add_to_comp`. *theta* is the overdispersion parameter of the Dirichlet and the Dirichlet-multinomial (DM). A *residual* is a one-step-ahead residual: where an observation falls in the distribution that the model gives it, given the observations before it, on the scale of a standard normal.
 
@@ -18,19 +18,21 @@ Words used: *n* is the sample size the likelihood uses, after `n_cap` and `var_a
 | Prior of a shared value | Default: once. Legacy: once per element for an imported model, once when the user's own verb shares it | 2026-12-22, -23 | R57 | Section 7, gap 1 |
 | Fixed deviations | They leave the penalty; tied ones count once. A deviation fixed at 0 has bias adjustment b = 0; fixed at another value it keeps its b; a profile does not change b | 2026-12-22 | R33, R35 (#361, after #300) | #300 has 0.2.0's density over all deviations until #361; b comes from the tables |
 | Weight of `log(sigma_r)` | The objective does not change; one optional function beside `opal_bias_adjust()` | 2026-12-23 | #377 | Nothing in the engine |
-| Residuals and simulated data | New rules under both presets: `floor(n + 0.5)` whole fish, largest remainders for residuals | 2026-12-22 | R7, R56 | No branch on the preset |
+| Residuals and simulated data | New rules under both presets: `floor(n + 0.5)` whole fish, largest remainders for residuals | 2026-12-22 | R7, R56 | No branch on the preset. Q2 proposes another size for simulation only |
 | Residual tests | Every count of small samples against its exact range; `method = "cdf"` is not used | 2026-12-24 | STATUS only | Sections 4 and 8 |
 | Statistics before speed | An optimised form equals the plain form | 2026-12-22 | R30, R55 | Plain forms first, kept in the tests |
 | Dirichlet with empty bins | **Open** | | 13.2 | Q1 |
 | n below 0.5; weights in simulation | **Open** | | 13.2 | Q2, Q3 |
 
-**Where the spec and the records differ, or something is missing.**
+**Where the spec and the records differ, or something is missing.** These five are corrected in ENGINE-SPEC in #300's documentation commit and listed one by one in its PR text.
 
 1. R7 says `oneStepPredict()` runs once for the whole-count cells and once for the Dirichlet cells, which get "proportions". The work on #393 shows more is needed: logits for the Dirichlet, a separate call for the index, and repeated longer calculations for outliers (section 4).
 2. The #300 row of section 12 lacks the decision of 2026-12-24 (exact ranges, no `cdf`). It names the help texts for `add_to_comp`, but not the converter notes, which R54 also gives to #300.
 3. R7 says the observations are marked "at the top of `engine()`". In #299 `.opal_engine()` marks nothing; the objective around it must, and it must evaluate the density of the deviations before it calls the walk (4.2).
 4. The review text behind Q1 wrote `tails = "pool"`. There is no such value. Pooling is `min_size` and `max_size` with `tails = "accumulate"`. It removes empty bins at the ends, but not in the middle.
 5. Section 13.2 asks what happens to n below 0.5 "with #363", and to weights "before #363". Both also decide what residuals are, which is #300. They are needed earlier than the spec says.
+
+One decided rule is not in the code yet: the prior of a shared value (R57; section 7, gap 1). It comes in #300's first commit and is named in the PR text, because #298 was reviewed without it.
 
 ## 2. Each term of the objective
 
@@ -66,8 +68,8 @@ With p the prediction, x the counts used (sum n), o the observed proportions:
 | Source | as in 0.2.0 (`sbt`); SS3 | Thorson et al. (2017); SS3 `Comp_logL_Dirichlet`; the form goes back to Candy (2008), as cited by later papers (not read) | 0.2.0; the plain Dirichlet density |
 
 * *theta* is estimated as `log theta`, bounds -9 to 9, prior lognormal with median 1 and SD 2 by default. The prior is evaluated on the log scale, as a normal, so no Jacobian belongs there.
-* *Constants* are all kept. **[ran]** On whole counts the DM equals `RTMBdist::ddirmult()` to 2e-12 for theta from 0.01 to e^9, both discrete forms sum to 1 over all samples of 3 fish in 3 bins, and the DM tends to the multinomial, constants included, as theta grows.
-* *When values can be compared.* The multinomial and the DM are comparable (AIC) when they see the same counts: whole fish, same n, same bins. With fractional n neither is a probability: over all real counts that sum to n, the two-bin multinomial formula integrates to 0.36 at n = 0.5, 0.81 at 2.5 and 0.99 at 10.5 **[ran]**. The value then serves for estimation, and the comparison is approximate, worst at small n. The Dirichlet is a density of proportions and is **not** comparable with the other two. Nor are two fits that differ in `n_cap`, `var_adjust`, `tails`, bins or `use`: the constants and the data change. Under the legacy preset the DM's data are rounded and the multinomial's are not. The help of `weights()` should say this in two sentences.
+* *Constants* are all kept. **[ran: densities]** On whole counts the DM equals `RTMBdist::ddirmult()` to 2e-12 for theta from 0.01 to e^9, both discrete forms sum to 1 over all samples of 3 fish in 3 bins, and the DM tends to the multinomial, constants included, as theta grows.
+* *When values can be compared.* The multinomial and the DM are comparable (AIC) when they see the same counts: whole fish, same n, same bins. With fractional n neither is a probability: over all real counts that sum to n, the two-bin multinomial formula integrates to 0.36 at n = 0.5, 0.81 at 2.5 and 0.99 at 10.5 **[ran: densities]**. The value then serves for estimation, and the comparison is approximate, worst at small n. The Dirichlet is a density of proportions and is **not** comparable with the other two. Nor are two fits that differ in `n_cap`, `var_adjust`, `tails`, bins or `use`: the constants and the data change. Under the legacy preset the DM's data are rounded and the multinomial's are not. The help of `weights()` should say this in two sentences.
 
 ### 2.3 Recruitment and initial-age deviations
 
@@ -116,7 +118,8 @@ The walk returns one total: the catch that cannot be taken, one term per removal
 | `simref` | `simulate()` | draws `size` whole fish, or proportions |
 | `osa` | residuals | product of the distributions of each bin given the bins before it |
 
-* **Marking.** `index_obs` and `comp_obs` are copied to local names and marked once each with `OBS()`, after the density of the deviations and before the walk. `OBS()` finds a vector by the name it is called with, so the call needs the bare name. Records then take their positions. **[ran]** One flat vector with multinomial and DM samples simulates correctly (whole fish, totals right, the simulated data follow the simulated deviations) and gives right residuals.
+* **Marking.** `index_obs` and `comp_obs` are copied to local names and marked once each with `OBS()`, after the density of the deviations and before the walk. `OBS()` finds a vector by the name it is called with, so the call needs the bare name. Records then take their positions. **[ran: simulation-mixed]** One flat vector with multinomial and DM samples simulates correctly (whole fish, totals right, the simulated data follow the simulated deviations) and gives right residuals.
+* **Names.** `simulate()` finds a marked vector by its name in *every* function that is running, and evaluates an unused argument of that name. In a function with an unused argument `y`, a model whose observations are called `y` gave other draws for the same seed **[ran: simulation-size]**. So the names `index_obs`, `comp_obs`, `rdev_y` and `init_rdev_a` are not used for arguments of functions that call `simulate()`.
 * **The bin-by-bin form** is written once, for whole counts (binomial, beta-binomial) and once for shares (beta). Fits without random effects use the same functions for their exact residuals, instead of 0.2.x's separate `.opal_composition_pit()`.
 * **Not taken from packages.** RTMB's multinomial takes the size of a residual sample from the sum of the counts. That sum moves while a count is varied, so the size is wrong; ours is fixed data. `RTMBdist::ddirmult()` has no residual form and refuses fractions.
 * **A user's own form (#384).** A likelihood entry in the form registry names one function with the arguments above, and states: the kind of data (whole counts, proportions, a continuous value), whether it has a theta, and whether empty cells contribute 0. The engine calls what the entry names. If the form has no residual branch, `opal_osa()` leaves those residuals blank and says why; if it has no simulation branch, `simulate()` stops and names it. #300 writes its three distributions as such entries. The way for users to register one comes later.
@@ -139,7 +142,7 @@ A count has a *range* of residuals, from the probability of fewer fish to that o
 
 Reasons:
 
-* **Not `cdf`.** With one random effect of SD 1, an exact residual of 0.5 comes out as **[ran]**:
+* **Not `cdf`.** With one random effect of SD 1, an exact residual of 0.5 comes out as **[ran: residuals-index]**:
 
 | Index SD | `oneStepGeneric` | `cdf` | same, effect enters by a curve: `oneStepGeneric` | `oneStepGaussianOffMode` | `cdf` |
 |---|---|---|---|---|---|
@@ -149,7 +152,7 @@ Reasons:
 | 2 | 0.50 | 0.50 | 0.51 | 0.51 | 0.49 |
 
   `oneStepGaussianOffMode` is fast and exact only while everything is normal. What remains in `oneStepGeneric` (0.45 for 0.50) is the Laplace approximation, which the fit itself uses.
-* **Counts are right to the Laplace error.** All 19 samples of 1, 2 and 3 fish in 3 bins, after a first sample of 3, one random effect of SD 1: the ends of the range differ from numerical integration by at most 8e-4 (multinomial) and 1.5e-3 (DM) in probability **[ran]**. The same for the full sum and for the walk outward from the observed count. #393 found at most 4.7e-3 in a stress case **[recorded]**.
+* **Counts are right to the Laplace error.** All 19 samples of 1, 2 and 3 fish in 3 bins, after a first sample of 3, one random effect of SD 1: the ends of the range differ from numerical integration by at most 8e-4 (multinomial) and 1.5e-3 (DM) in probability **[ran: residuals-counts]**. The same for the full sum and for the walk outward from the observed count. #393 found at most 4.7e-3 in a stress case **[recorded]**.
 * **Dirichlet on the logit** because the density of a share can be infinite at 0 and 1. A residual is the same on any increasing scale.
 
 ### 4.3 Special cases
@@ -172,30 +175,31 @@ Reasons:
 
 * Taken over: the bin-by-bin functions, -1e6 for the impossible, the logit, the outlier rule for the index, the smaller-tail calculation, and handling of RTMB's stop when every residual fails.
 * Follows from the design: the sample size is data; no full build for residuals; no global switch for the scale, since the residual build states it.
-* Trap **[ran]**: `RTMB::oneStepPredict()` must not be given a `data.term.indicator`, as TMB's help shows. With one, every index residual came out as 0 or blank, and the counts were wrong by up to 0.8 in probability, without an error.
+* Trap **[ran: residuals-trap]**: `RTMB::oneStepPredict()` must not be given a `data.term.indicator`, which TMB's version asks for. With one, index residuals of 0.56 and 0.78 came out as 0 and the ranges of counts were wrong (upper ends 0.75 and 0.50 for 0.85 and 1), without an error.
 
 ### 4.5 Cost **[recorded]**
 
-Without random effects: seconds. With them, one residual is about 25 evaluations of the Laplace objective: Opakapaka with 1,197 composition residuals took about 2 h before the fixes and an estimated 3.3 h after; the Dirichlet about 9 h, scaled up from a small model. Summing over every possible count for every bin would be about 24 times more, so the sum walks outward from the observed count and stops when the rest cannot matter (`ytol` 25). Running bins in parallel is the real gain. See Q4.
+Without random effects: seconds. With them, one residual is about 25 evaluations of the Laplace objective: Opakapaka with 1,197 composition residuals took about 2 h before the fixes and an estimated 3.3 h after; the Dirichlet about 9 h, scaled up from a small model. Summing over every possible count for every bin would be about 24 times more, so the sum walks outward from the observed count and stops when the rest cannot matter (`ytol` 25). See Q4.
 
 ## 5. Simulation
 
 * **Drawn from the density as fitted** (R54 table). Multinomial and legacy DM: from the prediction *before* the constant, because setup adds it to the simulated data again. Default DM and Dirichlet: constant included, and setup adds none (`constant_added` marks Dirichlet samples). So the simulation branch needs both `y / sum(y)` and p.
-* **Whole fish:** `floor(n + 0.5)`, passed as `size`. The object then holds fractional data for fitting and gives whole fish in simulation **[ran]**: samples of n = 10, 7.4 and 0.3 gave 10, 7 and 0 fish.
-* **`var_adjust` and `n_cap`:** fish are drawn at the n of the fit, after both. When #363 writes them as new data, setup must not apply the cap and the divisor again. **[proposed]** The simulated configuration has `n_cap` NA and `var_adjust` 1 for these samples.
+* **Whole fish, n rounded at random** (Q2, option D; **[proposed]**, replaces `floor(n + 0.5)` here if the user agrees). The simulation branch, and only it, draws the size: `size = floor(n + runif(1))`. A sample of 7.4 has 7 fish in 6 of 10 simulations and 8 in 4; a whole n stays as it is. The mean is n for every sample. **[ran: simulation-size]** With the size drawn inside the branch: the same seed gives the same data twice; taping, value and gradient of the fit draw no random number and are identical before and after 50 simulations; in 40,000 draws the frequencies of all outcomes agree with the exact mixture of the two sizes (n = 2.4, multinomial and DM; n = 0.3).
+* **What follows from a random size.** The n of a simulated sample is the sum of its fish, not the n of the fit, and changes between simulations. #363 writes that sum as the sample's n, and `n_cap` NA and `var_adjust` 1 in the simulated configuration, or setup would apply both a second time. A refit then weighs the sample by the fish it has. A Dirichlet sample has no fish to round: it keeps the n of the fit. Under the legacy preset the DM's n is whole already, so nothing changes for it.
+* **A sample with 0 fish in one simulation** gives no term in that refit. **[proposed]** #363 keeps its rows with counts of 0, so that every simulated data set has the same rows; setup makes no record for it, as for any sample without fish. Refits of one model can then differ in their number of records. When all samples of a fleet are empty, its selectivity rests on priors only: `opal_simulate()` says so.
 * **Dirichlet:** a gamma draw of 0 becomes the smallest positive number; a message when a concentration is below 0.01.
 * **Weights:** Q3.
-* **Random effects:** drawn first, where their density is evaluated, then used by the walk. **[ran]** in a small model: SD 0.59 to 0.60 for 0.6. A fixed element of a random vector must keep its value; #300 reads that from the map (section 7, gap 4). A prior on a random deviation: setup refuses (default); under legacy the fit stays and simulation stops with an error.
+* **Random effects:** drawn first, where their density is evaluated, then used by the walk. In a small model their SD was 0.60 to 0.61 for 0.6 **[ran: simulation-mixed]**. A fixed element of a random vector must keep its value; #300 reads that from the map (section 7, gap 4). A prior on a random deviation: setup refuses (default); under legacy the fit stays and simulation stops with an error.
 
 ## 6. Numerics on the tape
 
 | Matter | Rule | Checked |
 |---|---|---|
-| Log of a small p | The guard of R32 (t = 1e-30) keeps `log p` finite also at a = 0: about -75 for a total of 1, -90 for one of millions. No other floor | **[ran]** DM value and gradient are finite down to `log p` = -300; at -700 the gradient is NaN when theta is small |
+| Log of a small p | The guard of R32 (t = 1e-30) keeps `log p` finite also at a = 0: about -75 for a total of 1, -90 for one of millions. No other floor | **[ran: densities]** DM value and gradient are finite down to `log p` = -300; at -700 the gradient is NaN when theta is small |
 | Empty accumulator, all bins 0 | The guard gives a uniform prediction, finite objective and gradient. No branch on a value | test in section 8 |
 | Fleet without catch in the step | Default: snapshot (R18). Legacy: accumulator stays 0, so uniform (69 samples of `io_yft_data`) | |
-| `lgamma` at large n or theta | Differences of large numbers lose digits: about 1e-12 at n = 1,000, 2e-10 at 1e5, 3e-8 at 1e7 (absolute, estimated from `lgamma(n)` times machine precision). At the bound of theta (8,100) this does not matter | |
-| p sums to 1 | Needed for leaving out empty cells. A sum of 1 + 1e-8 already gave a difference of up to 1e-7 from `ddirmult()` **[ran]**. Divide after the last operation on p | test |
+| `lgamma` at large n or theta | Differences of large numbers lose digits: about 1e-12 at n = 1,000, 2e-10 at 1e5, 3e-8 at 1e7 (absolute, estimated as `lgamma(n + 1)` times machine precision). At the bound of theta (8,100) this does not matter | |
+| p sums to 1 | Needed for leaving out empty cells. A sum of 1 + 1e-8 already gave a difference of up to 1e-7 from `ddirmult()` **[ran: densities]**. Divide after the last operation on p | test |
 | Leaving a term out | Allowed only when it is exactly 0 for every parameter value (empty cells of the multinomial and DM), when fitting only. Never for the Dirichlet, in simulation or in residuals | R31 |
 | Weight 0 | A constant 0, not `0 * term`, which is NaN when the term is infinite | as 0.2.0 |
 
@@ -205,14 +209,14 @@ Without random effects: seconds. With them, one residual is about 25 evaluations
 
 | # | Where | What is missing for #300 | Proposal |
 |---|---|---|---|
-| 1 | `R/engine-inputs.R`, `.opal_engine_priors()`, table `priors` | R57 is not applied: rows of one `share` label each get a row, under both presets, and different priors on one label do not stop. The engine may not read the preset (R4), so it cannot correct this | Under the default preset, write one row per estimated value and stop if priors differ, `prior_lambda` included. **#298 part 2 or first commit of #300.** `io_yft` shows the size of the matter: 14 of its `par_sel` elements repeat another **[ran]** |
+| 1 | `R/engine-inputs.R`, `.opal_engine_priors()`, table `priors` | R57 is not applied: rows of one `share` label each get a row, under both presets, and different priors on one label do not stop. The engine may not read the preset (R4), so it cannot correct this | Under the default preset, write one row per estimated value and stop if priors differ, `prior_lambda` included. **First commit of #300, named in its PR text.** `io_yft` shows the size of the matter: 14 of its `par_sel` elements repeat another **[ran: bundled-models]** |
 | 2 | `R/engine-records.R`, `composition_records` and `comp_obs` | Only the data of the fit. Residuals need the whole-fish copy, and logits for the Dirichlet | No new column: one function in #300 makes `comp_obs`, `n`, `cells`, `log_norm` of the copy, and an entry in `options` for the scale of the Dirichlet cells |
 | 3 | `.opal_engine_observed()` | No `constant_added` (R54) | With #363; no change now |
 | 4 | `options` or `map` | Nothing says which elements of a random deviation vector are fixed | Derived from `map` in #300; replaced by `r0` and M in #361 |
 | 5 | `composition_records` | Samples left out (`use = FALSE`, outside the calendar, rounded to 0 fish) have no row and no reason, which the 0.2.x residual table gives | `opal_osa()` compares with `data$compositions` by the sample key; no change needed if the key stays complete |
 | 6 | `R/engine-walk.R` | `penalty` includes `initial_penalty`; both are returned | Enough. The objective must not add the second |
 
-Not missing, but to be known: the multinomial's `comp_obs` contains the constant, so `n * proportions` as given is not in the tables; `creep`, `hyperstability` and `extra_sd` of `index_records` may be NA and then mean 0, 1 and no extra variance; `vulnerable` contains the 1e-6. Neither #298 part 2 nor #299 has to wait for #300: only gap 1 is a fault against a decided rule.
+Not missing, but to be known: the multinomial's `comp_obs` contains the constant, so `n * proportions` as given is not in the tables; `creep`, `hyperstability` and `extra_sd` of `index_records` may be NA and then mean 0, 1 and no extra variance; `vulnerable` contains the 1e-6. Neither #298 part 2 nor #299 has to wait for #300: only gap 1 is a fault against a decided rule, and #300 repairs it.
 
 ## 8. Tests
 
@@ -227,50 +231,58 @@ Expected values come from arithmetic by the separate author, not from 0.2.0 or o
 7. *Priors:* each form, scale and lambda; shared under default, legacy import and legacy with a verb; two priors on one label stop.
 8. *Objective* = sum of the seven terms; each alone; lambda 0, 0.5 and 1; lambda 0 with an infinite term. Golden Opakapaka.
 9. *Residuals, no random effects:* every sample of 1 to 3 fish against its exact range to 1e-10. *With them:* the same, tolerance 0.005 in probability for the Laplace error; mixed distributions in one vector; an index with SD 0.02, 0.2, 0.5 and 2 beside an SD of 1 against the exact normal answer to 0.01; an outlier of 6 and of 12; a bin with the largest count; samples of one fish; equal sizes with one bin holding all.
-10. *Simulation:* frequencies of all outcomes against exact probabilities; totals; no constant added twice; random recruitment and initial deviations; R options without effect.
+10. *Simulation:* frequencies of all outcomes against exact probabilities; totals, with the mean size equal to n (D); the same seed twice; the fit draws no random number; no constant added twice; random recruitment and initial deviations; R options without effect.
 11. *#380:* recovery with 5, 15 and 30% of the fish outside the range.
 12. *Messages:* theta at its bound; Q1; blank residuals counted with their reasons.
 
-*Mutations*, each of which a test must notice: drop `log(sigma)`; drop `log_norm`; theta x n in the DM; n x p in the Dirichlet; constant on the wrong side, or before dividing; `var_adjust` before the cap; skip an empty cell of the Dirichlet; `size` from the sum of the counts; end the sum at the largest count; `-Inf` for the impossible; add the constant to simulated multinomial data twice; draw `floor(n)`; count a shared prior twice; add `initial_penalty` twice; mark observations before the deviations are drawn; `method = "cdf"`.
+*Mutations*, each of which a test must notice: drop `log(sigma)`; drop `log_norm`; theta x n in the DM; n x p in the Dirichlet; constant on the wrong side, or before dividing; `var_adjust` before the cap; skip an empty cell of the Dirichlet; `size` from the sum of the counts; end the sum at the largest count; `-Inf` for the impossible; add the constant to simulated multinomial data twice; draw `floor(n)` or `floor(n + 0.5)` fish; count a shared prior twice; add `initial_penalty` twice; mark observations before the deviations are drawn; `method = "cdf"`.
 
 ## 9. Cost: what the timing compares
 
 On `opakapaka`, `io_yft`, `opal_baseline` and `wcpo_bet`: time of objective and gradient, tape length and memory, for (a) plain forms, (b) the forms of R30, (c) one density over all samples in place of one per sample. Each with the multinomial and with the DM, the first two models also with random recruitment. The equality to 1e-10 is checked on the same objects.
 
-* The bundled models have 1,394, 43,446, 292,760 and 19,950 composition cells (length only for `wcpo_bet`, as in #299's test set-up), all multinomial, and none is empty after the constant **[ran]**. Skipping empty cells can therefore only be judged with the DM.
+* The bundled models have 1,394, 43,446, 292,760 and 19,950 composition cells (length only for `wcpo_bet`, as in #299's test set-up), all multinomial, and none is empty after the constant **[ran: bundled-models]**. Skipping empty cells can therefore only be judged with the DM.
 * In the synthetic test (600 samples, 60 bins) one function per sample cost no more than a common density: gradient 18 against 20 ms, and 29 ms without skipping **[recorded]**.
 * If (c) is clearly faster on `opal_baseline` or `io_yft`, that is reported to the user; the design does not change by itself (R55).
-* Residual time is recorded for one model with random effects, serial and parallel. It is no gate.
+* Residual time is recorded for one model with random effects. It is no gate.
 
 ## 10. Questions for the user
 
 **Q1. The Dirichlet with empty bins** (known; before #300).
 A Dirichlet cannot have a proportion of 0, so an empty bin is given the constant instead, and that tiny number then counts as a measurement.
-*Example [ran]:* five bins, expected shares .10 .33 .41 .155 .005, observed .10 .35 .40 .15 and **0**. The weight that this one sample supports (the best `n theta`) is 315 with a = 1e-3, 81 with 1e-5 and 37 with 1e-8. With the last two bins pooled it is 1,454. So the answer depends on a number that nobody measured. In simulated data with many empty tail bins theta came out 2 to 3 times too high, or the fit failed; pooled tails gave 0.99 to 1.09 times the truth **[recorded]**.
-The residual of such a bin is misleading too: with 1e-8 expected, 1e-8 put in and `n theta` = 100, it is **+4.2 [ran]**, an "outlier" where data and model agree.
+*Example [ran: worked-numbers]:* five bins, expected shares .10 .33 .41 .155 .005, observed .10 .35 .40 .15 and **0**. The weight that this one sample supports (the best `n theta`) is 315 with a = 1e-3, 81 with 1e-5 and 37 with 1e-8. With the last two bins pooled it is 1,454. So the answer depends on a number that nobody measured. In simulated data with many empty tail bins theta came out 2 to 3 times too high, or the fit failed; pooled tails gave 0.99 to 1.09 times the truth **[recorded]**.
+The residual of such a bin is misleading too: with 1e-8 expected, 1e-8 put in and `n theta` = 100, it is **+4.2** [ran: worked-numbers], an "outlier" where data and model agree.
 
 * A (**default**): the likelihood stays; setup gives a message that names the fleets and the number of empty bins, and advises `min_size` and `max_size` (tails pooled), wider bins or the DM when bins in the middle are empty. Residuals of bins with a concentration below 1e-4 are blank, with the reason.
 * B: the default preset pools the tails for the Dirichlet by itself. Results of default-preset Dirichlet fits change; empty bins in the middle remain.
 
-**Q2. Samples with n below 0.5: residuals and simulation** (new: residuals make it due with #300).
-Rounded, such a sample has no fish. In `opal_baseline` these are 375 of 568 length samples and 676 of 1,194 weight samples, but they hold only 15% and 12% of the total n (56 of 367, 109 of 882) **[ran]**. The fit is not affected by any choice here.
+**Q2. Sample sizes that are not whole: how many fish does a simulated sample have, and what residual has a sample below half a fish?** (new: residuals make it due with #300).
+Data sets and residuals consist of whole fish. Rounded to the nearest number, a sample with n below 0.5 has none. In `opal_baseline` these are 375 of 568 length samples and 676 of 1,194 weight samples; they hold 15% and 12% of the total n **[ran: bundled-models]**. The fit is not affected by any choice here.
 
-* *Residuals.* **Default:** none, with the reason, and a count in the summary ("375 of 568 samples have n below 0.5"). The alternative, giving them one fish, shows a fish that the likelihood hardly used.
-* *Simulation.* A: no fish, the sample is missing from the simulated data. Length samples then hold 327 fish in place of 367. B (**default**): one fish with probability n, so a sample of n = 0.3 has a fish in 3 simulations of 10; on average 383 fish, spread over all samples. A keeps to `floor(n + 0.5)`, decided on 2026-12-22; B is an exception to it below 0.5, so it needs your word. C: always one fish: 702 in place of 367, almost twice the information.
+*Simulation.* Your decision of 2026-12-22 is the nearest whole number (A). The rules, with a sample of 0.3 and one of 7.4, and the mean total of `opal_baseline` **[ran: bundled-models]**:
+
+| Rule | 0.3 gives | 7.4 gives | Lengths, n = 367 | Weights, n = 882 |
+|---|---|---|---|---|
+| A: nearest (decided) | never a fish | always 7 | 327 (-11%) | 824 (-7%) |
+| B: as A, but below 0.5 one fish with probability n | one fish in 3 of 10 | always 7 | 383 (+4%) | 933 (+6%) |
+| C: as A, but at least one fish | always one fish | always 7 | 702 (+91%) | 1,500 (+70%) |
+| **D (default):** up or down at random, the fraction as the probability | one fish in 3 of 10 | 7 in 6 of 10, 8 in 4 | **367** | **882** |
+
+D is right on average for every sample and is one rule, without a limit at 0.5. With A, simulated data hold less information than the model gives the real data, so a self-test overstates the uncertainty; the samples with less than half a fish never appear. The price of D: the size of a sample differs between simulations, and the total a little (SD 9 for lengths, 13 for weights). For large samples nothing changes: Opakapaka has 11,397 under every rule. D comes from the study of rounding (`release/simulate-sample-sizes.md` of the 0.2.4 job; the #300/#363 row of OPEN-ITEMS, milestone 1 branch). **It replaces your decision `floor(n + 0.5)` for simulation, so it needs your word.**
+
+*Residuals.* The nearest whole number stays: a residual looks at the real data, which should not change by chance. **Default** below 0.5: no residual, with the reason, and a count in the summary ("375 of 568 samples have n below 0.5"). The alternative, giving them one fish, shows a fish that the likelihood hardly used.
 
 **Q3. Weights (lambda) in simulated data and in residuals** (the spec asks this for simulation only, before #363).
-*Example:* an index with SD 0.2 and lambda 0.25 is fitted exactly as one with SD 0.4. A deviation of 0.4 is then a residual of 2 if lambda is ignored, and of 1 if it is followed. A multinomial sample of 100 fish, 30 in a first bin where 20 are expected: 2.5 ignored, 1.25 followed (25 fish, 7.5 and 5; normal approximation).
+*Example:* an index with SD 0.2 and lambda 0.25 is fitted exactly as one with SD 0.4. A deviation of 0.4 is then a residual of 2 if lambda is ignored, and of 1 if it is followed. A multinomial sample of 100 fish, 30 in a first bin where 20 are expected: 2.5 ignored, 1.25 followed (25 fish, 7.5 and 5; normal approximation) **[ran: worked-numbers]**.
 In 0.2.x fits without random effects ignore it and fits with them half follow it, both with a warning.
 
-* A (**default**, the spec's proposal, extended to residuals): follow the weight where the weighted term is a known distribution: SD / `sqrt(lambda)` for normal terms, n x lambda fish for the multinomial. Dirichlet and DM: unweighted, with a warning. A weight of 0: no residual, and simulated unweighted with a warning.
+* A (**default**, the spec's proposal, extended to residuals): follow the weight where the weighted term is a known distribution: SD / `sqrt(lambda)` for normal terms, n x lambda fish for the multinomial (rounded by the rule of Q2). Dirichlet and DM: unweighted, with a warning. A weight of 0: no residual, and simulated unweighted with a warning.
 * B: ignore it everywhere, with a warning. A test found refits of such data to have half the SD that the fit reports (0.14 against 0.28) **[recorded]**.
 
 **Q4. Residuals of fits with random effects take hours: what is the default?**
 *Example [recorded]:* Opakapaka with random recruitment, 1,197 composition residuals, about 3.3 h on one core.
 
-* A (**default**): all residuals, exact, with the expected time said at the start, a progress line, and arguments to choose fleets or steps and to run in parallel. The numbers do not depend on that choice: each residual is still given all observations before it.
+* A (**default**): all residuals, exact, with the expected time said at the start, a progress line, and arguments to choose fleets or steps. The numbers do not depend on that choice: each residual is still given all observations before it.
 * B: a fast approximation by default (fixing the random effects at their estimates: seconds). It uses each observation to predict itself, so residuals look too small. Not advised.
 
 No question: shared priors, rounding, `tails`, sides of the constant and bias adjustment are decided; the recruitment density of #300 waits for #361 as planned.
-
-*Checks run:* `/tmp/claude-0/s/841962439794/scratchpad/300-design/checks/` (counts, index, densities, simulation, worked numbers, n of the bundled models). They are throw-away scripts and are not in the repository.

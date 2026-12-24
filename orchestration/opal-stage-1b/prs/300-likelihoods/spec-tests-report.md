@@ -1,7 +1,7 @@
 # #300 likelihoods: tests from the specification (2026-12-24)
 
-Branch `tmp-300-spec-tests` of the fork, head `6575348e` (from 6985d453):
-`tests/testthat/test-spec-300-likelihoods.R` (47 tests) and `helper-spec-300.R`.
+Branch `tmp-300-spec-tests` of the fork, head `007dead3` (from 6985d453):
+`tests/testthat/test-spec-300-likelihoods.R` (50 tests) and `helper-spec-300.R`.
 
 ## How to connect the code
 
@@ -69,6 +69,14 @@ close to #298's.
 * residuals: a large sample with every fish in one bin is finite
 * residuals: the Dirichlet, exact beta conditionals
 * index residuals against the exact normal answer, small and large errors
+* #403: a fleet with use = FALSE leaves the other fleets their samples
+* #403: a sample of 0 fish has counts of 0, its neighbours their own cells
+* #403: both, length and weight samples and two distributions in one vector
+
+The #403 tests use `s300_simulate_set()`: the whole set in one simulation, returning the
+records' positions and the flat vector. A sample of 0 fish is taken as n = 0.3 with a record
+and counts of 0 (the reading for the open question on n below 0.5, simulation only). Breaks
+`sim_set_all_lost` and `sim_set_shifted` each fail all three (63 names in all).
 
 ## Not covered
 

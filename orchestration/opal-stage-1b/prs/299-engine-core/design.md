@@ -218,3 +218,30 @@ About 450 lines of R. Only the whole can be compared with 0.2.0, so a first part
 2. **Initial F of 1e-8** under the legacy preset. Default: in the tables, as section 4 says.
 3. **Partitions of one set.** Default: equal split. Stage 11a decides for sexes.
 4. **Threshold of R53.** Default: 1e-6 as proposed. The factor is below that from an `hmax` of about .9924, above the .96 at which it first leaves 1.
+
+## 12. Answers to the design review (`design-review.md`, 22cede3d)
+
+One round, 2026-12-24, by the orchestrator. All findings are taken. Where an answer differs from sections 1 to 11, the answer holds; the worker brings those sections in line with it.
+
+| Finding | Answer |
+|---|---|
+| M1 cap on several fleets | **Taken.** The review's case A becomes case 20, under both `penalty_reads`, with accumulators, catch not taken, and the balance of fish; central differences on it too. Recomputed by the orchestrator: u .8 and .6, cap .90846078, N (45.492354, .034657, 13.661569) |
+| S1 walk from a state | **Taken.** `.opal_engine()` = curves, initial state, `.opal_walk(state, ...)`. `state` is a list with `numbers`, `numbers_unfished` and the spawning records so far. R22 is met by its form: an operator takes and returns a state, and a later random effect is one more element. No empty field now |
+| S2 curves by partition | **Taken.** `selectivity` is a list, one element per fleet, each a vector or `[age, partition]`; weight and spawning potential likewise. One test with a curve that differs between two partitions, below setup |
+| S3 the two `eps` | **Taken.** `inputs$options$cap_eps` and `inputs$options$catch_penalty_eps`, both 0.001, written by setup. No user setting. `.opal_catch_limits` goes |
+| S4 `penalty_reads` | **Taken.** Removal signature: `(N, catch, in_weight, selectivity, weight, mortality_in_interval, options)`; `options` is `inputs$options` |
+| S5 tests | **Taken**, all three: (a) the initial state is a fixed point of one step, one pulse and two; (b) case 12 again with entries .3 and .7; (c) index at .5 in case 5, V 56.568542 |
+| S6 case 9 | **Taken.** Recomputed: (94.545399, 42.413709, 34.507277) |
+| S7 entry share | **Taken.** From the settlement rows of step 1, by the function that settlement uses |
+| S8 gradient | **Taken.** By element, relative 1e-8 with an absolute floor of 1e-8 of the largest element; tighter if the numbers allow it, and the worst element is reported. One gradient per model with every parameter free |
+| S9 names | **Taken.** Returned: `spawning_output`, `spawning_output_unfished`, `vulnerable` (was `index_quantity`), `biology[[b]]$natural_mortality`, `biology[[b]]$spawning_potential`. Equations: `smooth_floor()`, `n_pulse`. Argument `keep_history` (was `history`). Stock-recruit: `f(x = NULL, par, options = list(spawning_per_recruit = ))` |
+| Biology rows and partitions | **Taken.** The check goes to the input builder, with its message; the engine has none |
+| Q1 latest spawning record | **Yes**: column `settlement$spawning_record`, in the commit of the input tables. The engine reads it and does not look for the latest one. ENGINE-SPEC 3.1 and 4.2 get the sentence. Later delays and pools then change setup only |
+| Q2 survival | As ENGINE-SPEC 4.2: once per biology row and distinct interval |
+| Q3 speed and memory | Phase 2 measures like for like, interleaved, with peak memory and build time, 0.2.0 as users run it. Any statement on build speed waits for that |
+| Q4 age class 1 spawning | For the user, below. Built as 0.2.0 until then |
+| Q5 | 1e-8 stays under the legacy preset; `initial_removals` says where its value stands. The factor first leaves 1 at .9695: the text says so. (ENGINE-SPEC's "about 0.96" is safe) |
+| Q6 one age class | The worker checks whether setup refuses it. If not, the builder does |
+| ENGINE-SPEC, R26 and areas | A row in 13.2: one factor per event would cut every area's catch; settled in stage 11b |
+
+**For the user, not blocking.** *An unfished stock and B0, when the youngest age class spawns.* Recruits are made before the youngest class is filled, so its spawning output counts in B0 but never in the walk, and an unfished stock settles below B0: at 52% of it in the review's example, where the youngest class is as fecund as the next. In the bundled models the effect is at most 6e-7. A (recommended): under the default preset the youngest class is left out of B0 as well, so that an unfished stock stays at B0; the legacy preset keeps 0.2.0's rule. B: 0.2.0's rule under both presets, with a setup message when the stock moves by more than 0.1%. Until the decision: 0.2.0's rule.

@@ -13,7 +13,9 @@ For a fit with random effects, `opal_osa()` computes the length and weight compo
 
 The Dirichlet-multinomial values are finite and look normal, so nothing warns. The blank ones do give a warning.
 
-**Not affected:** fits, estimates and standard errors; residuals of fits without random effects, which use an exact calculation; index residuals; the Dirichlet likelihood was not tested.
+**The Dirichlet** is wrong too: 54 of 56 residuals of a small case (found while fixing the other two).
+
+**Not affected:** fits, estimates and standard errors; residuals of fits without random effects, which use an exact calculation; index residuals.
 
 ## Why
 
@@ -27,6 +29,6 @@ The Dirichlet-multinomial values are finite and look normal, so nothing warns. T
 ## Acceptance
 
 * A test compares the one-step residuals with the exact ranges, for the multinomial and the Dirichlet-multinomial, with empty last bins too, and fails with today's code.
-* The Dirichlet is checked in the same way.
+* The same for the Dirichlet.
 * Time of `opal_osa()` on Opakapaka with random effects, before and after.
 * Also in the new engine (#300).

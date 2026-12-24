@@ -1,4 +1,4 @@
-# Posts the issue on opal_osa() with random effects (milestone 0.2.4, board: in progress). Run as N-DucharmeBarth-NOAA. Safe to run twice.
+# Posts, or updates, the issue on opal_osa() with random effects (milestone 0.2.4, board: in progress). Run as N-DucharmeBarth-NOAA. Safe to run twice.
 set -eu
 R=N-DucharmeBarth-NOAA/opal
 [ "$(gh api user --jq .login | tr -d '\r')" = N-DucharmeBarth-NOAA ] || { echo "Wrong login. Run: gh auth switch --user N-DucharmeBarth-NOAA"; exit 1; }
@@ -8,8 +8,10 @@ T=$(head -n 1 issue-text.md | sed 's/^# //')
 gh issue list --repo $R --state all --limit 1000 --json title,number --jq '.[] | "\(.number)\t\(.title)"' | tr -d '\r' > issue-titles.txt
 [ -s issue-titles.txt ] || { echo "Issue list not read; nothing posted"; exit 1; }
 N=$(awk -F'\t' -v t="$T" '$2 == t {print $1; exit}' issue-titles.txt)
-if [ -z "$N" ]; then
-  tail -n +3 issue-text.md > issue-body.md
+tail -n +3 issue-text.md > issue-body.md
+if [ -n "$N" ]; then
+  gh issue edit "$N" --repo $R --body-file issue-body.md > /dev/null
+else
   U=$(gh issue create --repo $R --title "$T" --body-file issue-body.md | tr -d '\r'); N=${U##*/}
 fi
 gh issue edit "$N" --repo $R --milestone "0.2.4 maintenance" > /dev/null

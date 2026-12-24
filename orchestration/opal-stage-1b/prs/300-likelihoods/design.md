@@ -169,7 +169,7 @@ Reasons:
 | `tails` | Nothing special: the bins are those of the record, after pooling or dropping |
 | Multinomial or DM sample with n below 1 (after `n_cap` and `var_adjust`) | No residual (user, 2026-12-24). A share of a bin has variance `p (1 - p) / n` under the multinomial and `p (1 - p) (n + theta) / (n (1 + theta))` under the DM: both exceed `p (1 - p)`, the most that any proportions can have, exactly when n < 1. Such an n is a weight and not a distribution. An n within 1e-9 of 1 counts as 1 |
 | The same, what the user sees **[proposed]** | One message per call of `opal_osa()`: "{a} of {b} length samples and {c} of {d} weight samples count as less than one fish (after n_cap and var_adjust), so they have no residual; together they hold {x}% of the sample size. The fit still uses them." In the table `include = FALSE` with the reason "sample size below 1"; the count by fleet in the printed summary; the same in the caption of `plot_osa_residuals()` and `plot_osa_sdnr()`. When no sample is left, the result is an empty table with this message, not an error |
-| Dirichlet with n below 1 **[proposed, for the user]** | Has residuals. It does not count fish: a share has variance `p (1 - p) / (n theta + 1)`, below `p (1 - p)` at every n, so the reason above does not hold |
+| Dirichlet with n below 1 (settled 2026-12-24) | Has residuals. It does not count fish: a share has variance `p (1 - p) / (n theta + 1)`, below `p (1 - p)` at every n, so the reason above does not hold |
 | Far outliers | Computed from the smaller tail, so 8 is reported as 8; beyond the reach of the calculation, blank with a reason |
 | Failure of the inner search within a sum | Blank with a reason. A failed point must never be skipped silently: #393 saw a finite wrong value |
 | Dirichlet bin with expected concentration below 1e-4 | Blank with a reason, also without random effects, see Q1 |
@@ -284,7 +284,7 @@ D is right on average for every sample and is one rule, without a limit at 0.5. 
 | `opal_baseline`, weight | 1,194 | 885 | 29.5% | 304 |
 | WCPO BET, length | 210 | 1 | 0% | 0 |
 
-The help of `opal_osa()` says why, and that residuals of a few fish are coarse; `weights()` has a sentence where `var_adjust` and `n_cap` are described; CONFIG-SPEC's list of messages a row. The message names another check only if opal has one by then.
+The help of `opal_osa()` says why, and that residuals of a few fish are coarse; `weights()` has a sentence where `var_adjust` and `n_cap` are described; CONFIG-SPEC's list of messages a row. The message names the plot of observed against expected mean size by year (#312, with the Francis TA1.8 variance; decided by the user on 2026-12-24) once it exists.
 
 **Q3. Weights (lambda) in simulated data and in residuals** (the spec asks this for simulation only, before #363).
 *Example:* an index with SD 0.2 and lambda 0.25 is fitted exactly as one with SD 0.4. A deviation of 0.4 is then a residual of 2 if lambda is ignored, and of 1 if it is followed. A multinomial sample of 100 fish, 30 in a first bin where 20 are expected: 2.5 ignored, 1.25 followed (25 fish, 7.5 and 5; normal approximation) **[ran: worked-numbers]**.

@@ -232,6 +232,8 @@
 
 * 2026-12-24: the residuals issue is #393. main-into-dev comes after #379 and PR 394 (clean-up: test times table, attach-error class).
 
+* 2026-12-24: DECISION (user, through the parent): Gemini reviews the #393 fix before the release (`release/gemini-review-prompt-393.md`). Order: spec tests, reviewer's go, push of the tmp branch, head and prompt to the parent, suite on the tmp branch meanwhile, Gemini fixes, then release-0.2.4, texts, `gh pr edit`.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

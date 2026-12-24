@@ -134,7 +134,7 @@ Rows `estimates_at_bound` and `estimates_no_se`. Missing are "with the keys show
 | Random effects (`rdev_y`, 52 fixed and 75 random) | 0.000125, computed and given; standard errors kept. The small model moved off its optimum: both agree |
 | Scale | Parameters scaled by up to 100 and 1/100: the same distance to 6 digits. From 1e4 and 1/1e4 the Hessian cannot be inverted: no distance, but `sdreport()` then has no standard error either, so nothing wrong is shown |
 | Nearly singular, positive definite (constructed) | A gradient of rounding size (1e-9) gives at most 0.045 down to a curvature of 1e-15; a real gradient of 1e-3 gives more than 100. Behind that no distance can be had, and `opal_check()`'s test fails too |
-| Converged fits with a flat or nearly flat parameter | 14 sets of parameters, with and without Newton steps: the distance is at most 7e-8, so none is wrongly called short. Those that lose their standard errors do so for the Hessian or a bound, as `opal_check()` says |
+| Converged fits with a flat or nearly flat parameter | 14 sets of parameters, with and without Newton steps: the distance is at most 4e-7, so none is wrongly called short. Those that lose their standard errors do so for the Hessian or a bound, as `opal_check()` says |
 | `ignore.parm.uncertainty = TRUE` on a fit that is short | Reported as short |
 | Outside a bound | Only up to the tolerance is possible: `opal_attach_fit()` refuses 1e-7 and more. 5e-9 outside is reported, and following the advice brings it back |
 

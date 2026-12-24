@@ -19,8 +19,6 @@ One list, so nothing depends on a session's memory. Checked at every merge and a
 
 | Item | Where it is now | Done when |
 | --- | --- | --- |
-| **#320**: final run done 2026-12-24 (every stored fit stage 1a can express replicates; nothing wrong). Left: article PR (branch `320-article-named-outputs` e7253c24) rebased on #379 (both change the article), with the second pass (albacore verb build: is the change of the recruitment deviations now said?), in one PR | `replication/summary.md`, `prs/320-article/` | milestone 1 closed |
-| `vignettes/io-yft-new-interface.qmd` shows `opal_estimates()` and `plot_composition()` by name (Gemini review of #348, question 3) | with #320 | in the vignette |
 | Benchmark baseline refresh: several measures improved beyond tolerance | CI messages on `dev` | decided and, if needed, run |
 | Slower than the three files of the clean-up PR (dev b7be73e9): `test-opal-legacy.R` 190 s, `test-opal-setup.R` 172 s, `test-opal-baseline.R` 162 s, `test-opal-setup-fuzz.R` 110 s; the clean-up worker profiles them only | test-times artifact, run 51432822686 | user decides on a second PR; test integrity comes first (user, 2026-12-23) |
 | Versions (user, 2026-12-23): `dev` 0.2.9000 from the `main-into-dev-0.2.4` PR; stage 1a is a pre-release from `dev`, 0.2.9001, tag `v0.2.9001`, when #320, #379 **and `main-into-dev-0.2.4`** are merged (so that it has everything of 0.2.4: #338, the fixes from the Gemini review of 0.2.4); next `main` release 0.3.0 after stage 1b; 0.2.5 and up stay free for maintenance | 0.2.4 orchestrator told | in DESIGN sections 8.3 and 9 and CONTRIBUTING; tag made |

@@ -1214,3 +1214,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 17:33Z #388 review pass 3: GO; five small points and the rebase on dev a53ae269 with the worker, then the final head. PR 402: 0 differences in 41 repeats, alignment and settings excluded; eight hosted runners measuring (fork tmp-402-reference).
 - 2026-12-24 18:34Z USER merged PRs 400 and 401; dev c4926d37, fork dev synced.
 - 2026-12-24 18:35Z #393 ready for Gemini's second look: head 58750fe7 (reviewer: go; suite 11043, 0 failed; R CMD check clean), prompt gemini-review-prompt-393b.md read here; given to the user. #320 still open. dev c4926d37 CI running.
+- 2026-12-24 18:41Z #388 final head d7964147 (base a53ae269, no conflict with dev c4926d37; suite 17742, 0 failed; R CMD check clean; PR text read here). PR for the user (open-pr.sh 388).

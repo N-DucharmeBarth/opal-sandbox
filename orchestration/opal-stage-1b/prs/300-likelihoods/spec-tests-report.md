@@ -1,7 +1,7 @@
 # #300 likelihoods: tests from the specification (2026-12-24)
 
-Branch `tmp-300-spec-tests` of the fork, head `007dead3` (from 6985d453):
-`tests/testthat/test-spec-300-likelihoods.R` (50 tests) and `helper-spec-300.R`.
+Branch `tmp-300-spec-tests` of the fork, head `5b8afa17` (from 6985d453):
+`tests/testthat/test-spec-300-likelihoods.R` (75 tests) and `helper-spec-300.R`.
 
 ## How to connect the code
 
@@ -59,65 +59,111 @@ close to #298's.
 * each term alone: the others' weights 0
 * R4: R options change neither the objective nor simulated data
 * gradient of the Dirichlet-multinomial and multinomial, unrounded data
-* R56/R54: draws of each discrete likelihood, both presets
-* R56: floor(n + 0.5) whole fish
+* R56/R54: draws of each discrete likelihood, both presets, mixed over sizes
+* fractional n: 0.3 gives one fish in 3 of 10, 7.4 gives 7 or 8
+* a whole n is never changed
+* the mean total over a set of samples is the sum of the sizes
+* simulation: the same seed gives the same data, another seed other data
+* the fit's value and gradient draw no random number
+* residuals keep the nearest whole number of fish, at every seed
 * R54: the Dirichlet is drawn from the density as fitted, values above 0
 * R32/R18: a prediction of 0 everywhere is drawn from the uniform one
 * simulation of deviations and index values
+* #403: a fleet with use = FALSE leaves the other fleets their samples
+* #403: a sample of 0 fish has counts of 0, its neighbours their own cells
+* #403: both, length and weight samples and two distributions in one vector
 * residuals: every count of small samples, multinomial
 * residuals: every count of small samples, Dirichlet-multinomial
 * residuals: a large sample with every fish in one bin is finite
 * residuals: the Dirichlet, exact beta conditionals
 * index residuals against the exact normal answer, small and large errors
-* #403: a fleet with use = FALSE leaves the other fleets their samples
-* #403: a sample of 0 fish has counts of 0, its neighbours their own cells
-* #403: both, length and weight samples and two distributions in one vector
+* residuals need one fish: 0.3 and 0.99 none, 1 and 1.4 one fish
+* the one fish is counted after n_cap and var_adjust
+* one message per call: counts by type and the share of the sample size
+* no sample left: no residual, the message, no error
+* no message when every n is 1 or more
+* a small sample between two others leaves their residuals as they are
+* a Dirichlet sample keeps its residuals below one fish, and is not told of
+* setup names a Dirichlet fleet with empty bins and counts them
+* empty bins are counted after tails and pooling
+* no empty-bin message for the multinomial and Dirichlet-multinomial
+* Dirichlet residuals are blank below a concentration of 1e-4, exact above
+* Dirichlet density with an empty bin: unchanged, at a = 1e-3 and 1e-8
+* weights, normal terms: the simulation of SD / sqrt(lambda)
+* weights, index residuals: those of SD / sqrt(lambda)
+* weights, multinomial: n x lambda fish
+* weights come before rounding and before the limit of one fish
+* weights: Dirichlet and Dirichlet-multinomial stay unweighted, with a warning
+* weight 0: no residual, an unweighted draw with a warning
+* index residuals of a chosen fleet or year are those of the full calculation
+* composition residuals of a chosen fleet or year are those of the full one
 
-The #403 tests use `s300_simulate_set()`: the whole set in one simulation, returning the
-records' positions and the flat vector. A sample of 0 fish is taken as n = 0.3 with a record
-and counts of 0 (the reading for the open question on n below 0.5, simulation only). Breaks
-`sim_set_all_lost` and `sim_set_shifted` each fail all three (63 names in all).
+## Decisions of 2026-12-24 added after the first report
+
+Fractional n rounded at random in simulation; no residual below one fish (multinomial and
+Dirichlet-multinomial); Dirichlet empty bins (setup message, blank residuals below a
+concentration of 1e-4); weights in simulation and residuals; choice of fleets and years.
+
+Expected values that changed with random rounding:
+
+* draws of the small case: n = 2.6 gave 3 fish; now n = 2.4, the outcomes of 2 fish with
+  weight 0.6 and of 3 with 0.4;
+* whole fish: sizes 3, 35 and 4 (n = 2.5, 34.99997, 4.4999) are now 0 or 1 (n = 0.3), 7 or 8
+  (7.4), 34 or 35 (34.99997), with their shares; the cases 2.5 and 4.4999 are gone;
+* #403 (a): totals 14 and 15 (n = 13.5, 15.4) are now 13 or 14 and 15 or 16;
+* #403 (b), (c): the empty sample is n = 1e-9 instead of 0.3 (still 0 fish); in (c) it is
+  multinomial, since the legacy preset has no record for such a Dirichlet-multinomial sample.
+
+## Wrappers added
+
+`s300_simulate_set()` (a whole set in one simulation), `s300_residual_table()` (one call of the
+composition residuals, with fleets and years), `s300_index_osa()`, `s300_dirichlet_setup()`,
+`s300_records()`; `lambda` on the draw and index-residual wrappers.
 
 ## Not covered
 
 Golden Opakapaka test, timing, recovery studies, rounded against unrounded on a real model,
-`simulate()` and `opal_osa()` through the engine (only the function-level draws and residuals,
-and an index model with one random effect), two samples per step on import, the help's warning
-on `add_to_comp`, the message on a theta at its bound, optimised against plain forms inside the
-engine (the density wrapper is the fitting form and is compared with the full formula). The
-gradient is checked against finite differences; `ddirmult()` for the value only.
+`simulate()` and `opal_osa()` through the engine, two samples per step on import, the help's
+warning on `add_to_comp`, the message on a theta at its bound, optimised against plain forms
+inside the engine, a method of the residuals. A simulated multinomial sample written with
+n = fish / lambda: no wrapper writes n. `ddirmult()` is compared for the value only; the
+gradient against finite differences.
 
-## Questions (spec silent or open), with my reading
+## Questions (spec and decisions silent), with my reading
 
-1. Residual of the last cell, and of cells after all fish are placed: determined. No value asked.
-2. Order of the cells in residuals: bin order (assumed by the range tests).
-3. A `share` label edited into the tables under the legacy preset is neither "imported" nor a
-   verb's (R57), and how setup tells the two apart is not said. Reading: as imported. Not tested.
-4. "The same prior" for one label (R57): distribution, par1, par2 and lambda on the estimation
-   scale. Only a different par1 is tested.
-5. SD of the initial-age deviations: `sigma_r`.
-6. Fixed and tied deviations before #361 (identity map): left to #361, not tested.
-7. Names of the seven report components and of per-record terms are not given; the tests use
-   recruitment, initial_recruitment, prior, penalty, index, length_composition, weight_composition.
-8. Ties in largest-remainder rounding: not said; only the total and the untied cell are tested.
-9. Is centred catchability (R37) part of #300 or #302? Tested here.
-10. The `constant_added` column (R54 table): #363, not tested.
-11. Open in 13.2, not tested: Dirichlet with empty observed bins and no constant; simulation and
-    residuals at n below 0.5; simulation under weights.
+1. Residual of the last cell, and of cells after all fish are placed: any value.
+2. Order of the cells in residuals: bin order.
+3. A `share` label edited by hand under the legacy preset (R57): as imported. Not tested.
+4. "The same prior" for one label: distribution, par1, par2, lambda on the estimation scale.
+5. SD of the initial-age deviations: `sigma_r`. Fixed and tied deviations before #361: left to it.
+6. Names of the report components: recruitment, initial_recruitment, prior, penalty, index,
+   length_composition, weight_composition.
+7. Ties in largest remainders: not asserted. Centred catchability: tested as part of #300.
+8. `constant_added` (#363): not tested.
+9. "An empty table" when no sample is left: no row with `include = TRUE` (zero rows also pass).
+10. The percentage in the message: of the summed n of multinomial and Dirichlet-multinomial
+    samples; whether under weights it uses n x lambda, and whether lambda 0 samples count, not
+    tested.
+11. A warning "that names them" names the fleets.
+12. The legacy Dirichlet-multinomial record has a rounded n: does simulation round the unrounded
+    n at random? Tested at the draw function only.
+13. Chosen fleets or years give equal randomized multinomial residuals: asserted, so the random
+    numbers of a sample must not depend on the choice.
+14. Whether the empty-bin message applies under the legacy preset: not tested.
 
 ## Deliberate breaks
 
-`S300_BREAK=<name>` sets one error in the stand-in; 61 names, each noticed. One was not at
-first: `sim_legacy_dm_fitted` (legacy Dirichlet-multinomial drawn with the constant), because
-with y summing to 10 the constant in numbers moved p too little; the legacy draws now use y
-summing to 1. The record and weight test calls opal's setup, which no break touches.
+`S300_BREAK=<name>` sets one error in the stand-in; 81 names, each noticed (run from a clean
+checkout of the head; 605 expectations pass without a break). Not noticed at first:
+`sim_legacy_dm_fitted`, fixed by drawing the legacy cases with y summing to 1. The test of
+records and weights calls opal's setup, which no break touches.
 
 Break, number of failing tests, first of them:
 
 ```
 data_cap_after_adjust         1  n_cap is applied first, then var_adjust
 data_dir_once                 1  R54: add_to_comp on the observed side, per li
-data_dir_twice_always         1  R54: add_to_comp on the observed side, per li
+data_dir_twice_always         2  R54: add_to_comp on the observed side, per li | Dirichlet density with an empty bin: unchange
 data_dm_adds_constant         1  R54: add_to_comp on the observed side, per li
 data_dm_rounds_always         1  R56: default keeps the counts unrounded, lega
 data_legacy_dm_no_constant    1  R54: add_to_comp on the observed side, per li
@@ -128,25 +174,40 @@ data_pred_truncated           1  tails "accumulate": fish outside go to the en
 data_round_half_even          1  R56: default keeps the counts unrounded, lega
 data_truncate_pools           1  tails "truncate": dropped on both sides, n of
 dens_all_cells_log            1  R31: empty bins contribute exactly 0, also wh
-dens_dir_no_n                 4  Dirichlet: proportions, concentration n theta | the objective is the sum of its seven weighte
-dens_dm_linear                8  Dirichlet-multinomial: the saturating form, o | Dirichlet-multinomial on whole counts equals 
+dens_dir_no_n                 5  Dirichlet: proportions, concentration n theta | the objective is the sum of its seven weighte
+dens_dm_linear                8  Dirichlet-multinomial: the saturating form, o | Dirichlet-multinomial on whole counts equals
 dens_no_norm                  9  multinomial: unrounded counts, all constants | Dirichlet-multinomial: the saturating form, o
 dens_round_counts             6  multinomial: unrounded counts, all constants | Dirichlet-multinomial: the saturating form, o
-idx_centre_of_logs            1  R37: centred catchability (legacy) takes log 
-idx_creep_compound            1  section 6, index: prediction, sigma and term 
+dir_blank_on_p                1  Dirichlet residuals are blank below a concent
+dir_blank_shifts              1  Dirichlet residuals are blank below a concent
+empty_before_pooling          1  empty bins are counted after tails and poolin
+fit_random_draw               7  multinomial: unrounded counts, all constants | Dirichlet-multinomial: the saturating form, o
+idx_centre_of_logs            1  R37: centred catchability (legacy) takes log
+idx_creep_compound            1  section 6, index: prediction, sigma and term
 idx_jacobian                  4  section 6, index: prediction, sigma and term  | section 6: lambda multiplies an index term, 0
-idx_no_centre                 1  R37: centred catchability (legacy) takes log 
+idx_no_centre                 1  R37: centred catchability (legacy) takes log
 idx_no_lambda                 3  section 6: lambda multiplies an index term, 0 | the objective is the sum of its seven weighte
-idx_omega_on_creep            1  section 6, index: prediction, sigma and term 
-idx_sd_added                  1  section 6, index: prediction, sigma and term 
+idx_omega_on_creep            1  section 6, index: prediction, sigma and term
+idx_sd_added                  1  section 6, index: prediction, sigma and term
 init_omitted                  4  R33: recruitment and initial deviations are N | R35: the bias adjustment does not enter the d
 init_sd_one                   4  R33: recruitment and initial deviations are N | R35: the bias adjustment does not enter the d
+lambda_after_rounding         5  residuals need one fish: 0.3 and 0.99 none, 1 | the one fish is counted after n_cap and var_a
+lambda_limit_without          1  weights come before rounding and before the l
+lambda_on_dm                  1  weights: Dirichlet and Dirichlet-multinomial
+lambda_sd_times               2  weights, normal terms: the simulation of SD / | weights, index residuals: those of SD / sqrt(
 obj_no_penalty                2  the objective is the sum of its seven weighte | each term alone: the others' weights 0
 obj_weight_as_length          2  the objective is the sum of its seven weighte | each term alone: the others' weights 0
+osa_dirichlet_too             2  one message per call: counts by type and the  | a Dirichlet sample keeps its residuals below
+osa_limit_before_adjust       3  the one fish is counted after n_cap and var_a | one message per call: counts by type and the
+osa_limit_half                5  residuals need one fish: 0.3 and 0.99 none, 1 | the one fish is counted after n_cap and var_a
+osa_no_tolerance              2  residuals need one fish: 0.3 and 0.99 none, 1 | no message when every n is 1 or more
+osa_percent_of_samples        1  one message per call: counts by type and the
+osa_small_takes_a_draw        1  a small sample between two others leaves thei
+osa_unchosen_left_out         1  index residuals of a chosen fleet or year are
 penalty_no_lambda             2  penalty: the walk's penalties times lambda | each term alone: the others' weights 0
 pred_first_partition          3  section 6: key per partition, summed, rebinne | #352: default preset independent of the numbe
 pred_no_guard                 2  R32: an all-zero prediction is uniform, also  | #300: an all-zero prediction gives a finite o
-pred_numbers_always           5  section 6: key per partition, summed, rebinne | #352: default preset independent of the numbe
+pred_numbers_always           6  section 6: key per partition, summed, rebinne | #352: default preset independent of the numbe
 pred_proportions_always       4  section 6: key per partition, summed, rebinne | #352: default preset independent of the numbe
 prior_beta_shapes             1  priors: each form on the estimation scale, wi
 prior_ignores_use             1  priors: prior_lambda, use and the component's
@@ -160,20 +221,25 @@ rec_b_scales_sd               1  R35: the bias adjustment does not enter the d
 rec_bias_in_density           4  R33: recruitment and initial deviations are N | R35: the bias adjustment does not enter the d
 rec_no_constant               4  R33: recruitment and initial deviations are N | R35: the bias adjustment does not enter the d
 rec_no_lambda                 2  R33: recruitment and initial deviations are N | each term alone: the others' weights 0
-resid_dir_marginal            1  residuals: the Dirichlet, exact beta conditio
+resid_dir_marginal            3  residuals: the Dirichlet, exact beta conditio | a Dirichlet sample keeps its residuals below
 resid_dm_as_mult              1  residuals: every count of small samples, Diri
-resid_index_unconditional     1  index residuals against the exact normal answ
-resid_index_wrong_sd          1  index residuals against the exact normal answ
-resid_marginal                2  residuals: every count of small samples, mult | residuals: every count of small samples, Diri
-resid_upper_end               3  residuals: every count of small samples, mult | residuals: every count of small samples, Diri
+resid_index_unconditional     3  index residuals against the exact normal answ | weights, index residuals: those of SD / sqrt(
+resid_index_wrong_sd          3  index residuals against the exact normal answ | weights, index residuals: those of SD / sqrt(
+resid_marginal                3  residuals: every count of small samples, mult | residuals: every count of small samples, Diri
+resid_upper_end               6  residuals: every count of small samples, mult | residuals: every count of small samples, Diri
 sim_constant_again            1  R56/R54: draws of each discrete likelihood, b
 sim_dev_bias                  1  simulation of deviations and index values
-sim_dir_no_constant           1  R54: the Dirichlet is drawn from the density 
-sim_dir_zeros                 1  R54: the Dirichlet is drawn from the density 
+sim_dir_no_constant           1  R54: the Dirichlet is drawn from the density
+sim_dir_zeros                 1  R54: the Dirichlet is drawn from the density
 sim_dm_as_mult                1  R56/R54: draws of each discrete likelihood, b
 sim_dm_no_constant            1  R56/R54: draws of each discrete likelihood, b
-sim_floor_n                   2  R56/R54: draws of each discrete likelihood, b | R56: floor(n + 0.5) whole fish
-sim_index_no_tau              1  simulation of deviations and index values
+sim_index_no_tau              2  simulation of deviations and index values | weights, normal terms: the simulation of SD /
 sim_legacy_dm_fitted          1  R56/R54: draws of each discrete likelihood, b
-whole_cellwise                1  R56: whole counts for residuals keep floor(n 
+sim_round_nearest             3  R56/R54: draws of each discrete likelihood, b | fractional n: 0.3 gives one fish in 3 of 10,
+sim_round_reversed            6  R56/R54: draws of each discrete likelihood, b | fractional n: 0.3 gives one fish in 3 of 10,
+sim_round_up                  6  R56/R54: draws of each discrete likelihood, b | fractional n: 0.3 gives one fish in 3 of 10,
+sim_set_all_lost              4  the mean total over a set of samples is the s | #403: a fleet with use = FALSE leaves the oth
+sim_set_shifted               3  #403: a fleet with use = FALSE leaves the oth | #403: a sample of 0 fish has counts of 0, its
+whole_cellwise                4  R56: whole counts for residuals keep floor(n  | residuals keep the nearest whole number of fi
+whole_random                  3  R56: whole counts for residuals keep floor(n  | residuals keep the nearest whole number of fi
 ```

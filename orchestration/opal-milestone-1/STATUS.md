@@ -1220,3 +1220,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-24 19:16Z PR 402 repaired: head 07d5c3e7 (cause and repair confirmed on the Intel 8573C: old file fails, repaired passes, 20 runners); diff read; its CI restarts. U: replace the PR text (update-pr-text.sh 402). Throwaway fork branches: tmp-402-reference, tmp-402-repair, tmp-402-repair-check, tmp-388-limit-001.
 - 2026-12-24 19:27Z USER updated the text of PR 402.
 - 2026-12-24 19:33Z PR 404: d7964147 finished green, but the worker rebased meanwhile on dev c4926d37 (my two messages crossed): head 3e12cb93, same change; its CI runs again and is read before the merge.
+- 2026-12-24 19:41Z dev c4926d37 green (17282 checks, 0 failed; reference 332). PR 404: head back at d7964147 (worker moved it back on my message); a complete green run on this head exists (18:45Z), the same runs repeat since 19:33Z; details of the finished run asked for.

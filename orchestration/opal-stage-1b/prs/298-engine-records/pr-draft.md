@@ -30,7 +30,7 @@ Please check these in particular:
 
 All findings are fixed. None changed the result of a model, because models still run on the 0.2.0 engine.
 
-* **Bin edges and size limits near an edge of the grid** (B1). An edge or a limit within `length_edge_tol` or `weight_edge_tol` of a grid edge now is that edge before the bins are chosen, as in 0.2.0. Before, a limit just below an edge could keep one bin too many.
+* **Bin edges and size limits near an edge of the grid** (B1). An edge or a limit within `length_edge_tol` or `weight_edge_tol` of a grid edge now is that edge before the bins are chosen, as in 0.2.0. Before, a limit just below an edge could keep one bin too many. The end of the last bin is now read from the grid, which also corrects one bin too many with an edge tolerance of 0.
 * **Weight compositions** (B2, B3). Samples that are not used no longer give a stray warning of R. With `weight_edge_tol = 0` the last bin of a size range is kept.
 * **Samples whose edges differ by more than the tolerance** (B4) no longer share a mapping, so the order of the samples does not matter.
 * **Order of the composition records** (S1): by the time in the model year, as for indices.
@@ -38,15 +38,17 @@ All findings are fixed. None changed the result of a model, because models still
 * **Incomplete model years** (N1, D3): "1 fishing month", and the suggested years are tested themselves.
 * **Specifications** (N2, N3, D1, D2): what the limits mean without model bins, who reads the columns that the walk does not need, and several `length_weight` versions (stage 8).
 
+**One difference from 0.2.0 remains under the legacy preset.** When the bin edges of two samples are not the grid's and agree within the edge tolerance, 0.2.0 gives the second sample the mapping of the first, so its result depends on the order of the samples. The new tables give each its own. The difference is of the size of the tolerance, by default 1e-8 of a bin. The tables of the four bundled models agree with 0.2.0. `ENGINE-SPEC.md` lists it with the acceptance tests of #298.
+
 The untested behaviours that the review found (S3) now have tests. We also went through every setting that the new code reads, and each now has a test with a value other than the default.
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2. The head is fef96747, on part 1 (fe93a767), which is on `dev` abd9c282. "Before" is `dev`, so the comparisons cover both parts. The captures, the reference tests and the memory cases ran at 4ca7af28; the one commit after it changes a test file only.
+**Checked** on Linux with R 4.6.2. The head is 098d8a11, on part 1 (44965c60), which is on `dev` c4926d37. "Before" is `dev`, so the comparisons cover both parts.
 
-* **Tests after the Gemini fixes:** `engine-records`, `engine-inputs`, `spec-298-records`, `spec-298-records-review`, `spec-298-state`, `spec-298-tables`, `opal-setup`, `opal-setup-catalogue`, `opal-config`, `opal-legacy`, `length-grid`, `setup-start-messages` and the seven `silent-changes` files: 0 failures, 2 skipped. At b6dc0dab and shortly before, 142 of the 144 test files, each on its own: 25,367 checks, 0 failures, 19 skipped. The other two are the reference and the memory tests below.
+* **Tests at this commit:** `engine-inputs`, `engine-records`, `length-grid`, `opal-config`, `opal-legacy`, `opal-setup-catalogue`, `opal-setup`, `opal-structure`, `setup-start-messages`, `silent-changes-gemini`, `silent-changes-registry`, `silent-changes`, `spec-298-records-review`, `spec-298-records`, `spec-298-state`, `spec-298-tables`, `spec-379-priors`: 23,293 checks, 0 failures, 2 skipped. At b6dc0dab and shortly before, 142 of the 144 test files, each on its own: 25,367 checks, 0 failures, 19 skipped. The other two are the reference and the memory tests below.
 * **Not run at this commit:** the extended tests other than the reference tests, and R CMD check. At 004241a8, before the last changes and the rebase, they gave 0 failures (22,603 checks passed) and 0 errors, 0 warnings, 2 NOTEs (`.renvignore`, and `head` and `tail` without their package).
-* **Same output as before:** all 9,966 captures of tables, messages, engine inputs and objectives are identical to those before the Gemini fixes (3069dc76), and 9,963 to `dev`. The other three are messages of setup: Opakapaka with cessation growth and a first reference age of 0 now stops (part 1), and the message about `fraction_end` on index and composition rows is reworded (two captures).
+* **Same output as before:** 9,963 of 9,966 captures of tables, messages, engine inputs and objectives are identical to `dev`. The other three are messages of setup: Opakapaka with cessation growth and a first reference age of 0 now stops (part 1), and the message about `fraction_end` on index and composition rows is reworded (two captures).
 * **Reference tests against opal 0.2.1:** all four models reproduce it (Opakapaka, IO YFT, opal_baseline, WCPO BET).
 * **Swordfish B7 and albacore M3**, converted with their case-study scripts: every table of both parts equals the 0.2.0 inputs to 1e-12 (at 004241a8).
 * **Hand-worked tests:** `test-spec-298-records.R` and `test-spec-298-records-review.R` are by a separate author, who worked the values out from the specification. The second file is for the Gemini review: 28 tests, 12 of which fail without the fixes. It is in unchanged. In the first file these expectations differ from the author's version before the review (0b5e99f3):
@@ -55,8 +57,8 @@ The untested behaviours that the review found (S3) now have tests. We also went 
   * "R18: asking for catch_weighted in a step without catch gives a message": the exact text is "1 length composition sample of", no longer "samples".
 
   The author had changed one expected value earlier (862582de): observations with `add_to_comp` are divided by 1 + 4 × the constant, as R54 and R32 say.
-* **Do the tests notice errors?** We put in 242 errors one at a time: 171 in the code and 71 in single columns of the tables, among them those that the reviewers had found to pass. The separate author's tests find 183. The other 59 are found by `test-engine-records.R`, without its comparison with the 0.2.0 inputs.
-* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass, and no object grows beyond its gate. `opaka_setup` allocates 15.89 MB, 8.9% more than the committed baseline (part 1: 15.77 MB); the gate is 10%.
+* **Do the tests notice errors?** We put in 242 errors one at a time: 171 in the code and 71 in single columns of the tables, among them those that the reviewers had found to pass. The separate author's tests find 183. The other 59 are found by `test-engine-records.R`, without its comparison with the 0.2.0 inputs. This was before the last two changes. The reviewer then found three more that passed; each now fails a test worked out by hand.
+* **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass, and no object grows beyond its gate. `opaka_setup` allocates 15.77 MB, 8.0% more than the committed baseline (`dev`: 15.51 MB, 6.2% more; part 1 alone: 15.77 MB); the gate is 10%.
 
 Times of an earlier version (004241a8) against `dev` 59bd47ab:
 

@@ -1,6 +1,6 @@
 # Notes: #298, part 2 (time and data)
 
-Branch `tmp-298-records-rebase` (fork; later `298-engine-records`), head 3069dc76 (then `tmp-298-records-gemini`, fef96747: see "After the Gemini review"), on part 1 at fe93a767 (`tmp-298-part1-final`, on `dev` abd9c282). Before: `298-engine-records` (9d7311a5) on fb360819. Design: `../298-engine-inputs/design.md` sections 9 and 12, and `part-2-brief.md` there. Head and checks: `pr-draft.md`.
+Branch `tmp-298-records-rebase` (fork; later `298-engine-records`), head 3069dc76 (then `tmp-298-records-gemini`, fef96747: see "After the Gemini review"; now `tmp-298-records-final`, 098d8a11), on part 1 at fe93a767 (`tmp-298-part1-final`, on `dev` abd9c282). Before: `298-engine-records` (9d7311a5) on fb360819. Design: `../298-engine-inputs/design.md` sections 9 and 12, and `part-2-brief.md` there. Head and checks: `pr-draft.md`.
 
 ## For the user
 
@@ -248,6 +248,24 @@ The whole list again on the new code, one error at a time: 171 changes of the co
 
 * Two on the snapping were found by no test at first: weight samples keep their own edges under the default preset, and the end of the last bin where start + k × width is not exact (width 0.1 from 0.3). Each now has a test by hand.
 * The table above is of the first round; its test names still hold, but the author's new file finds more of them.
+
+## After the check of the Gemini fixes (2026-12-24)
+
+Points of `review.md`, "Check after the Gemini fixes". Commits on `tmp-298-records-gemini`: f56237cd (points 1 to 3), 0dcf7d04 (memory). Then the whole stack, both parts, rebased from `dev` abd9c282 onto c4926d37 as **`tmp-298-records-final`, head 098d8a11**; the rebased part 1 ends at 44965c60 (was fe93a767). No conflicts; `git range-diff` shows all 68 commits unchanged. `298-engine-records` did not move.
+
+* **One bin too many at tolerance 0** (bins from 0 by 0.3, `max_size` 1.5, `"truncate"`): 7 before, 6 after, for lengths and weights. The end of the last bin is the next edge of the grid, as the reviewer proposed.
+* **Mutations:** the reviewer's three now fail a test by hand. Of the two others, limits put on the sample's edges first has no test. The message for samples without any fish has a check, but the error itself still passes: since the memory change the message is not reached unless another sample of the model is outside its range. `opal_data()` drops such samples.
+* **Remaining difference from 0.2.0** (off-grid edges within the tolerance): now in the PR text and in ENGINE-SPEC, #298 row of the acceptance table.
+* **Memory of `opaka_setup`**, by the memory case, baseline 14.60 MB, gate 1.10:
+
+| | MB | Ratio |
+|---|---|---|
+| `dev` c4926d37 | 15.51 | 1.062 |
+| part 1 (44965c60) | 15.77 | 1.080 |
+| part 2 before the savings | 15.89 | 1.089 |
+| part 2 after them (098d8a11) | 15.77 | 1.080 |
+
+  So part 2 adds nothing over part 1, and 0.29 MB is left. The savings: the counts of a sample are taken once, fish inside are not summed again when all bins are kept, the message is made only when a sample is outside, and events are found by row number. The captures stay as they were: 9,963 of 9,966 as `dev`, the same three messages as before.
 
 ## The warning `setup_truncate_tails` (PR 386)
 

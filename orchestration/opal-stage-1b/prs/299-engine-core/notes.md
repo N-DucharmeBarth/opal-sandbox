@@ -1,6 +1,6 @@
 # Notes: #299, engine core and cap
 
-Branch `299-engine-core` (fork), five commits on 9d7311a5. Design: `design.md` (section 12 holds the answers to its review). Head and checks: `pr-draft.md`.
+Branch `299-engine-core` (fork), seven commits on 9d7311a5: the five of the design, and two for findings on #298 part 1 (below). Design: `design.md` (section 12 holds the answers to its review). Head and checks: `pr-draft.md`.
 
 ## For the user
 
@@ -11,11 +11,20 @@ Branch `299-engine-core` (fork), five commits on 9d7311a5. Design: `design.md` (
 * **Commit order:** removal and cap come before the walk, so that each commit passes its tests alone.
 * **`R/engine-removal.R`** is a third new file; the design had its functions in `R/engine-walk.R`.
 * **Legacy initial F of 1e-8** stands in `constants$log_init_F_f`; `initial_removals$source` says where a row's value is. The rows for fleets without a parameter come last.
-* **Checks below setup:** a biology row that does not cover all partitions ("internal: ..."), and fewer than two age classes (`opal_setup_setting`). `opal_setup()` did not refuse one age class when the tables were edited by hand.
+* **Checks below setup:** partitions with different biologies at a step that an event asks for ("internal: ..."), and fewer than two age classes (`opal_setup_setting`). `opal_setup()` did not refuse one age class when the tables were edited by hand.
 * **A fault of #298 in the first commit:** `.opal_engine_version_at()` returned one NA for no targets or steps, so a table without rows got a column of length 1.
 * **`.opal_growth_curve()` stays**, and still calls `get_growth()`. The engine's functions take values on the log scale, and the round trip would change start values of the default preset in their last digits. It goes with `get_growth()` (#309). A growth form from a user's script needs it before that (#384).
 * **ENGINE-SPEC:** new sentences for the tables, for R15 (functions of forms, start values of a new form; #384) and for R22 (a state in, a state out), and a row in 13.2 (one factor per event cuts the catch of every area; stage 11b). CONFIG-SPEC: the `initial_state()` row.
 * **Ties for the largest harvest rate:** tape and central differences agree when the tied ages belong to one fleet. Where a second fleet touches some of the tied ages there is a kink, and only finite values are tested.
+
+## Two findings on #298 part 1, the engine's side
+
+In their own commits, to be reconciled with part 1's version when this branch is rebased.
+
+* **First age (c781677c).** `options$first_age` is now rounded with `.opal_whole_steps()`, the one line that part 1 changes too: the test needs it. The test runs the engine at 5 / 12 and 7 / 12 of a year by steps of 1 month and at twice those by steps of 2; it fails without the rounding. No double next to 5 / 12 gives exactly 5 steps, so the reference has the whole number written into the options.
+  * **Other quotients by `dt`:** the reference ages and the ages of the K multipliers were rounded already. The age offset of cessation growth is not, but nothing compares it. `R/config-defaults.R:349` (start values of selectivity at age) divides without rounding: the start values can differ in their last digit. Left alone, because rounding would change start values of existing models.
+* **Biology by partition (6b1ef97d).** Built in the settled form; I see no reason against it. The name of an added set is `biology of p1, p3`, made unique if a group has it. A row is looked up by its versions *and* by covering all partitions: with versions that part or meet at some step, two rows can have the same versions and different sets.
+  * **Left for stage 11a:** `.opal_engine_growth_at_start()` (setup's growth checks) and `.opal_engine_bin_grid()` (weight samples) read the first row of `biology`. The second also matters for a length-weight relationship that changes by step, which would use the first one for every sample; I have not checked whether setup lets such a model through (#298 part 2).
 
 ## Equality with 0.2.0
 

@@ -126,7 +126,7 @@ Built: `.opal_growth_von_bertalanffy()`, `_richards()`, `_cessation()`, `.opal_g
 2. **`options`**: `catch_method`, `penalty_reads` (`"largest_rate"`; `"sum_of_rates"` under the legacy preset), `cap_eps` and `catch_penalty_eps` (0.001 each).
 3. **Initial F, legacy preset.** 0.2.0 gives a fleet without `log_init_F_f` an initial F of 1e-8, the tables 0. On `opal_baseline` spawning output then differs by up to 9.5e-7 relative (tried); with 1e-8 by 1e-14. So under the legacy preset `initial_removals` has a row for every fleet, `constants$log_init_F_f` holds `log(1e-8)` for those without a parameter, and a new column `source` (chr) says where row `initial_f` stands: `"parameters"` or `"constants"`. The default preset keeps 0.
 4. **`settlement$spawning_record`** (new, int): the spawning record that the recruits come from (step s: record s + 1).
-5. **Checks** in the builder, below setup: a biology row that does not cover all partitions, and fewer than two age classes, are errors.
+5. **Checks** in the builder, below setup: fewer than two age classes is an error, and so is an event or record that asks for the biology of a step at which partitions differ (one biology per event until stage 11a). The table `biology` itself may have several rows at a step, one per set of partitions that shares a biology; a set that is no group of the configuration is added to `partition_sets`, after the groups. The engine takes the row from the event and does not assume one row per step.
 
 ## 5. Known answers
 

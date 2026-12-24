@@ -179,3 +179,12 @@ Head b6dc0dab (`tmp-298-records-rebase`) on part 1 fe93a767. **Ready after two s
 * `setup-start-messages` and `silent-changes` in the test filter: b6dc0dab changes a message that they test.
 
 **Ran at b6dc0dab:** `test-engine-records.R`, `test-spec-298-records.R`, `test-engine-inputs.R`, `test-spec-298-state.R`, `test-spec-298-tables.R`, `test-setup-start-messages.R`, `test-opal-setup-catalogue.R` and `test-silent-changes.R`: no failures. **Not run:** the full and extended suites, R CMD check, captures, reference tests, memory, times, B7 and M3.
+
+### Fix of these points: b6dc0dab..3069dc76
+
+**Ready: both should-fix points and the nits in the code and tests are closed; no new finding.**
+
+* **`.opal_engine_times()` is right.** In 3,000 random sets of times, those that differ by rounding became one, and none moved by more than 1e-9. Multiples of 1/12 and 1/4, 1/3 and 2/3 stay exact. In a chain 0.8e-9 apart (0.3 and three later ones), the first two become 0.3 and the last two become the third: each time is compared with the kept one, so a chain does not run on. Times near 0 or 1 become 0 or 1. Looking at all steps together joins times of different steps too, by 1e-9 at most, which changes nothing that matters.
+* **Interval ends** follow the same rule. What the rule makes invalid (an empty interval, an observation at 1) gives setup's own `setup_fraction` error, from the check that moved unchanged out of the structure check. In setup, an edited time, 1e-12 too, is still refused by the stage checks first.
+* **Mutations.** My nine (the seven, and `sd_log` and `constant`) each fail a "by hand" test now. So do four on the new function: no rule, 1e-7 for 1e-9, ends left out, 0 and 1 not preferred.
+* **Ran at 3069dc76:** `test-engine-records.R`, `test-spec-298-records.R`, `test-opal-setup.R`: 5,180 checks, 0 failures, 1 skip. Nothing else was run.

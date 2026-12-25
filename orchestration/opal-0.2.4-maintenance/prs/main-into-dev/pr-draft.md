@@ -38,7 +38,7 @@ Fixes #393 on `dev`. Refs #338, #347, #349, #356, #357, #358, #359, #369, #380.
 R 4.6.2, Linux.
 
 - Full suite with `NOT_CRAN=true` and the extended tests: 153 files, 42,361 expectations passed, 0 failed, 13 skipped (at 132939a5; the head differs from it only in `dev/DESIGN.md` and the heading of `NEWS.md`).
-- R CMD check, with tests, without manual and vignettes: @CHECK@
+- R CMD check, with tests, without manual and vignettes: 0 errors, 0 warnings, and the 2 NOTEs of `main` (hidden files; `head` and `tail` not imported); 41,611 expectations passed, 0 failed (at 9a2262a4; the head adds three lines to `NEWS.md`).
 - One independent review of the merge: go. Every line of `dev`'s code that the merge changes has its reason in 0.2.4, and the tests of #379, #388 and #298 are unchanged and pass. In 700 random configurations `opal_setup()` says the same as `dev`, except that it now gives the advice on the bias adjustment in 36 where a prior has no weight. Residuals of `opal_osa()` are identical to those of 0.2.4 in six fits. No check hides an error that the tests do not cause on purpose.
 - Known, not new here: a data list with a damaged `n_len` and no `len_mid` can still read `len_mid` from the workspace without a message; it gets an issue of its own.
 - Not run: vignettes, benchmark (this pull request runs its smoke comparison), Windows, macOS.

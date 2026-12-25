@@ -70,15 +70,113 @@ Medians on a shared machine; ranges are over repeated runs, one run where a sing
    The scale of the Dirichlet (the logit) is left for step 2.
 3. The matrix product does not use `.opal_matmul()`, which reads an R option (R4).
 
-## Not done yet (step 2)
+## Step 2 (2026-12-24)
 
-`opal_osa()` itself (expected time, progress, captions), the count of samples under five
-fish, and everything listed for step 2.
+### What there is
 
-Still stand-ins in `helper-spec-300.R`: `s300_index()`, `s300_recruitment()`,
-`s300_initial()`, `s300_prior()`, `s300_penalty()`, `s300_objective()`,
-`s300_draw_deviations()`, `s300_draw_index()`, `s300_weighted_sd()`, `s300_index_osa()`,
-`s300_index_residuals()`, `s300_dirichlet_setup()`; the DM and Dirichlet cases of
-`s300_logdens()`, `s300_comp_gradient()`, `s300_draw()` and `s300_residual()`; and
-`s300_simulate_set()` and `s300_residual_table()` when a set has a DM or Dirichlet sample.
-With `S300_BREAK` set, the breaks of the multinomial use the stand-in, not the engine.
+* `R/engine-likelihood.R`: Dirichlet-multinomial and Dirichlet (density, draw, bin functions
+  with the `osa` branch for counts, exact tails), `.opal_simulated_counts()` for #363.
+* `R/engine-objective.R` (new): index, deviations, priors, penalty, the sum.
+* Without random effects: exact residuals of all four distributions, choice of fleets and years.
+* With random effects: as in step 1, multinomial only. Dirichlet-multinomial, Dirichlet and
+  index stop with an error. No code was written on it.
+* On the stand-in: `s300_index_residuals()` and `s300_index_osa()` only (index residuals with
+  random effects). `S300_BREAK` acts on these two and on the configuration wrappers only.
+
+### Differences from the design
+
+1. Gammas are drawn on the log scale. In the design a draw too small for the computer became
+   the smallest positive number. For the Dirichlet-multinomial that would lose which bin has
+   the fish: at theta x p of 1e-4 nearly every draw is 0. The Dirichlet still raises its values
+   to the smallest positive number, because its density needs values above 0.
+2. `simulate()` stops when random deviations share one value: each element would be drawn on
+   its own. #361 replaces this.
+
+### Changed files of #299 (and of #298 below it)
+
+| File | Why |
+|---|---|
+| `R/engine-inputs.R` | prior of a shared value counts once (R57) |
+| `R/engine-records.R` | `cells` and `log_norm` from one function; number of empty Dirichlet bins and its message |
+| `R/opal-setup.R` | that message is kept from models that run on the 0.2.0 engine |
+| `R/opal-verbs.R`, `man/weights.opal_config.Rd` | help of `weights()` |
+| `dev/ENGINE-SPEC.md`, `dev/CONFIG-SPEC.md` | documentation commit; catalogue rows |
+| `tests/testthat/test-engine-inputs.R`, `test-opal-setup-catalogue.R` | tests of the above |
+
+### Against 0.2.0 (legacy preset; start values, and every parameter changed)
+
+The sum, the gradient (every element, fixed ones too) and the seven parts. Largest differences:
+
+| | sum, relative | a part: absolute | a part: relative | gradient: absolute, of a largest element |
+|---|---|---|---|---|
+| Opakapaka | 0 | 2.7e-12 (length) | 1.3e-15 | 5.8e-10 of 1.2e5 |
+| `io_yft` | 1.2e-16 | 1.9e-12 (index) | 6.4e-15 | 6.5e-11 of 1.4e4 |
+| `wcpo_bet` | 1.3e-16 | 5.8e-11 (length, of 342,018) | 8.9e-16 | 1.0e-10 of 1.3e5 |
+| `opal_baseline` | 0 | 7.9e-13 (index) | 1.6e-14 (index) | 4.4e-11 of 3.6e3 |
+
+All other parts are identical. Elements of the gradient that are nearly 0 differ by up to 5e-8
+of themselves (`opal_baseline`, one recruitment deviation at the start values; at most 7e-12
+absolute). At the changed values the creep was raised, not lowered: a creep of -0.03 or so gives
+NaN in both engines after some 35 steps. In `test-engine-objective.R`; three of the models only
+with OPAL_EXTENDED_TESTS.
+
+### Cost, whole objective on both sides
+
+Medians in ms; two runs each, one R process of mine at a time. The machine was shared: another
+session's `R CMD check` ran on it throughout (load about 2). Runs differ by up to 1.9 times, so
+only large differences mean something.
+
+| | nodes 0.2.0 / new / new, default constant | build, s | value, ms | gradient, ms |
+|---|---|---|---|---|
+| Opakapaka | 75,401 / 82,179 / 83,491 | 0.7 / 0.6 / 0.6 | 0.30 / 0.30-0.35 / 0.30-0.35 | 0.65-0.70 / 0.70-0.80 / 0.70-0.75 |
+| `io_yft` | 954,475 / 915,529 / 957,861 | 42-48 / 2.4-3.2 / 3.2-3.6 | 5.7-6.7 / 4.3-8.0 / 5.0-6.0 | 15-17 / 10-19 / 12.5-14 |
+| `wcpo_bet` | 857,371 / 842,568 / 862,308 | 39-44 / 1.9 / 1.7-2.1 | 5.3-6.7 / 5.0-5.3 / 5.0-5.3 | 14-17 / 12 / 11-12 |
+| `opal_baseline` | 3,703,938 / 3,519,468 / 3,810,462 | 37-39 / 4.2-5.1 / 4.3-5.9 | 21-23 / 18-29 / 20-26 | 54-58 / 48-78 / 53-68 |
+
+Opakapaka's tape is 9% longer than 0.2.0's (11% with the default constant).
+
+### Deliberate errors in the real code
+
+129 errors, one at a time, in the real functions: 89 from the list of the separate author (82 of
+its 94 names, some placed in two or three functions) and 40 of mine.
+
+| | noticed by a hand-worked test (`test-spec-300-likelihoods.R`) | only by my tests | by none |
+|---|---|---|---|
+| the author's, 89 | 83 | 5 | 1 |
+| mine, 40 | 27 | 13 | 0 |
+
+* By none: `dir_blank_shifts`. It has no effect that could be wrong here: Dirichlet bins take no
+  random number, and which bins are blank is decided after the others have drawn theirs.
+* Seven of the 129 were noticed only after I added or changed a test: `resid_without_constant`,
+  `resid_index_wrong_sd`, a Jacobian on a lognormal prior, the end of the beta-binomial, a
+  Dirichlet drawn without n, the limit of the concentration message, tau of another row.
+* **A hand-worked test that cannot fail:** line 746 of `test-spec-300-likelihoods.R`,
+  `expect_equal(apply(d, 2, var), p * (1 - p) / 21, tolerance = 0.08)`. The variances are about
+  0.01, below the tolerance, and testthat then compares absolute differences. A Dirichlet drawn
+  without n has 7 times the variance, a difference of about 0.07, and passes. Suggested to its
+  author: `abs(apply(d, 2, var) / (p * (1 - p) / 21) - 1) < 0.08`. I did not change it; my test
+  covers it.
+* Not placed, 12 names: `data_legacy_drop_n`, `index_in_row_order`, `records_in_row_order`,
+  `prior_length_in_cm`, `prior_theta_default`, `theta_bounds_default`, `tol_ignored`,
+  `units_ignored` (setup's tables, #298; they still act on the wrappers), `lambda_before_cap`,
+  `osa_limit_before_adjust`, `sim_set_all_lost` (no counterpart in the code: n comes finished
+  from the tables, and a sample that is not used has no record), and
+  `resid_index_unconditional` (random effects).
+
+### Documentation commit: left out, because it depends on the open question
+
+* R7: which calls give residuals with random effects ("`opal_osa()` calls `oneStepPredict()`
+  once ..."), the logit for the Dirichlet, repeats for outliers, expected time and progress.
+* 13.1: the row on residuals of models with random effects.
+* CONFIG-SPEC: reasons and messages of residuals with random effects.
+
+Left out because what they describe does not run yet: the help of `opal_osa()` (#312) and the
+sentences of `weights()` on simulated sizes, samples below one fish and the difference from
+SS3's `addtocomp` (with #301), since the help describes the 0.2.0 engine until then.
+
+### Not done, from the row of #300 in ENGINE-SPEC section 12
+
+They need fits, which start with #301: rounded against unrounded data on a real model,
+recovery with 5, 15 and 30% of the fish outside the range (#380), the message when theta runs
+to its bound. The converter notes on `add_to_comp` are in opal-sandbox. Setup does not yet
+refuse a prior on random deviations under the default preset (#363's row); `simulate()` stops.

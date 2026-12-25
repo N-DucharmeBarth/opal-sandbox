@@ -24,7 +24,7 @@ Results, messages, errors and classes are unchanged.
 
 ## Tests
 
-`test-make-tape.R` checks that a phase tape takes mapped-only prior weights from the object's map, that the three tapes get the object's `makeadfun_args`, and that MCMC of a fitted object starts at the fit. Each of these mistakes, made on purpose, passed the existing test files that touch it; the new tests fail on each. Whole suite (not extended): 40,649 expectations in 168 files, 0 failures, 0 errors, 345 skips; the MCMC test was added after that run and passes. An independent review compared the object, phase and MCMC tapes with `dev`: identical values, gradients and simulations.
+`test-make-tape.R` checks that a phase tape takes mapped-only prior weights from the object's map, that the three tapes get the object's `makeadfun_args`, and that MCMC of a fitted object starts at the fit. Each of these mistakes, made on purpose, passed the existing test files that touch it; the new tests fail on each. Whole suite (not extended): 40,649 expectations in 168 files, 0 failures, 0 errors. The 37 files with tests that this run skipped were run again with `NOT_CRAN=true`: 9,011 checks, 0 failures; the MCMC test was added after that run and passes. An independent review compared the object, phase and MCMC tapes with `dev`: identical values, gradients and simulations.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

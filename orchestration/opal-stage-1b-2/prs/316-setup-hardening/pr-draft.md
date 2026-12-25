@@ -4,7 +4,7 @@
 
 `opal_setup()` now reports all the problems of a phase together in the format and structure phases, for composition bins and for duplicated keys, which stopped at the first one. One mistake is still one problem: a check that needs what an earlier one found broken is not made. A single problem keeps its class and text. `opal_config()` still stops at the first problem.
 
-A duplicated `partitions` row or other key, or an NA `timing$process` or `versions$quantity`, is one problem. A missing `parameters$origin` and a partition or group name that is not text in the session's encoding ended in an R error and no longer do.
+A duplicated `partitions` row or other key, or an NA `timing$process` or `versions$quantity`, is one problem. A missing `parameters$origin` and a partition or group name that is not text in the session's encoding ended in an R error and no longer do. A name with an accent, as `read.csv()` gives it, works.
 
 The index observation terms are checked for every index (for a model only the new engine runs, every index in use). The parameters of a data component are one list (`parameters` in `.opal_likelihood_components`), read by the rule for unused data. The fuzz test has targeted edits, alone and in fixed pairs, on both presets; it also bounds the number of problems of one edit and builds pairs of harmless edits.
 
@@ -12,7 +12,7 @@ Not here: shared labels across quantities (item 4 of the issue), which waits for
 
 NEWS entry:
 
-> `opal_setup()` now reports every problem at once: all bad settings and tables, all wrong rows of the structure tables, every duplicated key, and every fleet whose composition bins do not fit the model grid. An index without its observation term rows is named for each term (#316).
+> `opal_setup()` now reports every problem at once: all bad settings and tables, all wrong rows of the structure tables, every duplicated key, and every fleet whose composition bins do not fit the model grid. An index without its observation term rows is named for each term. Partitions and partition groups can have names with accents that come from a CSV file (#316).
 
 ## Numerical impact
 
@@ -23,7 +23,7 @@ The four bundled models and a default-preset configuration of `io_yft_obs` give 
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (R CMD check at 66853854: 2 notes that `dev` has or that come from the checkout; run again after the review fixes)
+- [x] `devtools::check()` passes locally (`R CMD check` on the last commit, without vignettes, tests run apart: no error or warning, 2 notes that `dev` has or that come from the checkout)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed (no exported signature changed; `opal_setup.Rd` text updated)
@@ -32,7 +32,7 @@ Behaviour changes: a model that only the new engine can build (`setup_new_engine
 
 ## Tests
 
-Every test file, one per process, two at a time, after the last commit: 167 files, 44945 checks, 0 failed, 0 errors, 32 skipped. The new tests of the refused and collected cases in `test-opal-setup.R` fail on `dev`. The fuzz test has 0 known failures and 709 checks, about 100 s (94 s on `dev`).
+Every test file, one per process, two at a time, on the last commit: 167 files, 44,953 checks, 0 failed, 0 errors, 32 skipped: the extended tests and those that need an extra library or are switched on by hand. The new tests of the refused and collected cases in `test-opal-setup.R` fail on `dev`. The fuzz test has 0 known failures and 709 checks, about 100 s (94 s on `dev`).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

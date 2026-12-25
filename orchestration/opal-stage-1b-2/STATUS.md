@@ -40,3 +40,6 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-25: the user's words, passed on by the first 1b session: #300 stays with it, this session takes over with #301. As planned.
 * 2026-12-25: **my mistake:** my suite runs did not set `NOT_CRAN=true`, so about 324 `skip_on_cran()` tests were left out for #409, #301 part A and
   my last run of #316 (the #316 worker's runs had them). Both opened-for-the-user branches are on hold in `open-pr.sh` until the 37 files pass with it.
+* 2026-12-25: the 37 files with `skip_on_cran()` tests pass with `NOT_CRAN=true` on all three branches (409: 9,011 checks, 301a: 9,011, 316: 9,549; 0 failures).
+  Hold lifted. **#316 ready at 4dac4085** (whole suite 44,953 checks, 0 failures, 32 skipped; package check passes; its three last mutations are caught).
+  `rt.R` now sets `NOT_CRAN`; every brief says it from now on.

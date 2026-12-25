@@ -2,7 +2,7 @@
 
 ## What this changes
 
-This adds the population model of the new engine: growth and the other curves, the unfished and initial states, and a walk through the events of each step (catch, natural mortality, ageing, spawning, recruitment). It reads only the tables that `opal_setup()` already makes (#298). **Nothing uses it yet:** `opal_obj()` stays on the 0.2.0 engine until #301, so no result changes. `opal_setup()` refuses two kinds of natural mortality that it accepted before (see "Fixes of the last review").
+This adds the population model of the new engine: growth and the other curves, the unfished and initial states, and a walk through the events of each step (catch, natural mortality, ageing, spawning, recruitment). It reads only the tables that `opal_setup()` already makes (#298). **Nothing uses it yet:** `opal_obj()` stays on the 0.2.0 engine until #301, so no result changes. `opal_setup()` refuses three kinds of natural mortality that it accepted before (see "Fixes of the reviews" and "Natural mortality by length").
 
 Under the legacy preset it reproduces 0.2.0 on the four bundled models, apart from rounding. New compared with 0.2.0:
 
@@ -21,14 +21,15 @@ To review, read the commits in order:
 5. Initial state and walk (`R/engine-walk.R`).
 6. Equality with 0.2.0.
 7. The youngest age class and spawning output.
-8. Tests written from the specification (five commits, `test-spec-299-*.R`), first written before the engine was seen, then adapted to its names and extended.
-9. Catch not taken in those tests (last commit), see below.
+8. Tests written from the specification (`test-spec-299-*.R`), first written before the engine was seen, then adapted to its names and extended.
+9. Catch not taken in those tests, see below.
+10. The fixes of the reviews, the penalty on catch that finds no fish, and natural mortality by length, each with its tests.
 
 **Models whose partitions differ in biology** have correct tables, but the engine runs one biology for all partitions until stage 11a. A check stops such a model; `opal_setup()` calls it from #301 on, and does not accept partitions today.
 
 **Tests of #298 that changed.** Under the legacy preset a fleet without an initial F has the 1e-8 of 0.2.0, held as a constant. In `test-spec-298-tables.R`, "initial_removals: fleet, position of its F and selectivity at step 1" now expects a third row, for the survey, and "without initial rows both tables are empty" expects no rows under the default preset only.
 
-**Expected values changed in the specification tests.** Only for catch not taken, which now includes the catch lost to the 1e-6 in the denominator of the harvest rate (at most 1e-6 x the harvest rate while the fleet has fish). The last commit changes, in `test-spec-299-cap.R`:
+**Expected values changed in the specification tests.** Only for catch not taken, which now includes the catch lost to the 1e-6 in the denominator of the harvest rate (at most 1e-6 x the harvest rate while the fleet has fish). Changed in `test-spec-299-cap.R`:
 
 * "a catch below 0.96 is taken in full": 266e-6 / 280 instead of 0;
 * "many small rates with sum(u) near 1 are not capped": 0.21e-6 per fleet instead of 0;
@@ -42,7 +43,7 @@ Please check this in particular:
 
 * **The gradient where the cap acts** has a kink if a second fleet catches only some of the ages that tie for the largest rate. There the tests ask only for finite values.
 
-## Fixes of the last review
+## Fixes of the reviews
 
 * **`opal_setup()` checks natural mortality at every age.** It must be above 0 at the last age, for every form, and finite and not below 0 at the others. Two cases passed before: a single value of 0 without a `basis`, which on `dev` stops later when the model is built, and a negative value at a younger age, which runs on `dev`. No bundled model is affected.
 * A step without a recruitment deviation has a deviation of 0; its recruitment was NA.
@@ -89,16 +90,33 @@ On the four bundled models value, gradient and every reported value are bit-iden
   * "#351: an infeasible catch leaves positive numbers, under both demands".
 * **One expectation changed** in `test-engine-walk.R`, "catch that a fleet finds no fish for is not taken, with a factor of 1": the penalty was 0 there and now has the new terms.
 
+* **Where the penalty ends.** For one fleet with a catch of more than about 14 times what its curve can reach at full height, the penalty falls again once the curve finds less than about 1e-24 of a unit; from about 42 times, a selectivity of exactly 0 is cheaper than the fish. With several fleets the demands add, so it comes at a smaller catch of each. R29 gives the numbers, and the table of catch not taken names the fleet.
+* **Why 1e-24 and not less.** With 1e-40 the first of these limits goes away, but fewer fits find the way back at the likelier catches. Of 600 starts each that find almost no fish, this many end on the fish (small model, double Richards curve):
+
+  | Catch over the fish within reach | 0.01 | 2 | 5 | 15 | 30 |
+  |---|---|---|---|---|---|
+  | 1e-24 (kept) | 591 | 442 | 344 | 253 | 214 |
+  | 1e-40 | 591 | 378 | 332 | 269 | 237 |
+
+  200 other starts by the reviewer show the same, also with a second fleet.
+
+## Natural mortality by length
+
+**`opal_setup()` stops when natural mortality is given by length and an age class has almost no fish on the length bins** (new message `setup_mortality_length_bins`). Such a class got a mortality near 0 instead of the one given, without a message. **Under the legacy preset it warns** and names each class with the mortality it gets, and the model runs, because opal 0.2.0 does the same: a test imports the Opakapaka example with mortality by length and bins from 30 cm and gets the objective of 0.2.0 exactly. No bundled model has mortality by length. Weight and selectivity by length have the same limit; they are left as they are (#304).
+
+Messages about a catch method now say which type is wrong, and a function is no longer accepted as a number. Three message texts in `test-engine-walk.R` changed with this.
+
 ## Checks and sources
 
 **Checked** on Linux with R 4.6.2. The full test suite, R CMD check and the captures ran on this code on `dev` with #298 (d58398b1), before `dev` got PR 404; the memory cases ran on the same code. After the rebase onto `dev` with PR 404 the files are those that were tested plus those of 404; on that head (50122a44) the 31 test files that this branch or 404 touches, with the engine and reference tests, pass (25,554 checks), and so does R CMD check. The comparisons with 0.2.0 by hand, the gradients and the table of times below are from before the fixes of the reviews; the tests of equality with 0.2.0 ran again, and the four bundled models give the same values as then, bit for bit.
 
 * **Against 0.2.0**, at the start values and with every parameter changed: numbers at age, spawning output, harvest rates, catch, index quantities and compositions differ by 5e-14 at most, relative. Unfished numbers, R0 and the stock-recruit values are identical on the bundled models. Quarterly steps, two catches in a step and the other growth forms are covered too.
 * **Gradients** of every parameter agree with 0.2.0: the largest absolute difference is 9e-13, beside a largest element of 1,311. Relative to the element itself the worst is 1.8e-10, in one that is nearly 0.
-* **Hand calculations** for each part, and central differences where the cap acts. Errors were put into the engine one at a time, in three separate rounds, to see whether a hand calculation notices them:
+* **Hand calculations** for each part, and central differences where the cap acts. Errors were put into the engine one at a time, in four separate rounds, to see whether a hand calculation notices them:
   * 23 by the author of the engine: 21 noticed, two checks added.
   * 52 by the author of the specification tests: 46 noticed, six checks added. All 52 are noticed.
   * 34 by the reviewer: 29 noticed, five checks added, and a sixth for the ages of growth. Each fails on its error.
+  * 23 that a later review found unnoticed: a check for each; all are noticed.
 * **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 40,306 checks (`dev` with #298: 37,937). Four tests were skipped: the benchmark (its memory cases ran separately, below), the two Opakapaka simulation self-tests, which have their own switch, and one that runs only in R CMD check. The tests against opal 0.2.1 are included and pass.
 * **R CMD check** (no vignettes, no manual): 0 errors, 0 warnings, 2 NOTEs (`.renvignore`, and `head` and `tail` without their package), as before.
 * **Same output as before:** all 9,966 captures of tables, messages, engine inputs and objectives are identical to those of `dev` with #298.

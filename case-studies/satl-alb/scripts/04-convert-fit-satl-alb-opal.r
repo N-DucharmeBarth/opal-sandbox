@@ -258,6 +258,11 @@
         max_age_taken = c(max_age_taken(reports[[j]]), NA), sum_rate = c(rowSums(full_rate(reports[[j]])), NA))))
     selex = rbindlist(lapply(names(reports), function(j) data.table(
         model = j, fleet = rep(1:5, 16), age = rep(0:15, each = 5), selectivity = as.numeric(reports[[j]]$sel_fya[1:5, 1, ]))))
+    ss3_selex = rbindlist(lapply(names(ss3), function(k) {
+        x = as.data.table(ss3[[k]]$ageselex)[Factor == "Asel2" & Yr == 1990 & Seas == 1 & Fleet <= 5][order(Fleet)]
+        data.table(model = c(age = "07-age-selectivity", length = "06-catch-pulse")[[k]], fleet = rep(1:5, 16), age = rep(0:15, each = 5),
+                   selectivity = as.numeric(as.matrix(x[, .SD, .SDcols = as.character(0:15)])))
+    }))
     recdevs = rbindlist(lapply(names(fits), function(j) {
         x = fits[[j]]$par[grepl("^rdev", parameter)]
         data.table(model = j, year = 1960:2024, dev = x$estimate, se = x$se)
@@ -282,7 +287,7 @@
         o = t(obs[, row_f[[f]]]) / n1[row_f[[f]]]
         data.table(model = j, fleet = f, bin = seq(15, 160, 5), obs = colSums(o * w), pred = colSums(p / rowSums(p) * w))
     }))))
-    cache = list(summary = summary_opal, starts = rbindlist(lapply(fits, `[[`, "starts")), o0 = o0_check, series = series, selex = selex,
+    cache = list(summary = summary_opal, starts = rbindlist(lapply(fits, `[[`, "starts")), o0 = o0_check, series = series, selex = selex, ss3_selex = ss3_selex,
                  recdevs = recdevs, index_fit = index_fit, length_fit = length_fit,
                  par = rbindlist(lapply(fits, function(f) data.table(model = f$model, f$par))),
                  biology = as.data.table(ss3$age$endgrowth)[, .(seas = Seas, age = int_Age, m = M, length = Len_Beg, sd = SD_Beg,

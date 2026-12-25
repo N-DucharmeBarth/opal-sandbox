@@ -80,11 +80,12 @@
     if (any(vapply(out, inherits, NA, "try-error"))) stop(unlist(out[vapply(out, inherits, NA, "try-error")]))
 
 #_____________________________________________________________________________
-# Other minima: steps 06 and 07 from 8 jittered starts each (no Hessian, temporary directories; 2 min)
+# Other minima: step 06 from 24 jittered starts, because it has a second one, and step 07 from 8
+# (no Hessian, temporary directories; 4 min)
     file_jitter = file.path(dir_cache, "satl-alb-ss3-bridge-jitter.rds")
-    if (rerun || !file.exists(file_jitter)) {
+    g = rbind(data.table(model = "06-catch-pulse", seed = 1:24), data.table(model = "07-age-selectivity", seed = 1:8))
+    if (rerun || !file.exists(file_jitter) || nrow(readRDS(file_jitter)) != nrow(g)) {
         nll_par = function(dir) as.numeric(sub(".*value = ([^ ]+) .*", "\\1", readLines(file.path(dir, "ss3.par"), n = 1)))
-        g = CJ(model = c("06-catch-pulse", "07-age-selectivity"), seed = 1:8)
         out = parallel::mclapply(seq_len(nrow(g)), function(i) {
             j = g$model[i]
             d = file.path(tempfile("jitter"), "run")

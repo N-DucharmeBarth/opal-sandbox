@@ -8,7 +8,8 @@ The advice is ICCAT's, in the reports cited below.
 
 Status: data audit done and independently reviewed
 (`orchestration/iccat-case-studies/prs/satl-alb-data/review.md`). SS3 model
-rebuilt and compared with the printed results; the bridge to opal comes next.
+rebuilt, compared with the printed results, bridged in seven steps and converted to opal
+0.2.9001. **Report: `vignettes/satl-alb-ss3-to-opal.html` (and `.pdf`).**
 
 ## Sources
 
@@ -30,7 +31,13 @@ downloads the data files and checks that they are the same versions.
 | `scripts/00-download-iccat.r` | Downloads T1NC and T2SZ to a folder outside the repository |
 | `scripts/01-extract-data.r` | Makes the tables below and checks them against the reports |
 | `scripts/02-build-ss3-rebuild.r` | Writes and runs the rebuilt SS3 model, two index scenarios, sensitivities and jitter runs |
-| `model-files/ss3/00-rebuild*/` | SS3 inputs and outputs of the three models |
+| `scripts/03-build-ss3-bridge.r` | The SS3 bridge: seven steps from the rebuilt model to one with opal's equations, and jitter runs of the last two |
+| `scripts/04-convert-fit-satl-alb-opal.r` | Builds, checks and fits the opal models |
+| `scripts/ss3-model-functions.r` | Writes and runs the SS3 models of scripts 02 and 03 |
+| `model-files/ss3/00-rebuild*/` | SS3 inputs and outputs of the three rebuilt models |
+| `model-files/ss3/01-*` to `07-*` | the same for the bridge steps |
+| `model-files/opal/` | the fitted opal models |
+| `vignettes/satl-alb-ss3-to-opal.*` | the report |
 | `vignettes/data/satl-alb-ss3-rebuild-cache.rds` | Results of all runs |
 | `model-files/reference/iccat/` | Catch by fleet, length compositions, Francis weights, indices |
 | `model-files/reference/reports/` | Tables copied from the reports (DP Tables 4 and 9, SA Table 2, P156 Tables 3-4) and P156 Figure 4 digitised (random error about 0.002, up to 0.004 at the peaks; all values about 0.001 low, because the zero line was read from bins that hold a small added constant) |
@@ -43,6 +50,8 @@ downloads the data files and checks that they are the same versions.
   (`length-comps-corrected.csv`; A1 and A13). opal is built on the corrected data.
 * 2026-12-25 (user): the product is a **report-style vignette**, like those of the
   other case studies. What opal lacks is a section of it, not a list of issues.
+* 2026-12-25 (user): the opal models use the pre-release `v0.2.9001` (commit `c03ff47a`).
+  It is installed in its own library, `/opt/opal-0.2.9001` (`OPAL_LIB` in script 04 if it is elsewhere).
 
 ## How well the data are recovered
 
@@ -106,6 +115,9 @@ SSB2024/SSBMSY 0.43, F2024/FMSY 1.35. SA Table 2 has the yearly status.
 scripts/00-download-iccat.r   # ICCAT_RAW sets the folder (default: the R user cache)
 scripts/01-extract-data.r
 scripts/02-build-ss3-rebuild.r   # about 10 minutes on 4 cores
+scripts/03-build-ss3-bridge.r    # about 10 minutes
+scripts/04-convert-fit-satl-alb-opal.r   # about 3 minutes; needs opal 0.2.9001
+quarto render vignettes/satl-alb-ss3-to-opal.qmd
 ```
 
 ## The rebuilt model against the printed results
@@ -199,3 +211,20 @@ stays as it is.
 
 In all but the run without the sum-to-zero rule, SSB0 is 118,950-119,850 t, MSY 24,284-24,422 t and
 SSB2024/SSBMSY 0.95-1.00.
+
+## The bridge and the opal models
+
+| Model | SSB0 (t) | SSB2024 (t) | SSB2024/SSBMSY | MSY (t) |
+|---|---|---|---|---|
+| SS3 00, rebuilt | 119,446 | 24,139 | 0.99 | 24,337 |
+| SS3 06, all steps but selectivity | 112,420 | 29,060 | 1.20 | 23,923 |
+| SS3 07, selectivity by age | 148,426 | 49,042 | 1.43 | 26,374 |
+| opal O1, fitted to the same model as 07 | 149,570 | 50,353 | 1.45 | 26,576 |
+| opal O3, selectivity by length as in 06 | 163,805 | 69,672 | 1.80 | 29,388 |
+
+At the estimates of step 07 opal gives SS3's spawning biomass within 0.4% (0.1% from
+1970). opal has one selectivity per age, so it ignores that a fleet takes the larger or the
+smaller fish of an age. For this stock that matters more than all other bridge steps
+together. Settings of the bridge that are our assumptions: selectivity by age with
+ln(width) of at least -1 and no plateau, and the weight of 1,000 on SS3's penalty for
+catch that cannot be taken (steps 07 only).

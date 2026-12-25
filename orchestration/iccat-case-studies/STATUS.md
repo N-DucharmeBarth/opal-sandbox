@@ -7,8 +7,9 @@ Branch `claude/iccat-case-studies-orchestrator`.
 |---|---|
 | 1. Albacore data audit | done and reviewed |
 | 2. Albacore SS3 model | done and accepted by the user ("pretty good"); further round of tuning done, nothing better found |
-| 3. Bigeye data audit and SS3 rebuild | done; waits for the user: is it close enough? |
-| 4. Bridges to opal, opal models, vignettes: albacore, then bigeye | not started; after step 3 |
+| 3. Bigeye data audit and SS3 rebuild | done and accepted by the user (2026-12-25) |
+| 4a. Albacore: SS3 bridge, opal models, vignette | made; independent review next |
+| 4b. Bigeye: SS3 bridge, opal models, vignette | not started; after 4a |
 | 5. Close | not started |
 
 ## Decisions
@@ -23,6 +24,11 @@ Branch `claude/iccat-case-studies-orchestrator`.
   a little further. **Bigeye goes through the same process (data audit, SS3
   rebuild, comparison) before either stock is bridged to opal.** This changes the
   brief's order. Home: this file, devlog.
+
+* DECISION 2026-12-25 (user): the rebuilt bigeye model is accepted; the bridges start
+  (albacore first). **The opal models use the pre-release `v0.2.9001`** (commit
+  `c03ff47a`), in its own library (`/opt/opal-0.2.9001`). Home: this file, README of
+  each case study, devlog.
 
 ## Findings that change the brief
 
@@ -55,3 +61,9 @@ Branch `claude/iccat-case-studies-orchestrator`.
 * 2026-12-25, bigeye rebuilt: SSB within 3.2% on average, F/FMSY within 0.9%; table in
   `case-studies/atl-bet/README.md`. The first M and steepness runs were invalid (the par
   file they started from holds the fixed parameters too) and were rerun.
+* 2026-12-25, albacore bridge: seven SS3 steps. opal turns selectivity by length into
+  selectivity by age (lengths and catch weight), so the last step does the same in SS3;
+  opal then agrees with it. With selectivity by length opal gives 2.4 times SS3's
+  biomass in 2024.
+* SS3 seeds its jitter from the clock and ignores the starter file's seed: runs started
+  in the same second are copies. Of the 12 albacore rebuild runs 11 differ (README corrected).

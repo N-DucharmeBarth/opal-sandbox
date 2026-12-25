@@ -1,0 +1,35 @@
+# Status: ICCAT case studies
+
+Memory of the orchestrator. Brief: `brief.md`. Open points: `OPEN-ITEMS.md`.
+Branch `claude/iccat-case-studies-orchestrator`.
+
+| Step | State |
+|---|---|
+| 1. Albacore data audit | tables and checks done; independent review running; then stop for the user |
+| 2. Albacore SS3 model | not started |
+| 3. Albacore bridge, opal model, vignette | not started |
+| 4. Bigeye, the same steps | not started |
+| 5. Close | not started |
+
+## Findings that change the brief
+
+* Both papers with the full set-up are public (found 2026-12-25):
+  `https://www.iccat.int/Documents/CVSP/CV083_2026/n_3/CV08303156.pdf`
+  (albacore, SCRS/2026/156) and
+  `https://www.iccat.int/Documents/CVSP/CV082_2025/n_5/CV082050151.pdf`
+  (bigeye, SCRS/2025/151). ICCAT names files by volume, part and document
+  number, so other SCRS papers can be found the same way.
+* Bigeye paper: prints the parameter estimates with SE (Table 5), yearly
+  biomass, recruitment and exploitation rate (Table 6), the block years (fleet 3
+  from 2008, fleet 6 from 2009, random walk of fleet 8 2013-2023), the Richards
+  settings (58, 178.6, 0.42; CV 0.1 and 0.067) and steepness 0.8 for the
+  reference case. It is the provisional reference case: check what the
+  assessment meeting changed.
+* Albacore paper: selectivity forms, years of the deviations, sample-size rule,
+  M at age 11 (the preparatory report has ages 6-10), and scenario S05 with
+  likelihood, SSB0, SSB2024 and MSY with SE: exact targets for the rebuild.
+
+## Log
+
+* 2026-12-25: branch created; albacore data audit
+  (`case-studies/satl-alb/README.md`).

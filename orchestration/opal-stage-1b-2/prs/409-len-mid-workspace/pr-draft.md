@@ -26,7 +26,7 @@ A list that gave a wrong objective is now refused.
 
 ## Tests
 
-The new test puts a `len_mid` in the workspace and tries each way in: `opal_obj()`, `opal_update()`, a stored object, weight at length only, one of two fleets with selectivity at length, and everything at age, which must build. It fails on `dev` at each of the refusals. A second test does the same for `rebuild_opal_object()`. The whole suite passes: 40,651 checks in 167 files, 0 failures, 345 skipped (the extended tests and what they need were not switched on).
+The new test puts a `len_mid` in the workspace and tries each way in: `opal_obj()`, `opal_update()`, a stored object, weight at length only, one of two fleets with selectivity at length, and everything at age, which must build. It fails on `dev` at each of the refusals. A second test does the same for `rebuild_opal_object()`. The whole suite passed on the first commit: 40,651 checks in 167 files, 0 failures, 345 skipped (the extended tests were not switched on). After the second commit, the review's fixes, the 48 files that read saved fits or the specification passed again (7,303 checks).
 
 **NEWS** (Bug fixes of the next version; the sentence "One rare case is left" stays under 0.2.9001, where it is true): `opal_obj()` refuses a data list without `len_mid` when the model needs it and opal cannot work it out. It could read a variable of that name from the workspace, without a message, and give a wrong objective (#409).
 

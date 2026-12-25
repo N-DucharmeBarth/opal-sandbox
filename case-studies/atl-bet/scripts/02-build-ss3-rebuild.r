@@ -84,7 +84,8 @@
         tail     = 0,                        # [A] tail compression
         addtocomp = 1e-4,                    # [A]
         weight_f7 = 1,                       # [A] Francis weight of fleet 7
-        jitter   = 0,                        # SS3 jitter fraction; seed = run number
+        jitter   = 0,                        # SS3 jitter fraction. SS3 ignores the seed and seeds from the
+                                             # clock in seconds; the 8 stored runs all differ
         seed     = -1
     )
 

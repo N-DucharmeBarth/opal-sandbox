@@ -15,9 +15,18 @@
 #   06-catch-pulse       the year's catch taken at once at the start of the year,
 #                        before natural mortality, with the weights and lengths of
 #                        that moment (a first season of 0.01 months, Pope's equation)
+#   07-age-selectivity   selectivity by age instead of by length (same forms, indices mirror
+#                        their fleet). opal turns selectivity by length into selectivity by
+#                        age, and then predicts the lengths and the mean weight of the catch
+#                        as if a fleet took the fish of one age whatever their length. With
+#                        selectivity by age SS3 does the same. ln(width) >= -1, no plateau.
+#                        The penalty on catches above the harvest rate cap is weighted by
+#                        1000: otherwise SS3 leaves out up to half of fleet 5's catch in five
+#                        years, and opal always takes the whole catch
 #
 # opal has these properties built in: no sum-to-zero rule, records and catch at the
-# start of the time step, one length grid, no likelihood for an initial catch.
+# start of the time step, one length grid, no likelihood for an initial catch, one
+# weight at age for all fleets.
 # Finished models are skipped unless SATL_ALB_RERUN=true.
 #
 # OUTPUTS:
@@ -44,7 +53,7 @@
         "01-lengths"       = list(lengths = "length-comps-corrected.csv"),
         "02-simple-devs"   = list(recdev_type = 2),
         "03-index-month-1" = list(index_month = 1),
-        "04-length-grid"   = list(pop_bin = 5, pop_range = c(15, 160), addtocomp = 1e-7))
+        "04-length-grid"   = list(pop_bin = 5, pop_range = c(15, 160), addtocomp = 1e-7, tail = -1))
     steps = Reduce(modifyList, changes, init = ref_set, accumulate = TRUE)
     names(steps) = c("00-rebuild", names(changes))
     dirs = setNames(file.path(dir_ss3, names(steps)), names(steps))
@@ -57,10 +66,43 @@
     steps[["05-initial-f"]] = modifyList(steps[["04-length-grid"]],
                                          list(init_se = 10, init_f = paste("0 2", init_f, "0 99 0 -1")))
     steps[["06-catch-pulse"]] = modifyList(steps[["05-initial-f"]], list(short_season = 0.01))
-    last = c("05-initial-f", "06-catch-pulse")
+    steps[["07-age-selectivity"]] = modifyList(steps[["06-catch-pulse"]], list(sel_age = TRUE, crash_lambda = 1000))
+    # 07 is run twice, the second time from the first's estimates, for a gradient near 0
+    first = file.path(tempfile("first"), "run")
+    dir.create(first, recursive = TRUE)
+    if (rerun || !dir.exists(file.path(dir_ss3, "07-age-selectivity"))) {
+        run_model(first, steps[["07-age-selectivity"]], hess = FALSE)
+        steps[["07-age-selectivity"]]$start_from = file.path(first, "ss3.par")
+    }
+    last = c("05-initial-f", "06-catch-pulse", "07-age-selectivity")
     dirs[last] = file.path(dir_ss3, last)
     out = parallel::mclapply(last, function(j) try(run_model(dirs[[j]], steps[[j]], hess = TRUE)), mc.cores = cores)
     if (any(vapply(out, inherits, NA, "try-error"))) stop(unlist(out[vapply(out, inherits, NA, "try-error")]))
+
+#_____________________________________________________________________________
+# Other minima: steps 06 and 07 from 8 jittered starts each (no Hessian, temporary directories; 2 min)
+    file_jitter = file.path(dir_cache, "satl-alb-ss3-bridge-jitter.rds")
+    if (rerun || !file.exists(file_jitter)) {
+        nll_par = function(dir) as.numeric(sub(".*value = ([^ ]+) .*", "\\1", readLines(file.path(dir, "ss3.par"), n = 1)))
+        g = CJ(model = c("06-catch-pulse", "07-age-selectivity"), seed = 1:8)
+        out = parallel::mclapply(seq_len(nrow(g)), function(i) {
+            j = g$model[i]
+            d = file.path(tempfile("jitter"), "run")
+            dir.create(d, recursive = TRUE)
+            ok = !inherits(try(run_model(d, modifyList(steps[[j]], list(start_from = NULL, jitter = 0.1, seed = i)), hess = FALSE)), "try-error")
+            if (!ok) return(data.table(model = j, seed = g$seed[i], nll = NA_real_))
+            r = SS_output(d, covar = FALSE, verbose = FALSE, printstats = FALSE)
+            dq = r$derived_quants
+            data.table(model = j, seed = g$seed[i], nll = nll_par(d), nll_step = nll_par(dirs[[j]]),
+                       gradient = r$maximum_gradient_component, ssb0 = dq["SSB_Virgin", "Value"],
+                       ssb2024 = dq["SSB_2024", "Value"], crash_penalty = r$likelihoods_used["Crash_Pen", "values"])
+        }, mc.cores = cores, mc.preschedule = FALSE)
+        out = rbindlist(out, fill = TRUE)
+        stopifnot(!anyDuplicated(out[is.finite(nll), .(model, gradient)]))        # no run is a copy of another
+        saveRDS(out, file_jitter)
+    }
+    jitter_runs = readRDS(file_jitter)
+    print(jitter_runs)
 
 #_____________________________________________________________________________
 # Results
@@ -74,4 +116,5 @@
     print(cache$summary, digits = 5)
     print(cache$series[year == 1956, .(model, ssb_1956 = ssb, unfished = cache$summary$ssb0)])
     stopifnot(all(cache$summary$gradient < 1e-3),
+              all(jitter_runs[is.finite(nll), nll > nll_step - 0.01], na.rm = TRUE),
               all(cache$series[year == 1956, ssb] < 0.98 * cache$summary$ssb0))   # the stock starts fished

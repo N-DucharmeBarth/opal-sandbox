@@ -5,7 +5,7 @@
 #_User_info_available_at:https://vlab.noaa.gov/group/stock-synthesis
 #_Source_code_at:_https://github.com/nmfs-ost/ss3-source-code
 
-#_Start_time: Fri Dec 25 17:04:58 2026
+#_Start_time: Fri Dec 25 17:28:47 2026
 #_echo_input_data
 #C South Atlantic albacore, rebuilt from public sources; NOT the ICCAT assessment
 #C written by case-studies/satl-alb/scripts/02-build-ss3-rebuild.r
@@ -603,16 +603,16 @@
 #
 #_Using old format for composition controls
 #_mintailcomp addtocomp combM+F CompressBins CompError ParmSelect minsamplesize
-0 1e-07 0 0 0 0 0.001 #_fleet:1_Fleet_01
-0 1e-07 0 0 0 0 0.001 #_fleet:2_Fleet_02
-0 1e-07 0 0 0 0 0.001 #_fleet:3_Fleet_03
-0 1e-07 0 0 0 0 0.001 #_fleet:4_Fleet_04
-0 1e-07 0 0 0 0 0.001 #_fleet:5_Fleet_05
-0 1e-07 0 0 0 0 0.001 #_fleet:6_Indx_CTP_LL_TB1
-0 1e-07 0 0 0 0 0.001 #_fleet:7_Indx_CTP_LL_TB2
-0 1e-07 0 0 0 0 0.001 #_fleet:8_Indx_JPN_LL_TB2
-0 1e-07 0 0 0 0 0.001 #_fleet:9_Indx_BRA_URY_LL
-0 1e-07 0 0 0 0 0.001 #_fleet:10_Indx_ZAF_BB
+-1 1e-07 0 0 0 0 0.001 #_fleet:1_Fleet_01
+-1 1e-07 0 0 0 0 0.001 #_fleet:2_Fleet_02
+-1 1e-07 0 0 0 0 0.001 #_fleet:3_Fleet_03
+-1 1e-07 0 0 0 0 0.001 #_fleet:4_Fleet_04
+-1 1e-07 0 0 0 0 0.001 #_fleet:5_Fleet_05
+-1 1e-07 0 0 0 0 0.001 #_fleet:6_Indx_CTP_LL_TB1
+-1 1e-07 0 0 0 0 0.001 #_fleet:7_Indx_CTP_LL_TB2
+-1 1e-07 0 0 0 0 0.001 #_fleet:8_Indx_JPN_LL_TB2
+-1 1e-07 0 0 0 0 0.001 #_fleet:9_Indx_BRA_URY_LL
+-1 1e-07 0 0 0 0 0.001 #_fleet:10_Indx_ZAF_BB
 # sex codes:  0=combined; 1=use female only; 2=use male only; 3=use both as joint sex*length distribution
 # partition codes:  (0=combined; 1=discard; 2=retained
 30 #_N_LengthBins; then enter lower edge of each length bin

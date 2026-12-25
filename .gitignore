@@ -76,6 +76,7 @@
 !case-studies/epo-bet/vignettes/epo-bet-ss3-to-opal.html
 !case-studies/swpo-alb/vignettes/swpo-alb-mfcl-to-opal.html
 !case-studies/npo-swo/vignettes/npo-swo-ss3-to-opal.html
+!case-studies/satl-alb/vignettes/satl-alb-ss3-to-opal.html
 # stock synthesis
 !control.ss
 !data.ss
@@ -166,6 +167,8 @@ case-studies/satl-alb/model-files/ss3/*/CompReport.sso
 case-studies/satl-alb/model-files/ss3/*/warning.sso
 case-studies/satl-alb/model-files/ss3/*/console.output.txt
 !case-studies/satl-alb/model-files/ss3/00-rebuild/Report.sso
+!case-studies/satl-alb/model-files/ss3/06-catch-pulse/Report.sso
+!case-studies/satl-alb/model-files/ss3/07-age-selectivity/Report.sso
 !case-studies/satl-alb/model-files/ss3/*/ss_summary.sso
 
 # development log (devlog/<handle>/YYYY-MM-DD-<slug>.md, README, generated INDEX, generator)

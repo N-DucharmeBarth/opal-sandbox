@@ -71,7 +71,7 @@
 3 #_F method
 4 #_max F
 5 #_tuning iterations
-0 2 0.0288492 0 99 0 -1 #_initial F, fleet 2
+0 2 0.0289887 0 99 0 -1 #_initial F, fleet 2
 #_fleet link link_info extra_se biasadj float
 6 1 0 0 0 1
 7 1 0 0 0 1

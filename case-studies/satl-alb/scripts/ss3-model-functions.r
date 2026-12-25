@@ -54,7 +54,12 @@
         index_month = 7,                 # [A]
         pop_range = c(10, 200),          # [A] cm
         short_season = 0,                # months; > 0: all catch in a first season of this length
-        jitter = 0,                      # SS3 jitter fraction; seed = run number
+        sel_age = FALSE,                 # TRUE: selectivity by age (same forms) instead of by length
+        crash_lambda = 1,                # weight of SS3's penalty on catches above the harvest rate cap
+        start_from = NULL,               # ss3.par of a finished run with the same parameters: start there
+        jitter = 0,                      # SS3 jitter fraction. SS3 seeds the jitter from the clock, in
+                                         # seconds, and not from the starter file: `seed` (1 to 16) only
+                                         # makes run_model() start runs in different seconds
         seed = -1,
         all_samples = FALSE              # README A5: TRUE adds five samples the paper does not show
     )
@@ -112,6 +117,25 @@
             par(30, 140, peak, 2, paste0("SizeSel_peak_F", f)), par(-12, 4, -3, 3, paste0("SizeSel_top_F", f)),
             par(-2, 9, 5, 3, paste0("SizeSel_ascend_F", f)), par(-2, 9, 4.5, 4, paste0("SizeSel_descend_F", f)),
             par(-15, 5, -15, -4, paste0("SizeSel_start_F", f)), par(-9, 9, -1.5, 4, paste0("SizeSel_end_F", f)))
+        # by age [A]: ln(width) at least -1, because whole ages do not tell narrower curves apart (free,
+        # the widths run to 0 and there are many minima), and no plateau (not estimable by length either)
+        dn_age = function(f, peak) c(
+            par(0.5, 14, peak, 2, paste0("AgeSel_peak_F", f)), par(-12, 4, -8, -3, paste0("AgeSel_top_F", f)),
+            par(-1, 6, 1, 3, paste0("AgeSel_ascend_F", f)), par(-1, 6, 1.5, 4, paste0("AgeSel_descend_F", f)),
+            par(-15, 5, -15, -4, paste0("AgeSel_start_F", f)), par(-9, 9, -1.5, 4, paste0("AgeSel_end_F", f)))
+        mirror = function(type) c(paste(type, "0 0 1"), paste(type, "0 0 1"), paste(type, "0 0 2"), paste(type, "0 0 3"), paste(type, "0 0 4"))
+        sel = if (!set$sel_age) c(
+            "#_size selectivity: indices mirror their fleet [P] SCRS/2026/156 Table 1",
+            rep("24 0 0 0", 4), "1 0 0 0", mirror(5),
+            "#_age selectivity", rep("0 0 0 0", 10),
+            dn(1, 108), dn(2, 108), dn(3, 108), dn(4, 90),
+            par(60, 150, 103, 2, "SizeSel_L50_F5"), par(1, 60, 8, 3, "SizeSel_width_F5"),
+            rep(c(par(-1, 30, -1, -3, "mirror"), par(-1, 30, -1, -3, "mirror")), 5)) else c(
+            "#_size selectivity", rep("0 0 0 0", 10),
+            "#_age selectivity: indices mirror their fleet",
+            rep("20 0 0 0", 4), "12 0 0 0", mirror(15),
+            dn_age(1, 6), dn_age(2, 6), dn_age(3, 6), dn_age(4, 4),
+            par(0.5, 14, 7, 2, "AgeSel_A50_F5"), par(0.1, 12, 2, 3, "AgeSel_width_F5"))
         used = unique(ix$fleet)
         ctl = c(
             "#C South Atlantic albacore, rebuilt from public sources; NOT the ICCAT assessment",
@@ -147,17 +171,13 @@
             "#_fleet link link_info extra_se biasadj float",
             paste(used, 1, 0, 0, 0, 1), "-9999 0 0 0 0 0",
             rep(par(-25, 25, -8, -1, "ln q (analytic)"), length(used)),
-            "#_size selectivity: indices mirror their fleet [P] SCRS/2026/156 Table 1",
-            rep("24 0 0 0", 4), "1 0 0 0", "5 0 0 1", "5 0 0 1", "5 0 0 2", "5 0 0 3", "5 0 0 4",
-            "#_age selectivity", rep("0 0 0 0", 10),
-            dn(1, 108), dn(2, 108), dn(3, 108), dn(4, 90),
-            par(60, 150, 103, 2, "SizeSel_L50_F5"), par(1, 60, 8, 3, "SizeSel_width_F5"),
-            rep(c(par(-1, 30, -1, -3, "mirror"), par(-1, 30, -1, -3, "mirror")), 5),
+            sel,
             "0 #_2D_AR1", "0 #_tags",
             paste(4, francis$fleet, francis$weight, "#_Francis weight"), "-9999 1 0", # [P]
-            "1 #_maxlambdaphase", "1 #_sd_offset", "-9999 1 1 1 1", "0 #_extra SD reporting", "999")
+            "1 #_maxlambdaphase", "1 #_sd_offset",
+            if (set$crash_lambda != 1) paste("13 1 1", set$crash_lambda, "1 #_crash penalty"), "-9999 1 1 1 1", "0 #_extra SD reporting", "999")
         writeLines(ctl, file.path(dir, "control.ss"))
-        writeLines(c("data.ss", "control.ss", "0 #_init values from par file", "1 #_detail", "1 #_report detail",
+        writeLines(c("data.ss", "control.ss", paste(as.integer(!is.null(set$start_from)), "#_init values from par file"), "1 #_detail", "1 #_report detail",
             "0 #_checkup", "0 #_parmtrace", "0 #_cumreport", "0 #_prior_like", "1 #_soft_bounds", "1 #_N_bootstraps",
             "10 #_last_estimation_phase", "0 #_MCMC burn", "1 #_MCMC thin", paste(set$jitter, "#_jitter"), "-1 #_minyr_sdreport",
             "2025 #_maxyr_sdreport", "0 #_N_STD_yrs", "1e-04 #_convergence", "0 #_retro_yr", "1 #_min_age_summary_bio",
@@ -169,12 +189,14 @@
         writeLines(c("1", "2", "0.4", "0.4", "0 0 0 0 0 0 0 0 0 0", "1", "2", "1", "1", "0 0 0 0 0 0", "0", "0",
             "0.001", "0.0001", "1", "2", "1", "0", "1", "0", "2025", "0", "0", "2024", "2024", "1", "2",
             "-9999 -1", "-9999 -1", "-9999 -1", "2", "-9999 1 1 0", "999"), file.path(dir, "forecast.ss"))
+        if (!is.null(set$start_from)) file.copy(set$start_from, file.path(dir, "ss3.par"), overwrite = TRUE)
         invisible(dir)
     }
 
     run_model = function(dir, set, hess) {
         if (!rerun && file.exists(file.path(dir, "Report.sso"))) return(invisible(dir))
         write_model(dir, set)
+        if (set$jitter > 0) while (floor(as.numeric(Sys.time()) / 2) %% 16 != set$seed %% 16) Sys.sleep(0.1)
         r4ss::run(dir, exe = exe, extras = if (hess) "" else "-nohess", skipfinished = FALSE, verbose = FALSE)
         if (!file.exists(file.path(dir, "Report.sso"))) stop("SS3 did not finish in ", dir, call. = FALSE)
         invisible(dir)

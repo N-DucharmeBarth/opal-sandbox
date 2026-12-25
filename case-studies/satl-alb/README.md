@@ -177,7 +177,7 @@ What still differs, and why as far as we know:
 
 Likelihoods of different data cannot be compared with each other.
 
-Jitter: of 12 runs with start values moved by 10%, 10 return to the same minimum
+Jitter: of 11 different runs with start values moved by 10%, 9 return to the same minimum
 and 2 stop 0.05 units above it, with SSB2024/SSBMSY 0.95 and F2024/FMSY 0.91. The
 likelihood is therefore flat enough that status in 2024 is loose by about 0.04.
 

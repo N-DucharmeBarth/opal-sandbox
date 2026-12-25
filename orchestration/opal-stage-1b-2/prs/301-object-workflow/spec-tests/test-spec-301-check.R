@@ -83,15 +83,13 @@ test_that("a catch above the fish: the share by hand (R26, R29, R53)", {
   # 350 fish are to be taken from 280: hmax = 1.25.
   x <- s301_object(s301_one_catch(350))
   failed <- s301_failed(x)
-  expect_true(all(c("harvest_penalty", "catch_reconstruction") %in% failed))
-  # The cap keeps the rate below 1, so the check of the rate still passes (section 6).
-  expect_false("harvest" %in% failed)
+  expect_true(all(c("harvest", "harvest_penalty", "catch_reconstruction") %in% failed))
   report <- opal_report(x)
   hmax <- 350 / (280 + 1e-6)
   factor <- s301_cap(hmax)
   expect_equal(report$cap[1], factor, tolerance = 1e-10)
-  expect_equal(report$largest_harvest_rate[1], hmax * factor, tolerance = 1e-10)
-  expect_lt(report$largest_harvest_rate[1], 1)
+  # The rate that is asked for, before the cap. After it, it would be 0.9993.
+  expect_equal(report$largest_harvest_rate[1], hmax, tolerance = 1e-10)
   # The model takes catch * V / (V + 1e-6) * cap: all but 0.07% of the 280, so 20.1% is missing.
   not_taken <- 350 - 280 * hmax * factor
   expect_equal(report$catch_not_taken[1], not_taken, tolerance = 1e-9)
@@ -100,17 +98,34 @@ test_that("a catch above the fish: the share by hand (R26, R29, R53)", {
   expect_equal(unname(report$objective_terms["penalty"]), 0.251^2 / 0.001, tolerance = 1e-6)
 })
 
+test_that("the check of the harvest rate reads it before the cap (section 6)", {
+  # 279.72 of 280 fish: a rate of 0.999. 280.28 fish: 1.001, although no more than 280 are taken.
+  below <- s301_object(s301_one_catch(0.999 * 280))
+  above <- s301_object(s301_one_catch(1.001 * 280))
+  expect_true(opal_diagnose(below)$checks[["harvest"]])
+  expect_false(opal_diagnose(above)$checks[["harvest"]])
+  expect_equal(opal_report(below)$largest_harvest_rate[1], 0.999, tolerance = 1e-8)
+  expect_equal(opal_report(above)$largest_harvest_rate[1], 1.001, tolerance = 1e-8)
+  # Two fleets ask for 168 fish each, a rate of 0.6 by fleet. The same fish are meant, so the rate
+  # at age is 1.2. A program that looks at one fleet at a time passes this.
+  both <- s301_object(s301_config(catch = c(168, 0, 0, 0, 0), fleets = c("a", "b")))
+  expect_equal(opal_report(both)$largest_harvest_rate[1], 1.2, tolerance = 1e-8)
+  expect_false(opal_diagnose(both)$checks[["harvest"]])
+})
+
 test_that("the fit names the fleet, the year and the percentage of the catch (R53)", {
   given <- s301_said(fit <- opal_fit(s301_object(s301_one_catch(350))), "fit_catch_not_taken")
   expect_length(given, 1L)
   expect_match(given, "2001", fixed = TRUE)
   expect_match(given, "\\ba\\b")
-  # 100 * (350 - 280 * 0.9993) / 350 = 20.06.
-  expect_match(given, "20(\\.[0-9]+)? ?%")
+  # 100 * (350 - 280 * 0.9993) / 350 = 20.06, with two significant digits 20.
+  expect_match(given, "(^|[^0-9.])20 ?%")
   expect_no_match(given, "200[2-5]")
   # Above and below the limit of 1e-6 of the catch: rates of 0.995 (1.3e-5) and 0.98 (4e-12).
-  expect_length(s301_said(opal_fit(s301_object(s301_one_catch(0.995 * 280))),
-                          "fit_catch_not_taken"), 1L)
+  small <- s301_said(opal_fit(s301_object(s301_one_catch(0.995 * 280))), "fit_catch_not_taken")
+  expect_length(small, 1L)
+  # 1.335e-5 of the catch is 0.001335%: two significant digits, not two decimals.
+  expect_match(small, "(0\\.0013|1\\.3e-0?3) ?%")
   expect_lt(1 - s301_cap(0.98), 1e-7)
   expect_length(s301_said(opal_fit(s301_object(s301_one_catch(0.98 * 280))),
                           "fit_catch_not_taken"), 0L)
@@ -144,9 +159,11 @@ test_that("a fleet that finds no fish fails by the penalty, and is named (R29, R
   given <- s301_said(opal_fit(x), "fit_catch_not_taken")
   expect_length(given, 1L)
   expect_match(given, "\\bb\\b")
-  # "Whatever the reason": it is not catch * (1 - cap), which is 0 here. 1e-6 / (V + 1e-6) = 89%.
-  share <- 100 * 1e-6 / (V[1] + 1e-6)
-  expect_match(given, paste0("(", floor(share), "|", round(share), ")(\\.[0-9]+)? ?%"))
+  # "Whatever the reason": it is not catch * (1 - cap), which is 0 here. 1e-6 / (V + 1e-6), with two
+  # significant digits, is 90% in the first year and 92% in the last.
+  expect_identical(signif(100 * 1e-6 / (V[c(1, 5)] + 1e-6), 2), c(90, 92))
+  expect_match(given, "(^|[^0-9.])90 ?%")
+  expect_match(given, "(^|[^0-9.])92 ?%")
 })
 
 test_that("the message lists the worst five and counts the rest (section 7)", {

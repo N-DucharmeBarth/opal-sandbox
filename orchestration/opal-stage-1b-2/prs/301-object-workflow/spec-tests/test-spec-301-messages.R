@@ -241,3 +241,38 @@ test_that("a summary names the forms, and a comparison the forms that differ (#3
   expect_match(text, "logistic", fixed = TRUE)
   expect_match(text, "double_normal", fixed = TRUE)
 })
+
+test_that("the mortality given and the one a class gets differ in the text (section 7)", {
+  # M is 0.4 at every length. Length in age class 1 is normal with mean L1 and SD 0.1 * L1, and
+  # the bins start at 10. For a share x on the bins, 10 lies z(x) SDs above the mean.
+  config <- function(share, preset = "legacy") {
+    L1 <- 10 / (1 + 0.1 * stats::qnorm(share, lower.tail = FALSE))
+    data <- opal_data(
+      fleets = data.frame(fleet = c("a", "srv"), type = c("fishery", "survey"),
+                          units = c("numbers", NA)),
+      catch = data.frame(fleet = "a", year = 2001:2005, value = 1, units = "numbers"),
+      indices = data.frame(index = "cpue", fleet = "srv", year = 2001:2005, value = 1,
+                           sd_log = 0.1))
+    bio <- biology(
+      natural_mortality = data.frame(length = c(1, 200), value = 0.4),
+      growth = c(L1 = L1, L2 = 80, k = 0.3, A1 = 1, A2 = 3), growth_cv = 0.1, maturity = 1,
+      fecundity = c(0, 2, 5), weight = c(1, 3, 4), length_weight = c(a = 1e-5, b = 3),
+      steepness = 0.75, n_age = 3)
+    s301_quiet(form(
+      opal_config(data, dt = 1, catch_method = "harvest_rate", biology = bio, preset = preset,
+                  length_bins = c(start = 10, width = 10, count = 10)),
+      "selectivity_age", form = "logistic"))
+  }
+  text <- s301_setup_said(config(0.9e-9), "setup_mortality_length_bins")
+  expect_length(text, 1L)
+  numbers <- as.numeric(regmatches(text, gregexpr("[0-9]+(\\.[0-9]+)?", text))[[1]])
+  # The key divides the share by itself plus 1e-12 (ENGINE-SPEC 13.2), so the class gets
+  # 0.4 * 0.9 / 0.901 = 0.39956. With three digits that reads 0.4, the value given.
+  expect_true(0.4 %in% numbers)
+  expect_true(any(abs(numbers - 0.4 * 0.9 / 0.901) < 1e-4))
+  # Just above the limit nothing is said. The default preset stops below it.
+  expect_length(s301_setup_said(config(1.1e-9), "setup_mortality_length_bins"), 0L)
+  expect_error(s301_setup(config(0.9e-9, "default")),
+               class = "opal_setup_mortality_length_bins")
+  expect_no_error(s301_setup(config(1.1e-9, "default")))
+})

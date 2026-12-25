@@ -2,14 +2,14 @@
 # Topic 3: opal_update() (design section 4; ENGINE-SPEC R6).
 
 # The refused arguments, with a value that would be valid on an old object, and the verb that
-# the message has to name. `random` has no verb of its own (README, point 8).
+# the message has to name. No verb sets `random`: the message names the column of the table.
 s301_refused_arguments <- function(x) {
   list(
-    data = list(value = list(n_year = 5L), verb = "opal_data|opal_config"),
+    data = list(value = list(n_year = 5L), verb = "opal_config"),
     parameters = list(value = x[["parameters"]], verb = "parameter_values"),
     map = list(value = x[["map"]], verb = "parameter_values"),
     bounds = list(value = x[["bounds"]], verb = "parameter_values"),
-    random = list(value = "rdev_y", verb = "opal_setup"),
+    random = list(value = "rdev_y", verb = "random.*cfg\\$parameters|cfg\\$parameters.*random"),
     priors = list(value = list(), verb = "priors\\("),
     lambdas = list(value = list(cpue = 0.5), verb = "weights"))
 }
@@ -70,6 +70,6 @@ test_that("arguments of MakeADFun() can change, and they are part of the model (
   y <- opal_update(fit, makeadfun_args = list(inner.method = "BFGS"))
   expect_identical(y[["makeadfun_args"]], list(inner.method = "BFGS"))
   expect_false(identical(s301_target(y), s301_target(fit)))
-  # So a fit made without them is not theirs.
+  # So a fit made without them is not theirs, and it is dropped, as today.
   expect_null(y$fit)
 })

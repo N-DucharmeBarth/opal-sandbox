@@ -1255,3 +1255,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-25 02:16Z #299: Gemini's second look in: nothing blocking, 2 to fix, 4 nits. Triage gemini-triage-b-parent.md; both reproduced here. Behind the second: with M by length, fish off the length grid get M = 0 without a message; setup will stop. Sent to 1b.
 - 2026-12-25 02:17Z #299: fixes started, final head about 06:30Z if main-into-dev is merged by 04:45Z. #300: all likelihoods written (1a270aa3), equal to 0.2.0 on the four bundled models, review running.
 - 2026-12-25 02:22Z USER opened PR 407 (0.2.4 into dev, 4a95fe00) and PR 408 (#340, 43333a9d), posted #409 (len_mid from the workspace), dispatched the site build of main (run 51708567506). Monitor reads all three.
+- 2026-12-25 02:23Z USER DECISION #300: residuals of random-effect models through TMB's own means, no own sum, and the problem reported to TMB. Sent to 1b; command to post at kaskr/adcomp given.

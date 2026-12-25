@@ -1277,3 +1277,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-25 07:42Z TMB issue: Fable's review of tone in (request as a question, friendly ending, clearer sentence after the example); text final, posting off hold. USER reads and posts; the number goes to 1b.
 - 2026-12-25 07:42Z USER merged PRs 407 and 408; dev 62620643, fork dev synced. 0.2.4 is closed. Pre-release and #299 heads asked for.
 - 2026-12-25 07:43Z Ready to open, both on dev 62620643: pre-release 0.2.9001 (e8afbd07; NEWS and script read here) and #299 (38afc87e, the tested tree). No conflict between them. Commands to the USER.
+- 2026-12-25 07:48Z USER opened PR 413 (pre-release, e8afbd07) and PR 414 (#299, 38afc87e), posted #410 (false lambda warning), #411 (memory with many random effects), #412 (mortality by length off the grid). Monitor reads both PRs overnight.

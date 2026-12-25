@@ -4,11 +4,11 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 
 ## Waits for the user (about an hour between tonight and the morning of 25 December, Hawaii; then a break of 24 to 36 hours)
 1. (Done 24 December: PRs 407 and 408.)
-2. Pre-release 0.2.9001: open, merge when green, publish (script `release-0.2.9001.sh`)
-3. #299: open, merge when green, after the pre-release
+2. Pre-release 0.2.9001 (PR 413, open): merge when green, publish (script `release-0.2.9001.sh`)
+3. #299 (PR 414, open): merge when green, after the pre-release
 4. Start the new 1b session (start text from this orchestrator)
 5. Gemini: the TMB issue is running (24 December, evening); #300 (prompt to come)
-6. Issues 47, 48, 49: `post-issues-47-48.sh`
+6. (Done: issues #410, #411, #412.) Post the TMB issue: `posting-2026-12-24/post-tmb.sh`
 7. (Decided: dev becomes 0.2.9002; even numbers are development, odd ones pre-releases.) After the break: the small PR with that and the repair of `bet.qmd`
 8. After #299: dispatch the benchmark baseline refresh
 

@@ -1,14 +1,12 @@
-# oneStepPredict(method = "oneStepGeneric"): a non-finite objective ends the integration early, without a warning
+# oneStepPredict(method = "oneStepGeneric"): a NaN objective ends the integration early, without a warning
 
 Thank you for TMB and RTMB. We use `oneStepPredict()` in a stock assessment package.
 
-Checked with TMB 1.9.25, RTMB 2.0 and R 4.6.2. RTMB uses a copy of the same function.
-
-With `method = "oneStepGeneric"` and the default `splineApprox = TRUE`, `oneStepPredict()` uses `tmbprofile(slice = TRUE)` to find the range to integrate over. If the objective is `NaN` at one point of that walk (for example because the inner problem failed there), the walk ends, and the integral covers only the part before it. The residual is finite but wrong, and nothing tells the user.
+With `method = "oneStepGeneric"` and the default `splineApprox = TRUE`, `oneStepPredict()` uses `tmbprofile(slice = TRUE)` to find the range to integrate over. If the objective is `NaN` at one point of that walk, for example because the Laplace approximation failed there, the walk ends, and the integral leaves out everything beyond that point. The residual is finite but wrong, and nothing tells the user.
 
 ### Example
 
-The failure is forced here, so that the right answer is known: two counts out of 20 share a random effect, and with `fail = TRUE` the objective is `NaN` when the second count is 8 or less.
+The failure is forced here, so that the right answer is known. Two counts out of 20 share a random effect. With `fail = TRUE` the objective is `NaN` when the second count is 8 or less, and practically unchanged otherwise.
 
 ```r
 library(RTMB)
@@ -32,23 +30,9 @@ osa(fail = TRUE)                        # -0.2821266, no warning
 osa(fail = TRUE, splineApprox = FALSE)  # NaN
 ```
 
-The last line gives the answer we would hope for.
+The last line gives the answer we would hope for. Numerical integration over the random effect gives -0.0938556 for the first.
 
-It can also happen without forcing. In this small model (chosen because its inner problem is awkward: two modes) the walk for the first observation stops at 9:
-
-```r
-y <- c(3, 3)
-f <- function(p) {
-  y <- OBS(y)
-  -sum(dnorm(p$u, 0, 1, log = TRUE)) - sum(dpois(y, p$u^2, log = TRUE))
-}
-obj <- MakeADFun(f, list(u = c(1, 1)), random = "u", silent = TRUE)
-obj$fn()
-oneStepPredict(obj, "y", method = "oneStepGeneric", discrete = TRUE,
-               range = c(0, Inf), trace = FALSE)$residual[1]  # 1.57183
-```
-
-The effect is small here: 1.547 with `range = c(0, 60), splineApprox = FALSE`. It seems to be rare. We tried 180 small state-space and mixed models (12 kinds) with ordinary inner problems; 162 gave residuals, and none of these stopped early where it mattered (within 6 log units of the starting value).
+We have also seen an early stop in a small model without forcing it, but it seems to be rare.
 
 ### Where it comes from
 
@@ -61,24 +45,29 @@ if( is.na(ynext) ) {
 }
 ```
 
-`oneStepGeneric()` in `oneStepPredict()` then makes a spline of the slice. `splinefun()` drops the missing value and extrapolates over it, so the point where the walk stopped is no longer visible:
+`oneStepGeneric()` in `oneStepPredict()` then fits a spline to the slice:
 
 ```r
 spline <- splinefun(slice[[1]], slice[[2]], ties=mean)
 spline.range <- range(slice[[1]])
 ```
 
+`splinefun()` drops the `NaN` point, while `range()` still includes it. So the integral extrapolates up to the point where the walk stopped and omits what lies beyond. In the example the walk steps from 9 to 7 and stops there, and the counts 0 to 6 are missing.
+
 ### A possible repair
 
-A warning before the `splinefun()` line:
+A warning before the `splinefun()` line, for a stop inside `range`:
 
 ```r
-if (anyNA(slice[[2]]))
+bad <- is.na(slice[[2]]) & slice[[1]] > range[1] & slice[[1]] < range[2]
+if (any(bad))
     warning("Observation ", index, ": integration stopped at ",
-            paste(slice[[1]][is.na(slice[[2]])], collapse = " and "),
-            ", where the objective is not finite.")
+            paste(slice[[1]][bad], collapse = " and "),
+            ", where the objective is not finite.", call. = FALSE)
 ```
 
-We tried this line in a copy of the function. It warns in both examples above and in a continuous one (normal observations, `NaN` below a value), and changes no residual.
+In a copy of the function it warns in the example and changes no residual. The end points of `range` are left out because the objective can rightly be `NaN` there, for instance at 0 for gamma observations with `range = c(0, Inf)`. If `range` is wider than the support of the data, the warning can appear as well, and then it is a useful hint to set `range`.
 
-We suggest a warning and not `NaN` in the result, because the walk also ends this way when it correctly reaches the edge of the support: it warns for gamma observations with the default `range`, and for binomial counts with `range = c(0, Inf)`. There the user can set `range`, and the warning goes away.
+As far as we can see, RTMB takes its version from `TMB::oneStepPredict()` when it is built, so it would get the change with its next build.
+
+Checked with TMB 1.9.25 and RTMB 2.0, and with TMB 1.9.27 and RTMB 3.0, on R 4.6.2.

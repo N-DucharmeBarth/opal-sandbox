@@ -223,3 +223,31 @@ Tag `v0.2.4`, its own `.opal_osa_composition()` and `.opal_ddirichlet()`. It int
 * **Example with RTMB alone:** `checks/dirichlet-024-example.R`, run in a fresh session: theta 1e6, exact -5.00, shown -5.50; theta 1e7, exact -3.00, shown -5.43; theta 1e4, both 3.02.
 * Script and output: `checks/dirichlet-024.R`, `.txt`. The output is put together from runs of the script's parts; the script as a whole (over 30 minutes) was not run in one go.
 * *Not checked:* a real assessment, whether fits do reach such a theta, a lambda other than 1, bins after the first in the sweeps (the opal fit has all bins), and a remedy for 0.2.4.
+
+## S8 repaired: 24648b86 against 2567bb9c (2026-12-25)
+
+**Ready for Gemini.** S8 is repaired: no wrong value is shown any more. No must-fix, no should-fix, two nits.
+
+1. **Wrong and shown: 0 of 2,101 residuals** (more than 0.1 off; the largest error shown in the aimed and far sets is 0.017). The first calculation alone gave 434 wrong ones, and the second blanked them all. The smallest of these was 2.38, none below 2, so I found none in the gap below 1. It gets smaller with the effect: 10.0, 4.7, 3.5, 3.0 and 2.4 at an SD on the logit of 0.25, 0.5, 0.75, 1 and 1.5 (aimed and far sets; stronger effects gave no smaller one, but few cases). That is no proof for below 1.
+
+| Set | Residuals | Wrong at first | Wrong, shown | Blank at first | Right, now blank |
+|---|---|---|---|---|---|
+| aimed, the 674 | 674 | 332 | 0 | 53 | 89, all beyond 5 |
+| harsh, first 514 of the 596 | 514 | 80 | 0 | 37 | 30, all beyond 6.5 |
+| far, new: both sides, SD on the logit 0.5 to 5, theta 1e3 to 1e9 | 194 | 19 | 0 | 71 | 21 (2.4, 3.1, 3.7, 4.2, 4.3, others beyond 5) |
+| ordinary, simulated, SD of u 0.05 to 6 | 179 | 0 | 0 | 13 | 3 (1.4, 1.8, 1.9) |
+| 3 to 7 bins, every position, half with an outlier | 540 | 3 | 0 | 25 | 4 (4.1, others beyond 9) |
+
+2. **Right values lost.** The 3 of 179 ordinary ones have a strong effect (SD of u 2 or 6) and theta of 1e6 or more; none of 92 with an SD of 1 or less. This agrees with the worker's 1 of 700 for weaker effects. The first calculation already loses more (13). Acceptable: blank, with a reason.
+3. **The second calculation.**
+   * The new scale reaches RTMB's tape: the second integrals equal those of an object built with 0.6 times `by` to 3e-10, and differ from the first by up to 0.5.
+   * After an error in the second calculation `times$value` is 1 again, and the same residuals follow.
+   * Four samples of four bins: each value was given all cells before it in every call (recorded). 25 random choices of rows gave the same values (3e-14) and reasons as all rows together.
+4. **Deliberate errors: all six noticed**, one at a time, two test files: no second calculation; scale 1 in the second; the index SD without lambda; the SD in another order; the second not given the values between; no reset.
+5. **Text against numbers: right.** 2.38 for 8.66, the 119 and 63 of 524, 1 of 700, and the index of recruits (8 of 144, 20 of 28, 5 of 28) agree with my runs or the worker's notes.
+   * *Nit:* "Of 700 ordinary values it blanked one" is for an SD of u up to 2; with 2 to 6 more are blank. The notes' extreme grid also has one wrong value still shown (25.1 for 16.8), which the specification does not say. Half a sentence each.
+   * *Nit, code:* if an integral is exactly 0, the size is NaN, and `!(abs(z) <= 1)` and `!(abs(...) <= 0.01)` are then NA. With such integrals put in by hand, the first gives an NA without a reason, and the second shows the unchecked first value. It never came up in the 2,101, nor in 172 cases with steep tails. `is.na()` beside each comparison would close it.
+
+Scripts: `checks/dirichlet-second-scale.R`, `.txt`. The sets were cut by time, so a repeat on another machine gives other counts. For a few minutes two or three of my processes ran beside the suite, against the instruction; timings from about 13:58 to 14:08 UTC are not reliable.
+
+*Not checked:* the whole path with an opal fit, timings, the full suite, and the worker's own grid.

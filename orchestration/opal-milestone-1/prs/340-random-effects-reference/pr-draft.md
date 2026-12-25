@@ -33,7 +33,7 @@ One model, the refined model of `io-yft-new-interface`, is fitted with penalised
 
 * sigma_R has no default prior, and estimating it needs one. The fits use a lognormal prior, centre 0.6 and SD 1 on the log scale. It moves sigma_R by 0.06 standard errors and B0 and depletion by less than 0.01.
 
-**Found on the way, not fixed here**: `opal_mcmc()` starts the chains in the wrong place when the object has bounds, which is the default (`issue-draft-45-mcmc-start-bounds.md`). The fits here use no bounds.
+**Found on the way, not fixed here**: `opal_mcmc()` starts the chains in the wrong place when the object has bounds, which is the default (#406). The fits here use no bounds.
 
 NEWS entry (Internal):
 

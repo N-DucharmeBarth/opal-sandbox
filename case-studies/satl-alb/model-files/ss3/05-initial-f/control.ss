@@ -68,9 +68,10 @@
 0 #_read recdevs
 0.2 #_F ballpark
 -1999 #_F ballpark year
-1 #_F method: Pope
-0.95 #_max harvest rate
-0 2 0.02 0 99 0 1 #_initial F, fleet 2
+3 #_F method
+4 #_max F
+5 #_tuning iterations
+0 2 0.0288492 0 99 0 -1 #_initial F, fleet 2
 #_fleet link link_info extra_se biasadj float
 6 1 0 0 0 1
 7 1 0 0 0 1

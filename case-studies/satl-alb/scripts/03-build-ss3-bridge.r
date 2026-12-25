@@ -9,10 +9,12 @@
 #   03-index-month-1     indices observed at the start of the year
 #   04-length-grid       one length grid for data and population (15-165 cm by 5),
 #                        constant added to the compositions 1e-7, not 0.001
-#   05-catch-pulse       the year's catch taken at once at the start of the year,
+#   05-initial-f         initial F of fleet 2 fixed at the value estimated in 04.
+#                        Before 06, because SS3 does not fit an initial catch with
+#                        Pope's equation: estimated there, initial F goes to 0
+#   06-catch-pulse       the year's catch taken at once at the start of the year,
 #                        before natural mortality, with the weights and lengths of
 #                        that moment (a first season of 0.01 months, Pope's equation)
-#   06-initial-f         initial F of fleet 2 fixed at the value estimated in 05
 #
 # opal has these properties built in: no sum-to-zero rule, records and catch at the
 # start of the time step, one length grid, no likelihood for an initial catch.
@@ -42,22 +44,23 @@
         "01-lengths"       = list(lengths = "length-comps-corrected.csv"),
         "02-simple-devs"   = list(recdev_type = 2),
         "03-index-month-1" = list(index_month = 1),
-        "04-length-grid"   = list(pop_bin = 5, pop_range = c(15, 160), addtocomp = 1e-7),
-        "05-catch-pulse"   = list(short_season = 0.01))
+        "04-length-grid"   = list(pop_bin = 5, pop_range = c(15, 160), addtocomp = 1e-7))
     steps = Reduce(modifyList, changes, init = ref_set, accumulate = TRUE)
     names(steps) = c("00-rebuild", names(changes))
     dirs = setNames(file.path(dir_ss3, names(steps)), names(steps))
     out = parallel::mclapply(names(changes), function(j) try(run_model(dirs[[j]], steps[[j]], hess = TRUE)),
                              mc.cores = cores, mc.preschedule = FALSE)
     if (any(vapply(out, inherits, NA, "try-error"))) stop(unlist(out[vapply(out, inherits, NA, "try-error")]))
-    # 06 needs the estimate of 05
-    r05 = SS_output(dirs[["05-catch-pulse"]], covar = FALSE, verbose = FALSE, printstats = FALSE)
-    init_f = r05$parameters$Value[grepl("^InitF", r05$parameters$Label)]
+    r04 = SS_output(dirs[["04-length-grid"]], covar = FALSE, verbose = FALSE, printstats = FALSE)
+    init_f = r04$parameters$Value[grepl("^InitF", r04$parameters$Label)]
     stopifnot(length(init_f) == 1L)
-    steps[["06-initial-f"]] = modifyList(steps[["05-catch-pulse"]],
+    steps[["05-initial-f"]] = modifyList(steps[["04-length-grid"]],
                                          list(init_se = 10, init_f = paste("0 2", init_f, "0 99 0 -1")))
-    dirs[["06-initial-f"]] = file.path(dir_ss3, "06-initial-f")
-    run_model(dirs[["06-initial-f"]], steps[["06-initial-f"]], hess = TRUE)
+    steps[["06-catch-pulse"]] = modifyList(steps[["05-initial-f"]], list(short_season = 0.01))
+    last = c("05-initial-f", "06-catch-pulse")
+    dirs[last] = file.path(dir_ss3, last)
+    out = parallel::mclapply(last, function(j) try(run_model(dirs[[j]], steps[[j]], hess = TRUE)), mc.cores = cores)
+    if (any(vapply(out, inherits, NA, "try-error"))) stop(unlist(out[vapply(out, inherits, NA, "try-error")]))
 
 #_____________________________________________________________________________
 # Results
@@ -69,4 +72,6 @@
     cache$session = list(r4ss = as.character(packageVersion("r4ss")), r = R.version.string, ss3 = "3.30.23.1")
     saveRDS(cache, file.path(dir_cache, "satl-alb-ss3-bridge-cache.rds"))
     print(cache$summary, digits = 5)
-    stopifnot(all(cache$summary$gradient < 1e-3))
+    print(cache$series[year == 1956, .(model, ssb_1956 = ssb, unfished = cache$summary$ssb0)])
+    stopifnot(all(cache$summary$gradient < 1e-3),
+              all(cache$series[year == 1956, ssb] < 0.98 * cache$summary$ssb0))   # the stock starts fished

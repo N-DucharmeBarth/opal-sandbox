@@ -44,7 +44,7 @@ R7 and R57 below are rules of `dev/ENGINE-SPEC.md`: R7 says that one function pe
 * Opakapaka with random effects, all 1,202 composition residuals: none failed and no walk ended early; 1.9 hours beside other runs. In the first 100 the check changes no value, needs the same 1,340 evaluations of the model and takes the same time (288 s, 293 s without).
 * Opakapaka, 20 index values: 1,290 evaluations of the model, 1,443 before; the same values to 3e-6.
 
-* Full extended suite: 47,507 checks, no failure, 4 skips (the four of `dev`: two fit self-tests, the benchmark baseline and the installed-package check). R CMD check without vignettes: no error or warning, 2 notes that `dev` has too (hidden files, undefined globals).
+* Full extended suite: 47,528 checks, no failure, 4 skips (the four of `dev`: two fit self-tests, the benchmark baseline and the installed-package check). R CMD check without vignettes: no error or warning, 2 notes that `dev` has too (hidden files, undefined globals).
 * 9,966 outputs of the 0.2.0 engine and the setup are identical to those of #299.
 * Memory that `opal_setup()` allocates for Opakapaka: 12.7 MB, 0.869 of the baseline (0.864 in #299).
 

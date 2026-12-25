@@ -20,7 +20,7 @@ Setup (the same in both shells):
   git remote add fork https://github.com/N-DucharmeBarth/opal
   git fetch fork 299-engine-core 300-likelihoods
   git checkout fork/300-likelihoods
-  git rev-parse HEAD             # must be @HEAD@; stop and say so if it is not
+  git rev-parse HEAD             # must be 3db7469eb2d0844f46ff7efc0d9e429d532dff19; stop and say so if it is not
   git diff 38afc87e...HEAD       # issue #300; 38afc87e is #299 (PR 414), that it is stacked on
 
 If packages are missing, restore the project's library as .github/CONTRIBUTING.md describes. Say in the report which versions of TMB and RTMB you used.

@@ -14,8 +14,12 @@ After the pre-release 0.2.9001, `dev` gets the version 0.2.9002. No change to th
 
 ## Verification
 
-@VERIFICATION@
-- `bet.qmd` rendered with opal from an empty library: no error, 6 minutes.
+On `dev` ca85ff29 (with #299) plus this commit:
+
+- Full test suite with the extended tests: 167 files, 44,853 passed, 0 failed, 13 skipped.
+- `R CMD check`: 0 errors, 0 warnings, 2 NOTEs (`.renvignore`; `head`/`tail` without an import), neither from this PR.
+- All 8 articles in `vignettes/` render.
+- `bet.qmd` rendered with opal from an empty library: no error, 6 minutes. Its fit still ends with a largest gradient of 0.74 and 10 parameters at bounds, and opal's fit check says so; this PR does not try to improve that fit.
 
 ## Checklist
 

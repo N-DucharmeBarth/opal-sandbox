@@ -1,6 +1,6 @@
 # Handover: opal stage 1b
 
-For the next orchestrator of stage 1b, who knows none of our messages. State of 2026-12-25, about 02:50Z; #299 and #300 are moving, so read the top of `STATUS.md` for anything later. Written by the present orchestrator (session_01DnfY2HxAj7oAisPXT19tb8), whose parent is the milestone 1 orchestrator (session_01DnfY2KFsN352tQp3kpf3R6).
+For the next orchestrator of stage 1b: a **top-level session, started by the user** (not a child of ours, see section 8), who knows none of our messages. State of 2026-12-25, about 02:50Z; #299 and #300 are moving, so read the top of `STATUS.md` for anything later. Written by the present orchestrator (session_01DnfY2HxAj7oAisPXT19tb8), whose parent is the milestone 1 orchestrator (session_01DnfY2KFsN352tQp3kpf3R6).
 
 ## 1. In one paragraph
 
@@ -26,28 +26,31 @@ Merged: #293 to #298, #307. (#313, #315 are merged pull requests, not issues.)
 | #300 likelihoods, with #352, #364 | Written, in review (section 5) | #299 |
 | #301 `opal_obj()` and fits on the new engine | Not started. The large one: first fits, contract v7, messages. Collected tasks: section 6 | #300 |
 | #312, first part (`opal_check()`, `opal_diagnose()`, `opal_profile()`) | Not started | with #301 |
-| #361 map of deviations, with #373 (adjustment after a refit) and #377 (sigma_R between refits) | Not started. #377 has a study of the options (engine study); #361 lifts the stop in `simulate()` for shared deviations | #301 |
+| #361 map of deviations, with #373 (adjustment after a refit) | Not started. #361 lifts the stop in `simulate()` for shared deviations | #301 |
+| #377 sigma_R between refits | Decided (user): `opal_tune_sigma_r()`, both methods of the engine study, the objective unchanged | pre-release 0.2.9001 out |
 | #362 window of poorly informed deviations; #281 phases with random effects; #314 Newton steps with random effects | Not started. The default of #362 is the user's to choose | #361 (#314: #281) |
 | #351 cap | Built in #299. Left: message for catch not taken (R53, with #301), MCMC test that settles the scale of the penalty, unit of the 1e-6 in the rate | #301, #361 |
 | #302 uncentred catchability | Not started | #301 for fits |
 | #304 tails of the length grid | Not started; default is open | #300 |
 | #308 import of seasonal models | Not started; needs a value of `biology_timing` for "start of step" | #301 |
-| #303 outputs with uncertainty; #311 `get_*()` and plots, with #389 (one y scale in `plot_cpue()`) | Not started | #301 |
+| #303 outputs with uncertainty; #311 `get_*()` and plots, with #389 (arguments of the plots: which composition panels are drawn, own y scale in `plot_cpue()`) | Not started | #301 |
 | #310 projections, with #397 (stop at a bound or bad Hessian: decided) | Not started | #301, #307 |
 | #312 rest, with #390 (selectivity messages) and #398 (table of all estimates) | Not started. Takes the plot and table of mean size (Francis TA1.8) and the interface of `opal_osa()` | #311 |
 | #363 `opal_simulate()`; #403 `simulate()` drops length data | #403 is tested on the new engine in #300; 0.2.x keeps the fault | #312 |
 | #360 `min_age` | Not started. Proposed as an own small pull request; the user has not answered | - |
 | #380 tails `"truncate"` | Decided and built in the tables (#298). Left: recovery by simulation, message only for legacy | #301 |
-| #340 part B: reference fits on the 0.2.0 engine | Must be made **before** #309. Part A is PR 408 | - |
+| #340 reference results on the 0.2.0 engine | Part A, PR 408: the reference fits themselves (penalised, Laplace, MCMC, with SDs, correlations and tolerances). Nothing is left to fit on the old engine. Part B: the new engine compared with them, chains without parameter bounds included | #301, #361; before #309 |
 | #309 removal of the 0.2.0 engine, contract v7 | Last | all above, #340 |
 | #306 validation and documentation | Last | #309 |
 | #316 checks in setup | One rule in ENGINE-SPEC section 12, no dependency known | - |
 | #305 splines | After stage 1b (user). One signature for forms is to be decided with it and #384 | - |
-| #409 `len_mid` taken from the workspace | Posted 2026-12-25 by the user; I have not read it. Ask the parent | - |
+| #409 `len_mid` taken from the workspace | Not started, small. A data list without `len_mid` and with a damaged `n_len` reads it from the user's workspace, without a message, and the objective is wrong. Remedy: stop with `opal_data_length_grid` when the model needs lengths; a model with weight and selectivity at age must still build. Text: `orchestration/opal-milestone-1/issue-draft-46-len-mid-workspace.md` on `claude/opal-milestone-1-orchestrator` | - |
 
-**Next:** #299 merged; #300 rebased, checked, opened; then #301. #302, #304, #308, #311 can run side by side after it; #316, #360 and the fits of #340 at any time.
+Near it, outside the milestone, no date: #406 (starts of `opal_mcmc()`), #365 (sampling without bounds, proper priors).
 
-**By 26 February:** #296 to #300 took four days of work (22 to 25 December), with the engine planned to end on 29 January. So the milestone looks reachable with a month in hand. That is my judgement and not a calculation: the pace was set by reviews and by the user opening and merging, and three things can cost weeks: #301 (first real fits), #309 (old fits must rebuild) and the simulation studies (#377, MCMC of #351, recovery of #380 and #300). If time gets short, drop #377, #362 and #314 first, not #340 or #309. DESIGN section 8.3 says what has to follow by April.
+**Next:** #299 merged; #300 rebased, checked, opened; then #301. #302, #304, #308, #311 can run side by side after it; #316, #360 and #409 at any time, #377 after 0.2.9001.
+
+**By 26 February:** #296 to #300 took four days of work (22 to 25 December), with the engine planned to end on 29 January. So the milestone looks reachable with a month in hand. That is my judgement and not a calculation: the pace was set by reviews and by the user opening and merging, and three things can cost weeks: #301 (first real fits), #309 (old fits must rebuild) and the simulation studies (#377, MCMC of #351, recovery of #380 and #300). If time gets short, I would propose to the user to postpone #362 and #314 first (#377 is decided; not without asking), never #340 or #309. DESIGN section 8.3 says what has to follow by April.
 
 ## 4. #299
 
@@ -69,7 +72,13 @@ Merged: #293 to #298, #307. (#313, #315 are merged pull requests, not issues.)
 
 ENGINE-SPEC section 12 has the definition. Beside it: call `.opal_engine_one_biology()` and the check of the youngest class from `opal_setup()`; give the message R53 with `.opal_catch_not_taken()`; remove the handlers for `setup_composition_snapshot` and `setup_composition_outside`, and `.opal_adapter_limits()`; `setup_truncate_tails` for legacy only; message on import for creep out of time order; refuse a prior on random deviations at setup (today only `simulate()` stops); help of `weights()` and `opal_osa()`; the tests that need fits (rounded against unrounded data, #380 recovery, theta at its bound). Details in the `notes.md` of #298, #299 and #300 (search `#301`).
 
-## 7. Open decisions
+## 7. Decisions
+
+Two standing rules of the user:
+* **Statistical correctness comes before computing time**, unless the user overrules it in a case.
+* **Test integrity:** no test is skipped, loosened or rerun to get a pass; a failure is explained first.
+
+Open decisions:
 
 With the user:
 1. The index method for residuals with random effects (after our report).
@@ -82,7 +91,7 @@ For the next orchestrator to propose: relative constant or setup message for the
 ## 8. Traps
 
 **Process**
-* Workers and reviewers here are subagents **inside my session**: they end with it, and a session at nesting depth 8 cannot start sessions. What they know must be in `notes.md`. A new top-level session can start real sessions.
+* Workers and reviewers here are subagents **inside my session**: they end with it, and a session at nesting depth 8 cannot start sessions. What they know must be in `notes.md`. A session that the user starts can start real sessions; one that we start cannot.
 * `gh api` on upstream is refused; read upstream by git. Issue texts come from the drafts or from the parent. A session cannot delete branches on the fork.
 * The fork's own workflows can add a commit to a PR branch: `git fetch` before you name a head.
 * A frozen branch (somebody reviews it) does not move, also not for a rebase. Fixes go to `tmp-*`; the PR branch moves after the reviewer's check.
@@ -122,4 +131,4 @@ For the next orchestrator to propose: relative constant or setup message for the
 | Subagent, worker #300 | `tmp-300-osa-random` | Residuals with random effects; comparison for the index |
 | Parent | Milestone 1, dev, posts to TMB and GitHub, monitor of the pull requests | Merge order, refresh of the baselines |
 
-**Moment of the handover.** Proposed: at the merge of #299 the new orchestrator starts, with #301 (design note and hand-worked tests first), and this session finishes #300 up to its merge. Reason: the worker, the author and the reviewer of #300 live in this session, and what they know of the code would be lost in the middle of the review fixes. #301 builds on #300, but its design can start from 1a270aa3.
+**Moment of the handover** (agreed with the parent, which tells the user): at the merge of #299 the user starts the new orchestrator, with #301 (design note and hand-worked tests first), and this session finishes #300 up to its merge, then closes. Reason: the worker, the author and the reviewer of #300 live in this session, and what they know of the code would be lost in the middle of the review fixes. #301 builds on #300, but its design can start from 1a270aa3.

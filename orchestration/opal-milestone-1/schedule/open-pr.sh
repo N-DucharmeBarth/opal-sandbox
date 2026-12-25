@@ -17,6 +17,7 @@ case "${1:-}" in
   298b) b=298-engine-records; j=$S1B;;
   299) b=299-engine-core; j=$S1B;;
   main-into-dev) b=main-into-dev-0.2.4; j=$M024; d=main-into-dev; m="Configuration contract and stage 1a";;
+  9002) b=dev-9002-bet-article; j=$M024; m="Stage 1b: new engine";;
   348) b=348-fit-outputs-by-name; j=$M1;;
   379) b=379-silent-changes; j=$M1;;
   peak-memory-gate) b=peak-memory-gate; j=$M1;;
@@ -28,7 +29,7 @@ case "${1:-}" in
   credit) b=credit-borrowed-work; j=$M1; d=credit-audit;;
   380) b=380-truncate-warning; j=$M024;;
   320) b=320-article-named-outputs; j=$M1; d=320-article;;
-  *) echo "say which: 299, 340, main-into-dev"; exit 1;;
+  *) echo "say which: 9002"; exit 1;;
 esac
 who=$(gh api user --jq .login | tr -d '\r')
 [ "$who" = "$O" ] || { echo "logged in as $who; run: gh auth switch --user $O"; exit 1; }

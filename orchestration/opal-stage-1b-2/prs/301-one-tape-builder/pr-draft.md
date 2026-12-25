@@ -17,7 +17,7 @@ Results, messages, errors and classes are unchanged.
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that `dev` has or that come from the checkout)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed (no exported signature changed)

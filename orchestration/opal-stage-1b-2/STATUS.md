@@ -23,3 +23,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-25: #409 ready at bc6ecfb2. The reviewer's fix check found that my fix refused sound older fits; corrected as proposed,
   with a test; 48 files that touch it: 7,307 checks, 0 failures. Merges with #300 without conflict. Opens with `open-pr.sh 409`.
 * 2026-12-25: #301 part A built (`301-one-tape-builder` 9e918f7a): whole suite 40,649 checks, 0 failures; two mistakes that no test noticed now have one. Read by me; package check and a fresh review running.
+* 2026-12-25: #301 part A ready at 03ba3807: package check passes; the review found no difference from `dev` and one more unnoticed mistake (MCMC started from the start values), which now has a test. Opens with `open-pr.sh 301a`.

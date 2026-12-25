@@ -2,7 +2,7 @@
 
 ## What this changes
 
-First step of #301 (part A). The object's runtime, a phase's tape and MCMC's joint density each called `RTMB::MakeADFun()` themselves. They now call one internal function, `.opal_make_tape()`, so that the new engine can be added in one place. The two builders of the old class `opal_fit` are unchanged.
+First step of #301 (part A). The object's runtime, a phase's tape and MCMC's joint density each called `RTMB::MakeADFun()` themselves. They now call one internal function, `.opal_make_tape()`, so that the new engine can be added in one place. The builder of the old class `opal_fit`, `rebuild_opal_object()`, is unchanged.
 
 The function takes prior weights (`prior_mapped_only`) from the object's map, never from the map of the tape, as before. `fixed_deviations` stays an argument: only the object's own runtime sets it.
 
@@ -24,7 +24,7 @@ Results, messages, errors and classes are unchanged.
 
 ## Tests
 
-`test-make-tape.R` checks that a phase tape takes mapped-only prior weights from the object's map, and that the three tapes get the object's `makeadfun_args`. Both mistakes, made on purpose, passed 26 existing test files that touch phases, priors and `makeadfun_args`; the new tests fail on each. Whole suite (not extended): 40,649 expectations in 168 files, 0 failures, 0 errors, 345 skips.
+`test-make-tape.R` checks that a phase tape takes mapped-only prior weights from the object's map, that the three tapes get the object's `makeadfun_args`, and that MCMC of a fitted object starts at the fit. Each of these mistakes, made on purpose, passed the existing test files that touch it; the new tests fail on each. Whole suite (not extended): 40,649 expectations in 168 files, 0 failures, 0 errors, 345 skips; the MCMC test was added after that run and passes. An independent review compared the object, phase and MCMC tapes with `dev`: identical values, gradients and simulations.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

@@ -21,12 +21,12 @@ R7 and R57 below are rules of `dev/ENGINE-SPEC.md`: R7 says that one function pe
 
 **Residuals**
 
-* Exact one-step-ahead residuals without random effects. Samples below one fish have none, and one message says how many.
+* Without random effects, one-step-ahead residuals are exact. Samples below one fish have none, and one message says how many.
 * With random effects (`R/engine-predict.R`): RTMB's `oneStepPredict()`, as in opal 0.2.4, for indices and the three composition likelihoods. **These have the error of the Laplace approximation**, as the fit has. In small models with 12 recruitment deviations an index residual was off by up to 0.2 (all ages) or 0.3 (recruits) with a `sigma_R` of 0.6, and 0.8 or 1.6 with 1.
-* **An index residual could be finite and wrong without a warning**, in RTMB with its default steps and in opal 0.2.4: 2.57 where 0 is exact, for a precise index (SD 0.02) of a stock with a floor of old fish and large recruitment deviations (SD 1.4). RTMB draws a spline through points that lay too far apart. The points now lie at fixed parts of the index SD, and a residual is given only if halving the distance changes it by at most 0.01.
+* **An index residual could be finite and wrong without a warning**, in RTMB with its default steps and in opal 0.2.4: 2.57 where 0 is exact, for a precise index (SD 0.02) of a stock whose old fish keep the index up when recruitment fails, with large recruitment deviations (SD 1.4). RTMB draws a spline through points that lay too far apart. The points now lie at fixed parts of the index SD, and a residual is given only if halving the distance changes it by at most 0.01.
 * **A failed evaluation gives a blank residual with a reason, never a number.** TMB 1.9.25 can end an integral early where the model has no finite value, without a warning (reported to TMB: https://github.com/kaskr/adcomp/issues/428). opal reads what `tmbprofile()` prints and blanks the residual. This is a workaround until TMB warns. If an installed TMB prints something else, the warning `osa_steps_unreadable` says so, and there are then no index and count residuals with random effects.
 * Not seen: an inner optimisation that ends in a wrong but finite minimum.
-* With a `sigma_R` of 1 the Laplace density of an index of recruits can jump. The residual then depends on the steps, or an evaluation fails, and it is blank: 8 of 144 in small models, all ordinary values. There were none for an index of all ages, or with a `sigma_R` of 0.6.
+* With a `sigma_R` of 1 the Laplace density of an index of recruits can jump. The residual then depends on the steps, or an evaluation fails, and it is blank, also for ordinary values. In small models with 12 years this was 8 of 144, and none for an index of all ages or with a `sigma_R` of 0.6. In very short series (3 or 6 years, no recruitment carried over) it was 20 of 28, and 5 of 28 with 0.6.
 * A Dirichlet residual that is beyond 10 when exact can be finite and wrong with a concentration of 500 or more and a random effect (4.4 where 10.8 is exact). In 950 extreme cases 40 were, none below 4.3 in size, so they still show as outliers.
 
 **Setup**

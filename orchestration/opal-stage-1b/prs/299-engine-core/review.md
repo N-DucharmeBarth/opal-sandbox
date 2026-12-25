@@ -299,3 +299,60 @@ An error left over from the last round, M checked in the first biology only, is 
 **Errors put in:** 16. Noticed: all but the first nit.
 
 Not run: the extended suite, R CMD check, captures, the other memory cases, timing.
+
+## Fixes of Gemini's second review (`tmp-299-final`, 98e8b4e2, 2026-12-25)
+
+**No must-fix. Two should-fix (H1, H2).** 400 tests of `spec-299`, `engine-*` and `opal-setup*` pass.
+
+**Should-fix**
+
+* **H1. The new stop also stops legacy imports that opal 0.2.0 runs.** The triage says that M by length does not exist in 0.2.0. It does: `resolve_bio_vector()` takes `M` with one value per length bin, and `opal_from_legacy()` imports it with basis length. Example: `opaka_quickstart_inputs()` with `M = rep(0.135, 17)` and the length bins moved up to start at 30 cm.
+  * `opal_model()` runs it (objective 101,127.9, M of 0.1288 instead of 0.135 at the first age, share about 2e-11).
+  * `opal_from_legacy()` and `opal_setup()` run it without the new check, with the same objective, and stop with it.
+  * With bins from 25 cm it passes. No bundled model has M by length.
+
+  The number that 0.2.0 uses is wrong, but the legacy preset is there to reproduce it. This needs a ruling: a message instead of the stop under the legacy preset (my choice), or the stop under both, named in the PR text as a change for legacy imports.
+* **H2. R29 gives the limit for one fleet only; with several it comes at smaller catches of each.** Text only. With `uA` the demand of the other fleets and `uB` that of the fleet that leaves the fish, all on the same ages, the penalty falls locally from:
+
+  | Other fleets `uA` | 0 | 0.9 | 5 | 7 | 10 | 20 | 43 | 100 |
+  |---|---|---|---|---|---|---|---|---|
+  | `uB`, falls somewhere below V of 1e-23 | 13.75 | 12.9 | 8.8 | 6.9 | 4.6 | 2.2 | 0.99 | 0.42 |
+  | `uB`, off the fish cheaper than on them | 42.4 | 41.5 | 37.6 | 35.9 | 33.4 | 26.6 | 17.0 | 8.3 |
+
+  The engine agrees at 3% (first row) and 2% (second row) on either side of each value. So the first limit is a sum of about 14 while the other fleets are below about 7, and next to a fleet at 43 times its fish a catch equal to the fish is enough. In a fit this needs a stock that has almost collapsed, or another fleet on a narrow curve. Suggested sentence: "With several fleets the demands add: it begins where their sum is about 14, and beside a fleet with a very large demand at a catch below the fish."
+
+**1. S1: keeping 1e-24 is right, and the evidence holds.** My own small model, double Richards, 200 other starts (half with V = 0, half with V below 1e-6), up to 5,000 iterations; starts that end with V of 1 or more:
+
+| Catch over fish | 0.5 | 2 | 5 | 30 | 0.5, other fleet at 0.9 | 0.9, other at 2 | 0.5, other at 43 | 1, other at 60 |
+|---|---|---|---|---|---|---|---|---|
+| 1e-24 | 192 | 134 | 112 | 74 | 194 | 172 | 129 | 103 |
+| 1e-32 | 189 | 118 | 104 | 75 | 187 | 160 | 122 | 99 |
+| 1e-40 | 191 | 117 | 106 | 79 | 180 | 160 | 113 | 98 |
+
+* Same picture as the author's. Start by start, 26 end on the fish only with 1e-24 and 9 only with 1e-40 at a catch of 2; 16 and 2 with a second fleet at ordinary catches. At 30 the gain of 1e-40 is small (6 and 11). A limit of 200 iterations gives the same counts at a catch of 2.
+* With two fleets 1e-24 is the better one in every case I tried, also where H2 applies.
+* The numbers in R29 are right: 361,038, 1,820,045, 1,710,595, 1,717,815 and 1,764,084; 13.75 and 42.45.
+
+**2. S2, `setup_mortality_length_bins`.**
+
+* Passes, with the right M: a grid that ends just above the oldest mean, or at 60 cm with a share of 0.02 left; bins of unequal width; a negative SD; an SD of 0 inside a bin; a mean of 0.5 cm on bins from 0.
+* Stops, rightly: a mean length below 0 on bins from 0. An SD of 0 exactly on a bin edge gives NaN and the older message.
+* **1e-9 is a sensible line for what it is for:** there the 1e-12 of `get_pla()` makes M 0.1% too low (0.19989 for 0.2 at a share of 1.8e-9). It does not say that M is right. Just above the line a class gets the M of the nearest bin: with M = 10 / length, age 1 (5.5 cm, M 1.82) gets 0.73 at 5.9 SD below the grid, without a message. The comment in the code ("M is 0.1% too low") is true for an M that is the same at all lengths. Worth a clause there and in the row for #304.
+
+**3. N1 to N3, question 2, tests of N4.** N1 and the row on areas say what they should. The messages of N2 are right for a function, a list, a vector and a wrong number. The two conditions removed for N3 were always true. The tests of N4 test what they say.
+
+**Errors put in:** 19 in the changed lines, one at a time; 15 are noticed. Not noticed:
+
+* the share always from the first biology's growth; the check ending at the first biology that stops; no skip of the older checks after the stop (a second, misleading message);
+* in N2, a list of the wrong length called "a list" instead of its number (harmless).
+
+**4. The two spec files are right by my arithmetic:** the slope formula, 13.75 at t = 0.54, the demands 200/11, 10 and 20/11, the shares 1.8e-9, 5.3e-10, 1.3e-9, 3.8e-10 and 2.4e-9, and the mean lengths.
+
+**Nits**
+
+* Several biologies with the same growth and M give the same `setup_mortality_length_bins` once each; the older check gives each text once. `opal_setup()` cannot reach this before stage 8.
+* `test-spec-299-demand.R`, header: fits with 1e-40 "recovered less often" holds for catches of a few times the fish; at 15 and 30 times they recovered more often (R29 says so).
+* R29: "No number in place of 1e-24 changes the second" is true of the demand; the 1e-24 of the lost-catch term would change it.
+* Code comment and R29: "42 times the fish" is, as for the 14, 42 times what the curve can reach at full height. For a curve on 2 of 100 fish that is a catch of 85.
+
+Not run: the full suite, R CMD check, captures, memory, timing; the author's own 600 starts.

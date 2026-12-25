@@ -108,7 +108,7 @@ Messages about a catch method now say which type is wrong, and a function is no 
 
 ## Checks and sources
 
-**Checked** on Linux with R 4.6.2, on the final code on `dev` with PRs 407 and 408: the full test suite, R CMD check and the captures. The comparisons with 0.2.0 by hand, the gradients, the memory cases and the table of times below are from before the fixes of the reviews; the tests of equality with 0.2.0 ran again, on the final code too.
+**Checked** on Linux with R 4.6.2, on the final code (38afc87e, on `dev` 62620643): the full test suite, R CMD check, the captures and the memory case `opaka_setup`. The comparisons with 0.2.0 by hand, the gradients, the other memory cases and the table of times below are from before the fixes of the reviews; the tests of equality with 0.2.0 ran again, on the final code too.
 
 * **Against 0.2.0**, at the start values and with every parameter changed: numbers at age, spawning output, harvest rates, catch, index quantities and compositions differ by 5e-14 at most, relative. Unfished numbers, R0 and the stock-recruit values are identical on the bundled models. Quarterly steps, two catches in a step and the other growth forms are covered too.
 * **Gradients** of every parameter agree with 0.2.0: the largest absolute difference is 9e-13, beside a largest element of 1,311. Relative to the element itself the worst is 1.8e-10, in one that is nearly 0.
@@ -119,7 +119,7 @@ Messages about a catch method now say which type is wrong, and a function is no 
   * 23 that a later review found unnoticed: a check for each; all are noticed.
 * **Full test suite with the extended tests** (`OPAL_EXTENDED_TESTS=true`): 0 failures, 44,914 checks. Four tests were skipped: the benchmark (its memory cases ran separately, below), the two Opakapaka simulation self-tests, which have their own switch, and one that runs only in R CMD check. The tests against opal 0.2.1 are included and pass.
 * **R CMD check** (no vignettes, no manual): 0 errors, 0 warnings, 2 NOTEs (`.renvignore`, and `head` and `tail` without their package), as before.
-* **Same output as before:** all 9,966 captures of tables, messages, engine inputs and objectives are identical to those of `dev` with PRs 407 and 408.
+* **Same output as before:** all 9,966 captures of tables, messages, engine inputs and objectives are identical to those of `dev`.
 * **Memory, the 8 cases that build data, configuration, import, setup or model inputs:** all pass. `opaka_setup`, baseline 14.60 MB, gate 1.10:
 
   | | MB | Relative to the baseline |
@@ -128,6 +128,7 @@ Messages about a catch method now say which type is wrong, and a function is no 
   | with #298, part 2 | 15.77 | 1.080 |
   | with this engine, with or without the penalty on lost catch | 15.84 | 1.085 |
   | with the check of shared elements | 12.60 | 0.863 |
+  | final code | 12.61 | 0.864 |
 
 Whole objective with the likelihoods of 0.2.0:
 

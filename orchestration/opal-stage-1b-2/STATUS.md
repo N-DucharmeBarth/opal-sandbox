@@ -20,3 +20,5 @@ Newest at the bottom. Choices of the user have the word DECISION.
   Older saved fits are now covered too. Tests that touch the fixes are being run again.
 * 2026-12-25: found beside it: any missing field of a data list can come from the workspace (`issue-draft-01-fields-from-workspace.md`,
   reproduced for 16 fields). For the user to post. Ends with #309.
+* 2026-12-25: #409 ready at bc6ecfb2. The reviewer's fix check found that my fix refused sound older fits; corrected as proposed,
+  with a test; 48 files that touch it: 7,307 checks, 0 failures. Merges with #300 without conflict. Opens with `open-pr.sh 409`.

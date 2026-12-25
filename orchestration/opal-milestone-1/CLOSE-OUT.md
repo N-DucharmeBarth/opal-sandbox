@@ -4,11 +4,11 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 
 ## Waits for the user (about an hour between tonight and the morning of 25 December, Hawaii; then a break of 24 to 36 hours)
 1. (Done 24 December: PRs 407 and 408.)
-2. Pre-release 0.2.9001 (PR 413, open): merge when green, publish (script `release-0.2.9001.sh`)
-3. #299 (PR 414, open): merge when green, after the pre-release
+2. (Done 25 December: pre-release 0.2.9001, tag on c03ff47a.)
+3. (Done 25 December: #299, PR 414, dev ca85ff29.)
 4. Start the new 1b session: `orchestration/opal-stage-1b/brief-new-orchestrator.md`
 5. Gemini: #300, prompt ready (branch frozen at 3db7469e)
-6. After publishing the pre-release: `post-issue-50.sh` (index residuals; also a line in the notes of 0.2.4 and 0.2.9001). (Done: #410 to #412, TMB issue 428.)
+6. (Done: `post-issue-50.sh`, #415, notes of both releases.) (Done: #410 to #412, TMB issue 428.)
 7. (Decided: dev becomes 0.2.9002; even numbers are development, odd ones pre-releases.) After the break: the small PR with that and the repair of `bet.qmd`
 8. After #299: dispatch the benchmark baseline refresh
 
@@ -28,14 +28,14 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 - [x] #320: article merged (PR 399), issue closed
 - [x] Gaps of #320 and of `handover-review/report-part1.md`: all covered (`handover-review/coverage.md`)
 - [ ] #340 part A: PR 408 merged; ask about the full draws (release asset or drop)
-- [ ] Before the tag of the pre-release: remove the `release` trigger of `pkgdown.yaml` on `dev` (in the PR of 0.2.9001)
-- [ ] Pre-release (0.2.4 orchestrator, asked 2026-12-25; before #299): version 0.2.9001, NEWS of `dev` complete (entries of the PR drafts), PR (**U**), tag `v0.2.9001` marked as a pre-release (**U**), `R CMD check` and the articles from a clean install
+- [x] Before the tag of the pre-release: remove the `release` trigger of `pkgdown.yaml` on `dev` (in the PR of 0.2.9001)
+- [x] Pre-release (0.2.4 orchestrator, asked 2026-12-25; before #299): version 0.2.9001, NEWS of `dev` complete (entries of the PR drafts), PR (**U**), tag `v0.2.9001` marked as a pre-release (**U**), `R CMD check` and the articles from a clean install
 - [ ] **U** issues and milestone 1 closed; board (`set-status.sh`)
 - [ ] Benchmark: `bet_fit` measures a real fit (PR 400 merged); short prior message (PR 401 merged); after #299 is merged **U** dispatches the baseline refresh (hours); baseline files in a PR
 - [ ] Test times after the refresh; the four slowest test files profiled (`prs/stage-1a-cleanup/notes.md`), user decides on a second PR
 
 ## Handover of stage 1b
-- [ ] #299 merged (after the pre-release): **U**
+- [x] #299 merged (after the pre-release): **U**
 - [x] `orchestration/opal-stage-1b/HANDOVER.md` (branch claude/opal-stage-1b-orchestrator), read; corrections sent. The present 1b session finishes #300 and closes after its merge; the new one starts with #301
 - [ ] Open items of this file and of OPEN-ITEMS that belong to 1b moved into it
 - [ ] Brief and one-line start text for the new top-level orchestrator; **U** starts it

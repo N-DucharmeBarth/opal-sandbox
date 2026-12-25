@@ -2,8 +2,8 @@
 set -u
 [ "$(gh api user --jq .login | tr -d '\r')" = N-DucharmeBarth-NOAA ] || { echo "Wrong login. Run: gh auth switch --user N-DucharmeBarth-NOAA"; exit 1; }
 O=N-DucharmeBarth-NOAA; P=1; R=N-DucharmeBarth-NOAA/opal
-INPROG="299 300 340 351 377 380"
-TODO="378 384 389 390 391 397 398 403 406 409 410 411 412"
+INPROG="300 301 340 351 377 380"
+TODO="378 384 389 390 391 397 398 403 406 409 410 411 412 415"
 gh project field-list $P --owner $O --limit 100 --format json --jq '.fields[] | select(.name == "Status") | .id' | tr -d '\r' > f.txt
 gh project field-list $P --owner $O --limit 100 --format json --jq '.fields[] | select(.name == "Status") | .options[] | "\(.name)\t\(.id)"' | tr -d '\r' > o.txt
 FID=$(cat f.txt)

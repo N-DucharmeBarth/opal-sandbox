@@ -2,6 +2,12 @@
 
 You are a top-level session, started by the user. You take over stage 1b of opal (new engine) from issue #301 on. Written 2026-12-25 by the milestone 1 orchestrator (session_01DnfY2KFsN352tQp3kpf3R6).
 
+## State at your start (newer than the handover)
+
+* Pre-release 0.2.9001 is published (tag `v0.2.9001`), and #299 is merged (PR 414) and closed. `dev` is ca85ff29, still with version 0.2.9001; the small PR to 0.2.9002 comes after the user's break.
+* #300 (`300-likelihoods` 3db7469e) is frozen while Gemini reviews it. Read it, do not push to it.
+* The two rare faults of residuals with random effects in 0.2.4 are issue #415, a known problem in the notes of both releases.
+
 ## Read, in this order
 
 1. `CLAUDE.md`, `devlog/README.md`, `devlog/INDEX.md`, the entries of the last 14 days.

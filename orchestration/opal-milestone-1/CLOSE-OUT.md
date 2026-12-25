@@ -26,7 +26,7 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 
 ## Handover of stage 1b
 - [ ] #299 merged (after the pre-release): **U**
-- [ ] `orchestration/opal-stage-1b/HANDOVER.md` by the 1b orchestrator; read against the code and the issues
+- [x] `orchestration/opal-stage-1b/HANDOVER.md` (branch claude/opal-stage-1b-orchestrator), read; corrections sent. The present 1b session finishes #300 and closes after its merge; the new one starts with #301
 - [ ] Open items of this file and of OPEN-ITEMS that belong to 1b moved into it
 - [ ] Brief and one-line start text for the new top-level orchestrator; **U** starts it
 - [ ] Its first message read; old sessions archived

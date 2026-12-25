@@ -159,6 +159,15 @@ case-studies/npo-swo/model-files/ss3/*/console.output.txt
 !case-studies/npo-swo/model-files/ss3/07s-index-month-1/Report.sso
 !case-studies/npo-swo/model-files/ss3/*/ss_summary.sso
 
+# South Atlantic albacore SS3 models: same rule (full Report.sso of the rebuilt
+# reference model only)
+case-studies/satl-alb/model-files/ss3/*/Report.sso
+case-studies/satl-alb/model-files/ss3/*/CompReport.sso
+case-studies/satl-alb/model-files/ss3/*/warning.sso
+case-studies/satl-alb/model-files/ss3/*/console.output.txt
+!case-studies/satl-alb/model-files/ss3/00-rebuild/Report.sso
+!case-studies/satl-alb/model-files/ss3/*/ss_summary.sso
+
 # development log (devlog/<handle>/YYYY-MM-DD-<slug>.md, README, generated INDEX, generator)
 !devlog/*.md
 !devlog/*/*.md

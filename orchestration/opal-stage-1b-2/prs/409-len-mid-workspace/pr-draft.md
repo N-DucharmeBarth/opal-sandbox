@@ -17,14 +17,14 @@ A list that gave a wrong objective is now refused.
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that `dev` has or that come from the checkout)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed (no signature changed; one sentence in the help of `opal_obj()`)
 
 ## Tests
 
-The new test puts a `len_mid` in the workspace and tries each way in: `opal_obj()`, `opal_update()`, a stored object, weight at length only, one of two fleets with selectivity at length, and everything at age, which must build. It fails on `dev` at each of the six refusals. SUITE
+The new test puts a `len_mid` in the workspace and tries each way in: `opal_obj()`, `opal_update()`, a stored object, weight at length only, one of two fleets with selectivity at length, and everything at age, which must build. It fails on `dev` at each of the six refusals. The whole suite passes: 40,651 checks in 167 files, 0 failures, 345 skipped (the extended tests and what they need were not switched on).
 
 **NEWS** (Bug fixes): `opal_obj()` refuses a data list without `len_mid` when the model needs it and opal cannot work it out. It could read a variable of that name from the workspace, without a message, and give a wrong objective (#409).
 

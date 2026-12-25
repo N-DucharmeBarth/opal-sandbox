@@ -15,3 +15,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
   first question: also for today's engine?
 * Questions for the user, one at a time: (1) when the new engine becomes the default (design of #301, section 3; asked
   2026-12-25); (2) #411 for today's engine; (3) #360 as a pull request of its own.
+* 2026-12-25: #301: hand-worked tests written (96, no engine yet), 16 questions ruled on (design, section 11). #409: whole suite (40,651 checks, 0 failures) and package check pass; review running.

@@ -102,3 +102,70 @@ The hand-worked tests of index residuals run on the helper's stand-in, not on `.
 * Compositions, priors and gradients of a further model against 0.2.0: I compared those with my own implementation instead.
 * `tails = "truncate"`, size ranges and bins off the grid (tables of #298).
 * A complete refit of simulated data, and recovery of theta.
+
+# Second check: 5ec2c350 against 1a270aa3 (2026-12-25)
+
+The findings of the first review are repaired, and no failed evaluation passed as a number in any of my attempts. One new must-fix: RTMB's index residual can be finite and wrong without any failure, because its steps are too wide.
+
+## Must-fix
+
+**M2. An ordinary index value can get the residual of an outlier.** RTMB walks away from the value in steps of limited size and puts a spline through the points. Where the density of the log index bends sharply, the spline misses the bend. That happens when the random effect cannot push the index below a floor (old fish are still there when recruitment is 0) and the index error is small next to the effect. Nothing fails, so nothing is printed, and the longer walks for residuals above 2 agree with each other.
+
+One value y with mean log(0.2 + 0.8 exp(1.4 u)), u ~ N(0, 1):
+
+| Index SD | Exact | `.opal_predict_index()` | 0.2.4 | RTMB's defaults, no opal code | RTMB with `ystep = 0.1` |
+|---|---|---|---|---|---|
+| 0.02 | 1.00 | 4.97 | 4.97 | 5.11 | 1.00 |
+| 0.02 | 0.00 | 2.57 | 2.57 | 7.54 | -0.00 |
+| 0.05 | 0.00 | 1.57 | 1.56 | 1.57 | -0.00 |
+
+* *How often.* Mean log(1 - s + s exp(u)), 400 cases: s 0.5 to 0.9, SD of u 0.4 to 1.4, index SD 0.02 to 0.2, y at -1 to 1 SD of u. Off by more than 0.1 in 16 cases, by more than 0.5 in 7; none with an SD of u of 0.8 or less (at most 0.02). So it needs a large `sigma_R` and a precise index.
+* *It is not the Laplace approximation.* My own Laplace integral on a fine grid is right to 0.09 in 72 cases with the mean above (floor 0.1 to 0.5), and RTMB with the smaller step equals it to 0.01.
+* *Repair that I tried:* `ystep = 0.1` in the first walk and in the repeats, with a larger `maxit`. In 108 cases, outliers included, the largest error falls from 3.97 to 0.04, and none is blank. With 0.05 it is 0.02. The comment in 0.2.4 says that a smaller step was worse in some opal models with a `sigma_R` of 1 (0.06 against 0.3), so check it on those. I did not measure the time.
+* The help of `opal_osa()` in 0.2.4 puts errors "up to 1 with a `sigma_R` of 1" down to the Laplace approximation. Part of that may be this. The defect is in 0.2.4 too.
+
+## Should-fix
+
+* **S5. No test notices when Dirichlet residuals of a chosen fleet or year ignore the bins between them.** With `setdiff(drawn, cells)` replaced by `integer()` in the call of `.opal_predict_shares()`, all tests I ran pass. Three samples of three bins, residuals 1, 4 and 6 asked for: the last is 3.00 and not 2.17. The code is right (equal to 1.5e-14); the counts have such a test.
+* **S6. No test notices when a blank index residual loses its reason on the way to the table.** Without `reason[k] <- q$reason` in `.opal_index_residuals()` the row has residual NA, `include = TRUE` and no reason. The code is right: a value 12 log units off comes out as "extreme outlier ... far above", `include = FALSE`.
+* **S7. The PR text leaves out what a user or reviewer must know:** the warning `osa_steps_unreadable`, after which there are no index and count residuals with random effects; that these residuals have the error of the Laplace approximation (the specification says "exactly" and does not name it either); that indices are centred by index and catchability version; and a NEWS line for the new error `setup_dirichlet_zero`, as in the drafts of #298. "Nothing uses it before #301" and "the one change for users of the 0.2.0 engine" contradict each other: say "apart from one new error of `opal_setup()`". The title still says "draft; steps 1 and 2".
+
+## Nits
+
+* `.opal_predict_runs()` needs ascending `cells`. In any other order it gives residuals to the wrong observation (`c(3, 1, 5)`: off by up to 1.4) or stops. No caller does that (0 of 120 cases with shuffled rows), but a `stopifnot(!is.unsorted(cells))` would cost nothing.
+* "A failed evaluation is a blank, never a number" holds for values that are not finite. An inner optimisation that ends in a wrong but finite minimum prints nothing. The specification could say so.
+* Three deliberate errors pass unnoticed and did no harm where I tried them: the default `ystep` in the longer walks, an agreement of 0.1 instead of 1e-3 (14 curved cases each: same to 0.003), and all warnings muffled instead of those of `qnorm()` (not tried further).
+* A sentence for scientists is missing in the PR text for "saturating form", "R7" and "R57".
+
+## The first findings
+
+| Finding | Result (all ran) |
+|---|---|
+| M1 | 949.0934, equal to 0.2.0. 60 random models against my implementation, 40 of them with two indices on one version: 1.3e-14 |
+| S1 | Error under both presets with an empty bin and a constant of 0; none with lambda 0, `use = FALSE`, no empty bin, or bins pooled by `min_size` under both `tails`. I found no model with a finite objective that it stops |
+| S2 | `opal_setup()` accepts the model again; the new tables still stop |
+| S3 | The numbers are out of the help |
+| S4 | An empty table, with and without random effects |
+
+## `R/engine-predict.R`
+
+| Attack | Result (all ran) |
+|---|---|
+| NaN at every count 0 to 21 of each of 6 bins, multinomial and Dirichlet-multinomial, 264 cases | 170 blank, 94 unchanged (the count cannot occur or was not needed), 0 wrong; the other bins never changed |
+| +Inf and -Inf below the observed value, three likelihoods | all blank |
+| Index: failure beyond a gap of 0.01 to 4, in a narrow band or everywhere beyond, both sides, 3 values, 120 cases | 87 blank, 33 unchanged, 0 wrong |
+| `scipen`, `OutDec`, `digits`, `width`, `warn = 2`, `max.print`, `mc.cores`, `LANGUAGE = de`, active `sink()` and `capture.output()`, inside `mclapply()`, an object that traces | same values, nothing leaks |
+| TMB changed by a mocked `tmbprofile()`: 13 variants (texts, level of `trace`, no text, `message()`, an error or a warning at NA) | never a number for the failing cell. Self-check FALSE in 9. In 2 the text of the change differs and the call itself is blank. In 2 (error, warning) the cell is blank, its neighbours right |
+| Chosen fleets and years, mixed kinds, shuffled rows | equal to the full table to 1.2e-10 |
+
+**Against my integration.** Full engine, 6 models with one free recruitment deviation, all kinds, weights, outliers to 14: counts to 0.04, Dirichlet 0.02, index 0.002. Small models, 16 cases for each likelihood: at most 0.004 in probability for compositions; index values up to 0.2 off (0.40 where 0.20 is exact, by M2). Dirichlet: 7 of 140 blank, one of them at an exact 3.4, with the reason.
+
+**Against 0.2.4.** The same small models: equal to 2e-11 (counts), 6e-13 (Dirichlet) and 5e-13 (index), M2 included. Its tests of #393 each have a counterpart here, except a Dirichlet-multinomial with a lambda other than 1, which does not arise (residuals do not carry that weight), and the extended loop over every place of empty bins, of which there are examples.
+
+**Deliberate errors.** 39, one at a time: 34 noticed, 5 not (S5, S6 and the three nits). For most of them I ran `test-engine-predict.R` or the residual, index and empty-bin tests of the other files, not every file.
+
+## What I did not check
+
+* The bundled models, the timings, the full suite and `R CMD check`.
+* M2 in a full stock assessment: only in models with one random effect.
+* More than one free random effect through the full engine against integration.

@@ -1,12 +1,12 @@
-# oneStepPredict(method = "oneStepGeneric"): a NaN objective ends the integration early, without a warning
+# oneStepPredict(method = "oneStepGeneric"): is a finite residual expected when the objective is NaN inside the integration range?
 
-Thank you for TMB and RTMB. We use `oneStepPredict()` in a stock assessment package.
+I am developing a fisheries stock assessment model with RTMB, with the help of AI coding tools. A possible issue with `oneStepPredict()` came up in that work. The example below, the reading of the TMB code and the suggestion at the end all come from that AI-assisted work, and I cannot vouch for them as an expert would. It may be intended behaviour, or a wrong use of the function, so this is a question more than a bug report.
 
-With `method = "oneStepGeneric"` and the default `splineApprox = TRUE`, `oneStepPredict()` uses `tmbprofile(slice = TRUE)` to find the range to integrate over. If the objective is `NaN` at one point of that search, for example because the Laplace approximation failed there, the search ends, and the integral leaves out everything beyond that point. The residual is finite but wrong, and nothing tells the user.
+With `method = "oneStepGeneric"` and the default `splineApprox = TRUE`, if the objective is `NaN` at one point inside the integration range, the residual seems to be computed from only part of the range. It is finite, and there is no warning.
 
 ### Example
 
-The failure is forced here, so that the right answer is known. Two binomial counts, each out of 20, share one random effect. With `fail = TRUE` the objective is `NaN` when the second count is 8 or less, and practically unchanged otherwise.
+The failure is forced on purpose, so that the right answer is known. Two binomial counts, each out of 20, share one random effect. With `fail = TRUE` the objective is `NaN` when the second count is 8 or less, and practically unchanged otherwise.
 
 ```r
 library(RTMB)
@@ -30,48 +30,18 @@ osa(fail = TRUE)                        # -0.2821266, no warning
 osa(fail = TRUE, splineApprox = FALSE)  # NaN
 ```
 
-The first line is right: numerical integration over the random effect gives -0.0938556. The last line, `NaN`, is the answer we would hope for when the objective fails.
+The first value agrees with numerical integration over the random effect, which gives -0.0938556. The second differs from it. The third, `NaN`, is what I would have expected in the second case too.
 
-We have also seen an early stop in a small model without forcing it, but it seems to be rare.
+A stop without forcing was seen in one small artificial model, and it seems to be rare.
 
-The example uses RTMB. As far as we can see, RTMB takes its version from `TMB::oneStepPredict()` when it is built, so the same applies to both packages.
+The numbers are the same on Linux and Windows with TMB 1.9.25 and RTMB 2.0, and on Windows with TMB 1.9.27 and RTMB 3.0. The example uses RTMB, but as far as I can tell RTMB takes `oneStepPredict()` from TMB when it is built, which is why I am asking here.
 
-### Where it comes from
+### Where it seems to come from
 
-`evalAlongLine()` in `tmbprofile()` adds the `NaN` to the slice and stops:
+`evalAlongLine()` in `tmbprofile()` appears to stop its walk at the first `NA` value and to keep that point in the slice. `oneStepGeneric()` then fits `splinefun()` to the slice, which drops the `NaN` point, while `spline.range <- range(slice[[1]])` still includes it. If that reading is right, the integral ends where the walk stopped. In the example the walk steps from 9 to 7 and stops, so the counts 0 to 6 would be left out.
 
-```r
-if( is.na(ynext) ) {
-    if (trace>1) cat("y is NA: break\n")
-    break
-}
-```
+### Questions
 
-`oneStepGeneric()` in `oneStepPredict()` then fits a spline to the slice:
+Is this expected, or does it look like a problem to you? If it is a problem, would a warning be reasonable when the slice contains a non-finite value inside `range`? That is only a suggestion.
 
-```r
-spline <- splinefun(slice[[1]], slice[[2]], ties=mean)
-spline.range <- range(slice[[1]])
-```
-
-`splinefun()` drops the `NaN` point, while `range()` still includes it. So the integral extrapolates up to the point where the walk stopped and omits what lies beyond. In the example the walk steps from 9 to 7 and stops there, and the counts 0 to 6 are missing.
-
-### A possible fix
-
-Would you consider a warning in this case? One way would be to add it before the `splinefun()` line, for a stop inside `range`:
-
-```r
-bad <- is.na(slice[[2]]) & slice[[1]] > range[1] & slice[[1]] < range[2]
-if (any(bad))
-    warning("Observation ", index, ": integration stopped at ",
-            paste(slice[[1]][bad], collapse = " and "),
-            ", where the objective is not finite.", call. = FALSE)
-```
-
-In a copy of the function it warns in the example and changes no residual. The end points of `range` are left out because the objective can legitimately be `NaN` there, for instance at 0 for gamma observations with `range = c(0, Inf)`. If `range` is wider than the support of the data, the warning can appear as well, and then it is a useful hint to set `range`.
-
-RTMB would then get the change with its next build.
-
-Checked with TMB 1.9.25 and RTMB 2.0, and with TMB 1.9.27 and RTMB 3.0, on R 4.6.2.
-
-You will know better than we do whether a warning is the right remedy. We are glad to give more detail. Thanks again for both packages.
+I may not be able to answer detailed questions about the internals. If this is intended, or I am using the function wrongly, please close the issue. Thank you for TMB and RTMB.

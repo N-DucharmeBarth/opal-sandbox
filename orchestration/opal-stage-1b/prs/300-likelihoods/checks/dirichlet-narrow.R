@@ -1,0 +1,7 @@
+# Dirichlet residuals (#300) against integration: random ordinary values and outliers.
+suppressMessages(devtools::load_all("/home/user/opal-300",quiet=TRUE)); library(testthat); source("/tmp/claude-0/s/841962439794/scratchpad/ph.R"); T0<-Sys.time()
+# exact residual of the first bin of one sample, on the log scale, integrated over u
+ex<-function(s,th,sd,eta){K<-length(eta); u<-if(sd<1e-3) 0 else seq(-30,30,length.out=60001)*sd; p<-outer(seq_len(K),u,function(j,u) exp(eta[j]+u*j/K)); p<-t(p)/colSums(p); w<-dnorm(u,0,sd,log=TRUE); L<-function(v) max(v)+log(sum(exp(v-max(v)))); lo<-L(w+pbeta(s,th*p[,1],th*(1-p[,1]),log.p=TRUE))-L(w); up<-L(w+pbeta(s,th*p[,1],th*(1-p[,1]),lower.tail=FALSE,log.p=TRUE))-L(w); if(lo<up) qnorm(lo,log.p=TRUE) else -qnorm(up,log.p=TRUE)}
+for(i in 1:700){ sd<-sample(c(.05,.3,1,2),1); th<-10^runif(1,.3,7); p1<-plogis(runif(1,-7,2)); eta<-log(c(p1,(1-p1)*.6,(1-p1)*.4)); u<-rnorm(1)*sd; e<-exp(eta+u*(1:3)/3); e<-e/sum(e); s<-rbeta(1,th*e[1],th*(1-e[1])); if(i%%3==0) s<-plogis(qlogis(s)+sample(c(-1,1),1)*2.5*sqrt(1/(th*p1)+1/(th*(1-p1)))); if(s<1e-250||s>1-1e-12) next
+ q<-suppressWarnings(predict_ends(predict_model(rbind(c(s,(1-s)*.55,(1-s)*.45)),"dirichlet",th,sd,eta)))[1,]; R<-rbind(R,data.frame(sd,th,p1,a=th*p1,exact=ex(s,th,sd,eta),now=q$z,blank=q$reason!="")) }
+R$e<-abs(R$now-R$exact); cat("n",nrow(R),"blank",sum(R$blank),"of which a<1e-3..",sum(R$blank&R$a<.01),"max err",max(R$e,na.rm=TRUE),">.01",sum(R$e>.01,na.rm=TRUE),"\n"); print(head(R[order(-R$e),],6),digits=4); print(range(R$exact)); print(R[R$blank,],digits=3)

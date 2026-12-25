@@ -297,3 +297,33 @@ design.
 * *N4.* `simulate()` repeats its warnings and its message at every call;
   `opal_simulate(n = 100)` should give them once.
 * D1: the help of `opal_simulate()` on weighted deviations, unless #361 settles it.
+
+## M2: the steps of index residuals (2026-12-25)
+
+* **Why 0.06 was worse than 0.3 in 0.2.4:** not `maxit`. In the opal example with a `sigma_R` of 1 the
+  inner optimum changes from one minimum to another along the walk (a random effect moves by 1 to 3),
+  and beside such a jump the objective can be NaN. Short steps meet such a point more often, and the
+  walk then ends there unseen: 0.84 with 0.06 and one failed point, 0.19 with 0.3, 0.25 with fine
+  fixed steps; -1.21 for -1.42. None of the walks ended at `maxit`. The case of -7.83 itself
+  was not run again. Now such a failure is a blank.
+* **Compared** (115 curved cases, evaluations of the model with the first walk and those for outliers):
+  as before 103,000 (8 off by more than 0.5); RTMB's steps with `ystep` 0.1 292,000; fixed steps of
+  SD / 2 327,000 of which 231,000 in one case that is now stopped. All but "as before" agree to about
+  0.001. Fixed steps need no luck: the density is that of the mean blurred by the index error.
+  In opal models they need far fewer evaluations than 0.1 (about 40 to 130 a walk).
+  `splineApprox = FALSE` was not tried for the index: `integrate()` misses narrow peaks (below).
+* **Rule:** SD / 2 against SD / 4, within 0.01, else halved up to SD / 64.
+* **A trap of fixed steps:** for an outlier of 50 SDs walks of different length ended at the same point
+  and agreed on 9.6. The steps are halved until no walk passes its end by more than 10.
+* **Cost, Opakapaka, 20 of 82:** 1,290 evaluations (451 with SD / 2, 839 with SD / 4); before 1,443.
+  370 s on the busy machine; before 243 to 261 s at another load.
+* **More than 10,000 steps** is a blank: a mean of exp(0.6 u) at u = 8, where the log index
+  is 121 and may lie anywhere within hundreds of SDs.
+* **Counts are safe:** the walk has steps of 1 and is not adaptive, so every count is evaluated.
+* **Dirichlet:** finite and wrong was possible for a narrow peak: 5.5 for 5.0 with a concentration of
+  1e6. `integrate()` starts with fixed distances from the observation. RTMB now varies the logit on the
+  scale of its SD. 700 random values from 2 to 1e7: at most 0.014 off, 10 blank. In a harsh grid
+  (950 values, concentrations to 1e8, observations up to 25 SDs off) 40 are wrong, all with an exact value beyond 10, and
+  none is given as less than 4.3.
+* **For #312** (help of `opal_osa()`): Laplace error of an index residual with a `sigma_R` of 0.6 up to 0.2
+  (all ages) and 0.3 (recruits), with 1 up to 0.8 and 1.6; 0.2.4 says 0.1 and 1.

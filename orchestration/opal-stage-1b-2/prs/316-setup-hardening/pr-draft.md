@@ -30,7 +30,7 @@ Behaviour changes: a model that only the new engine can build (`setup_new_engine
 
 ## Tests
 
-TESTS_LINE
+Every test file, one at a time per process, two at a time: 167 files, 44715 checks, 0 failed, 0 errors, 32 skipped. The files that touch the changed code were run again after the last commit. New tests in `test-opal-setup.R` fail on `dev`. The fuzz test has 0 known failures and 511 checks; alone it takes about 90-100 s, as before (94 s).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

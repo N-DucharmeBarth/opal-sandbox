@@ -1,6 +1,6 @@
 # #340 part A: notes
 
-Fork branch `340-random-effects-reference`, rebased onto `upstream/dev` b5d3d735; the fits were
+Fork branch `340-random-effects-reference`, rebased onto `upstream/dev` 3a12ea7d; the fits were
 made on abd9c282.
 
 ## Phase 1: plan (2026-12-24)
@@ -51,26 +51,27 @@ Expected: 4 chains x (500 + 1000) about 1 h; a Laplace fit with its Hessian abou
 Full results are on the fork branch `tmp-340-reference-results`.
 
 Terminal values are at the start of the last step (256). NUTS: posterior mean (SD). Laplace
-and penalised: estimate (delta-method SE); Laplace depletion is bias corrected, its B/B_MSY
-is not.
+and penalised: estimate (delta-method SE); Laplace depletion and B/B_MSY are bias corrected, the
+SEs are those of the uncorrected values. `opal_msy()` gives B/B_MSY one step later (257).
 
 | | B0 (1000 t) | depletion | MSY (1000 t per quarter) | U_MSY | B/B_MSY | sigma_R |
 | --- | --- | --- | --- | --- | --- | --- |
-| penalised, b = 1 | 4422 (320) | 0.279 (0.032) | 160.9 (11.4) | 0.178 (0.005) | 1.044 (0.120) | 0.6 fixed |
-| penalised, bias adjusted | 4052 (293) | 0.304 (0.035) | 147.4 (10.4) | 0.178 (0.005) | 1.139 (0.131) | 0.6 fixed |
-| Laplace | 4150 (306) | 0.307 (0.032) | 150.8 (10.9) | 0.177 (0.005) | 1.053 (0.121) | 0.6 fixed |
-| NUTS (4 x 1500) | 4110 (302) | 0.303 (0.034) | 150.5 (10.7) | 0.173 (0.005) | 1.133 (0.130) | 0.6 fixed |
-| penalised, bias adjusted | 3748 (218) | 0.324 (0.033) | 136.5 (7.7) | 0.177 (0.005) | 1.191 (0.125) | 0.345 fixed |
-| Laplace | 3815 (227) | 0.325 (0.032) | 138.8 (8.0) | 0.177 (0.005) | 1.121 (0.118) | 0.345 (0.036) |
-| NUTS (4 x 1000) | 3769 (212) | 0.319 (0.033) | 138.3 (7.4) | 0.173 (0.005) | 1.171 (0.123) | 0.346 (0.037) |
+| penalised, b = 1 | 4422 (320) | 0.279 (0.032) | 160.9 (11.4) | 0.178 (0.005) | 0.975 (0.111) | 0.6 fixed |
+| penalised, bias adjusted | 4052 (293) | 0.304 (0.035) | 147.4 (10.4) | 0.178 (0.005) | 1.064 (0.121) | 0.6 fixed |
+| Laplace | 4150 (306) | 0.307 (0.032) | 150.8 (10.9) | 0.177 (0.005) | 1.073 (0.112) | 0.6 fixed |
+| NUTS (4 x 1500) | 4110 (302) | 0.303 (0.034) | 150.5 (10.7) | 0.173 (0.005) | 1.057 (0.120) | 0.6 fixed |
+| penalised, bias adjusted | 3748 (218) | 0.324 (0.033) | 136.5 (7.7) | 0.177 (0.005) | 1.131 (0.118) | 0.345 fixed |
+| Laplace | 3815 (227) | 0.325 (0.032) | 138.8 (8.0) | 0.177 (0.005) | 1.135 (0.111) | 0.345 (0.036) |
+| NUTS (4 x 1000) | 3769 (212) | 0.319 (0.033) | 138.3 (7.4) | 0.173 (0.005) | 1.110 (0.116) | 0.346 (0.037) |
 
 * The largest gap to NUTS is U_MSY, 0.8 posterior SD for the penalised and Laplace fits
   alike.
 * No parameter is at a bound in any optimised fit, and no draw of the five NUTS runs
   without bounds reaches the harvest cap (largest harvest rate 0.42). SparseNUTS
-  does not report non-finite evaluations. 89% of the draws of `nuts-fixed` have at least
-  one selectivity parameter outside the optimiser's bounds of -7 to 7 (sampled without
-  bounds).
+  does not report non-finite evaluations. 85 to 89% of the draws have at least one
+  selectivity parameter outside the optimiser's bounds of -7 to 7 (sampled without bounds). With
+  the other draws only, no main quantity of the two references moves by more than 0.09 posterior
+  SD.
 * sigma_R from the starts 0.4 and 0.9: same optimum (objective 14132.991855, largest
   parameter difference 8e-9).
 * The sigma_R prior moves log sigma_R by 0.06 SE (0.3452 with, 0.3431 without), log
@@ -94,10 +95,12 @@ parameters mix poorly (long run: R-hat to 1.015, bulk ESS from 186; sigma_R esti
 with sigma_R estimated.
 
 **Laplace check.** 120 data sets simulated at the Laplace estimates (4 seeds, about 40 min on 4
-cores). Mean gradient of all 55 fixed effects, prior part removed: p = 0.27. Control on the
-joint density, which has no approximation: p = 0.24. Implied bias: log B0 0.01 SE (Monte Carlo
-error 0.09), log sigma_R 0.08 (0.09), largest of any parameter 0.22 (0.08, a selectivity
-parameter).
+cores). Mean gradient of all 55 fixed effects, prior part removed: p = 0.27 (Hotelling's
+F; TMB's chi-squared test rejects falsely here, 2e-6, and 8e-7 for the control). Control on the
+joint density, which has no approximation: p = 0.24. Implied bias: log B0 -0.01 SE (Monte Carlo
+error 0.09), log sigma_R -0.08 (0.09), largest of any parameter -0.22 (0.08, a selectivity
+parameter). The joint test finds a bias of 0.5 SE only 52% of the time, so the values per
+parameter are the stronger evidence.
 
 **Metric comparison.** sigma_R 0.6, no bounds, adapt_delta 0.9, 4 x 1000 draws, one run each.
 U_MSY is the slowest main quantity every time. ESS is bulk ESS; "all in" counts the warm-up.
@@ -123,18 +126,27 @@ expected. For the main quantities the largest difference of a single run is 2.9 
 An earlier stan run with bounds started at the wrong place (finding 1) and says nothing about
 the metric; it is kept as `metric-stan-wrong-starts`.
 
-**Test.** `test-io-yft-random-effects.R` (extended): 47 s on the idle machine, 11 expectations.
-Fails (4 expectations) when the recruitment bias factor is 0.49 instead of 0.5, and when sigma_R
+**Test.** `test-io-yft-random-effects.R` (extended): 50 s on the idle machine, 12 expectations
+(one is `opal_msy()` at a stored draw). Fails when the MSY yield is 1.5 times too large (1
+expectation), and (4 or 5 expectations) when the recruitment bias factor is 0.49 instead of 0.5, and when sigma_R
 is dropped from the normalising constant of the deviations' prior. Run by hand it needs
 `NOT_CRAN=true` as well as `OPAL_EXTENDED_TESTS=true`; otherwise it is skipped without a failure.
 
-**Newer `dev`.** The branch is rebased onto b5d3d735; the fits were made on abd9c282. There the
-objectives, B0 and terminal biomass of the penalised optima and of 8 draws of `nuts-estimated`
-are bit-identical, and so are both Laplace objectives.
+**Reference points for part B.** `fits$<fit>$point` of the cache holds every free parameter, b,
+sigma_R and the SEs; Laplace fits also have the Hessian of the fixed effects. On `dev` 3a12ea7d all
+five objectives, rebuilt from the repository's files alone, are identical to the stored ones
+(difference 0). The two MCMC references have means, SDs, quantiles and correlations of all
+parameters. Their full draws are only on `tmp-340-reference-results`; the script remakes them.
+
+**Penalised refits need b held.** b off by 0.001 (the stopping rule of `opal_bias_adjust()`) moves
+B0 by 2.0e-4. With b held, a refit from the b = 1 fit gives the same B0 to 2e-15 (90 s).
+
+**Review of 05fe0e9b** (`review.md`): all ten findings and the nits are done. The quantities were
+recomputed from the stored fits and draws; only B/B_MSY changed. No fit was repeated.
 
 ### Findings about opal, for possible issues
 
-1. (`issue-draft-mcmc-starts.md`) **`opal_mcmc()` starts the chains in the wrong place when the object has finite bounds,
+1. (`issue-draft-45-mcmc-start-bounds.md`) **`opal_mcmc()` starts the chains in the wrong place when the object has finite bounds,
    which is its default (`metric = "stan"`, `init = "auto"`).** SparseNUTS and StanEstimators
    take starting values on the unbounded (logit) scale when bounds are given; `opal_mcmc()`
    passes natural values. Here log B0 = 15.30 with bounds 0 and 22 started at 21.999995 =

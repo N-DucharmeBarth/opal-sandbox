@@ -7,3 +7,11 @@ Newest at the bottom. Choices of the user have the word DECISION.
   top of `HANDOVER.md`. That session finishes #300; its branches are not touched here.
 * 2026-12-25: first fits on the new engine, legacy preset: three bundled models end at 0.2.0's
   optimum. Details and two false alarms explained: `prs/301-object-workflow/design.md`, section 2.
+* 2026-12-25: design of #301 reviewed (29 findings, 14 must-fix, all taken) and revised: six pull requests, A to D.
+  Running: worker on A (`301-one-tape-builder`), author of the hand-worked tests.
+* 2026-12-25: #409 fixed on the fork, `409-len-mid-workspace` 880cb8c6; its test fails on `dev` at each refusal. Whole suite
+  running; not ready to open.
+* 2026-12-25: #411 (memory with random effects) taken over from the milestone 1 session. Ask the user, after the
+  first question: also for today's engine?
+* Questions for the user, one at a time: (1) when the new engine becomes the default (design of #301, section 3; asked
+  2026-12-25); (2) #411 for today's engine; (3) #360 as a pull request of its own.

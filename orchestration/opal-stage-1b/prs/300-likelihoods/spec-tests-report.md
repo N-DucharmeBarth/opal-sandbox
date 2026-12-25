@@ -418,3 +418,17 @@ Dirichlet shares without the logit, or by a spline; index residuals scaled by sq
 again; index values not conditioned; no longer walks for index outliers.
 Conditioning matters only where cells are asked for in more than one call, so only the
 chosen-fleet tests see that error.
+
+## Index residuals where the mean bends (2026-12-25)
+
+Fork branch `tmp-300-spec-tests-3` (from d0f77be0). Mean log(0.2 + 0.8 exp(1.4 u)), SD 0.02
+and 0.05, exact residuals -4, -1, 0, 1, 4; pairs, the second given the first; and a stock
+(youngest fish weigh 32, sigma_R 1.4, one free recruitment deviation, floor at 0.26 of the
+middle). Each value within 0.05 + |Laplace - exact| of exact and within 0.01 of Laplace.
+Laplace and exact differ by at most about 0.006 here, so the limits separate little, and
+both hold for a right walk: RTMB with `ystep = 0.03` and its spline gives my Laplace
+values within 1e-5 (six cases, one value), with 0.1 within 0.002.
+
+On d0f77be0: 27 expectations fail (one value 11 of 21, pairs 7 of 41, all in the first
+value, stock 9 of 25), e.g. 2.57 for 0, 4.97 for 1 and 6.51 for 4 at SD 0.02. The
+repair was not looked at. The four tests take about 4 minutes.

@@ -5,11 +5,20 @@ Branch `claude/iccat-case-studies-orchestrator`.
 
 | Step | State |
 |---|---|
-| 1. Albacore data audit | done and reviewed; **waiting for the user on item 1 of OPEN-ITEMS** |
-| 2. Albacore SS3 model | not started |
+| 1. Albacore data audit | done and reviewed |
+| 2. Albacore SS3 model | running; then stop for the user (is it close enough?) |
 | 3. Albacore bridge, opal model, vignette | not started |
 | 4. Bigeye, the same steps | not started |
 | 5. Close | not started |
+
+## Decisions
+
+* DECISION 2026-12-25 (user): albacore lengths as published first, corrected as
+  the first bridge step. Home: `case-studies/satl-alb/README.md`, devlog.
+* DECISION 2026-12-25 (user): the output of each case study is a report-style
+  vignette, not a list of issues. This replaces the brief where it makes issue
+  drafts a main product: gaps in opal go into the vignette. Applies to bigeye
+  too. Home: README of each case study, devlog.
 
 ## Findings that change the brief
 

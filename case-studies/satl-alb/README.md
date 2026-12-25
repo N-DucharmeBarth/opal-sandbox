@@ -31,6 +31,15 @@ downloads the data files and checks that they are the same versions.
 | `model-files/reference/iccat/` | Catch by fleet, length compositions, Francis weights, indices |
 | `model-files/reference/reports/` | Tables copied from the reports (DP Tables 4 and 9, SA Table 2, P156 Tables 3-4) and P156 Figure 4 digitised (random error about 0.002, up to 0.004 at the peaks; all values about 0.001 low, because the zero line was read from bins that hold a small added constant) |
 
+## Decisions
+
+* 2026-12-25 (user): the SS3 model is first rebuilt with the lengths **as
+  published** (`length-comps.csv`) and checked against the printed results. The
+  **first bridge step** then replaces them with the corrected lengths
+  (`length-comps-corrected.csv`; A1 and A13). opal is built on the corrected data.
+* 2026-12-25 (user): the product is a **report-style vignette**, like those of the
+  other case studies. What opal lacks is a section of it, not a list of issues.
+
 ## How well the data are recovered
 
 | Data | Check | Result |
@@ -72,7 +81,7 @@ SSB2024/SSBMSY 0.43, F2024/FMSY 1.35. SA Table 2 has the yearly status.
 
 | # | Not printed, or in conflict | What we use | Reason | Weight |
 |---|---|---|---|---|
-| A1 | How ICCAT's size classes map to 5 cm bins | the class label as the length, whether it names the lower limit, centre or upper limit (`n`). A corrected version is in `n_class_limits` | reproduces P156 Figure 4 (largest difference 0.013, against 0.051 for the corrected version). It shifts part of the fish by up to one class: fleets 2, 3 and 5 are affected | **with A13: high; for the user** |
+| A1 | How ICCAT's size classes map to 5 cm bins | the class label as the length, whether it names the lower limit, centre or upper limit (`n`). A corrected version is in `n_class_limits` | reproduces P156 Figure 4 (largest difference 0.013, against 0.051 for the corrected version). It shifts part of the fish by up to one class: fleets 2, 3 and 5 are affected | **high, with A13; decided, see Decisions** |
 | A2 | Bias adjustment of recruitment, end of the early and late deviations, F method, start values, priors and phases of selectivity, constant added to the compositions (about 0.001 by P156 Figure 4), form of the maturity curve, plus group | set in the SS3 step, chosen with the printed likelihood, SSB0 and SE as targets | not printed | **high**; step 2 |
 | A3 | Which double-normal parameters are estimated | peak, width of the plateau, both slopes, final level; initial level fixed at about 0 | P156 p. 7 ("all estimated") and Figure 11, where the curves end at 0.43, 0.09, 0.21 and 0.18 for fleets 1-4 | medium; step 2 |
 | A4 | Francis weights | sum of adjusted N (P156 Figure 4) divided by our sum of ln(n): 1.03, 0.61, 1.08, 0.87, 1.21 | follows from the printed sums | medium |
@@ -83,7 +92,7 @@ SSB2024/SSBMSY 0.43, F2024/FMSY 1.35. SA Table 2 has the yearly status.
 | A9 | Records that are not straight fork length | Korean weights (class label, as in A1) converted with the length-weight relation; US weights as ICCAT converted them; first dorsal lengths of Uruguay (13,026 fish, 1983-1988 and 2013) and about 350 other fish left out | the only 1973 fish of fleet 1 are Korean weights, and P156 has that year. With the dorsal lengths as they are, fleet 3 fits Figure 4 worse | low |
 | A10 | Reference age of M | 11 years | P156 p. 6. DP Table 1 has the mean over ages 6-10 | medium |
 | A11 | Years of the later Japanese index | 1979-2007 | DP Table 9 and P156 Table 1; DP Table 11 has "1979-2017" | low |
-| A13 | Fish that ICCAT's file holds twice: South Africa's baitboat samples of 1985-1988 again as gear "unclassified" (16,509 fish, 63-100% of fleet 3 in those years), and those of 1994-1999 again in 2 cm classes (about 30,200 fish, fleet 4) | kept in `length-comps.csv`; counted once in `length-comps-corrected.csv`, which also respects the class limits (A1) | P156 kept the first kind (small fish in fleet 3 in Figure 5); for the second it cannot be seen | **high; for the user** |
+| A13 | Fish that ICCAT's file holds twice: South Africa's baitboat samples of 1985-1988 again as gear "unclassified" (16,509 fish, 63-100% of fleet 3 in those years), and those of 1994-1999 again in 2 cm classes (about 30,200 fish, fleet 4) | kept in `length-comps.csv`; counted once in `length-comps-corrected.csv`, which also respects the class limits (A1) | P156 kept the first kind (small fish in fleet 3 in Figure 5); for the second it cannot be seen | **high; decided, see Decisions** |
 | A14 | Size samples of "Mixed flags (KR+PA)", 9,235 fish, 1975-1987 | fleet 2 | no report names them; without them fleet 2 would lack years that P156 Figure 1 shows | low |
 | A12 | SSB: both sexes or females only, and the date of SSB in SA Table 2 | both sexes; date to be settled in step 2 | in a trial run SSB0 is 124,088 t for both sexes and half of it for females (printed: 119,080 t). P156 p. 7 says "female", SA Figure 19 "at the end of each year", and SA Table 2 starts in 1957 | medium |
 

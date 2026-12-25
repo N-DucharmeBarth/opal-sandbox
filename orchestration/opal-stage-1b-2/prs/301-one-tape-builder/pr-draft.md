@@ -24,7 +24,7 @@ Results, messages, errors and classes are unchanged.
 
 ## Tests
 
-`test-make-tape.R` checks that a phase tape takes mapped-only prior weights from the object's map, and that the three tapes get the object's `makeadfun_args`. SUITE
+`test-make-tape.R` checks that a phase tape takes mapped-only prior weights from the object's map, and that the three tapes get the object's `makeadfun_args`. Both mistakes, made on purpose, passed 26 existing test files that touch phases, priors and `makeadfun_args`; the new tests fail on each. Whole suite (not extended): 40,649 expectations in 168 files, 0 failures, 0 errors, 345 skips.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

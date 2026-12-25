@@ -102,7 +102,7 @@ On the four bundled models value, gradient and every reported value are bit-iden
 
 ## Natural mortality by length
 
-**`opal_setup()` stops when natural mortality is given by length and an age class has almost no fish on the length bins** (new message `setup_mortality_length_bins`). Such a class got a mortality near 0 instead of the one given, without a message. **Under the legacy preset it warns** and names each class with the mortality it gets, and the model runs, because opal 0.2.0 does the same: a test imports the Opakapaka example with mortality by length and bins from 30 cm and gets the objective of 0.2.0 exactly. No bundled model has mortality by length. Weight and selectivity by length have the same limit; they are left as they are (#304).
+**`opal_setup()` stops when natural mortality is given by length and an age class has almost no fish on the length bins** (new message `setup_mortality_length_bins`). Such a class got a mortality near 0 instead of the one given, without a message. **Under the legacy preset it warns** and names each class with the mortality it gets, and the model runs, because opal 0.2.0 does the same: a test imports the Opakapaka example with mortality by length and bins from 30 cm and gets the objective of 0.2.0 exactly. Where such a class gets a mortality below 0 (possible when the SD of length is negative), setup stops under both presets, although 0.2.0 runs it. No bundled model has mortality by length. Weight and selectivity by length have the same limit; they are left as they are (#304).
 
 Messages about a catch method now say which type is wrong, and a function is no longer accepted as a number. Three message texts in `test-engine-walk.R` changed with this.
 

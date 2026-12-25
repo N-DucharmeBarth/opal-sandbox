@@ -23,7 +23,14 @@ Tag `v0.2.9001` on the merge commit, marked as a pre-release and not as the late
 
 ## Verification
 
-@VERIFICATION@
+Run from a clean install (opal in an empty library, its dependencies at the locked versions), R 4.6.2, Linux, on `dev` with PRs 407 and 408. After these runs only text in `NEWS.md` changed (#409 and one known problem); no test or article reads it.
+
+- Full suite with `NOT_CRAN=true` and the extended tests: 154 files, 42,373 expectations passed, 0 failed, 13 skipped.
+- R CMD check, with tests, without manual and vignettes: 0 errors, 0 warnings, the 2 known NOTEs (hidden files; `head` and `tail` not imported); 41,611 expectations passed, 0 failed.
+- All 8 articles render, 15 minutes together.
+- The first example of the README runs as printed. A fit stored by 0.2.4 is read without a warning, with the same objective.
+- NEWS against the code, by an independent reviewer: about 90 calls compared between 0.2.4 and this branch by script. No exported function was removed; the same inputs give identical fits; the example runs as printed; the way round for #406 was tried with short sampling and starts at the fitted values.
+- Not run: the articles in `dev/vignettes/`. `bet.qmd` there does not render on `dev` (starting values outside the bounds, before the bounds are set); repair follows separately.
 
 ## Checklist
 

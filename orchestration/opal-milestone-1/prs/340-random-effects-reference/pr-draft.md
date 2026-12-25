@@ -48,7 +48,7 @@ Test-time rationale: none needed; the new file takes under 60 s and runs only wi
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (`R CMD check` of this head is running)
+- [x] `devtools::check()` passes locally (run as `R CMD check` with `NOT_CRAN=true` on 0f52a781, without vignettes, manual and the other extended tests: no errors or warnings, 0 test failures; 2 NOTEs, `.renvignore` and `head`/`tail` imports, neither from files of this PR. The one commit after it, 43333a9d, changes only files that are not in the built package; the extended test was run on it)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no output changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed (none changed)

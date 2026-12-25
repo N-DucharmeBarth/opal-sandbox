@@ -226,3 +226,68 @@ no dip between 0 and n when a + b is 2 or more. The sign of the change from coun
 that of n (a - 1) - (b - 1) + k (2 - a - b), which then can only go from up to down. Checked on
 720 combinations of a, b and n: a dip in 101, none with a + b above 2. Below 2 the support has
 to be 0 to n. This is for given random effects; the mixture over them was not checked.
+
+## Random effects, as built (2026-12-25; branch `tmp-300-osa-random`)
+
+`R/engine-predict.R`. TMB's own walks as in 0.2.4, with `trace = TRUE, tra = 2`: RTMB prints the
+position of each observation, then `tmbprofile()` its steps, and `.opal_read_walks()` reads them.
+
+* Unknown lines, another number of walks, or a number for an incomplete walk: every residual of
+  the call is blank. A failure at a point, or at the observed value (`profile up` and nothing
+  more): that one is blank. `delta y=Inf` counts as a failure.
+* Self-check (`.opal_try_walks()`): 0.13 to 0.20 s, once per session. It has a failure in the
+  tail, none, and one at the observed value of the last observation.
+* A walk that ends without any line has made its largest number of steps. For counts it has then
+  seen them all. An index walk is then repeated as an outlier is; it did not occur.
+* An index walk that fails ends the matter: blank, no longer walk. In 0.2.4 a first walk without a
+  value was followed by longer ones.
+* The log indices are shifted by 100 in the first walk too, 0.2.4 only in the longer ones. The
+  residuals agree to 1.5e-8 (below), so one object serves both.
+* Dirichlet: `splineApprox = FALSE`, nothing to read. The marker for logits is a column of the
+  residual copy's records (`logit`), not a global switch.
+* In a model with counts and Dirichlet samples, those of the other kind lie between and split a
+  call; each call costs one Laplace approximation of the whole model (about 10 s on Opakapaka).
+
+| Check | Result |
+|---|---|
+| Against 0.2.4's own functions on random toy models, same data and random numbers | largest difference: multinomial 8e-12 (242 residuals), Dirichlet 1.4e-14 (285), Dirichlet-multinomial 7e-12 (233), index 1.5e-8 (240); none blank |
+| Against integration, the ends of the ranges on the normal scale, models of the spec tests | multinomial 0.0005 (ordinary and outlier, up to 4.3); Dirichlet-multinomial 0.0009 and 0.0010; Dirichlet 0.0018 and 0.0018 (up to 6.2); index 7e-6 and 2e-13 (5.2) |
+| Forced failures: observed value, beside it, both tails, several observations, first and last; the index also above, below and around | blank with the reason; neighbours equal to 1e-10 (the start of the inner search differs) |
+| Normal end one past the largest count | no NA line, for exhausted samples, different sizes, theta 0.01 to 200 |
+| Counts 0 and 10 of 10 in the author's failure tests | the walk reaches both (ytol 25), and the residual is blank |
+| Opakapaka, 60 composition and 20 index residuals, with and without the check | identical values; 772 and 1,443 evaluations in both |
+| Printed text | 7 lines and 186 bytes per composition residual (1,202: about 0.2 MB), 28 lines and 0.9 kB per index value; read in under 1 ms |
+
+Times on the shared machine (load about 3): 93 s without and 97 s with the check for the 60, 261 and
+243 s for the 20. Final times are open. All 1,202 residuals have not been run: about 1.7 h.
+
+Test times: `test-engine-predict.R` about 2.5 minutes; its test on simulated data runs with
+`OPAL_EXTENDED_TESTS` only.
+
+## After the review (2026-12-25)
+
+M1, S1, S3, S4, N1 to N3 and N5 done, D1 in ENGINE-SPEC section 6 (weights). The same grouping by
+version occurs nowhere else in the engine: fits, simulation and residuals all use
+`.opal_index_expected()`. The start value of q (`.opal_index_scale()`) is one per version by
+design.
+
+**For #301**
+
+* *S2.* `opal_setup()` holds back the error for different priors on one label (R57):
+  the handler `opal_setup_share_conflict` in `R/opal-setup.R`, with the restart
+  `opal_every_prior` of `.opal_priors_counted_once()`; until then the tables have every prior. Remove
+  both, the sentence in R57, the 13.1 row and the one in CONFIG-SPEC, and the last lines of
+  `s300_setup()`. It is held back also for a model that only the new engine can run, since
+  50122a44 accepted that too.
+* *S3.* Help of `weights()`: the example for the Dirichlet's constant. Expected shares of
+  five bins 0.10, 0.33, 0.41, 0.155 and 0.005, observed 0.10, 0.35, 0.40, 0.15 and 0: the sample
+  supports a sample size of 315 with `add_to_comp` 1e-3, 81 with 1e-5 and 37 with 1e-8, and 1,454
+  with the last two bins pooled. True when the constant is added once, as the new engine does.
+* *S1 on 0.2.0.* The error `setup_dirichlet_zero` is raised by `opal_setup()` already now, under both
+  presets.
+
+**For #363**
+
+* *N4.* `simulate()` repeats its warnings and its message at every call;
+  `opal_simulate(n = 100)` should give them once.
+* D1: the help of `opal_simulate()` on weighted deviations, unless #361 settles it.

@@ -4,7 +4,7 @@
 
 `opal_setup()` now reports all the problems of a phase together in the format and structure phases, for composition bins and for duplicated keys, which stopped at the first one. One mistake is still one problem: a check that needs what an earlier one found broken is not made. A single problem keeps its class and text. `opal_config()` still stops at the first problem.
 
-A missing `partitions` or other duplicated key, or an NA `timing$process` or `versions$quantity`, is one problem. A missing `parameters$origin` and a partition or group name that is not text in the session's encoding ended in an R error and no longer do.
+A duplicated `partitions` row or other key, or an NA `timing$process` or `versions$quantity`, is one problem. A missing `parameters$origin` and a partition or group name that is not text in the session's encoding ended in an R error and no longer do.
 
 The index observation terms are checked for every index (for a model only the new engine runs, every index in use). The parameters of a data component are one list (`parameters` in `.opal_likelihood_components`), read by the rule for unused data. The fuzz test has targeted edits, alone and in fixed pairs, on both presets; it also bounds the number of problems of one edit and builds pairs of harmless edits.
 

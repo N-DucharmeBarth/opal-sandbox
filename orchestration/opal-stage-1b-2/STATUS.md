@@ -33,3 +33,8 @@ Newest at the bottom. Choices of the user have the word DECISION.
   Dropped rows of `initial_f` (unfished start), `index_creep` (no creep) and `initial_deviation` (none) mean what a user would expect: left as they are.
 * 2026-12-25: #316: package check passes. Review: nothing newly refused that ran, but one mistake gives several problems in 4 cases; all 10 points back to the worker (`prs/316-setup-hardening/review.md`).
 * 2026-12-25: #316: ten points fixed (ee3ea7ce, suite 44,945 checks, 0 failures); fix check and package check running.
+* 2026-12-25: #316 fix check: 4,806 configurations, accepted inputs identical; the last points fixed by me (names with accents from
+  `read.csv()`, two missing tests, limits of the fuzz test per model). Whole suite, mutations and package check running on the final code.
+* Later, own small pull request (changes which parameters are free): `index_extra_sd` of an index with `use = FALSE` stays estimated, without a message.
+* 301 B1: the new engine's records sort fleet and index names with method "radix"; after #316 setup marks them UTF-8, stored v6 configurations are not marked.
+* 2026-12-25: the user's words, passed on by the first 1b session: #300 stays with it, this session takes over with #301. As planned.

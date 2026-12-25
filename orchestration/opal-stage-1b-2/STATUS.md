@@ -16,3 +16,7 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * Questions for the user, one at a time: (1) when the new engine becomes the default (design of #301, section 3; asked
   2026-12-25); (2) #411 for today's engine; (3) #360 as a pull request of its own.
 * 2026-12-25: #301: hand-worked tests written (96, no engine yet), 16 questions ruled on (design, section 11). #409: whole suite (40,651 checks, 0 failures) and package check pass; review running.
+* 2026-12-25: review of #409: 4 should-fix, 3 nits. All taken but one (the NEWS sentence stays under 0.2.9001, where it is true).
+  Older saved fits are now covered too. Tests that touch the fixes are being run again.
+* 2026-12-25: found beside it: any missing field of a data list can come from the workspace (`issue-draft-01-fields-from-workspace.md`,
+  reproduced for 16 fields). For the user to post. Ends with #309.

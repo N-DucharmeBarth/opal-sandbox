@@ -4,9 +4,11 @@
 
 Closes #409. A data list without `len_mid`, whose `n_len` is not a number or does not agree with the bin edges, was accepted. If the model then used lengths and the user's workspace had a variable called `len_mid`, R took that one, without a message, and the objective was wrong (67,666.7 instead of 67,665.5 in the example of the issue).
 
-`opal_obj()`, `opal_update(data = )` and every function that builds the model now stop with the error `opal_data_length_grid` when the model needs `len_mid`: for weight at age without a `weight` vector, or for a fleet with selectivity at length. A list whose model reads no lengths still builds.
+`opal_obj()`, `opal_update(data = )`, `rebuild_opal_object()` for older saved fits, and every function that builds the model of an `opal_obj` now stop with the error `opal_data_length_grid` when the model needs `len_mid`: for weight at age without a `weight` vector, or for a fleet with selectivity at length. A list whose model reads no lengths still builds.
 
-No configuration made with `opal_setup()` is affected: it always writes the whole grid.
+The old call `opal_fit(data, obj, opt)` takes a model that you built yourself and does not check its list.
+
+No configuration made with `opal_setup()` is affected: the import already refuses such a list.
 
 ## Numerical impact
 
@@ -24,9 +26,9 @@ A list that gave a wrong objective is now refused.
 
 ## Tests
 
-The new test puts a `len_mid` in the workspace and tries each way in: `opal_obj()`, `opal_update()`, a stored object, weight at length only, one of two fleets with selectivity at length, and everything at age, which must build. It fails on `dev` at each of the six refusals. The whole suite passes: 40,651 checks in 167 files, 0 failures, 345 skipped (the extended tests and what they need were not switched on).
+The new test puts a `len_mid` in the workspace and tries each way in: `opal_obj()`, `opal_update()`, a stored object, weight at length only, one of two fleets with selectivity at length, and everything at age, which must build. It fails on `dev` at each of the refusals. A second test does the same for `rebuild_opal_object()`. The whole suite passes: 40,651 checks in 167 files, 0 failures, 345 skipped (the extended tests and what they need were not switched on).
 
-**NEWS** (Bug fixes): `opal_obj()` refuses a data list without `len_mid` when the model needs it and opal cannot work it out. It could read a variable of that name from the workspace, without a message, and give a wrong objective (#409).
+**NEWS** (Bug fixes of the next version; the sentence "One rare case is left" stays under 0.2.9001, where it is true): `opal_obj()` refuses a data list without `len_mid` when the model needs it and opal cannot work it out. It could read a variable of that name from the workspace, without a message, and give a wrong objective (#409).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

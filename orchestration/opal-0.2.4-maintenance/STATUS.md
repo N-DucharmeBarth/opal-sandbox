@@ -287,6 +287,7 @@ For the new engine (#300 / the issue): Dirichlet by longer walks until two agree
 * 2026-12-24: trial of main-into-dev on dev 3a12ea7d (PR 405): 132939a5, `tmp-main-into-dev-0.2.4-trial` (`prs/main-into-dev/notes.md` section 12). Full suite running; reviewer reads the merge. The merge of PR 392 is refused by a rule of main, which the parent looks into. Issue of the `opal_mcmc()` starts: #406.
 * 2026-12-24: **0.2.4 is released**: PR 392 merged, `main` and tag `v0.2.4` at 9e5a9587 (tree equal to 1fe78a25, checked). The parent wrote the devlog entry. Final merge into dev made on 3a12ea7d: 6f2a74f9 (`/home/user/opal-mtf`; branch of the same name to be pushed after the check, the suite and R CMD check). DECISION: DESIGN section 9 gets two rows from here, the version scheme and #393's choice; permanent home DESIGN. Text: `prs/main-into-dev/pr-draft.md` (open: `@VERIFICATION@`).
 * 2026-12-24: at the parent's request DESIGN section 9 also gets the decisions of 2026-12-24 on #388, #300/#363 (five rows) and #398; the row of 2026-12-22 on simulated sizes points to its replacement. Final merge remade: 9a2262a4; it differs from the tested 132939a5 in `dev/DESIGN.md` only.
+* 2026-12-25: merge into dev, full suite with extended tests on 132939a5: 153 files, 42361 passed, 0 failed, 13 skipped, 38 warnings. R CMD check running on 9a2262a4, the reviewer's check too.
 
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |

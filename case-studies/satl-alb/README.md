@@ -220,11 +220,21 @@ SSB2024/SSBMSY 0.95-1.00.
 | SS3 06, all steps but selectivity | 112,420 | 29,060 | 1.20 | 23,923 |
 | SS3 07, selectivity by age | 148,426 | 49,042 | 1.43 | 26,374 |
 | opal O1, fitted to the same model as 07 | 149,570 | 50,353 | 1.45 | 26,576 |
-| opal O3, selectivity by length as in 06 | 163,805 | 69,672 | 1.80 | 29,388 |
+| opal O3, selectivity by length as in 06 | 163,806 | 69,674 | - | - |
+| opal O3a, O3 with SS3's harvest limit (a test) | 147,606 | 53,460 | - | - |
 
 At the estimates of step 07 opal gives SS3's spawning biomass within 0.4% (0.1% from
-1970). opal has one selectivity per age, so it ignores that a fleet takes the larger or the
-smaller fish of an age. For this stock that matters more than all other bridge steps
-together. Settings of the bridge that are our assumptions: selectivity by age with
-ln(width) of at least -1 and no plateau, and the weight of 1,000 on SS3's penalty for
-catch that cannot be taken (steps 07 only).
+1970). With selectivity by length opal gives 41 kt more in 2024 than SS3 step 06. About
+16 kt of that come from opal's limit on the sum of the fleets' harvest rates (SS3 limits
+each fleet and each age), and 24 kt mainly from opal's use of one selectivity per age, which ignores
+that a fleet takes the larger or the smaller fish of an age. O3 and O3a have no MSY: their yield still
+rises at the highest harvest rate opal allows.
+
+From step 06 on SS3's penalty on leaving out catch has a weight of 1,000 (our assumption), because opal
+always takes the whole catch. With SS3's weight of 1, step 07 gives 42 kt in 2024 but leaves out up to
+half of a fleet's catch in a year, and step 06 has solutions near 13 kt that also leave out catch. Also
+our assumption: selectivity by age with ln(width) of at least -1 and no plateau.
+
+The case study was reviewed independently on 2026-12-25
+(`orchestration/iccat-case-studies/prs/satl-alb-bridge/review.md`; what we did with each finding is in
+`response.md` next to it).

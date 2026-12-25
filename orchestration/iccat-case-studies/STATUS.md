@@ -8,8 +8,8 @@ Branch `claude/iccat-case-studies-orchestrator`.
 | 1. Albacore data audit | done and reviewed |
 | 2. Albacore SS3 model | done and accepted by the user ("pretty good"); further round of tuning done, nothing better found |
 | 3. Bigeye data audit and SS3 rebuild | done and accepted by the user (2026-12-25) |
-| 4a. Albacore: SS3 bridge, opal models, vignette | made; independent review next |
-| 4b. Bigeye: SS3 bridge, opal models, vignette | not started; after 4a |
+| 4a. Albacore: SS3 bridge, opal models, vignette | done; reviewed independently, all findings handled (`prs/satl-alb-bridge/`) |
+| 4b. Bigeye: SS3 bridge, opal models, vignette | SS3 bridge running (nine steps, script 03) |
 | 5. Close | not started |
 
 ## Decisions
@@ -64,6 +64,10 @@ Branch `claude/iccat-case-studies-orchestrator`.
 * 2026-12-25, albacore bridge: seven SS3 steps. opal turns selectivity by length into
   selectivity by age (lengths and catch weight), so the last step does the same in SS3;
   opal then agrees with it. With selectivity by length opal gives 2.4 times SS3's
-  biomass in 2024.
+  biomass in 2024: 16 of the 41 kt come from opal's limit on the sum of the harvest rates,
+  about 24 from length within an age.
+* SS3 with Pope's equation can leave out catch at its 95% limit and then finds solutions
+  that opal cannot have. Check expected against observed catch in every run with a crash
+  penalty above 0; the bridges weight that penalty by 1,000 from the catch step on.
 * SS3 seeds its jitter from the clock and ignores the starter file's seed: runs started
   in the same second are copies. Of the 12 albacore rebuild runs 11 differ (README corrected).

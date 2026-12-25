@@ -110,6 +110,21 @@
     print(jitter_runs)
 
 #_____________________________________________________________________________
+# Step 07 with SS3's own weight (1) on leaving out catch: how much of its result rests on taking the whole catch
+    file_w1 = file.path(dir_cache, "satl-alb-ss3-bridge-weight1.rds")
+    if (rerun || !file.exists(file_w1)) {
+        d = file.path(tempfile("weight1"), "run")
+        dir.create(d, recursive = TRUE)
+        run_model(d, modifyList(steps[["07-age-selectivity"]], list(crash_lambda = 1, start_from = file.path(dirs[["07-age-selectivity"]], "ss3.par"))), hess = TRUE)
+        r = SS_output(d, covar = TRUE, verbose = FALSE, printstats = FALSE)
+        dq = r$derived_quants
+        saveRDS(data.table(ssb0 = dq["SSB_Virgin", "Value"], ssb0_se = dq["SSB_Virgin", "StdDev"], ssb2024 = dq["SSB_2024", "Value"],
+                           ssb2024_se = dq["SSB_2024", "StdDev"], gradient = r$maximum_gradient_component,
+                           least_taken = min(as.data.table(r$catch)[Obs > 0 & Yr >= 1956, Exp / Obs])), file_w1)
+    }
+    print(readRDS(file_w1))
+
+#_____________________________________________________________________________
 # Results
     res = parallel::mclapply(names(steps), function(j) get_res(j, dirs[[j]], TRUE), mc.cores = cores)
     bad = vapply(res, inherits, NA, "try-error")

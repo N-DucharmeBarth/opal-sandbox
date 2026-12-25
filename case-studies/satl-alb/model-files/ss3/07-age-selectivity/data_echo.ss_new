@@ -5,7 +5,7 @@
 #_User_info_available_at:https://vlab.noaa.gov/group/stock-synthesis
 #_Source_code_at:_https://github.com/nmfs-ost/ss3-source-code
 
-#_Start_time: Fri Dec 25 17:45:27 2026
+#_Start_time: Fri Dec 25 18:27:21 2026
 #_echo_input_data
 #C South Atlantic albacore, rebuilt from public sources; NOT the ICCAT assessment
 #C written by case-studies/satl-alb/scripts/02-build-ss3-rebuild.r

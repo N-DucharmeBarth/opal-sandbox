@@ -151,6 +151,7 @@
 -9999 1 0
 1 #_maxlambdaphase
 1 #_sd_offset
+13 1 1 1000 1 #_crash penalty
 -9999 1 1 1 1
 0 #_extra SD reporting
 999

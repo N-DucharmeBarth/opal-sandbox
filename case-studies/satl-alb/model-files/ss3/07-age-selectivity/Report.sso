@@ -5,9 +5,9 @@
 #_User_info_available_at:https://vlab.noaa.gov/group/stock-synthesis
 #_Source_code_at:_https://github.com/nmfs-ost/ss3-source-code
 
-StartTime: Fri Dec 25 17:44:52 2026
-EndTime: Fri Dec 25 17:45:27 2026
-This run took: 0 hours, 0 minutes, 35 seconds.
+StartTime: Fri Dec 25 18:26:15 2026
+EndTime: Fri Dec 25 18:27:20 2026
+This run took: 0 hours, 1 minutes, 5 seconds.
 Data_File: data.ss
 Control_File: control.ss
 Start_parm_values_from_SS.PAR

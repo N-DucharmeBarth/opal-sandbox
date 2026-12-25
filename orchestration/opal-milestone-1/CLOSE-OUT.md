@@ -2,12 +2,12 @@
 
 Order matters. Checked at every sweep; the user's steps are marked **U**.
 
-## Waits for the user (holiday break from the evening of 24 December, Hawaii)
+## Waits for the user (about an hour between tonight and the morning of 25 December, Hawaii; then a break of 24 to 36 hours)
 1. PRs 407 and 408: merge (green; commands given), unless done before the break
 2. Pre-release 0.2.9001: open, merge when green, publish (script `release-0.2.9001.sh`)
 3. #299: open, merge when green, after the pre-release
 4. Start the new 1b session (start text from this orchestrator)
-5. Gemini: the TMB issue (prompt given), then #300 (prompt to come)
+5. Gemini: the TMB issue is running (24 December, evening); #300 (prompt to come)
 6. Issues 47, 48, 49: `post-issues-47-48.sh`
 7. Version of dev after the pre-release: 0.2.9001.9000 recommended
 8. After #299: dispatch the benchmark baseline refresh

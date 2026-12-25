@@ -1,0 +1,23 @@
+fleet,name,years,selectivity,sum_n_adj_fig9
+1,PS early,1965-1985,spline,250.5
+2,PS transition,1986-1990,spline,55.6
+3,PS free school,1991-2023,spline time-varying,158.3
+4,PS FOB,1991-2023,spline,4874.1
+5,BB+PS Ghana,1965-2023,spline,864.7
+6,BB South Dakar,1950-2023,spline time-varying,288
+7,BB North Dakar early,1962-1980,double-normal,
+8,BB North Dakar late,1981-2023,double-normal time-varying,1070.8
+9,BB North Azores,1962-2023,double-normal,1090.8
+10,LL North Japan,1957-2023,double-normal,974.6
+11,LL Tropical Japan,1956-2023,double-normal,2623.9
+12,LL South Japan,1959-2023,double-normal,1201.8
+13,LL North CTP,1962-2023,double-normal,43.1
+14,LL Tropical CTP,1962-2023,logistic,7457.8
+15,LL South CTP,1962-2023,logistic,660.1
+16,RR West Atlantic,1979-2023,double-normal,42.2
+17,PS West Atlantic,1979-2023,spline,182.9
+18,LL North Other,1959-2023,double-normal,961.4
+19,LL Tropical Other,1957-2023,double-normal,2680.9
+20,LL South Other,1962-2023,double-normal,1406.6
+21,HL Brazil,1985-2023,mirror of 18,
+22,Other,1950-2023,spline,131.5

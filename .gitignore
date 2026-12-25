@@ -223,3 +223,11 @@ case-studies/satl-alb/model-files/ss3/*/console.output.txt
 !orchestration/*/wave-*/
 !orchestration/*/wave-*/*.md
 !orchestration/*/wave-*/*.sh
+
+# Atlantic bigeye: keep the full report of the rebuilt model only
+case-studies/atl-bet/model-files/ss3/*/Report.sso
+case-studies/atl-bet/model-files/ss3/*/CompReport.sso
+case-studies/atl-bet/model-files/ss3/*/warning.sso
+case-studies/atl-bet/model-files/ss3/*/console.output.txt
+!case-studies/atl-bet/model-files/ss3/00-rebuild/Report.sso
+!case-studies/atl-bet/model-files/ss3/*/ss_summary.sso

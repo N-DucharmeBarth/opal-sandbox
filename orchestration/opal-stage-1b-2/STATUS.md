@@ -32,3 +32,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
   (`parameter_values(..., estimate = TRUE)`, or `weights(distribution = "multinomial")`). It would refuse a model that runs today, so it is the user's call.
   Dropped rows of `initial_f` (unfished start), `index_creep` (no creep) and `initial_deviation` (none) mean what a user would expect: left as they are.
 * 2026-12-25: #316: package check passes. Review: nothing newly refused that ran, but one mistake gives several problems in 4 cases; all 10 points back to the worker (`prs/316-setup-hardening/review.md`).
+* 2026-12-25: #316: ten points fixed (ee3ea7ce, suite 44,945 checks, 0 failures); fix check and package check running.

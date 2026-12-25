@@ -4,7 +4,9 @@
 
 `opal_setup()` now reports all the problems of a phase together in the format and structure phases, for composition bins and for duplicated keys, which stopped at the first one. One mistake is still one problem: a check that needs what an earlier one found broken is not made. A single problem keeps its class and text. `opal_config()` still stops at the first problem.
 
-The index observation terms are checked for every index. The parameters of a data component are one list (`parameters` in `.opal_likelihood_components`), read by the rule for unused data. The fuzz test has targeted edits, alone and in fixed pairs, on both presets.
+A missing `partitions` or other duplicated key, or an NA `timing$process` or `versions$quantity`, is one problem. A missing `parameters$origin` and a partition or group name that is not text in the session's encoding ended in an R error and no longer do.
+
+The index observation terms are checked for every index (for a model only the new engine runs, every index in use). The parameters of a data component are one list (`parameters` in `.opal_likelihood_components`), read by the rule for unused data. The fuzz test has targeted edits, alone and in fixed pairs, on both presets; it also bounds the number of problems of one edit and builds pairs of harmless edits.
 
 Not here: shared labels across quantities (item 4 of the issue), which waits for #309.
 
@@ -21,16 +23,16 @@ The four bundled models and a default-preset configuration of `io_yft_obs` give 
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally (not run; tests run file by file, below)
+- [x] `devtools::check()` passes locally (R CMD check at 66853854: 2 notes that `dev` has or that come from the checkout; run again after the review fixes)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed (no exported signature changed; `opal_setup.Rd` text updated)
 
-Behaviour changes: a model that only the new engine can build (`setup_new_engine_only`), with index term rows for some indices but not all, was accepted by setup (and refused by `opal_obj()`); setup now refuses it. A target on a setting gave two problems and now gives one.
+Behaviour changes: a model that only the new engine can build (`setup_new_engine_only`), with index term rows for some indices but not all, was accepted by setup (and refused by `opal_obj()`); setup now refuses it. A missing index term row is now reported in phase "counts" (it was "inputs"), with a new text naming every index. A target on a setting gave two problems and now gives one, as does an NA `tails`, `distribution`, `add_to_comp` or element index. An NA `timing$process` is `setup_option` naming the column (it was `setup_reference` on a row of NA).
 
 ## Tests
 
-Every test file, one at a time per process, two at a time: 167 files, 44715 checks, 0 failed, 0 errors, 32 skipped. The files that touch the changed code were run again after the last commit. New tests in `test-opal-setup.R` fail on `dev`. The fuzz test has 0 known failures and 511 checks; alone it takes about 90-100 s, as before (94 s).
+Every test file, one per process, two at a time, after the last commit: 167 files, 44945 checks, 0 failed, 0 errors, 32 skipped. The new tests of the refused and collected cases in `test-opal-setup.R` fail on `dev`. The fuzz test has 0 known failures and 709 checks, about 100 s (94 s on `dev`).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

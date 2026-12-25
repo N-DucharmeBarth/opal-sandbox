@@ -1252,3 +1252,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-25 00:30Z #340: second look GO on 0f52a781; five nits with the worker, then the final head and the PR (open-pr.sh 340).
 - 2026-12-25 01:04Z #340 part A final: 43333a9d on dev 3a12ea7d, nits done, R CMD check clean; command for the PR given to the USER (open-pr.sh 340).
 - 2026-12-25 01:13Z main-into-dev-0.2.4 ready: 4a95fe00 on dev 3a12ea7d, parents of its merge checked, PR text and DESIGN rows read here; suite 42361, 0 failed; independent review go. Commands given to the USER: PR main-into-dev, PR of #340, issue 46 (len_mid from the workspace).
+- 2026-12-25 02:16Z #299: Gemini's second look in: nothing blocking, 2 to fix, 4 nits. Triage gemini-triage-b-parent.md; both reproduced here. Behind the second: with M by length, fish off the length grid get M = 0 without a message; setup will stop. Sent to 1b.

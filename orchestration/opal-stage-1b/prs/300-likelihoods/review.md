@@ -228,7 +228,7 @@ Tag `v0.2.4`, its own `.opal_osa_composition()` and `.opal_ddirichlet()`. It int
 
 **Ready for Gemini.** S8 is repaired: no wrong value is shown any more. No must-fix, no should-fix, two nits.
 
-1. **Wrong and shown: 0 of 2,101 residuals** (more than 0.1 off; the largest error shown in the aimed and far sets is 0.017). The first calculation alone gave 434 wrong ones, and the second blanked them all. The smallest of these was 2.38, none below 2, so I found none in the gap below 1. It gets smaller with the effect: 10.0, 4.7, 3.5, 3.0 and 2.4 at an SD on the logit of 0.25, 0.5, 0.75, 1 and 1.5 (aimed and far sets; stronger effects gave no smaller one, but few cases). That is no proof for below 1.
+1. **Wrong and shown: 0 of 2,101 residuals** (more than 0.1 off; the largest error shown is 0.032). The first calculation alone gave 434 wrong ones, and the second blanked them all. The smallest of these was 2.38, none below 2, so I found none in the gap below 1. It gets smaller with the effect: 10.0, 4.7, 3.5, 3.0 and 2.4 at an SD on the logit of 0.25, 0.5, 0.75, 1 and 1.5 (aimed and far sets; stronger effects gave no smaller one, but few cases). That is no proof for below 1.
 
 | Set | Residuals | Wrong at first | Wrong, shown | Blank at first | Right, now blank |
 |---|---|---|---|---|---|
@@ -238,7 +238,7 @@ Tag `v0.2.4`, its own `.opal_osa_composition()` and `.opal_ddirichlet()`. It int
 | ordinary, simulated, SD of u 0.05 to 6 | 179 | 0 | 0 | 13 | 3 (1.4, 1.8, 1.9) |
 | 3 to 7 bins, every position, half with an outlier | 540 | 3 | 0 | 25 | 4 (4.1, others beyond 9) |
 
-2. **Right values lost.** The 3 of 179 ordinary ones have a strong effect (SD of u 2 or 6) and theta of 1e6 or more; none of 92 with an SD of 1 or less. This agrees with the worker's 1 of 700 for weaker effects. The first calculation already loses more (13). Acceptable: blank, with a reason.
+2. **Right values lost.** The 3 of 179 ordinary ones have a strong effect (SD of u 2 or 6) and theta of 1e6 or more; none of 93 with an SD of 1 or less. This agrees with the worker's 1 of 700 for weaker effects. The first calculation already loses more (13). Acceptable: blank, with a reason.
 3. **The second calculation.**
    * The new scale reaches RTMB's tape: the second integrals equal those of an object built with 0.6 times `by` to 3e-10, and differ from the first by up to 0.5.
    * After an error in the second calculation `times$value` is 1 again, and the same residuals follow.

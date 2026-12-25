@@ -8,8 +8,8 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 - [x] **U** post the issue on the opal_mcmc() starts; its number into the release notes (known problem)
 - [x] **U** merge 392, tag and GitHub release; the release's notes and version read afterwards
 - [x] **U** close #338, #393 and the milestone; also the milestones 0.2.1 and 0.2.3 (0 open issues, still open)
-- [ ] **U** `gh workflow run pkgdown.yaml --ref main`: the site still shows 0.2.3 (see OPEN-ITEMS, pkgdown); then read the site
-- [ ] `main-into-dev-0.2.4` rebased, reviewed, PR (**U** open, merge); DESIGN rows of 2026-12-23 and the decisions of 2026-12-24 in DESIGN section 9; version 0.2.9000; `_test-times.csv`
+- [x] **U** `gh workflow run pkgdown.yaml --ref main`; the site shows 0.2.4 (read on gh-pages e243c307)
+- [ ] `main-into-dev-0.2.4` reviewed, PR 407 open; checks read, **U** merge; DESIGN rows of 2026-12-23 and the decisions of 2026-12-24 in DESIGN section 9; version 0.2.9000; `_test-times.csv`
 
 ## Stage 1a
 - [x] #379, clean-up (394), credits (396)
@@ -17,11 +17,19 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 - [x] #388: PR 404 merged, issue closed
 - [x] #320: article merged (PR 399), issue closed
 - [x] Gaps of #320 and of `handover-review/report-part1.md`: all covered (`handover-review/coverage.md`)
+- [ ] #340 part A: PR 408 open; checks read, **U** merge; ask about the full draws (release asset or drop)
 - [ ] Before the tag of the pre-release: remove the `release` trigger of `pkgdown.yaml` on `dev` (in the PR of 0.2.9001)
-- [ ] Pre-release: version 0.2.9001, NEWS of `dev` complete (entries of the PR drafts), PR (**U**), tag `v0.2.9001` marked as a pre-release (**U**), `R CMD check` and the articles from a clean install
+- [ ] Pre-release (0.2.4 orchestrator, asked 2026-12-25; before #299): version 0.2.9001, NEWS of `dev` complete (entries of the PR drafts), PR (**U**), tag `v0.2.9001` marked as a pre-release (**U**), `R CMD check` and the articles from a clean install
 - [ ] **U** issues and milestone 1 closed; board (`set-status.sh`)
 - [ ] Benchmark: `bet_fit` measures a real fit (PR 400 merged); short prior message (PR 401 merged); after #299 is merged **U** dispatches the baseline refresh (hours); baseline files in a PR
 - [ ] Test times after the refresh; the four slowest test files profiled (`prs/stage-1a-cleanup/notes.md`), user decides on a second PR
+
+## Handover of stage 1b
+- [ ] #299 merged (after the pre-release): **U**
+- [ ] `orchestration/opal-stage-1b/HANDOVER.md` by the 1b orchestrator; read against the code and the issues
+- [ ] Open items of this file and of OPEN-ITEMS that belong to 1b moved into it
+- [ ] Brief and one-line start text for the new top-level orchestrator; **U** starts it
+- [ ] Its first message read; old sessions archived
 
 ## Housekeeping
 - [ ] DESIGN copy in `opal-patches/design-doc/` refreshed from `dev`; roadmap and status line updated

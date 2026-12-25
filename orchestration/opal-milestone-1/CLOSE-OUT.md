@@ -22,7 +22,7 @@ Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemin
 
 ## Stage 1a
 - [x] #379, clean-up (394), credits (396)
-- [ ] `dev` green after each merge (abd9c282, c4926d37, b5d3d735, 3a12ea7d: green)
+- [x] `dev` green after each merge (abd9c282, c4926d37, b5d3d735, 3a12ea7d, 62620643, c03ff47a, ca85ff29: green)
 - [x] #388: PR 404 merged, issue closed
 - [x] #320: article merged (PR 399), issue closed
 - [x] Gaps of #320 and of `handover-review/report-part1.md`: all covered (`handover-review/coverage.md`)

@@ -204,3 +204,22 @@ M2 and S5 to S7 are repaired. No must-fix. One should-fix (S8), and its sentence
 * **Deliberate errors:** 17, one at a time, two test files. 12 noticed, S5 and S6 among them. Not noticed: the index SD without lambda, or in another order; the finer walk not lengthened; the scale in another order; a failed integration not tried again. The first three are caught by the halving in most cases, the order of the scale is always the natural one, and the last only gives blanks. One line would cover the first two: test the SDs that `.opal_index_residuals()` passes on.
 * **PR text, read as a scientist:** clear, and honest about the limits. "Saturating", R7 and R57 are explained. Nits: "a floor of old fish" needs half a sentence (old fish keep the index up when recruitment fails); "Exact one-step-ahead residuals without random effects" is a fragment.
 * *Not checked:* bundled models, full suite, timings, a full assessment. The machine restarted at about 10:14 UTC, so runs of others from before that are lost.
+
+## Does opal 0.2.4 show S8? (2026-12-25)
+
+Tag `v0.2.4`, its own `.opal_osa_composition()` and `.opal_ddirichlet()`. It integrates over the plain logit of a bin's share, without the new engine's scale. **S8's case is right there (exact -8.66, shown -8.66), but 0.2.4 has a related error that also hits ordinary residuals, at a concentration (theta) of about 1e6 and more.** `integrate()` then steps over the narrow peak.
+
+| Set | Residuals | Blank | Wrong by > 0.1 | Smallest shown | Smallest exact that is wrong | Smallest theta |
+|---|---|---|---|---|---|---|
+| aimed, the 674 of S8 | 674 | 55 | 4 | 6.71 | 12.5 | 5.7e6 |
+| ordinary, 3 bins, theta 2 to 1e8 | 699 | 24 | 1 | 10.3 | 10.0 | 4.9 |
+| random effect known, up to 9 SDs off, theta 2 to 1e8 | 1499 | 4 | 307 | 0.47 | 0.07 | 3.3e5 |
+
+* **None of the wrong ones is marked**; 0.2.4 warns of blanks only. All are too large, with the right sign, except that far ones (beyond 12) can be too small. So the danger is a false outlier, not a hidden one as in S8.
+* **Exact size below 5, random effect known:** 0 of 698 wrong at theta up to 1e6; 36 of 101 at 1e6 to 1e7 (4 more blank); 97 of 108 above 1e7. With an expected share of 0.5 (the narrowest), the first errors are at 1e6: 4 SDs shown as 4.5. At 1e7, 1 SD is shown as 3.4. At 5.6e5 only 7 SDs is wrong (by 0.44).
+* **With a real random effect on the bin (SD of the logit 0.017 and more) ordinary residuals were never wrong:** 0 of 693 within 5. It widens the peak.
+* **Whole path, `opal_osa()` of the small opal fit in 0.2.4's tests** (recruitment SD 1e-4, 92 ordinary residuals each): all right at theta 1e3, 1e5 and 1e6; 2 blank at 3e6; at 1e7 26 blank and 10 wrong (1.23 shown as 2.36, 2.24 as 3.49).
+* **Who meets it:** theta is the sample size times `exp(log_lf_tau)` (or `log_wf_tau`). At a tau of 0 it needs a sample size of a million. The bound of `log_lf_tau` (9) allows 8,100 times the sample size, so a tau that runs to its bound is enough with 125 fish.
+* **Example with RTMB alone:** `checks/dirichlet-024-example.R`, run in a fresh session: theta 1e6, exact -5.00, shown -5.50; theta 1e7, exact -3.00, shown -5.43; theta 1e4, both 3.02.
+* Script and output: `checks/dirichlet-024.R`, `.txt`. The output is put together from runs of the script's parts; the script as a whole (over 30 minutes) was not run in one go.
+* *Not checked:* a real assessment, whether fits do reach such a theta, a lambda other than 1, bins after the first in the sweeps (the opal fit has all bins), and a remedy for 0.2.4.

@@ -6,9 +6,9 @@ Branch `claude/iccat-case-studies-orchestrator`.
 | Step | State |
 |---|---|
 | 1. Albacore data audit | done and reviewed |
-| 2. Albacore SS3 model | done; **waiting for the user: is it close enough?** (comparison in `case-studies/satl-alb/README.md`) |
-| 3. Albacore bridge, opal model, vignette | not started |
-| 4. Bigeye, the same steps | not started |
+| 2. Albacore SS3 model | done and accepted by the user ("pretty good"); one short further round of tuning |
+| 3. Bigeye data audit and SS3 rebuild | running |
+| 4. Bridges to opal, opal models, vignettes: albacore, then bigeye | not started; after step 3 |
 | 5. Close | not started |
 
 ## Decisions
@@ -19,6 +19,10 @@ Branch `claude/iccat-case-studies-orchestrator`.
   vignette, not a list of issues. This replaces the brief where it makes issue
   drafts a main product: gaps in opal go into the vignette. Applies to bigeye
   too. Home: README of each case study, devlog.
+* DECISION 2026-12-25 (user): the rebuilt albacore model is good enough; tune it
+  a little further. **Bigeye goes through the same process (data audit, SS3
+  rebuild, comparison) before either stock is bridged to opal.** This changes the
+  brief's order. Home: this file, devlog.
 
 ## Findings that change the brief
 

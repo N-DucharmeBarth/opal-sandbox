@@ -122,3 +122,7 @@ It passes: 11 expectations, 47 s. My deliberate errors, in private copies:
 * The test: add one stored `opal_msy()` value.
 * Nits: all, unless one needs a new fit; then say so.
 * No new long runs. Then the same reviewer checks the changes.
+
+## Second look (same reviewer, 0f52a781, 2026-12-25 00:30Z): go
+
+All ten findings and the nits are closed. Rebuilt from the repository's files alone: all five objectives (equal to 10 decimals or better). Tolerances checked against three other runs (largest of 132 differences 2.9 errors, limit 4). The `opal_msy()` value noticed both errors tried. Five new nits sent to the worker: checklist, NA columns in the cache's `parameters` table, "up to 2e-4", twice the spread of the starts, runs without bounds for part B. References: the journal papers confirmed online; Hoffman & Gelman 2014 and the `posterior` and RTMB entries from memory only.

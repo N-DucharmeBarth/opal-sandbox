@@ -1,5 +1,7 @@
 # A data list without `len_mid` can use a variable of that name from the workspace, without a warning
 
+(Posted as #409.)
+
 **What happens.** `opal_obj()` and `opal_build()` refuse or fill a data list that lacks parts of the length grid (#357). One case is left: only `len_mid` is missing and cannot be worked out, because `n_len` is not a number (text, a factor) or does not agree with the edges. The list is then left as it is, on purpose, since weight and selectivity at age need no length grid. If the model does use lengths and there is a variable `len_mid` in the workspace, the model reads that one, without a message, and the result is wrong. 0.2.4 warns in this case (`opal_data_length_grid_workspace`); `dev` does not.
 
 **Example** (`dev` with 0.2.4 merged):

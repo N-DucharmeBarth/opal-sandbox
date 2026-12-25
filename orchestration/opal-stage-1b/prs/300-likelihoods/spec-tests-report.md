@@ -299,3 +299,50 @@ units_ignored                 1  sample bins in mm, inches and lb on a model i
 whole_cellwise                5  R56: whole counts for residuals keep floor(n  | residuals keep the nearest whole number of fi
 whole_random                  3  R56: whole counts for residuals keep floor(n  | residuals keep the nearest whole number of fi
 ```
+
+## On the real code: the variance check and the 18 errors (2026-12-25)
+
+Fork branch `tmp-300-spec-tests-2` (c63f2497, from 1a270aa3). From a clean clone of it:
+99 tests, 737 expectations, 0 failed. The engine needed no change and no connected wrapper
+was changed; new wrappers are under "Parts that a user does not call" in the helper.
+
+**The check that could not fail** (variances of the drawn Dirichlet, tolerance above them)
+is now relative, each variance within 8%. With the Dirichlet drawn without n it fails for
+both presets. Other comparisons that testthat makes on absolute differences were logged by
+wrapping `expect_equal()` (expected values of mean size up to 20 tolerances, or loose
+tolerances with much smaller elements): only expected values of exactly 0, where absolute
+is meant. The `expect_true()` conditions were read, none is always true. One is weak but
+not vacuous: the residual ranges are compared on the probability scale within 1e-6, so
+outcomes rarer than that are not told apart there (other outcomes of the same cases are).
+
+**The 18.** All can be tested by hand. Each was put into the real code, one at a time, in
+memory, and the named test run: every one fails, and passes without the error.
+
+| Error | Test, short |
+|---|---|
+| DM bin: a and b swapped in the end | a bin given those before it is beta-binomial |
+| Dirichlet draw: no n | the repaired variance check |
+| concentration message at 0.1 | below 0.01 is said, 0.01 is not |
+| counts for a refit: not divided by lambda; Dirichlet without n | written for a refit carry the weight once |
+| deviations: fixed ones drawn; from the configuration | a fixed one keeps the object's value |
+| index: centred over all rows; tau from another row | two indices, each centred by its own rows |
+| index residuals: lambda_sd_times; wrong SD | residuals without random effects |
+| penalty of the initial state twice | counted once |
+| prior on random deviations drawn | simulate() stops at it |
+| prior_jacobian | lognormal is the density of the value |
+| records_theta_by_appearance | theta is that of the record's fleet |
+| resid_without_constant | residuals take the fitted proportions |
+| theta of weight samples from lengths | each from its own parameter |
+| weight 0: composition not 0 | 0 also for an infinite term |
+
+**`dir_blank_shifts`: not quite harmless.** It lets Dirichlet bins take random numbers. The
+Dirichlet values stay valid, and every uniform is still a uniform, but the residuals of the
+multinomial and Dirichlet-multinomial samples that follow change for the same seed,
+depending on which Dirichlet samples are in the call. A new test fails on it (3 of 3
+seeds). That counts should take numbers only for counts is a convention of
+reproducibility that the code states in a comment (the specification does not), not a matter of correctness.
+
+Smaller points: `s300_written()`, `s300_walk_penalty()` and the other new wrappers rest on
+the internal signatures, `walk$initial_penalty` among them. The DM bin's error does not
+change residuals (the factor cancels in the normalised tails); it would only reach a
+model with random effects, which refuses the DM today.

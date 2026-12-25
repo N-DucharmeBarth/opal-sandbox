@@ -64,7 +64,7 @@ Near it, outside the milestone, no date: #406 (starts of `opal_mcmc()`), #365 (s
 * Code: `tmp-300-likelihoods` **1a270aa3**, on 50122a44. All distributions in fit, simulation and residuals without random effects; equal to 0.2.0 on the four bundled models (sum 1.3e-16 relative). No full suite yet.
 * Hand-worked tests: `tmp-300-spec-tests-2` **c63f2497** (on 1a270aa3): 99 tests, 737 checks, all pass. To be merged with the fixes, with one sentence for ENGINE-SPEC: only bins of whole-fish samples draw a random number.
 * Independent review: running; result in `prs/300-likelihoods/review.md`. If that file is not there, it has not finished.
-* Residuals with random effects (DECISION 2026-12-25): TMB's own means, no sum of our own. Counts through `discreteSupport` in a few groups; Dirichlet with `splineApprox = FALSE`; index to be compared and reported to the user before choosing. Being built on `tmp-300-osa-random`. The conditions are in `STATUS.md`. Why: `oneStepPredict()` can give a wrong residual without a message (`issue-draft-tmb-profile-na.md`; the parent prepares the post).
+* Residuals with random effects (DECISION 2026-12-25): TMB's own means, no sum of our own. Counts and index with today's walk, whose early stops are made visible (`oneStepPredict(trace = , tra = 2)`; blank on any doubt); `discreteSupport` was tried and is 2.4 to 3.2 times slower; Dirichlet with `splineApprox = FALSE`. Being built on `tmp-300-osa-random`. The conditions are in `STATUS.md`. Why: `oneStepPredict()` can give a wrong residual without a message (`issue-draft-tmb-profile-na.md`; the parent prepares the post).
 * Not written: `opal_osa()` itself (expected time, progress, arguments: #312), what needs fits (#301), and texts listed in `prs/300-likelihoods/notes.md`.
 * Then: fixes, reviewer's check, Gemini, rebase after #299, suite, PR.
 
@@ -81,10 +81,9 @@ Two standing rules of the user:
 Open decisions:
 
 With the user:
-1. The index method for residuals with random effects (after our report).
-2. #360 as an own small pull request.
-3. A parameter that is estimated although its form does not use it: stop or say (#298 part 1).
-4. Defaults of #362 and #304; penalty scale after the MCMC test (#351).
+1. #360 as an own small pull request.
+2. A parameter that is estimated although its form does not use it: stop or say (#298 part 1).
+3. Defaults of #362 and #304; penalty scale after the MCMC test (#351).
 
 For the next orchestrator to propose: relative constant or setup message for the 1e-6 in the harvest rate when a stock is given in very large units (#351). The rest: ENGINE-SPEC section 13.2, each with its owner.
 
@@ -128,7 +127,7 @@ For the next orchestrator to propose: relative constant or setup message for the
 | This session | #299 and #300 | Final head and PR text of #299; #300 up to the point agreed; devlog entry; this file up to date |
 | Subagent, worker #299 | `tmp-299-gemini-b` | Fixes, numbers of the 150 starts, mutation count |
 | Subagent, reviewer #300 | 1a270aa3 | `prs/300-likelihoods/review.md` |
-| Subagent, worker #300 | `tmp-300-osa-random` | Residuals with random effects; comparison for the index |
+| Subagent, worker #300 | `tmp-300-osa-random` | Residuals with random effects |
 | Parent | Milestone 1, dev, posts to TMB and GitHub, monitor of the pull requests | Merge order, refresh of the baselines |
 
 **Moment of the handover** (agreed with the parent, which tells the user): at the merge of #299 the user starts the new orchestrator, with #301 (design note and hand-worked tests first), and this session finishes #300 up to its merge, then closes. Reason: the worker, the author and the reviewer of #300 live in this session, and what they know of the code would be lost in the middle of the review fixes. #301 builds on #300, but its design can start from 1a270aa3.

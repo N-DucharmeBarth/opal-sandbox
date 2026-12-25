@@ -183,7 +183,7 @@ refuse a prior on random deviations under the default preset (#363's row); `simu
 
 ## Random effects, counts: `discreteSupport` (2026-12-25; branch `tmp-300-osa-random`)
 
-**Fails condition 4: about 2.3 to 3 times slower than today on Opakapaka. Stopped there; no
+**Fails condition 4: an estimated 2.4 to 3.2 times slower than today on Opakapaka. Stopped there; no
 engine code.** Scripts and output: `checks/support-*` (they use the directory
 `/tmp/opaka-support`; run 1 to 4 in order). Model: Opakapaka with 75 random deviations at a
 fit of its own, on the new engine; "today" is the walk of 0.2.4 with the same engine, not
@@ -213,8 +213,8 @@ beforehand, load about 3:
 Scaled to all 1,202 residuals, with 10 s per call and 0.21 s (walk), 0.35 s (support, reversed) and
 0.43 s (ends) per evaluation beyond it: today 29,195 evaluations, 1.7 h. New, all counts within
 exp(-25): 33,095 evaluations in 334 calls and 3,606 for the ends, 4.5 to 5.4 h; within exp(-16):
-28,533 in 325 calls, 4.1 to 5.0 h. The lower number has the ends in one call, which is possible only
-if every residual had the same ends. Supports that miss and are repeated come on top.
+28,533 in 325 calls, 4.1 to 5.0 h. The lower numbers have all ends in one call, which would need the same ends
+for every residual; the upper ones have a call per group. Supports that miss and are repeated come on top.
 
 What holds: where nothing fails the two agree (largest difference in probability 1.3e-7, at a
 sample of hundreds of fish). In a toy with 20 fish a failure at the observed count, beside it, in

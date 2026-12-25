@@ -31,3 +31,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
   308 -> 292 parameters, objective 18,218.64 -> 18,192.85. Recommendation: `opal_setup()` refuses it and names the fleet and the command
   (`parameter_values(..., estimate = TRUE)`, or `weights(distribution = "multinomial")`). It would refuse a model that runs today, so it is the user's call.
   Dropped rows of `initial_f` (unfished start), `index_creep` (no creep) and `initial_deviation` (none) mean what a user would expect: left as they are.
+* 2026-12-25: #316: package check passes. Review: nothing newly refused that ran, but one mistake gives several problems in 4 cases; all 10 points back to the worker (`prs/316-setup-hardening/review.md`).

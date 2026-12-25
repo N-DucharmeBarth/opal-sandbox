@@ -1,0 +1,51 @@
+tolerance 25 inflation 1 call = 25 evaluations: calls 334 evaluations 33095 | with calls 41445 | ends check adds 3631 to 11956 | walk 29220 | ratio 1.54 
+tolerance 25 inflation 1 call = 50 evaluations: calls 226 evaluations 36889 | with calls 48189 | ends check adds 3656 to 14906 | walk 29245 | ratio 1.77 
+tolerance 25 inflation 1.5 call = 25 evaluations: calls 354 evaluations 41367 | with calls 50217 | ends check adds 3631 to 12456 | walk 29220 | ratio 1.84 
+tolerance 25 inflation 1.5 call = 50 evaluations: calls 221 evaluations 46073 | with calls 57123 | ends check adds 3656 to 14656 | walk 29245 | ratio 2.08 
+tolerance 16 inflation 1 call = 25 evaluations: calls 325 evaluations 28533 | with calls 36658 | ends check adds 3631 to 11731 | walk 29220 | ratio 1.38 
+tolerance 16 inflation 1 call = 50 evaluations: calls 205 evaluations 32864 | with calls 43114 | ends check adds 3656 to 13856 | walk 29245 | ratio 1.6 
+tolerance 16 inflation 1.5 call = 25 evaluations: calls 332 evaluations 34491 | with calls 42791 | ends check adds 3631 to 11906 | walk 29220 | ratio 1.59 
+tolerance 16 inflation 1.5 call = 50 evaluations: calls 211 evaluations 38787 | with calls 49337 | ends check adds 3656 to 14156 | walk 29245 | ratio 1.81 
+  0%  25%  50%  75% 100% 
+   1    2    3    6   10 
+      first n lo  hi        out
+ [1,]     1 5  0   6 6.23267897
+ [2,]    51 7  0  20 1.19233249
+ [3,]   109 6  0  23 0.52035727
+ [4,]   165 6  0  22 2.49231604
+ [5,]   214 7  0   7 8.20953615
+ [6,]   271 7  0   6 8.20953615
+ [7,]   330 6  0   3 8.20953615
+ [8,]   381 6  0  33 2.30344486
+ [9,]   417 1  0  12 0.01104823
+[10,]   455 3  0  64 1.68414980
+[11,]   477 7  0   9 8.20953615
+[12,]   506 1  6  44 0.26802253
+[13,]   532 5  0  48 1.23636005
+[14,]   560 2  0  28 1.28566413
+[15,]   577 1  0  25 0.07774835
+[16,]   599 1  9  52 1.46528984
+[17,]   616 5  0   5 8.20953615
+[18,]   642 3  0  35 1.64035813
+[19,]   667 3  0  68 1.44053054
+[20,]   688 1 13  60 0.83178729
+[21,]   704 1  7  43 0.41243134
+[22,]   720 1  1  18 0.04949592
+[23,]   735 1  6  41 0.63895468
+[24,]   759 1 52 193 1.73564586
+[25,]   771 2  0  34 0.53906194
+[26,]   788 2  0  57 1.16019004
+[27,]   817 7  0  26 1.59990513
+[28,]   854 2  0  28 0.66584260
+[29,]   883 7  0  10 8.20953615
+[30,]   911 2  0  29 0.47066743
+[31,]   943 8  0   8 8.20953615
+[32,]   970 1 11 103 1.34134520
+[33,]   986 1  0  64 1.20830832
+[34,]  1005 1  0  18 2.38533931
+[35,]  1028 5  0  21 1.52878559
+[36,]  1061 7  0   8 8.20953615
+[37,]  1095 4  0  41 1.25489813
+[38,]  1132 4  0   9 8.20953615
+[39,]  1164 4  0  35 2.45989532
+[40,]  1198 5  0   4 8.20953615

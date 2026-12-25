@@ -180,3 +180,49 @@ They need fits, which start with #301: rounded against unrounded data on a real 
 recovery with 5, 15 and 30% of the fish outside the range (#380), the message when theta runs
 to its bound. The converter notes on `add_to_comp` are in opal-sandbox. Setup does not yet
 refuse a prior on random deviations under the default preset (#363's row); `simulate()` stops.
+
+## Random effects, counts: `discreteSupport` (2026-12-25; branch `tmp-300-osa-random`)
+
+**Fails condition 4: about 2.3 to 3 times slower than today on Opakapaka. Stopped there; no
+engine code.** Scripts and output: `checks/support-*` (they use the directory
+`/tmp/opaka-support`; run 1 to 4 in order). Model: Opakapaka with 75 random deviations at a
+fit of its own, on the new engine; "today" is the walk of 0.2.4 with the same engine, not
+`opal_osa()` of 0.2.4 itself. 1,202 residuals.
+
+1. *Groups by support are not possible.* In one call a bin that is not asked for is given to
+   every residual of the call or to none (`conditional`, `unconditional`). A residual must be
+   given the bins before it and not those after it, so a call can hold only residuals that
+   follow each other without another between them. Supports change from bin to bin within a
+   sample. The best partition for Opakapaka, found by dynamic programming with the supports known beforehand,
+   has 200 to 330 calls of about 10 s each, against 1 today.
+2. *An evaluation costs more.* The walk starts each inner search at the neighbouring count
+   (`random.start = last.par`); `discreteSupport` starts it at the best count so far.
+   `reverse = TRUE` helps some. No argument changes the start.
+3. *The ends* need another call per group, 3 evaluations per residual.
+
+Seven runs of residuals (29 in all: small, middle and large counts, no far outlier), supports known
+beforehand, load about 3:
+
+| | seconds | evaluations | Newton steps |
+|---|---|---|---|
+| walk (7 calls; today it is 1) | 278 | 974 | 3,495 |
+| `discreteSupport` | 406 | 881 | 5,261 |
+| the same, `reverse = TRUE` | 374 | 881 | 4,649 |
+| check of the ends | 108 | 87 | 433 |
+
+Scaled to all 1,202 residuals, with 10 s per call and 0.21 s (walk), 0.35 s (support, reversed) and
+0.43 s (ends) per evaluation beyond it: today 29,195 evaluations, 1.7 h. New, all counts within
+exp(-25): 33,095 evaluations in 334 calls and 3,606 for the ends, 4.5 to 5.4 h; within exp(-16):
+28,533 in 325 calls, 4.1 to 5.0 h. The lower number has the ends in one call, which is possible only
+if every residual had the same ends. Supports that miss and are repeated come on top.
+
+What holds: where nothing fails the two agree (largest difference in probability 1.3e-7, at a
+sample of hundreds of fish). In a toy with 20 fish a failure at the observed count, beside it, in
+either tail and at 0 or 20 gives NaN each time; the walk gives a finite number in 6 of the 7
+cases, up to 0.26 off in probability.
+
+Dirichlet-multinomial: with shapes a (the bin) and b (the bins after it) the probabilities have
+no dip between 0 and n when a + b is 2 or more. The sign of the change from count k to k + 1 is
+that of n (a - 1) - (b - 1) + k (2 - a - b), which then can only go from up to down. Checked on
+720 combinations of a, b and n: a dip in 101, none with a + b above 2. Below 2 the support has
+to be 0 to n. This is for given random effects; the mixture over them was not checked.

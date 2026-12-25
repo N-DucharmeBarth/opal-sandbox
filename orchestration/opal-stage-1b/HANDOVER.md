@@ -1,10 +1,10 @@
 # Handover: opal stage 1b
 
-For the next orchestrator of stage 1b: a **top-level session, started by the user** (not a child of ours, see section 8), who knows none of our messages. State of 2026-12-25, 16:22Z, written for a start right after the merge of #299; #300 is with Gemini, so read the end of `STATUS.md` for anything later. Written by the present orchestrator (session_01DnfY2HxAj7oAisPXT19tb8), whose parent is the milestone 1 orchestrator (session_01DnfY2KFsN352tQp3kpf3R6).
+For the next orchestrator of stage 1b: a **top-level session, started by the user** (not a child of ours, see section 8), who knows none of our messages. State of 2026-12-25, 16:58Z, after the merge of #299; #300 is with Gemini, so read the end of `STATUS.md` for anything later. Written by the present orchestrator (session_01DnfY2HxAj7oAisPXT19tb8), whose parent is the milestone 1 orchestrator (session_01DnfY2KFsN352tQp3kpf3R6).
 
 ## 1. In one paragraph
 
-Stage 1b replaces opal's 0.2.0 engine by a new one, built beside it: setup makes tables (events, removals, records, parameters), one loop walks them, and one function per likelihood serves fit, simulation and residuals. Specification, form registry, reference harness and tables are merged. The engine core (#299) is PR 414. The likelihoods (#300) are written, reviewed and tested; Gemini's review is next. No user runs the new engine before #301. The 0.2.0 engine goes last (#309).
+Stage 1b replaces opal's 0.2.0 engine by a new one, built beside it: setup makes tables (events, removals, records, parameters), one loop walks them, and one function per likelihood serves fit, simulation and residuals. Specification, form registry, reference harness, tables and the engine core (#299, PR 414) are merged. The likelihoods (#300) are written, reviewed and tested; Gemini's review is next. No user runs the new engine before #301. The 0.2.0 engine goes last (#309).
 
 ## 2. Read, in this order
 
@@ -18,16 +18,16 @@ Out of date, for history only: `proposal.md`, `spec-outline.md`, `issue-draft-01
 
 ## 3. Where each issue stands
 
-Merged: #293 to #298, #307. (#313, #315 are merged pull requests, not issues.)
+Merged: #293 to #299, #307. (#313, #315 are merged pull requests, not issues.)
 
 | Issue | State | Needs first |
 |---|---|---|
-| #299 engine core, with the cap of #351 | PR 414, open and frozen (section 4) | pre-release 0.2.9001 |
+| #299 engine core, with the cap of #351 | Merged 2026-12-25 (PR 414, dev ca85ff29; section 4) | - |
 | #300 likelihoods, with #352, #364 | Frozen for Gemini as `300-likelihoods` (section 5) | #299 |
 | #301 `opal_obj()` and fits on the new engine | Not started. The large one: first fits, contract v7, messages. Collected tasks: section 6 | #300 |
 | #312, first part (`opal_check()`, `opal_diagnose()`, `opal_profile()`) | Not started | with #301 |
 | #361 map of deviations, with #373 (adjustment after a refit) | Not started. #361 lifts the stop in `simulate()` for shared deviations | #301 |
-| #377 sigma_R between refits | Decided (user): `opal_tune_sigma_r()`, both methods of the engine study, the objective unchanged | pre-release 0.2.9001 out |
+| #377 sigma_R between refits | Decided (user): `opal_tune_sigma_r()`, both methods of the engine study, the objective unchanged | - (0.2.9001 is out) |
 | #362 window of poorly informed deviations; #281 phases with random effects; #314 Newton steps with random effects | Not started. The default of #362 is the user's to choose | #361 (#314: #281) |
 | #351 cap | Built in #299. Left: message for catch not taken (R53, with #301), MCMC test that settles the scale of the penalty, unit of the 1e-6 in the rate | #301, #361 |
 | #302 uncentred catchability | Not started | #301 for fits |
@@ -54,15 +54,15 @@ Near it, outside the milestone, no date: #406 (starts of `opal_mcmc()`), #365 (s
 
 ## 4. #299
 
-* **PR 414**, branch `299-engine-core` 38afc87e on dev 62620643. Checked on exactly that content: full suite 44,914 checks, R CMD check without warnings, 9,966 captures identical to dev, memory case `opaka_setup` 0.864 of its baseline.
-* Two Gemini reviews and three rounds of a Claude reviewer; no further review. The user merges it after the pre-release 0.2.9001.
+* **PR 414**, branch `299-engine-core` 38afc87e on dev 62620643, merged as ca85ff29 after the pre-release 0.2.9001. Checked on exactly that content: full suite 44,914 checks, R CMD check without warnings, 9,966 captures identical to dev, memory case `opaka_setup` 0.864 of its baseline.
+* Two Gemini reviews and three rounds of a Claude reviewer; no further review.
 * The guard 1e-24 in the penalty was kept against a smaller one, by trial (`prs/299-engine-core/notes.md`); ENGINE-SPEC R29 names the limit.
 * `opal_setup()` stops, and under the legacy preset warns, when natural mortality by length has ages off the length bins (#412 is the same fault in today's engine).
 * After the merge: one refresh of the memory baselines for all (on the parent's close-out list).
 
 ## 5. #300
 
-* **Branch `300-likelihoods`**, frozen for Gemini (3db7469e; later news at the end of `STATUS.md`), on 38afc87e (#299). All distributions in fit, simulation and residuals, with and without random effects; equal to 0.2.0 on the four bundled models under the legacy preset. Full suite, R CMD check, captures against #299 and memory: numbers in `prs/300-likelihoods/pr-draft.md`.
+* **Branch `300-likelihoods`**, frozen for Gemini (3db7469e; later news at the end of `STATUS.md`), on 38afc87e (#299). `tmp-300-dev` is the same work rebased on the merged dev ca85ff29, without conflicts. All distributions in fit, simulation and residuals, with and without random effects; equal to 0.2.0 on the four bundled models under the legacy preset. Full suite, R CMD check, captures against #299 and memory: numbers in `prs/300-likelihoods/pr-draft.md`.
 * The Claude reviewer checked it four times (`prs/300-likelihoods/review.md`). Found and repaired: a wrong likelihood (indices that share a catchability version); index residuals that were finite and wrong (M2: RTMB's points too far apart; now two fixed step sizes must agree); far Dirichlet outliers shown as ordinary (S8: residuals above 1 are calculated on two scales). The price of both repairs are some blanks with a reason.
 * opal 0.2.4 has M2, and false Dirichlet outliers from a concentration of about 1e6 (`checks/dirichlet-024*`), not S8. The parent has the texts for the issue and the release notes; there is no 0.2.5.
 * Residuals with random effects (DECISION 2026-12-25): TMB's own means, no sum of our own. `oneStepPredict()` ends its walk at a NaN without a message (reported: kaskr/adcomp issue 428), so `R/engine-predict.R` reads the printed steps (`tra = 2`) and gives a blank with a reason on any doubt. When TMB warns by itself, that part can go. `discreteSupport` was tried: 2.4 to 3.2 times slower.
@@ -98,7 +98,7 @@ For the next orchestrator to propose: relative constant or setup message for the
 * A frozen branch (somebody reviews it) does not move, also not for a rebase. Fixes go to `tmp-*`; the PR branch moves after the reviewer's check.
 * Stacked branches: put the lower one on the real merge commit with `rebase --onto` and compare the trees. Rebased copies of commits conflict.
 * `git merge-tree` for each open branch after every merge.
-* Merge order now: pre-release 0.2.9001, #299 (PR 414), #300.
+* Next to merge: #300.
 * To save a wait: rebase on a local trial merge of the open pull requests and test there. If the real dev then has the same files (`git diff` empty) and the final rebase the same tree, the results count.
 * Runs longer than two hours are stopped: save results in blocks.
 

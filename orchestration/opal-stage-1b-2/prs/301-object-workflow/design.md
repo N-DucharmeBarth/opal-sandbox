@@ -2,7 +2,8 @@
 
 2026-12-25. Reads with ENGINE-SPEC (R2 to R9, R53, sections 11 and 12) as on
 `300-likelihoods` (3db7469e). Rules marked **(P)** are my proposals; the rest is in the
-specification. Status: for review.
+specification. Status: revised after the review
+(`design-review.md`, 29 findings, all taken); the question of section 3 is with the user.
 
 ## 1. What #301 delivers
 
@@ -57,203 +58,230 @@ With random recruitment deviations (Opakapaka, 8 fixed, 119 random; `checks/firs
 | Opakapaka | 21.6 s, 3.77 GB | 2.7 s, 0.60 GB |
 | `io_yft` | stopped at 15 GB | 67 s beside two other runs, 1.38 GB |
 
-   Today no function of opal sets it; only one of opal's scripts and a test do. A user who
-   makes the deviations of `io_yft` random runs out of memory without a word on the remedy.
+   Known as #411, and named with its remedy in the NEWS of 0.2.9001; no function of opal sets
+   it yet.
 
 ## 3. Both engines side by side until the last function is moved (P)
 
 After #301 many functions still read 0.2.0's data and report. If `opal_obj(setup)` changed
 its engine at once, `dev` would have no plots, projections or residuals for any
-configuration for some weeks, and their tests could not run. But objects of 0.2.0 have to
+configuration for some weeks, and their tests could not run. Objects of 0.2.0 have to
 keep working until #309 anyway, so both kinds of object exist in any case.
 
-* `opal_setup(cfg, engine = c("0.2.0", "event_walk"))`. `setup$engine` holds the choice (the
-  field exists today). With `"event_walk"` the setup has `engine_inputs` and no `inputs`;
-  with `"0.2.0"` it is today's object, unchanged.
-* The default stays `"0.2.0"` until #310, #311 and #312 are in; then one small pull request
-  changes the default. #309 removes the argument with the engine.
-* A configuration that 0.2.0 cannot run (`.opal_adapter_limits()`) keeps today's message
-  under `"0.2.0"`; the message now names `engine = "event_walk"`. `opal_obj()` keeps its error
-  for it. An argument is never changed silently.
-* What the user reads depends on the engine: messages that are true for the new engine only
-  (section 7) are given with `"event_walk"`, and the handlers that hold them back stay for
-  `"0.2.0"` until #309. So the row of #301 in ENGINE-SPEC 12 is met for `"event_walk"`: no
-  such configuration reaches the adapter.
-* The engine is an argument and not a setting: the tables describe the model, not the program.
+* `opal_setup(cfg, engine = c("0.2.0", "event_walk"))`; another value is the error
+  `opal_setup_argument`. `setup$engine` holds the choice. With `"event_walk"` the setup has
+  `engine_inputs` and no `inputs`; with `"0.2.0"` it is today's object, unchanged. Code decides by
+  `setup$engine`, never by an empty `inputs` (`print()`, `opal_obj()`).
+* The default stays `"0.2.0"` until #310, #311 and #312 are in; then a pull request of its own
+  changes it. #309 removes the argument with the engine.
+* A configuration that 0.2.0 cannot run keeps today's message and error under `"0.2.0"`; both now
+  name `engine = "event_walk"`. An engine is never changed silently.
+* The handlers that hold back messages of the new engine stay for `"0.2.0"` until #309.
+* An argument and not a setting. But one configuration then has **two meanings** under the default
+  preset (shared priors R57, youngest class R23, steps without catch R18, penalty R29). So `print()`
+  and `summary()` of setup and object name the engine, and `opal_compare()` says so when fits differ in it.
 
-**One gate.** Every exported function that takes an `opal_obj` either works on a v7 object
-or stops with class `opal_engine_unsupported`, which names the function and says to use
-`opal_setup(cfg, engine = "0.2.0")` until it is moved. Never a NULL read as data: a v7 object
-has no `data` element, and `x$data$something` would be NULL without an error. A test goes
-through the exports and fails for a function that does neither. The list of refused
-functions is one table in the code, and gets shorter with each issue.
+Costs: the change of the default is no small pull request (tests, and seven of eight vignettes, read
+`$data`), and nobody uses the new engine by accident before it. Therefore, from part B2 on, a
+workflow on a `tmp-*` branch of the fork runs the whole suite with the new default against a list of
+expected failures, and the case studies (NPO swordfish B7, south Pacific albacore M3) are fitted with
+`"event_walk"`.
 
-| Works on v7 after #301 | Refused until |
+Texts that change if the user agrees: R3, the row of #301 in ENGINE-SPEC 12, "from #301 on" in 3.3,
+R23 and R57, and CONFIG-SPEC 9.4. They are proposals, not decisions.
+
+**The gate.** Every exported function that takes an object, or the runtime of one, works on v7 or stops
+with class `opal_engine_unsupported` (fields `fn` and `engine`). The message names the function and
+says to use `opal_setup(cfg, engine = "0.2.0")` until it is moved. The refused functions are one table
+in the code. A v7 runtime carries a mark that the gate reads.
+
+| Works on v7 | Part |
 |---|---|
-| `opal_build`, `opal_rtmb`, `opal_fit`, `opal_attach_fit`, `opal_check`, `opal_diagnose`, `opal_update`, `opal_phases`, `opal_phase_records`, `opal_profile`, `plot_opal_profile`, `opal_jitter`, `opal_multistart`, `opal_grid`, `opal_grid_mcmc`, `opal_grid_draws`, `opal_mcmc`, `opal_attach_mcmc`, `opal_save`, `opal_read`, `opal_estimates`, `opal_data_weights`, `opal_compare`, `opal_report`, `validate_opal_obj`, `print()`, `summary()` | |
-| | #302: `opal_catchability` |
-| | #303: `opal_derived`, `opal_posterior` |
-| | #310: `opal_project`, `project_*` |
-| | #311: `get_cor_pairs`, `get_par_table`, `plot_*` but the profile's |
-| | #312: `opal_osa`, `plot_osa_*`, `opal_msy`, `plot_composition`, `plot_prior_posterior` |
-| | #361/#373: `opal_bias_adjust`, `methot_taylor_ramp` |
+| `opal_build`, `opal_rtmb`, `opal_update`, `opal_save`, `opal_read`, `opal_clear_cache`, `validate_opal_obj`, `print()`, `summary()` | B1 |
+| `opal_fit`, `opal_attach_fit`, `opal_phases`, `opal_phase_records`, `opal_check`, `opal_diagnose`, `opal_report`, `opal_derived` (it only reads what is stored), `get_bounds`, `check_estimability` | B2 |
+| `opal_estimates`, `opal_data_weights`, `opal_compare`, `init_from` | B3 |
+| `opal_profile`, `plot_opal_profile`, `opal_jitter`, `opal_multistart`, `opal_grid`, `opal_grid_mcmc`, `opal_grid_draws`, `opal_mcmc`, `opal_attach_mcmc` | C |
 
-`rebuild_opal_object()`, `opal_fit_object()` and the other functions of the old class
-`opal_fit` never take a v7 object.
+| Refused | Until |
+|---|---|
+| `opal_catchability` | #302 |
+| `opal_posterior` | #303 |
+| `opal_project`, `project_*` | #310 |
+| `get_cor_pairs`, `get_par_table`, `opal_par_index`, `plot_*` but the profile's | #311 |
+| `opal_osa`, `plot_osa_*`, `opal_msy`, `plot_composition`, `plot_prior_posterior` | #312 |
+| `opal_bias_adjust`, `methot_taylor_ramp` | #361, #373 |
+| `opal_set_prior_lambda`, `opal_from_fit`, `opal_as_tmbfit`, the old class `opal_fit` | always: for 0.2.0's objects |
+
+Until its part is in, a function of the first table is refused too. #302 to #312 and the user may move rows.
+
+**Inside the package.** The gate does not see internal readers. `x$data`, `fit$data`,
+`object$data` or `obj$data` stands on 83 lines in 20 files, and on v7 it is NULL without an error: warnings
+vanish, names fall back to the engine's. So (1) those lines read through `.opal_data_of(x)`, which stops
+on a v7 object; (2) a test scans the package for direct reads outside 0.2.0's files; (3) the notes of B1
+have a table of all readers with what each does on v7. The review lists the first ones (finding 3).
 
 ## 4. The v7 object
 
 | Element | Content |
 |---|---|
 | `model` | `name` `"opal_engine"`, `scientific_version` `"opal_model_contract_v7"`, `signature` |
-| `config` | the `opal_config` as given to `opal_setup()`: data and tables (R5) |
-| `engine_inputs` | the inputs of setup, without `parameters`, `map`, `random`, `bounds`, `phases` |
-| `parameters`, `map`, `random`, `bounds`, `phases` | as today, at the top. One place per fact: the runtime builder puts them back into the inputs |
-| `configuration$setup` | names and plot tables, now from the new tables (labels also without a length grid) |
+| `config` | the `opal_config` given to `opal_setup()`: data and tables (R5) |
+| `engine_inputs` | the inputs of setup with the constants made from the map, without `parameters`, `map`, `random`, `bounds`, `phases` |
+| `parameters`, `map`, `random`, `bounds`, `phases` | as today, at the top; the tape builder puts them back into the inputs |
+| `configuration$setup` | names and plot tables, from the engine's parameter rows and `config` |
 | `fit`, `mcmc`, `mcmc_history`, `validation`, `derived`, `provenance`, `build`, `control`, `makeadfun_args` | as today |
 
-* **Contract.** Functions ask `.opal_is_v7(x)`, which reads `model$scientific_version` and
-  nothing else (section 11). `.opal_obj_compatible()` accepts v6 with 0.2.0's metadata and v7 with
-  the engine's.
-* **Signature** (P): the checksum of the text of the engine's functions, found from
-  `.opal_engine_objective` through the functions of the package that it calls, in
-  alphabetical order. Today's covers `opal_model()` alone. As today a difference is a warning.
-  The text is written with LF on every system, so one value serves (0.2.0 needs two).
-* **Identity** (R5): model, `config` without `outputs`, `engine_inputs`, parameters, map,
-  random set, bounds, `makeadfun_args`. `identity$outputs` is the hash of the `outputs` table.
-  Phases and `control` are not part of it, as today.
-* **`opal_update()`** (R6): `data`, `parameters`, `map`, `bounds` are errors of class
-  `opal_update_configured`, naming the verb (`parameter_values()`, `priors()`, `setting()`,
-  ...) and "run opal_setup() again". (P) The same for `random`, `phases`, `priors` and
-  `lambdas`, which the tables also describe, and which `opal_obj(setup)` already refuses.
-  `control`, `metadata`, `makeadfun_args` stay. `outputs` comes with #303.
-  A v6 object made from a setup keeps today's behaviour.
-* Internal changes of a start or a map (profile, multistart, jitter, grid) go through an
-  internal function that does not pretend to change the configuration. A profile pins its
-  parameter in the map and keeps the constants of the fit (R9, R35).
-* **Reading.** `opal_read()` of a v7 file rebuilds and compares as today. When the inner
-  optimisation fails during `rebuild = TRUE`, the error says that, with the message of the
-  inner problem, and not "the objective differs".
+* **Contract.** `.opal_is_v7(x)` reads `x$model$scientific_version` and nothing else (section 11).
+  Elements are read as `x[["config"]]`: on a v6 object `x$config` is `configuration` by partial matching.
+* **Names.** Every name of a parameter comes from the engine's parameter rows, never from the fleet by
+  slot matrix of 0.2.0, whose order is another. No silent fall back to engine names on v7.
+* **Signature** (P): checksum of the text of the engine's functions, found from
+  `.opal_engine_objective()` and from the engine functions of all registered forms, with the fields of
+  the registry that the engine reads. A form of the user (#384) adds its own function. Written with
+  LF on every system; made once per session. A difference is a warning, as today.
+* **Identity** (R5), in `x$identity$target`: model, `config`, `engine_inputs`, parameters, map, random set, bounds,
+  `makeadfun_args`. Left out of `config` before hashing: the tables `outputs` and `phases`, the
+  columns `phase` and `origin` of `parameters`, and `legacy`. What of these reaches the engine is in
+  `engine_inputs`. The hash of `outputs` is `x$configuration$outputs_id`, outside `x$identity`, so a
+  new table makes no check, draws or cached runtime stale.
+* **Cost.** One hash takes 0.008 s on Opakapaka, 0.04 on `io_yft` and 0.27 on `opal_baseline` (0.2.0:
+  0.002, 0.009, 0.06) and is made at each validation; the object is 0.6, 5.7 and 32 MB. B1 measures
+  a whole fit; above 1 s in total, the hashes of the two large elements are kept for the session.
+* **`opal_update()`** (R6): `data`, `parameters`, `map`, `bounds`, and (P) `random`, `priors`, `lambdas` are errors
+  of class `opal_update_configured` (field `argument`), which name the verb and "run opal_setup() again".
+  `phases`, `control`, `metadata` and `makeadfun_args` stay: phases are how a model is fitted, not the
+  model. The object's `phases` is what the fit uses, the table its default. `outputs` comes with #303.
+  v6 objects keep today's behaviour.
+* **Changes inside opal** of a start or a map (profile, multistart, jitter) use an internal function.
+* **`opal_grid()`** (P): a scenario on v7 is an `opal_config`, made with the verbs; the grid sets it up with the
+  engine of `x` and takes `control` from `x`. A list of `opal_update()` arguments is refused with
+  that advice. Changed tables are the only way to change a model.
+* **`init_from(cfg, fit)`** writes a v7 fit by the engine's parameter rows. Test: a configuration given its own
+  start values does not change. (Today's code, run on the engine's vector, changes 84 of 90
+  selectivity rows of `opal_baseline`, without an error.)
+* **Reading.** `opal_read()` rebuilds and compares as today. When the inner optimisation fails during
+  `rebuild = TRUE`, the error `opal_read_inner_failed` says so, with TMB's message.
 
 ## 5. One place builds a tape
 
-0.2.0's tape is built in five places (`opal-object.R`, `opal-phases.R`, `opal-mcmc.R`,
-`opal-fit.R`, `example-assessment.R`). First step, alone and with no change of results: the
-first three (those that take an `opal_obj`) call
+Part A, with no change of results: the three places that build a tape for an `opal_obj` call one function,
+`.opal_make_tape(x, parameters, map, random, silent)`. Their one difference stays, as an argument: only
+`.opal_obj_make_runtime()` marks fixed deviations for `simulate()`. Then the function gets its branch for v7:
+the inputs with the given parameters, map and random set; the constants; `RTMB::MakeADFun()`; the
+caller's `makeadfun_args`.
 
-```
-.opal_make_tape(x, parameters, map, random, silent, constants = "fit")
-```
-
-Then that function gets its second branch for v7: the engine's inputs with the given
-parameters, map and random set, the constants that depend on them
-(`.opal_engine_map_constants()`, R9), `RTMB::MakeADFun()`, and the caller's
-`makeadfun_args`. The two of the old class `opal_fit` keep their own until #309.
-
-* **R9.** A phase holds deviations by its map, but they count as estimated: constants come
-  from the object's map. Likewise a profile. Only the joint density of MCMC may have others,
-  from #361 on. So `constants` names whose map: that of the object, never of the call.
-* **R8.** Every global tape setting that opal changes for a build is put back when the build
-  ends, by success or by error. There are two: `matmul` of `RTMB::TapeConfig()`, and (P) the
-  compression of the random-effect Hessian, **switched on for every v7 object with random
-  effects** (section 2, point 5). That option is one of `TMB::config(DLL = "RTMB")`, not of
-  `RTMB::TapeConfig()` as the specification says; R8 and the row of #301 are corrected. The
-  Hessian is taped at the first marginal value, not by `MakeADFun()`: the runtime builder
-  tapes it (as `.opal_runtime_tape_hessian()` does today) inside the setting. A user's own
-  setting of the option is kept if it is already 1. Tests read both functions, all fields.
-  `TMB` becomes an import if it is not one.
-* **Bounds.** `engine_inputs$bounds` also has rows for elements that are fixed or random. The
-  optimiser's bounds are those of the first element of each map level, in the order of the
-  tape's vector, without random effects. MCMC on the joint density has infinite bounds for the
-  random effects, as today.
+* **R9.** The constants are those stored in `engine_inputs`, used as they are. A phase, a profile and a
+  stored profile fit all pin elements in their map, and must keep the constants of the fit; made
+  again from their own map they would lose the prior of the pinned element under `prior_mapped_only`.
+  Only a function that means to change them makes them again: from #361 on, the estimation mode.
+* **R8.** One global setting belongs to the build: (P) the compression of the random-effect Hessian,
+  `TMB::config(tmbad.sparse_hessian_compress = , DLL = "RTMB")`, **on for every v7 object with random
+  effects** (#411). The Hessian is taped at the first marginal value, not by `MakeADFun()`: the builder
+  tapes it (`.opal_runtime_tape_hessian()`) inside the setting, and puts the old value back, also after an
+  error. (`matmul` is set and put back at each operation.) Shown first: same objective, gradient,
+  SEs and residuals, and the time on small models. Whole fits of Opakapaka had the same optimum and
+  SEs (to the 6 digits printed), 93 instead of 110 s (new) and 63 instead of 74 s (0.2.0), single runs.
+  It cannot be switched off by TMB's option, whose default is 0; the help says so. `TMB` goes into Imports.
+* **Processes of the sampler.** With `laplace = TRUE` the chains' processes tape the Hessian again, under
+  their own default: 13.7 s and 2.08 GB instead of 1.9 s and 0.62 GB (Opakapaka). The setting must be made in
+  what the process evaluates (part C). If SparseNUTS leaves no way, Laplace sampling is refused on v7 with
+  a clear message. The default, sampling the joint density, has no such Hessian.
+* **Bounds.** `engine_inputs$bounds` also has rows for fixed and random elements. The optimiser's bounds are
+  those of the first element of each map level, in the order of the tape's vector. Random effects have
+  infinite bounds in the joint density, as today.
 
 ## 6. Values after a fit
 
 The tape reports only `objective_terms`. Everything else comes from one numeric pass,
-`.opal_engine_values(x, parameters)`: the walk with `keep_history = TRUE`, the predictions and
-the objective by term. `opal_report(x)` gives that list for a v7 object; its names are internal
-until #303 and #311 fix them, and its help says so.
+`.opal_numeric_pass(parameters, inputs)`: the walk with its history, the predictions and the terms. It takes
+prepared inputs, because the check of the draws calls it for each draw (0.29 s on `io_yft`; 0.2.0's
+model 0.19 s).
 
-`opal_check()` and `opal_diagnose()` read this list and keep their check names, tolerances
-and results:
+`opal_report(x)` gives, on v7, a list with at least: `objective_terms` (weighted, named `recruitment`,
+`initial_recruitment`, `prior`, `penalty`, `index`, `length_composition`, `weight_composition`),
+`spawning_output` and `spawning_output_unfished` (by step), `numbers` (step, age, partition), `harvest_rate`,
+`catch` and `catch_not_taken` (by removal row), `cap` and `largest_harvest_rate` (by removal event, after the
+cap). The help says that names can change until #303 and #311. `opal_profile()` and
+`opal_data_weights()` read the terms by these names; for v6 today's `lp_*_w`.
+
+`opal_check()` and `opal_diagnose()` keep their check names and tolerances:
 
 | Check | On the new engine |
 |---|---|
 | `initial_equilibrium` | penalty of the initial removals within `penalty_tolerance` |
 | `harvest_penalty` | sum of the removal events' penalties within `penalty_tolerance` |
 | `population`, `mortality`, `maturity`, `spawning_potential`, `weight`, `selectivity`, `steepness`, `recruitment`, `spawning_output`, `depletion` | the same quantity, over all versions and partitions in use |
-| `harvest` | largest harvest rate at age, summed over fleets, after the cap, at most 1 |
+| `harvest` | `largest_harvest_rate` at most 1 |
 | `catch_reconstruction` | largest catch not taken over `pmax(1, catch)` within `catch_tolerance` |
-| `catch_observations_valid` | setup has refused bad catch, so TRUE |
+| `catch_observations_valid` | TRUE: setup has refused bad catch |
 
-(P) Reason to keep the definition of `catch_reconstruction`: a fit must not pass on one engine
-and fail on the other. R53's message is separate and relative to the catch itself.
+(P) Reason to keep `catch_reconstruction`: a fit must not pass on one engine and fail on the other.
 
-SDs: `sdreport()` gives the parameters. The four derived series of 0.2.0 (spawning biomass,
-unfished, two depletions) have no SD on the new engine before #303, and `opal_check()` does
-not need them.
+The start diagnosis and the check of the draws read the same pass. `sdreport()` gives the parameters; the four derived
+series of 0.2.0 have no SD on the new engine before #303, and `opal_check()` does not need them.
 
-`opal_estimates(fit)` and `opal_data_weights(fit)` read `x$config` when `cfg` is not given.
-Given and different from the stored one: error, today's check. For v6 as today.
+`opal_estimates(fit)` and `opal_data_weights(fit)` read the stored configuration when `cfg` is not given. On
+v7 a given `cfg` whose identity (as hashed in section 4) differs is the error `opal_config_mismatch` in both. For v6 as today.
 
-`.opal_attach_fit()` goes today through the old `opal_fit(data =, obj =, opt =)` for its
-checks of layout, bounds and objective. These become a function of their own that both paths
-call; same errors, same classes.
+The checks of layout, bounds and objective in the old `opal_fit(data =, obj =, opt =)` become a function
+of their own that both paths call; same errors, same classes.
 
 ## 7. Messages with `engine = "event_walk"`
 
-| Task | How |
+| Id | When |
 |---|---|
-| Biology that differs by partition; youngest class spawns | `opal_setup()` calls `.opal_engine_one_biology()` and `.opal_engine_spawning_message()` |
+| `setup_partition_biology` (error) | biology differs by partition. Now an internal, unclassed text of `.opal_engine_one_biology()`: gets the id and a text for users |
+| `setup_spawning_youngest`, `setup_spawning_youngest_only` | `.opal_engine_spawning_message()`, called by `opal_setup()` |
 | `setup_composition_snapshot`, `setup_composition_outside`, `setup_dirichlet_empty` | no longer muffled |
-| Different priors on one label (R57) | an error, `setup_share_conflict`; names the label and the priors that differ. Imported models with 0.2.0's repeated priors: once per element, as decided |
-| `setup_truncate_tails` | only for schemes with rule `"truncate_predicted"` (legacy), from the new tables; help and CONFIG-SPEC 5.10 |
-| Creep of an imported index out of time order | message at `opal_from_legacy()`; says that results differ from 0.2.0 and why (0.2.0 used row order) |
-| Prior on random deviations | default preset: refused at setup, the deviations have their distribution already. Legacy preset: the fit stays as it is; only simulation stops (ENGINE-SPEC, "Simulation") |
-| Catch not taken at the estimates (R53) | after a fit, message `fit_catch_not_taken`: fleet, step in calendar terms, share; the worst five, then a count |
-| `setup_mortality_length_bins` just below its limit | enough digits that the two numbers differ |
-| Which forms a fit used (#384) | `print(summary(x))` and `opal_compare()` name selectivity, growth, M and recruitment forms |
-| Help | `weights()` (effective sample size 315, 81, 37 and 1,454 fish), `opal_osa()` only with #312 |
+| `setup_share_conflict` (error) | different priors on one label (R57); names the label and the priors. Imported models: once per element, as decided. The restart `opal_every_prior` stays for `"0.2.0"` until #309 |
+| `setup_truncate_tails` | only schemes with rule `"truncate_predicted"` (legacy), from the new tables; help and CONFIG-SPEC 5.10 |
+| `legacy_creep_order` (message) | `opal_from_legacy()`: an index with creep has rows out of time order; the new engine follows time, 0.2.0 the rows |
+| `setup_prior_random` (error) | default preset, a prior on deviations that are random. Legacy preset: the fit stays; only simulation stops |
+| `fit_catch_not_taken` (warning) | after a fit, more than 1e-6 of a fleet's catch in a removal event is not taken (R53): fleet, step in calendar terms, percent of the catch; the worst five, then how many more |
+| `setup_mortality_length_bins` | just below its limit: enough digits that the two numbers differ |
+| a weight sample out of use | needs no `length_weight` any more (only the adapter did) |
+
+* No text on a v7 object advises a call that v7 refuses: `.opal_at_bounds_warning()`, the bias warning and the
+  advice of `opal_read()` do today. A test reads the messages for refused calls.
+* `print(summary(x))` and `opal_compare()` name the forms used (#384).
+* Help of `weights()`: the effective sample sizes 315, 81, 37 and 1,454.
 
 ## 8. Pull requests
 
-| Part | Content | Size | Needs |
-|---|---|---|---|
-| **A** `301-one-tape-builder` | section 5, first step: no change of results | small | nothing |
-| **B** `301-object` | `engine =`, v7 object, gate, identity, update, save/read, tape, values, check, diagnose, fits (penalised, Laplace, attach), estimates, data weights | large | A, #300 merged |
-| **C** `301-phases-mcmc` | phases, profile, jitter, multistart, grid, MCMC with workers; the benchmark harness through the new engine, 0.2.0 as reference | medium | B |
-| **D** `301-messages` | section 7 | medium | B; beside C |
+| Part | Content | Needs |
+|---|---|---|
+| **A** `301-one-tape-builder` | section 5, first step | nothing |
+| **B1** `301-object` | `engine =`, object, gate, `.opal_data_of()`, identity, signature, `opal_update()`, save and read, tape, `opal_build()` | A, #300 merged |
+| **B2** `301-fits` | numeric pass, check, diagnose, start diagnosis, fits with phases and random effects, compression, catch not taken | B1 |
+| **B3** `301-names` | names, estimates, data weights, compare, `init_from()` | B2 |
+| **C** `301-profiles-mcmc` | profile, jitter, multistart, grid, MCMC; benchmark harness through the new engine, 0.2.0 as reference | B2; beside B3 |
+| **D** `301-messages` | the rest of section 7 | B1; beside B2 |
 
-The change of the default is a fifth, after #312.
-
-After B others can start: #361/#373 (needs C for MCMC only), #302, #303, #304, #308.
+After B2 others can start: #361 with #373, #302, #303, #304, #308.
 
 ## 9. Tests
 
-Hand-worked, by an author who reads ENGINE-SPEC, CONFIG-SPEC, the help and this note, but not
-`R/engine-*.R`, nor the code of #301. `tests-brief.md` has the list. Beside them, in the worker's
-part:
+Hand-worked, by an author who reads the specifications, the help and this note, but not `R/engine-*.R` nor the
+code of #301 (`tests-brief.md`). In the worker's part:
 
-* The four bundled models, legacy preset: objective, terms, gradient at the start, a perturbed
-  point and the 0.2.0 optimum of the reference fits (#340 A); then a refit from there. Matched
-  by name and element.
-* Deliberate errors: constants from the phase's map; bounds by position; `TapeConfig()` not
-  restored after an error; a hash without `engine_inputs`; an outputs table in the target hash; a
-  gate with one function missing. Each must be noticed by a test.
+* The four bundled models, legacy preset: objective, terms, gradient at the start, a perturbed point and
+  0.2.0's optimum of the reference fits (#340 A); then a refit from there, except `wcpo_bet` (section 2).
+  Matched by name and element.
+* Those that waited for fits: rounded against unrounded data for the Dirichlet-multinomial on a real
+  model; recovery with 5, 15 and 30% of the fish outside the size range (#380, with the studies of wave 5);
+  theta at its bound says so.
+* Deliberate errors: constants from the phase's map; bounds by position; the compression not put back
+  after an error; a hash without `engine_inputs`; `outputs` in the target hash; one function missing in the
+  gate; one selectivity form changed without a new signature. Each must be noticed.
 
 ## 10. Against DESIGN 2, 6 and 7
 
-Setup stays plain R and is tested without a tape (invariant 3); legacy results stay (4), v6 fits
-are never read as something else (5); one place per fact (parameters, tape builder, table of
-refused functions). Forward: partitions are in every check as "over partitions"; nothing assumes
-one removal per step. Cost: the object holds the configuration and its inputs, on Opakapaka
-about 620 KB instead of 112 KB. A change of size, not of time.
+Setup stays plain R and is tested without a tape (invariant 3); legacy results stay (4); v6 fits are never read as
+something else (5); one place per fact (parameters, tape builder, table of refused functions). Partitions are in
+every check; nothing assumes one removal per step. The object is larger and slower to validate (section 4).
 
 ## 11. Open
 
-* Whether 0.2.0's engine should get the compression too, for users of 0.2.x: a small change of its
-  own, no change of results. I would do it (it is what makes `io_yft` with random effects possible).
-* **For the user:** section 3, when the new engine becomes the default. The work is the same
-  either way until #312: it is the default value of one argument.
-* `phases` through `opal_update()`: today allowed on configured objects and keeps the fit. The
-  proposal refuses it on v7, because the table would no longer be true.
+* **For the user:** section 3, when the new engine becomes the default. The work is the same either way
+  until #312, but for the texts named there.
+* Compression for today's engine too (#411): recommended, as a small pull request of its own.

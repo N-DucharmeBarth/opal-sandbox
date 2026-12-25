@@ -1,11 +1,12 @@
 # Random recruitment deviations on both engines, before #301: a Laplace fit with nlminb(),
 # then sdreport(). Legacy preset. log_sigma_r stays as the model has it (estimated or fixed).
-# Rscript --no-init-file first-laplace.R <library with opal> <opal checkout> <model>
+# Rscript --no-init-file first-laplace.R <library with opal> <opal checkout> <model> [compress]
 a <- commandArgs(TRUE)
 library(opal, lib.loc = a[1])
 suppressMessages(library(testthat))
 env <- new.env(parent = asNamespace("opal"))
 for (f in list.files(file.path(a[2], "tests/testthat"), "^helper-", full.names = TRUE)) sys.source(f, env)
+if (!is.na(a[4])) invisible(capture.output(TMB::config(tmbad.sparse_hessian_compress = 1, DLL = "RTMB")))
 quiet <- function(x) suppressWarnings(suppressMessages(x))
 time <- function(x) unname(system.time(x)[["elapsed"]])
 s <- quiet(opal_setup(env$walk_config(a[3])))
@@ -40,3 +41,4 @@ cat(sprintf("  largest difference in SE units: fixed %.2g, random %.2g; SE ratio
   z(n$par, o$par, o$se), z(n$random, o$random, o$se_random), min(n$se / o$se, na.rm = TRUE), max(n$se / o$se, na.rm = TRUE),
   min(n$se_random / o$se_random), max(n$se_random / o$se_random)))
 cat(sprintf("  SEs not finite: %d / %d\n", sum(!is.finite(n$se)), sum(!is.finite(o$se))))
+saveRDS(list(new = n, old = o), file.path(Sys.getenv("OUT", tempdir()), paste0("laplace-", a[3], if (!is.na(a[4])) "-compress", ".rds")))

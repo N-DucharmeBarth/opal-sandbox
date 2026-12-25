@@ -1,0 +1,33 @@
+# Refuse a data list whose bin midpoints are missing and cannot be worked out
+
+## What this changes
+
+Closes #409. A data list without `len_mid`, whose `n_len` is not a number or does not agree with the bin edges, was accepted. If the model then used lengths and the user's workspace had a variable called `len_mid`, R took that one, without a message, and the objective was wrong (67,666.7 instead of 67,665.5 in the example of the issue).
+
+`opal_obj()`, `opal_update(data = )` and every function that builds the model now stop with the error `opal_data_length_grid` when the model needs `len_mid`: for weight at age without a `weight` vector, or for a fleet with selectivity at length. A list whose model reads no lengths still builds.
+
+No configuration made with `opal_setup()` is affected: it always writes the whole grid.
+
+## Numerical impact
+
+- [x] No change to model output
+- [ ] Changes model output (described above)
+
+A list that gave a wrong objective is now refused.
+
+## Checklist
+
+- [ ] `devtools::check()` passes locally
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
+- [x] Backward compatibility considered, and any breaking change documented
+- [x] Roxygen documentation regenerated if signatures changed (no signature changed; one sentence in the help of `opal_obj()`)
+
+## Tests
+
+The new test puts a `len_mid` in the workspace and tries each way in: `opal_obj()`, `opal_update()`, a stored object, weight at length only, one of two fleets with selectivity at length, and everything at age, which must build. It fails on `dev` at each of the six refusals. SUITE
+
+**NEWS** (Bug fixes): `opal_obj()` refuses a data list without `len_mid` when the model needs it and opal cannot work it out. It could read a variable of that name from the workspace, without a message, and give a wrong objective (#409).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2KUwgJr7JGMH87kaQa

@@ -26,7 +26,7 @@ wrong program could pass is not finished: say in a comment which mistake it noti
    `"0.2.0"`; what each setup holds; an object says which contract it has; a configuration that
    0.2.0 cannot run says how to run it.
 2. **The object.** It stores the tables; changing one number of a table, one element of the inputs, a
-   parameter, a bound changes the identity; changing `outputs`, `phases`, `control` or metadata does not.
+   parameter, a bound changes the identity; changing `outputs`, phases (the table or the object's), `control` or metadata does not (design, section 4).
    Identity is the same in two sessions and after saving and reading.
 3. **`opal_update()`** (R6): each refused argument, its class, the verb in the message; the ones
    that stay keep a fit.
@@ -39,7 +39,9 @@ wrong program could pass is not finished: say in a comment which mistake it noti
 6. **Phases and profile** (R9): a deviation held by its phase counts as estimated in the bias
    adjustment and under `prior_mapped_only`; a profile's objective at the estimate is that of the
    fit; the profile of a quadratic is the quadratic.
-7. **`TapeConfig()`** (R8): all fields the same after a build, a failed build, a fit.
+7. **Global settings** (R8): all fields of `RTMB::TapeConfig()` and of `TMB::config(DLL = "RTMB")` are
+   the same after a build, a failed build and a fit; the value and gradient with random effects are
+   those without the compression.
 8. **Check and diagnose:** each check of section 6 passes in a sound model and fails in one made to
    fail it, alone where possible. Catch not taken (R53): the share by hand.
 9. **Save and read:** same values; a file with a changed table is noticed; the reason named when the
@@ -48,8 +50,10 @@ wrong program could pass is not finished: say in a comment which mistake it noti
     that you calculate, fixed seed); with random effects the joint density at a point by hand.
 11. **`opal_estimates()` and `opal_data_weights()`** without `cfg`: same table as with it; another
     `cfg` is refused.
-12. **Gate:** every export that takes an object works or stops with `opal_engine_unsupported`; none
-    gives a value made from missing data.
+12. **Gate:** each function in the two tables of section 3, with an object and, where it takes one,
+    with its runtime (`opal_rtmb(x)`): works or stops with `opal_engine_unsupported`. Every other export
+    that takes an object is a failure of the test. None gives a value made from missing data.
+    `init_from()`: a configuration given its own start values does not change.
 13. **Messages** of section 7, one test each: given when true, not given when false, and with
     `engine = "0.2.0"` as today.
 

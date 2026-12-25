@@ -7,7 +7,8 @@ runs are preliminary explorations and must not be used for management advice.
 The advice is ICCAT's, in the reports cited below.
 
 Status: data audit done and independently reviewed
-(`orchestration/iccat-case-studies/prs/satl-alb-data/review.md`). No model yet.
+(`orchestration/iccat-case-studies/prs/satl-alb-data/review.md`). SS3 model
+rebuilt and compared with the printed results; the bridge to opal comes next.
 
 ## Sources
 
@@ -28,6 +29,9 @@ downloads the data files and checks that they are the same versions.
 |---|---|
 | `scripts/00-download-iccat.r` | Downloads T1NC and T2SZ to a folder outside the repository |
 | `scripts/01-extract-data.r` | Makes the tables below and checks them against the reports |
+| `scripts/02-build-ss3-rebuild.r` | Writes and runs the rebuilt SS3 model, two index scenarios, sensitivities and jitter runs |
+| `model-files/ss3/00-rebuild*/` | SS3 inputs and outputs of the three models |
+| `vignettes/data/satl-alb-ss3-rebuild-cache.rds` | Results of all runs |
 | `model-files/reference/iccat/` | Catch by fleet, length compositions, Francis weights, indices |
 | `model-files/reference/reports/` | Tables copied from the reports (DP Tables 4 and 9, SA Table 2, P156 Tables 3-4) and P156 Figure 4 digitised (random error about 0.002, up to 0.004 at the peaks; all values about 0.001 low, because the zero line was read from bins that hold a small added constant) |
 
@@ -82,8 +86,8 @@ SSB2024/SSBMSY 0.43, F2024/FMSY 1.35. SA Table 2 has the yearly status.
 | # | Not printed, or in conflict | What we use | Reason | Weight |
 |---|---|---|---|---|
 | A1 | How ICCAT's size classes map to 5 cm bins | the class label as the length, whether it names the lower limit, centre or upper limit (`n`). A corrected version is in `n_class_limits` | reproduces P156 Figure 4 (largest difference 0.013, against 0.051 for the corrected version). It shifts part of the fish by up to one class: fleets 2, 3 and 5 are affected | **high, with A13; decided, see Decisions** |
-| A2 | Bias adjustment of recruitment, end of the early and late deviations, F method, start values, priors and phases of selectivity, constant added to the compositions (about 0.001 by P156 Figure 4), form of the maturity curve, plus group | set in the SS3 step, chosen with the printed likelihood, SSB0 and SE as targets | not printed | **high**; step 2 |
-| A3 | Which double-normal parameters are estimated | peak, width of the plateau, both slopes, final level; initial level fixed at about 0 | P156 p. 7 ("all estimated") and Figure 11, where the curves end at 0.43, 0.09, 0.21 and 0.18 for fleets 1-4 | medium; step 2 |
+| A2 | Bias adjustment of recruitment, end of the early and late deviations, F method, start values, priors and phases of selectivity, constant added to the compositions (about 0.001 by P156 Figure 4), form of the maturity curve, plus group | start values and phases ours. Bias adjustment rises over 1955-1975, falls over 2018-2023, at most 0.45. Main deviations to 2020 as printed (SA Figure 11 looks like 2022), later ones "late". F method 3; plus group at 15. F as catch over biomass of ages 1+ | only the 0.45 was tuned, to SSB0; r4ss, given the rebuilt model, recommends 0.45 by itself. The F definition is the one that follows the printed yearly F/FMSY | medium: 113,000-124,000 t in SSB0, little in status |
+| A3 | Which double-normal parameters are estimated | peak, width of the plateau, both slopes, final level; initial level fixed at about 0 | P156 p. 7 ("all estimated") and Figure 11, where the curves end at 0.43, 0.09, 0.21 and 0.18 for fleets 1-4 | low |
 | A4 | Francis weights | sum of adjusted N (P156 Figure 4) divided by our sum of ln(n): 1.03, 0.61, 1.08, 0.87, 1.21 | follows from the printed sums | medium |
 | A5 | Five samples that T2SZ has and P156 Figure 1 does not | left out (`in_paper` is FALSE) | rebuild of the published model | low |
 | A6 | 1956 catch of fleet 3 in P156 Figure 2 (about 1,050 t) | 0 | DP Table 4 (21 t in 1956, all fleets) and T1NC have none; likely an input slip | low |
@@ -94,25 +98,85 @@ SSB2024/SSBMSY 0.43, F2024/FMSY 1.35. SA Table 2 has the yearly status.
 | A11 | Years of the later Japanese index | 1979-2007 | DP Table 9 and P156 Table 1; DP Table 11 has "1979-2017" | low |
 | A13 | Fish that ICCAT's file holds twice: South Africa's baitboat samples of 1985-1988 again as gear "unclassified" (16,509 fish, 63-100% of fleet 3 in those years), and those of 1994-1999 again in 2 cm classes (about 30,200 fish, fleet 4) | kept in `length-comps.csv`; counted once in `length-comps-corrected.csv`, which also respects the class limits (A1) | P156 kept the first kind (small fish in fleet 3 in Figure 5); for the second it cannot be seen | **high; decided, see Decisions** |
 | A14 | Size samples of "Mixed flags (KR+PA)", 9,235 fish, 1975-1987 | fleet 2 | no report names them; without them fleet 2 would lack years that P156 Figure 1 shows | low |
-| A12 | SSB: both sexes or females only, and the date of SSB in SA Table 2 | both sexes; date to be settled in step 2 | in a trial run SSB0 is 124,088 t for both sexes and half of it for females (printed: 119,080 t). P156 p. 7 says "female", SA Figure 19 "at the end of each year", and SA Table 2 starts in 1957 | medium |
+| A12 | SSB: both sexes or females only, and the date of SSB in SA Table 2 | both sexes; the printed yearly SSB is taken as end of year, SS3's value for the next 1 January | in a trial run SSB0 is 124,088 t for both sexes and half of it for females (printed: 119,080 t). P156 p. 7 says "female", SA Figure 19 "at the end of each year". Our SSB of the next 1 January follows SA Table 2 (mean difference 5%), that of the same year does not (13%). Whether P156's "SSB2024" is start or end of year stays open | medium |
 
 ## Order of running
 
 ```
 scripts/00-download-iccat.r   # ICCAT_RAW sets the folder (default: the R user cache)
 scripts/01-extract-data.r
+scripts/02-build-ss3-rebuild.r   # about 10 minutes on 4 cores
 ```
 
-## Trial runs of 2026-12-25
+## The rebuilt model against the printed results
 
-A first SS3 set-up, not tuned (bias adjustment and starting values are guesses)
-and not kept, to see what the choice in A1 and A13 does. Francis weights as in A4.
+Standard errors in brackets. "End of year" is SS3's value for the start of the
+next year (A12).
 
-| Lengths | Total likelihood | SSB0 (t) | SSB2024/SSBMSY | F2024/FMSY | MSY (t) |
+| | Rebuilt | Printed (P156, SA) |
+|---|---|---|
+| **Reference model (S05)** | | |
+| SSB0 (t) | 119,446 (3,518) | 119,080 (3,343) |
+| MSY (t) | 24,337 (566) | 24,333 (583) |
+| F2024/FMSY | 0.89 (0.16) | 0.90 (0.18) |
+| SSB2024/SSBMSY, start / end of year | 0.99 (0.29) / 0.96 (0.28) | 0.94 (0.26) |
+| SSB2024 (t), start / end of year | 24,139 / 23,491 | 22,885 (6,803) |
+| ln R0 | 10.73 | 10.81 |
+| Index RMSE; mean length RMSE | 27.4%; 5.6% | 27.6%; 5.7% |
+| Total negative log-likelihood | 240.8 | 218.2 |
+| **Without the Chinese Taipei index of 1981-2024** | | |
+| SSB2024/SSBMSY, start / end; F2024/FMSY | 0.43 / 0.40; 1.36 | 0.43; 1.35 |
+| **Without the Brazil-Uruguay index** | | |
+| SSB0; MSY (t) | 126,023; 25,515 | 123,532; 25,148 |
+| SSB2024/SSBMSY, start / end; F2024/FMSY | 1.48 / 1.42; 0.72 | 1.29; 0.73 |
+| Index RMSE | 21.1% | 20.9% |
+
+By year (SA Table 2, 1957-2024) all 68 values of SSB/SSBMSY (end of year) and of
+F/FMSY lie inside the printed 95% intervals. The mean absolute difference is 5% for
+SSB/SSBMSY and 3% for F/FMSY (4% and 2% from 1971).
+
+What still differs, and why as far as we know:
+
+* **Total likelihood, 22.6 units higher.** Its level depends on settings that are
+  not printed: the constant added to the compositions, tail compression and the
+  bias adjustment move it by 17 to 26 units and hardly move the results (next
+  table). Leaving out the Brazil-Uruguay index changes it by 20.8 units,
+  printed 21.9.
+* **ln R0, 0.08 lower.** SSB0 per recruit is higher than the printed one by the
+  same factor (1.08-1.09) in every growth and M scenario of P156 whose R0 can be
+  read (Figures 17, B8 and C7). The simplest
+  explanation is that the authors' weights at length are about 8% lower than the
+  printed parameters give (MSY per recruit differs by the same factor). An exponent of 3.0793 instead of the
+  printed 3.0973 (two digits exchanged) would explain it; that is a guess. It
+  changes R0 only, not SSB0, MSY or status, so we keep the printed value.
+* **1957-1970, SSB/SSBMSY 7% higher.** The printed SSB starts at about 85% of SSB0,
+  ours at 93%. An initial F of 0.065 instead of the estimated 0.030 removes about
+  40% of the difference in 1957 and leaves 2024 as it is.
+* **Selectivity of fleets 1-4.** The printed curves drop more abruptly at the right
+  of the peak (final levels 0.43, 0.09, 0.21, 0.18; ours 0.38, 0.06, 0.19, 0.14).
+  The data say little about this: the widths of the plateaus are not estimable.
+* **Run without the Brazil-Uruguay index, more optimistic** (1.42-1.48 against
+  1.29), about half a standard error.
+
+### Settings that are not printed, one at a time
+
+| Change | NLL | SSB0 (t) | SSB2024/SSBMSY, start of year | F2024/FMSY | MSY (t) |
 |---|---|---|---|---|---|
-| P156, S05 (printed) | 218.2 | 119,080 | 0.94 | 0.90 | 24,333 |
-| as published | 224.3 | 124,088 | 0.99 | 0.84 | 25,272 |
-| class limits respected | 211.2 | 124,034 | 1.00 | 0.84 | 25,232 |
-| class limits, and fish counted once | 195.5 | 126,272 | 1.10 | 0.77 | 25,623 |
+| Rebuilt model | 240.8 | 119,446 | 0.99 | 0.89 | 24,337 |
+| Weight exponent 3.0793 | 240.8 | 119,126 | 0.99 | 0.89 | 24,341 |
+| Population length bins 5 cm, not 1 cm | 241.9 | 118,901 | 0.98 | 0.90 | 24,322 |
+| Spawning in month 12, not 1 | 243.7 | 103,831 | 1.13 | 0.85 | 24,617 |
+| Main deviations to 2022, not 2020 | 240.7 | 118,546 | 0.99 | 0.91 | 24,158 |
+| No bias adjustment | 263.0 | 113,353 | 0.98 | 0.93 | 23,136 |
+| Bias adjustment to 0.8, not 0.45 | 223.6 | 124,445 | 1.00 | 0.87 | 25,325 |
+| Initial F fixed at 0.065 | 240.9 | 119,370 | 0.98 | 0.90 | 24,328 |
+| No tail compression, constant 0.0001 | 267.0 | 119,170 | 0.97 | 0.91 | 24,299 |
+| 1,050 t for fleet 3 in 1956 (A6) | 240.8 | 119,443 | 0.99 | 0.90 | 24,337 |
+| All 211 length samples (A5) | 260.5 | 119,074 | 0.95 | 0.91 | 24,289 |
+| Corrected lengths (A1, A13): the first bridge step | 212.1 | 121,340 | 1.11 | 0.84 | 24,632 |
 
 Likelihoods of different data cannot be compared with each other.
+
+Jitter: of 12 runs with start values moved by 10%, 10 return to the same minimum
+and 2 stop 0.05 units above it, with SSB2024/SSBMSY 0.95 and F2024/FMSY 0.91. The
+likelihood is therefore flat enough that status in 2024 is loose by about 0.04.

@@ -6,7 +6,7 @@ Branch `claude/iccat-case-studies-orchestrator`.
 | Step | State |
 |---|---|
 | 1. Albacore data audit | done and reviewed |
-| 2. Albacore SS3 model | running; then stop for the user (is it close enough?) |
+| 2. Albacore SS3 model | done; **waiting for the user: is it close enough?** (comparison in `case-studies/satl-alb/README.md`) |
 | 3. Albacore bridge, opal model, vignette | not started |
 | 4. Bigeye, the same steps | not started |
 | 5. Close | not started |

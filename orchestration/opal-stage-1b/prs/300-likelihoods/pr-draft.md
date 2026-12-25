@@ -41,9 +41,10 @@ R7 and R57 below are rules of `dev/ENGINE-SPEC.md`: R7 says that one function pe
 * Index residuals against integration: 400 values with a curved mean, error at most 0.03, all of it the Laplace approximation (before: above 0.5 in 7); 500 random values with outliers up to 60 SDs, at most 0.11, none blank below 30.
 * Index residuals of small opal models with a `sigma_R` of 0.6 and 1, 576 values: within 0.08 of the Laplace density integrated on a finer grid.
 * Dirichlet residuals, 700 random values with concentrations from 2 to 1e7 and exact values between -4 and 7: within 0.015 of integration, 10 blank, all with a concentration above 1e4.
+* Opakapaka with random effects, all 1,202 composition residuals: none failed and no walk ended early; 1.9 hours beside other runs. In the first 100 the check changes no value, needs the same 1,340 evaluations of the model and takes the same time (288 s, 293 s without).
 * Opakapaka, 20 index values: 1,290 evaluations of the model, 1,443 before; the same values to 3e-6.
 
-**Not run:** the timing cases, Windows, macOS, `R CMD check`, and all residuals of a full assessment with this version.
+**Not run:** the timing cases, Windows, macOS, `R CMD check`, and all index residuals of a full assessment.
 
 **Left out, because it needs #301 or fits:** the sentences of the help on Stock Synthesis's `addtocomp` (R54) and the numbers on the Dirichlet's constant; and of the tests in ENGINE-SPEC section 12 those that need fits: rounded against unrounded data on a real model, recovery with fish outside the size range (#380), and the message when theta runs to its bound.
 

@@ -356,3 +356,10 @@ Not run: the extended suite, R CMD check, captures, the other memory cases, timi
 * Code comment and R29: "42 times the fish" is, as for the 14, 42 times what the curve can reach at full height. For a curve on 2 of 100 fish that is a catch of 85.
 
 Not run: the full suite, R CMD check, captures, memory, timing; the author's own 600 starts.
+
+**H1 and H2 checked again (5a9ee977).** H2 is closed: R29's sentence and its example (0.99 and 17 beside a fleet at 43) agree with the table. H1 is closed but for one case, H3; the tests of `engine-inputs`, `spec-299-demand` and `spec-299-m-grid` pass.
+
+* **H3, should-fix, rare: a legacy import with a negative SD of length still stops.** The class off the bins can then get an M just below 0. Quickstart with M by length, bins from 40 cm, `A1` 5, L1 50 cm, CVs 0.02 and 0.1: 0.2.0 runs it (M of -0.0003 at the first age, objective 131,290.8); setup stops with "Natural mortality at age class 1 is -0.0003189913". Under the legacy preset the check of the younger ages should leave out the classes that the warning names; the one at the oldest age should stay.
+* **Legacy result:** 12 other imports (bins from 30, 35 and 40 cm, constant and steep M, wide CVs) give the objective and gradient of `opal_model()` on the original inputs, bit for bit.
+* **Message:** right for classes below and above the bins at once (each with its M, both remedies), for six classes (five and "1 more", remedies from all six), and for two equal biologies (once).
+* Nit: for a share just below 1e-9 the warning can say "does not get it: ... gets 0.135" where 0.135 was given (0.1347, rounded to three digits).

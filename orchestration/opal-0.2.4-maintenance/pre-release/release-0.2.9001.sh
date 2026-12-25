@@ -1,6 +1,6 @@
 # Pre-release opal 0.2.9001 from dev in three steps: bash release-0.2.9001.sh prepare | merge | publish. Run as N-DucharmeBarth-NOAA. Each step is safe to run twice.
 set -eu
-R=N-DucharmeBarth-NOAA/opal; O=N-DucharmeBarth-NOAA; F=N-DucharmeBarth; V=0.2.9001; B=pre-release-$V; HEAD_SHA=@HEAD@
+R=N-DucharmeBarth-NOAA/opal; O=N-DucharmeBarth-NOAA; F=N-DucharmeBarth; V=0.2.9001; B=pre-release-$V; HEAD_SHA=e8afbd077efef79beb58185ce82acd042a0b78bb
 SB=repos/N-DucharmeBarth/opal-sandbox/contents/orchestration; BR=claude/opal-0.2.4-orchestrator
 [ "$(gh api user --jq .login | tr -d '\r')" = "$O" ] || { echo "Wrong login. Run: gh auth switch --user $O (in a Codespace first: unset GITHUB_TOKEN)"; exit 1; }
 raw() { gh api -H "Accept: application/vnd.github.raw" "$1" | tr -d '\r'; }

@@ -8,14 +8,16 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 - [x] **U** post the issue on the opal_mcmc() starts; its number into the release notes (known problem)
 - [x] **U** merge 392, tag and GitHub release; the release's notes and version read afterwards
 - [x] **U** close #338, #393 and the milestone; also the milestones 0.2.1 and 0.2.3 (0 open issues, still open)
+- [ ] **U** `gh workflow run pkgdown.yaml --ref main`: the site still shows 0.2.3 (see OPEN-ITEMS, pkgdown); then read the site
 - [ ] `main-into-dev-0.2.4` rebased, reviewed, PR (**U** open, merge); DESIGN rows of 2026-12-23 and the decisions of 2026-12-24 in DESIGN section 9; version 0.2.9000; `_test-times.csv`
 
 ## Stage 1a
 - [x] #379, clean-up (394), credits (396)
-- [ ] `dev` green after each merge (abd9c282: green; c4926d37: green; b5d3d735: green)
+- [ ] `dev` green after each merge (abd9c282, c4926d37, b5d3d735, 3a12ea7d: green)
 - [x] #388: PR 404 merged, issue closed
 - [x] #320: article merged (PR 399), issue closed
 - [x] Gaps of #320 and of `handover-review/report-part1.md`: all covered (`handover-review/coverage.md`)
+- [ ] Before the tag of the pre-release: remove the `release` trigger of `pkgdown.yaml` on `dev` (in the PR of 0.2.9001)
 - [ ] Pre-release: version 0.2.9001, NEWS of `dev` complete (entries of the PR drafts), PR (**U**), tag `v0.2.9001` marked as a pre-release (**U**), `R CMD check` and the articles from a clean install
 - [ ] **U** issues and milestone 1 closed; board (`set-status.sh`)
 - [ ] Benchmark: `bet_fit` measures a real fit (PR 400 merged); short prior message (PR 401 merged); after #299 is merged **U** dispatches the baseline refresh (hours); baseline files in a PR

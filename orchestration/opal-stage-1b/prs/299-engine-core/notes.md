@@ -277,3 +277,27 @@ The whole objective of 0.2.0 against the same likelihood code on the new engine'
 * **What `opaka_setup` allocates**, by step, before the last commit: check of shared elements 3.4 MB (also on `dev`), engine tables 2.9, 0.2.0 adapter 1.9 (4.4 on `dev`), composition bins 1.7, format check 1.5, composition steps 1.0. The engine tables and #299's own 0.07 MB (curve of M, settlement, accumulators) are needed. Largest tables: composition records 0.64 MB, parameters 0.48, map constants 0.40, events 0.32, catch 0.28, index records 0.23.
 * **After the saving the gate hides growth of about 3 MB** until the baseline is refreshed. Proposed: refresh it openly with the next baseline run.
 * **Checked at e80a348f:** 23 test files of the engine, setup and #298/#299 specifications (0 failures), the 8 memory cases, and four models with both presets at two points against 6985d453: values and reports bit-identical; gradients identical under the legacy preset, up to 1.2e-14 apart under the default. Not run there: the full extended suite (nor extended equality), R CMD check, captures.
+
+## Fixes of Gemini's second review (`tmp-299-gemini-b`, from 50122a44, 2026-12-25)
+
+**S1: the guard in the demand stays 1e-24.** On the 150 + 150 double Richards starts of the lost-catch work both guards end alike (150 of 150, and 144 of 150). But the catch there is 1% of the fish, so the penalty on the rate never acts, and the starts cannot tell the two apart. With a larger catch 1e-40 recovers fewer. On the fish at the end, V of 1 or more, seeds 3 and 4, 300 starts each, half of them with V = 0 and half with V below 1e-6:
+
+| Catch over the fish within reach | 0.01 | 2 | 5 | 15 | 30 |
+|---|---|---|---|---|---|
+| 1e-24 | 591 | 442 | 344 | 253 | 214 |
+| 1e-40 | 591 | 378 | 332 | 269 | 237 |
+
+* Split by start (1e-24 / 1e-40): V = 0 at a catch of 2 times 233 / 207, V > 0 209 / 171; at 30 times V = 0 108 / 96, V > 0 106 / 141.
+* Earlier seed (2): at 5 times 175 / 147, at 20 times 130 / 120, at 50 times 69 / 77. Logistic at about 14 times (of 300) 89 / 85.
+* Likely reason, not tested apart: a narrow curve that finds almost no fish has a very large demand of its own, which 1e-24 leaves out.
+* Value, gradient and second derivative, by hand and on the tape, are finite for both guards at catches from 1e-300 to 1e8, three curve shapes, V from 1 to 1e-45, 1e-300 and 0 (900 points each).
+* To change it anyway: the one 1e-24 in `.opal_whole_catch_rate()`, the first test of `test-engine-removal.R` that names it, and two points of R29.
+
+**For the PR text:**
+
+* `opal_setup()` stops when natural mortality is given by length and an age class has almost no fish on the length bins (new message `setup_mortality_length_bins`). Such a class got a mortality of 0 without a message; a model with a negative SD of length below L1 stopped with a misleading one. No bundled model has mortality by length.
+* The penalty's limit is now stated: with a catch of more than about 14 times the fish it falls again for a curve that finds less than about 1e-24 of a unit, and with more than about 42 times a selectivity of exactly 0 is cheaper than the fish. R53 names the fleet in both cases.
+* Messages about a catch method say which type is wrong, and a function is no longer accepted as a number.
+* Tests that changed: three message texts in `test-engine-walk.R`.
+
+**N4:** Gemini's 23 changes made again one at a time (two of them in two forms) at edcdaa91: all 23 noticed; three more of my own for S2 and N2 are noticed too. **Checked at edcdaa91:** 26 test files (engine, setup, #298/#299 specifications, reference) without failures, and the tests against opal 0.2.1 with the reference library. Not run: full suite, R CMD check, captures, memory cases, extended equality.

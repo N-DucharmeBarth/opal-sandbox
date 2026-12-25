@@ -7,7 +7,7 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 2. Pre-release 0.2.9001 (PR 413, open): merge when green, publish (script `release-0.2.9001.sh`)
 3. #299 (PR 414, open): merge when green, after the pre-release
 4. Start the new 1b session: `orchestration/opal-stage-1b/brief-new-orchestrator.md`
-5. Gemini: #300 (prompt to come)
+5. Gemini: #300, prompt ready (branch frozen at 3db7469e)
 6. After publishing the pre-release: `post-issue-50.sh` (index residuals; also a line in the notes of 0.2.4 and 0.2.9001). (Done: #410 to #412, TMB issue 428.)
 7. (Decided: dev becomes 0.2.9002; even numbers are development, odd ones pre-releases.) After the break: the small PR with that and the repair of `bet.qmd`
 8. After #299: dispatch the benchmark baseline refresh

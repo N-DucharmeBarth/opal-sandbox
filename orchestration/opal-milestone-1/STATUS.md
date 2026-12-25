@@ -1250,3 +1250,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-25 00:14Z main 9e5a9587 (v0.2.4) green: 10644 checks, 0 failed; coverage 93.95%. dev 3a12ea7d green: 38035 checks, 0 failed; reference 336. The documentation site still shows 0.2.3 (the release run cancelled main's site build and does not deploy itself): command to the USER.
 - 2026-12-25 00:19Z #340: all ten findings fixed, head 0f52a781 on dev 3a12ea7d, no refits; second look by the same reviewer; R CMD check running with the worker.
 - 2026-12-25 00:30Z #340: second look GO on 0f52a781; five nits with the worker, then the final head and the PR (open-pr.sh 340).
+- 2026-12-25 01:04Z #340 part A final: 43333a9d on dev 3a12ea7d, nits done, R CMD check clean; command for the PR given to the USER (open-pr.sh 340).

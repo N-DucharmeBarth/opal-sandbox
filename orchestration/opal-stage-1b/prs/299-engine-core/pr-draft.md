@@ -144,7 +144,10 @@ The specification allows about 5%, waived for Opakapaka. Gradient times were tak
 
 **Sources.** The population model is that of opal 0.2.0, which Darcy Webber ported from their package `sbt`; the walk over a table of events is opal's own. Stock-recruit curve: Beverton and Holt (1957), with steepness after Mace and Doonan (1988). Bias adjustment: Methot and Taylor (2011). Growth: Schnute (1981), Richards (1959), Maunder et al. (2018), and Stock Synthesis (Methot and Wetzel 2013) for K at age, the plus group and the SD of length. The cap is opal's own; the idea of a smooth hinge on the harvest rate is Kim's (2026). The penalty is `posfun` of AD Model Builder in the smooth form of kaskr/adcomp issue 7. A test uses the catch equation of Baranov (1918). Each file names its sources at the top.
 
-NEWS: none, as nothing changes for users before #301.
+**NEWS** (for the version after 0.2.9001; the new engine itself gets its entry with #301):
+
+> * `opal_setup()` checks natural mortality at every age. It stops when it is 0 at the oldest age, which the plus group cannot be calculated with, or below 0 or not finite at any age. A negative value at a younger age ran before (#299).
+> * `opal_setup()` stops when natural mortality is given by length and an age has almost no fish on the length bins. Such an age got a mortality near 0 instead of the one given, without a message. Extend the length bins, or give natural mortality by age. A model imported from opal 0.2.0 runs as before, with a warning that names the ages and the mortality they get (#299).
 
 Closes #299. Part of #351, whose message and MCMC test are still to come.
 

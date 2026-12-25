@@ -1279,3 +1279,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-25 07:43Z Ready to open, both on dev 62620643: pre-release 0.2.9001 (e8afbd07; NEWS and script read here) and #299 (38afc87e, the tested tree). No conflict between them. Commands to the USER.
 - 2026-12-25 07:48Z USER opened PR 413 (pre-release, e8afbd07) and PR 414 (#299, 38afc87e), posted #410 (false lambda warning), #411 (memory with many random effects), #412 (mortality by length off the grid). Monitor reads both PRs overnight.
 - 2026-12-25 07:53Z USER: the TMB issue sounded too confident; to say honestly that it came up in AI-assisted development with RTMB. Rewritten by Fable as a question, without a patch and without promises; example run again. USER posts.
+- 2026-12-25 08:10Z TMB issue: the USER's own revision taken over, with four small wording edits; it offers a pull request.

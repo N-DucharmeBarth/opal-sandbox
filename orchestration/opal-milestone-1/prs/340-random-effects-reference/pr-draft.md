@@ -48,7 +48,7 @@ Test-time rationale: none needed; the new file takes under 60 s and runs only wi
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (`R CMD check` of this head is running)
+- [ ] `devtools::check()` passes locally (`R CMD check` of 0f52a781 is running; the built package of 43333a9d is the same)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no output changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed (none changed)

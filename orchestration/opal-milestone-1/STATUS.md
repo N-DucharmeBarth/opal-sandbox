@@ -1256,3 +1256,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-25 02:17Z #299: fixes started, final head about 06:30Z if main-into-dev is merged by 04:45Z. #300: all likelihoods written (1a270aa3), equal to 0.2.0 on the four bundled models, review running.
 - 2026-12-25 02:22Z USER opened PR 407 (0.2.4 into dev, 4a95fe00) and PR 408 (#340, 43333a9d), posted #409 (len_mid from the workspace), dispatched the site build of main (run 51708567506). Monitor reads all three.
 - 2026-12-25 02:23Z USER DECISION #300: residuals of random-effect models through TMB's own means, no own sum, and the problem reported to TMB. Sent to 1b; command to post at kaskr/adcomp given.
+- 2026-12-25 02:27Z USER: Gemini reviews the TMB issue first, then Fable for collegiality and flow. Prompt posting-2026-12-24/gemini-prompt-tmb.md; post-tmb.sh is on hold.

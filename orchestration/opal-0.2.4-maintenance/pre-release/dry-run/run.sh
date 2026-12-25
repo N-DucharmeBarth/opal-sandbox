@@ -14,6 +14,7 @@ new 'fork="b"'; r prepare moved
 new 'pr=true' 'checks="fail"'; r merge red
 new 'pr=true' 'fork="b"'; r merge moved
 new 'files={}'; r prepare notext
+printf '# opal 0.2.9001\n\n@TODO@\n' > $D/P2; new "files={\"pr-draft.md\":\"$D/P2\"}"; r prepare unfinished
 printf 'Version: 0.2.9000\n' > $D/D2; new 'pr=true' 'merged=true' "files={\"DESCRIPTION\":\"$D/D2\"}"; r publish wrong-version
 new 'pr=true' 'merged=true' "files={\"DESCRIPTION\":\"$D/DESC\",\"NEWS.md\":\"$D/PR\"}"; r publish bad-notes
 new 'pr=true' 'merged=true' 'ms=[{"number":3,"open_issues":2,"title":"Configuration contract and stage 1a","state":"open"}]'; r publish open-milestone

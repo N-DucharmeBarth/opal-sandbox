@@ -2,7 +2,7 @@
 set -eu
 R=N-DucharmeBarth-NOAA/opal; O=N-DucharmeBarth-NOAA; F=N-DucharmeBarth; V=0.2.9001; B=pre-release-$V; HEAD_SHA=@HEAD@
 SB=repos/N-DucharmeBarth/opal-sandbox/contents/orchestration; BR=claude/opal-0.2.4-orchestrator
-[ "$(gh api user --jq .login | tr -d '\r')" = "$O" ] || { echo "Wrong login. Run: gh auth switch --user $O"; exit 1; }
+[ "$(gh api user --jq .login | tr -d '\r')" = "$O" ] || { echo "Wrong login. Run: gh auth switch --user $O (in a Codespace first: unset GITHUB_TOKEN)"; exit 1; }
 raw() { gh api -H "Accept: application/vnd.github.raw" "$1" | tr -d '\r'; }
 find_pr() { N=$(gh api "repos/$R/pulls?state=all&base=dev&head=$F:$B&per_page=100" --jq '[.[] | select(.state == "open" or .merged_at != null)][0].number // empty' | tr -d '\r'); }
 need_pr() { find_pr; [ -n "$N" ] || { echo "Run 'prepare' first: there is no pull request yet"; exit 1; }; }
@@ -13,6 +13,7 @@ prepare)
   raw "$SB/opal-0.2.4-maintenance/pre-release/pr-draft.md?ref=$BR" > pr-$V.md
   T=$(head -n 1 pr-$V.md | sed 's/^# //'); tail -n +3 pr-$V.md > pr-$V-body.md
   case "$T" in *"$V"*) ;; *) echo "Text of the pull request not downloaded; nothing done"; exit 1;; esac
+  if grep -q '@[A-Z]*@' pr-$V.md; then echo "The text of the pull request is not finished; nothing done"; exit 1; fi
   find_pr
   if [ -z "$N" ]; then gh pr create --repo $R --base dev --head $F:$B --no-maintainer-edit --title "$T" --body-file pr-$V-body.md; find_pr
   elif merged; then echo "PR $N is merged already"

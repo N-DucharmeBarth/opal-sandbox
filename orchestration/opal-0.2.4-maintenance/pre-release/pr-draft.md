@@ -10,7 +10,7 @@ No change to the code in `R/`.
 * **NEWS**: one section for a user who comes from 0.2.4. It says what the pre-release is, what is refused or looks different now, what is new (with an example), what was fixed, and the known problems (#406 first). It was written from the texts of all pull requests merged into `dev` since 0.2.0 and checked against the code.
 * **README**: what a pre-release is, how to install it by its tag, how to go back, and that `main` stays at 0.2.4.
 * **Documentation site**: a published release no longer starts a build. For 0.2.4 that build cancelled the one of the push and did not deploy itself, because its ref is the tag. The push to `dev` or `main` builds the site.
-* **Yellowfin article**: @ARTICLE@
+* **Articles**: two outdated statements corrected (a model year that starts after January does run with annual data; the yellowfin article refines a 0.2.0 model, it does not reproduce it), the start of the chains (#406), and the memory that models with many random effects need.
 
 ## After the merge
 

@@ -5,7 +5,7 @@ Branch `claude/iccat-case-studies-orchestrator`.
 
 | Step | State |
 |---|---|
-| 1. Albacore data audit | tables and checks done; independent review running; then stop for the user |
+| 1. Albacore data audit | done and reviewed; **waiting for the user on item 1 of OPEN-ITEMS** |
 | 2. Albacore SS3 model | not started |
 | 3. Albacore bridge, opal model, vignette | not started |
 | 4. Bigeye, the same steps | not started |
@@ -32,4 +32,6 @@ Branch `claude/iccat-case-studies-orchestrator`.
 ## Log
 
 * 2026-12-25: branch created; albacore data audit
-  (`case-studies/satl-alb/README.md`).
+  (`case-studies/satl-alb/README.md`). Independent review: 0 blocking, 7
+  should-fix, all handled (two verified duplicates in ICCAT's size file).
+* Trial SS3 runs (about 80 s each without Hessian): table in the README.

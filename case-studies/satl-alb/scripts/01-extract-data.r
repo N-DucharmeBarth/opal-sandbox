@@ -26,8 +26,17 @@ lw_b = 3.0973
 # P156 lists Brazil "SU" (surface, GearCode SURF, GearGrp UN) under fleet 3, but
 # its Figure 2 has those catches (1977-1988, 0-143 t) in fleet 5; so do we.
 assign_fleet = function(flag, gear) {
+  # fleet 2: the flags of P156 Table 1, plus the size samples of "Mixed flags
+  # (KR+PA)" (1975-1987), without which P156 Figure 1 cannot be reproduced, and
+  # 19 fish of Venezuela and Liberia
+  f2_ll = c("Japan", "China PR", "EU-España", "EU-Portugal", "USA", "Philippines",
+            "St Vincent and Grenadines", "Vanuatu", "Honduras", "NEI (Flag related)",
+            "Côte d'Ivoire", "Great Britain", "Seychelles", "UK-Sta Helena", "Angola",
+            "Senegal", "Trinidad and Tobago", "Mixed flags (KR+PA)", "Venezuela", "Liberia")
   f3_ll = c("Brazil", "Uruguay", "Namibia", "Panama", "South Africa",
             "Argentina", "Belize", "Cambodia", "Cuba")
+  unknown = setdiff(flag[gear == "LL"], c(f2_ll, f3_ll, "Chinese Taipei", "Korea Rep"))
+  if (length(unknown)) stop("longline flag without a fleet: ", toString(unknown))
   fcase(
     gear == "LL" & flag %in% c("Chinese Taipei", "Korea Rep"), 1L,
     gear == "LL" & flag %in% f3_ll, 3L,
@@ -79,8 +88,16 @@ sz[, fleet := assign_fleet(FlagName, GearGrpCode)]
 # in total, curved fork or gutted weight.
 korea = sz$FreqTypeCode == "WGT" & sz$FlagName == "Korea Rep"
 sz[, len := as.numeric(ClassFrq)]
-sz[korea, len := ((ClassFrq + SzInterval / 2) / lw_a)^(1 / lw_b)]
+sz[korea, len := (ClassFrq / lw_a)^(1 / lw_b)]
 sz = sz[FreqTypeCode %in% c("SFL", "WGT-SFL") | korea]
+
+# South African baitboat fish that ICCAT's file holds twice: 1985-1988 again as
+# gear UN (label 1 cm lower), which goes to fleet 3, and 1994-1999 again in 2 cm
+# classes. P156 kept the first kind (its Figure 5 has small fish in fleet 3 in
+# those years); whether it kept the second cannot be seen.
+sz[, duplicate := FlagName == "South Africa" &
+     ((GearGrpCode == "UN" & YearC %in% 1985:1988) |
+        (GearGrpCode == "BB" & YearC %in% 1994:1999 & SzInterval == 2))]
 
 # "as_authors": the class label is taken as the length, whatever limit it names
 # (this reproduces P156 Figure 4). "class_limits": fish are spread evenly over
@@ -96,7 +113,8 @@ n_part = 10L
 parts = rbindlist(lapply(seq_len(n_part), function(i) {
   x = lower + (i - 0.5) / n_part * sz$SzInterval
   x[is_kg] = ((sz$ClassFrq[is_kg] + (i - 0.5) / n_part * sz$SzInterval[is_kg]) / lw_a)^(1 / lw_b)
-  data.table(fleet = sz$fleet, year = sz$YearC, length_bin = to_bin(x), n = sz$Nr / n_part)
+  data.table(fleet = sz$fleet, year = sz$YearC, length_bin = to_bin(x), n = sz$Nr / n_part,
+             duplicate = sz$duplicate)
 }))
 class_limits = parts[, .(n = sum(n)), by = .(fleet, year, length_bin)]
 
@@ -115,6 +133,9 @@ finish = function(x) {
 comps = merge(finish(as_authors), finish(class_limits)[, .(fleet, year, length_bin, n_class_limits = n)],
               by = c("fleet", "year", "length_bin"))
 setkey(comps, fleet, year, length_bin)
+# corrected data: class limits respected, duplicated fish counted once
+corrected = finish(parts[duplicate == FALSE, .(n = sum(n)), by = .(fleet, year, length_bin)])
+fwrite(corrected, file.path(out_dir, "length-comps-corrected.csv"))
 fwrite(comps, file.path(out_dir, "length-comps.csv"))
 
 # Francis weights implied by "Sum of N adj." in P156 Figure 4 (N input = ln n)

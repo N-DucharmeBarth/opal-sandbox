@@ -6,8 +6,8 @@ Branch `claude/iccat-case-studies-orchestrator`.
 | Step | State |
 |---|---|
 | 1. Albacore data audit | done and reviewed |
-| 2. Albacore SS3 model | done and accepted by the user ("pretty good"); one short further round of tuning |
-| 3. Bigeye data audit and SS3 rebuild | running |
+| 2. Albacore SS3 model | done and accepted by the user ("pretty good"); further round of tuning done, nothing better found |
+| 3. Bigeye data audit and SS3 rebuild | data done and reviewed; rebuild matches the printed results closely, sensitivities running |
 | 4. Bridges to opal, opal models, vignettes: albacore, then bigeye | not started; after step 3 |
 | 5. Close | not started |
 
@@ -48,3 +48,7 @@ Branch `claude/iccat-case-studies-orchestrator`.
   (`case-studies/satl-alb/README.md`). Independent review: 0 blocking, 7
   should-fix, all handled (two verified duplicates in ICCAT's size file).
 * Trial SS3 runs (about 80 s each without Hessian): table in the README.
+* 2026-12-25, bigeye: data extracted; independent review with 2 blockers and 9
+  should-fix, all handled (`prs/atl-bet-data/response.md`). SCRS/2025/085
+  (`CV082050085.pdf`, same folder as SCRS/2025/151) prints how the length samples
+  were screened; with that rule P151 Figures 9 and 11 are matched.

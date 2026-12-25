@@ -180,3 +180,22 @@ Likelihoods of different data cannot be compared with each other.
 Jitter: of 12 runs with start values moved by 10%, 10 return to the same minimum
 and 2 stop 0.05 units above it, with SSB2024/SSBMSY 0.95 and F2024/FMSY 0.91. The
 likelihood is therefore flat enough that status in 2024 is loose by about 0.04.
+
+### A last round of tuning
+
+On 2026-12-25 we tried eight more settings that are not printed, one at a time (runs not
+kept). None brings the model nearer to the printed results as a whole, so the rebuilt model
+stays as it is.
+
+| Change | NLL | What it does |
+|---|---|---|
+| Bias-adjustment ramp recommended by r4ss | 240.5 | nothing visible |
+| Population length bins 2.5 cm | 241.1 | nothing visible |
+| Constant in the compositions 0.01 | 132.8 | only the level of the likelihood |
+| Tail compression 0.001, or off | 241.8, 234.3 | nothing visible |
+| Early deviations from 1955 | 240.3 | SSB/SSBMSY of 1965 2.50, nearer to the printed 2.14 (other runs 2.8-2.9), status in 2024 0.95; but P156 prints 1960 as the first year |
+| Deviations that need not sum to zero | 240.5 | SSB0 111,960 t and MSY 22,871 t, further away |
+| Initial catch of fleet 2 fitted loosely | 240.7 | nothing visible |
+
+In all but the run without the sum-to-zero rule, SSB0 is 118,950-119,850 t, MSY 24,284-24,422 t and
+SSB2024/SSBMSY 0.95-1.00.

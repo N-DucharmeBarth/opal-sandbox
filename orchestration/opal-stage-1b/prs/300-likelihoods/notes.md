@@ -327,3 +327,18 @@ design.
   none is given as less than 4.3.
 * **For #312** (help of `opal_osa()`): Laplace error of an index residual with a `sigma_R` of 0.6 up to 0.2
   (all ages) and 0.3 (recruits), with 1 up to 0.8 and 1.6; 0.2.4 says 0.1 and 1.
+
+## S8: Dirichlet residuals above 1 on two scales (2026-12-25)
+
+This replaces "none is given as less than 4.3" above, which was wrong: 2.38 for 8.66 occurs.
+
+| Cases | Wrong shown, before / now | Blank, before / now | Right ones now blank, by exact size | Time |
+|---|---|---|---|---|
+| 700 ordinary | 0 / 0 | 10 / 11 | one of 1.09 | +44% |
+| 524 aimed at it (two bins, strong effect, 4 to 25 SDs off) | 119 / 0 (smallest 2.77) | 101 / 283 | 63: 2 within 5, 11 within 7, 12 within 9, 38 beyond | +81% |
+| 950 extreme (grid) | 36 / 1 (25.1 for 16.8) | 59 / 120 | 26: 2.35, 4.99, 6.52, 9.53 and 22 beyond 10 | +60% |
+
+The reason is that of any failed integral, since an ordinary value can get it too. The runs were made
+with an earlier text of the reason, which is all that changed after them. Both calculations are given
+the same values before (a test with a residual below 1 between two above 1). The scale is a value in an
+environment of the object, so that no second object is built; each repeat is a new call of RTMB.

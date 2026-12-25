@@ -200,7 +200,7 @@ model 0.19 s).
 `opal_report(x)` gives, on v7, a list with at least: `objective_terms` (weighted, named `recruitment`,
 `initial_recruitment`, `prior`, `penalty`, `index`, `length_composition`, `weight_composition`),
 `spawning_output` and `spawning_output_unfished` (by step), `numbers` (step, age, partition), `harvest_rate`,
-`catch` and `catch_not_taken` (by removal row), `cap` and `largest_harvest_rate` (by removal event, after the
+`catch` and `catch_not_taken` (by removal row), `cap` and `largest_harvest_rate` (by removal event, before the
 cap). The help says that names can change until #303 and #311. `opal_profile()` and
 `opal_data_weights()` read the terms by these names; for v6 today's `lp_*_w`.
 
@@ -211,7 +211,7 @@ cap). The help says that names can change until #303 and #311. `opal_profile()` 
 | `initial_equilibrium` | penalty of the initial removals within `penalty_tolerance` |
 | `harvest_penalty` | sum of the removal events' penalties within `penalty_tolerance` |
 | `population`, `mortality`, `maturity`, `spawning_potential`, `weight`, `selectivity`, `steepness`, `recruitment`, `spawning_output`, `depletion` | the same quantity, over all versions and partitions in use |
-| `harvest` | `largest_harvest_rate` at most 1 |
+| `harvest` | `largest_harvest_rate` at most 1. Before the cap: after it the check could not fail, and 0.2.0 has no cap |
 | `catch_reconstruction` | largest catch not taken over `pmax(1, catch)` within `catch_tolerance` |
 | `catch_observations_valid` | TRUE: setup has refused bad catch |
 
@@ -238,7 +238,7 @@ of their own that both paths call; same errors, same classes.
 | `legacy_creep_order` (message) | `opal_from_legacy()`: an index with creep has rows out of time order; the new engine follows time, 0.2.0 the rows |
 | `setup_prior_random` (error) | default preset, a prior on deviations that are random. Legacy preset: the fit stays; only simulation stops |
 | `fit_catch_not_taken` (warning) | after a fit, more than 1e-6 of a fleet's catch in a removal event is not taken (R53): fleet, step in calendar terms, percent of the catch; the worst five, then how many more |
-| `setup_mortality_length_bins` | just below its limit: enough digits that the two numbers differ |
+| `setup_mortality_length_bins` | just below its limit: enough digits that the mortality given and the one the age class gets differ in the text |
 | a weight sample out of use | needs no `length_weight` any more (only the adapter did) |
 
 * No text on a v7 object advises a call that v7 refuses: `.opal_at_bounds_warning()`, the bias warning and the
@@ -252,7 +252,7 @@ of their own that both paths call; same errors, same classes.
 |---|---|---|
 | **A** `301-one-tape-builder` | section 5, first step | nothing |
 | **B1** `301-object` | `engine =`, object, gate, `.opal_data_of()`, identity, signature, `opal_update()`, save and read, tape, `opal_build()` | A, #300 merged |
-| **B2** `301-fits` | numeric pass, check, diagnose, start diagnosis, fits with phases and random effects, compression, catch not taken | B1 |
+| **B2** `301-fits` | numeric pass, check, diagnose, start diagnosis, fits with phases and random effects, compression, message on catch not taken | B1 |
 | **B3** `301-names` | names, estimates, data weights, compare, `init_from()` | B2 |
 | **C** `301-profiles-mcmc` | profile, jitter, multistart, grid, MCMC; benchmark harness through the new engine, 0.2.0 as reference | B2; beside B3 |
 | **D** `301-messages` | the rest of section 7 | B1; beside B2 |
@@ -280,7 +280,33 @@ Setup stays plain R and is tested without a tape (invariant 3); legacy results s
 something else (5); one place per fact (parameters, tape builder, table of refused functions). Partitions are in
 every check; nothing assumes one removal per step. The object is larger and slower to validate (section 4).
 
-## 11. Open
+## 11. Rulings on the test author's questions
+
+`spec-tests/README.md`, same numbers.
+
+1. A phase keeps the constants of the fit, priors included, as 0.2.0. The row of #281 in ENGINE-SPEC 12 and
+   "phases included" in R9 say otherwise: corrected with B2.
+2. Catchability is centred under both presets until #302.
+3. Until #361 every deviation is in the recruitment density, fixed and shared ones too, as in 0.2.0.
+4. `harvest` reads the rate before the cap (section 6). `catch_observations_valid` is always TRUE; it stays for the
+   same names on both engines.
+5. `fit_catch_not_taken` is in B2, with two significant digits.
+6. Until its part is in, a function of the first table stops with `opal_engine_unsupported`. The gate file
+   comes with C; B1 to B3 test the table as it stands.
+7. `makeadfun_args` is part of the identity: a change drops the fit, as today. The help says so.
+8. For `random` the message names the column `random` of `cfg$parameters`; for `data`, `opal_config()`.
+9. The seven functions of the old class that take an object are refused with the gate's class.
+10. A start that is not finite because the inner optimisation fails is `opal_read_inner_failed`. A changed
+    file is an error without a class of its own, as today.
+11. `engine` is matched exactly.
+12. The identity depends on the order of rows and on `share` labels: a fit then belongs to a table as written.
+    Values do not depend on them.
+13. `cfg$legacy` can go unhashed because what the engine uses of it is in `engine_inputs`.
+14. See section 7.
+15. b in sampling changes with #361, not here.
+16. Forms are shown by their names in the registry (`logistic`, `double_normal`).
+
+## 12. Open
 
 * **For the user:** section 3, when the new engine becomes the default. The work is the same either way
   until #312, but for the texts named there.

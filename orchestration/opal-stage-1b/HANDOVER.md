@@ -63,7 +63,7 @@ Near it, outside the milestone, no date: #406 (starts of `opal_mcmc()`), #365 (s
 
 * Code: `tmp-300-likelihoods` **1a270aa3**, on 50122a44. All distributions in fit, simulation and residuals without random effects; equal to 0.2.0 on the four bundled models (sum 1.3e-16 relative). No full suite yet.
 * Hand-worked tests: `tmp-300-spec-tests-2` **c63f2497** (on 1a270aa3): 99 tests, 737 checks, all pass. To be merged with the fixes, with one sentence for ENGINE-SPEC: only bins of whole-fish samples draw a random number.
-* Independent review: running; result in `prs/300-likelihoods/review.md`. If that file is not there, it has not finished.
+* Independent review done (`prs/300-likelihoods/review.md`): right on 160 random models, except indices that share a catchability version (M1). Fixes and tests under way; the same reviewer checks them.
 * Residuals with random effects (DECISION 2026-12-25): TMB's own means, no sum of our own. Counts and index with today's walk, whose early stops are made visible (`oneStepPredict(trace = , tra = 2)`; blank on any doubt); `discreteSupport` was tried and is 2.4 to 3.2 times slower; Dirichlet with `splineApprox = FALSE`. Being built on `tmp-300-osa-random`. The conditions are in `STATUS.md`. Why: `oneStepPredict()` can give a wrong residual without a message (`issue-draft-tmb-profile-na.md`; the parent prepares the post).
 * Not written: `opal_osa()` itself (expected time, progress, arguments: #312), what needs fits (#301), and texts listed in `prs/300-likelihoods/notes.md`.
 * Then: fixes, reviewer's check, Gemini, rebase after #299, suite, PR.
@@ -126,7 +126,8 @@ For the next orchestrator to propose: relative constant or setup message for the
 |---|---|---|
 | This session | #299 and #300 | Final head and PR text of #299; #300 up to the point agreed; devlog entry; this file up to date |
 | Subagent, worker #299 | `tmp-299-gemini-b` | Fixes, numbers of the 150 starts, mutation count |
-| Subagent, reviewer #300 | 1a270aa3 | `prs/300-likelihoods/review.md` |
+| Subagent, reviewer #300 | - | Check of the fixes |
+| Subagent, test author #300 | `tmp-300-spec-tests-2` | Tests from the review, residuals with random effects |
 | Subagent, worker #300 | `tmp-300-osa-random` | Residuals with random effects |
 | Parent | Milestone 1, dev, posts to TMB and GitHub, monitor of the pull requests | Merge order, refresh of the baselines |
 

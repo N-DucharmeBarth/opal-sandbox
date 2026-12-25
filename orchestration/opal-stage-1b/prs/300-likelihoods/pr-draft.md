@@ -44,7 +44,10 @@ R7 and R57 below are rules of `dev/ENGINE-SPEC.md`: R7 says that one function pe
 * Opakapaka with random effects, all 1,202 composition residuals: none failed and no walk ended early; 1.9 hours beside other runs. In the first 100 the check changes no value, needs the same 1,340 evaluations of the model and takes the same time (288 s, 293 s without).
 * Opakapaka, 20 index values: 1,290 evaluations of the model, 1,443 before; the same values to 3e-6.
 
-**Not run:** the timing cases, Windows, macOS, `R CMD check`, and all index residuals of a full assessment.
+* Full extended suite: 47,507 checks, no failure, 4 skips (the four of `dev`: two fit self-tests, the benchmark baseline and the installed-package check). R CMD check without vignettes: no error or warning, 2 notes that `dev` has too (hidden files, undefined globals).
+* 9,966 outputs of the 0.2.0 engine and the setup are identical to those of #299.
+
+**Not run:** the timing cases, Windows, macOS, and all index residuals of a full assessment.
 
 **Left out, because it needs #301 or fits:** the sentences of the help on Stock Synthesis's `addtocomp` (R54) and the numbers on the Dirichlet's constant; and of the tests in ENGINE-SPEC section 12 those that need fits: rounded against unrounded data on a real model, recovery with fish outside the size range (#380), and the message when theta runs to its bound.
 
@@ -54,7 +57,7 @@ NEWS (for the release that has it):
 
 > * `opal_setup()` stops for a Dirichlet sample with an empty bin when `add_to_comp` is 0 (`opal_setup_dirichlet_zero`): its likelihood is infinite. Set a small constant, or pool the bins with `min_size` and `max_size` (#300).
 
-Closes #300.
+Closes #300. The engine side of #352 and #364 is in here (rules R32 and R31 of `dev/ENGINE-SPEC.md`); they stay open until #301 makes the new engine the one that `opal_obj()` uses.
 
 ## Numerical impact
 

@@ -3,6 +3,7 @@
 After the pre-release 0.2.9001, `dev` gets the version 0.2.9002. No change to the code in `R/`.
 
 * **Version rule**: even last numbers are development versions, odd ones are pre-releases (0.2.9001 was the first, 0.2.9003 would be the next). In DESCRIPTION, NEWS (a new heading), CONTRIBUTING and section 9 of DESIGN.
+* **NEWS**: the two entries of #299 on natural mortality, which `opal_setup()` now refuses in more cases.
 * **`dev/vignettes/bet.qmd` renders again.** It stopped at the plot of the initial catch with "Initial parameters are outside the bounds": two descending selectivity widths, taken from SS3, start below the document's own lower bound (and other bounds were not set yet). They now start at the bound, where `nlminb()` puts them anyway, and the plot comes after the bounds.
 * **Its index residuals come from `opal_osa()`** instead of an own call of `oneStepPredict()`. The 268 residuals differ by at most 0.000007. `opal_osa()` takes 27 s here for the index and all compositions; the own call took 18 s for the index alone and is no longer needed.
 

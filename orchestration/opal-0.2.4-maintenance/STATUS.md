@@ -299,6 +299,7 @@ For the new engine (#300 / the issue): Dirichlet by longer walks until two agree
 * 2026-12-25 07:40Z: DECISION (user, 2026-12-24 Hawaii, by the parent): version of `dev` after the pre-release is **0.2.9002**. Even last numbers are development, odd ones pre-releases (0.2.9003 the next one, if any), then 0.3.0 on `main`. Permanent home: CONTRIBUTING and the version row of DESIGN section 9, by the small PR after the pre-release (with DESCRIPTION, a NEWS heading, and the repair of `dev/vignettes/bet.qmd` with `opal_osa()`), on dev with #299 merged; ready for after the user's break of 24 to 36 hours. The pre-release itself is not touched. 407 and 408 expected tonight.
 * 2026-12-25 07:45Z: 407 and 408 merged, dev is 62620643. **`pre-release-0.2.9001` pushed at e8afbd077efef79beb58185ce82acd042a0b78bb**; differs from the tested trial in NEWS.md only. Release script filled in. Local branch `dev-9002-bet-article` (`/home/user/opal-news`, 20fa0364): the PR after it, test render of bet.qmd running.
 * 2026-12-25: `bet.qmd` renders (6 min); index residuals of `opal_osa()` equal the old ones within 7e-6. PR text drafted: `prs/dev-9002-bet-article/pr-draft.md`. Next: rebase it on dev when the pre-release and #299 are merged, checks, push.
+* 2026-12-25 17:00Z: **0.2.9001 is published** (PR 413, tag v0.2.9001 = c03ff47a, same files as e8afbd07), 0.2.4 stays latest; #299 merged (PR 414). dev is ca85ff29. `dev-9002-bet-article` rebased on it: 86588745 (one conflict in the version row of DESIGN section 9), with the two NEWS entries of #299, compared with the code. Full suite, R CMD check, articles and bet.qmd running. No questions to the user until the evening of 26 December, Hawaii time.
 
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
@@ -308,3 +309,8 @@ For the new engine (#300 / the issue): Dirichlet by longer walks until two agree
 | #358 | 14 | 0 | 6 (and 5 guards dropped) | 3 | 0 |
 | #359 | 40 | 0 | 29 | 11 | 0 |
 | #368 | 15 | 3 (2 bugs) | 7 | 5 | 0 |
+| #369 | 24 | 3 wrong tests (0 bugs) | - | - | 3, the tests were wrong |
+| #380 | 18 | 1 wrong test, because of the brief (0 bugs) | - | - | 1 |
+| #393 | 11 | 0 (pointed out the Dirichlet case alpha < 1) | - | - | 0 |
+
+Blocking findings by the other steps, for comparison: #369 the pre-PR reviewer 1, Gemini 1; #393 Gemini 2 that all others had missed, the reviewer 2 more in the follow-up, second Gemini review 0 (one gap in the tests). "-": not counted.

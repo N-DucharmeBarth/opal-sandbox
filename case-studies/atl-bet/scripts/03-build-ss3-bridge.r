@@ -1,0 +1,98 @@
+# Nicholas Ducharme-Barth
+# 2026/12/25
+# Atlantic bigeye tuna: bridge the rebuilt Stock Synthesis model, one change at a time, to a model that opal can
+# represent. Each step is an SS3 run and changes one thing in the step before it. The models are rebuilt from
+# public sources; they are NOT the ICCAT assessment.
+#
+# Steps:
+#   01-lengths         corrected lengths (class limits respected, duplicated fish counted once)
+#   02-fleet-split     selectivity that changes over time (blocks of fleets 3 and 6, random walk of fleet 8) as
+#                      separate fleets with their own constant selectivity
+#   03-double-normal   double normals instead of cubic splines
+#   04-quarters        each quarter is a time step with ages in quarters and its own recruitment
+#   05-growth          Richards growth from age 0, without SS3's linear part below age 1
+#   06-length-grid     one length grid for population and data, no tail compression, small constant
+#   07-index-start     indices and lengths observed at the start of the quarter
+#   08-catch-pulse     catch taken at once at the start of the quarter
+#   09-age-selectivity selectivity by age, as opal uses it
+#
+# Finished models are skipped unless ATL_BET_RERUN=true. ATL_BET_CORES (default 4) models run at the same time.
+# ATL_BET_STEPS (e.g. "01,02") runs only these steps and does not write the cache.
+#
+# OUTPUTS:
+#   case-studies/atl-bet/model-files/ss3/01-lengths/ ... 09-age-selectivity/
+#   case-studies/atl-bet/vignettes/data/atl-bet-ss3-bridge-cache.rds
+#
+# Copyright (c) 2026 Nicholas Ducharme-Barth
+# GPL-3.0
+
+    source(file.path(this.path::this.proj(), "case-studies", "atl-bet", "scripts", "ss3-model-functions.r"))
+
+#_____________________________________________________________________________
+# Steps
+    # bias adjustment of quarterly deviations [A]: the assessment's years, in steps; the maximum is lower,
+    # because the data say less about one quarter than about a year
+    bias_q = c(step_of(1915, 1), step_of(1978, 1), step_of(2021, 4), step_of(2035, 4), 0.8)
+    changes = list(
+        "01-lengths"         = list(lengths = "n_corrected"),
+        "02-fleet-split"     = list(split = TRUE),
+        "03-double-normal"   = list(dn_all = TRUE),
+        "04-quarters"        = list(quarters = TRUE, bias = bias_q),
+        "05-growth"          = list(growth_from_0 = TRUE),
+        "06-length-grid"     = list(pop_bin = 4, pop_range = c(20, 220), tail = -1, addtocomp = 1e-7),
+        "07-index-start"     = list(index_start = TRUE),
+        "08-catch-pulse"     = list(short_season = 0.01),
+        "09-age-selectivity" = list(sel_age = TRUE, crash_lambda = 1000))
+    steps = Reduce(function(set, change) modifyList(set, change), changes, accumulate = TRUE, ref_set)
+    names(steps) = c("00-rebuild", names(changes))
+    dirs = setNames(file.path(dir_ss3, names(steps)), names(steps))
+
+#_____________________________________________________________________________
+# Run
+    only = strsplit(Sys.getenv("ATL_BET_STEPS"), ",")[[1]]
+    todo = if (length(only)) names(changes)[substr(names(changes), 1, 2) %in% only] else names(changes)
+    out = parallel::mclapply(todo, function(j) try(run_model(dirs[[j]], steps[[j]], hess = TRUE)),
+                             mc.cores = cores, mc.preschedule = FALSE)
+    bad = vapply(out, inherits, NA, "try-error")
+    if (any(bad)) stop(paste(todo[bad], out[bad], collapse = "\n"))
+    if (length(only)) quit("no")
+
+#_____________________________________________________________________________
+# Results by year. In the quarterly steps SSB is that of the first quarter, recruitment the sum of four
+# quarters, F/FMSY the mean of four quarters, and MSY four times the quarterly one
+    get_res = function(j) {
+        r = SS_output(dirs[[j]], covar = TRUE, verbose = FALSE, printstats = FALSE)
+        Q = steps[[j]]$quarters
+        dq = as.data.table(r$derived_quants)[, .(Label, Value, StdDev = as.numeric(StdDev))]
+        v = function(l) dq[match(l, Label), Value]
+        s = function(l) dq[match(l, Label), StdDev]
+        lk = r$likelihoods_used
+        years = 1950:2023
+        first = if (Q) step_of(years, 1L) else years                         # label of the first quarter
+        mean4 = function(l) rowMeans(sapply(0:3, function(q) v(paste0(l, first + q))))
+        nll = as.numeric(sub(".*function value = ([0-9.]+).*", "\\1", readLines(file.path(dirs[[j]], "ss3.par"), n = 1L)))
+        f = if (Q) mean4("F_") else v(paste0("F_", years))
+        p = as.data.table(r$parameters)
+        list(summary = data.table(model = j, nll = nll, survey = lk["Survey", "values"], length = lk["Length_comp", "values"],
+                                  recruitment = lk["Recruitment", "values"], priors = lk["Parm_priors", "values"],
+                                  crash = lk["Crash_Pen", "values"], gradient = r$maximum_gradient_component,
+                                  n_par = r$N_estimated_parameters, ssb0 = v("SSB_Virgin"), ssb0_se = s("SSB_Virgin"),
+                                  ssb2023 = v(paste0("SSB_", first[74])), ssb2023_se = s(paste0("SSB_", first[74])),
+                                  ssb_msy = v("SSB_MSY"), f_fmsy = f[74], msy = v("Dead_Catch_MSY") * if (Q) 4 else 1),
+             series = data.table(model = j, year = years, ssb = v(paste0("SSB_", first)), ssb_se = s(paste0("SSB_", first)),
+                                 ssb_msy = v("SSB_MSY"), f_fmsy = f,
+                                 recruits = if (Q) 4 * mean4("Recr_") else v(paste0("Recr_", years))),
+             cpue = as.data.table(r$cpue)[, .(model = j, index = ifelse(Fleet == 11, "longline", "buoy"), time = Yr, obs = Obs, exp = Exp, se = SE_input)],
+             lendbase = as.data.table(r$lendbase)[, .(obs = sum(Obs * Nsamp_adj) / sum(Nsamp_adj), exp = sum(Exp * Nsamp_adj) / sum(Nsamp_adj)),
+                                                  by = .(fleet = Fleet, bin = Bin)][, model := j],
+             par = p[Phase > 0 & !grepl("RecrDev", Label), .(model = j, label = Label, value = Value, se = as.numeric(Parm_StDev), min = Min, max = Max)])
+    }
+    res = parallel::mclapply(names(steps), get_res, mc.cores = cores)
+    bad = vapply(res, inherits, NA, "try-error")
+    if (any(bad)) stop("reading results failed: ", paste(names(steps)[bad], collapse = "; "), "\n", res[bad][[1]])
+    cache = lapply(setNames(nm = names(res[[1]])), function(k) rbindlist(lapply(res, `[[`, k), fill = TRUE))
+    cache$settings = steps
+    cache$session = list(r4ss = as.character(packageVersion("r4ss")), r = R.version.string, ss3 = "3.30.23.1")
+    saveRDS(cache, file.path(dir_cache, "atl-bet-ss3-bridge-cache.rds"))
+    print(cache$summary, digits = 5)
+    stopifnot(all(cache$summary$gradient < 1e-3))

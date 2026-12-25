@@ -121,7 +121,7 @@ rows as read here.
 | A7 | Which length samples were used | quarters with at least 50 fish (20 in fleet 16) of 20-300 cm, without outliers: CV, skewness and kurtosis within the central 95% of all samples, in the years of P151 Figure 1. Straight fork length or ICCAT's conversion to it. Left out by the authors: Ghana 1996-2008, South African baitboats, Chinese Taipei before 2007, several years of the other longline fleets | P085 p. 3 and Figure 10 print the rule and the limits. The upper limit of the CV is 0.465 here, printed 0.476: P151 Figure 11 shows no sample between 0.467 and 0.474 | low |
 | A8 | Purse seine by school type | fleet 3 free schools only, fleet 2 all sets | P085 Table 2 and P151 Figure 11 | settled |
 | A9 | US rod and reel: fish that were weighed or measured along the curve | weights to length with the length-weight relation (gutted weight x 1.16), curved length as it is | P151 Figure 9 | low |
-| A10 | Knots of the splines, which knot values are estimated and what the others are | see the script | only the estimated values of three knots per fleet are printed | medium |
+| A10 | Knots of the splines, which knot values are estimated and what the others are | see the script | only the estimated values of three knots per fleet are printed. We estimate four of five knot values, the authors three: with the deviations of 2023 and 2024 this is why we have 181 parameters and they have 171 (8 spline fleets + 2) | medium |
 | A11 | Month of the longline index; tail compression, constant added to the compositions, population length bins | see the script | not printed | medium |
 
 "Weight" is our judgement of the effect on the comparison.

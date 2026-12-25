@@ -241,7 +241,13 @@
             "1 #_maxlambdaphase", "1 #_sd_offset", "1 11 1 10 1 #_longline index", "-9999 1 1 1 1",           # [P]
             "0 #_extra SD reporting", "999")
         writeLines(ctl, file.path(dir, "control.ss"))
-        if (!is.null(start_par)) file.copy(start_par, file.path(dir, "ss3.par"), overwrite = TRUE)
+        if (!is.null(start_par)) {
+            # a par file also holds the fixed parameters: without this SS3 would use its M and steepness
+            par = readLines(start_par)
+            par[match("# MGparm[1]:", par) + 1L] = format(set$m)
+            par[match("# SR_parm[2]:", par) + 1L] = format(set$h)
+            writeLines(par, file.path(dir, "ss3.par"))
+        }
         writeLines(c("data.ss", "control.ss", paste(as.integer(!is.null(start_par)), "#_init values from par file"),
             "1 #_detail", "1 #_report detail",
             "0 #_checkup", "0 #_parmtrace", "0 #_cumreport", "0 #_prior_like", "1 #_soft_bounds", "1 #_N_bootstraps",
@@ -316,6 +322,9 @@
         v = function(l) dq[match(l, Label), Value]
         s = function(l) dq[match(l, Label), StdDev]
         p = as.data.table(r$parameters)
+        # the run used the M and steepness asked for
+        stopifnot(isTRUE(all.equal(p[grepl("^NatM", Label), Value], sets[[j]]$m)),
+                  isTRUE(all.equal(p[Label == "SR_BH_steep", Value], sets[[j]]$h)))
         lk = r$likelihoods_used
         yrs = 1950:2023
         list(summary = data.table(model = j, nll = lk["TOTAL", "values"], survey = lk["Survey", "values"],

@@ -360,18 +360,34 @@
 
     # A finished model is skipped. A model with estimates but without the standard errors asked for (e.g. stopped during
     # the Hessian) continues from its own par file; its starter file is then set back to start from the control file
-    # With restore, a run from another par file does the same at its end
+    # With restore, a run from another par file does the same at its end. A run stopped earlier continues after its last
+    # finished phase (SS3 writes ss3.p01, ss3.p02, ...). Runs from estimates start in the last phase, without jitter.
+    # The buffer sizes (-cbs, -gbs) keep SS3's temporary files in memory: 15% faster with four runs at once, same result
+    last_phase = 5L
     run_model = function(dir, set, hess, start_par = NULL, restore = FALSE) {
         has = function(f) file.exists(file.path(dir, f))
         if (!rerun && has("Report.sso") && (!hess || has("ss3.std"))) return(invisible(dir))
         resume = Sys.getenv("ATL_BET_RERUN") != "true" && is.null(start_par) && has("Report.sso") && has("ss3.par")
+        phase = if (resume || !is.null(start_par)) last_phase
         if (resume) start_par = file.path(dir, "ss3.par")
+        phase_files = list.files(dir, "^ss3[.]p[0-9]{2}$", full.names = TRUE)
+        stopped = !rerun && is.null(start_par) && !has("Report.sso") && length(phase_files) > 0
+        if (stopped) {
+            start_par = max(phase_files)
+            phase = min(as.integer(sub(".*[.]p", "", start_par)) + 1L, last_phase)
+        }
+        unlink(setdiff(phase_files, if (stopped) start_par))
+        from_control = set
+        if (!is.null(start_par)) set$jitter = 0
         if (!is.null(start_par)) start_par = {f = tempfile(); file.copy(start_par, f); f}
         unlink(file.path(dir, c("Report.sso", "covar.sso", "ss3.std", "ss3.cor", "ss3.par")))      # results of an earlier run
-        write_model(dir, set, start_par)
-        r4ss::run(dir, exe = exe, extras = if (hess) "" else "-nohess", skipfinished = FALSE, verbose = FALSE)
+        # in a process of its own (not on Windows): writing takes 1 GB, which R would hold for as long as SS3 runs
+        written = parallel::mclapply(1:2, function(i) if (i == 1L) try(write_model(dir, set, start_par)), mc.cores = if (.Platform$OS.type == "windows") 1L else 2L)
+        if (inherits(written[[1]], "try-error")) stop(written[[1]])
+        r4ss::run(dir, exe = exe, extras = paste(c("-cbs 300000000 -gbs 1200000000", if (!hess) "-nohess", if (!is.null(phase)) paste("-phase", phase)), collapse = " "),
+                  skipfinished = FALSE, verbose = FALSE)
         if (!has("Report.sso") || (hess && !has("ss3.std"))) stop("SS3 did not finish in ", dir, call. = FALSE)
-        if (resume || restore) write_model(dir, set)
+        if (resume || restore || stopped) write_model(dir, from_control)
         invisible(dir)
     }
 

@@ -8,7 +8,7 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 3. #299 (PR 414, open): merge when green, after the pre-release
 4. Start the new 1b session (start text from this orchestrator)
 5. Gemini: #300 (prompt to come)
-6. (Done: issues #410, #411, #412.) (Done: TMB issue kaskr/adcomp#428.)
+6. After publishing the pre-release: `post-issue-50.sh` (index residuals; also a line in the notes of 0.2.4 and 0.2.9001). (Done: #410 to #412, TMB issue 428.)
 7. (Decided: dev becomes 0.2.9002; even numbers are development, odd ones pre-releases.) After the break: the small PR with that and the repair of `bet.qmd`
 8. After #299: dispatch the benchmark baseline refresh
 

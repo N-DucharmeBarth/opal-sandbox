@@ -2,6 +2,8 @@
 # Run as N-DucharmeBarth-NOAA. Safe to rerun.
 set -eu
 R=N-DucharmeBarth-NOAA/opal; O=N-DucharmeBarth-NOAA; REF=claude/opal-1b-orchestrator-2
+# On hold until the tests skipped as "on CRAN" have run.
+echo "on hold: I am running more tests on these branches first"; exit 1
 case "${1:-}" in
   409) b=409-len-mid-workspace; sha=bc6ecfb2;;
   301a) b=301-one-tape-builder; sha=03ba3807;;

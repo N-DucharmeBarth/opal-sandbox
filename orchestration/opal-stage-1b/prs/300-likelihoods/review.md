@@ -251,3 +251,5 @@ Tag `v0.2.4`, its own `.opal_osa_composition()` and `.opal_ddirichlet()`. It int
 Scripts: `checks/dirichlet-second-scale.R`, `.txt`. The sets were cut by time, so a repeat on another machine gives other counts. For a few minutes two or three of my processes ran beside the suite, against the instruction; timings from about 13:58 to 14:08 UTC are not reliable.
 
 *Not checked:* the whole path with an opal fit, timings, the full suite, and the worker's own grid.
+
+**9d9b7f6e (the code nit closed):** right. My hand-made zero integrals are blank with the reason in all four combinations; 90 ordinary residuals are unchanged (3e-9, same blanks); test file 32 of 32. One wording: in the specification "SD up to 2 on the logit" is the SD of u; on the logit of the first bin that is about 0.9.

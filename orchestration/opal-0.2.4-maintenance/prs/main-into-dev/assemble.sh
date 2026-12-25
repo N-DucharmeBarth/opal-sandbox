@@ -1,11 +1,7 @@
 # usage: assemble.sh <main commit> <dev commit> ; in /home/user/opal-mtd
 # Trials of 2026-12-24: assemble.sh 58750fe7 c4926d37, 58750fe7 b5d3d735, then 1fe78a25 3a12ea7d
-# On the day of the release replace:
-#   <main commit>: 1fe78a25 is the head of release-0.2.4 and stands for
-#     the release. Give the merge commit of 0.2.4 on upstream/main instead (after
-#     `git fetch upstream`), so that main becomes an ancestor of dev.
-#   <dev commit>: upstream/dev of that day. If it is not 3a12ea7d, rebase
-#     mid-docs-4 and mid-content-4 onto it first and set BASE to it.
+# Final: assemble.sh 9e5a9587 3a12ea7d (0.2.4 on main is 9e5a9587). If dev has moved, rebase
+# mid-docs-4 and mid-content-4 onto it first and set BASE to it.
 # Commits of the release after 1fe78a25 are not in mid-content-4: port them first.
 # 898a3853 is main before 0.2.4 (0.2.3); it stays.
 # This resets the branch checked out in /home/user/opal-mtd (local-main-into-dev).
@@ -29,6 +25,9 @@ h='''# opal 0.2.9000 (development version)
   error that says what to change: a data list that defines no length grid, also
   when its vectors are variables in the workspace (#357), and `-Inf` observed
   catch in a stored object (#338).
+- Length vectors that are missing from a data list are filled from the grid that
+  the list defines, also when there are variables of that name in the workspace.
+  0.2.4 uses the variables, with a warning, so results can differ (#357).
 
 '''
 open('NEWS.md','w').write(h+s)

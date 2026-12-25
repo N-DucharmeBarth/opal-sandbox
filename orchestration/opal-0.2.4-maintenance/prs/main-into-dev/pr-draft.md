@@ -24,7 +24,7 @@ Fixes #393 on `dev`. Refs #338, #347, #349, #356, #357, #358, #359, #369, #380.
 | A profile or grid gives each warning of the start of a fit once, and holds none back with `options(warn = 2)` | #359 |
 | Help: 1/m for shared deviations, `sigma_R`, sample sizes in `simulate()`, the penalty for infeasible catch | #377, #351 |
 
-**Where `dev` stays stricter than `main` on purpose.** `dev` refuses, with an error that says what to change: a data list that defines no length grid, also when its vectors are variables in the workspace (#357), and `-Inf` observed catch in a stored object (#338). The heading of `NEWS.md` says so.
+**Where `dev` stays stricter than `main` on purpose.** `dev` refuses, with an error that says what to change: a data list that defines no length grid, also when its vectors are variables in the workspace (#357), and `-Inf` observed catch in a stored object (#338). Where 0.2.4 uses length vectors from the workspace with a warning, `dev` uses the grid of the data list. The heading of `NEWS.md` says so.
 
 **Conflicts with recent work on `dev`**, resolved so that both sides stay: #379 in `opal_build()`; #298 in the advice of `opal_setup()` on the bias adjustment; the message tables of CONFIG-SPEC. In one place the texts merged without a conflict but the advice of `opal_setup()` would have disappeared: our check of priors needed the data list of the 0.2.0 engine, and #298 gives it the inputs of the new one. A test of `dev` found it; it is fixed and has a test case of its own.
 
@@ -35,7 +35,13 @@ Fixes #393 on `dev`. Refs #338, #347, #349, #356, #357, #358, #359, #369, #380.
 
 ## Verification
 
-@VERIFICATION@
+R 4.6.2, Linux.
+
+- Full suite with `NOT_CRAN=true` and the extended tests: 153 files, 42,361 expectations passed, 0 failed, 13 skipped (at 132939a5; the head differs from it only in `dev/DESIGN.md` and the heading of `NEWS.md`).
+- R CMD check, with tests, without manual and vignettes: @CHECK@
+- One independent review of the merge: go. Every line of `dev`'s code that the merge changes has its reason in 0.2.4, and the tests of #379, #388 and #298 are unchanged and pass. In 700 random configurations `opal_setup()` says the same as `dev`, except that it now gives the advice on the bias adjustment in 36 where a prior has no weight. Residuals of `opal_osa()` are identical to those of 0.2.4 in six fits. No check hides an error that the tests do not cause on purpose.
+- Known, not new here: a data list with a damaged `n_len` and no `len_mid` can still read `len_mid` from the workspace without a message; it gets an issue of its own.
+- Not run: vignettes, benchmark (this pull request runs its smoke comparison), Windows, macOS.
 
 ## Checklist
 

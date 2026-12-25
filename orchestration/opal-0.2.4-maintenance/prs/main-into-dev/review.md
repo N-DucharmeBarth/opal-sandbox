@@ -44,3 +44,57 @@ If ENGINE-SPEC is not to change in this merge, note it for the next change there
 ## Not run
 
 The full suite, R CMD check, `roxygenise()`, vignettes, Windows, and a real MCMC sampler (a mock was used). Checkout: `git archive` copies, installed in my own library. Scripts: `/tmp/claude-0/s/191430816612/scratchpad/r5/m5/` (`m.R` models, `s.R` and `sc.R` configurations, `or.R` oracle, `leg.R` legacy fits, `r.R` repeated warnings, `mu.R` broken code, `gcmp.R` data lists, `nh.R` refusals).
+
+# Review of 132939a5 and of the final merge 6f2a74f9 (against dev 3a12ea7d)
+
+**Verdict: go.** Nothing blocks. 6f2a74f9 is 132939a5 plus one row in DESIGN section 9; the tree of main 9e5a9587 is that of 1fe78a25; the merge commit is 75f6b5e0, with the parents 3a12ea7d and 9e5a9587, below the later commits. No R code of #379, #388 or #298 is lost. N1 and N2 can be fixed after the merge.
+
+## Findings
+
+**N1 (low to medium; on dev before this merge too): one case still reads `len_mid` from the workspace, on dev without a word.** If only `len_mid` is missing and the list cannot give it (`n_len` is text or a factor, or does not agree with the edges), `.opal_fill_length_grid()` returns the list as it is. The model then reads `len_mid` from the workspace. 0.2.4 warns here (`opal_data_length_grid_workspace`); dev and the merge do not.
+
+```r
+i <- opaka_quickstart_inputs(); d <- i$data
+len_mid <- d$len_mid + 3; d$len_mid <- NULL; d$n_len <- as.character(d$n_len)
+opal_build(opal_obj(d, i$parameters, i$map))$build$objective
+# 67666.7322 (right: 67665.4722). 0.2.4: the same number with a warning. dev, merge: no warning
+```
+
+It is rare. But the merge drops the only warning about it. Best on dev: refuse it when `len_mid` is absent, cannot be filled and is a variable in the workspace. Without that variable, leave the list as it is.
+
+**N2 (low; NEWS heading).** The heading is not complete about where dev differs from 0.2.4:
+* A list that *does* define its grid, with other vectors in the workspace, is not refused on dev. It gets the grid of the list. The result can then differ from that of 0.2.4: 67665.4722 on dev, 67587.9596 in 0.2.4 with the vectors 3 cm higher. dev is right, but the heading speaks only of lists that define no grid.
+* dev also refuses `parameters$log_cpue_q` longer than the number of indices (`opal_obj_index_q_length`), and one `makeadfun_args` argument named twice in `opal_obj()`. 0.2.4 accepts both in `opal_obj()`.
+* `model = "baseline"` without a map estimates 294 parameters on dev and 270 in 0.2.4 (dev uses the bundled map). This is on purpose, but it changes results and stands nowhere in the heading.
+
+## The questions
+
+1. **Resolutions: right.**
+   * `opal_build()`: #379's message comes first, then the bounds check, as on dev. The refit of `opal_bias_adjust()` cannot give the message again, because the fit has its map and bounds.
+   * CONFIG-SPEC: every id of dev is there once. `bias_adjust_value` replaces `bias_adjust_below_one`; `fit_object_not_rebuilt` and `makeadfun_args_duplicate` are new. Every id raised in `R/` is in the file.
+   * `test-truncate-tails.R` has the tests of both sides.
+   * **Advice of `opal_setup()`**: 700 random configurations on dev and on the trial (four imports, two native ones, one that only the new engine runs; ramps, values 0 to 1, fixed, shared and random deviations, lambdas 0, 0.5, 1 and 2, priors on a block or on two rows, `prior` lambda 0, `prior_mapped_only`). 54 stop with the same error. Both advise in 85 cases, both are silent in 525. The trial alone advises in 36, all where a prior has no weight on an estimated deviation; dev alone in none. The texts are equal, and so are all other messages. An oracle from the 0.2.0 inputs agrees; its 3 differences are a `random` block without estimated elements, where the advice is right.
+2. **Silent meetings: none found.** In a copy, `.opal_informing()` wrote every error that it hides to a file. 146 test files ran with it and passed (the ones left out are named below). It hid 178 errors, all in `test-informing-checks.R`, which damages data on purpose. None came from the engine's tables.
+3. **OSA: equal to 0.2.4.** Six fits from data lists with random `rdev_y` (three pairs of likelihoods for lengths and weights, with and without an index outlier): optimum, residuals, reasons and summary are identical (tolerance 0). Three of them built through `opal_setup()`: difference 0, same blanks and reasons, names of the configuration. Leaving out `priors` in the `opal_globals()` test is right: `opal_model()` reads it only after `exists("priors", inherits = FALSE)`, so it never meets the function `priors()`.
+4. **Messages on composition samples: nothing twice.** 16 set-ups. A model that 0.2.0 runs has `composition_no_catch` and `setup_truncate_tails`, once each, at setup and not again at the fit. A model that only the new engine runs has `setup_composition_snapshot` and `setup_composition_outside` instead. As on dev, a 0.2.0 model with `"accumulate"` whose samples are all outside the size range gets no message.
+5. **DESIGN, README, CONTRIBUTING: consistent.** The new row on #393 agrees with the code and with the review of the OSA fix (1.34 where 0.5 is exact, at an observation error of 0.02). NEWS: see N2.
+
+**A. Where main and dev differ in `R/`.** I read the differences in the shared files, and ran main's own versions of 33 changed or missing test files against the merge: 33 tests fail. The causes are those in the table, or in four cases dev's own check of the start (another error, and other arguments of the internal function that the tests replace). dev is right in each case, N1 apart.
+
+| Difference | Right on dev |
+|---|---|
+| No grid in the list, also with the vectors in the workspace: error in `opal_obj()`, `opal_update()`, and at the build or the plot of a stored object | dev; tried on all of these |
+| Stored `-Inf` catch: error at build, fit, profile, `opal_read(rebuild = TRUE)` and the conversion of a legacy fit; reports and plots still work | dev; main's warning and `.opal_say_once()` around the builds are not needed |
+| `.opal_build(warn = )` in main, `catch = ` in dev | dev |
+| The object's own data given again to `opal_update()`: dev fills the grid and clears the fit, main keeps it | dev, as its help says |
+| `opal_from_fit()`: dev lets a legacy fit with a doubled `makeadfun_args` name through with a warning and refuses new ones | dev |
+| Composition samples without catch: not repeated at the fit of a configured model | dev; setup has said it |
+| Ways out in the messages: for a direct call and for a configuration, `"multinomial"` for `1` | dev |
+| `.opal_bias_has_prior()` reads the priors directly, main through `.opal_runtime_data()` | dev; same answers in the sweep |
+| Integer codes warn, default `log_cpue_tau`, the -1 catch cells of the bundled data, retry of the attach (`attach_retried` in `opal_compare()`), classed bounds errors | dev; its own work |
+
+**B. dev's lines that the merge removes or changes in `R/`.** I read all of them. Each has its reason in 0.2.4: weightless priors (#359), values above 1/m, the new class name, informing checks that cannot stop a call, one rule for fitted fleets, equivalent model checksums, the rebuilt legacy fit (#356), the OSA port (#393), the text on `-Inf`. All tests of #379, #388 and #298 are dev's, unchanged, and pass on the merge. dev's old versions of the 14 changed test files fail only on the new class name, the new wording and the rounding message of `opal_osa()`, which is now also given with random effects.
+
+## Not run
+
+The full suite, R CMD check, `roxygenise()`, vignettes, Windows, a real MCMC sampler. Left out of the logging run: `test-osa-random-effects.R`, `test-spec-osa-random-effects.R`, `test-spec-349-osa-include.R`, `test-atomic-matmul.R`, `test-opal-phases.R`, `test-reference-harness.R`, the benchmark tests. The libraries were 3a12ea7d, 132939a5 and 9e5a9587; 6f2a74f9 has the `R/` of 132939a5. Scripts: `/tmp/claude-0/s/191430816612/scratchpad/r5/m7/` (`sw.R` and `an.R` advice, `rt.R` tests, `p4.R` messages, `osa.R`, `dv.R`, `nr.R`, `mid.R`).

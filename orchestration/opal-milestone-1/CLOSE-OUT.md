@@ -9,7 +9,7 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 4. Start the new 1b session (start text from this orchestrator)
 5. Gemini: the TMB issue is running (24 December, evening); #300 (prompt to come)
 6. Issues 47, 48, 49: `post-issues-47-48.sh`
-7. Version of dev after the pre-release: 0.2.9001.9000 recommended
+7. (Decided: dev becomes 0.2.9002; even numbers are development, odd ones pre-releases.) After the break: the small PR with that and the repair of `bet.qmd`
 8. After #299: dispatch the benchmark baseline refresh
 
 ## 0.2.4

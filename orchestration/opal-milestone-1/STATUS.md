@@ -1272,3 +1272,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-25 06:35Z #299 ready on the trial merge (a1a4a63f): suite 44914, 0 failed; R CMD check clean; 9966 captures identical. Waits for 407 and 408.
 - 2026-12-25 07:33Z USER plans a holiday break of 24 to 36 hours. List of what waits for them at the top of CLOSE-OUT.md. Nothing is merged, published or posted meanwhile.
 - 2026-12-25 07:35Z USER: Gemini runs on the TMB issue; about an hour of work between tonight and tomorrow morning. Aim: 407, 408 tonight, both PRs opened tonight; pre-release published, #299 merged and the 1b session started in the morning.
+- 2026-12-25 07:37Z USER DECISION: dev becomes 0.2.9002 after the pre-release (even: development, odd: pre-release). Sent to the 0.2.4 orchestrator, for the small PR after the break.

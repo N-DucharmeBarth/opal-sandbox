@@ -1276,3 +1276,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-25 07:41Z TMB issue: Gemini's review in (3 must, 3 should, 4 nits), main points confirmed here, text rewritten (second example removed, guarded warning); Fable reviews tone and flow next. For later: TMB 1.9.27 and RTMB 3.0 are on CRAN, opal's lock file has 1.9.25 and 2.0.
 - 2026-12-25 07:42Z TMB issue: Fable's review of tone in (request as a question, friendly ending, clearer sentence after the example); text final, posting off hold. USER reads and posts; the number goes to 1b.
 - 2026-12-25 07:42Z USER merged PRs 407 and 408; dev 62620643, fork dev synced. 0.2.4 is closed. Pre-release and #299 heads asked for.
+- 2026-12-25 07:43Z Ready to open, both on dev 62620643: pre-release 0.2.9001 (e8afbd07; NEWS and script read here) and #299 (38afc87e, the tested tree). No conflict between them. Commands to the USER.

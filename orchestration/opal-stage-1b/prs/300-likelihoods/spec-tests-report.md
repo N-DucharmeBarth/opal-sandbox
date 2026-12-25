@@ -431,4 +431,5 @@ values within 1e-5 (six cases, one value), with 0.1 within 0.002.
 
 On d0f77be0: 27 expectations fail (one value 11 of 21, pairs 7 of 41, all in the first
 value, stock 9 of 25), e.g. 2.57 for 0, 4.97 for 1 and 6.51 for 4 at SD 0.02. The
-repair was not looked at. The four tests take about 4 minutes.
+repair was not looked at. The ordinary suite has one value (0 and 1) and the stock (0) at SD
+0.02, about 10 s; the rest is behind `OPAL_EXTENDED_TESTS`, 40 s with everything.

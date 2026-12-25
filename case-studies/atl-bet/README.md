@@ -8,7 +8,8 @@ management advice. The advice is ICCAT's, in the reports cited below.
 
 Status: data extracted, checked against the reports and independently reviewed
 (`orchestration/iccat-case-studies/prs/atl-bet-data/review.md`; what we did with
-each finding is in `response.md` next to it). SS3 rebuild in progress.
+each finding is in `response.md` next to it). SS3
+reference case rebuilt and compared with the printed results.
 
 ## Sources
 
@@ -31,6 +32,9 @@ downloads the data files and checks that they are the same versions.
 |---|---|
 | `scripts/00-download-iccat.r` | Downloads CATDIS and T2SZ to a folder outside the repository |
 | `scripts/01-extract-data.r` | Makes the tables below and checks them against the reports |
+| `scripts/02-build-ss3-rebuild.r` | Writes and runs the rebuilt SS3 model, 14 sensitivities and 8 jitter runs |
+| `model-files/ss3/00-rebuild/` | SS3 inputs and outputs of the rebuilt reference case |
+| `vignettes/data/atl-bet-ss3-rebuild-cache.rds` | Results of all runs |
 | `model-files/reference/iccat/catch-by-fleet.csv` | Catch (t) by year, quarter and fleet |
 | `model-files/reference/iccat/length-comps.csv` | Fish measured by fleet, year, quarter and 4 cm bin: `n` as the authors have them, `n_corrected` corrected (A1 and "Data that ICCAT's file holds twice") |
 | `model-files/reference/iccat/length-comp-weights.csv` | Francis weights (A6) |
@@ -106,6 +110,80 @@ printed: 0.93 in 1974, 0.987 (rounded) from 1978 to 2021 and 0.915 in 2022.
 `results-scrs151-table6.csv` keeps the values as printed; the comparison uses the
 rows as read here.
 
+## The rebuilt model against the printed results
+
+| | Rebuilt | Printed (P151 Tables 5-6) |
+|---|---|---|
+| ln R0 (SE) | 10.757 (0.021) | 10.73 (0.018) |
+| Virgin SSB, 1000 t (SE) | 1,343 (28) | 1,310 (26) |
+| SSB 1990 / 2011 / 2023, 1000 t | 858 / 345 / 528 | 818 / 335 / 527 |
+| F/FMSY 1999 / 2011 / 2023 | 1.157 / 0.910 / 0.486 | 1.176 / 0.911 / 0.484 |
+| ln catchability of the longline index; step in 1979 | -8.143; -0.073 | -8.14; -0.07 |
+| SSB2023/SSBMSY; MSY (t) | 1.37; 93,330 | not printed for this model |
+| Negative log-likelihood | 3,919.6 | 4,225.4 |
+
+* **SSB** is 3.2% higher on average, at most 6.5% (1997), and inside the printed 95%
+  interval in all 74 years.
+* **F/FMSY** differs by 0.9% on average since 1970, at most 2.3%. The values of 2012-2013
+  are read from P151 Figure 12.
+* **Recruitment** differs by 3.6% on average, correlation 0.97.
+* **Parameters:** of the 38 estimates of P151 Table 5 that can be compared (no prior, not a
+  spline), 30 are within one printed SE and 36 within two; the largest difference is 2.3 SE
+  (length at peak selectivity, fleet 19: 135.8 against 133.6 cm). Parameters with a prior
+  are left out, because the centre of our priors is the printed estimate. The splines
+  cannot be compared one by one (A10).
+
+What still differs:
+
+* **Total likelihood, 306 units lower.** Its level depends on settings that are not printed:
+  tail compression alone moves it by 120 units and the constant added to the compositions
+  by 401, and neither moves SSB0 by more than 1.3%. We have not matched the level.
+* **SSB0 and ln R0, 2.5% higher**, 1.3 and 1.5 printed SE. None of the settings we tried
+  removes it; the cause is not known.
+* **181 parameters, not 171** (A10).
+
+### Runs of the paper with one change (P151 Table 1)
+
+Change in the negative log-likelihood from the reference case. Our Francis weights stay
+those of the reference case.
+
+| Run | Rebuilt | Printed |
+|---|---|---|
+| M 0.22 | +173.6 | +182.6 |
+| M 0.26 | +70.7 | +72.5 |
+| M 0.40 | -15.1 | -5.4 |
+| M 0.48 | +9.0 | +42.4 |
+| Steepness 0.7 | +1.9 | +1.3 |
+| Steepness 0.9 | -0.5 | +0.0 |
+| Purse seine index instead of the buoy index | -15.1 | -11.5 |
+
+The order of the M runs is the same, but at high M our likelihood rises less. The runs
+with M of 0.40 and 0.48 have implausibly large stocks and low F; do not use them.
+
+### Settings that are not printed, one at a time
+
+| Change | NLL | SSB0 (1000 t) | SSB2023/SSBMSY | F2023/FMSY | Mean difference in F/FMSY |
+|---|---|---|---|---|---|
+| Rebuilt model | 3,919.6 | 1,343 | 1.37 | 0.486 | 0.9% |
+| Longline index in month 1, not 7 | 3,917.0 | 1,348 | 1.42 | 0.470 | 0.9% |
+| Longline index in weight, not numbers | 3,914.4 | 1,333 | 1.44 | 0.470 | 2.5% |
+| Tail compression off | 4,039.7 | 1,345 | 1.38 | 0.481 | 1.4% |
+| Constant 0.001, not 0.0001 | 3,519.0 | 1,360 | 1.37 | 0.491 | 0.9% |
+| Population length bins 4 cm, not 2 | 3,903.3 | 1,343 | 1.36 | 0.491 | 0.8% |
+| Random walk of fleet 8 in peak and right slope | 3,942.3 | 1,341 | 1.37 | 0.478 | 2.3% |
+| Corrected lengths (A1): the first bridge step | 3,851.5 | 1,348 | 1.37 | 0.487 | 1.3% |
+
+Likelihoods of different data or constants cannot be compared with each other. The index in
+weight fits slightly better here, but gives a catchability of -12.19 where the paper prints
+-8.14: the authors used numbers.
+
+Jitter: of 8 runs with start values moved by 10%, 4 return to the same minimum and 4 fail
+(likelihoods above 20,000, no convergence). No run finds a better minimum.
+
+The report SS3 writes after a Hessian run has slightly different weights at age from the
+one without (same estimates; total likelihood 2.9 units lower, SSB0 0.05% higher). We do
+not know why. Likelihoods here are the minimised values from the par files.
+
 ## Assumptions
 
 | # | Not printed, or in conflict | What we use | Reason | Weight |
@@ -146,6 +224,7 @@ small, because the sample size is ln(n). Weights and lengths of the same fish
 ```
 scripts/00-download-iccat.r   # ICCAT_RAW sets the folder (default: the R user cache)
 scripts/01-extract-data.r
+scripts/02-build-ss3-rebuild.r  # about 2.5 h on 4 cores; ATL_BET_RERUN=true reruns finished models
 ```
 
 ## Credits

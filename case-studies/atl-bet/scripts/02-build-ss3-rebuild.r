@@ -327,7 +327,10 @@
                   isTRUE(all.equal(p[Label == "SR_BH_steep", Value], sets[[j]]$h)))
         lk = r$likelihoods_used
         yrs = 1950:2023
-        list(summary = data.table(model = j, nll = lk["TOTAL", "values"], survey = lk["Survey", "values"],
+        # nll: the minimised value, from the par file. The report written after a Hessian has slightly
+        # other weights at age (same estimates; 2.9 units, SSB0 0.05%), so its total is not comparable
+        nll = as.numeric(sub(".*function value = ([0-9.]+).*", "\\1", readLines(file.path(dirs[[j]], "ss3.par"), n = 1L)))
+        list(summary = data.table(model = j, nll = nll, nll_report = lk["TOTAL", "values"], survey = lk["Survey", "values"],
                                   length = lk["Length_comp", "values"], recruitment = lk["Recruitment", "values"],
                                   priors = lk["Parm_priors", "values"], gradient = r$maximum_gradient_component,
                                   ln_r0 = p[Label == "SR_LN(R0)", Value], ln_r0_se = p[Label == "SR_LN(R0)", as.numeric(Parm_StDev)],

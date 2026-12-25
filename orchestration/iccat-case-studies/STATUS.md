@@ -7,7 +7,7 @@ Branch `claude/iccat-case-studies-orchestrator`.
 |---|---|
 | 1. Albacore data audit | done and reviewed |
 | 2. Albacore SS3 model | done and accepted by the user ("pretty good"); further round of tuning done, nothing better found |
-| 3. Bigeye data audit and SS3 rebuild | data done and reviewed; rebuild matches the printed results closely, sensitivities running |
+| 3. Bigeye data audit and SS3 rebuild | done; waits for the user: is it close enough? |
 | 4. Bridges to opal, opal models, vignettes: albacore, then bigeye | not started; after step 3 |
 | 5. Close | not started |
 
@@ -52,3 +52,6 @@ Branch `claude/iccat-case-studies-orchestrator`.
   should-fix, all handled (`prs/atl-bet-data/response.md`). SCRS/2025/085
   (`CV082050085.pdf`, same folder as SCRS/2025/151) prints how the length samples
   were screened; with that rule P151 Figures 9 and 11 are matched.
+* 2026-12-25, bigeye rebuilt: SSB within 3.2% on average, F/FMSY within 0.9%; table in
+  `case-studies/atl-bet/README.md`. The first M and steepness runs were invalid (the par
+  file they started from holds the fixed parameters too) and were rerun.

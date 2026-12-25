@@ -27,7 +27,7 @@ R7 and R57 below are rules of `dev/ENGINE-SPEC.md`: R7 says that one function pe
 * **A failed evaluation gives a blank residual with a reason, never a number.** TMB 1.9.25 can end an integral early where the model has no finite value, without a warning (reported to TMB: https://github.com/kaskr/adcomp/issues/428). opal reads what `tmbprofile()` prints and blanks the residual. This is a workaround until TMB warns. If an installed TMB prints something else, the warning `osa_steps_unreadable` says so, and there are then no index and count residuals with random effects.
 * Not seen: an inner optimisation that ends in a wrong but finite minimum.
 * With a `sigma_R` of 1 the Laplace density of an index of recruits can jump. The residual then depends on the steps, or an evaluation fails, and it is blank, also for ordinary values. In small models with 12 years this was 8 of 144, and none for an index of all ages or with a `sigma_R` of 0.6. In very short series (3 or 6 years, no recruitment carried over) it was 20 of 28, and 5 of 28 with 0.6.
-* A Dirichlet residual that is beyond 10 when exact can be finite and wrong with a concentration of 500 or more and a random effect (4.4 where 10.8 is exact). In 950 extreme cases 40 were, none below 4.3 in size, so they still show as outliers.
+* A Dirichlet residual of a far outlier can also be finite and wrong, with a high concentration and a strong random effect: 2.4 where 8.7 is exact. Every Dirichlet residual above 1 in size is therefore calculated a second time on another scale, and is blank with a reason if the two differ by more than 0.01. The price: some right values are blank too, nearly all of them beyond 4, and the Dirichlet residuals take about half as long again.
 
 **Setup**
 
@@ -40,7 +40,7 @@ R7 and R57 below are rules of `dev/ENGINE-SPEC.md`: R7 says that one function pe
 * Objective of the four bundled models against 0.2.0 under the legacy preset; values worked by hand; tests by a separate author from the specification (`test-spec-300-likelihoods.R`).
 * Index residuals against integration: 400 values with a curved mean, error at most 0.03, all of it the Laplace approximation (before: above 0.5 in 7); 500 random values with outliers up to 60 SDs, at most 0.11, none blank below 30.
 * Index residuals of small opal models with a `sigma_R` of 0.6 and 1, 576 values: within 0.08 of the Laplace density integrated on a finer grid.
-* Dirichlet residuals, 700 random values with concentrations from 2 to 1e7 and exact values between -4 and 7: within 0.015 of integration, 10 blank, all with a concentration above 1e4.
+* Dirichlet residuals, 700 random values with concentrations from 2 to 1e7 and exact values between -4 and 7: within 0.015 of integration, 11 blank. In 1,474 extreme cases one wrong value is still shown (25.1 where 16.8 is exact), 155 before the second calculation; 89 right ones are newly blank, one of them below 3.
 * Opakapaka with random effects, all 1,202 composition residuals: none failed and no walk ended early; 1.9 hours beside other runs. In the first 100 the check changes no value, needs the same 1,340 evaluations of the model and takes the same time (288 s, 293 s without).
 * Opakapaka, 20 index values: 1,290 evaluations of the model, 1,443 before; the same values to 3e-6.
 

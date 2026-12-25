@@ -217,7 +217,7 @@ Tag `v0.2.4`, its own `.opal_osa_composition()` and `.opal_ddirichlet()`. It int
 
 * **None of the wrong ones is marked**; 0.2.4 warns of blanks only. All are too large, with the right sign, except that far ones (beyond 12) can be too small. So the danger is a false outlier, not a hidden one as in S8.
 * **Exact size below 5, random effect known:** 0 of 698 wrong at theta up to 1e6; 36 of 101 at 1e6 to 1e7 (4 more blank); 97 of 108 above 1e7. With an expected share of 0.5 (the narrowest), the first errors are at 1e6: 4 SDs shown as 4.5. At 1e7, 1 SD is shown as 3.4. At 5.6e5 only 7 SDs is wrong (by 0.44).
-* **With a real random effect on the bin (SD of the logit 0.017 and more) ordinary residuals were never wrong:** 0 of 693 within 5. It widens the peak.
+* **With a real random effect on the bin (SD of the logit 0.017 and more) ordinary residuals were never wrong:** 0 of 693 within 5, 24 of them blank. It widens the peak.
 * **Whole path, `opal_osa()` of the small opal fit in 0.2.4's tests** (recruitment SD 1e-4, 92 ordinary residuals each): all right at theta 1e3, 1e5 and 1e6; 2 blank at 3e6; at 1e7 26 blank and 10 wrong (1.23 shown as 2.36, 2.24 as 3.49).
 * **Who meets it:** theta is the sample size times `exp(log_lf_tau)` (or `log_wf_tau`). At a tau of 0 it needs a sample size of a million. The bound of `log_lf_tau` (9) allows 8,100 times the sample size, so a tau that runs to its bound is enough with 125 fish.
 * **Example with RTMB alone:** `checks/dirichlet-024-example.R`, run in a fresh session: theta 1e6, exact -5.00, shown -5.50; theta 1e7, exact -3.00, shown -5.43; theta 1e4, both 3.02.

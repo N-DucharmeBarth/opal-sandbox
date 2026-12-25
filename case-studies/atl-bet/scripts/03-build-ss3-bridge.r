@@ -8,21 +8,26 @@
 #   01-lengths         corrected lengths (class limits respected, duplicated fish counted once)
 #   02-fleet-split     selectivity that changes over time (blocks of fleets 3 and 6, random walk of fleet 8) as
 #                      separate fleets with their own constant selectivity
-#   03-double-normal   double normals instead of cubic splines
+#   03-double-normal   double normals instead of cubic splines, all scaled to their end levels as in opal
 #   04-quarters        each quarter is a time step with ages in quarters and its own recruitment
 #   05-growth          Richards growth from age 0, without SS3's linear part below age 1
 #   06-length-grid     one length grid for population and data, no tail compression, small constant
-#   07-index-start     indices and lengths observed at the start of the quarter
+#   07-index-start     indices and lengths observed at the start of the quarter; without the 10 length samples (of
+#                      1,790) from quarters in which their fleet has no catch, which opal cannot predict
 #   08-catch-pulse     catch taken at once at the start of the quarter; SS3's penalty on leaving out catch is
 #                      weighted by 1000, because opal always takes the whole catch
 #   09-age-selectivity selectivity by age, as opal uses it
 #
-# Finished models are skipped unless ATL_BET_RERUN=true. ATL_BET_CORES (default 4) models run at the same time.
-# ATL_BET_STEPS (e.g. "01,02") runs only these steps and does not write the cache.
+# From step 03 on the models have local solutions. Each is fitted without standard errors from its control file, from
+# random starts (SS3's jitter, 0.1) and, with the same parameters, from the solutions of the steps before and after it.
+# The best solution is run again with standard errors. Hours of computing; what is finished is skipped, so the
+# script can be stopped and started again (ATL_BET_WORK: a folder for the runs from the different starts).
+# ATL_BET_RERUN=true starts anew. ATL_BET_CORES (default 4) models run at the same time.
 #
 # OUTPUTS:
 #   case-studies/atl-bet/model-files/ss3/01-lengths/ ... 09-age-selectivity/
 #   case-studies/atl-bet/vignettes/data/atl-bet-ss3-bridge-cache.rds
+#   case-studies/atl-bet/vignettes/data/atl-bet-ss3-bridge-starts.rds   all starts
 #
 # Copyright (c) 2026 Nicholas Ducharme-Barth
 # GPL-3.0
@@ -41,7 +46,7 @@
         "04-quarters"        = list(quarters = TRUE, bias = bias_q),
         "05-growth"          = list(growth_from_0 = TRUE),
         "06-length-grid"     = list(pop_bin = 4, pop_range = c(20, 220), tail = -1, addtocomp = 1e-7),
-        "07-index-start"     = list(index_start = TRUE),
+        "07-index-start"     = list(index_start = TRUE, drop_no_catch = TRUE),
         "08-catch-pulse"     = list(short_season = 0.01, crash_lambda = 1000),
         "09-age-selectivity" = list(sel_age = TRUE))
     steps = Reduce(function(set, change) modifyList(set, change), changes, accumulate = TRUE, ref_set)
@@ -50,13 +55,51 @@
 
 #_____________________________________________________________________________
 # Run
-    only = strsplit(Sys.getenv("ATL_BET_STEPS"), ",")[[1]]
-    todo = if (length(only)) names(changes)[substr(names(changes), 1, 2) %in% only] else names(changes)
-    out = parallel::mclapply(todo, function(j) try(run_model(dirs[[j]], steps[[j]], hess = TRUE)),
-                             mc.cores = cores, mc.preschedule = FALSE)
-    bad = vapply(out, inherits, NA, "try-error")
-    if (any(bad)) stop(paste(todo[bad], out[bad], collapse = "\n"))
-    if (length(only)) quit("no")
+    each = function(x, f) {                                            # in parallel; stops on errors
+        out = parallel::mclapply(x, function(i) try(f(i)), mc.cores = cores, mc.preschedule = FALSE)
+        bad = vapply(out, inherits, NA, "try-error")
+        if (any(bad)) stop(paste(out[bad], collapse = "\n"))
+        out
+    }
+    nll_of = function(dir) as.numeric(sub(".*function value = ([0-9.]+).*", "\\1", readLines(file.path(dir, "ss3.par"), n = 1L)))
+    each(names(steps)[2:3], function(j) run_model(dirs[[j]], steps[[j]], hess = TRUE))
+
+    work = Sys.getenv("ATL_BET_WORK", file.path(tempdir(), "starts"))
+    file_starts = file.path(dir_cache, "atl-bet-ss3-bridge-starts.rds")
+    multi = names(steps)[4:10]                                         # steps with several starts
+    if (rerun || !file.exists(file_starts)) {
+        fit = function(x) {
+            if (grepl("jitter", x$start)) Sys.sleep(2 * as.integer(sub("jitter ", "", x$start)))    # seeded by the clock, in seconds
+            set = steps[[x$step]]
+            if (grepl("jitter", x$start)) set$jitter = 0.1
+            tryCatch(run_model(x$dir, set, hess = FALSE, start_par = if (!is.na(x$par)) x$par), error = function(e) message(conditionMessage(e)))
+            if (!file.exists(file.path(x$dir, "Report.sso"))) return(data.table(step = x$step, start = x$start, dir = x$dir, nll = NA_real_))
+            r = SS_output(x$dir, covar = FALSE, verbose = FALSE, printstats = FALSE)
+            v = function(l) r$derived_quants$Value[match(l, r$derived_quants$Label)]
+            data.table(step = x$step, start = x$start, dir = x$dir, nll = nll_of(x$dir), gradient = r$maximum_gradient_component,
+                       ssb0 = v("SSB_Virgin"), ssb2023 = v(if (set$quarters) paste0("SSB_", step_of(2023, 1)) else "SSB_2023"),
+                       crash = r$likelihoods_used["Crash_Pen", "values"], least_taken = as.data.table(r$catch)[Obs > 0, min(Exp / Obs)])
+        }
+        job = function(step, start, par = NA) list(step = step, start = start, par = par, dir = file.path(work, step, gsub(" ", "-", start)))
+        first = unlist(lapply(multi, function(j) lapply(c("control file", paste("jitter", seq_len(if (j == multi[7]) 5 else 2))),
+                                                        function(k) job(j, k))), recursive = FALSE)
+        starts = rbindlist(each(first, fit), fill = TRUE)
+        best = function(j) starts[step == j][which.min(nll)]
+        same = multi[2:6]                                              # steps 04-08 have the same parameters
+        second = unlist(lapply(seq_along(same), function(i) lapply(setdiff(c(i - 1L, i + 1L), c(0L, length(same) + 1L)), function(k)
+            job(same[i], paste("solution of", same[k]), file.path(best(same[k])$dir, "ss3.par")))), recursive = FALSE)
+        starts = rbind(starts, rbindlist(each(second, fit), fill = TRUE), fill = TRUE)
+        print(starts[order(step, nll), !"dir"])
+        each(multi, function(j) {
+            d = dirs[[j]]
+            if (!file.exists(file.path(d, "ss3.std")) || abs(nll_of(d) - best(j)$nll) > 0.01) {
+                unlink(file.path(d, "ss3.std"))
+                run_model(d, steps[[j]], hess = TRUE, start_par = file.path(best(j)$dir, "ss3.par"), restore = TRUE)
+            }
+            if (abs(nll_of(d) - best(j)$nll) > 0.01) stop(j, ": the run with standard errors is at another solution")
+        })
+        saveRDS(starts[, !"dir"], file_starts)
+    }
 
 #_____________________________________________________________________________
 # Results by year. In the quarterly steps SSB is that of the first quarter, recruitment the sum of four
@@ -93,6 +136,7 @@
     if (any(bad)) stop("reading results failed: ", paste(names(steps)[bad], collapse = "; "), "\n", res[bad][[1]])
     cache = lapply(setNames(nm = names(res[[1]])), function(k) rbindlist(lapply(res, `[[`, k), fill = TRUE))
     cache$settings = steps
+    cache$starts = readRDS(file_starts)
     cache$session = list(r4ss = as.character(packageVersion("r4ss")), r = R.version.string, ss3 = "3.30.23.1")
     saveRDS(cache, file.path(dir_cache, "atl-bet-ss3-bridge-cache.rds"))
     print(cache$summary, digits = 5)

@@ -23,7 +23,7 @@
     dir_ss3   = file.path(dir_case, "model-files", "ss3")
     dir_cache = file.path(dir_case, "vignettes", "data")
     for (d in c(dir_ss3, dir_cache)) dir.create(d, recursive = TRUE, showWarnings = FALSE)
-    rerun = identical(Sys.getenv("ATL_BET_RERUN"), "true")
+    rerun = Sys.getenv("ATL_BET_RERUN") %in% c("true", "par")            # "par": from the model's own par file
     cores = as.integer(Sys.getenv("ATL_BET_CORES", "4"))
     exe_src = file.path(proj_dir, "executables", "stock-synthesis", "3.30.23.1",
                         if (.Platform$OS.type == "windows") "ss3_win.exe" else "ss3_linux")
@@ -76,6 +76,7 @@
         quarters = FALSE,                    # TRUE: each quarter is a time step with its own recruitment
         growth_from_0 = FALSE,               # TRUE: Richards curve from age 0, without SS3's linear part
         pop_range = c(10, 230),              # [A] cm
+        drop_no_catch = FALSE,               # TRUE: without length samples of quarters in which the fleet has no catch
         index_start = FALSE,                 # TRUE (quarters only): index and lengths at the start of the step
         short_season = 0,                    # months (quarters only); > 0: all catch in a first season of this length
         sel_age  = FALSE,                    # TRUE: selectivity by age (same forms) instead of by length
@@ -98,6 +99,10 @@
     }
     printed = function(fleet) table5[grepl(sprintf("(%d)", fleet), parameter, fixed = TRUE) & !grepl("BLK|LnQ", parameter)]
 
+    # A level at the first or last bin that is not estimated: SS3's -999 (the curve is not scaled to it) or, in the
+    # bridge, a value next to 0, because opal always scales the curve to its end levels
+    end_level = function(set, name) if (set$dn_all) par(-20, 9, -15, -4, name) else par(-999, 9, -999, -4, name)
+
     # Double normal. Priors where P151 Table 5 has them: mean = the printed
     # estimate, SD = 10% of it (as in Table 12 of the 2021 report) [D]
     double_normal = function(f, set, parent = f) {
@@ -111,23 +116,23 @@
         }
         c(one("peak", "peak", 25, 190, 2), one("top_logit", "top", -20, 4, 3),
           one("ascend", "ascend", -1, 10, 3), one("descend", "descend", -1, 12, 4),
-          par(-999, 9, -999, -4, "start"), par(-999, 9, -999, -4, "end"))
+          end_level(set, "start"), end_level(set, "end"))
     }
     # double normal in place of a spline [A]: starts at the most common length; the right end is estimated,
     # because the splines are flat and above 0 there
-    double_normal_free = function(f, len) {
+    double_normal_free = function(f, len, set) {
         x = len[fleet == f, .(w = sum(n / n_fish * log(n_fish))), keyby = length_bin]
         c(par(25, 190, x[which.max(w), length_bin] + 2, 2, paste0("peak_F", f)), par(-20, 4, -4, 3, paste0("top_F", f), -4, 2),
           par(-1, 10, 5, 3, paste0("ascend_F", f)), par(-1, 12, 6, 4, paste0("descend_F", f)),
-          par(-999, 9, -999, -4, "start"), par(-9, 9, -2, 4, paste0("end_F", f), -2, 2))
+          end_level(set, "start"), par(-9, 9, -2, 4, paste0("end_F", f), -2, 2))
     }
     # selectivity by age, in quarters [A]: starts from the mean length of the samples
-    double_normal_age = function(f, len) {
+    double_normal_age = function(f, len, set) {
         x = len[fleet == f, .(w = sum(n / n_fish * log(n_fish))), keyby = length_bin]
         peak = age_at(x[, sum(w * (length_bin + 2)) / sum(w)])
         c(par(1, 40, peak, 2, paste0("Age_peak_F", f)), par(-20, 4, -8, -3, paste0("Age_top_F", f)),
           par(-1, 8, 2, 3, paste0("Age_ascend_F", f)), par(-1, 8, 3, 4, paste0("Age_descend_F", f)),
-          par(-999, 9, -999, -4, "start"), par(-9, 9, -2, 4, paste0("Age_end_F", f), -2, 2))
+          end_level(set, "start"), par(-9, 9, -2, 4, paste0("Age_end_F", f), -2, 2))
     }
     logistic_age = function(f) c(par(1, 40, 14, 2, paste0("Age_L50_F", f)), par(0.1, 30, 4, 3, paste0("Age_width_F", f)))
     # growth: Richards curve through 57.6 cm at age 1 [P], and its value at age 0
@@ -177,7 +182,7 @@
             is_log = parent %in% f_logistic
             return(c("#_size selectivity", rep("0 0 0 0", nf + 1), "#_age selectivity: 20 double normal, 12 logistic, 15 like another fleet",
                 ifelse(parent == 21, "15 0 0 18", ifelse(is_log, "12 0 0 0", "20 0 0 0")), "15 0 0 4",
-                unlist(lapply(setdiff(seq_len(nf), 21), function(f) if (is_log[f]) logistic_age(f) else double_normal_age(f, full)))))
+                unlist(lapply(setdiff(seq_len(nf), 21), function(f) if (is_log[f]) logistic_age(f) else double_normal_age(f, full, set)))))
         }
         is_spline = parent %in% f_spline & !set$dn_all
         is_free = parent %in% f_spline & set$dn_all
@@ -188,7 +193,7 @@
           unlist(lapply(seq_len(nf + 1), function(f) {
               if (f > nf || f == 21) rep(par(-1, 60, -1, -3, "mirror"), 2)
               else if (is_spline[f]) spline(f, full, block = if (set$split) 0 else c("3" = 1, "6" = 2)[as.character(f)] |> (\(b) if (is.na(b)) 0 else b)(), parent = parent[f])
-              else if (is_free[f]) double_normal_free(f, full)
+              else if (is_free[f]) double_normal_free(f, full, set)
               else if (parent[f] %in% f_dn) double_normal(f, set, parent[f])
               else logistic(f)
           })),
@@ -212,6 +217,7 @@
     write_model = function(dir, set, start_par = NULL) {
         dir.create(dir, recursive = TRUE, showWarnings = FALSE)
         len = copy(comps)[, n := get(set$lengths)]
+        if (set$drop_no_catch) len = len[catch[catch_t > 0, .(fleet, year, quarter)], on = .(fleet, year, quarter), nomatch = NULL]
         full = unique(len[, .(fleet, year, quarter, n_fish)])[, .(length_bin = bins), by = .(fleet, year, quarter, n_fish)]
         full = len[full, on = .(fleet, year, quarter, n_fish, length_bin)][is.na(n), n := 0]
         ctc = copy(catch)
@@ -325,8 +331,15 @@
         if (!is.null(start_par)) {
             # a par file also holds the fixed parameters: without this SS3 would use its M and steepness
             par = readLines(start_par)
-            par[match("# MGparm[1]:", par) + 1L] = format(set$m)
+            if (!Q) par[match("# MGparm[1]:", par) + 1L] = format(set$m)      # with quarters M is a vector in the control file
             par[match("# SR_parm[2]:", par) + 1L] = format(set$h)
+            if (set$dn_all) {                                          # fixed selectivity parameters
+                sel = strsplit(grep("^-?[0-9.]+ .* # ", selectivity(set, parent, full), value = TRUE), " ")
+                fixed = which(vapply(sel, function(x) as.numeric(x[7]) < 0, NA))
+                at = match(sprintf("# selparm[%d]:", fixed), par)
+                stopifnot(!anyNA(at), is.na(match(sprintf("# selparm[%d]:", length(sel) + 1L), par)))
+                par[at + 1L] = vapply(sel[fixed], `[`, "", 3L)
+            }
             writeLines(par, file.path(dir, "ss3.par"))
         }
         writeLines(c("data.ss", "control.ss", paste(as.integer(!is.null(start_par)), "#_init values from par file"),
@@ -345,11 +358,20 @@
         invisible(dir)
     }
 
-    run_model = function(dir, set, hess, start_par = NULL) {
-        if (!rerun && file.exists(file.path(dir, "Report.sso"))) return(invisible(dir))
+    # A finished model is skipped. A model with estimates but without the standard errors asked for (e.g. stopped during
+    # the Hessian) continues from its own par file; its starter file is then set back to start from the control file
+    # With restore, a run from another par file does the same at its end
+    run_model = function(dir, set, hess, start_par = NULL, restore = FALSE) {
+        has = function(f) file.exists(file.path(dir, f))
+        if (!rerun && has("Report.sso") && (!hess || has("ss3.std"))) return(invisible(dir))
+        resume = Sys.getenv("ATL_BET_RERUN") != "true" && is.null(start_par) && has("Report.sso") && has("ss3.par")
+        if (resume) start_par = file.path(dir, "ss3.par")
+        if (!is.null(start_par)) start_par = {f = tempfile(); file.copy(start_par, f); f}
+        unlink(file.path(dir, c("Report.sso", "covar.sso", "ss3.std", "ss3.cor", "ss3.par")))      # results of an earlier run
         write_model(dir, set, start_par)
         r4ss::run(dir, exe = exe, extras = if (hess) "" else "-nohess", skipfinished = FALSE, verbose = FALSE)
-        if (!file.exists(file.path(dir, "Report.sso"))) stop("SS3 did not finish in ", dir, call. = FALSE)
+        if (!has("Report.sso") || (hess && !has("ss3.std"))) stop("SS3 did not finish in ", dir, call. = FALSE)
+        if (resume || restore) write_model(dir, set)
         invisible(dir)
     }
 

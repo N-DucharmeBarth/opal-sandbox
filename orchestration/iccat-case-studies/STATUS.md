@@ -9,7 +9,7 @@ Branch `claude/iccat-case-studies-orchestrator`.
 | 2. Albacore SS3 model | done and accepted by the user ("pretty good"); further round of tuning done, nothing better found |
 | 3. Bigeye data audit and SS3 rebuild | done and accepted by the user (2026-12-25) |
 | 4a. Albacore: SS3 bridge, opal models, vignette | done; reviewed independently, all findings handled (`prs/satl-alb-bridge/`) |
-| 4b. Bigeye: SS3 bridge, opal models, vignette | SS3 bridge running (nine steps, script 03) |
+| 4b. Bigeye: SS3 bridge, opal models, vignette | steps 01-02 done; 03-09 running from several starts each, because they have local solutions (script 03); opal script written, conversion checked against trial SS3 runs (SSB within 0.02%) |
 | 5. Close | not started |
 
 ## Decisions

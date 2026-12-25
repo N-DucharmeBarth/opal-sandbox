@@ -27,7 +27,7 @@ R7 and R57 below are rules of `dev/ENGINE-SPEC.md`: R7 says that one function pe
 * **A failed evaluation gives a blank residual with a reason, never a number.** TMB 1.9.25 can end an integral early where the model has no finite value, without a warning (reported to TMB: https://github.com/kaskr/adcomp/issues/428). opal reads what `tmbprofile()` prints and blanks the residual. This is a workaround until TMB warns. If an installed TMB prints something else, the warning `osa_steps_unreadable` says so, and there are then no index and count residuals with random effects.
 * Not seen: an inner optimisation that ends in a wrong but finite minimum.
 * With a `sigma_R` of 1 the Laplace density of an index of recruits can jump. The residual then depends on the steps, or an evaluation fails, and it is blank: 8 of 144 in small models, all ordinary values. There were none for an index of all ages, or with a `sigma_R` of 0.6.
-* Dirichlet residuals beyond about 10 can be finite and too small in size with a concentration of 5e4 or more and strong random effects (4.4 where 10.8 is exact). They still show as outliers.
+* A Dirichlet residual that is beyond 10 when exact can be finite and wrong with a concentration of 500 or more and a random effect (4.4 where 10.8 is exact). In 950 extreme cases 40 were, none below 4.3 in size, so they still show as outliers.
 
 **Setup**
 

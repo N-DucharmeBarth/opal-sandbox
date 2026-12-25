@@ -261,14 +261,20 @@ position of each observation, then `tmbprofile()` its steps, and `.opal_read_wal
 Times on the shared machine (load about 3): 93 s without and 97 s with the check for the 60, 261 and
 243 s for the 20. Final times are open. All 1,202 residuals have not been run: about 1.7 h.
 
-Test times: `test-engine-predict.R` about 2.5 minutes; its test on simulated data runs with
+Deliberate errors: 32 in the new code, one at a time; 21 noticed at first, all after more tests
+(the others were gaps in the tests, not errors in the code).
+
+Test times: `test-engine-predict.R` about 2 minutes; its test on simulated data runs with
 `OPAL_EXTENDED_TESTS` only.
 
 ## After the review (2026-12-25)
 
-M1, S1, S3, S4, N1 to N3 and N5 done, D1 in ENGINE-SPEC section 6 (weights). The same grouping by
+M1 (the author's hand-worked tests pass; the case of 949.0934 against 0.2.0 was run by the reviewer
+with the same change, not again here), S1, S3, S4, N1 to N3 and N5 done, D1 in ENGINE-SPEC section 6 (weights). The same grouping by
 version occurs nowhere else in the engine: fits, simulation and residuals all use
-`.opal_index_expected()`. The start value of q (`.opal_index_scale()`) is one per version by
+`.opal_index_expected()`. The wrappers of the spec tests that changed: `s300_re_residuals()` (connected; count samples have
+the size sum(x), as its comment says: it took n = 10 for a sample of 30 fish), `s300_setup()`,
+`s300_dirichlet_setup()`, `s300_index_tables()` (positions). The start value of q (`.opal_index_scale()`) is one per version by
 design.
 
 **For #301**

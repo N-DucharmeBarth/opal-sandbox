@@ -301,3 +301,11 @@ The whole objective of 0.2.0 against the same likelihood code on the new engine'
 * Tests that changed: three message texts in `test-engine-walk.R`.
 
 **N4:** Gemini's 23 changes made again one at a time (two of them in two forms) at edcdaa91: all 23 noticed; three more of my own for S2 and N2 are noticed too. **Checked at edcdaa91:** 26 test files (engine, setup, #298/#299 specifications, reference) without failures, and the tests against opal 0.2.1 with the reference library. Not run: full suite, R CMD check, captures, memory cases, extended equality.
+
+## Last round on `tmp-299-final` (2026-12-25)
+
+**For the PR text** (replaces the first point of the list above): `opal_setup()` stops when natural mortality is given by length and an age class has almost no fish on the length bins (`setup_mortality_length_bins`): such a class got a mortality near 0 instead of the one given, without a message. **Under the legacy preset it warns** and names each class with the mortality it gets (at most five), and the model runs, because opal 0.2.0 does the same. A test imports the Opakapaka example with M by length and bins from 30 cm: the objective is that of 0.2.0 exactly, and the mortality of the new engine too. No bundled model has mortality by length.
+
+* The older checks (M above 0 at the last age, finite and not below 0 at the others) still run under the legacy preset, after the warning. A legacy model whose last age is off the bins, or that gets a rounding value below 0 from a negative SD, stops there although 0.2.0 runs it.
+* Beside the stop there is no second message from the older checks. With several biologies each is checked with its own growth, and the same text is given once. Five errors put in there are all noticed, so no row for stage 8.
+* Code comment, R29 and the row on tails (#304): several fleets, "42 times what the curve can reach at full height", and M that changes steeply with length just above the limit.

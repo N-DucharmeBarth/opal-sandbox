@@ -2,6 +2,16 @@
 
 Order matters. Checked at every sweep; the user's steps are marked **U**.
 
+## Waits for the user (holiday break from the evening of 24 December, Hawaii)
+1. PRs 407 and 408: merge (green; commands given), unless done before the break
+2. Pre-release 0.2.9001: open, merge when green, publish (script `release-0.2.9001.sh`)
+3. #299: open, merge when green, after the pre-release
+4. Start the new 1b session (start text from this orchestrator)
+5. Gemini: the TMB issue (prompt given), then #300 (prompt to come)
+6. Issues 47, 48, 49: `post-issues-47-48.sh`
+7. Version of dev after the pre-release: 0.2.9001.9000 recommended
+8. After #299: dispatch the benchmark baseline refresh
+
 ## 0.2.4
 - [x] #393 with the index residuals: Gemini's points, sweep over every count, reviewer, suite, `R CMD check`; **U** second Gemini look; its points
 - [x] `release-0.2.4` fast-forwarded; NEWS, date, PR text, `gh pr edit 392` (**U**); every check read

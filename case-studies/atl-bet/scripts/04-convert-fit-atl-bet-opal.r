@@ -114,6 +114,7 @@
         w[fleet == 7, weight := 1]                                     # as in the SS3 models: not printed
         cfg = weights(cfg, "length_composition",                       # opal divides by var_adjust, SS3 multiplies
                       var_adjust = setNames(1 / round(w$weight, 4), fleets[w$fleet]))
+        cfg = weights(cfg, "index", "longline", lambda = 10)           # as in the assessment
         # selectivity: SS3's forms, estimates, bounds and priors. Ages: SS3's are in quarters from 0, opal's in years
         # from 0.25
         sel = paste0("selectivity_", by)
@@ -147,9 +148,9 @@
             }
         }
         cfg = parameter_values(cfg, "B0", init = ss3_dq(r, "SSB_Virgin"))
-        # deviations: SS3's of 1974-2022, none before and after; SS3's bias adjustment by step
+        # deviations: SS3's of 1974-2023 (the last four are its "late" ones), none before; SS3's bias adjustment by step
         rec = as.data.table(r$recruit)[Yr %in% (steps + 1)]
-        est = rec$Yr %in% step_of(1974L, 1L):step_of(2022L, 4L)
+        est = rec$Yr %in% step_of(1974L, 1L):296L
         cfg = parameter_values(cfg, "recruitment_deviation", init = fifelse(est, rec$dev, 0), estimate = est)
         cfg = parameter_values(cfg, "recruitment_bias_adjustment", init = fifelse(est, rec$biasadjuster, 0))
         cfg = initial_state(cfg, initial_f = 0)                        # unfished in 1950
@@ -315,10 +316,13 @@
     o0_check = list(
         ssb = data.table(year = y_of(1:297), ss3 = ssb3, opal = o0$report$spawning_biomass_y),
         selectivity = max(abs(o0$report$sel_fya[seq_len(n_f), 1, ] - get_selex(ss3$age))),
-        length = data.table(fleet = f_len, ss3 = unlist(lb[, .SD, .SDcols = names(ss3$age$likelihoods_by_fleet)[3 + f_len - 0L]]),   # opal without its constant
+        length = data.table(fleet = f_len, ss3 = unlist(lb[, .SD, .SDcols = names(ss3$age$likelihoods_by_fleet)[2L + f_len]]),   # opal without its constant
                             opal = as.numeric(tapply(o0$report$lp_lf + saturated, d1$lf_fishery, sum))),
-        survey = c(ss3 = ss3$age$likelihoods_used["Survey", "values"], opal = sum(o0$report$lp_cpue) - length(d1$cpue_data$value) * log(2 * pi) / 2),
-        msy = c(ss3 = 4 * ss3_dq(ss3$age, "Dead_Catch_MSY"), ssb_msy_ss3 = ss3_dq(ss3$age, "SSB_MSY")))
+        survey = {                                                     # with the weight of 10, without opal's constant
+            w = ifelse(d1$cpue_data[, "fishery"] == n_f + 1L, 10, 1)
+            c(ss3 = ss3$age$likelihoods_used["Survey", "values"], opal = sum(o0$report$lp_cpue_w) - sum(w) * log(2 * pi) / 2)
+        },
+        msy = c(opal = summary_opal[model == "O0", msy], ss3 = 4 * ss3_dq(ss3$age, "Dead_Catch_MSY"), ssb_msy_ss3 = ss3_dq(ss3$age, "SSB_MSY")))
     print(o0_check$ssb[, max(abs(100 * (opal / ss3 - 1)))])
     print(o0_check$length); print(o0_check$survey); print(o0_check$msy); print(o0_check$selectivity)
 
@@ -330,7 +334,7 @@
     ss3_selex = rbind(long_selex(get_selex(ss3$age), "09-age-selectivity"), long_selex(get_selex(ss3$length), "08-catch-pulse"))
     recdevs = rbindlist(lapply(names(fits), function(j) {
         x = fits[[j]]$par[grepl("^rdev", parameter) & !is.na(estimate)]
-        data.table(model = j, step = step_of(1974L, 1L):step_of(2022L, 4L), dev = x$estimate, se = x$se)
+        data.table(model = j, step = step_of(1974L, 1L):296L, dev = x$estimate, se = x$se)
     }))
     idx = as.data.table(d1$cpue_data)
     idx[, name := c("longline", "buoy")[fishery - n_f]]
@@ -361,5 +365,5 @@
                                 rtmb = as.character(packageVersion("RTMB")), minutes = sapply(fits, `[[`, "minutes")))
     saveRDS(cache, file.path(dir_cache, "atl-bet-opal-cache.rds"))
     stopifnot(max(abs(o0_check$ssb$opal / o0_check$ssb$ss3 - 1)) < 0.001,              # O0 reproduces SS3
-              max(abs(o0_check$length$opal - o0_check$length$ss3)) < 3, o0_check$selectivity < 1e-3,
+              max(abs(o0_check$length$opal - o0_check$length$ss3)) < 3, abs(o0_check$msy[["opal"]] / o0_check$msy[["ss3"]] - 1) < 0.001, o0_check$selectivity < 1e-3,
               summary_opal[model != "O0", all(gradient < 0.05)])

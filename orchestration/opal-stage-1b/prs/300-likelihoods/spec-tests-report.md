@@ -389,3 +389,32 @@ earlier stand-in.
   end would never see it; then the test, not the code, would need a nearer count.
 * R57's "form" is tested on `.opal_priors_counted_once()` itself: setup allows one form
   per kind of parameter, so no configuration reaches it.
+
+## On the worker's code for random effects (2026-12-25)
+
+Fork branch `tmp-300-joined` (d0f77be0, from 5ec2c350). From a clean clone: 117 tests, 990
+expectations, 0 failed.
+
+**The worker's changes to the spec files** since 161699a7 are all in the helper; the test
+file is unchanged, so no expected value moved. One is more than a call: `s300_setup()` also
+runs `.opal_engine_inputs()`, because `opal_setup()` holds back the error of R57 until
+#301. Those tests now check the engine's tables, not `opal_setup()`.
+
+**n = 10 for 30 fish.** A slip of mine: `s300_three()` gave n = 10 to count samples too,
+where it is meant as the size of a Dirichlet sample. The expected values take the counts'
+own sum (30), so they were for the right model. Fixed in the test.
+
+**Limits.** Compositions 0.01 on the normal scale (their largest here: 0.0018, Dirichlet);
+indices 1e-4 (mine: at most 8e-6). 0.01 on the ranges alone would have said little: a
+count's range is wide and its point random. The same counts without a random effect give
+each cell's point u, so the value itself is now compared. New: a count of 100 of 100 where
+20 are expected, and the residuals of a chosen fleet against the full call.
+
+**Errors put into the random-effect code, one at a time; each is noticed:** a failed walk
+not noticed (the 0.41 / -0.80 case, 24 expectations); u taken at the fitted value instead
+of integrated; cells not conditioned on the past; the observed count kept in the sum below;
+the sum stopping early, or one short of the largest sample; no longer walk for outliers;
+Dirichlet shares without the logit, or by a spline; index residuals scaled by sqrt(lambda)
+again; index values not conditioned; no longer walks for index outliers.
+Conditioning matters only where cells are asked for in more than one call, so only the
+chosen-fleet tests see that error.

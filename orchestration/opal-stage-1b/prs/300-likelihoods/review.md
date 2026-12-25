@@ -169,3 +169,23 @@ One value y with mean log(0.2 + 0.8 exp(1.4 u)), u ~ N(0, 1):
 * The bundled models, the timings, the full suite and `R CMD check`.
 * M2 in a full stock assessment: only in models with one random effect.
 * More than one free random effect through the full engine against integration.
+
+## M2 mapped (opal 0.2.4, 2026-12-25)
+
+`checks/index-steps.R` and `.txt`; all ran. "Steps": opal minus the Laplace density on a fine grid. "Approximation": that minus the exact value.
+
+* **One value, one random effect** (540 cases, and a dense grid of 4,250). Largest step error, with the share above 0.1, on the dense grid:
+
+  | Index SD | effect SD 0.6 | 0.8 | 1.0 | 1.2 | 1.4 |
+  |---|---|---|---|---|---|
+  | 0.02 | 0.00 | 0.07 | 1.26 (5%) | 2.56 (19%) | 6.05 (36%) |
+  | 0.05 | 0.00 | 0.04 | 0.10 (0%) | 1.37 (5%) | 1.57 (12%) |
+  | 0.10 | 0.00 | 0.01 | 0.01 | 0.12 (1%) | 0.15 (2%) |
+  | 0.15 to 0.2 | 0.00 | 0.00 | 0.00 | 0.03 | 0.05 |
+
+  At 0.4, and with an index SD of 0.3: at most 0.01 (coarse grid). 129 of the 137 errors are upwards. The approximation is off by at most 0.03. An exact residual within 1 came out above 2 only at index SD 0.02 and effect SD 1.2 or more (13 cases).
+* **The help of 0.2.4 is right in substance: its "1 with a `sigma_R` of 1" is the approximation, not the steps.** Its numbers come from opal models with 12 deviations and a centred index (`osa-random-effects/review.md` F3, `notes.md` F3, on the 0.2.4 orchestrator's branch). In a model of that kind, first three residuals of 3 data sets, index of all ages: steps at most 0.09, approximation up to 0.83. This corrects my remark under M2. At a `sigma_R` of 0.6 I find 0.19, and 0.30 for an index of recruits, where the help says 0.1.
+* **An index of recruits with `sigma_R` 1 has step errors too**, up to 0.50 at index SD 0.1 and 0.12 at 0.3 (none at 0.6). The Laplace density itself jumps there, and its own error is up to 1.6.
+* **Several effects on one value:** the steps matter less (two effects: 0.52 at index SD 0.02 and effect SD 1.4, else 0.01; four: 0.00), the approximation more (0.24 and 0.42 at 1.4; 0.13 and 0.20 at 0.8). An added effect on the mean itself, SD 0.1, brings 3.97 down to 0.14.
+* **A value given up to 11 before it** (12 years, exact by a grid filter, 432 residuals): no worse. Steps above 0.1 in 3, all at index SD 0.05 and effect SD 1.4, at most 0.50; approximation at most 0.09.
+* Not checked: a real assessment, compositions beside the index, and more than three data sets per setting of the opal model.

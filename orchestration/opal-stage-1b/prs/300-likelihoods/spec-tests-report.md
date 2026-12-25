@@ -346,3 +346,46 @@ Smaller points: `s300_written()`, `s300_walk_penalty()` and the other new wrappe
 the internal signatures, `walk$initial_penalty` among them. The DM bin's error does not
 change residuals (the factor cancels in the normalised tails); it would only reach a
 model with random effects, which refuses the DM today.
+
+## After the independent review (2026-12-25)
+
+`tmp-300-spec-tests-2`, 161699a7. From a clean clone, against 1a270aa3's code: 115 tests,
+857 expectations, 17 failures and 4 errors, all listed here. The rest pass.
+
+| Fails on 1a270aa3 | Why |
+|---|---|
+| R37, two indices on one version; one index with two versions, the late one shared | M1. Both pass with the rows grouped by index and version (tried in memory) |
+| Dirichlet, empty bin, constant 0 | setup goes on (S1). The message must name `add_to_comp` and `min_size`, `max_size`, `accumulate` or pooling |
+| residuals without compositions | S4. Passes with `rep(NA_real_, sum(bins))` |
+| random effects: Dirichlet-multinomial, Dirichlet (2 tests) | "multinomial only" |
+| random effects: a failed evaluation | see below |
+
+**M2 and the three R57 comparisons** pass, and each fails with its error in the code: point
+always in the middle (6 expectations of 18), near one end (10), square rebinning taken for
+the identity, priors in the form of the first, a label shared by two parameters, form, SD
+or weight not compared, gammas not drawn as logs.
+
+**Residual normality.** 20,000 samples of 2 fish, multinomial and Dirichlet-multinomial,
+drawn by the test. Ten two-sided checks at 5.5 normal SDs (mean and variance, bins 1 and
+2, and their correlation, for both), 3.8e-8 each: below 4e-7 that a right code fails.
+The mean is exactly N(0, 1/N) and the variance exactly chi-square; the correlation is
+normal only approximately. 40 s.
+
+**Random effects, to be connected:** `s300_re_residuals(samples, sd_u, nan)` in the
+helper; its comment is the contract. It now runs `.opal_engine_composition_residuals()`
+on a model of its own (one u behind all samples), with `.opal_engine_one_biology()` and
+`.opal_engine_youngest_spawning()` mocked away. Expected ranges are integrals over u on a
+grid. The multinomial ranges hold on 1a270aa3 within 0.1 on the normal scale (the
+Laplace approximation); DM and Dirichlet have not been run against any code, only the
+expected values' own checks (no random effect, `integrate()`). Index residuals use the
+earlier stand-in.
+
+* **On 1a270aa3 a NaN beside the observed count or in a tail changes the residual without a
+  word** (0.41 becomes -0.80, 0.54 or 0.32 for NaN at 2, 4 or 0). RTMB evidently counts a
+  NaN there as no probability. The worker's code has to notice it itself.
+* NaN at the observed count blanks every later cell too, as it must, since they are given
+  it. That case is put at the last cell with a residual.
+* The tail cases put the NaN at counts 0 and 10 of 10. A sum that stops before the far
+  end would never see it; then the test, not the code, would need a nearer count.
+* R57's "form" is tested on `.opal_priors_counted_once()` itself: setup allows one form
+  per kind of parameter, so no configuration reaches it.

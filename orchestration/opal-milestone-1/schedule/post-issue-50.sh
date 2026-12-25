@@ -1,4 +1,4 @@
-# Posts, or updates, the issue on index residuals (steps too wide), and adds one line to the known problems in the GitHub notes of v0.2.4 and v0.2.9001 (if published). Run as N-DucharmeBarth-NOAA. Safe to run twice.
+# Posts, or updates, the issue on two rare cases of wrong residuals with random effects, and adds two lines to the known problems in the GitHub notes of v0.2.4 and v0.2.9001 (if published). Run as N-DucharmeBarth-NOAA. Safe to run twice.
 set -eu
 R=N-DucharmeBarth-NOAA/opal
 [ "$(gh api user --jq .login | tr -d '\r')" = N-DucharmeBarth-NOAA ] || { echo "Wrong login. Run: gh auth switch --user N-DucharmeBarth-NOAA"; exit 1; }
@@ -18,6 +18,15 @@ for v in v0.2.4 v0.2.9001; do
   [ -s notes-old.md ] || { echo "$v: not published yet; run this again after it"; continue; }
   if grep -q "(#$N)" notes-old.md; then echo "$v: the notes name #$N already"; continue; fi
   grep -qi '^## Known problems' notes-old.md || { echo "$v: no section 'Known problems'; left as it is"; continue; }
-  awk -v n="$N" '{print} tolower($0) ~ /^## known problems/ && !d {d = 1; print ""; print "* `opal_osa()` in models with random effects: index residuals can be wrong, without a"; print "  message, when the random effects are strong (a `sigma_R` of about 1 or more) and the"; print "  index is precise (#" n "). Not new."}' notes-old.md > notes-new.md
-  gh release edit $v --repo $R --notes-file notes-new.md > /dev/null && echo "$v: known problem added"
+  printf '%s\n' '* `opal_osa()` in models with random effects: index residuals can be wrong, without a' \
+    '  message, when the random effects are strong (a `sigma_R` of about 1 or more) and the' \
+    "  index is precise (#$N)." \
+    '* `opal_osa()` in models with random effects: Dirichlet residuals can be too large, without' \
+    '  a message, when the concentration (sample size times `exp(log_lf_tau)`) is about a' \
+    '  million or more; with `log_lf_tau` at its upper bound of 9 that is from about 125 fish' \
+    "  (#$N)." > notes-add.md
+  # At the end of the notes when "Known problems" is their last section, else right below its heading.
+  if [ "$(grep '^## ' notes-old.md | tail -n 1 | tr 'A-Z' 'a-z')" = "## known problems" ]; then { cat notes-old.md; cat notes-add.md; } > notes-new.md
+  else awk 'NR == FNR {add = add $0 "\n"; next} {print} tolower($0) ~ /^## known problems/ && !d {d = 1; printf "\n%s", add}' notes-add.md notes-old.md > notes-new.md; fi
+  gh release edit $v --repo $R --notes-file notes-new.md > /dev/null && echo "$v: known problems added"
 done

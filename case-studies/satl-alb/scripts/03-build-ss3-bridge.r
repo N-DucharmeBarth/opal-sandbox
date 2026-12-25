@@ -7,22 +7,24 @@
 #   01-lengths           lengths corrected (README A1, A13)
 #   02-simple-devs       recruitment deviations need not sum to zero
 #   03-index-month-1     indices observed at the start of the year
-#   04-length-grid       one length grid for data and population (15-165 cm by 5),
-#                        constant added to the compositions 1e-7, not 0.001
+#   04-length-grid       one length grid for data and population (15-165 cm by 5), and opal's way
+#                        with small proportions: no tail compression, constant 1e-7, not 0.001
 #   05-initial-f         initial F of fleet 2 fixed at the value estimated in 04.
 #                        Before 06, because SS3 does not fit an initial catch with
 #                        Pope's equation: estimated there, initial F goes to 0
 #   06-catch-pulse       the year's catch taken at once at the start of the year,
 #                        before natural mortality, with the weights and lengths of
-#                        that moment (a first season of 0.01 months, Pope's equation)
+#                        that moment (a first season of 0.01 months, Pope's equation). SS3
+#                        then stops at 95% of a fleet's or an age's fish, and leaves out the
+#                        rest of the catch; its penalty for that is weighted by 1000 from
+#                        here on, because opal always takes the whole catch. With the weight
+#                        at 1 there are solutions with half the biomass in 2024 that leave
+#                        out catch, at almost the same likelihood
 #   07-age-selectivity   selectivity by age instead of by length (same forms, indices mirror
 #                        their fleet). opal turns selectivity by length into selectivity by
 #                        age, and then predicts the lengths and the mean weight of the catch
 #                        as if a fleet took the fish of one age whatever their length. With
-#                        selectivity by age SS3 does the same. ln(width) >= -1, no plateau.
-#                        The penalty on catches above the harvest rate cap is weighted by
-#                        1000: otherwise SS3 leaves out up to half of fleet 5's catch in five
-#                        years, and opal always takes the whole catch
+#                        selectivity by age SS3 does the same. ln(width) >= -1, no plateau
 #
 # opal has these properties built in: no sum-to-zero rule, records and catch at the
 # start of the time step, one length grid, no likelihood for an initial catch, one
@@ -65,8 +67,8 @@
     stopifnot(length(init_f) == 1L)
     steps[["05-initial-f"]] = modifyList(steps[["04-length-grid"]],
                                          list(init_se = 10, init_f = paste("0 2", init_f, "0 99 0 -1")))
-    steps[["06-catch-pulse"]] = modifyList(steps[["05-initial-f"]], list(short_season = 0.01))
-    steps[["07-age-selectivity"]] = modifyList(steps[["06-catch-pulse"]], list(sel_age = TRUE, crash_lambda = 1000))
+    steps[["06-catch-pulse"]] = modifyList(steps[["05-initial-f"]], list(short_season = 0.01, crash_lambda = 1000))
+    steps[["07-age-selectivity"]] = modifyList(steps[["06-catch-pulse"]], list(sel_age = TRUE))
     # 07 is run twice, the second time from the first's estimates, for a gradient near 0
     first = file.path(tempfile("first"), "run")
     dir.create(first, recursive = TRUE)
@@ -94,9 +96,11 @@
             if (!ok) return(data.table(model = j, seed = g$seed[i], nll = NA_real_))
             r = SS_output(d, covar = FALSE, verbose = FALSE, printstats = FALSE)
             dq = r$derived_quants
+            taken = as.data.table(r$catch)[Obs > 0 & Yr >= 1956, Exp / Obs]          # share of the catch taken
             data.table(model = j, seed = g$seed[i], nll = nll_par(d), nll_step = nll_par(dirs[[j]]),
                        gradient = r$maximum_gradient_component, ssb0 = dq["SSB_Virgin", "Value"],
-                       ssb2024 = dq["SSB_2024", "Value"], crash_penalty = r$likelihoods_used["Crash_Pen", "values"])
+                       ssb2024 = dq["SSB_2024", "Value"], crash_penalty = r$likelihoods_used["Crash_Pen", "values"],
+                       least_taken = min(taken))
         }, mc.cores = cores, mc.preschedule = FALSE)
         out = rbindlist(out, fill = TRUE)
         stopifnot(!anyDuplicated(out[is.finite(nll), .(model, gradient)]))        # no run is a copy of another

@@ -13,7 +13,8 @@
 #   05-growth          Richards growth from age 0, without SS3's linear part below age 1
 #   06-length-grid     one length grid for population and data, no tail compression, small constant
 #   07-index-start     indices and lengths observed at the start of the quarter
-#   08-catch-pulse     catch taken at once at the start of the quarter
+#   08-catch-pulse     catch taken at once at the start of the quarter; SS3's penalty on leaving out catch is
+#                      weighted by 1000, because opal always takes the whole catch
 #   09-age-selectivity selectivity by age, as opal uses it
 #
 # Finished models are skipped unless ATL_BET_RERUN=true. ATL_BET_CORES (default 4) models run at the same time.
@@ -41,8 +42,8 @@
         "05-growth"          = list(growth_from_0 = TRUE),
         "06-length-grid"     = list(pop_bin = 4, pop_range = c(20, 220), tail = -1, addtocomp = 1e-7),
         "07-index-start"     = list(index_start = TRUE),
-        "08-catch-pulse"     = list(short_season = 0.01),
-        "09-age-selectivity" = list(sel_age = TRUE, crash_lambda = 1000))
+        "08-catch-pulse"     = list(short_season = 0.01, crash_lambda = 1000),
+        "09-age-selectivity" = list(sel_age = TRUE))
     steps = Reduce(function(set, change) modifyList(set, change), changes, accumulate = TRUE, ref_set)
     names(steps) = c("00-rebuild", names(changes))
     dirs = setNames(file.path(dir_ss3, names(steps)), names(steps))

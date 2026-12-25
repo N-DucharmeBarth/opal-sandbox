@@ -4,7 +4,7 @@
 # SS3's estimates and fitted, and compared with SS3.
 #
 # NOT the ICCAT assessment: a rebuild from the published paper and public ICCAT data (README.md).
-# Data: ICCAT (www.iccat.int); assessment: Kikuchi et al. (2026), SCRS/2026/158.
+# Data: ICCAT (www.iccat.int); assessment: Kikuchi et al. (2026), SCRS/2026/156.
 #
 # Needs the opal pre-release v0.2.9001 (commit c03ff47a) in a library of its own, because the
 # prebuilt R environment has 0.2.0. OPAL_LIB names it (default /opt/opal-0.2.9001):
@@ -15,11 +15,14 @@
 # Models, all with SS3's data, fixed values, bounds and data weights (multinomial, no priors):
 #   O0   opal evaluated at SS3's estimates, not fitted
 #   O1   fitted
-#   O2   O1 without opal's penalty on the sum of the fleets' harvest rates (SS3 has no such
-#        penalty; it caps each fleet's rate). Takes more fish of some ages than there are
+#   O2   O1 without opal's penalty on the sum of the fleets' harvest rates. Takes more fish of
+#        some ages than there are
 #   O3   O1 with selectivity by length, as in the assessment, and opal's use of it
 #   O4   O1 with opal's defaults for the data weights: Dirichlet-multinomial length compositions
 #        with the dispersion estimated, sample size = number of fish
+#   O1a, O3a   O1 and O3 with SS3's limit in place of opal's: at most 95% of each age, summed
+#        over fleets, instead of a sum of the fleets' full harvest rates of at most 1. A test: one
+#        line of opal's do_dynamics() is replaced in memory for these two fits only
 
     opal_lib = Sys.getenv("OPAL_LIB", "/opt/opal-0.2.9001")
     .libPaths(c(opal_lib, .libPaths()))
@@ -136,6 +139,19 @@
     cfgs[["O3"]] = get_cfg(ss3$length, by = "length")
     cfgs[["O4"]] = weights(get_cfg(ss3$age, all_fish = TRUE), "length_composition",
                            distribution = "dirichlet_multinomial", var_adjust = 1)
+    cfgs[["O1a"]] = cfgs[["O1"]]
+    cfgs[["O3a"]] = cfgs[["O3"]]
+    # opal's do_dynamics() with SS3's harvest limit (in the forked process of the fit, not in the package)
+    limit_by_age = function() {
+        f = getFromNamespace("do_dynamics", "opal")
+        code = deparse(f)
+        i = grep("posfun(x = 1 - sum_F, eps = 0.001)", code, fixed = TRUE)
+        stopifnot(length(i) == 1L, grepl("lp_penalty <- lp_penalty + tmp$penalty", code[i + 1L], fixed = TRUE))
+        code[i] = "for (a in seq_len(n_age)) lp_penalty <- lp_penalty + posfun(x = 0.95 - sum(h_rate_fa[, a]), eps = 0.001)$penalty"
+        code[i + 1L] = ""
+        g = eval(parse(text = code), environment(f))
+        utils::assignInNamespace("do_dynamics", g, "opal")
+    }
 
 #_____________________________________________________________________________
 # Evaluate at the starting values (no fit)
@@ -170,6 +186,7 @@
         f = file.path(dir_fits, paste0("satl-alb-", tolower(j), "-fit.rds"))
         if (!refit && file.exists(f)) return(readRDS(f))
         t0 = proc.time()[["elapsed"]]
+        if (j %in% c("O1a", "O3a")) limit_by_age()
         factors = c(1, 1.15, 1.4)
         runs = lapply(factors, function(k) tryCatch(suppressWarnings(fit_start(cfgs[[j]], k)), error = function(e) conditionMessage(e)))
         ok = vapply(runs, is.list, NA)
@@ -216,7 +233,7 @@
     max_age_taken = function(rp) apply(apply(rp$hrate_ysfa[, 1, , ], c(1, 3), sum), 1, max)
     # MSY for the fleets' shares of the harvest rate in 2024, as in SS3. opal_msy() refuses O1 and O3,
     # because their harvest penalty is not 0 (the fit is at the limit), so its equations are used here
-    msy = rbindlist(lapply(c(O0 = "O0", O1 = "O1", O3 = "O3", O4 = "O4"), function(j) {
+    msy = rbindlist(lapply(c(O0 = "O0", O1 = "O1", O3 = "O3", O4 = "O4", O1a = "O1a", O3a = "O3a"), function(j) {
         rp = if (j == "O0") o0$report else fits[[j]]$report
         w = full_rate(rp)[69, ]; w = w / sum(w)
         eq = function(u) opal:::.opal_equilibrium(u, w, rp$sel_fya[1:5, 69, ], rp$weight_fya_mod[1:5, 69, ], rp$M_a,
@@ -287,7 +304,12 @@
         o = t(obs[, row_f[[f]]]) / n1[row_f[[f]]]
         data.table(model = j, fleet = f, bin = seq(15, 160, 5), obs = colSums(o * w), pred = colSums(p / rowSums(p) * w))
     }))))
-    cache = list(summary = summary_opal, starts = rbindlist(lapply(fits, `[[`, "starts")), o0 = o0_check, series = series, selex = selex, ss3_selex = ss3_selex,
+    # selectivity by length of O3 and O3a in natural units (cm)
+    sel_length = rbindlist(lapply(c("O3", "O3a"), function(j) as.data.table(opal_estimates(fits[[j]]$fit))[
+        grepl("^par_sel", engine_name), .(model = j, fleet = version, slot, estimate, at_bound)]))
+    print(sel_length)
+    # taken from each age class in SS3: largest by year
+    cache = list(summary = summary_opal, sel_length = sel_length, starts = rbindlist(lapply(fits, `[[`, "starts")), o0 = o0_check, series = series, selex = selex, ss3_selex = ss3_selex,
                  recdevs = recdevs, index_fit = index_fit, length_fit = length_fit,
                  par = rbindlist(lapply(fits, function(f) data.table(model = f$model, f$par))),
                  biology = as.data.table(ss3$age$endgrowth)[, .(seas = Seas, age = int_Age, m = M, length = Len_Beg, sd = SD_Beg,
@@ -299,4 +321,4 @@
     saveRDS(cache, file.path(dir_cache, "satl-alb-opal-cache.rds"))
     stopifnot(max(abs(o0_check$ssb$opal / o0_check$ssb$ss3 - 1)) < 0.005,              # O0 reproduces SS3
               max(abs(o0_check$length$opal - o0_check$length$ss3)) < 0.2, o0_check$selectivity < 1e-4,
-              summary_opal[model == "O1", gradient] < 1e-6, summary_opal[model %in% c("O3", "O4"), all(gradient < 0.05)])
+              summary_opal[model == "O1", gradient] < 1e-6, summary_opal[model %in% c("O3", "O4", "O1a", "O3a"), all(gradient < 0.05)])

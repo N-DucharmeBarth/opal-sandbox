@@ -2,15 +2,14 @@
 
 Order matters. Checked at every sweep; the user's steps are marked **U**.
 
-## Waits for the user (about an hour between tonight and the morning of 25 December, Hawaii; then a break of 24 to 36 hours)
-1. (Done 24 December: PRs 407 and 408.)
-2. (Done 25 December: pre-release 0.2.9001, tag on c03ff47a.)
-3. (Done 25 December: #299, PR 414, dev ca85ff29.)
-4. Start the new 1b session: `orchestration/opal-stage-1b/brief-new-orchestrator.md`
-5. Gemini: #300, prompt ready (branch frozen at 3db7469e)
-6. (Done: `post-issue-50.sh`, #415, notes of both releases.) (Done: #410 to #412, TMB issue 428.)
-7. (Decided: dev becomes 0.2.9002; even numbers are development, odd ones pre-releases.) After the break: the small PR with that and the repair of `bet.qmd`
-8. After #299: dispatch the benchmark baseline refresh
+## Waits for the user (after the break, from the evening of 26 December, Hawaii)
+Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemini on #300 started, new 1b session started, board, baseline refresh dispatched (run 51818380145).
+1. Paste Gemini's report on #300 here
+2. Open and merge the small PR to 0.2.9002 (0.2.4 orchestrator prepares it)
+3. Open and merge the PR with the refreshed benchmark baselines
+4. After Gemini's points: open and merge #300
+5. Decide: keep the full MCMC draws of #340 as a release asset, or drop them
+6. The new 1b session asks for itself: its plan, and the TMB memory option for today's engine (#411)
 
 ## 0.2.4
 - [x] #393 with the index residuals: Gemini's points, sweep over every count, reviewer, suite, `R CMD check`; **U** second Gemini look; its points

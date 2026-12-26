@@ -26,7 +26,7 @@ case-studies/          one folder per stock; nothing in it is used by another ca
   swpo-alb/            south-west Pacific albacore: two-region MFCL -> region 1 MFCL bridge -> opal
   npo-swo/             North Pacific swordfish: two-sex, quarterly SS3 -> single-sex annual SS3 bridge -> opal
   satl-alb/            South Atlantic albacore (ICCAT): SS3 model rebuilt from reports and public data -> SS3 bridge -> opal
-  atl-bet/             Atlantic bigeye tuna (ICCAT): SS3 model rebuilt from reports and public data; bridge to opal in progress
+  atl-bet/             Atlantic bigeye tuna (ICCAT): SS3 model rebuilt from reports and public data -> SS3 bridge -> opal
 shared/                code used by more than one case study
   ss3-to-opal/         SS3-to-opal converter, validation and fit helpers
   mfcl-to-opal/        MFCL par/plot-report readers and MFCL-to-opal converter
@@ -61,7 +61,7 @@ Each case study is laid out the same way, with only the folders it needs:
 | [`swpo-alb`](case-studies/swpo-alb) | 2024 WCPFC south Pacific albacore diagnostic model (MFCL 2.2.7.0, two regions, annual ages with quarterly/monthly fishing) | MFCL bridge to region 1 (no movement, region 1 only, growth fixed without age-at-length); converted to opal and replayed; opal fit with MFCL's selectivity is unbounded in scale until opal's growth matches MFCL's within-year lengths; quarterly-age set-up; vignette documents what opal would need |
 | [`npo-swo`](case-studies/npo-swo) | 2023 ISC North Pacific swordfish base case (SS3 3.30.20, two sexes, four seasons with annual ages, selectivity blocks, a recruitment index) | SS3 bridge to a single-sex, annual model (blocks as fleets, spawning and settlement in month 1); converted to opal, tested and fitted; vignette documents catch timing, the initial equilibrium and the recruitment-index workaround |
 | [`satl-alb`](case-studies/satl-alb) | 2026 ICCAT South Atlantic albacore reference model, rebuilt from the published reports and ICCAT's public data (**not the ICCAT assessment**; SS3 3.30.23.1) | SS3 bridge in seven steps; converted to opal 0.2.9001, checked and fitted; vignette documents the effect of selectivity by length within an age, which opal does not have |
-| [`atl-bet`](case-studies/atl-bet) | 2025 ICCAT Atlantic bigeye reference case, rebuilt in the same way (**not the ICCAT assessment**; quarterly) | SS3 model rebuilt and compared with the printed results; bridge to opal in progress |
+| [`atl-bet`](case-studies/atl-bet) | 2025 ICCAT Atlantic bigeye reference case, rebuilt in the same way (**not the ICCAT assessment**; quarterly) | SS3 bridge in nine steps; converted to opal 0.2.9001, checked and fitted; vignette documents the effect of selectivity by length within an age and compares the speed and memory of SS3 and opal |
 
 ### Adding a case study
 

@@ -236,6 +236,7 @@ scripts/01-extract-data.r
 scripts/02-build-ss3-rebuild.r  # about 2.5 h on 4 cores; ATL_BET_RERUN=true reruns finished models
 scripts/03-build-ss3-bridge.r   # hours on 4 cores; can be stopped and started again (ATL_BET_WORK: folder of its runs)
 scripts/04-convert-fit-atl-bet-opal.r   # needs opal 0.2.9001 in OPAL_LIB; ATL_BET_REFIT=true refits
+../../shared/benchmark/benchmark-ss3-opal.r atl-bet   # speed and memory; about an hour, on an idle machine
 quarto render vignettes/atl-bet-ss3-to-opal.qmd
 ```
 On 4 cores the SS3 bridge (script 03) takes about two to three hours, most of it for the runs from different starts, and the

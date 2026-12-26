@@ -117,6 +117,7 @@ scripts/01-extract-data.r
 scripts/02-build-ss3-rebuild.r   # about 10 minutes on 4 cores
 scripts/03-build-ss3-bridge.r    # about 10 minutes
 scripts/04-convert-fit-satl-alb-opal.r   # about 3 minutes; needs opal 0.2.9001
+../../shared/benchmark/benchmark-ss3-opal.r satl-alb   # speed and memory; about 10 minutes, on an idle machine
 quarto render vignettes/satl-alb-ss3-to-opal.qmd
 ```
 

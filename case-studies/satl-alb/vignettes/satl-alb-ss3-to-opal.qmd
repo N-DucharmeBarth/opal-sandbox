@@ -87,6 +87,15 @@ explorations and must not be used for management advice. The advice for this
 stock is ICCAT's, in @iccat2026albsa.
 :::
 
+```{r}
+#| label: summary-benchmark
+sum_secs = function(p) {
+    x = readRDS(file.path("data", "satl-alb-benchmark.rds"))$summary
+    x = x[measure == "total to standard errors" & program == p]$median
+    if (x < 100) sprintf("%.0f s", x) else if (x < 1000) sprintf("%.1f min", x / 60) else sprintf("about %.0f min", x / 60)
+}
+```
+
 # Executive summary {.unnumbered}
 
 This case study rebuilds the Stock Synthesis (SS3) reference model of the 2026
@@ -118,6 +127,8 @@ opal itself is not changed.
   keeps the curve by length for the lengths and the weight of the catch. It then gives
   `r kt(o("O3L")$ssb2024)` kt, and `r kt(o("O3La")$ssb2024)` kt with a harvest limit like SS3's. For this model, most of
   the difference therefore seems to come from the way opal uses selectivity by length.
+* On one computer, for the model that both programs share, opal took `r sum_secs("opal")` from the start to the standard errors and SS3 `r sum_secs("SS3")`, most of it
+  for the standard errors, which SS3 calculates for more quantities. opal needed more memory for the fit (@sec-benchmark).
 * **What opal appears to need most for this stock** (@sec-limitations): selectivity by length applied within each
   age, both to the lengths and to the weight of the catch. A limit on harvest rates by age, instead of on
   their sum over fleets, matters less once that is done. This is one stock and one growth curve; the
@@ -607,7 +618,7 @@ end_diff = bm$ssb[, max(abs(opal / ss3 - 1))]
 ```
 
 We timed SS3 step 07 and opal's O1, which have the same data, estimated parameters and, apart from constants, the same likelihood (`shared/benchmark/`).
-Each program ran alone, on one thread of a `r bm$machine$cpu` with `r fmt(bm$machine$memory_gb)` GB of memory. Both started from the same point: SS3's
+Each program ran alone, on one thread of an `r bm$machine$cpu` with `r fmt(bm$machine$memory_gb)` GB of memory. Both started from the same point: SS3's
 estimates with recruitment deviations of zero and `r bm$settings$b0_factor` times the unfished biomass. They ended at nearly the same solution: spawning biomass
 differs by at most `r pct(end_diff, 1)`, because of opal's harvest limit (@sec-test-limit).
 
@@ -689,7 +700,8 @@ version stops when asked to fit them; its NEWS file lists them under "Known prob
 | 2 | `scripts/02-build-ss3-rebuild.r` | the rebuilt SS3 model and `satl-alb-ss3-rebuild-cache.rds` |
 | 3 | `scripts/03-build-ss3-bridge.r` | the SS3 bridge, `satl-alb-ss3-bridge-cache.rds`, `-jitter.rds` and `-weight1.rds` |
 | 4 | `scripts/04-convert-fit-satl-alb-opal.r` | the opal fits and `satl-alb-opal-cache.rds` |
-| 5 | `quarto render vignettes/satl-alb-ss3-to-opal.qmd` | this document |
+| 5 | `shared/benchmark/benchmark-ss3-opal.r satl-alb`, on an idle machine | `satl-alb-benchmark.rds` |
+| 6 | `quarto render vignettes/satl-alb-ss3-to-opal.qmd` | this document |
 
 ```{r}
 #| label: session

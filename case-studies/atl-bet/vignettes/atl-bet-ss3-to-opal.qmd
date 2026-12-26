@@ -105,6 +105,15 @@ explorations and must not be used for management advice. The advice for this
 stock is ICCAT's; the assessment meeting's report is @iccat2025betsa.
 :::
 
+```{r}
+#| label: summary-benchmark
+sum_secs = function(p) {
+    x = readRDS(file.path("data", "atl-bet-benchmark.rds"))$summary
+    x = x[measure == "total to standard errors" & program == p]$median
+    if (x < 100) sprintf("%.0f s", x) else if (x < 1000) sprintf("%.1f min", x / 60) else sprintf("about %.0f min", x / 60)
+}
+```
+
 # Executive summary {.unnumbered}
 
 This case study rebuilds the Stock Synthesis (SS3) reference case of the 2025
@@ -142,6 +151,8 @@ bridge_1_8 = B[2:9]
   That is about four of SS3's standard errors. In a test (@sec-tests) we changed opal in memory so that it keeps
   the curve by length for the lengths and the weight of the catch; it then gives `r kt(o("O3L")$ssb2023)` kt. For this model, the way opal uses selectivity by length therefore seems
   to be the main cause.
+* On one computer, for the model that both programs share, opal took `r sum_secs("opal")` from the start to the standard errors and SS3 `r sum_secs("SS3")` (partly extrapolated), most of it
+  for the standard errors, which SS3 calculates for more quantities. opal needed more memory for the fit (@sec-benchmark).
 * **What opal appears to need most for this stock** (@sec-limitations): selectivity by length applied within each age. The other features that the bridge had to replace,
   such as splines and selectivity that changes over time, each changed spawning biomass in 2023 by less than one standard error.
 
@@ -488,13 +499,13 @@ taken = function(m) o(m)$max_age_taken
 ```{r}
 #| label: tbl-fits
 #| tbl-colwidths: [13, 13, 16, 16, 10, 12, 10, 10]
-#| tbl-cap: "SS3 steps 08 and 09 and the opal fits. Biomass and yearly MSY in kt, standard errors in brackets (for opal our own, see text). NLL is opal's and includes constants; O4 has another likelihood than the others, and O1 and O3 have other priors. Status: SSB2023/SSBMSY; it and MSY are left out where the yield still rises at the highest harvest rate opal allows. 'Sum' and 'Age': the largest sum of the fleets' harvest rates and the largest share taken of an age class in a quarter. Not the ICCAT assessment."
+#| tbl-cap: "SS3 steps 08 and 09 and the opal fits. Biomass and yearly MSY in kt, standard errors in brackets (for opal our own, see text). NLL is opal's and includes constants; O4 has another likelihood than the others, and O1 and O3 have other priors. Status: SSB2023/SSBMSY; it and MSY are left out for O3L, because the test does not change opal's calculation of MSY. 'Sum' and 'Age': the largest sum of the fleets' harvest rates and the largest share taken of an age class in a quarter. Not the ICCAT assessment."
 row_ss3 = function(s) b(s)[, .(Model = paste("SS3", s), NLL = "", SSB0 = with_se(ssb0, ssb0_se),
                                SSB2023 = with_se(ssb2023, ssb2023_se), Status = fmt(ssb2023 / ssb_msy, 2), MSY = kt(msy, 1), Sum = "", Age = "")]
 knitr::kable(rbind(row_ss3("08"), row_ss3("09"),
     S[model != "O0", .(Model = paste("opal", model), NLL = fmt(nll, 1), SSB0 = with_se(b0, b0_se),
-      SSB2023 = with_se(ssb2023, ssb2023_se), Status = ifelse(u_msy > 0.999, "", fmt(ssb2023 / ssb_msy, 2)),
-      MSY = ifelse(u_msy > 0.999, "", kt(msy, 1)), Sum = fmt(max_sum_rate, 2), Age = fmt(max_age_taken, 2))]),
+      SSB2023 = with_se(ssb2023, ssb2023_se), Status = ifelse(is.na(u_msy) | u_msy > 0.999, "", fmt(ssb2023 / ssb_msy, 2)),
+      MSY = ifelse(is.na(u_msy) | u_msy > 0.999, "", kt(msy, 1)), Sum = fmt(max_sum_rate, 2), Age = fmt(max_age_taken, 2))]),
     format = "pipe", align = "lrrrrrrr")
 ```
 
@@ -628,7 +639,7 @@ end_diff = bm$ssb[, max(abs(opal / ss3 - 1))]
 ```
 
 We timed SS3 step 09 and opal's O1, which have the same data, estimated parameters and, apart from constants, the same likelihood (`shared/benchmark/`).
-Each program ran alone, on one thread of a `r bm$machine$cpu` with `r fmt(bm$machine$memory_gb)` GB of memory. Both started from the same point: SS3's
+Each program ran alone, on one thread of an `r bm$machine$cpu` with `r fmt(bm$machine$memory_gb)` GB of memory. Both started from the same point: SS3's
 estimates with recruitment deviations of zero and `r bm$settings$b0_factor` times the unfished biomass. They ended at nearly the same solution: spawning biomass
 differs by at most `r pct(end_diff, 1)`.
 
@@ -724,7 +735,8 @@ effect = function(from, to) {
 | 2 | `scripts/02-build-ss3-rebuild.r` | the rebuilt SS3 model and `atl-bet-ss3-rebuild-cache.rds` |
 | 3 | `scripts/03-build-ss3-bridge.r` | the SS3 bridge, `atl-bet-ss3-bridge-cache.rds` and `-starts.rds` |
 | 4 | `scripts/04-convert-fit-atl-bet-opal.r` | the opal fits and `atl-bet-opal-cache.rds` |
-| 5 | `quarto render vignettes/atl-bet-ss3-to-opal.qmd` | this document |
+| 5 | `shared/benchmark/benchmark-ss3-opal.r atl-bet`, on an idle machine | `atl-bet-benchmark.rds` |
+| 6 | `quarto render vignettes/atl-bet-ss3-to-opal.qmd` | this document |
 
 ```{r}
 #| label: session

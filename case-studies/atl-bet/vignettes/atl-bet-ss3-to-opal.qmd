@@ -139,10 +139,11 @@ bridge_1_8 = B[2:9]
   `r kt(o("O1")$ssb2023)` kt for 2023, against SS3's `r kt(b("09")$ssb2023)`.
 * **With selectivity by length (O3)**, as in the assessment, opal gives `r kt(o("O3")$ssb2023)` kt in
   2023, where SS3 step 08 gives `r kt(b("08")$ssb2023)` kt from the same data.
-  <!-- CHECK: is this difference large or small against the standard errors, and what causes it (sec-fits)? -->
-* **What opal most needs for this stock** (@sec-limitations): selectivity by length applied within each age,
-  selectivity that changes over time, and cubic splines.
-  <!-- CHECK: order and choice, once the effects of steps 02, 03 and 09 and of O3 are known. -->
+  That is about four of SS3's standard errors. In a test (@sec-tests) we changed opal in memory so that it keeps
+  the curve by length for the lengths and the weight of the catch; it then gives `r kt(o("O3L")$ssb2023)` kt. For this model, the way opal uses selectivity by length therefore seems
+  to be the main cause.
+* **What opal appears to need most for this stock** (@sec-limitations): selectivity by length applied within each age. The other features that the bridge had to replace,
+  such as splines and selectivity that changes over time, each changed spawning biomass in 2023 by less than one standard error.
 
 ```{r}
 #| label: fig-headline
@@ -384,6 +385,8 @@ makes the two programs comparable.
 #| fig-cap: "Selectivity at age. Grey: SS3 step 08, selectivity by length expressed by age. Black: SS3 step 09, by age. Red: opal with selectivity by length (O3). Each curve is scaled to a maximum of 1. Fleet 21 has the curve of fleet 18."
 x = rbind(opal_c$ss3_selex[, .(model = paste("SS3", substr(model, 1, 2)), fleet, age, selectivity)], opal_c$selex[model == "O3"])
 x[, selectivity := selectivity / max(selectivity), by = .(model, fleet)]
+sx = x
+wide = function(m, f) fmt(sx[model == m & fleet == f, sum(selectivity > 0.5) / 4], 2)
 m = c("SS3 08", "SS3 09", "O3")
 small = theme(strip.text = element_text(size = 6.5), axis.text = element_text(size = 7))
 ggplot(x, aes(age, selectivity, colour = factor(model, m), linetype = factor(model, m))) + geom_line(linewidth = 0.6) +
@@ -404,7 +407,10 @@ ggplot(x, aes(bin + 2)) + geom_col(data = x[model == "SS3 09"], aes(y = obs), fi
     theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
 ```
 
-<!-- CHECK: what fig-selex and fig-lengths show: which fleets' curves become narrow or change form, and where the fit to the lengths suffers. -->
+By age, most curves cover fewer ages than the same fleet's curve by length: at more than half the maximum, for example, `r wide("SS3 09", 19)` years instead of `r wide("SS3 08", 19)` for fleet 19 and
+`r wide("SS3 09", 20)` instead of `r wide("SS3 08", 20)` for fleet 20. The two SS3 models describe the summed lengths about equally well. Both fit poorly where the lengths have several modes
+(fleets 22 to 25), which a double normal cannot follow. Over all samples, selectivity by age fits the lengths `r fmt(b("08")$length - b("09")$length)` units better than by length. The fit to the
+lengths therefore gives no reason to prefer selectivity by length here, although fishing gear probably acts on size rather than age.
 
 # opal at SS3's values {#sec-o0}
 
@@ -449,7 +455,7 @@ Both programs penalise harvest rates that are too high, but opal's limit is on t
 **sum** of the fleets' full rates (at most 1), and SS3's is on each fleet and on each **age** (at most 95%). At SS3's
 estimates the sum reaches `r fmt(o("O0")$max_sum_rate, 2)` in the quarter with the highest rates, and at most `r pct(o("O0")$max_age_taken)` of an age class is
 taken in a quarter. opal's penalty is `r fmt(o("O0")$penalty, 1)` units.
-<!-- CHECK: if both are far below their limits, say that neither limit plays a part here, unlike for South Atlantic albacore. -->
+Neither limit plays a part here, unlike for South Atlantic albacore.
 
 # opal fits {#sec-fits}
 
@@ -507,19 +513,21 @@ ggplot(ssb[model != "O0"], aes(year, ssb / 1000, colour = model, linetype = mode
 * **O1 against SS3 step 09.** Spawning biomass in 2023 is `r kt(abs(o("O1")$ssb2023 - b("09")$ssb2023), 1)` kt
   `r word(o("O1")$ssb2023 - b("09")$ssb2023, "higher", "lower")` than SS3's, or
   `r fmt(abs(o("O1")$ssb2023 - b("09")$ssb2023) / b("09")$ssb2023_se, 2)` of SS3's standard errors. SSB0 differs by `r pct(o("O1")$b0 / b("09")$ssb0 - 1, 1)`.
-  <!-- CHECK: agreement or not; if O1 is at another local solution than step 09, say so and compare the likelihoods. -->
+  This is close agreement. The best of the `r oruns[model == "O1", .N]` starts differ by less than `r fmt(oruns[model == "O1", max(d)] + 0.005, 2)` units.
 * **O3 against SS3 step 08.** The two are set up alike, but opal applies selectivity by length as described in @sec-within-age.
   Spawning biomass in 2023 is `r fmt(o("O3")$ssb2023 / b("08")$ssb2023, 2)` times SS3's. The median half-width of
   its double normals is `r fmt(median(half), 1)` cm, against `r fmt(median(half3), 1)` cm in SS3 step 08, and
   `r sum(half < 4)` of `r length(half)` are smaller than one length bin of 4 cm (SS3: `r sum(half3 < 4)`).
   O3 fits the lengths `r fmt(abs(o("O3")$length - o("O1")$length))` units `r word(o("O3")$length - o("O1")$length, "worse", "better")` than O1.
   `r if (has("O3a")) sprintf("With SS3's harvest limit (O3a) it gives %s kt in 2023 instead of %s.", kt(o("O3a")$ssb2023), kt(o("O3")$ssb2023)) else ""`
-  <!-- CHECK: cause of the difference. Do not give one cause without a test: O0 and O1 bear on the conversion, O3a on the harvest limit. Are the curves plausible? -->
+  The conversion itself agrees with SS3 (O0 and O1), and opal's harvest limit is not active in O3, although the sum of the rates comes to `r fmt(o("O3")$max_sum_rate, 2)`. @sec-tests examines the use of
+  selectivity by length. Curves narrower than a length bin are hard to justify biologically.
 * **O4, opal's own data weights.** The estimated dispersion limits a sample to an effective size of at most
   `r fmt(min(dm_max), 0)` to `r fmt(max(dm_max), 0)` fish, depending on the fleet (median `r fmt(median(dm_max), 0)`). In the assessment the mean weighted sample size of a fleet
   is `r fmt(min(sa_n), 0)` to `r fmt(max(sa_n), 0)` (median `r fmt(median(sa_n), 0)`). The fit to the indices is
   `r fmt(abs(o("O4")$survey - o("O1")$survey), 1)` units `r word(o("O4")$survey - o("O1")$survey, "worse", "better")` than in O1, with the weight of 10.
-  <!-- CHECK: does O4 follow the lengths more than O1, and what does that do to biomass? -->
+  The lengths thus have more influence in O4, and spawning biomass in 2023 is lower (`r kt(o("O4")$ssb2023)` kt). We take this as a sign that the result depends strongly on the data weights,
+  not as evidence for either set.
 
 ```{r}
 #| label: tbl-opal-starts
@@ -532,12 +540,12 @@ knitr::kable(oruns[, .(Started = tried[model == .BY$model, N], Finished = .N, `A
 **Parameters.** On a bound are `r o("O1")$on_bound` parameters in O1`r bound_text("O1")`, `r o("O3")$on_bound` in
 O3`r bound_text("O3")` and `r o("O4")$on_bound` in O4. Besides these, the data do not determine `r o("O1")$no_curvature` (O1), `r o("O3")$no_curvature` (O3)
 and `r o("O4")$no_curvature` (O4) parameters.
-<!-- CHECK: does SS3 step 09 have the same parameters on the same bounds as O1? -->
+In O1 all but one of them are the widths that SS3 step 09 also has at or very near their lower bound; the other is the descending width of fleet 16, at its upper bound.
 
-**Standard errors.** opal gives none for a fit with parameters on a bound or with a Hessian that is not positive definite. The
-ones here are our own: they hold such parameters at their values, so they are too small.
+**Standard errors.** opal gives none for a fit with parameters on a bound or with a Hessian that is not positive definite, which is the case for all fits here. The
+ones shown are our own: they hold such parameters at their values. They are therefore somewhat too small. For albacore the effect was minor; we did not test it for this stock. They also leave out what
+is fixed in all models, such as natural mortality, growth and steepness, and the choice of data weights. The true uncertainty is larger.
 Largest gradient of the other parameters: `r paste(S[model != "O0", sprintf("%s (%s)", formatC(gradient, format = "e", digits = 0), model)], collapse = ", ")`.
-<!-- CHECK: opal_estimates() on the stored fits: for which of O1, O3 and O4 does opal withhold the standard errors? -->
 
 ```{r}
 #| label: fig-index
@@ -557,7 +565,7 @@ ggplot(ob, aes(year)) + geom_linerange(aes(ymin = obs * exp(-1.96 * se), ymax = 
     labs(x = NULL, y = "Index", colour = NULL, linetype = NULL)
 ```
 
-<!-- CHECK: one sentence on fig-index. -->
+The three models fit the indices almost equally well. None follows all the changes in the buoy index.
 
 # Selectivity by length and the harvest limit {#sec-tests}
 
@@ -577,6 +585,7 @@ changed, and this is not a finished implementation.
 ```{r}
 #| label: length-test-numbers
 o0l = opal_c$o0_length
+near_f = function(f) fmt(o0l[model == "O0_length_kept" & fleet == f, abs(length_opal - length_ss3)], 1)
 near_text = function(k) {
     x = o0l[model == k]
     sprintf("spawning biomass differs from SS3's by at most %s, and the length likelihoods of all fleets together are %s against %s",
@@ -599,7 +608,11 @@ knitr::kable(rbind(b("08")[, .(Model = "SS3 08", `Selectivity by length` = "curv
 
 **Fitted**, opal with the curve kept (O3L) gives `r kt(o("O3L")$ssb2023)` kt in 2023, opal as it is (O3) `r kt(o("O3")$ssb2023)` kt and SS3 step 08
 `r kt(b("08")$ssb2023)` kt. O3L fits the lengths `r fmt(abs(o("O3")$length - o("O3L")$length))` units `r word(o("O3L")$length - o("O3")$length, "worse", "better")` than O3.
-<!-- CHECK: does O3L reproduce step 08? What does that say, and what not (one start or several, local solutions)? Harvest limit: active or not. -->
+The fitted O3L is close to SS3 step 08, within `r fmt(abs(o("O3L")$ssb2023 - b("08")$ssb2023) / b("08")$ssb2023_se, 2)` of a standard error in 2023. At SS3's estimates the agreement is close but not exact: the length likelihoods of fleets
+4 and 5 differ by `r near_f(4)` and `r near_f(5)` units and the others by about one at most. We did not look for the cause.
+
+For albacore keeping the curve also improved the fit by a large amount. Here it does not: O3 has an objective `r fmt(o("O3L")$nll - o("O3")$nll)` units **lower** than O3L. The fit does not decide between the two; the reason to
+prefer the curve is that it describes what the fishery takes, and that it is what SS3 calculates. opal's harvest limit is not active in O3 or O3L, so this stock says nothing about it.
 
 # Speed and memory {#sec-benchmark}
 
@@ -638,6 +651,10 @@ knitr::kable(rbind(
     bm_row("Temporary files: standard errors", "temporary files: standard errors", mb)), format = "pipe", align = "lrr")
 ```
 
+Here opal took `r secs(bv("total to standard errors", "opal"))` from the start to the standard errors and SS3 `r secs(bv("total to standard errors", "SS3"))` (estimated). To the common criterion, the optimisation took
+`r secs(bv("optimisation until objective within 0.01 of its end", "opal"))` in opal and `r secs(bv("optimisation until objective within 0.01 of its end", "SS3"))` in SS3. Much of opal's time goes into starting R and setting up the
+model, which happens once per model. opal's fit held `r mb(bv("memory: fit", "opal"))` in memory, SS3's `r mb(bv("memory: fit", "SS3"))`.
+
 These numbers describe one model on one machine, with the settings of this case study. Some differences between the programs are not removed:
 
 * **Stopping rules differ.** SS3 stops when its largest gradient is below 1e-4. opal runs its optimiser twice and then takes up to three Newton steps, to
@@ -658,7 +675,7 @@ these, but this version stops when asked to fit them; its NEWS file lists most o
 are changes in spawning biomass in 2023 between two models. For steps 03 to 09 they include the effect of local solutions
 (@sec-starts).
 
-<!-- CHECK: put the list in the order of the effects. -->
+The first six are in the order of these changes.
 
 ```{r}
 #| label: effect
@@ -672,13 +689,13 @@ effect = function(from, to) {
    value per age. The predicted lengths and the weight of the catch then ignore that
    a fleet takes the larger or smaller fish of an age (@sec-tests). Change from SS3 step 08 to 09: `r effect("08", "09")`; from SS3 step 08 to
    opal's O3: `r sub("^(-?)", if (o("O3")$ssb2023 < b("08")$ssb2023) "-" else "+", kt(abs(o("O3")$ssb2023 - b("08")$ssb2023)))` kt.
-2. **Selectivity that changes over time.** A split fleet can stand in for a time block, but not for a random walk. Change (step 02): `r effect("01", "02")`.
-3. **Cubic splines** for selectivity (opal issue 305). A double normal has one peak; the splines were chosen for fleets with several.
+2. **Cubic splines** for selectivity (opal issue 305). A double normal has one peak; the splines were chosen for fleets with several.
    Change (step 03): `r effect("02", "03")`, and a fit to the lengths `r fmt(abs(b("03")$length - b("02")$length))` units `r word(b("03")$length - b("02")$length, "worse", "better")`.
+3. **Catch through the time step.** Change (step 08): `r effect("07", "08")`.
 4. **Recruitment by year in a quarterly model.** opal has one deviation for each time step. The assessment has one for each year and
    estimated shares of the quarters. Change (step 04, with all its parts): `r effect("03", "04")`.
-5. **Observations at another time than the start of the step**, and lengths of a fleet without catch. Change (step 07): `r effect("06", "07")`.
-6. **Catch through the time step.** Change (step 08): `r effect("07", "08")`.
+5. **Selectivity that changes over time.** A split fleet can stand in for a time block, but not for a random walk. Change (step 02): `r effect("01", "02")`.
+6. **Observations at another time than the start of the step**, and lengths of a fleet without catch. Change (step 07): `r effect("06", "07")`.
 7. **A harvest limit by age.** The penalty acts on the sum of the fleets' full harvest rates (opal issue 351).
    `r if (has("O1a") || has("O3a")) "It is active here (see the fits)." else "It is not active in O1 and O3, so it has no effect here."`
 8. **Catchability solved analytically**, as SS3 does for the buoy index. It costs one more parameter and should not change the results.
@@ -689,7 +706,7 @@ effect = function(from, to) {
 * Natural mortality by age is SS3's Lorenzen vector.
 * The variability of length at age is linear in length in both; the values at opal's last age are set to give SS3's line.
 * The constant added to the compositions is in thousands of fish in opal and in proportions in SS3 (opal issue 352).
-  <!-- CHECK: small enough here not to matter? See the length likelihoods in tbl-o0. -->
+  The length likelihoods in @tbl-o0 suggest that this does not matter here.
 
 ## What to keep in mind about the rebuilt model
 

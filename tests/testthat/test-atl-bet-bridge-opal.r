@@ -115,10 +115,23 @@ test_that("the fitted opal model agrees with the last SS3 step", {
 })
 
 test_that("O1a and O3a exist exactly when opal's harvest limit is active", {
-    need(cache_path("opal-cache"), fit_path(c("o1", "o3")))
+    need(cache_path("opal-cache"), fit_path(c("o1", "o3", "o3l")))
     o = opal_cache()$summary$model
-    for (m in c("O1", "O3")) {
+    for (m in c("O1", "O3", "O3L")) {
         active = sum(readRDS(fit_path(tolower(m)))$report$lp_penalty) > 1e-6
         expect_equal(paste0(m, "a") %in% o, active)
     }
+})
+
+test_that("with the curve by length kept, opal agrees with SS3 step 08", {
+    need(cache_path("opal-cache"), fit_path("o3l"), report_path(steps[9]))
+    report = readLines(report_path(steps[9]))
+    x = as.data.frame(opal_cache()$o0_length)
+    x = x[x$model == "O0_length_kept", ]
+    expect_equal(x$ssb2023_ss3[1], derived(report, "SSB_293"), tolerance = 1e-6)
+    expect_equal(x$length_ss3, length_like(report)[x$fleet], tolerance = 1e-6)
+    expect_lt(x$ssb_max_diff[1], 0.002)
+    expect_lt(abs(sum(x$length_opal) / sum(x$length_ss3) - 1), 0.005)
+    ssb_ss3 = derived(report, paste0("SSB_", 1:297))
+    expect_lt(max(abs(readRDS(fit_path("o3l"))$report$spawning_biomass_y / ssb_ss3 - 1)), 0.05)      # fitted
 })

@@ -9,11 +9,8 @@ management advice. The advice is ICCAT's, in the reports cited below.
 Status: data extracted, checked against the reports and independently reviewed
 (`orchestration/iccat-case-studies/prs/atl-bet-data/review.md`; what we did with
 each finding is in `response.md` next to it). SS3
-reference case rebuilt and compared with the printed results. Bridge to opal in SS3
-and opal models: scripts and report written, results being computed.
-<!-- CHECK: update the status when the caches of scripts 03 and 04 are committed. -->
-
-The report is `vignettes/atl-bet-ss3-to-opal.qmd`.
+reference case rebuilt and compared with the printed results. Bridged in nine steps
+and converted to opal 0.2.9001. **Report: `vignettes/atl-bet-ss3-to-opal.html` (and `.pdf`).**
 
 ## Sources
 
@@ -241,7 +238,8 @@ scripts/03-build-ss3-bridge.r   # hours on 4 cores; can be stopped and started a
 scripts/04-convert-fit-atl-bet-opal.r   # needs opal 0.2.9001 in OPAL_LIB; ATL_BET_REFIT=true refits
 quarto render vignettes/atl-bet-ss3-to-opal.qmd
 ```
-<!-- CHECK: running times of scripts 03 and 04. -->
+On 4 cores the SS3 bridge (script 03) takes about two to three hours, most of it for the runs from different starts, and the
+opal models (script 04) about 45 minutes. Script 04 needs about 3 GB of memory for each model that runs at the same time (`ATL_BET_CORES`).
 
 ## The bridge and the opal models
 
@@ -261,8 +259,8 @@ Each step starts from the settings of the step before it. "Assumption" refers to
 
 Steps 01 and 02 are run from their control files. SS3 stops at different local solutions of steps 03
 to 09, so these are fitted from the control file and from random starts (two, and five for step 09), and
-steps 04 to 08 also from the best solutions of the steps next to them. The best run is repeated with
-standard errors.
+steps 04 to 08 also from the best solutions of the steps next to them. The best run is kept. Its
+standard errors come from another run, only for the parameters, SSB0, SSB2023 and the reference points (`standard-errors.csv`).
 
 | opal model | What it is |
 |---|---|
@@ -270,13 +268,26 @@ standard errors.
 | O1 | the same model fitted |
 | O3 | O1 with selectivity by length, set up like step 08 |
 | O4 | O1 with opal's default data weights: Dirichlet-multinomial lengths, sample size = number of fish |
-| O1a, O3a | made only if opal's penalty on harvest rates is active in O1 or O3: the same with SS3's limit by age, as a test |
+| O3L | O3 with opal changed in memory so that it keeps the curve by length, as in SS3 (a test) |
+| O1a, O3a, O3La | made only if opal's penalty on harvest rates is active in O1, O3 or O3L: the same with SS3's limit by age, as a test |
 
 O2 of the albacore study (no penalty) is not used here. In all models the longline index keeps the weight of 10. MSY is per year,
 four times the value of a quarter; SSB2023 is at the start of 2023 (step 293 of 296).
 
-<!-- CHECK: add the table of results (SSB0, SSB2023, SSB2023/SSBMSY, MSY) of steps 00, 08, 09, O1, O3 and O4 as in the
-     albacore README, with two or three sentences on what they show, when both caches exist. -->
+| Model | SSB0 (t) | SSB2023 (t) | SSB2023/SSBMSY | MSY (t) |
+|---|---|---|---|---|
+| SS3 00, rebuilt | 1,343,250 | 527,963 | 1.37 | 93,330 |
+| SS3 08, all steps but selectivity | 1,284,400 | 511,350 | 1.36 | 88,744 |
+| SS3 09, selectivity by age | 1,307,460 | 458,391 | 1.19 | 91,288 |
+| opal O1, fitted to the same model as 09 | 1,309,671 | 460,176 | 1.19 | 91,411 |
+| opal O3, selectivity by length as in 08 | 1,205,510 | 396,970 | 1.11 | 85,966 |
+| opal O3L, O3 with the curve by length kept (a test) | 1,285,227 | 512,706 | - | - |
+| opal O4, O1 with opal's data weights | 998,308 | 407,691 | 1.39 | 76,447 |
+
+At the estimates of step 09 opal gives SS3's spawning biomass within 0.02%. With selectivity by length opal gives 114 kt less in 2023
+than SS3 step 08. This seems to come mainly from opal's use of one selectivity per age for the lengths and the weight of the catch: with the
+curve by length kept, a change in memory (`shared/ss3-to-opal/opal-test-variants.R`), the two agree within 2 kt. opal's harvest limit is not
+active in any of these fits.
 
 ### Assumptions of the bridge
 

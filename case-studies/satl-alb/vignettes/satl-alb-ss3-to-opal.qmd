@@ -629,6 +629,10 @@ knitr::kable(rbind(
     bm_row("Temporary files: standard errors", "temporary files: standard errors", mb)), format = "pipe", align = "lrr")
 ```
 
+Here opal took `r secs(bv("total to standard errors", "opal"))` from the start to the standard errors and SS3 `r secs(bv("total to standard errors", "SS3"))`. To the common criterion, the optimisation took
+`r secs(bv("optimisation until objective within 0.01 of its end", "opal"))` in opal and `r secs(bv("optimisation until objective within 0.01 of its end", "SS3"))` in SS3. Much of opal's time goes into starting R and setting up the
+model, which happens once per model. opal's fit held `r mb(bv("memory: fit", "opal"))` in memory, SS3's `r mb(bv("memory: fit", "SS3"))`.
+
 These numbers describe one model on one machine, with the settings of this case study. Some differences between the programs are not removed:
 
 * **Stopping rules differ.** SS3 stops when its largest gradient is below 1e-4. opal runs its optimiser twice and then takes up to three Newton steps, to

@@ -1,4 +1,4 @@
-<!-- Draft. Waits for #300, the issue's number, the suite and the review. Fill the places marked TO FILL. -->
+<!-- Draft. Waits for #300 and the issue's number; then move onto the merged `dev` and run everything again. Use the headings of the PR template. Fill the places marked TO FILL. -->
 # New engine: selectivity by length keeps its curve within an age
 
 Closes TO FILL (issue). Rule R58 of `dev/ENGINE-SPEC.md`; `dev/DESIGN.md` §5.5, §5.6, §8.2.
@@ -23,7 +23,9 @@ Fitted, the last year's spawning output goes from 53.5 to 29.2 kt (albacore), 39
 * The cap still reads the largest rate at age. Whether it should read the share of a length too is open (ENGINE-SPEC 13.2).
 
 ## Tests and cost
-369 hand-worked checks, written from the rule by someone who had not seen the code, and TO FILL. Whole suite: TO FILL. Cost: TO FILL (being measured again).
+369 hand-worked checks, written from the rule by someone who had not seen the code, and 96 unit checks. 12 mistakes made on purpose are each caught. Whole suite (`NOT_CRAN=true`, not extended): about 47,300 checks, 0 failures, 37 skipped. Review: no wrong result; its points are in.
+
+Gradient time against the mean over the age, default preset, interleaved on a free machine: Opakapaka -1%, bundled WCPO bigeye +1%, `io_yft` +3 to 4%, `wcpo_bet` +1 to 8% in two runs. Single comparisons vary by 10-20%.
 
 ## NEWS (under the new engine's entry)
 * Selectivity by length: the catch has the lengths and weight of the selected fish of each age (default preset; TO FILL issue).

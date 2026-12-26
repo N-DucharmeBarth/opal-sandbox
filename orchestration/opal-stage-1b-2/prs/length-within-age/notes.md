@@ -17,3 +17,7 @@
   cuts catch (the four mutants it found are now caught); the spec says "from #301 on" and follows the code (R30, events, "done when"). Left: readability nits on `wrong` and `weight`.
 * **Cost is not settled:** the worker measured at most 1% longer gradients, the review 13-20% on `io_yft` under the default preset, on a busy machine. I told the user the first.
   To be timed again on a free machine under the default preset, and corrected.
+* 2026-12-26: whole suite on `c57977e6` (the code is that of `ee7ab0d7`; files changed since were run again): 47,284 checks, 0 failures, 37 skipped. **Cost measured again** on a free machine
+  (`gradient-time.R`, default preset, median of 11 pairs): Opakapaka -1%, `opal_baseline` +1%, `io_yft` +3.5% and +2.9%, `wcpo_bet` +8.1% and +1.3%. So 0 to 4% as a rule; neither the worker's
+  "at most 1%" nor the review's 13-20% stands. The user was told the first: corrected.
+* 2026-12-26: package check of `ee7ab0d7` (without tests and vignettes): 2 notes, both on files this branch does not change. **Ready but for #300 and the issue number.**

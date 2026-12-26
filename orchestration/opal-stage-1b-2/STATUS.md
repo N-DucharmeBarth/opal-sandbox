@@ -51,3 +51,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
   The user posts `issue-draft-02-length-within-age.md` in a day or so. Rules on fork branch `tmp-length-within-age` (ENGINE-SPEC R58); `prs/length-within-age/`.
   Running: code, and hand-worked tests by a second worker.
 * 2026-12-26: length within age: built and pushed to `tmp-length-within-age` (c57977e6), agrees with SS3 for both ICCAT stocks; whole suite and review running.
+* 2026-12-26: length within age ready at ee7ab0d7 (suite 47,284 checks, 0 failures; review in; gradient 0-4% longer as a rule). Waits for #300 to merge and for the number of the issue that the user posts; then rebase, whole suite again, `<issue>-length-within-age`.

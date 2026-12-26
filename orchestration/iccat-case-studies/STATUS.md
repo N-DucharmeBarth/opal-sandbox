@@ -71,3 +71,9 @@ Branch `claude/iccat-case-studies-orchestrator`.
   penalty above 0; the bridges weight that penalty by 1,000 from the catch step on.
 * SS3 seeds its jitter from the clock and ignores the starter file's seed: runs started
   in the same second are copies. Of the 12 albacore rebuild runs 11 differ (README corrected).
+* 2026-12-25, user's request: a benchmark of SS3 and opal in the vignettes, speed and memory, for a
+  comparable model of each species. Models: albacore SS3 step 07 and opal O1; bigeye SS3 step 09 and
+  opal O1 (same data, parameters and likelihood). Timed on an otherwise idle machine after all fits are
+  finished (`shared/benchmark/`). The user also allowed workers for the remaining tasks.
+* 2026-12-25, bigeye bridge: all 24 first runs of steps 03-09 finished, gradients below 1e-3, no crash
+  penalty. Different starts end up to 20 units apart (steps 05, 06), with SSB of 2023 within 1.3%.

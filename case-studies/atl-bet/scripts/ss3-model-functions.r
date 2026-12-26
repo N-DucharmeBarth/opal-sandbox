@@ -329,9 +329,14 @@
             "0 #_extra SD reporting", "999")
         writeLines(ctl, file.path(dir, "control.ss"))
         if (!is.null(start_par)) {
-            # a par file also holds the fixed parameters: without this SS3 would use its M and steepness
+            # a par file also holds the fixed parameters: without this SS3 would use its M, growth and steepness
             par = readLines(start_par)
-            if (!Q) par[match("# MGparm[1]:", par) + 1L] = format(set$m)      # with quarters M is a vector in the control file
+            mg = ctl[(grep("#_parameter offset", ctl) + 1L):(grep("#_Beverton-Holt", ctl) - 1L)]          # M and growth
+            mg = strsplit(mg[!grepl("#_", mg)], " ")
+            fixed = which(vapply(mg, function(x) as.numeric(x[7]) < 0, NA))
+            at = match(sprintf("# MGparm[%d]:", fixed), par)
+            stopifnot(!anyNA(at))
+            par[at + 1L] = vapply(mg[fixed], `[`, "", 3L)
             par[match("# SR_parm[2]:", par) + 1L] = format(set$h)
             if (set$dn_all) {                                          # fixed selectivity parameters
                 sel = strsplit(grep("^-?[0-9.]+ .* # ", selectivity(set, parent, full), value = TRUE), " ")

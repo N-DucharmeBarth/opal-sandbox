@@ -222,12 +222,15 @@ SSB2024/SSBMSY 0.95-1.00.
 | opal O1, fitted to the same model as 07 | 149,570 | 50,353 | 1.45 | 26,576 |
 | opal O3, selectivity by length as in 06 | 163,806 | 69,674 | - | - |
 | opal O3a, O3 with SS3's harvest limit (a test) | 147,606 | 53,460 | - | - |
+| opal O3L, O3 with the curve by length kept (a test) | 114,376 | 31,145 | - | - |
+| opal O3La, both (a test) | 112,585 | 29,234 | - | - |
 
 At the estimates of step 07 opal gives SS3's spawning biomass within 0.4% (0.1% from
-1970). With selectivity by length opal gives 41 kt more in 2024 than SS3 step 06. About
-16 kt of that come from opal's limit on the sum of the fleets' harvest rates (SS3 limits
-each fleet and each age), and 24 kt mainly from opal's use of one selectivity per age, which ignores
-that a fleet takes the larger or the smaller fish of an age. O3 and O3a have no MSY: their yield still
+1970). With selectivity by length opal gives 41 kt more in 2024 than SS3 step 06. Most of this seems to come
+from opal's use of one selectivity per age for the lengths and the weight of the catch, which ignores
+that a fleet takes the larger or the smaller fish of an age: with the curve by length kept, a change in memory
+(`shared/ss3-to-opal/opal-test-variants.R`), opal gives 31 kt, and 29 kt with SS3's harvest limit too. The report
+describes both differences in detail ("Two differences examined"). O3 and O3a have no MSY: their yield still
 rises at the highest harvest rate opal allows.
 
 From step 06 on SS3's penalty on leaving out catch has a weight of 1,000 (our assumption), because opal

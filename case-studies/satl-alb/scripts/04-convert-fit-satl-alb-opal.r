@@ -22,7 +22,10 @@
 #        with the dispersion estimated, sample size = number of fish
 #   O1a, O3a   O1 and O3 with SS3's limit in place of opal's: at most 95% of each age, summed
 #        over fleets, instead of a sum of the fleets' full harvest rates of at most 1. A test: one
-#        line of opal's do_dynamics() is replaced in memory for these two fits only
+#        line of opal's do_dynamics() is replaced in memory for these fits only
+#   O3L, O3La   O3 and O3a with the curve by length kept for the lengths and the weight of the catch, as in
+#        SS3, where opal reduces it to one value per age. Also a test in memory
+#        (both tests: shared/ss3-to-opal/opal-test-variants.R)
 
     opal_lib = Sys.getenv("OPAL_LIB", "/opt/opal-0.2.9001")
     .libPaths(c(opal_lib, .libPaths()))
@@ -37,6 +40,7 @@
     proj_dir = this.path::this.proj()
     dir_case = file.path(proj_dir, "case-studies", "satl-alb")
     source(file.path(dir_case, "scripts", "ss3-model-functions.r"))
+    source(file.path(proj_dir, "shared", "ss3-to-opal", "opal-test-variants.R"))
     refit = identical(Sys.getenv("SATL_ALB_REFIT"), "true")
     years = 1956:2024
     fleets = paste0("fleet_", 1:5)
@@ -141,16 +145,11 @@
                            distribution = "dirichlet_multinomial", var_adjust = 1)
     cfgs[["O1a"]] = cfgs[["O1"]]
     cfgs[["O3a"]] = cfgs[["O3"]]
-    # opal's do_dynamics() with SS3's harvest limit (in the forked process of the fit, not in the package)
-    limit_by_age = function() {
-        f = getFromNamespace("do_dynamics", "opal")
-        code = deparse(f)
-        i = grep("posfun(x = 1 - sum_F, eps = 0.001)", code, fixed = TRUE)
-        stopifnot(length(i) == 1L, grepl("lp_penalty <- lp_penalty + tmp$penalty", code[i + 1L], fixed = TRUE))
-        code[i] = "for (a in seq_len(n_age)) lp_penalty <- lp_penalty + posfun(x = 0.95 - sum(h_rate_fa[, a]), eps = 0.001)$penalty"
-        code[i + 1L] = ""
-        g = eval(parse(text = code), environment(f))
-        utils::assignInNamespace("do_dynamics", g, "opal")
+    cfgs[["O3L"]] = cfgs[["O3"]]
+    cfgs[["O3La"]] = cfgs[["O3"]]
+    variant = function(j) {                                    # in the forked process of a fit
+        if (grepl("a$", j)) opal_limit_by_age()
+        if (grepl("L", j)) opal_keep_length_curve(function(l) 1.3718e-5 * l^3.0973)
     }
 
 #_____________________________________________________________________________
@@ -166,6 +165,9 @@
         list(nll = as.numeric(obj$fn(p)), report = obj$report(p), gradient = as.numeric(obj$gr(p)))
     }
     o0 = get_report(cfgs[["O1"]])
+    # the same at SS3's estimates of step 06, with selectivity by length: opal as it is, and with the curve kept
+    o0_by_length = parallel::mclapply(c(O0_length = "O3", O0_length_kept = "O3L"), function(j) {variant(j); get_report(cfgs[[j]])},
+                                      mc.cores = 2L, mc.preschedule = FALSE)
 
 #_____________________________________________________________________________
 # Fit
@@ -186,7 +188,7 @@
         f = file.path(dir_fits, paste0("satl-alb-", tolower(j), "-fit.rds"))
         if (!refit && file.exists(f)) return(readRDS(f))
         t0 = proc.time()[["elapsed"]]
-        if (j %in% c("O1a", "O3a")) limit_by_age()
+        variant(j)
         factors = c(1, 1.15, 1.4)
         runs = lapply(factors, function(k) tryCatch(suppressWarnings(fit_start(cfgs[[j]], k)), error = function(e) conditionMessage(e)))
         ok = vapply(runs, is.list, NA)
@@ -251,7 +253,7 @@
                    ssb2024 = rp$spawning_biomass_y[69], ssb2024_se = f$ssb_se[69] %||% NA,
                    max_age_taken = max(max_age_taken(rp)), max_sum_rate = max(rowSums(full_rate(rp))))
     }))
-    summary_opal = merge(summary_opal, msy, by = "model", all.x = TRUE)
+    summary_opal = merge(summary_opal, msy, by = "model", all.x = TRUE)       # no MSY for the kept curve: weights by fleet are not reported
     print(summary_opal)
 
     index_input = copy(index)[, name := index_fleet_name(fleet)]
@@ -269,6 +271,18 @@
                             opal = as.numeric(tapply(o0$report$lp_lf + saturated, d1$lf_fishery, sum))))
     print(o0_check$ssb[, .(max_pct = max(abs(100 * (opal / ss3 - 1)))), by = .(period = fifelse(year < 1970, "1956-69", "1970-2025"))])
     print(o0_check$length)
+    # and against step 06, with selectivity by length
+    d3 = opal_obj(opal_setup(parameter_values(cfgs[["O3"]], "B0", init = 1e6, upper = 1e8)))$data
+    stopifnot(identical(d3$lf_obs_flat, d1$lf_obs_flat))
+    lb = as.data.table(ss3$length$likelihoods_by_fleet)
+    ssb3 = sapply(1956:2025, function(y) ss3_dq(ss3$length, paste0("SSB_", y)))
+    o0_length_check = rbindlist(lapply(names(o0_by_length), function(k) {
+        rp = o0_by_length[[k]]$report
+        data.table(model = k, ssb_max_diff = max(abs(rp$spawning_biomass_y / ssb3 - 1)), ssb2024 = rp$spawning_biomass_y[69], ssb2024_ss3 = ssb3[69],
+                   fleet = 1:5, length_ss3 = unlist(lb[Label == "Length_like", 3:7]), length_opal = as.numeric(tapply(rp$lp_lf + saturated, d3$lf_fishery, sum)),
+                   max_sum_rate = max(rowSums(full_rate(rp))), max_age_taken = max(max_age_taken(rp)), penalty = sum(rp$lp_penalty))
+    }))
+    print(o0_length_check)
 
     series = rbindlist(lapply(names(reports), function(j) data.table(
         model = j, year = 1956:2025, ssb = reports[[j]]$spawning_biomass_y, ssb_se = if (j == "O0") NA_real_ else fits[[j]]$ssb_se,
@@ -305,11 +319,11 @@
         data.table(model = j, fleet = f, bin = seq(15, 160, 5), obs = colSums(o * w), pred = colSums(p / rowSums(p) * w))
     }))))
     # selectivity by length of O3 and O3a in natural units (cm)
-    sel_length = rbindlist(lapply(c("O3", "O3a"), function(j) as.data.table(opal_estimates(fits[[j]]$fit))[
+    sel_length = rbindlist(lapply(c("O3", "O3a", "O3L", "O3La"), function(j) as.data.table(opal_estimates(fits[[j]]$fit, sdreport = FALSE))[
         grepl("^par_sel", engine_name), .(model = j, fleet = version, slot, estimate, at_bound)]))
     print(sel_length)
     # taken from each age class in SS3: largest by year
-    cache = list(summary = summary_opal, sel_length = sel_length, starts = rbindlist(lapply(fits, `[[`, "starts")), o0 = o0_check, series = series, selex = selex, ss3_selex = ss3_selex,
+    cache = list(summary = summary_opal, sel_length = sel_length, starts = rbindlist(lapply(fits, `[[`, "starts")), o0 = o0_check, o0_length = o0_length_check, series = series, selex = selex, ss3_selex = ss3_selex,
                  recdevs = recdevs, index_fit = index_fit, length_fit = length_fit,
                  par = rbindlist(lapply(fits, function(f) data.table(model = f$model, f$par))),
                  biology = as.data.table(ss3$age$endgrowth)[, .(seas = Seas, age = int_Age, m = M, length = Len_Beg, sd = SD_Beg,

@@ -71,3 +71,14 @@ test_that("selectivity by length: above SS3 step 06, and part of it is opal's ha
     expect_lt(taken_by_age(f3), 0.6)                             # although no age class is used up
     expect_equal(taken_by_age(f3a), 0.95, tolerance = 0.01)
 })
+
+test_that("with the curve by length kept, opal agrees with SS3 step 06", {
+    x = as.data.frame(opal$o0_length); x = x[x$model == "O0_length_kept", ]
+    expect_equal(x$ssb2024_ss3[1], b["06-catch-pulse", "ssb2024"], tolerance = 1e-4)
+    expect_lt(x$ssb_max_diff[1], 0.01)
+    expect_lt(max(abs(x$length_opal - x$length_ss3)), 0.15)
+    f = fit("o3la")$report
+    s6 = as.data.frame(bridge$series); s6 = s6[s6$model == "06-catch-pulse" & s6$year <= 2024, ]
+    expect_equal(f$spawning_biomass_y[s6$year - 1955], s6$ssb, tolerance = 0.01)
+    expect_equal(fit("o3l")$report$spawning_biomass_y[69], o["O3L", "ssb2024"], tolerance = 1e-8)
+})

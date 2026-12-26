@@ -9,6 +9,7 @@ format:
     toc-depth: 2
     number-sections: true
     embed-resources: true
+    html-math-method: mathml
     fig-width: 9
     fig-height: 5
     code-fold: true

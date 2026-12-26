@@ -85,7 +85,8 @@ Branch `claude/iccat-case-studies-orchestrator`.
 * 2026-12-25, user's question on selectivity by length (albacore). opal reduces the curve to one value per age. Keeping P(l|a) s(l)
   for the predicted lengths, the catch weight and indices in weight (a change in memory, about 20 lines) gives at SS3's estimates of
   step 06 the same SSB2024 (29.06 kt) and length likelihoods within 0.11 per fleet; fitted 29.2 kt with SS3's harvest limit and
-  31.1 with opal's own, against 69.7 (O3). So with this fix the harvest limit matters 2 kt, not 16. `test-selectivity-by-length.r`.
+  31.1 with opal's own, against 69.7 (O3). So with this fix the harvest limit matters 2 kt, not 16. Now models O3L and O3La of
+  script 04 (`shared/ss3-to-opal/opal-test-variants.R`) and a section of the report, with SS3's harvest limit from its source.
 * Benchmark script written and tested by a worker (`shared/benchmark/`, notes in `prs/benchmark/`); final timing after the fits.
 * 2026-12-25, user's decisions: (1) the reports document opal's use of selectivity by length, the test of a fix, and the harvest
   limits of SS3 and opal, in enough detail for a later opal issue (no issue is drafted now); (2) once a report's final draft is

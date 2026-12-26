@@ -43,3 +43,7 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-25: the 37 files with `skip_on_cran()` tests pass with `NOT_CRAN=true` on all three branches (409: 9,011 checks, 301a: 9,011, 316: 9,549; 0 failures).
   Hold lifted. **#316 ready at 4dac4085** (whole suite 44,953 checks, 0 failures, 32 skipped; package check passes; its three last mutations are caught).
   `rt.R` now sets `NOT_CRAN`; every brief says it from now on.
+* 2026-12-26: the user asked for a review of the two ICCAT case studies against opal's plan: `iccat-review/README.md`, with a prototype.
+  Selectivity by length averaged within an age is a gap that the new engine repeats and no issue covers; proposal: a pull request of its own in
+  stage 1b (`issue-draft-02-length-within-age.md`). Harvest limit: covered by #351, with one addition. **Waits for the user's answer.**
+  The question on the new engine as default: the user will come back to it, do not ask again.

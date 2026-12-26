@@ -78,3 +78,12 @@ Branch `claude/iccat-case-studies-orchestrator`.
 * 2026-12-25, bigeye bridge: all 24 first runs of steps 03-09 finished, gradients below 1e-3, no crash
   penalty. Different starts end up to 20 units apart (steps 05, 06), with SSB of 2023 within 1.3%.
 * 2026-12-25, user: the benchmark shows time to optimisation and time for the standard errors (own rows, plus the total).
+* 2026-12-25, user's question on standard errors (albacore). With the poorly determined parameters fixed in opal's
+  configuration, opal gives all standard errors of O1, O3 and O4, equal to the report's (O1 SSB2024 6.7 kt, O3 9.5, O4 11.4;
+  `opal_estimates()` accepts the fits). Moving each fixed parameter by a factor e changes SSB2024 by at most 0.09 standard
+  errors, so fixing them hides little; the report's "too small, above all for O3" is to be reworded. `prs/satl-alb-bridge/test-standard-errors.r`.
+* 2026-12-25, user's question on selectivity by length (albacore). opal reduces the curve to one value per age. Keeping P(l|a) s(l)
+  for the predicted lengths, the catch weight and indices in weight (a change in memory, about 20 lines) gives at SS3's estimates of
+  step 06 the same SSB2024 (29.06 kt) and length likelihoods within 0.11 per fleet; fitted 29.2 kt with SS3's harvest limit and
+  31.1 with opal's own, against 69.7 (O3). So with this fix the harvest limit matters 2 kt, not 16. `test-selectivity-by-length.r`.
+* Benchmark script written and tested by a worker (`shared/benchmark/`, notes in `prs/benchmark/`); final timing after the fits.

@@ -36,20 +36,21 @@ the catch cannot be taken there.
 
 One-start fits on the new engine, all else equal (objective: lower fits better):
 
-| Model | Objective, averaged | Objective, kept | Change | Final spawning output, kept against averaged | SS3 |
+| Model | Objective, averaged | Objective, kept | Change | Last year's spawning output, averaged -> kept | SS3 |
 |---|---:|---:|---:|---:|---|
-| South Atlantic albacore | 1,790.8 | 1,645.3 | -145.5 | 53.4 -> 28.8 kt (-46%) | 29.1 kt |
+| South Atlantic albacore | 1,790.8 | 1,645.3 | -145.5 | 53.5 -> 29.2 kt (-45%) | 29.1 kt |
 | Opakapaka (bundled) | 1,832.4 | 1,735.0 | -97.4 | +7% | |
-| Atlantic bigeye | 25,981.1 | 26,001.4 | +20.3 | 419 -> 540 kt (+29%) | 511 kt |
-| WCPO bigeye (bundled `opal_baseline`) | 4,087.1 | 4,103.6 | +16.5 | +50% | |
+| Atlantic bigeye | 25,981.1 | 26,001.4 | +20.3 | 397 -> 513 kt (+29%) | 511 kt |
+| WCPO bigeye (bundled `opal_baseline`) | 4,087.1 | 4,103.6 | +16.5 | +49% | |
 
+* The ICCAT rows are SSB 2024 and SSB 2023; they equal the studies' own fits on 0.2.9001 with the curve averaged and kept.
 * **The fit does not settle it:** two models fit better and two worse. The case rests on what the curve means. An
   averaged curve by length is a mixture that describes no fishery; a user who wants it can use selectivity by age.
 * The studies found that Atlantic bigeye, averaged, fits with curves narrower than a length bin. The south Pacific albacore study
   saw knife-edge widths for the same reason: compositions about as narrow as the lengths within one age.
 * Limits: the bundled models ran under the legacy preset. `opal_baseline` came back to the same optimum from three
   other starts, albacore from two of three (the third stopped 0.3 higher), Atlantic bigeye from none (all three
-  stopped higher). `io_yft` and `wcpo_bet` were evaluated, not fitted.
+  stopped higher; the study's own fit with the curve kept came back from most of its five random starts). `io_yft` and `wcpo_bet` were evaluated, not fitted.
 
 **Cost:** gradient 2-10% slower (six models, timed once, with other runs beside them). Memory not measured.
 

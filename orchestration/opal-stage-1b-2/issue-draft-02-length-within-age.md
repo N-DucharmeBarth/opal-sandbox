@@ -4,7 +4,7 @@
 
 **Problem.** With selectivity by length, opal averages the curve over the lengths of each age. That is right for the numbers caught at age. But the caught fish then get the lengths and the mean weight of *all* fish of that age, although the fleet took the selected ones. This affects length and weight compositions, catch in weight (and so the harvest rate) and indices in weight. Selectivity by age is not affected. The new engine (#299, #300) does the same.
 
-**Effect.** With the curve kept, final spawning output changes by -46% (south Atlantic albacore), +29% (Atlantic bigeye), +7% (Opakapaka) and +50% (the bundled WCPO bigeye model). Both ICCAT models come closer to Stock Synthesis: albacore 53 -> 29 kt (SS3 29), bigeye 419 -> 540 kt (SS3 511). The objective falls in two models (-145, -97) and rises in two (+20, +17), so the reason is what the curve means, not the fit.
+**Effect.** With the curve kept, the last year's spawning output changes by -45% (south Atlantic albacore), +29% (Atlantic bigeye), +7% (Opakapaka) and +49% (the bundled WCPO bigeye model). Both ICCAT models come closer to Stock Synthesis: albacore 53 -> 29 kt (SS3 29), bigeye 397 -> 513 kt (SS3 511). The objective falls in two models (-145, -97) and rises in two (+20, +17), so the reason is what the curve means, not the fit.
 
 **Design.** Decided in `dev/DESIGN.md` §5.5, §5.6 and §9 (predicted catch on the age-by-length grid); ENGINE-SPEC has no rule for it yet.
 

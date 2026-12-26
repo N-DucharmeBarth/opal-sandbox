@@ -112,9 +112,9 @@ stock is ICCAT's; the assessment meeting's report is @iccat2025betsa.
 bm = readRDS(file.path("data", "atl-bet-benchmark.rds"))
 mins = function(x) if (x < 100) sprintf("%.0f s", x) else if (x < 1000) sprintf("%.1f min", x / 60) else sprintf("about %.0f min", x / 60)
 sum_secs = function(p) mins(bm$summary[measure == "total to standard errors" & program == p]$median)
-# SS3 as measured (standard errors of the derived quantities of the last two quarters only), by replicate
-ss3_measured = bm$runs[program == "SS3" & measure %in% c("set-up", "optimisation", "standard errors: time measured"), .(value = sum(value)), by = replicate]
-ss3_extrapolated = 1 - median(ss3_measured$value) / bm$summary[measure == "total to standard errors" & program == "SS3"]$median
+# one SS3 run with the standard errors of all quarters; the three runs in bm have those of the last two quarters only
+bm_all = readRDS(file.path("data", "atl-bet-benchmark-all-quarters.rds"))
+all_q = function(m) bm_all$summary[measure == m & program == "SS3"]$median
 ```
 
 # Executive summary {.unnumbered}
@@ -158,8 +158,8 @@ bridge_1_8 = B[2:9]
   we replaced functions of opal in memory so that it keeps the curve by length for the lengths and the weight of the catch; it then gives
   `r kt(o("O3L")$ssb2023)` kt. For this model, the way opal uses selectivity by length therefore seems to be the main cause.
 * **Speed and memory** (@sec-benchmark). On one computer, for the model that both programs share, opal took `r sum_secs("opal")` from the start to
-  the standard errors. SS3 took `r mins(median(ss3_measured$value))` when it calculated the standard errors of its derived quantities for the last two quarters only,
-  which is what we measured. For all quarters we estimate `r sum_secs("SS3")`; `r pct(ss3_extrapolated)` of that time is extrapolated. opal needed more memory for the fit.
+  the standard errors and SS3 `r mins(all_q("total to standard errors"))`, measured once. Most of SS3's time went into the standard errors, and it is much shorter if they are
+  needed for a few quarters only. opal needed more memory for the fit.
 * **What opal appears to need most for this stock** (@sec-limitations): selectivity by length applied within each age. The other features that the bridge had to replace,
   such as splines and selectivity that changes over time, each changed spawning biomass in 2023 by less than one standard error.
 
@@ -629,7 +629,7 @@ The report on South Atlantic albacore in this repository (`case-studies/satl-alb
 the same subject) gives the equations of two differences between opal and SS3, and the parts of opal's code
 concerned. In short:
 
-* **Selectivity by length.** Both programs take the same numbers at age. For the lengths of the catch and its mean weight, SS3 uses the distribution of length
+* **Selectivity by length.** Both programs reduce the curve to the same selectivity at age. For the lengths of the catch and its mean weight, SS3 uses the distribution of length
   at age after selection, $P(l \mid a)\, s_f(l) / s_{fa}$; opal uses that of the population, $P(l \mid a)$, for all fleets.
 * **Harvest limit.** opal penalises a sum of the fleets' full harvest rates above 1 and still takes the full catch. SS3 limits each fleet's rate and
   the share taken of each age to 0.95, penalises what is above, and leaves that part of the catch out.
@@ -685,7 +685,7 @@ mb = function(x) ifelse(is.na(x), "", sprintf("%.2f GB", x / 1024))
 bm_row = function(label, m, f = secs) data.table(Measure = label, `SS3` = f(bv(m, "SS3")), opal = f(bv(m, "opal")))
 end_diff = bm$ssb[, max(abs(opal / ss3 - 1))]
 lohi_min = function(m, p) sprintf("%.1f to %.1f", bv(m, p, "min") / 60, bv(m, p, "max") / 60)
-alb_tmp = readRDS(file.path("..", "..", "satl-alb", "vignettes", "data", "satl-alb-benchmark.rds"))$summary[measure == "temporary files: standard errors", median]   # MB
+ss3_two = bm$runs[program == "SS3" & measure %in% c("set-up", "optimisation", "standard errors: time measured"), .(value = sum(value)), by = replicate][, median(value)]
 ```
 
 We timed SS3 step 09 and opal's O1, which have the same data, estimated parameters and, apart from constants, the same likelihood (`shared/benchmark/`).
@@ -696,16 +696,16 @@ differs by at most `r pct(end_diff, 1)`.
 ```{r}
 #| label: tbl-benchmark
 #| tbl-colwidths: [56, 22, 22]
-#| tbl-cap: "Time and memory of SS3 and opal O1 for the same model: medians of three runs. SS3's time for the standard errors of all quarters, and with it its total, is mostly extrapolated from the two rows marked as measured (see text)."
+#| tbl-cap: "Time and memory of SS3 and opal O1 for the same model: medians of three runs, except the standard errors of SS3 for all quarters and the total with them, which are from one run."
 knitr::kable(rbind(
     bm_row("Start R and load packages", "start R and load packages"),
     bm_row("Set-up", "set-up"),
     bm_row("Optimisation, each with its own stopping rule", "optimisation"),
     bm_row("Optimisation until the objective is within 0.01 of its final value", "optimisation until objective within 0.01 of its end"),
-    bm_row("Standard errors", "standard errors"),
-    bm_row("Standard errors, SS3 for the last two quarters only (measured)", "standard errors: time measured"),
-    bm_row("Total, from the start to the standard errors", "total to standard errors"),
-    data.table(Measure = "Total, SS3 with standard errors for the last two quarters only (measured)", SS3 = secs(median(ss3_measured$value)), opal = ""),
+    data.table(Measure = "Standard errors, all quarters", SS3 = secs(all_q("standard errors")), opal = secs(bv("standard errors", "opal"))),
+    bm_row("Standard errors, SS3 for the last two quarters only", "standard errors: time measured"),
+    data.table(Measure = "Total, from the start to the standard errors of all quarters", SS3 = secs(all_q("total to standard errors")), opal = secs(bv("total to standard errors", "opal"))),
+    data.table(Measure = "Total, SS3 with standard errors for the last two quarters only", SS3 = secs(ss3_two), opal = ""),
     bm_row("One evaluation of the objective and its gradient", "one evaluation"),
     bm_row("Evaluations in the optimisation", "evaluations", function(x) fmt(x)),
     bm_row("Peak memory: fit", "memory: fit", mb),
@@ -714,8 +714,7 @@ knitr::kable(rbind(
 ```
 
 Here opal took `r secs(bv("total to standard errors", "opal"))` from the start to the standard errors (`r lohi_min("total to standard errors", "opal")` min in the three runs).
-SS3 took `r secs(median(ss3_measured$value))` as measured, with standard errors of the derived quantities of the last two quarters only, and an estimated
-`r secs(bv("total to standard errors", "SS3"))` (`r lohi_min("total to standard errors", "SS3")` min) with those of all quarters.
+SS3 took `r secs(all_q("total to standard errors"))`, and `r secs(ss3_two)` when it calculated the standard errors of its derived quantities for the last two quarters only.
 Starting R and setting up the model take `r pct((bv("start R and load packages", "opal") + bv("set-up", "opal")) / bv("total to standard errors", "opal"))` of opal's time.
 
 These numbers describe one model on one machine, with the settings of this case study, and are not a general ratio between the programs.
@@ -724,13 +723,12 @@ Some differences between them are not removed:
 * **Stopping rules differ.** SS3 stops when its largest gradient is below 1e-4. opal runs its optimiser twice and then takes up to three Newton steps, to
   a much smaller gradient. The row with a common criterion is the fairer comparison of the optimisation: `r secs(bv("optimisation until objective within 0.01 of its end", "opal"))` in opal
   and `r secs(bv("optimisation until objective within 0.01 of its end", "SS3"))` in SS3.
-* **SS3's time for the standard errors is mostly extrapolated.** SS3 calculates standard errors for `r fmt(bm$settings$n_se[["SS3"]])` parameters and derived quantities,
-  among them spawning biomass and fishing mortality of every quarter; opal for
-  `r fmt(bm$settings$n_se[["opal"]])`. For each derived quantity SS3 reads a temporary file once, here of `r mb(bv("temporary files: standard errors", "SS3"))`, which took about
-  `r fmt(bv("standard errors: one derived quantity", "SS3"), 1)` s each time. We ran SS3 with the derived quantities of the last two quarters only (`r bm$settings$ss3_derived_measured` of
-  `r fmt(bm$settings$ss3_derived)`) and added the time per quantity for the others. This added part is `r pct(ss3_extrapolated)` of SS3's total. It assumes that every quantity costs the
-  same, which we expect to hold only while the machine can keep the file in memory. For albacore the same estimate was 3% below the measured time, but that model's temporary file is about
-  `r fmt(alb_tmp)` MB, so the check says little about a model of this size. An analyst who needs only a few of these quantities can limit them in SS3's starter file, as we did for the bridge.
+* **SS3's time depends on how many standard errors are asked for.** SS3 calculates them for `r fmt(bm$settings$n_se[["SS3"]])` parameters and derived quantities,
+  among them spawning biomass and fishing mortality of every quarter; opal for `r fmt(bm$settings$n_se[["opal"]])`. For each derived quantity SS3 appears to read a temporary
+  file once, here of `r mb(bv("temporary files: standard errors", "SS3"))`, which took about `r fmt(bv("standard errors: one derived quantity", "SS3"), 1)` s each time on this machine. An analyst who needs only a few of these
+  quantities can limit them in SS3's starter file, as we did for the bridge.
+* **One run.** SS3's standard errors for all quarters were timed once. Three estimates, scaled up from the runs with two quarters, gave a total of
+  `r lohi_min("total to standard errors", "SS3")` min, so other runs may differ by some minutes.
 * **Work left out.** The time to convert the data to opal's format is not included, nor SS3's report files and opal's checks after the fit.
 * **Memory** is the largest amount held by the process (fit: opal `r mb(bv("memory: fit", "opal"))`, SS3 `r mb(bv("memory: fit", "SS3"))`). SS3 also uses temporary files on disk, which are faster when the machine has free memory to cache them.
 
@@ -794,7 +792,7 @@ the lower reference age (step 05: `r effect("04", "05")`, the largest change bef
 | 2 | `scripts/02-build-ss3-rebuild.r` | the rebuilt SS3 model and `atl-bet-ss3-rebuild-cache.rds` |
 | 3 | `scripts/03-build-ss3-bridge.r` | the SS3 bridge, `atl-bet-ss3-bridge-cache.rds` and `-starts.rds` |
 | 4 | `scripts/04-convert-fit-atl-bet-opal.r` | the opal fits and `atl-bet-opal-cache.rds` |
-| 5 | `shared/benchmark/benchmark-ss3-opal.r atl-bet`, on an idle machine | `atl-bet-benchmark.rds` |
+| 5 | `shared/benchmark/benchmark-ss3-opal.r atl-bet`, on an idle machine | `atl-bet-benchmark.rds` and `atl-bet-benchmark-all-quarters.rds` |
 | 6 | `quarto render vignettes/atl-bet-ss3-to-opal.qmd` | this document |
 
 ```{r}

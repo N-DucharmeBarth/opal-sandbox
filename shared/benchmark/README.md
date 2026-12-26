@@ -31,7 +31,9 @@ One process at a time, one thread each, SS3 with its default buffers. Each numbe
 * **Standard errors**, from each program's own solution. SS3: a run with the Hessian minus one without. opal: Hessian
   and `sdreport()`. For bigeye SS3 calculates only the last two quarters' derived quantities, and the time for all 1,483 is
   an estimate from its time per quantity (`settings$ss3_se_estimated`; the measured time is in its own row). For
-  albacore the same estimate is 3% below the measured time.
+  albacore the same estimate is 3% below the measured time. For bigeye one run with all quarters (`BENCHMARK_REPS=1
+  BENCHMARK_EVALS=10 BENCHMARK_SE_YEARS=all`, `atl-bet-benchmark-all-quarters.rds`) took 3,421 s for the standard errors, against
+  an estimate of 3,410 s; the report uses the measured run.
 * **Total**: start of the program, set-up, optimisation and standard errors, without SS3's report files and opal's checks
   after the fit (own rows).
 * **One evaluation** of objective and gradient. SS3: time between two evaluations of the fit. opal: `fn` and `gr` at new

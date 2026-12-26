@@ -129,7 +129,7 @@ The installed opal is not changed; two tests alter it in memory only.
   keeps the curve by length for the lengths and the weight of the catch. It then gives
   `r kt(o("O3L")$ssb2024)` kt, and `r kt(o("O3La")$ssb2024)` kt with a harvest limit like SS3's. For this model, most of
   the difference therefore seems to come from the way opal uses selectivity by length.
-* On one computer, for the model that both programs share, opal took `r sum_secs("opal")` from the start to the
+* **Speed and memory.** On one computer, for the model that both programs share, opal took `r sum_secs("opal")` from the start to the
   standard errors and SS3 `r sum_secs("SS3")`. Most of SS3's time went into the standard errors. opal needed more
   memory for the fit (@sec-benchmark).
 * **What opal appears to need most for this stock** (@sec-limitations): selectivity by length applied within each

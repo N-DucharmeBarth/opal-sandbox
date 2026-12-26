@@ -9,8 +9,9 @@ Branch `claude/iccat-case-studies-orchestrator`.
 | 2. Albacore SS3 model | done and accepted by the user ("pretty good"); further round of tuning done, nothing better found |
 | 3. Bigeye data audit and SS3 rebuild | done and accepted by the user (2026-12-25) |
 | 4a. Albacore: SS3 bridge, opal models, vignette | done; reviewed independently, all findings handled (`prs/satl-alb-bridge/`) |
-| 4b. Bigeye: SS3 bridge, opal models, vignette | steps 01-02 done; 03-09 running from several starts each, because they have local solutions (script 03); opal script written, conversion checked against trial SS3 runs (SSB within 0.02%) |
-| 5. Close | not started |
+| 4b. Bigeye: SS3 bridge, opal models, vignette | done; reviewed independently (`prs/atl-bet-bridge/final-review.md`) |
+| 4c. Speed and memory, tests of selectivity by length and of the harvest limit | done, in both vignettes |
+| 5. Close | final reports sent to the user 2026-12-26; open: `OPEN-ITEMS.md` #6 |
 
 ## Decisions
 
@@ -29,6 +30,11 @@ Branch `claude/iccat-case-studies-orchestrator`.
   (albacore first). **The opal models use the pre-release `v0.2.9001`** (commit
   `c03ff47a`), in its own library (`/opt/opal-0.2.9001`). Home: this file, README of
   each case study, devlog.
+
+* DECISION 2026-12-26 (user): the vignettes document the selectivity-by-length
+  difference, its test and SS3's harvest limit, as the basis of a possible opal
+  issue later. Each report gets an independent review and revision; reports are
+  factual, read naturally and hedge where needed. Home: this file, devlog.
 
 ## Findings that change the brief
 

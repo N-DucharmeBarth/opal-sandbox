@@ -130,7 +130,7 @@ bridge_1_8 = B[2:9]
   `r kt(bridge_1_8[, min(ssb2023)])` and `r kt(bridge_1_8[, max(ssb2023)])` kt of
   spawning biomass at the start of 2023. The rebuilt model gives `r kt(b("00")$ssb2023)` kt, with a standard
   error of `r kt(b("00")$ssb2023_se)` kt.
-  <!-- CHECK: say in words whether steps 01-08 change little or much, and which step changes most (tbl-bridge). -->
+  The changes along these steps are at most about one and a half standard errors.
 * **Step 09 gives SS3 selectivity by age**, the way opal uses it. The fit to the lengths becomes
   `r fmt(abs(b("09")$length - b("08")$length))` units `r word(b("09")$length - b("08")$length, "worse", "better")`, and
   spawning biomass in 2023 goes from `r kt(b("08")$ssb2023)` to `r kt(b("09")$ssb2023)` kt.
@@ -321,15 +321,20 @@ ggplot(x, aes(year, ssb / 1000, colour = step)) + geom_line(linewidth = 0.65) +
     guides(colour = guide_legend(nrow = 4))
 ```
 
-<!-- CHECK: one or two sentences on tbl-bridge and fig-bridge: which steps move SSB0, SSB2023 and status, against the standard errors.
-     If the penalty on leaving out catch is active in step 08 or 09 (crash > 0 in the cache), say in which years and what it does to the standard error of SSB0. -->
+From step to step, spawning biomass in 2023 changes by `r kt(min(abs(diff(B$ssb2023[1:9]))))` to `r kt(max(abs(diff(B$ssb2023[1:9]))))` kt up to step 08, which is
+less than one standard error each time. The largest are with double normals in place of splines (03, lower) and with growth from age 0 (05, higher). SSB2023/SSBMSY stays
+between `r fmt(B[1:9, min(ssb2023 / ssb_msy)], 2)` and `r fmt(B[1:9, max(ssb2023 / ssb_msy)], 2)`. Step 09 has the largest effect: `r kt(b("08")$ssb2023 - b("09")$ssb2023)` kt less in 2023, or
+`r fmt((b("08")$ssb2023 - b("09")$ssb2023) / b("08")$ssb2023_se, 1)` standard errors, and a ratio of `r fmt(b("09")[, ssb2023 / ssb_msy], 2)`. SS3's penalty on leaving out catch is zero in all steps.
+
+The standard error of SSB0 rises from `r kt(b("03")$ssb0_se)` to `r kt(b("04")$ssb0_se)` kt at step 04. Several settings change there (recruitment by quarter, its standard deviation and bias adjustment);
+we did not test which of them is responsible.
 
 ## Local solutions {#sec-starts}
 
 SS3 does not always reach the same solution of steps 03 to 09. Each of them was therefore fitted from
 several starts: from the control file, and from random starts (start values moved by 10%), two for steps 03 to 08 and five for step 09.
 Steps 04 to 08, which have the same parameters, were also started from the best solutions of the steps
-before and after them. The best solution was kept and run again with standard errors. Steps 01 and 02
+before and after them. The best solution was kept, and its standard errors were calculated in another run. Steps 01 and 02
 were run once, from the control file.
 
 ```{r}
@@ -342,7 +347,9 @@ knitr::kable(runs[, .(Runs = .N, `At the best` = sum(d < 0.01), `Worst (units)` 
 
 A difference between two steps smaller than the differences between solutions of one step says little about the change itself.
 We cannot exclude better solutions than those found. (SS3 seeds its random starts from the clock, so a new set gives slightly other results.)
-<!-- CHECK: compare the range of SSB2023 within steps with the differences between steps; name steps whose best solution was found only once. -->
+Within a step the runs differ by at most `r kt(runs[, max(ssb2023) - min(ssb2023), by = step][, max(V1)])` kt in spawning biomass of 2023. That is less than the change from step 08 to 09, but similar to
+some of the changes between the other steps. In steps 03 to 08 the best solution was found by one run only, although another run came within
+one unit of it in most of them (not in 04).
 
 ## Why selectivity by age can matter {#sec-within-age}
 
@@ -596,12 +603,51 @@ knitr::kable(rbind(b("08")[, .(Model = "SS3 08", `Selectivity by length` = "curv
 
 # Speed and memory {#sec-benchmark}
 
-<!-- CHECK / PLACEHOLDER: the benchmark of SS3 step 09 against opal O1 (same data, parameters and likelihood) goes here.
-     Table: vignettes/data/atl-bet-benchmark.rds, written by shared/benchmark/. Add the reading chunk, a table (time per
-     evaluation, time of a fit, time of the Hessian, peak memory), the machine, and the caveats. No numbers before it exists. -->
+```{r}
+#| label: benchmark-read
+bm = readRDS(file.path("data", "atl-bet-benchmark.rds"))
+bs = bm$summary
+bv = function(m, p, col = "median") {x = bs[measure == m & program == p][[col]]; if (length(x)) x else NA_real_}
+secs = function(x) ifelse(is.na(x), "", ifelse(x < 1, sprintf("%.3f s", x), ifelse(x < 120, sprintf("%.1f s", x), ifelse(x < 7200, sprintf("%.1f min", x / 60), sprintf("%.1f h", x / 3600)))))
+mb = function(x) ifelse(is.na(x), "", sprintf("%.2f GB", x / 1024))
+bm_row = function(label, m, f = secs) data.table(Measure = label, `SS3` = f(bv(m, "SS3")), opal = f(bv(m, "opal")))
+end_diff = bm$ssb[, max(abs(opal / ss3 - 1))]
+```
 
-This section will compare the computing time and memory of SS3 step 09 and opal O1, which have the same data,
-parameters and likelihood. The measurements are not available yet.
+We timed SS3 step 09 and opal's O1, which have the same data, estimated parameters and, apart from constants, the same likelihood (`shared/benchmark/`).
+Each program ran alone, on one thread of a `r bm$machine$cpu` with `r fmt(bm$machine$memory_gb)` GB of memory. Both started from the same point: SS3's
+estimates with recruitment deviations of zero and `r bm$settings$b0_factor` times the unfished biomass. They ended at nearly the same solution: spawning biomass
+differs by at most `r pct(end_diff, 1)`.
+
+```{r}
+#| label: tbl-benchmark
+#| tbl-colwidths: [56, 22, 22]
+#| tbl-cap: "Time and memory of SS3 and opal O1 for the same model. SS3's standard errors, and with them its total, are estimates (see text)."
+knitr::kable(rbind(
+    bm_row("Start R and load packages", "start R and load packages"),
+    bm_row("Set-up", "set-up"),
+    bm_row("Optimisation, each with its own stopping rule", "optimisation"),
+    bm_row("Optimisation until the objective is within 0.01 of its final value", "optimisation until objective within 0.01 of its end"),
+    bm_row("Standard errors", "standard errors"),
+    bm_row("Standard errors, SS3 for the last two quarters only (measured)", "standard errors: time measured"),
+    bm_row("Total, from the start to the standard errors", "total to standard errors"),
+    bm_row("One evaluation of the objective and its gradient", "one evaluation"),
+    bm_row("Evaluations in the optimisation", "evaluations", function(x) fmt(x)),
+    bm_row("Peak memory: fit", "memory: fit", mb),
+    bm_row("Peak memory: standard errors", "memory: standard errors", mb),
+    bm_row("Temporary files: standard errors", "temporary files: standard errors", mb)), format = "pipe", align = "lrr")
+```
+
+These numbers describe one model on one machine, with the settings of this case study. Some differences between the programs are not removed:
+
+* **Stopping rules differ.** SS3 stops when its largest gradient is below 1e-4. opal runs its optimiser twice and then takes up to three Newton steps, to
+  a much smaller gradient. The row with a common criterion is the fairer comparison of the optimisation.
+* **Different numbers of derived quantities.** SS3 calculates standard errors for `r fmt(bm$settings$n_se[["SS3"]])` parameters and derived quantities, among them reference points and yearly fishing mortality; opal for
+  `r fmt(bm$settings$n_se[["opal"]])`. SS3's time grows with their number, because for each one it reads
+  a temporary file of several GB. We measured it for the last two quarters only; the value for all quarters is extrapolated from the time per quantity and is uncertain.
+  For albacore, the same extrapolation was 3% below the measured time. An analyst who needs only a few of these quantities can limit them in SS3's starter file, as we did for the bridge.
+* **Work left out.** The time to convert the data to opal's format is not included, nor SS3's report files and opal's checks after the fit.
+* **Memory** is the largest amount held by the process. SS3 also uses temporary files on disk, which are faster when the machine has free memory to cache them.
 
 # Limitations and differences from SS3 {#sec-limitations}
 

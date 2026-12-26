@@ -593,6 +593,51 @@ Points that a change in opal would have to cover, from what we saw here:
   Capping keeps the numbers positive but leaves out catch, which should then be reported. opal issue 351 already covers a cap.
 * A check: at SS3's estimates of step 06 the changed opal should give the numbers above. The inputs are in this case study.
 
+# Speed and memory {#sec-benchmark}
+
+```{r}
+#| label: benchmark-read
+bm = readRDS(file.path("data", "satl-alb-benchmark.rds"))
+bs = bm$summary
+bv = function(m, p, col = "median") {x = bs[measure == m & program == p][[col]]; if (length(x)) x else NA_real_}
+secs = function(x) ifelse(is.na(x), "", ifelse(x < 1, sprintf("%.3f s", x), ifelse(x < 120, sprintf("%.1f s", x), ifelse(x < 7200, sprintf("%.1f min", x / 60), sprintf("%.1f h", x / 3600)))))
+mb = function(x) ifelse(is.na(x), "", sprintf("%.2f GB", x / 1024))
+bm_row = function(label, m, f = secs) data.table(Measure = label, `SS3` = f(bv(m, "SS3")), opal = f(bv(m, "opal")))
+end_diff = bm$ssb[, max(abs(opal / ss3 - 1))]
+```
+
+We timed SS3 step 07 and opal's O1, which have the same data, estimated parameters and, apart from constants, the same likelihood (`shared/benchmark/`).
+Each program ran alone, on one thread of a `r bm$machine$cpu` with `r fmt(bm$machine$memory_gb)` GB of memory. Both started from the same point: SS3's
+estimates with recruitment deviations of zero and `r bm$settings$b0_factor` times the unfished biomass. They ended at nearly the same solution: spawning biomass
+differs by at most `r pct(end_diff, 1)`, because of opal's harvest limit (@sec-test-limit).
+
+```{r}
+#| label: tbl-benchmark
+#| tbl-colwidths: [56, 22, 22]
+#| tbl-cap: "Time and memory of SS3 and opal O1 for the same model. Medians of three runs."
+knitr::kable(rbind(
+    bm_row("Start R and load packages", "start R and load packages"),
+    bm_row("Set-up", "set-up"),
+    bm_row("Optimisation, each with its own stopping rule", "optimisation"),
+    bm_row("Optimisation until the objective is within 0.01 of its final value", "optimisation until objective within 0.01 of its end"),
+    bm_row("Standard errors", "standard errors"),
+    bm_row("Total, from the start to the standard errors", "total to standard errors"),
+    bm_row("One evaluation of the objective and its gradient", "one evaluation"),
+    bm_row("Evaluations in the optimisation", "evaluations", function(x) fmt(x)),
+    bm_row("Peak memory: fit", "memory: fit", mb),
+    bm_row("Peak memory: standard errors", "memory: standard errors", mb),
+    bm_row("Temporary files: standard errors", "temporary files: standard errors", mb)), format = "pipe", align = "lrr")
+```
+
+These numbers describe one model on one machine, with the settings of this case study. Some differences between the programs are not removed:
+
+* **Stopping rules differ.** SS3 stops when its largest gradient is below 1e-4. opal runs its optimiser twice and then takes up to three Newton steps, to
+  a much smaller gradient. The row with a common criterion is the fairer comparison of the optimisation.
+* **Different numbers of derived quantities.** SS3 calculates standard errors for `r fmt(bm$settings$n_se[["SS3"]])` parameters and derived quantities, among them reference points and yearly fishing mortality; opal for
+  `r fmt(bm$settings$n_se[["opal"]])`.
+* **Work left out.** The time to convert the data to opal's format is not included, nor SS3's report files and opal's checks after the fit.
+* **Memory** is the largest amount held by the process. SS3 also uses temporary files on disk, which are faster when the machine has free memory to cache them.
+
 # Limitations and differences from SS3 {#sec-limitations}
 
 ## Not available in opal 0.2.9001

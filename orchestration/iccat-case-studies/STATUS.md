@@ -92,3 +92,8 @@ Branch `claude/iccat-case-studies-orchestrator`.
   limits of SS3 and opal, in enough detail for a later opal issue (no issue is drafted now); (2) once a report's final draft is
   finished, a Fable worker reviews and revises it independently; (3) the reports are factual and read naturally, without
   overconfident statements, realistic about uncertainty and hedged where appropriate.
+
+**2026-12-26, state.** Albacore: selectivity by length and harvest limits documented (report section "Two differences examined"). Bigeye: SS3
+bridge finished; at SS3's estimates of step 08, opal with the curve by length kept gives SS3's biomass within 0.06% (as it is: see the cache, `o0_length`).
+Next: opal fits of bigeye (running), benchmark of both stocks on the idle machine (the reports' "Speed and memory" sections need
+`<stock>-benchmark.rds` and do not render before), remaining CHECK comments, then the Fable review and revision of both reports.

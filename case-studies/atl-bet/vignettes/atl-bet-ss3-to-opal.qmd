@@ -1,0 +1,639 @@
+---
+title: "SS3 to opal: Atlantic bigeye tuna"
+subtitle: "Rebuilding the 2025 ICCAT Stock Synthesis reference case from public sources, and bridging it to opal"
+author: "Nicholas Ducharme-Barth"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    embed-resources: true
+    fig-width: 9
+    fig-height: 5
+    code-fold: true
+    code-summary: "Code"
+  typst:
+    toc: true
+    toc-depth: 2
+    section-numbering: "1.1"
+    fig-width: 8
+    fig-height: 5
+    papersize: a4
+    margin:
+      x: 2cm
+      y: 2cm
+execute:
+  echo: true
+  warning: false
+  message: false
+bibliography: references.bib
+---
+
+```{r}
+#| label: setup
+#| code-summary: "Setup: read the caches"
+#| echo: !expr knitr::is_html_output()
+# Code is shown (folded) in the HTML version and hidden in the PDF.
+knitr::opts_chunk$set(echo = knitr::is_html_output())
+library(data.table)
+library(ggplot2)
+library(patchwork)
+
+rebuild = readRDS(file.path("data", "atl-bet-ss3-rebuild-cache.rds"))
+bridge = readRDS(file.path("data", "atl-bet-ss3-bridge-cache.rds"))
+opal_c = readRDS(file.path("data", "atl-bet-opal-cache.rds"))
+ref = file.path("..", "model-files", "reference")
+catch = fread(file.path(ref, "iccat", "catch-by-fleet.csv"))[catch_t > 0]
+lens = unique(fread(file.path(ref, "iccat", "length-comps.csv"))[n_corrected > 0, .(fleet, year, quarter)])
+francis = fread(file.path(ref, "iccat", "length-comp-weights.csv"))
+table5 = fread(file.path(ref, "reports", "parameters-scrs151-table5.csv"))
+table6 = fread(file.path(ref, "reports", "results-scrs151-table6.csv"))
+paper_runs = fread(file.path(ref, "reports", "steps-sa-table3.csv"))
+
+theme_set(theme_bw(base_size = 11) +
+          theme(legend.position = "bottom", panel.grid.minor = element_blank()))
+fmt = function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
+pct = function(x, d = 0) paste0(formatC(100 * x, format = "f", digits = d), "%")
+kt = function(x, d = 0) fmt(x / 1000, d)
+with_se = function(x, se, d = 0) ifelse(is.na(se), kt(x, d), sprintf("%s (%s)", kt(x, d), kt(se, d)))
+word = function(x, up, down) if (x > 0) up else down          # a word that follows the sign of a difference
+
+B = bridge$summary
+b = function(s) B[grepl(paste0("^", s), model)]
+S = opal_c$summary
+o = function(m) S[model == m]
+has = function(m) m %in% S$model                              # O1a and O3a exist only if opal's harvest limit is active
+runs = bridge$starts[is.finite(nll)][, d := nll - min(nll), by = step]
+oruns = opal_c$starts[is.finite(nll)][, d := nll - min(nll), by = model]
+year_of = function(step) 1950 + (step - 1) / 4
+step_lab = c("00-rebuild" = "00 rebuilt", "01-lengths" = "01 lengths corrected", "02-fleet-split" = "02 fleets split in time",
+             "03-double-normal" = "03 double normals", "04-quarters" = "04 quarters as time steps", "05-growth" = "05 growth from age 0",
+             "06-length-grid" = "06 one length grid", "07-index-start" = "07 start of the quarter",
+             "08-catch-pulse" = "08 catch as a pulse", "09-age-selectivity" = "09 selectivity by age")
+fleet_lab = c("1 Purse seine to 1985", "2 Purse seine 1986-90", "3 Purse seine, free schools", "4 Purse seine, floating objects",
+              "5 Ghana, bait and seine", "6 Baitboat S of Dakar", "7 Baitboat N of Dakar to 1980", "8 Baitboat N of Dakar",
+              "9 Baitboat N (Azores)", "10 Japan longline N", "11 Japan longline tropics", "12 Japan longline S",
+              "13 Ch. Taipei longline N", "14 Ch. Taipei longl. tropics", "15 Ch. Taipei longline S", "16 Rod and reel W",
+              "17 Purse seine W", "18 Other longline N", "19 Other longline tropics", "20 Other longline S", "21 Brazil handline",
+              "22 Other gears", "23 as 3, from 2008", "24 as 6, from 2009", "25 as 8, from 2013")
+split_fleets = data.table(fleet = 23:25, parent = c(3L, 6L, 8L), from = c(2008L, 2009L, 2013L))    # script 03, step 02
+late = function(fleet, year) {
+    for (i in 1:3) fleet[fleet == split_fleets$parent[i] & year >= split_fleets$from[i]] = split_fleets$fleet[i]
+    fleet
+}
+# SS3 black and grey; opal at SS3's values amber, fitted with selectivity by age blue, by length red,
+# with its own data weights green
+model_col = c("SS3 08" = "#8c8c8c", "SS3 09" = "black", O0 = "#eda100", O1 = "#2a78d6", O1a = "#2a78d6", O3 = "#e34948", O3a = "#e34948", O4 = "#008300")
+model_lty = c("SS3 08" = "solid", "SS3 09" = "solid", O0 = "22", O1 = "solid", O1a = "22", O3 = "solid", O3a = "22", O4 = "solid")
+models = intersect(names(model_col), c("SS3 08", "SS3 09", S$model))
+scale_models = function(m) list(scale_colour_manual(values = model_col[m], breaks = m), scale_linetype_manual(values = model_lty[m], breaks = m))
+# spawning biomass at the start of each year
+ssb = rbind(bridge$series[model %in% c("08-catch-pulse", "09-age-selectivity"),
+                          .(model = paste("SS3", substr(model, 1, 2)), year, ssb, se = NA_real_)],
+            opal_c$series[year < 2024 & year == floor(year), .(model, year, ssb, se = ssb_se)])
+b0_of = c("SS3 08" = b("08")$ssb0, "SS3 09" = b("09")$ssb0, setNames(S$b0, S$model))
+ssb[, depletion := ssb / b0_of[model]]
+ssb[, model := factor(model, models)]
+```
+
+::: {.callout-warning}
+**This is not the ICCAT assessment.** The models here are rebuilt from published
+papers and ICCAT's public data in order to test opal. They are preliminary
+explorations and must not be used for management advice. The advice for this
+stock is ICCAT's; the assessment meeting's report is @iccat2025betsa.
+:::
+
+# Executive summary {.unnumbered}
+
+This case study rebuilds the Stock Synthesis (SS3) reference case of the 2025
+ICCAT assessment of Atlantic bigeye tuna [@urtizberea2025; @iccat2025betsa] from
+public sources. It then changes that model one step at a time into a form that
+opal can represent, and builds the same model in opal (pre-release 0.2.9001).
+opal itself is not changed.
+
+```{r}
+#| label: rebuild-numbers
+r0 = rebuild$summary[model == "00-rebuild"]
+cmp = merge(rebuild$printed_series, rebuild$series[model == "00-rebuild"], by = "year", suffixes = c("_p", ""))
+inside = cmp[, sum(abs(ssb - ssb_p) < 1.96 * ssb_se_p)]
+f_diff = cmp[year >= 1970, mean(abs(f_fmsy / f_fmsy_p - 1))]
+bridge_1_8 = B[2:9]
+```
+
+* **The rebuilt model follows the printed one** (@sec-rebuild). Unfished
+  spawning biomass is `r kt(r0$ssb0)` kt (printed `r kt(table6[1, ssb_t])`). In
+  `r inside` of `r nrow(cmp)` years spawning biomass lies inside the printed 95% interval, and
+  F/FMSY differs from the printed values by `r pct(f_diff, 1)` on average since 1970.
+* **Steps 01 to 08 of the bridge** (@sec-bridge) give between
+  `r kt(bridge_1_8[, min(ssb2023)])` and `r kt(bridge_1_8[, max(ssb2023)])` kt of
+  spawning biomass at the start of 2023. The rebuilt model gives `r kt(b("00")$ssb2023)` kt, with a standard
+  error of `r kt(b("00")$ssb2023_se)` kt.
+  <!-- CHECK: say in words whether steps 01-08 change little or much, and which step changes most (tbl-bridge). -->
+* **Step 09 gives SS3 selectivity by age**, the way opal uses it. The fit to the lengths becomes
+  `r fmt(abs(b("09")$length - b("08")$length))` units `r word(b("09")$length - b("08")$length, "worse", "better")`, and
+  spawning biomass in 2023 goes from `r kt(b("08")$ssb2023)` to `r kt(b("09")$ssb2023)` kt.
+* **opal at SS3's estimates** (@sec-o0) gives the spawning biomass of step 09 within
+  `r pct(max(abs(opal_c$o0$ssb$opal / opal_c$o0$ssb$ss3 - 1)), 2)` in every quarter. Fitted (O1), opal gives
+  `r kt(o("O1")$ssb2023)` kt for 2023, against SS3's `r kt(b("09")$ssb2023)`.
+* **With selectivity by length (O3)**, as in the assessment, opal gives `r kt(o("O3")$ssb2023)` kt in
+  2023, where SS3 step 08 gives `r kt(b("08")$ssb2023)` kt from the same data.
+  <!-- CHECK: is this difference large or small against the standard errors, and what causes it (sec-fits)? -->
+* **What opal most needs for this stock** (@sec-limitations): selectivity by length applied within each age,
+  selectivity that changes over time, and cubic splines.
+  <!-- CHECK: order and choice, once the effects of steps 02, 03 and 09 and of O3 are known. -->
+
+```{r}
+#| label: fig-headline
+#| fig-height: 4.2
+#| fig-cap: "Spawning biomass at the start of the year (left) and relative to unfished (right). Grey: the last SS3 step with selectivity by length (08). Black: the last SS3 step (09, by age). Blue: opal fitted to the same model as 09 (O1). Red: opal with selectivity by length, set up like 08 (O3). Not the ICCAT assessment."
+m = c("SS3 08", "SS3 09", "O1", "O3")
+p1 = ggplot(ssb[model %in% m], aes(year, ssb / 1000, colour = model, linetype = model)) + geom_line(linewidth = 0.7) + scale_models(m) +
+    expand_limits(y = 0) + labs(x = NULL, y = "Spawning biomass (kt)", colour = NULL, linetype = NULL)
+p2 = p1 + aes(y = depletion) + labs(y = "SSB / SSB0")
+p1 + p2 + plot_layout(guides = "collect") & theme(legend.position = "bottom")
+```
+
+# Overview
+
+The assessment files are not public. The case study therefore has three stages:
+
+1. **Rebuild** the SS3 reference case from the printed settings and ICCAT's
+   public catch and size files, and compare it with the printed results
+   (@sec-rebuild).
+2. **Bridge within SS3** [3.30.23.1; @methot2013], one step at a time, to a
+   model whose equations opal has (@sec-bridge).
+3. **Convert to opal**: evaluate opal at SS3's estimates (@sec-o0), fit it
+   (@sec-fits), and set out where it falls short (@sec-limitations).
+
+Sources, the audit of the data and all assumptions, with their reasons, are in
+the case study's `README.md`. Its numbers for the assumptions (A1 to A13, B1 to B9) are used here.
+
+# The rebuilt assessment model {#sec-rebuild}
+
+## Data
+
+The model runs from 1950 to 2023 with one area, one sex and four seasons. Catch by
+fleet and quarter comes from ICCAT's CATDIS file and lengths from its Task 2 size file. The two
+indices are printed in @urtizberea2025 [Tables 3 and 4]: a joint longline index, one value a year from 1959, and
+an index of young fish from echosounder buoys, by quarter from 2010.
+
+```{r}
+#| label: tbl-fleets
+#| tbl-colwidths: [32, 14, 12, 16, 26]
+#| tbl-cap: "Fleets. Years with catch and mean catch of 2019-2023 (ICCAT data, CATDIS); number of quarters with a length sample (ICCAT data, Task 2); form of selectivity in the assessment (printed, SCRS/2025/151 p. 3). Fleets 23 to 25 are the later parts of fleets 3, 6 and 8, which are split in step 02. N, S, W: north, south and west Atlantic."
+f_form = c(rep("spline", 6), rep("double normal", 7), "logistic", "logistic", "double normal", "spline", rep("double normal", 3), "like fleet 18", "spline",
+           "spline, time block", "spline, time block", "double normal, random walk")
+cs = catch[, .(y = paste(range(year), collapse = "-"), m = sum(catch_t[year >= 2019]) / 5), keyby = .(f = late(fleet, year))]
+ls = lens[, .N, keyby = .(f = late(fleet, year))]
+knitr::kable(data.table(Fleet = fleet_lab, Years = cs[.(1:25), y], `Catch (t)` = fmt(cs[.(1:25), m]),
+                        `Length samples` = nafill(ls[.(1:25), N], fill = 0L), Selectivity = f_form), format = "pipe", align = "llrrl")
+```
+
+The longline index has the selectivity of fleet 11 and is in numbers. The buoy index has that of fleet 4.
+
+```{r}
+#| label: fig-catch
+#| fig-height: 3.6
+#| fig-cap: "Catch by gear (source: ICCAT, CATDIS, version of 29 January 2026; catches of 2022 adjusted, README A3)."
+gear = c(rep("Purse seine", 4), "Ghana, baitboat and purse seine", rep("Baitboat", 4), rep("Longline", 6), "Other", "Purse seine", rep("Longline", 3), "Other", "Other")
+gears = c("Longline", "Purse seine", "Baitboat", "Ghana, baitboat and purse seine", "Other")
+x = catch[, .(catch_t = sum(catch_t)), by = .(year, gear = factor(gear[fleet], gears))]
+x = x[CJ(year = 1950:2023, gear = factor(gears, gears)), on = .(year, gear)][is.na(catch_t), catch_t := 0]
+ggplot(x, aes(year, catch_t / 1000, fill = gear)) + geom_area() +
+    scale_fill_manual(values = c("#2a78d6", "#eda100", "#008300", "#e34948", "#8c8c8c")) +
+    labs(x = NULL, y = "Catch (kt)", fill = NULL) + guides(fill = guide_legend(nrow = 2))
+```
+
+## Settings
+
+"Printed" is @urtizberea2025 (P151) unless another report is named.
+
+| Setting | Value | Source |
+|:---|:---|:---|
+| Growth | Richards curve, L-infinity 178.6 cm, K 0.42 per year, length at the lower reference age 57.6 cm; CV of length at age 0.1 (young) and 0.067 (old) | printed, p. 2 and Table 5 |
+| Length-weight | 2.396e-5 L^2.9774^ | printed, preparatory report [@iccat2025betdp, p. 11] |
+| Natural mortality | falls with length [@lorenzen1996], mean 0.32 over ages 4 to 10 | printed, p. 3; README A12 |
+| Maturity | 0, 0.5 and 1 at ages 2, 3 and 4 | derived; the paper's text has half mature at age 4 (README A5) |
+| Recruitment | Beverton-Holt, steepness 0.8, standard deviation 0.4, deviations 1974-2022; four settlement times a year | printed, p. 3 and Table 5 |
+| Weight of the longline index | 10 times its likelihood | printed, p. 3 |
+| Sample size of the lengths | logarithm of the number of fish, times a weight per fleet [@francis2011] | printed, p. 2-3; the weights are derived from Figure 9 (README A6) |
+| Unfished in 1950 | no initial catch | printed, p. 2 |
+
+: Main settings of the reference case. The settings that are not printed are assumptions, listed in the README. {#tbl-settings tbl-colwidths="[22,48,30]"}
+
+## Comparison with the printed results
+
+```{r}
+#| label: tbl-rebuild
+#| tbl-cap: "The rebuilt model against the printed reference case (SCRS/2025/151, Tables 1, 5 and 6). Standard errors in brackets. SSB is at the start of the year."
+p6 = function(y) table6[year == y]
+s0 = function(y) rebuild$series[model == "00-rebuild" & year == y]
+p5 = table5[parameter == "SR_LN(R0)"]
+fp = rebuild$printed_series[year == 2023, f_fmsy]
+knitr::kable(data.table(
+    Quantity = c("Logarithm of unfished recruitment", "SSB0 (kt)", "SSB1990 (kt)", "SSB2011 (kt)", "SSB2023 (kt)", "F2023/FMSY", "Total negative log-likelihood"),
+    Rebuilt = c(sprintf("%s (%s)", fmt(r0$ln_r0, 2), fmt(r0$ln_r0_se, 3)), with_se(r0$ssb0, r0$ssb0_se), with_se(s0(1990)$ssb, s0(1990)$ssb_se),
+                with_se(s0(2011)$ssb, s0(2011)$ssb_se), with_se(r0$ssb2023, r0$ssb2023_se), fmt(r0$f_fmsy, 2), fmt(r0$nll, 1)),
+    Printed = c(sprintf("%s (%s)", fmt(p5$estimate, 2), fmt(p5$se, 3)), with_se(p6(1950)$ssb_t, p6(1950)$ssb_se), with_se(p6(1990)$ssb_t, p6(1990)$ssb_se),
+                with_se(p6(2011)$ssb_t, p6(2011)$ssb_se), with_se(p6(2023)$ssb_t, p6(2023)$ssb_se), fmt(fp, 2), fmt(paper_runs[name == "09_Francis", log_like], 1))),
+    format = "pipe", align = "lrr")
+```
+
+```{r}
+#| label: fig-rebuild
+#| fig-height: 3.8
+#| fig-cap: "Rebuilt model (line) and values printed in SCRS/2025/151, Table 6 (points; 95% intervals for SSB). Misplaced rows of F/FMSY in that table are put back in their years (README). The two open points, 2012 and 2013, are missing in the table and digitised from Figure 12 of the paper."
+q_lab = c("SSB (kt)", "F / FMSY")
+pr = rbind(cmp[, .(year, q = q_lab[1], v = ssb_p / 1000, l = (ssb_p - 1.96 * ssb_se_p) / 1000, u = (ssb_p + 1.96 * ssb_se_p) / 1000, from = "table")],
+           cmp[, .(year, q = q_lab[2], v = f_fmsy_p, l = NA, u = NA, from = ifelse(year %in% 2012:2013, "figure", "table"))])
+rl = rbind(cmp[, .(year, q = q_lab[1], v = ssb / 1000)], cmp[, .(year, q = q_lab[2], v = f_fmsy)])
+ggplot(pr, aes(year, v)) + geom_linerange(aes(ymin = l, ymax = u), colour = "grey75", na.rm = TRUE) +
+    geom_point(aes(shape = from), size = 1, colour = "grey40", show.legend = FALSE) + scale_shape_manual(values = c(table = 16, figure = 1)) +
+    geom_line(data = rl, linewidth = 0.7) + facet_wrap(~factor(q, q_lab), scales = "free_y") + expand_limits(y = 0) + labs(x = NULL, y = NULL)
+```
+
+Status relative to MSY is printed only as the median of the 18 models of the
+uncertainty grid, not for the reference case, so we do not compare it. The
+likelihood differs in level because it depends on settings that are not printed,
+such as the constant added to the compositions. The README tests six such settings and
+seven of the paper's own sensitivity runs. SSB0 is `r pct(r0$ssb0 / table6[1, ssb_t] - 1, 1)` higher than printed; we do not know why.
+
+# The SS3 bridge {#sec-bridge}
+
+Each step has one purpose (`scripts/03-build-ss3-bridge.r`). Steps 03, 04 and 06 to 09 change several settings for it, which are
+named; their effects are not separated.
+
+* **01, lengths corrected.** The published model reads ICCAT's size classes by
+  their label, and some samples are in the public file twice. Here the classes
+  are placed by their limits and duplicated fish are counted once.
+* **02, fleets split in time.** In the assessment the selectivity of fleets 3 and 6 has a second
+  time block (from 2008 and 2009), and that of fleet 8 follows a random walk from 2013. opal's
+  selectivity cannot change over time. The later years become fleets 23 to 25, each with a constant
+  selectivity of its own. All its parameters are estimated, where the assessment changes three knots of a spline. For fleet 8
+  one change in 2013 replaces the walk.
+* **03, double normals instead of cubic splines** for fleets 1 to 6, 17 and 22 and the split parts.
+  opal has no splines. The level at the right end of these curves is estimated. opal always
+  scales a curve to its end levels, which SS3 leaves out at a value of -999. Ends that are not
+  estimated therefore get a level of -15 on the logit scale, which is next to zero.
+* **04, quarters as time steps.** The model has `r nrow(opal_c$o0$ssb) - 1` steps and ages in
+  quarters, and each quarter has its own recruitment, as in opal. The assessment instead has one deviation
+  a year and fixed shares of the quarters. The standard deviation of the quarterly deviations is
+  `r fmt(sqrt(log(1 + 4 * (exp(0.4^2) - 1))), 3)`: four independent quarters then give a year's recruitment the same CV as in the assessment.
+  Natural mortality and maturity are given by age in quarters. The largest bias adjustment is
+  `r bridge$settings[["04-quarters"]]$bias[5]` instead of `r bridge$settings[["00-rebuild"]]$bias[5]`, because the data say less about a quarter than about a year (our assumption).
+* **05, growth from age 0.** The Richards curve holds from age 0. Until here SS3 used a straight
+  line below its lower reference age of one year.
+* **06, one length grid** for population and data (20-220 cm by 4 cm), and small
+  proportions treated as in opal: no tail compression and a very small constant.
+* **07, start of the quarter.** The buoy index and the lengths are observed at the start of the quarter,
+  not in its middle, because opal observes the population at the start of its time step. The longline index is already at
+  the start of a quarter (1 July). `r nrow(lens[!catch, on = .(fleet, year, quarter)])` of the
+  `r fmt(nrow(lens))` length samples are left out: their fleet has no catch in that quarter, and opal cannot predict them.
+* **08, catch as a pulse** at the start of the quarter, before natural mortality. SS3 then has a limit: a
+  fleet cannot take more than 95% of its fish, nor all fleets together more than 95% of an age. It leaves out the catch
+  above that, with a penalty. opal always takes the whole catch, so the weight of that
+  penalty is raised from 1 to `r fmt(bridge$settings[["08-catch-pulse"]]$crash_lambda)`.
+* **09, selectivity by age** instead of by length: double normals and, for fleets 14 and 15, logistic curves.
+  This is how opal uses selectivity (see below). The double normals have no plateau, all their right ends are
+  estimated with a weak prior, and ln(width) is at least -1. The priors that the assessment has on the parameters of curves by length do not
+  apply to ages and are left out.
+
+```{r}
+#| label: tbl-bridge
+#| tbl-colwidths: [22, 9, 10, 10, 13, 12, 8, 9, 7]
+#| tbl-cap: "The SS3 bridge. Status: SSB2023/SSBMSY. Fishing: F2023/FMSY, the mean of the four quarters from step 04 on. NLL: total negative log-likelihood; it can be compared only between 04 and 05 and between 07 and 08 (other data, constants, recruitment or priors elsewhere). The likelihood of the lengths can be compared within 01 to 05 and within 07 to 09, that of the indices (with the weight of 10) in all steps. Biomass and MSY in kt, standard errors in brackets. SSB2023 is at the start of the year. MSY is per year: four times the quarterly value from step 04 on. Not the ICCAT assessment."
+knitr::kable(B[, .(Step = step_lab[model], NLL = fmt(nll, 1), Lengths = fmt(length, 1), Indices = fmt(survey, 1),
+                   SSB0 = with_se(ssb0, ssb0_se), SSB2023 = with_se(ssb2023, ssb2023_se),
+                   Status = fmt(ssb2023 / ssb_msy, 2), Fishing = fmt(f_fmsy, 2), MSY = kt(msy, 1))],
+             format = "pipe", align = "lrrrrrrrr")
+```
+
+```{r}
+#| label: fig-bridge
+#| fig-height: 4.6
+#| fig-cap: "Spawning biomass at the start of the year along the SS3 bridge."
+x = copy(bridge$series)[, step := factor(step_lab[model], step_lab)]
+bc = c("black", colorRampPalette(c("#f0b27a", "#5c2a0a"))(8), "#2a78d6")
+ggplot(x, aes(year, ssb / 1000, colour = step)) + geom_line(linewidth = 0.65) +
+    scale_colour_manual(values = bc) + expand_limits(y = 0) + labs(x = NULL, y = "Spawning biomass (kt)", colour = NULL) +
+    guides(colour = guide_legend(nrow = 4))
+```
+
+<!-- CHECK: one or two sentences on tbl-bridge and fig-bridge: which steps move SSB0, SSB2023 and status, against the standard errors.
+     If the penalty on leaving out catch is active in step 08 or 09 (crash > 0 in the cache), say in which years and what it does to the standard error of SSB0. -->
+
+## Local solutions {#sec-starts}
+
+SS3 does not always reach the same solution of steps 03 to 09. Each of them was therefore fitted from
+several starts: from the control file, and from random starts (start values moved by 10%), two for steps 03 to 08 and five for step 09.
+Steps 04 to 08, which have the same parameters, were also started from the best solutions of the steps
+before and after them. The best solution was kept and run again with standard errors. Steps 01 and 02
+were run once, from the control file.
+
+```{r}
+#| label: tbl-starts
+#| tbl-cap: "SS3 runs from different starts. 'At the best': runs within 0.01 likelihood units of the best one. 'Worst': how many units the worst run is above the best. SSB2023: lowest and highest value over the runs."
+lohi = function(x) if (kt(min(x)) == kt(max(x))) kt(min(x)) else paste(kt(min(x)), "to", kt(max(x)))
+knitr::kable(runs[, .(Runs = .N, `At the best` = sum(d < 0.01), `Worst (units)` = fmt(max(d), 1), `SSB2023 (kt)` = lohi(ssb2023)), keyby = .(Step = step_lab[step])],
+             format = "pipe", align = "lrrrr")
+```
+
+A difference between two steps smaller than the differences between solutions of one step says little about the change itself.
+We cannot exclude better solutions than those found. (SS3 seeds its random starts from the clock, so a new set gives slightly other results.)
+<!-- CHECK: compare the range of SSB2023 within steps with the differences between steps; name steps whose best solution was found only once. -->
+
+## Why selectivity by age can matter {#sec-within-age}
+
+```{r}
+#| label: age-numbers
+bio = opal_c$biology[seas == 1]
+at = function(a, col) bio[which.min(abs(age - a))][[col]]
+wl = opal_c$weight_length
+w2 = function(f) wl[int_Age == 8 & fleet == paste0("SelWt:_", f), weight]
+```
+
+Bigeye of one age differ much in length: at age 2 the mean is
+`r fmt(at(2, "length"))` cm with a standard deviation of
+`r fmt(at(2, "sd"), 1)` cm, while the mean grows by `r fmt(at(2.25, "length") - at(2, "length"), 1)` cm in the next quarter.
+A fleet that selects by length takes the larger or the smaller fish of an age. This has two effects:
+
+* **Lengths.** The lengths of a fleet's catch can be narrower than the spread of
+  lengths at the ages it takes. If selectivity works by age, the model can get narrow
+  lengths only by taking few ages.
+* **Weight of the catch.** In SS3 step 08, a 2-year-old weighs `r fmt(w2(11), 1)` kg on average in the catch of
+  Japan's longline fleet in the tropics (fleet 11), `r fmt(w2(4), 1)` kg in that of the purse seine sets on floating objects (fleet 4), and
+  `r fmt(wl[int_Age == 8, Wt_Beg[1]], 1)` kg in the population. With the population's weights, the same tonnes are another number of fish.
+
+opal makes both simplifications: it turns selectivity by length into selectivity
+by age, and uses one distribution of length at age and one weight at age for all
+fleets. SS3 does the same once its selectivity is by age, which is why step 09
+makes the two programs comparable.
+
+```{r}
+#| label: fig-selex
+#| fig-height: 8
+#| fig-cap: "Selectivity at age. Grey: SS3 step 08, selectivity by length expressed by age. Black: SS3 step 09, by age. Red: opal with selectivity by length (O3). Each curve is scaled to a maximum of 1. Fleet 21 has the curve of fleet 18."
+x = rbind(opal_c$ss3_selex[, .(model = paste("SS3", substr(model, 1, 2)), fleet, age, selectivity)], opal_c$selex[model == "O3"])
+x[, selectivity := selectivity / max(selectivity), by = .(model, fleet)]
+m = c("SS3 08", "SS3 09", "O3")
+small = theme(strip.text = element_text(size = 6.5), axis.text = element_text(size = 7))
+ggplot(x, aes(age, selectivity, colour = factor(model, m), linetype = factor(model, m))) + geom_line(linewidth = 0.6) +
+    facet_wrap(~factor(fleet, 1:25, fleet_lab), ncol = 5) + scale_models(m) + labs(x = "Age (years)", y = "Selectivity", colour = NULL, linetype = NULL) + small
+```
+
+```{r}
+#| label: fig-lengths
+#| fig-height: 8
+#| fig-cap: "Length compositions summed over time, each sample weighted by its sample size: observed (bars), SS3 with selectivity by length (08, grey) and by age (09, black)."
+x = bridge$lendbase[grepl("^0[89]", model)]
+x[, c("obs", "exp") := .(obs / sum(obs), exp / sum(exp)), by = .(model, fleet)]
+x[, model := paste("SS3", substr(model, 1, 2))]
+x[, fl := factor(fleet, 1:25, fleet_lab)]
+ggplot(x, aes(bin + 2)) + geom_col(data = x[model == "SS3 09"], aes(y = obs), fill = "grey85", width = 4) +
+    geom_line(aes(y = exp, colour = model), linewidth = 0.6) + scale_colour_manual(values = model_col[c("SS3 08", "SS3 09")]) +
+    facet_wrap(~fl, scales = "free_y", ncol = 5) + labs(x = "Length (cm)", y = "Proportion", colour = NULL) + small +
+    theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
+```
+
+<!-- CHECK: what fig-selex and fig-lengths show: which fleets' curves become narrow or change form, and where the fit to the lengths suffers. -->
+
+# opal at SS3's values {#sec-o0}
+
+`scripts/04-convert-fit-atl-bet-opal.r` builds the model of step 09 with opal's new
+interface (`opal_data()`, `biology()`, `opal_config()` and its verbs), in quarterly time steps. Catch,
+indices and lengths are SS3's input. Natural mortality, weight and spawning
+potential at age are read from SS3's report. Points of the conversion that are
+easy to get wrong:
+
+* opal gives ages in years, and its first age class is 0.25 years old. That is SS3's age 0, in quarters. Peaks and widths of the selectivity
+  curves are converted accordingly, and natural mortality is given per year.
+* opal **divides** the sample size of a composition by `var_adjust`; SS3 multiplies it by the
+  Francis weight. The weight of 10 on the longline index is the same in both (`lambda`).
+* opal's double normal takes widths as the distance at which selectivity is one half, in cm or
+  years; SS3 takes the logarithm of a squared scale. The half-width is `sqrt(log(2) * exp(p))`. A prior on
+  `p` therefore becomes a lognormal prior on the half-width with half the standard deviation.
+* opal estimates a catchability for each index. For the longline index it has two, before and from 1979. opal divides
+  the predicted index by its mean over each of these blocks, so the values are not SS3's catchabilities.
+* The bias adjustment of recruitment is given to opal step by step, as SS3 reports it.
+
+With SS3's estimates put in and nothing fitted (**O0**):
+
+```{r}
+#| label: tbl-o0
+#| tbl-cap: "opal at SS3's estimates (O0) against SS3 step 09. Likelihoods are given without opal's constants, which SS3 leaves out."
+os = opal_c$o0$ssb
+L = opal_c$o0$length
+sv = opal_c$o0$survey
+worst = L[which.max(abs(opal - ss3))]
+knitr::kable(rbind(
+    data.table(Quantity = sprintf("Spawning biomass, largest difference in %d quarters", nrow(os)), SS3 = "", opal = pct(os[, max(abs(opal / ss3 - 1))], 3)),
+    data.table(Quantity = "Selectivity at age, largest difference", SS3 = "", opal = formatC(opal_c$o0$selectivity, format = "e", digits = 0)),
+    data.table(Quantity = "MSY (t per year)", SS3 = fmt(opal_c$o0$msy[["ss3"]]), opal = fmt(opal_c$o0$msy[["opal"]])),
+    data.table(Quantity = "SSBMSY (t)", SS3 = fmt(opal_c$o0$msy[["ssb_msy_ss3"]]), opal = fmt(o("O0")$ssb_msy)),
+    data.table(Quantity = "Index likelihood, with the weight of 10", SS3 = fmt(sv[["ss3"]], 2), opal = fmt(sv[["opal"]], 2)),
+    data.table(Quantity = "Length likelihood, all fleets", SS3 = fmt(L[, sum(ss3)], 2), opal = fmt(L[, sum(opal)], 2)),
+    data.table(Quantity = sprintf("Length likelihood, fleet with the largest difference (%d)", worst$fleet), SS3 = fmt(worst$ss3, 2), opal = fmt(worst$opal, 2))),
+    format = "pipe", align = "lrr")
+```
+
+Both programs penalise harvest rates that are too high, but opal's limit is on the
+**sum** of the fleets' full rates (at most 1), and SS3's is on each fleet and on each **age** (at most 95%). At SS3's
+estimates the sum reaches `r fmt(o("O0")$max_sum_rate, 2)` in the quarter with the highest rates, and at most `r pct(o("O0")$max_age_taken)` of an age class is
+taken in a quarter. opal's penalty is `r fmt(o("O0")$penalty, 1)` units.
+<!-- CHECK: if both are far below their limits, say that neither limit plays a part here, unlike for South Atlantic albacore. -->
+
+# opal fits {#sec-fits}
+
+All fits use SS3's data, fixed values, bounds and priors.
+
+* **O1**: the model of step 09.
+* **O3**: O1 with selectivity **by length**, with the forms, bounds and priors of SS3 step 08.
+* **O4**: O1 with opal's default data weights: Dirichlet-multinomial lengths
+  with an estimated dispersion per fleet, and the number of fish as the sample size. The longline index keeps its weight of 10.
+
+`r if (has("O1a") || has("O3a")) paste0("opal's penalty on the sum of the harvest rates is active in ", paste(sub("a", "", intersect(c("O1a", "O3a"), S$model)), collapse = " and "), ". For a test, ", paste(intersect(c("O1a", "O3a"), S$model), collapse = " and "), " repeat", if (sum(c("O1a", "O3a") %in% S$model) == 1) "s", " the fit with SS3's limit by age in its place; one line of opal is replaced in memory for this.") else "opal's penalty on the sum of the harvest rates is not active in O1 and O3."`
+
+```{r}
+#| label: fit-numbers
+# Dirichlet-multinomial: effective size (n + n * theta) / (n + theta), at most 1 + theta
+dm_max = opal_c$par[model == "O4" & grepl("^log_lf_tau", parameter), 1 + exp(estimate)]
+sa_n = francis[, fifelse(is.na(weight), 1, weight) * sum_ln_n / n_samples]        # fleet 7: weight 1 (README A6)
+half = opal_c$sel_par[model == "O3" & grepl("^(ascending|descending)_width$", slot), estimate]                 # cm
+half3 = bridge$par[grepl("^08", model) & grepl("DblN_(ascend|descend)", label), sqrt(log(2) * exp(value))]
+slots = c(peak = "peaks", ascending_width = "ascending widths", descending_width = "descending widths", end = "end levels", plateau_fraction = "plateaus",
+          a50 = "ages at half selectivity", l50 = "lengths at half selectivity", a95_minus_a50 = "logistic widths", l95_minus_l50 = "logistic widths")
+bound_text = function(m) {
+    x = opal_c$sel_par[model == m & at_bound == TRUE, .N, by = slot]
+    if (nrow(x)) paste0(" (of the selectivity: ", paste(x$N, slots[x$slot], collapse = ", "), ")") else ""
+}
+taken = function(m) o(m)$max_age_taken
+```
+
+```{r}
+#| label: tbl-fits
+#| tbl-colwidths: [13, 13, 16, 16, 10, 12, 10, 10]
+#| tbl-cap: "SS3 steps 08 and 09 and the opal fits. Biomass and yearly MSY in kt, standard errors in brackets (for opal our own, see text). NLL is opal's and includes constants; O4 has another likelihood than the others, and O1 and O3 have other priors. Status: SSB2023/SSBMSY; it and MSY are left out where the yield still rises at the highest harvest rate opal allows. 'Sum' and 'Age': the largest sum of the fleets' harvest rates and the largest share taken of an age class in a quarter. Not the ICCAT assessment."
+row_ss3 = function(s) b(s)[, .(Model = paste("SS3", s), NLL = "", SSB0 = with_se(ssb0, ssb0_se),
+                               SSB2023 = with_se(ssb2023, ssb2023_se), Status = fmt(ssb2023 / ssb_msy, 2), MSY = kt(msy, 1), Sum = "", Age = "")]
+knitr::kable(rbind(row_ss3("08"), row_ss3("09"),
+    S[model != "O0", .(Model = paste("opal", model), NLL = fmt(nll, 1), SSB0 = with_se(b0, b0_se),
+      SSB2023 = with_se(ssb2023, ssb2023_se), Status = ifelse(u_msy > 0.999, "", fmt(ssb2023 / ssb_msy, 2)),
+      MSY = ifelse(u_msy > 0.999, "", kt(msy, 1)), Sum = fmt(max_sum_rate, 2), Age = fmt(max_age_taken, 2))]),
+    format = "pipe", align = "lrrrrrrr")
+```
+
+```{r}
+#| label: fig-fits
+#| fig-height: 4.4
+#| fig-cap: "Spawning biomass of the SS3 steps 08 and 09 and the opal models. O0 lies on SS3 09 and is not drawn. Band: 95% interval of O1."
+m = setdiff(models, "O0")
+ggplot(ssb[model != "O0"], aes(year, ssb / 1000, colour = model, linetype = model)) +
+    geom_ribbon(data = ssb[model == "O1"], aes(ymin = pmax(0, ssb - 1.96 * se) / 1000, ymax = (ssb + 1.96 * se) / 1000, fill = model),
+                alpha = 0.15, colour = NA, show.legend = FALSE) +
+    geom_line(linewidth = 0.7) + scale_models(m) + scale_fill_manual(values = model_col) +
+    expand_limits(y = 0) + labs(x = NULL, y = "Spawning biomass (kt)", colour = NULL, linetype = NULL)
+```
+
+* **O1 against SS3 step 09.** Spawning biomass in 2023 is `r kt(abs(o("O1")$ssb2023 - b("09")$ssb2023), 1)` kt
+  `r word(o("O1")$ssb2023 - b("09")$ssb2023, "higher", "lower")` than SS3's, or
+  `r fmt(abs(o("O1")$ssb2023 - b("09")$ssb2023) / b("09")$ssb2023_se, 2)` of SS3's standard errors. SSB0 differs by `r pct(o("O1")$b0 / b("09")$ssb0 - 1, 1)`.
+  <!-- CHECK: agreement or not; if O1 is at another local solution than step 09, say so and compare the likelihoods. -->
+* **O3 against SS3 step 08.** The two are set up alike, but opal applies selectivity by length as described in @sec-within-age.
+  Spawning biomass in 2023 is `r fmt(o("O3")$ssb2023 / b("08")$ssb2023, 2)` times SS3's. The median half-width of
+  its double normals is `r fmt(median(half), 1)` cm, against `r fmt(median(half3), 1)` cm in SS3 step 08, and
+  `r sum(half < 4)` of `r length(half)` are smaller than one length bin of 4 cm (SS3: `r sum(half3 < 4)`).
+  O3 fits the lengths `r fmt(abs(o("O3")$length - o("O1")$length))` units `r word(o("O3")$length - o("O1")$length, "worse", "better")` than O1.
+  `r if (has("O3a")) sprintf("With SS3's harvest limit (O3a) it gives %s kt in 2023 instead of %s.", kt(o("O3a")$ssb2023), kt(o("O3")$ssb2023)) else ""`
+  <!-- CHECK: cause of the difference. Do not give one cause without a test: O0 and O1 bear on the conversion, O3a on the harvest limit. Are the curves plausible? -->
+* **O4, opal's own data weights.** The estimated dispersion limits a sample to an effective size of at most
+  `r fmt(min(dm_max), 0)` to `r fmt(max(dm_max), 0)` fish, depending on the fleet (median `r fmt(median(dm_max), 0)`). In the assessment the mean weighted sample size of a fleet
+  is `r fmt(min(sa_n), 0)` to `r fmt(max(sa_n), 0)` (median `r fmt(median(sa_n), 0)`). The fit to the indices is
+  `r fmt(abs(o("O4")$survey - o("O1")$survey), 1)` units `r word(o("O4")$survey - o("O1")$survey, "worse", "better")` than in O1, with the weight of 10.
+  <!-- CHECK: does O4 follow the lengths more than O1, and what does that do to biomass? -->
+
+```{r}
+#| label: tbl-opal-starts
+#| tbl-cap: "opal fits from different starts: SS3's estimates and five random starts. Columns as in the table of SS3 runs."
+tried = opal_c$starts[, .N, by = model]
+knitr::kable(oruns[, .(Started = tried[model == .BY$model, N], Finished = .N, `At the best` = sum(d < 0.01), `Worst (units)` = fmt(max(d), 1),
+                       `SSB2023 (kt)` = lohi(ssb2023)), by = model][, setnames(.SD, "model", "Model")], format = "pipe", align = "lrrrrr")
+```
+
+**Parameters.** On a bound are `r o("O1")$on_bound` parameters in O1`r bound_text("O1")`, `r o("O3")$on_bound` in
+O3`r bound_text("O3")` and `r o("O4")$on_bound` in O4. Besides these, the data do not determine `r o("O1")$no_curvature` (O1), `r o("O3")$no_curvature` (O3)
+and `r o("O4")$no_curvature` (O4) parameters.
+<!-- CHECK: does SS3 step 09 have the same parameters on the same bounds as O1? -->
+
+**Standard errors.** opal gives none for a fit with parameters on a bound or with a Hessian that is not positive definite. The
+ones here are our own: they hold such parameters at their values, so they are too small.
+Largest gradient of the other parameters: `r paste(S[model != "O0", sprintf("%s (%s)", formatC(gradient, format = "e", digits = 0), model)], collapse = ", ")`.
+<!-- CHECK: opal_estimates() on the stored fits: for which of O1, O3 and O4 does opal withhold the standard errors? -->
+
+```{r}
+#| label: fig-index
+#| fig-height: 3.8
+#| fig-cap: "Fit to the indices (points: observed with 95% intervals of the input CVs, before the weight of 10 on the longline index). O4 is left out."
+i_lab = c(longline = "Joint longline index", buoy = "Echosounder buoy index")
+m = c("SS3 09", "O1", "O3")
+x = rbind(opal_c$index_fit[model %in% m, .(model, index, year, pred)],
+          bridge$cpue[grepl("^09", model), .(model = "SS3 09", index, year = year_of(time), pred = exp)])
+# the line is broken in 1979, where catchability changes
+x[, part := index == "longline" & year >= 1979]
+ob = opal_c$index_fit[model == "O1"]
+ggplot(ob, aes(year)) + geom_linerange(aes(ymin = obs * exp(-1.96 * se), ymax = obs * exp(1.96 * se)), colour = "grey80") +
+    geom_point(aes(y = obs), size = 0.8, colour = "grey40") +
+    geom_line(data = x, aes(y = pred, colour = factor(model, m), linetype = factor(model, m), group = interaction(model, part)), linewidth = 0.6) + scale_models(m) +
+    facet_wrap(~factor(index, names(i_lab), i_lab), scales = "free") + expand_limits(y = 0) +
+    labs(x = NULL, y = "Index", colour = NULL, linetype = NULL)
+```
+
+<!-- CHECK: one sentence on fig-index. -->
+
+# Speed and memory {#sec-benchmark}
+
+<!-- CHECK / PLACEHOLDER: the benchmark of SS3 step 09 against opal O1 (same data, parameters and likelihood) goes here.
+     Table: vignettes/data/atl-bet-benchmark.rds, written by shared/benchmark/. Add the reading chunk, a table (time per
+     evaluation, time of a fit, time of the Hessian, peak memory), the machine, and the caveats. No numbers before it exists. -->
+
+This section will compare the computing time and memory of SS3 step 09 and opal O1, which have the same data,
+parameters and likelihood. The measurements are not available yet.
+
+# Limitations and differences from SS3 {#sec-limitations}
+
+## Not available in opal 0.2.9001
+
+opal's configuration can already describe some of
+these, but this version stops when asked to fit them; its NEWS file lists most of them under "Known problems". The numbers
+are changes in spawning biomass in 2023 between two models. For steps 03 to 09 they include the effect of local solutions
+(@sec-starts).
+
+<!-- CHECK: put the list in the order of the effects. -->
+
+```{r}
+#| label: effect
+effect = function(from, to) {
+    x = b(to)$ssb2023 - b(from)$ssb2023
+    sprintf("%s%s kt", if (x < 0) "-" else "+", kt(abs(x)))
+}
+```
+
+1. **Selectivity by length within an age.** opal reduces selectivity by length to one
+   value per age. The predicted lengths and the weight of the catch then ignore that
+   a fleet takes the larger or smaller fish of an age. Change from SS3 step 08 to 09: `r effect("08", "09")`; from SS3 step 08 to
+   opal's O3: `r sub("^(-?)", if (o("O3")$ssb2023 < b("08")$ssb2023) "-" else "+", kt(abs(o("O3")$ssb2023 - b("08")$ssb2023)))` kt. To follow SS3, opal would apply
+   selectivity to the numbers by age **and** length before it sums them.
+2. **Selectivity that changes over time.** A split fleet can stand in for a time block, but not for a random walk. Change (step 02): `r effect("01", "02")`.
+3. **Cubic splines** for selectivity (opal issue 305). A double normal has one peak; the splines were chosen for fleets with several.
+   Change (step 03): `r effect("02", "03")`, and a fit to the lengths `r fmt(abs(b("03")$length - b("02")$length))` units `r word(b("03")$length - b("02")$length, "worse", "better")`.
+4. **Recruitment by year in a quarterly model.** opal has one deviation for each time step. The assessment has one for each year and
+   estimated shares of the quarters. Change (step 04, with all its parts): `r effect("03", "04")`.
+5. **Observations at another time than the start of the step**, and lengths of a fleet without catch. Change (step 07): `r effect("06", "07")`.
+6. **Catch through the time step.** Change (step 08): `r effect("07", "08")`.
+7. **A harvest limit by age.** The penalty acts on the sum of the fleets' full harvest rates (opal issue 351).
+   `r if (has("O1a") || has("O3a")) "It is active here (see the fits)." else "It is not active in O1 and O3, so it has no effect here."`
+8. **Catchability solved analytically**, as SS3 does for the buoy index. It costs one more parameter and should not change the results.
+
+## Differences handled in the conversion
+
+* Weight and spawning potential at age are given as numbers from SS3, not derived again by opal.
+* Natural mortality by age is SS3's Lorenzen vector.
+* The variability of length at age is linear in length in both; the values at opal's last age are set to give SS3's line.
+* The constant added to the compositions is in thousands of fish in opal and in proportions in SS3 (opal issue 352).
+  <!-- CHECK: small enough here not to matter? See the length likelihoods in tbl-o0. -->
+
+## What to keep in mind about the rebuilt model
+
+* It is not the assessment. The authors' files would remove the assumptions in the README.
+* Its data are those of the public files. ICCAT revised part of them after the 2025 meeting. Correcting the lengths (step 01) changes
+  spawning biomass in 2023 by `r effect("00", "01")`.
+* It follows the reference case only. The assessment meeting's results are medians of 18 models with
+  other values of natural mortality and steepness and another index of young fish [@iccat2025betsa].
+
+# Reproducing this document {.unnumbered}
+
+| Step | Script | Writes |
+|---|---|---|
+| 1 | `scripts/00-download-iccat.r`, `01-extract-data.r` | tables in `model-files/reference/` from ICCAT's public files |
+| 2 | `scripts/02-build-ss3-rebuild.r` | the rebuilt SS3 model and `atl-bet-ss3-rebuild-cache.rds` |
+| 3 | `scripts/03-build-ss3-bridge.r` | the SS3 bridge, `atl-bet-ss3-bridge-cache.rds` and `-starts.rds` |
+| 4 | `scripts/04-convert-fit-atl-bet-opal.r` | the opal fits and `atl-bet-opal-cache.rds` |
+| 5 | `quarto render vignettes/atl-bet-ss3-to-opal.qmd` | this document |
+
+```{r}
+#| label: session
+cat(sprintf("opal %s (commit %s), RTMB %s, %s; SS3 %s, r4ss %s.\n", opal_c$session$opal, substr(opal_c$session$opal_commit, 1, 8),
+            opal_c$session$rtmb, opal_c$session$r, bridge$session$ss3, bridge$session$r4ss))
+```
+
+Data: ICCAT (<https://www.iccat.int>), CATDIS (file of 29 January 2026) and Task 2 size
+samples (file of 17 March 2026), downloaded on 25 December 2026. We thank ICCAT, the national scientists who submitted
+the data and the authors of the assessment. Software: Stock Synthesis [@methot2013], r4ss [@taylor2021], opal and
+RTMB, which builds on TMB [@kristensen2016].
+
+::: {.content-visible when-format="html"}
+# References {.unnumbered}
+:::
+
+::: {#refs}
+:::

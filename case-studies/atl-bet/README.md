@@ -9,7 +9,11 @@ management advice. The advice is ICCAT's, in the reports cited below.
 Status: data extracted, checked against the reports and independently reviewed
 (`orchestration/iccat-case-studies/prs/atl-bet-data/review.md`; what we did with
 each finding is in `response.md` next to it). SS3
-reference case rebuilt and compared with the printed results.
+reference case rebuilt and compared with the printed results. Bridge to opal in SS3
+and opal models: scripts and report written, results being computed.
+<!-- CHECK: update the status when the caches of scripts 03 and 04 are committed. -->
+
+The report is `vignettes/atl-bet-ss3-to-opal.qmd`.
 
 ## Sources
 
@@ -34,7 +38,15 @@ downloads the data files and checks that they are the same versions.
 | `scripts/01-extract-data.r` | Makes the tables below and checks them against the reports |
 | `scripts/02-build-ss3-rebuild.r` | Writes and runs the rebuilt SS3 model, 14 sensitivities and 8 jitter runs |
 | `model-files/ss3/00-rebuild/` | SS3 inputs and outputs of the rebuilt reference case |
-| `vignettes/data/atl-bet-ss3-rebuild-cache.rds` | Results of all runs |
+| `scripts/ss3-model-functions.r` | Data, settings and functions that write and run the SS3 models; used by scripts 02 to 04 |
+| `scripts/03-build-ss3-bridge.r` | The SS3 bridge: nine steps from the rebuilt model to one that opal can represent |
+| `scripts/04-convert-fit-atl-bet-opal.r` | Converts the last step to opal, checks it at SS3's estimates and fits the opal models |
+| `model-files/ss3/01-lengths/` ... `09-age-selectivity/` | SS3 inputs and outputs of the bridge steps |
+| `model-files/opal/` | Stored opal fits, `atl-bet-<model>-fit.rds` |
+| `vignettes/atl-bet-ss3-to-opal.qmd` | The report; `references.bib` next to it |
+| `vignettes/data/atl-bet-ss3-rebuild-cache.rds` | Results of the runs of script 02 |
+| `vignettes/data/atl-bet-ss3-bridge-cache.rds`, `-starts.rds` | Results of the bridge steps, and of the runs from different starts |
+| `vignettes/data/atl-bet-opal-cache.rds` | Results of the opal models |
 | `model-files/reference/iccat/catch-by-fleet.csv` | Catch (t) by year, quarter and fleet |
 | `model-files/reference/iccat/length-comps.csv` | Fish measured by fleet, year, quarter and 4 cm bin: `n` as the authors have them, `n_corrected` corrected (A1 and "Data that ICCAT's file holds twice") |
 | `model-files/reference/iccat/length-comp-weights.csv` | Francis weights (A6) |
@@ -225,11 +237,66 @@ small, because the sample size is ln(n). Weights and lengths of the same fish
 scripts/00-download-iccat.r   # ICCAT_RAW sets the folder (default: the R user cache)
 scripts/01-extract-data.r
 scripts/02-build-ss3-rebuild.r  # about 2.5 h on 4 cores; ATL_BET_RERUN=true reruns finished models
+scripts/03-build-ss3-bridge.r   # hours on 4 cores; can be stopped and started again (ATL_BET_WORK: folder of its runs)
+scripts/04-convert-fit-atl-bet-opal.r   # needs opal 0.2.9001 in OPAL_LIB; ATL_BET_REFIT=true refits
+quarto render vignettes/atl-bet-ss3-to-opal.qmd
 ```
+<!-- CHECK: running times of scripts 03 and 04. -->
+
+## The bridge and the opal models
+
+Each step starts from the settings of the step before it. "Assumption" refers to the table below.
+
+| Step | What changes | Why | Assumption |
+|---|---|---|---|
+| 01 | Lengths corrected: class limits respected, duplicated fish counted once | the data errors of A1 and of the section above | |
+| 02 | The later parts of fleets 3 (from 2008), 6 (2009) and 8 (2013) become fleets 23 to 25 with a constant selectivity of their own | opal has no selectivity that changes over time | B1 |
+| 03 | Double normals instead of cubic splines; levels at the ends in a form that opal also has | opal has no splines and always scales a curve to its end levels | B2, B3 |
+| 04 | Each quarter is a time step, with ages in quarters and its own recruitment | opal has one recruitment for each time step | B4, B5, B6 |
+| 05 | Richards growth from age 0, without SS3's straight line below age 1 | opal's curve holds for all ages | |
+| 06 | One length grid (20-220 cm by 4 cm), no tail compression, a very small constant | as in opal | B7 |
+| 07 | Buoy index and lengths at the start of the quarter; 10 of 1,790 length samples, from quarters without catch of their fleet, left out | opal observes the start of a time step and cannot predict lengths of a fleet without catch | |
+| 08 | Catch taken at once at the start of the quarter; the whole catch is taken | as in opal | B8 |
+| 09 | Selectivity by age instead of by length | opal turns selectivity by length into one value per age | B9 |
+
+Steps 01 and 02 are run from their control files. SS3 stops at different local solutions of steps 03
+to 09, so these are fitted from the control file and from random starts (two, and five for step 09), and
+steps 04 to 08 also from the best solutions of the steps next to them. The best run is repeated with
+standard errors.
+
+| opal model | What it is |
+|---|---|
+| O0 | step 09 at SS3's estimates, not fitted: a check of the conversion |
+| O1 | the same model fitted |
+| O3 | O1 with selectivity by length, set up like step 08 |
+| O4 | O1 with opal's default data weights: Dirichlet-multinomial lengths, sample size = number of fish |
+| O1a, O3a | made only if opal's penalty on harvest rates is active in O1 or O3: the same with SS3's limit by age, as a test |
+
+O2 of the albacore study (no penalty) is not used here. In all models the longline index keeps the weight of 10. MSY is per year,
+four times the value of a quarter; SSB2023 is at the start of 2023 (step 293 of 296).
+
+<!-- CHECK: add the table of results (SSB0, SSB2023, SSB2023/SSBMSY, MSY) of steps 00, 08, 09, O1, O3 and O4 as in the
+     albacore README, with two or three sentences on what they show, when both caches exist. -->
+
+### Assumptions of the bridge
+
+| # | What we use | Reason |
+|---|---|---|
+| B1 | Fleets 23 to 25 have the Francis weights of fleets 3, 6 and 8 | the printed sums are for the whole fleets |
+| B2 | The double normals in place of splines start at the most common length. Plateau and right end are estimated with weak priors (logit scale, means -4 and -2, SD 2) | the splines are flat and above 0 at the right |
+| B3 | Levels at the ends that are not estimated: -15 on the logit scale, not SS3's -999 | next to 0, and in a form that opal has |
+| B4 | Standard deviation of the quarterly deviations 0.726 | derived: four independent quarters give a year's recruitment the CV that 0.4 gives it |
+| B5 | Largest bias adjustment 0.8, not 0.987; same years | the data say less about one quarter than about a year; not tuned |
+| B6 | Natural mortality by age in quarters from the rebuilt model, as the mean over the four birth quarters. Maturity 0.5 at 2.25-3 years, 1 from 3.25 years | the annual model gives fish of the same age slightly different values by birth quarter; its ages change on 1 January |
+| B7 | Constant of 1e-7 added to the compositions | small enough to play no part |
+| B8 | Catch in a season of 0.01 month; weight of SS3's penalty on leaving out catch 1,000, not 1 | opal always takes the whole catch; in the albacore study a weight of 1 gave solutions that leave out catch |
+| B9 | Selectivity by age: no plateau, ln(width) of at least -1 (ages in quarters), right ends of all double normals estimated with a weak prior, no other priors | narrower curves cannot be told apart with whole quarters; the paper's priors are for curves by length |
+
 
 ## Credits
 
 Data: ICCAT Secretariat and the national scientists who report to it (Task 1 and
 Task 2, CATDIS). ICCAT is acknowledged as the source under its data rules. Model:
 the authors of SCRS/2025/151 and of the 2021 model it builds on; Stock Synthesis
-(Methot and Wetzel 2013) and r4ss.
+(Methot and Wetzel 2013) and r4ss. Bridge and conversion: opal (pre-release 0.2.9001, commit
+`c03ff47a`) and RTMB.

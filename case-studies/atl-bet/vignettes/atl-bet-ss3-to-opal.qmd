@@ -85,8 +85,8 @@ late = function(fleet, year) {
 }
 # SS3 black and grey; opal at SS3's values amber, fitted with selectivity by age blue, by length red,
 # with its own data weights green
-model_col = c("SS3 08" = "#8c8c8c", "SS3 09" = "black", O0 = "#eda100", O1 = "#2a78d6", O1a = "#2a78d6", O3 = "#e34948", O3a = "#e34948", O4 = "#008300")
-model_lty = c("SS3 08" = "solid", "SS3 09" = "solid", O0 = "22", O1 = "solid", O1a = "22", O3 = "solid", O3a = "22", O4 = "solid")
+model_col = c("SS3 08" = "#8c8c8c", "SS3 09" = "black", O0 = "#eda100", O1 = "#2a78d6", O1a = "#2a78d6", O3 = "#e34948", O3a = "#e34948", O3L = "#9b59b6", O3La = "#9b59b6", O4 = "#008300")
+model_lty = c("SS3 08" = "solid", "SS3 09" = "solid", O0 = "22", O1 = "solid", O1a = "22", O3 = "solid", O3a = "22", O3L = "solid", O3La = "22", O4 = "solid")
 models = intersect(names(model_col), c("SS3 08", "SS3 09", S$model))
 scale_models = function(m) list(scale_colour_manual(values = model_col[m], breaks = m), scale_linetype_manual(values = model_lty[m], breaks = m))
 # spawning biomass at the start of each year
@@ -452,6 +452,7 @@ All fits use SS3's data, fixed values, bounds and priors.
 * **O3**: O1 with selectivity **by length**, with the forms, bounds and priors of SS3 step 08.
 * **O4**: O1 with opal's default data weights: Dirichlet-multinomial lengths
   with an estimated dispersion per fleet, and the number of fish as the sample size. The longline index keeps its weight of 10.
+* **O3L**: O3 with opal changed in memory so that it keeps the curve by length (a test, @sec-tests).
 
 `r if (has("O1a") || has("O3a")) paste0("opal's penalty on the sum of the harvest rates is active in ", paste(sub("a", "", intersect(c("O1a", "O3a"), S$model)), collapse = " and "), ". For a test, ", paste(intersect(c("O1a", "O3a"), S$model), collapse = " and "), " repeat", if (sum(c("O1a", "O3a") %in% S$model) == 1) "s", " the fit with SS3's limit by age in its place; one line of opal is replaced in memory for this.") else "opal's penalty on the sum of the harvest rates is not active in O1 and O3."`
 
@@ -551,6 +552,48 @@ ggplot(ob, aes(year)) + geom_linerange(aes(ymin = obs * exp(-1.96 * se), ymax = 
 
 <!-- CHECK: one sentence on fig-index. -->
 
+# Selectivity by length and the harvest limit {#sec-tests}
+
+The report on South Atlantic albacore in this repository (`case-studies/satl-alb/vignettes/satl-alb-ss3-to-opal.html`, section "Two
+differences examined") gives the equations of these two differences between opal and SS3, and the parts of opal's code
+concerned. In short:
+
+* **Selectivity by length.** Both programs take the same numbers at age. For the lengths of the catch and its mean weight, SS3 uses the distribution of length
+  at age after selection, $P(l \mid a)\, s_f(l) / s_{fa}$; opal uses that of the population, $P(l \mid a)$, for all fleets.
+* **Harvest limit.** opal penalises a sum of the fleets' full harvest rates above 1 and still takes the full catch. SS3 limits each fleet's rate and
+  the share taken of each age to 0.95, penalises what is above, and leaves that part of the catch out.
+
+Here we repeat the test of the first difference for bigeye: opal is changed in memory
+(`shared/ss3-to-opal/opal-test-variants.R`) so that it keeps the curve by length for the lengths, for catch in weight and for indices in weight. opal itself is not
+changed, and this is not a finished implementation.
+
+```{r}
+#| label: length-test-numbers
+o0l = opal_c$o0_length
+near_text = function(k) {
+    x = o0l[model == k]
+    sprintf("spawning biomass differs from SS3's by at most %s, and the length likelihoods of all fleets together are %s against %s",
+            pct(x[1, ssb_max_diff], 1), fmt(x[, sum(length_opal)], 1), fmt(x[, sum(length_ss3)], 1))
+}
+```
+
+**At SS3's estimates of step 08**, not fitted: with the curve kept, `r near_text("O0_length_kept")`. With opal as it is,
+`r near_text("O0_length")`.
+
+```{r}
+#| label: tbl-tests
+#| tbl-colwidths: [14, 26, 17, 17, 13, 13]
+#| tbl-cap: "Models with selectivity by length. SSB in kt, standard errors in brackets. 'Lengths': negative log-likelihood of the lengths in opal, with its constants. O3L is a test, not a result of opal as released."
+kept = data.table(model = c("O3", "O3a", "O3L", "O3La"), sel = c("one value per age", "one value per age, harvest limit by age", "curve kept", "curve kept, harvest limit by age"))
+knitr::kable(rbind(b("08")[, .(Model = "SS3 08", `Selectivity by length` = "curve kept", SSB0 = with_se(ssb0, ssb0_se), SSB2023 = with_se(ssb2023, ssb2023_se), Lengths = "", Indices = "")],
+    S[kept, on = "model", nomatch = NULL][, .(Model = paste("opal", model), `Selectivity by length` = sel, SSB0 = with_se(b0, b0_se), SSB2023 = with_se(ssb2023, ssb2023_se),
+                                              Lengths = fmt(length, 1), Indices = fmt(survey, 1))]), format = "pipe", align = "llrrrr")
+```
+
+**Fitted**, opal with the curve kept (O3L) gives `r kt(o("O3L")$ssb2023)` kt in 2023, opal as it is (O3) `r kt(o("O3")$ssb2023)` kt and SS3 step 08
+`r kt(b("08")$ssb2023)` kt. O3L fits the lengths `r fmt(abs(o("O3")$length - o("O3L")$length))` units `r word(o("O3L")$length - o("O3")$length, "worse", "better")` than O3.
+<!-- CHECK: does O3L reproduce step 08? What does that say, and what not (one start or several, local solutions)? Harvest limit: active or not. -->
+
 # Speed and memory {#sec-benchmark}
 
 <!-- CHECK / PLACEHOLDER: the benchmark of SS3 step 09 against opal O1 (same data, parameters and likelihood) goes here.
@@ -581,9 +624,8 @@ effect = function(from, to) {
 
 1. **Selectivity by length within an age.** opal reduces selectivity by length to one
    value per age. The predicted lengths and the weight of the catch then ignore that
-   a fleet takes the larger or smaller fish of an age. Change from SS3 step 08 to 09: `r effect("08", "09")`; from SS3 step 08 to
-   opal's O3: `r sub("^(-?)", if (o("O3")$ssb2023 < b("08")$ssb2023) "-" else "+", kt(abs(o("O3")$ssb2023 - b("08")$ssb2023)))` kt. To follow SS3, opal would apply
-   selectivity to the numbers by age **and** length before it sums them.
+   a fleet takes the larger or smaller fish of an age (@sec-tests). Change from SS3 step 08 to 09: `r effect("08", "09")`; from SS3 step 08 to
+   opal's O3: `r sub("^(-?)", if (o("O3")$ssb2023 < b("08")$ssb2023) "-" else "+", kt(abs(o("O3")$ssb2023 - b("08")$ssb2023)))` kt.
 2. **Selectivity that changes over time.** A split fleet can stand in for a time block, but not for a random walk. Change (step 02): `r effect("01", "02")`.
 3. **Cubic splines** for selectivity (opal issue 305). A double normal has one peak; the splines were chosen for fleets with several.
    Change (step 03): `r effect("02", "03")`, and a fit to the lengths `r fmt(abs(b("03")$length - b("02")$length))` units `r word(b("03")$length - b("02")$length, "worse", "better")`.

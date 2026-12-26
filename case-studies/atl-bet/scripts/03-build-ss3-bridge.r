@@ -20,7 +20,9 @@
 #
 # From step 03 on the models have local solutions. Each is fitted without standard errors from its control file, from
 # random starts (SS3's jitter, 0.1) and, with the same parameters, from the solutions of the steps before and after it.
-# The best solution is run again with standard errors. Hours of computing; what is finished is skipped, so the
+# The best solution is run again for the full report, and in another folder for the standard errors. That run
+# calculates them for the parameters, SSB0, the reference points and SSB of 2023 only (standard-errors.csv), because
+# SS3 reads a temporary file of up to 7 GB once for each derived quantity. Hours of computing; what is finished is skipped, so the
 # script can be stopped and started again (ATL_BET_WORK: a folder for the runs from the different starts).
 # ATL_BET_RERUN=true starts anew. ATL_BET_CORES (default 4) models run at the same time.
 #
@@ -91,12 +93,26 @@
         starts = rbind(starts, rbindlist(each(second, fit), fill = TRUE), fill = TRUE)
         print(starts[order(step, nll), !"dir"])
         each(multi, function(j) {
-            d = dirs[[j]]
-            if (!file.exists(file.path(d, "ss3.std")) || abs(nll_of(d) - best(j)$nll) > 0.01) {
-                unlink(file.path(d, "ss3.std"))
-                run_model(d, steps[[j]], hess = TRUE, start_par = file.path(best(j)$dir, "ss3.par"), restore = TRUE)
+            d = dirs[[j]]; par = file.path(best(j)$dir, "ss3.par")
+            at_best = function(dir) file.exists(file.path(dir, "ss3.par")) && abs(nll_of(dir) - best(j)$nll) < 0.01
+            if (!at_best(d)) unlink(file.path(d, "standard-errors.csv"))
+            if (!at_best(d) || !file.exists(file.path(d, "ss_summary.sso"))) {              # SS3 writes this file last
+                unlink(file.path(d, c("Report.sso", "ss_summary.sso")))
+                run_model(d, steps[[j]], hess = FALSE, start_par = par, restore = TRUE)
             }
-            if (abs(nll_of(d) - best(j)$nll) > 0.01) stop(j, ": the run with standard errors is at another solution")
+            f = file.path(d, "standard-errors.csv")
+            if (!file.exists(f)) {
+                se = file.path(work, j, "standard-errors")
+                year = if (steps[[j]]$quarters) step_of(2023L, 1L) else 2023L
+                if (!at_best(se)) unlink(file.path(se, "ss3.std"))
+                run_model(se, modifyList(steps[[j]], list(sd_year = year)), hess = TRUE, start_par = par)
+                r = SS_output(se, covar = TRUE, verbose = FALSE, printstats = FALSE)
+                if (!at_best(se)) stop(j, ": the run with standard errors is at another solution")
+                x = rbind(as.data.table(r$derived_quants)[, .(label = Label, value = Value, se = as.numeric(StdDev))],
+                          as.data.table(r$parameters)[, .(label = Label, value = Value, se = as.numeric(Parm_StDev))])
+                fwrite(x[se > 0], f)
+            }
+            if (!at_best(d)) stop(j, ": the final run is at another solution")
         })
         saveRDS(starts[, !"dir"], file_starts)
     }
@@ -105,9 +121,17 @@
 # Results by year. In the quarterly steps SSB is that of the first quarter, recruitment the sum of four
 # quarters, F/FMSY the mean of four quarters, and MSY four times the quarterly one
     get_res = function(j) {
-        r = SS_output(dirs[[j]], covar = TRUE, verbose = FALSE, printstats = FALSE)
+        f_se = file.path(dirs[[j]], "standard-errors.csv")                    # steps 03 to 09
+        r = SS_output(dirs[[j]], covar = !file.exists(f_se), verbose = FALSE, printstats = FALSE)
         Q = steps[[j]]$quarters
         dq = as.data.table(r$derived_quants)[, .(Label, Value, StdDev = as.numeric(StdDev))]
+        p = as.data.table(r$parameters)
+        if (file.exists(f_se)) {
+            se = fread(f_se)
+            stopifnot(abs(se[label == "SSB_Virgin", value] / dq[Label == "SSB_Virgin", Value] - 1) < 1e-4)
+            dq[, StdDev := se[match(dq$Label, label), se]]
+            p[, Parm_StDev := se[match(p$Label, label), se]]
+        }
         v = function(l) dq[match(l, Label), Value]
         s = function(l) dq[match(l, Label), StdDev]
         lk = r$likelihoods_used
@@ -116,7 +140,6 @@
         mean4 = function(l) rowMeans(sapply(0:3, function(q) v(paste0(l, first + q))))
         nll = as.numeric(sub(".*function value = ([0-9.]+).*", "\\1", readLines(file.path(dirs[[j]], "ss3.par"), n = 1L)))
         f = if (Q) mean4("F_") else v(paste0("F_", years))
-        p = as.data.table(r$parameters)
         list(summary = data.table(model = j, nll = nll, survey = lk["Survey", "values"], length = lk["Length_comp", "values"],
                                   recruitment = lk["Recruitment", "values"], priors = lk["Parm_priors", "values"],
                                   crash = lk["Crash_Pen", "values"], gradient = r$maximum_gradient_component,

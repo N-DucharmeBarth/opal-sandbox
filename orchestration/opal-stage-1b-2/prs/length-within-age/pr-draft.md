@@ -23,7 +23,7 @@ Fitted, the last year's spawning output goes from 53.5 to 29.2 kt (albacore), 39
 * The cap still reads the largest rate at age. Whether it should read the share of a length too is open (ENGINE-SPEC 13.2).
 
 ## Tests and cost
-369 hand-worked checks, written from the rule by someone who had not seen the code, and TO FILL. Whole suite: TO FILL. Tape rows -7% to +3%, gradient time within 1% or shorter, peak memory at most 3% more (four bundled models).
+369 hand-worked checks, written from the rule by someone who had not seen the code, and TO FILL. Whole suite: TO FILL. Cost: TO FILL (being measured again).
 
 ## NEWS (under the new engine's entry)
 * Selectivity by length: the catch has the lengths and weight of the selected fish of each age (default preset; TO FILL issue).

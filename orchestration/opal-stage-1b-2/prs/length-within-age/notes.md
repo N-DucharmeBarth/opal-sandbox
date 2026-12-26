@@ -13,3 +13,7 @@
   class without fish on the length bins gave 0/0 and the model NaN; fixed with a test (`c57977e6`). At SS3's estimates (`check-against-ss3.R`): albacore 29,065 t (29,060), bigeye 511,454 t (511,350);
   fitted 29,234 and 512,962 t. Whole suite and an independent review running.
 * For #301: setup says when a model has weight at age only (R58).
+* 2026-12-26, review (Opus, report only, `c57977e6`): no wrong result; five should-fix. Taken: tests for a second version of growth, its SD or the weight alone, and for `available` when the cap
+  cuts catch (the four mutants it found are now caught); the spec says "from #301 on" and follows the code (R30, events, "done when"). Left: readability nits on `wrong` and `weight`.
+* **Cost is not settled:** the worker measured at most 1% longer gradients, the review 13-20% on `io_yft` under the default preset, on a busy machine. I told the user the first.
+  To be timed again on a free machine under the default preset, and corrected.

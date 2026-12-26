@@ -50,3 +50,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-26: **DECISION** (user): selectivity by length keeps its curve within an age, in stage 1b, own pull request after #300, default preset only.
   The user posts `issue-draft-02-length-within-age.md` in a day or so. Rules on fork branch `tmp-length-within-age` (ENGINE-SPEC R58); `prs/length-within-age/`.
   Running: code, and hand-worked tests by a second worker.
+* 2026-12-26: length within age: built and pushed to `tmp-length-within-age` (c57977e6), agrees with SS3 for both ICCAT stocks; whole suite and review running.

@@ -9,3 +9,7 @@
   `"selected"` ones fail, as they should; they have not passed anywhere yet. Rulings on its doubts, all *(proposed)*, to go into ENGINE-SPEC with the code:
   the pseudocode of 4.2 and 5 follows R58; the curve multiplies inside the sum over partitions (in stage 1b one curve serves all of them, R16); a catch-weighted accumulator
   takes its curve from its `removals`; weight given at length is used as it is, also beside a length-weight relationship.
+* 2026-12-26: code built (`d31ae9c8`), read by me; the hand-worked tests pass on it at the first run (369 checks). **One bug found by me that no test saw:** with a weight at age, an age
+  class without fish on the length bins gave 0/0 and the model NaN; fixed with a test (`c57977e6`). At SS3's estimates (`check-against-ss3.R`): albacore 29,065 t (29,060), bigeye 511,454 t (511,350);
+  fitted 29,234 and 512,962 t. Whole suite and an independent review running.
+* For #301: setup says when a model has weight at age only (R58).

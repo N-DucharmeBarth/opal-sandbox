@@ -186,7 +186,7 @@ Likelihoods of different data or constants cannot be compared with each other. T
 weight fits slightly better here, but gives a catchability of -12.19 where the paper prints
 -8.14: the authors used numbers.
 
-Jitter: of 8 runs with start values moved by 10%, 4 return to the same minimum and 4 fail
+Jitter: of 8 runs from random starts (SS3's jitter option, set to 0.1), 4 return to the same minimum and 4 fail
 (likelihoods above 20,000, no convergence). No run finds a better minimum.
 
 The report SS3 writes after a Hessian run has slightly different weights at age from the

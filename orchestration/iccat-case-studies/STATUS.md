@@ -77,3 +77,4 @@ Branch `claude/iccat-case-studies-orchestrator`.
   finished (`shared/benchmark/`). The user also allowed workers for the remaining tasks.
 * 2026-12-25, bigeye bridge: all 24 first runs of steps 03-09 finished, gradients below 1e-3, no crash
   penalty. Different starts end up to 20 units apart (steps 05, 06), with SSB of 2023 within 1.3%.
+* 2026-12-25, user: the benchmark shows time to optimisation and time for the standard errors (own rows, plus the total).

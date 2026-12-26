@@ -1,6 +1,6 @@
 # The two ICCAT case studies and opal's plan
 
-2026-12-26. **Proposal, nothing decided.** Studies read: `satl-alb` and `atl-bet` on
+2026-12-26. **Decided by the user the same day: selectivity by length goes into stage 1b as its own pull request (section 3). The addition to the cap (section 4) is held back: see `../prs/length-within-age/notes.md`.** Studies read: `satl-alb` and `atl-bet` on
 `claude/iccat-case-studies-orchestrator`. Compared with DESIGN and ENGINE-SPEC, and with the code of the
 new engine (`300-likelihoods` 3db7469e).
 

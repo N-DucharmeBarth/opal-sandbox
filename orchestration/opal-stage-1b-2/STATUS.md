@@ -47,3 +47,6 @@ Newest at the bottom. Choices of the user have the word DECISION.
   Selectivity by length averaged within an age is a gap that the new engine repeats and no issue covers; proposal: a pull request of its own in
   stage 1b (`issue-draft-02-length-within-age.md`). Harvest limit: covered by #351, with one addition. **Waits for the user's answer.**
   The question on the new engine as default: the user will come back to it, do not ask again.
+* 2026-12-26: **DECISION** (user): selectivity by length keeps its curve within an age, in stage 1b, own pull request after #300, default preset only.
+  The user posts `issue-draft-02-length-within-age.md` in a day or so. Rules on fork branch `tmp-length-within-age` (ENGINE-SPEC R58); `prs/length-within-age/`.
+  Running: code, and hand-worked tests by a second worker.

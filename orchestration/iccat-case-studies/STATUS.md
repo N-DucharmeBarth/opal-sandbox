@@ -87,3 +87,7 @@ Branch `claude/iccat-case-studies-orchestrator`.
   step 06 the same SSB2024 (29.06 kt) and length likelihoods within 0.11 per fleet; fitted 29.2 kt with SS3's harvest limit and
   31.1 with opal's own, against 69.7 (O3). So with this fix the harvest limit matters 2 kt, not 16. `test-selectivity-by-length.r`.
 * Benchmark script written and tested by a worker (`shared/benchmark/`, notes in `prs/benchmark/`); final timing after the fits.
+* 2026-12-25, user's decisions: (1) the reports document opal's use of selectivity by length, the test of a fix, and the harvest
+  limits of SS3 and opal, in enough detail for a later opal issue (no issue is drafted now); (2) once a report's final draft is
+  finished, a Fable worker reviews and revises it independently; (3) the reports are factual and read naturally, without
+  overconfident statements, realistic about uncertainty and hedged where appropriate.

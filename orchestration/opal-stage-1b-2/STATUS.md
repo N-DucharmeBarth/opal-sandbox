@@ -92,3 +92,5 @@ Newest at the bottom. Choices of the user have the word DECISION.
   run new tests that read files on it before a pull request opens. Gemini review of #417 started by the user: 27a2ffba is frozen.
 * 2026-12-27, 20:40Z: `OPEN-ITEMS.md` here is now the one list (taken over from the milestone 1 session). #417 extended tests: 18 files, 7,554 checks, 0 failed, 9 skipped. **421: every check passes on 005f895d**, read to the end; merge command given to the user.
   `bet_fit` in the memory job takes 60 instead of 43 evaluations in 420 and 421 alike (against the older baseline those branches carry; not gated), so neither causes it. 420 (399ed1cf) and 422 still running.
+* 2026-12-27, 20:55Z: **422: every check passes on 453de798** (release, renv, oldrel, coverage 94.22%, reference, timing, memory), read to the end; the benchmark tables could not be downloaded (storage host refused), so measured here with the harness of `dev`:
+  `opaka_setup` 12.89 MB against 12.61 before (gate on `dev` 13.87), 0.171 s against 0.163; `io_yft_setup` 1.216 GB against 1.211. Merge command given to the user. 420 still running.

@@ -8,7 +8,7 @@ Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemin
 2. (Done 27 December: PR 416, 0.2.9002)
 3. (Done 27 December: PR 418, benchmark baseline; dev 31d9c9fb)
 4. (Done 27 December: PR 419, #300 closed)
-5. Decide: keep the full MCMC draws of #340 as a release asset, or drop them
+5. (Decided 27 December: keep the branch of the MCMC draws until part B of #340 is done)
 6. The new 1b session asks for itself: its plan, and the TMB memory option for today's engine (#411)
 
 ## 0.2.4
@@ -26,7 +26,7 @@ Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemin
 - [x] #388: PR 404 merged, issue closed
 - [x] #320: article merged (PR 399), issue closed
 - [x] Gaps of #320 and of `handover-review/report-part1.md`: all covered (`handover-review/coverage.md`)
-- [ ] #340 part A: PR 408 merged; ask about the full draws (release asset or drop)
+- [x] #340 part A: PR 408 merged; full draws stay on `tmp-340-reference-results` until part B is done (user, 27 December)
 - [x] Before the tag of the pre-release: remove the `release` trigger of `pkgdown.yaml` on `dev` (in the PR of 0.2.9001)
 - [x] Pre-release (0.2.4 orchestrator, asked 2026-12-25; before #299): version 0.2.9001, NEWS of `dev` complete (entries of the PR drafts), PR (**U**), tag `v0.2.9001` marked as a pre-release (**U**), `R CMD check` and the articles from a clean install
 - [ ] **U** issues and milestone 1 closed; board (`set-status.sh`)

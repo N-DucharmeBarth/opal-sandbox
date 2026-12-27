@@ -1312,3 +1312,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-27 16:36Z Test times of #300 profiled (first 1b session): seven tests about 310 s shorter with the same checks; one would change the start for one sample instead of five: proposal here, keep the full version under OPAL_EXTENDED_TESTS (run by the coverage job). The four older slow files: almost no safe saving, they shrink with #309. One question to the user for both.
 - 2026-12-27 19:15Z USER opened PR 423 (model-building check, 13fdb90b).
 - 2026-12-27 19:16Z USER asked the second 1b session to have its own CI reader; set-up and prompt written down (ci-reader.md) and sent. Ours keeps 419 and 423, and 420 to 422 until the new one reports.
+- 2026-12-27 19:29Z USER asked about documentation in PR 419: no article changes; help of weights() and the dev documents do; NEWS entry still to go in (OPEN-ITEMS), one sentence of an article with #301.

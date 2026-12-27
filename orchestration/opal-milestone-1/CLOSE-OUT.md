@@ -36,15 +36,15 @@ Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemin
 ## Handover of stage 1b
 - [x] #299 merged (after the pre-release): **U**
 - [x] `orchestration/opal-stage-1b/HANDOVER.md` (branch claude/opal-stage-1b-orchestrator), read; corrections sent. The present 1b session finishes #300 and closes after its merge; the new one starts with #301
-- [ ] Open items of this file and of OPEN-ITEMS that belong to 1b moved into it
-- [ ] Brief and one-line start text for the new top-level orchestrator; **U** starts it
+- [x] OPEN-ITEMS gone through line by line, by issue (27 December); the second 1b session takes it over
+- [x] Brief and one-line start text for the new top-level orchestrator; **U** starts it (25 December)
 - [ ] Its first message read; old sessions archived
 
 ## Housekeeping
 - [ ] DESIGN copy in `opal-patches/design-doc/` refreshed from `dev`; roadmap and status line updated
 - [ ] CLAUDE.md of the sandbox: opal version and SHA of the case studies, DESIGN copy date, workflow changes
 - [x] `ORCHESTRATION.md`: one set of rules (27 December), old ones removed
-- [ ] Side lists emptied (review questions, triages, notes "for later") into OPEN-ITEMS or issues
+- [x] Side lists emptied (review questions, triages, notes "for later") into OPEN-ITEMS or issues
 - [ ] Sandbox PR of the orchestrator branches (`claude/opal-milestone-1-orchestrator`, stage 1b, 0.2.4) into `main` (**U**); worker branches merged or listed
 - [ ] Fork: `delete-merged-branches.sh` (**U**, fork login), list remade first; finished `tmp-*` branches looked through
 - [x] epo-bet converter month; engine report and shared document corrections

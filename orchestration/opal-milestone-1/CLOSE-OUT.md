@@ -49,4 +49,4 @@ Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemin
 - [ ] Fork: `delete-merged-branches.sh` (**U**, fork login), list remade first; finished `tmp-*` branches looked through
 - [x] epo-bet converter month; engine report and shared document corrections
 - [ ] (#379 and #377 done) Finished sessions archived after their work is on a branch
-- [ ] New CI reader; handover to a new orchestrator (brief, open items, this file); devlog entry of the close-out
+- [ ] CI reader: `ci-reader.md` (how to create and use it; the second 1b session makes its own, 27 December; ours ends with this session); handover to a new orchestrator (brief, open items, this file); devlog entry of the close-out

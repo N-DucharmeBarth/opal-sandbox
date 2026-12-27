@@ -1,10 +1,10 @@
 # Handover: opal stage 1b
 
-For the next orchestrator of stage 1b: a **top-level session, started by the user** (not a child of ours, see section 8), who knows none of our messages. State of 2026-12-25, 16:58Z, after the merge of #299; #300 is with Gemini, so read the end of `STATUS.md` for anything later. Written by the present orchestrator (session_01DnfY2HxAj7oAisPXT19tb8), whose parent is the milestone 1 orchestrator (session_01DnfY2KFsN352tQp3kpf3R6).
+For the next orchestrator of stage 1b: a **top-level session, started by the user** (not a child of ours, see section 8), who knows none of our messages. State of 2026-12-27, 11:10Z: #300 is final and waits for its pull request; read the end of `STATUS.md` for anything later. Written by the present orchestrator (session_01DnfY2HxAj7oAisPXT19tb8), whose parent is the milestone 1 orchestrator (session_01DnfY2KFsN352tQp3kpf3R6).
 
 ## 1. In one paragraph
 
-Stage 1b replaces opal's 0.2.0 engine by a new one, built beside it: setup makes tables (events, removals, records, parameters), one loop walks them, and one function per likelihood serves fit, simulation and residuals. Specification, form registry, reference harness, tables and the engine core (#299, PR 414) are merged. The likelihoods (#300) are written, reviewed and tested; Gemini's review is next. No user runs the new engine before #301. The 0.2.0 engine goes last (#309).
+Stage 1b replaces opal's 0.2.0 engine by a new one, built beside it: setup makes tables (events, removals, records, parameters), one loop walks them, and one function per likelihood serves fit, simulation and residuals. Specification, form registry, reference harness, tables and the engine core (#299, PR 414) are merged. The likelihoods (#300) are written, reviewed (Gemini too) and tested; the user opens the pull request. No user runs the new engine before #301. The 0.2.0 engine goes last (#309).
 
 ## 2. Read, in this order
 
@@ -23,7 +23,7 @@ Merged: #293 to #299, #307. (#313, #315 are merged pull requests, not issues.)
 | Issue | State | Needs first |
 |---|---|---|
 | #299 engine core, with the cap of #351 | Merged 2026-12-25 (PR 414, dev ca85ff29; section 4) | - |
-| #300 likelihoods, with #352, #364 | Frozen for Gemini as `300-likelihoods` (section 5) | #299 |
+| #300 likelihoods, with #352, #364 | Final as `300-likelihoods` d8becfe0 on dev ca85ff29, to be opened (section 5) | #299 |
 | #301 `opal_obj()` and fits on the new engine | Not started. The large one: first fits, contract v7, messages. Collected tasks: section 6 | #300 |
 | #312, first part (`opal_check()`, `opal_diagnose()`, `opal_profile()`) | Not started | with #301 |
 | #361 map of deviations, with #373 (adjustment after a refit) | Not started. #361 lifts the stop in `simulate()` for shared deviations | #301 |
@@ -62,17 +62,17 @@ Near it, outside the milestone, no date: #406 (starts of `opal_mcmc()`), #365 (s
 
 ## 5. #300
 
-* **Branch `300-likelihoods`**, frozen for Gemini (3db7469e; later news at the end of `STATUS.md`), on 38afc87e (#299). `tmp-300-dev` is the same work rebased on the merged dev ca85ff29, without conflicts. All distributions in fit, simulation and residuals, with and without random effects; equal to 0.2.0 on the four bundled models under the legacy preset. Full suite, R CMD check, captures against #299 and memory: numbers in `prs/300-likelihoods/pr-draft.md`.
+* **Branch `300-likelihoods` d8becfe0**, on dev ca85ff29, final after Gemini's review (3db7469e was the reviewed head). All distributions in fit, simulation and residuals, with and without random effects; equal to 0.2.0 on the four bundled models under the legacy preset. Full suite, R CMD check, captures against #299 and memory: numbers in `prs/300-likelihoods/pr-draft.md`.
 * The Claude reviewer checked it four times (`prs/300-likelihoods/review.md`). Found and repaired: a wrong likelihood (indices that share a catchability version); index residuals that were finite and wrong (M2: RTMB's points too far apart; now two fixed step sizes must agree); far Dirichlet outliers shown as ordinary (S8: residuals above 1 are calculated on two scales). The price of both repairs are some blanks with a reason.
 * opal 0.2.4 has M2, and false Dirichlet outliers from a concentration of about 1e6 (`checks/dirichlet-024*`), not S8. The parent has the texts for the issue and the release notes; there is no 0.2.5.
 * Residuals with random effects (DECISION 2026-12-25): TMB's own means, no sum of our own. `oneStepPredict()` ends its walk at a NaN without a message (reported: kaskr/adcomp issue 428), so `R/engine-predict.R` reads the printed steps (`tra = 2`) and gives a blank with a reason on any doubt. When TMB warns by itself, that part can go. `discreteSupport` was tried: 2.4 to 3.2 times slower.
 * New error for today's users: `setup_dirichlet_zero` (Dirichlet, empty bin, constant 0). `setup_share_conflict` is ready but held back until #301.
 * Not written: `opal_osa()` itself (expected time, progress, arguments: #312), what needs fits (#301), and texts listed in `prs/300-likelihoods/notes.md`.
-* Then: triage of Gemini, fixes on `tmp-*`, reviewer's check, rebase after #299, suite, PR. This session does it.
+* Gemini (27 December): nothing blocking. Repaired: with random effects, the shapes that decide on blanks, sums and scales come from the observations before the bin, not from the fit to all data (SF-1); `setup_dirichlet_zero` no longer stops `"truncate"` models that run on 0.2.0 (SF-2). Known limit (S9): two values of the random effects that fit equally well can give a wrong residual that is shown; in ENGINE-SPEC R7, for the help in #312.
 
 ## 6. Tasks collected for #301
 
-ENGINE-SPEC section 12 has the definition. Beside it: call `.opal_engine_one_biology()` and the check of the youngest class from `opal_setup()`; give the message R53 with `.opal_catch_not_taken()`; remove the handlers for `setup_composition_snapshot` and `setup_composition_outside`, and `.opal_adapter_limits()`; `setup_truncate_tails` for legacy only; message on import for creep out of time order; refuse a prior on random deviations at setup (today only `simulate()` stops); help of `weights()` and `opal_osa()`; let `opal_setup()` stop for `setup_share_conflict` (held back in #300; the message names the differing priors); numbers of effective sample size in the help of `weights()` (left out in #300, true only on the new engine); the warning `setup_mortality_length_bins` just below its limit can say that a class "gets 0.135" when 0.135 was given (three digits); the tests that need fits (rounded against unrounded data, #380 recovery, theta at its bound). Details in the `notes.md` of #298, #299 and #300 (search `#301`).
+ENGINE-SPEC section 12 has the definition. Beside it: call `.opal_engine_one_biology()` and the check of the youngest class from `opal_setup()`; give the message R53 with `.opal_catch_not_taken()`; remove the handlers for `setup_composition_snapshot` and `setup_composition_outside`, and `.opal_adapter_limits()`; `setup_truncate_tails` for legacy only; message on import for creep out of time order; refuse a prior on random deviations at setup (today only `simulate()` stops); help of `weights()` and `opal_osa()`; let `opal_setup()` stop for `setup_share_conflict` (held back in #300; the message names the differing priors); numbers of effective sample size in the help of `weights()` (left out in #300, true only on the new engine); the warning `setup_mortality_length_bins` just below its limit can say that a class "gets 0.135" when 0.135 was given (three digits); remove what holds `setup_dirichlet_zero` back (`.opal_adapter_dirichlet_zero()` in `R/opal-setup.R`, the restart in `R/engine-records.R`); the tests that need fits (rounded against unrounded data, #380 recovery, theta at its bound). Details in the `notes.md` of #298, #299 and #300 (search `#301`).
 
 ## 7. Decisions
 
@@ -121,7 +121,7 @@ For the next orchestrator to propose: relative constant or setup message for the
 
 **Keep:** `299-engine-core`, `300-likelihoods` until their pull requests are merged; `tmp-298-spec-tests` until stage 6 (two tests for the `"pope"` rule); everything not named here belongs to other jobs.
 
-**Can go now** (merged or replaced; the user deletes): `296-engine-spec`, `297-form-registry`, `298-engine-inputs`, `298-engine-records`, `307-reference-harness`; all `tmp-296-*`, `tmp-297-*`, `tmp-307-*`, `tmp-402-*`; all `tmp-298-*` except `tmp-298-spec-tests`; `tmp-300-spec-tests`, `tmp-300-spec-tests-2`, `tmp-300-spec-tests-3`, `tmp-300-likelihoods`, `tmp-300-osa-random`, `tmp-300-joined`, `tmp-300-rebased`, `tmp-300-s8` (all contained in `300-likelihoods`, some as rebased copies; the first except for a stand-in helper).
+**Can go now** (merged or replaced; the user deletes): `296-engine-spec`, `297-form-registry`, `298-engine-inputs`, `298-engine-records`, `307-reference-harness`; all `tmp-296-*`, `tmp-297-*`, `tmp-307-*`, `tmp-402-*`; all `tmp-298-*` except `tmp-298-spec-tests`; `tmp-300-spec-tests`, `tmp-300-spec-tests-2`, `tmp-300-spec-tests-3`, `tmp-300-likelihoods`, `tmp-300-osa-random`, `tmp-300-joined`, `tmp-300-rebased`, `tmp-300-s8`, `tmp-300-spec-tests-4`, `tmp-300-spec-tests-5`, `tmp-300-dev`, `tmp-300-gemini`, `tmp-300-final` (all contained in `300-likelihoods`, some as rebased copies; the first except for a stand-in helper).
 
 **After #299 is merged:** `299-engine-core` and all `tmp-299-*`.
 
@@ -130,7 +130,7 @@ For the next orchestrator to propose: relative constant or setup message for the
 | Who | What | Owes |
 |---|---|---|
 | This session | #300 | #300 up to its merge; devlog entry; this file up to date; final message to the parent |
-| Its subagents: worker, test author, reviewer of #300 | `300-likelihoods` | Fixes after Gemini and their check |
+| Its subagents: worker, test author, reviewer of #300 | `300-likelihoods` | Nothing before the merge, unless CI fails |
 | Parent | Milestone 1, dev, posts to TMB and GitHub, monitor of the pull requests | Merge order, refresh of the baselines |
 
 **Moment of the handover** (agreed with the parent, which tells the user): at the merge of #299 the user starts the new orchestrator, with #301 (design note and hand-worked tests first), and this session finishes #300 up to its merge, then closes. Reason: the worker, the author and the reviewer of #300 live in this session, and what they know of the code would be lost in the middle of the review fixes. #301 builds on #300, but its design can start from `300-likelihoods`.

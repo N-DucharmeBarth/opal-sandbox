@@ -27,7 +27,7 @@ notes had. A line goes only when it is done.
 | Issue | Item | Source |
 | --- | --- | --- |
 | #301 | Remove what holds `setup_dirichlet_zero` back (restart in `R/engine-records.R`, handler in `R/opal-setup.R`) | #300, triage of Gemini |
-| #301 | `io_yft_makeadfun` into the timing check of pull requests when the benchmarks run on the new engine (user, 2026-12-27) | PR 423 |
+| #301 | `io_yft_makeadfun` into the timing check of pull requests when the benchmarks run on the new engine (user, 2026-12-27). First let equal code pass several hosted runs: the build of a model can take one of two times, about 12% apart, for the same code | PR 423 |
 | #301 or #306 | Article `io-yft-new-interface.qmd`, line 221: "rounds the counts" is wrong once the new engine is the default | PR 419 |
 | #301 | Memory option of TMB for random effects: put back after use, also after an error and in parallel workers; same values and SEs; ask the user about today's engine | #411 |
 | #301, #300 | The guide to the SS3 converter says that the Dirichlet-multinomial has its constant on the predictions only: check the wording against R54 | #320 |

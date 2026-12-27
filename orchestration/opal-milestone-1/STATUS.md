@@ -1317,3 +1317,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-27 19:33Z USER merged PR 419, #300 closed; dev c71174c9, fork synced. 423, 420, 421, 422 merge without conflict.
 - 2026-12-27 19:35Z USER: 420 to 422 are the second 1b session's, not mine. It reads their checks and gives the merge commands; mine are 423 and the tests pull request (300-test-times).
 - 2026-12-27 19:40Z USER DECISION: the full MCMC draws of #340 stay on tmp-340-reference-results until part B is done, then deleted before #309. To the second 1b session.
+- 2026-12-27 19:49Z Combined run of 420 to 423 with #300: 30486 checks, 0 failed (sent). ORCHESTRATION.md rewritten as one set of rules (500 to 306 lines, no rule changed; new: one owner per pull request, NOT_CRAN); CLAUDE.md references and access row corrected; list of fork branches remade (152; again at the close); audit rows are in DESIGN.

@@ -43,7 +43,7 @@ Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemin
 ## Housekeeping
 - [ ] DESIGN copy in `opal-patches/design-doc/` refreshed from `dev`; roadmap and status line updated
 - [ ] CLAUDE.md of the sandbox: opal version and SHA of the case studies, DESIGN copy date, workflow changes
-- [ ] `ORCHESTRATION.md`: rules learned in this wave in one place, old ones removed
+- [x] `ORCHESTRATION.md`: one set of rules (27 December), old ones removed
 - [ ] Side lists emptied (review questions, triages, notes "for later") into OPEN-ITEMS or issues
 - [ ] Sandbox PR of the orchestrator branches (`claude/opal-milestone-1-orchestrator`, stage 1b, 0.2.4) into `main` (**U**); worker branches merged or listed
 - [ ] Fork: `delete-merged-branches.sh` (**U**, fork login), list remade first; finished `tmp-*` branches looked through

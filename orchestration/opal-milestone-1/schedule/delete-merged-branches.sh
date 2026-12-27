@@ -1,4 +1,5 @@
-# Deletes branches of the fork whose commits are all in upstream dev or main (merged-fork-branches.tsv, checked with git on 2026-12-24).
+# Deletes finished branches of the fork (merged-fork-branches.tsv, made 2026-12-27; to be made again at the close): merged into upstream, or replaced tmp-* branches.
+# Not in the list: branches of open work, tmp-298-spec-tests (stage 6), tmp-340-reference-results (until #340 part B), Length-dim-dynamics, copilot/dev, explore/*.
 # A branch that has moved since is left. Needs the fork owner's login: gh auth switch --user N-DucharmeBarth. Safe to run twice.
 set -eu
 F=N-DucharmeBarth/opal

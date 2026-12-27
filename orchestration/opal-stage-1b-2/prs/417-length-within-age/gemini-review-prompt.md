@@ -1,10 +1,11 @@
+<!-- HOLD: run after #300 is merged; the commits are updated then. Delete this line. -->
 You are an independent code reviewer for the R package opal (fisheries stock assessment, RTMB). Review one branch, before its pull request opens. Report only: do not change the branch, push, or write on GitHub.
 
 Setup (in a terminal):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-length && cd opal-review-length
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 300-likelihoods 417-length-within-age
-  git checkout --detach 2c25f5b8
-  git diff 3db7469e...2c25f5b8     # the change
+  git checkout --detach 5bed7733
+  git diff d8becfe0...5bed7733     # the change
 Use R 4.6.2 (the version opal's CI and the sandbox use).
 Read the diff in full and the code around it, plus dev/ENGINE-SPEC.md rule R58, sections 3.3 to 6 and rules R4, R15, R26-R30, R50, R51, and dev/DESIGN.md §5.5 and §5.6. If R is available, run
   Rscript -e 'Sys.setenv(NOT_CRAN = "true"); devtools::test(filter = "length-within-age|engine|spec-299|spec-300")'

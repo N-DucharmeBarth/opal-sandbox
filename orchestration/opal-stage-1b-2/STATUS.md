@@ -61,3 +61,8 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-27: issue posted by the user: **#417**. Branch now `417-length-within-age` (2c25f5b8: ee7ab0d7 with the number in the text; `tmp-length-within-age` is superseded), folder `prs/417-length-within-age/`. The user has the Gemini prompts of #409, #301 part A and #316.
 * 2026-12-27, 07:23Z, from the milestone 1 session: it told the user to hold the Gemini review of #417 until #300 is merged and #417 is rebased. Agreed: one review, on the final code, and nothing is lost,
   because #417 cannot open before #300. The prompt gets the new commits then. Open pull requests of that session: 416 (0.2.9002, a new NEWS heading) and 418 (benchmark baseline); it says both merge with our three.
+* 2026-12-27: #300 final head d8becfe0 (on `dev` ca85ff29; the user opens the pull request). **#417 moved onto it: 5bed7733**, no conflicts, code unchanged. Whole suite: 173 files, 47,467 checks,
+  0 failures, 37 skipped (extended or optional). The new residuals with random effects run with the length curve in #300's own tests against integration (shares differ by up to 0.009 from the average form there).
+  After #300 merges: #417 onto `dev`, new commits in its Gemini prompt, then the prompt to the user.
+  * **#301, new task:** remove `.opal_adapter_dirichlet_zero()` and its handler (`R/opal-setup.R`) and the restart (`R/engine-records.R`), so that `setup_dirichlet_zero` is reported.
+  * **#312, new task:** the help of `opal_osa()` states the limit in ENGINE-SPEC R7 (two values of the random effects that fit equally well) and the cost per bin.

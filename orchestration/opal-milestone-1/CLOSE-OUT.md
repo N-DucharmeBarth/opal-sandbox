@@ -5,9 +5,9 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 ## Waits for the user (after the break, from the evening of 26 December, Hawaii)
 Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemini on #300 started, new 1b session started, board, baseline refresh dispatched (run 51818380145).
 1. (Done 27 December: Gemini on #300, nothing blocking; fixes with the first 1b session)
-2. PR 416 (0.2.9002, 86588745): every check green, merge
-3. PR 418 (benchmark baseline, df256bd1): every check green, merge
-4. #300 ready (`open-pr.sh 300`, d8becfe0, repaired and checked): open after the merges of 416 and 418; merge when green
+2. (Done 27 December: PR 416, 0.2.9002)
+3. (Done 27 December: PR 418, benchmark baseline; dev 31d9c9fb)
+4. PR 419 (#300, d8becfe0): opened; merge when green, close #300
 5. Decide: keep the full MCMC draws of #340 as a release asset, or drop them
 6. The new 1b session asks for itself: its plan, and the TMB memory option for today's engine (#411)
 

@@ -84,3 +84,6 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-27, user decision relayed by the milestone 1 session (#340 part B, #309): keep the fork branch `tmp-340-reference-results` (69845702; `nuts-fixed-long.rds` and `nuts-estimated.rds`, each with its quantities file) until the new engine
   has been compared with it, and ask the user to delete it just before #309. The normal comparison needs only `dev/vignettes/io-yft-random-effects-cache.rds`.
 * Roles agreed with that session: 420, 421 and 422 (checks, merge commands) are ours; 423 and `300-test-times` are not.
+* 2026-12-27, 20:05Z: #417 pushed at **27a2ffba** (whole suite 173 files, 47,467 checks, 0 failed, 37 skipped; `R/` and tests unchanged from 5bed7733 except the benchmark baseline; extended tests running again). Gemini prompt ready.
+  **420: `ubuntu-22.04 (oldrel)` fails** (FAIL 2: `test-length-grid.R` 395 and 411, "saved fit runtime identity does not match"); every other check passes. Probably the tests: they compute a checksum with `saveRDS()`, and R <= 4.5 writes the growable bit.
+  R 4.5 being set up in `/opt/r45` to reproduce. 420 is not merged until this is fixed; 421 and 422 still running.

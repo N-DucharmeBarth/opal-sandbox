@@ -87,3 +87,6 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-27, 20:05Z: #417 pushed at **27a2ffba** (whole suite 173 files, 47,467 checks, 0 failed, 37 skipped; `R/` and tests unchanged from 5bed7733 except the benchmark baseline; extended tests running again). Gemini prompt ready.
   **420: `ubuntu-22.04 (oldrel)` fails** (FAIL 2: `test-length-grid.R` 395 and 411, "saved fit runtime identity does not match"); every other check passes. Probably the tests: they compute a checksum with `saveRDS()`, and R <= 4.5 writes the growable bit.
   R 4.5 being set up in `/opt/r45` to reproduce. 420 is not merged until this is fixed; 421 and 422 still running.
+* 2026-12-27, 20:25Z: cause of 420's failure: two new tests read the bundled Opakapaka fit (written under R 4.6.2) in the exact mode, which R 4.5 refuses; the checksum guess above was wrong. Now `integrity = "portable"`, as in `test-golden-opaka.R`.
+  420 moved to **399ed1cf** (tests only). On R 4.5.3 the file gave 2 errors before and 127 checks, 0 failed, after. 421, 422 and #417 add no test that reads a stored file. R 4.5 stays in `/opt/r45` (opal in `/opt/lib409r45`; SparseNUTS is a stand-in there):
+  run new tests that read files on it before a pull request opens. Gemini review of #417 started by the user: 27a2ffba is frozen.

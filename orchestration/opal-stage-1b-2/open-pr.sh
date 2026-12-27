@@ -3,7 +3,7 @@
 set -eu
 R=N-DucharmeBarth-NOAA/opal; O=N-DucharmeBarth-NOAA; REF=claude/opal-1b-orchestrator-2
 case "${1:-}" in
-  409) b=409-len-mid-workspace; sha=0d36c307;;
+  409) b=409-len-mid-workspace; sha=399ed1cf;;
   316) b=316-setup-hardening; sha=453de798;;
   301a) b=301-one-tape-builder; sha=005f895d;;
   all) for k in 409 301a 316; do bash "$0" "$k"; done; exit 0;;

@@ -4,7 +4,7 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 
 ## Waits for the user (after the break, from the evening of 26 December, Hawaii)
 Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemini on #300 started, new 1b session started, board, baseline refresh dispatched (run 51818380145).
-1. Paste Gemini's report on #300 here
+1. (Done 27 December: Gemini on #300, nothing blocking; fixes with the first 1b session)
 2. Open the PR to 0.2.9002 (`open-pr.sh 9002`; dev-9002-bet-article 86588745, read here, suite 44853, 0 failed), merge when green
 3. Download two benchmark files (`gh run download 51818380145 --repo N-DucharmeBarth-NOAA/opal -n benchmark-memory -n benchmark-instructions -D opal-benchmark`) and attach `baseline.rds` and `instructions.rds` in the chat (sha256 8b959204..., 230b83c4...); then open and merge the PR with the new baselines, made here with dev/combine-benchmark-baseline.R
 4. After Gemini's points: open and merge #300

@@ -81,3 +81,6 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-27, 19:35Z: **#300 merged** (PR 419, `dev` c71174c9). #417 rebased onto it: 27a2ffba, no conflict, every commit unchanged (`git range-diff`); whole suite running, then the extended tests, then the push and the Gemini prompt.
   From the milestone 1 session: it runs the affected tests of 420 to 423 together with #300; leave `test-engine-predict.R`, `test-engine-objective.R` and `test-spec-300-likelihoods.R` alone until the small pull request `300-test-times` is merged;
   `io-yft-new-interface.qmd` line 221 ("rounds the counts") is wrong once the new engine is the default: fix with #301 or #306.
+* 2026-12-27, user decision relayed by the milestone 1 session (#340 part B, #309): keep the fork branch `tmp-340-reference-results` (69845702; `nuts-fixed-long.rds` and `nuts-estimated.rds`, each with its quantities file) until the new engine
+  has been compared with it, and ask the user to delete it just before #309. The normal comparison needs only `dev/vignettes/io-yft-random-effects-cache.rds`.
+* Roles agreed with that session: 420, 421 and 422 (checks, merge commands) are ours; 423 and `300-test-times` are not.

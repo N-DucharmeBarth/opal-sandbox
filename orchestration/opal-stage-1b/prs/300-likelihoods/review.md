@@ -253,3 +253,33 @@ Scripts: `checks/dirichlet-second-scale.R`, `.txt`. The sets were cut by time, s
 *Not checked:* the whole path with an opal fit, timings, the full suite, and the worker's own grid.
 
 **9d9b7f6e (the code nit closed):** right. My hand-made zero integrals are blank with the reason in all four combinations; 90 ordinary residuals are unchanged (3e-9, same blanks); test file 32 of 32. One wording: in the specification "SD up to 2 on the logit" is the SD of u; on the logit of the first bin that is about 0.9.
+
+## After Gemini: 8f2cbed5 against 08210012 (2026-12-27)
+
+**No blocking finding.** SF-1 and SF-2 are repaired. One question that the diff did not cause (S9), three nits.
+
+* **S9 (not from this diff, needs a ruling). If two values of the random effects fit what a residual is given, an ordinary residual can be wrong and shown.** Two ways:
+  * The sum over counts ends in the valley between two peaks. A multinomial of 300 fish: shown -1.44, exact -0.41; with exp(650) instead of exp(25) -0.41 (`checks/gemini-fixes-two-modes.R`). "The multinomial needs none" in R7 is not true then: its predicted counts can have two peaks as well.
+  * The inner optimisation ends at one solution: -11.0 for -1.18 (multinomial), -2.26 for -0.53 (Dirichlet-multinomial), -0.60 for 0.43 (Dirichlet; the second scale does not notice, both runs make the same error). A longer sum does not help.
+
+  This is common only in my artificial models, where a bin follows exp(a + b u) with its own b: 44 of 2,976 residuals off by more than 0.3. Of the 12 that I looked into, 10 had two modes of u given the past, the other two had two peaks in the predicted counts. **Where a bin is A + B exp(u), as for one recruitment deviation, none of 1,341 was: at most 0.16, at an SD of 3.** With several deviations two solutions are possible; not examined. I would extend "What is not seen" in R7 by the two peaks, and leave the code: of the 30 largest errors a longer sum repaired one.
+* **SF-1, conditioning: that of RTMB.** Whole engine, index series, 15 samples of the three distributions, `rdev_y` and `log_lf_tau` random: the random effects before each of 60 bins equal those of RTMB's own `oneStepPredict()` object with the same indicators, to 4e-9 (`checks/gemini-fixes-conditioning.R`).
+* **SF-1, numbers** (`checks/gemini-fixes-sweep.R`; samples of the three distributions mixed, later ones sharp and in conflict, own integration):
+
+| Set | Models | Shown | Off by > 0.1 | Off by > 0.3 |
+|---|---|---|---|---|
+| exp(a + b u), theta fixed | 286 | 2,242 | 80 | 29 |
+| the same, log theta random (SD 1) | 89 | 734 | 30 | 15 |
+| A + B exp(u) | 151 | 1,341 | 4 | 0 |
+
+  I repeated the 30 largest errors of seed 2 and the 30 of the second row with a sum to exp(650): no Dirichlet-multinomial changed. In 105 more models aimed at the length of the sum (171 bins, sharp conflicting later sample) all were within 0.1 and none changed with exp(650). Bins blank by the 1e-4 rule had at most 9e-5 at my own mode, those shown at least 2.7e-4.
+* **State:** another start of the inner optimisations changes nothing (4e-15); asking for one fleet only changes no residual by more than 1e-10. A mode that is not found prints nothing and gives a blank with its reason.
+* **RTMB's class:** another class name or slot stops with an error. A changed meaning of the same slots would not be noticed by the code; the test of `.opal_given_before()` against `optimize()` would notice.
+* **Unchanged:** composition residuals without random effects and index residuals with and without, default and legacy, are identical to those of 08210012; with random effects to 7e-9.
+* **SF-2:** 2,155 random models with Dirichlet samples and a constant of 0 (min_size, max_size, tails, weights, preset, empty bins). Setup went through for 418. In 26 the error was held back, and in all of them the objective and gradient are finite.
+  *Nit:* in 4 the new engine sees no empty bin but the 0.2.0 engine has one, so setup says nothing: `tails = "truncate"`, a sample without fish inside its size range. `opal_obj()` then stops with "Not finite at the start: lp_lf". 08210012 does the same. `.opal_adapter_dirichlet_zero()` could raise the error there too. Goes with #301.
+* **Index guards:** read, not run beyond the comparison above. Both are right. The walk before has ended within 10, and the longer one repeats its points, so agreement to 1e-3 is enough without the removed condition.
+* *Nit:* R7 says "one inner optimisation per bin"; there is also one evaluation of the whole walk per bin, which `opal_osa()`'s expected time (#312) should count.
+* **Specifications and comments** agree with the code, but for S9.
+
+*Not checked:* several random effects with two solutions, a real assessment, timings, the full suite, the tests themselves by deliberate errors, and the smaller of the errors above 0.1 one by one.

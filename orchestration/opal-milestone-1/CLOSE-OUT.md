@@ -31,7 +31,7 @@ Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemin
 - [x] Pre-release (0.2.4 orchestrator, asked 2026-12-25; before #299): version 0.2.9001, NEWS of `dev` complete (entries of the PR drafts), PR (**U**), tag `v0.2.9001` marked as a pre-release (**U**), `R CMD check` and the articles from a clean install
 - [ ] **U** issues and milestone 1 closed; board (`set-status.sh`)
 - [x] Benchmark: `bet_fit` measures a real fit (PR 400 merged); short prior message (PR 401 merged); after #299 is merged **U** dispatches the baseline refresh (hours); baseline files in a PR (418, merged 27 December)
-- [ ] Test times after the refresh; the four slowest test files profiled (`prs/stage-1a-cleanup/notes.md`), user decides on a second PR
+- [ ] Tests (user, 27 December): the seven slow tests of #300 shortened and its NEWS entry in one small PR after 419 (first 1b session); the four older slow files stay as they are. Then `_test-times.csv` refreshed from a dev run
 
 ## Handover of stage 1b
 - [x] #299 merged (after the pre-release): **U**

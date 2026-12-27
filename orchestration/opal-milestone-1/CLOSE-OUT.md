@@ -6,7 +6,7 @@ Order matters. Checked at every sweep; the user's steps are marked **U**.
 Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemini on #300 started, new 1b session started, board, baseline refresh dispatched (run 51818380145).
 1. (Done 27 December: Gemini on #300, nothing blocking; fixes with the first 1b session)
 2. PR 416 (0.2.9002): opened; merge when green
-3. Open the baseline PR (`open-pr.sh baseline`, benchmark-baseline-2026-12), merge when green
+3. PR 418 (benchmark baseline): opened; merge when green
 4. After Gemini's points: open and merge #300
 5. Decide: keep the full MCMC draws of #340 as a release asset, or drop them
 6. The new 1b session asks for itself: its plan, and the TMB memory option for today's engine (#411)

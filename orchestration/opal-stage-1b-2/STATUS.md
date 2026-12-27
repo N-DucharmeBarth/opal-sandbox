@@ -54,3 +54,7 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-26: length within age ready at ee7ab0d7 (suite 47,284 checks, 0 failures; review in; gradient 0-4% longer as a rule). Waits for #300 to merge and for the number of the issue that the user posts; then rebase, whole suite again, `<issue>-length-within-age`.
 * 2026-12-26: Gemini prompts written for #409, #301 part A, #316 and length within age (`prs/<branch>/gemini-review-prompt.md`; set-up lines tried). They were missing, though
   ORCHESTRATION asks for one before each code pull request opens; the user was told the first three were ready to open. Heads frozen: bc6ecfb2, 03ba3807, 4dac4085, ee7ab0d7.
+* 2026-12-27, 07:13Z, from the first 1b session: Gemini found nothing blocking in #300; its freeze is over and the head changes today (on `dev` ca85ff29; final head announced for about 13:30Z).
+  Two repairs: residuals of compositions with random effects take p at the mode given the earlier bins (residual functions only); `setup_dirichlet_zero` waits for #301.
+  * **New task for #301:** `setup_dirichlet_zero` is held back for a model that the 0.2.0 engine runs, unless its own data have an empty bin too; #301 turns it on, like `setup_share_conflict`.
+  * Length within age: move onto the new head when it is announced; the residual functions changed there, so check them again under `"selected"`. Its Gemini prompt names fixed commits and stays valid.

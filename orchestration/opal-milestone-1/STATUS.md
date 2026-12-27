@@ -1314,3 +1314,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-27 19:16Z USER asked the second 1b session to have its own CI reader; set-up and prompt written down (ci-reader.md) and sent. Ours keeps 419 and 423, and 420 to 422 until the new one reports.
 - 2026-12-27 19:29Z USER asked about documentation in PR 419: no article changes; help of weights() and the dev documents do; NEWS entry still to go in (OPEN-ITEMS), one sentence of an article with #301.
 - 2026-12-27 19:32Z USER DECISION: shorten the seven slow tests of #300 (test 1 keeps its full version under OPAL_EXTENDED_TESTS) and add the NEWS entry of #300, one small PR after 419; the four older slow files stay. To the first 1b session.
+- 2026-12-27 19:33Z USER merged PR 419, #300 closed; dev c71174c9, fork synced. 423, 420, 421, 422 merge without conflict.

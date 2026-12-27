@@ -7,7 +7,7 @@ Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemin
 1. (Done 27 December: Gemini on #300, nothing blocking; fixes with the first 1b session)
 2. (Done 27 December: PR 416, 0.2.9002)
 3. (Done 27 December: PR 418, benchmark baseline; dev 31d9c9fb)
-4. PR 419 (#300, d8becfe0): every check green, merge, close #300
+4. (Done 27 December: PR 419, #300 closed)
 5. Decide: keep the full MCMC draws of #340 as a release asset, or drop them
 6. The new 1b session asks for itself: its plan, and the TMB memory option for today's engine (#411)
 

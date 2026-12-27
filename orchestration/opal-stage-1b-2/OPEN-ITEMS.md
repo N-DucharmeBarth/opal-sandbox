@@ -1,0 +1,73 @@
+# Open items of stage 1b and later
+
+The one list from 2026-12-27 on, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). Taken over from
+`orchestration/opal-milestone-1/OPEN-ITEMS.md` (branch `claude/opal-milestone-1-orchestrator`), whose first table, the
+close of stage 1a, stays with the milestone 1 session. The section "From this session" adds what only this session's
+notes had. A line goes only when it is done.
+
+## From this session
+
+| Issue | Item | Source |
+| --- | --- | --- |
+| #301 | `random = character()` costs an unused second tape: normalise it in `.opal_make_tape()`; an argument `purpose` rather than flags (R9, R35) | review of 421 |
+| #301 | Remove `.opal_adapter_dirichlet_zero()` with its handler, so that `setup_dirichlet_zero` is reported; engine records sort names with "radix" | design of #301 |
+| #301 | Setup message for a model with weight at age only and selectivity by length (R58) | #417 |
+| #301 | Trial on stored fits after its second step | design of #301 |
+| #301 | The tasks in `HANDOVER.md`, section 6, and the corrections at its head | first 1b session |
+| #316 follow-up | Missing or NA `theta` row becomes 1 without a message, and Gemini's findings 2, 3, 4, 9, 10: `issue-draft-03-setup-gaps.md`, to be posted by the user | review of 422 |
+| - | Fields read from the workspace: `issue-draft-01-fields-from-workspace.md`, not urgent | #409 |
+| - | `index_extra_sd` of an unused index stays estimated: small pull request | #316 |
+| #417, #351 | Should the cap read the share taken of a length, not the largest rate at age? **User decides** (ENGINE-SPEC 13.2) | #417 |
+| #360, #411 | **User decides**: `min_age` as an own pull request; the memory option of TMB in today's engine | asked |
+| #301 | When the new engine becomes the default: the user will answer; do not ask again | 2026-12-27 |
+| #312 | Help of `opal_msy()` with a harvest penalty | #299 |
+
+## Stage 1b, by issue
+
+| Issue | Item | Source |
+| --- | --- | --- |
+| #301 | Remove what holds `setup_dirichlet_zero` back (restart in `R/engine-records.R`, handler in `R/opal-setup.R`) | #300, triage of Gemini |
+| #301 | `io_yft_makeadfun` into the timing check of pull requests when the benchmarks run on the new engine (user, 2026-12-27) | PR 423 |
+| #301 or #306 | Article `io-yft-new-interface.qmd`, line 221: "rounds the counts" is wrong once the new engine is the default | PR 419 |
+| #301 | Memory option of TMB for random effects: put back after use, also after an error and in parallel workers; same values and SEs; ask the user about today's engine | #411 |
+| #301, #300 | The guide to the SS3 converter says that the Dirichlet-multinomial has its constant on the predictions only: check the wording against R54 | #320 |
+| #361 | With a lambda on random recruitment deviations their simulated SD is sigma_r / sqrt(lambda), but the bias adjustment uses sigma_r: at lambda 0.25 and sigma_r 0.6 the simulated mean recruitment is 1.72 times the curve. Follow the weight, or warn? **User decides when #361 starts** | #300 |
+| #361 | Bias adjustment of deviations shared by several steps or ages, derived and tested; then lift the refusal of 0.2.4. Shape of the value of `methot_taylor_ramp()` | ENGINE-SPEC |
+| #361 | `opal_bias_adjust(form = "ramp")` sets b = 0 at a step on its bound; the ramp's own value would stop the jumping between refits | Gemini on 0.2.4 |
+| #361 | A model ported from a fit without bias adjustment keeps an adjustment of 1 without a word (albacore 14,312 against 5,785 at the old estimates): R33 to R36, or a sentence in the porting help | #320 |
+| #373 | `init_from()` does not carry an adjusted bias adjustment | #361 |
+| #377 | `opal_tune_sigma_r()`, both methods, updating between refits the default, objective unchanged; message when a penalised fit estimates sigma_R directly (user, 2026-12-23). May start: 0.2.9001 is out | `opal-milestone-1/prs/sigma-r-penalty/results.md` |
+| #302 | Default prior of the uncentred q, SD 5: test it on real models | ENGINE-SPEC R38 |
+| #310, #397 | Projections and correlations stop at a bound or a bad Hessian (user, 2026-12-24) | `opal-milestone-1/prs/388-no-standard-errors/projections-check.md` |
+| #311, #398 | Complete parameter table and one-page fit report; `get_par_table()` goes with 0.3.0 (user, 2026-12-24) | `opal-milestone-1/issue-draft-43-fit-report.md` |
+| #311, #389 | Arguments of the plots | #320 |
+| #312 | Composition residual wrong and shown when two values of the random effects fit about equally well (-11.0 for -1.18; none of 1,341 with one recruitment deviation). Look at several deviations; try a second start as a check for large residuals; say it, and the cost per bin, in the help of `opal_osa()` | `prs/300-likelihoods/check-final-head.md` of the first 1b session |
+| #312, #390 | Selectivity messages; with them: the default start of a double normal is on the grid edge when the largest count is in the first length bin, and `opal_setup()` refuses its own default | #299, Gemini |
+| #340 B | Full MCMC draws on fork branch `tmp-340-reference-results` (69845702): **keep** until part B is done, then ask the user to delete it before #309 (user, 2026-12-27) | #340 |
+| #363, #403 | `simulate()` of 0.2.x: no length data when one fleet's samples are switched off; lambdas and penalties ignored; the fraction of a sample size cut off. The new engine is right in all three; keep that in `opal_simulate()` | #340, #300 |
+| #363 | `RTMB::checkConsistency()` in fast mode stops on an object with priors | #340 |
+| #309 | `inst/extdata/assessment_example.rds` has the old `include` flag: made again with the v7 rebuild | #357 |
+| #306 | Credits for the design ideas from WHAM, SPoRC and CASAL2, which the README names without details (the user says which, some time) | credit audit |
+| #306 | Credits of group B of the inventory: each row credited, or found to be opal's own | `opal-milestone-1/prs/credit-audit/inventory.md` |
+
+## No issue yet, small
+
+| Item | Proposal |
+| --- | --- |
+| `R CMD check` notes `head()` and `tail()` without an import (`R/composition-schemes.R`) | one line in `importFrom(utils, ...)`, with the next small pull request |
+| The fit in `dev/vignettes/bet.qmd` is not converged (largest gradient 0.74, 10 parameters at bounds) | look at it when the article moves to the new engine (#306) |
+| `pkgdown.yaml` on `main` still has the `release` trigger, which can cancel the site build after a release | goes with 0.3.0; until then dispatch `pkgdown.yaml` on `main` after a release |
+| TMB 1.9.27 and RTMB 3.0 are on CRAN; `renv.lock` has 1.9.25 and 2.0 | try opal with them: reference tests, memory of the Hessian, `opal_osa()`, the trace text that the residuals of #300 read |
+| kaskr/adcomp#428: TMB ends its walk at a NaN without a message | if TMB says yes, prepare the pull request (`opal-milestone-1/posting-2026-12-24/gemini-review-tmb.md` has tested lines); when TMB warns, use the warning |
+| Coverage job of the CI: about 70 minutes, decides how long a pull request waits | after the shorter tests of #300, measure again; it runs the extended tests |
+| Parallel runs of slow functions (`opal_osa()` with random effects, `opal_multistart()`, `opal_profile()`, `opal_grid()`): an idea of the user, 2026-12-24 | investigate after stage 1b: one argument `cores = 1`, base R's `parallel`, Windows, memory per core, the same result for any number of cores |
+
+## Later stages
+
+* **With the user, before stage 9:** what blue shark needs from the initial state over one cycle, and MSY for two sexes (DESIGN section 11).
+* **#305 and #384 (stage 5; growth and M in stage 8):** forms registered from a user's script (`opal_register_form()`, working name), then contributed to opal; tutorial for users and agents (user, 2026-12-23). #391, growth from length and SD at age, is decided with it.
+* **Stage 5:** the joiners of the double normal (age-based curves in quarters and in years differ by up to about 0.015 with the peak inside the age range, without a bound when it is at the last ages); conditional draws for correlated deviations with fixed elements.
+* **Stage 6:** penalty for catch not taken under `"pope"`; two hand-worked tests wait on fork branch `tmp-298-spec-tests`: **keep it.** **Stage 7:** order of spawning and settlement at one fraction; whether the youngest class counts in spawning output (same default as in #299, to be confirmed).
+* **#365, #406 (MCMC):** scales that respect natural limits (steepness on 0.2 to 1) and proper priors before sampling without bounds; whether a prior records who wrote it (a user's prior equal to a default moves with a new start); whether a run that has not converged always fails the check when all chains start at one bound.
+* **#378, after stage 1b:** `opal_setup()`'s checks as a table of rules, one file per phase; the fitting code; `one()` in `.opal_parameter_spec` becomes `single_value()` (user, 2026-12-23).
+* **Reviews of #296:** selectivity versions across stages 5 and 11a; survival deviations by age and step (ENGINE-SPEC 13.2).

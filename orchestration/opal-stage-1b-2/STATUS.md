@@ -90,3 +90,5 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-27, 20:25Z: cause of 420's failure: two new tests read the bundled Opakapaka fit (written under R 4.6.2) in the exact mode, which R 4.5 refuses; the checksum guess above was wrong. Now `integrity = "portable"`, as in `test-golden-opaka.R`.
   420 moved to **399ed1cf** (tests only). On R 4.5.3 the file gave 2 errors before and 127 checks, 0 failed, after. 421, 422 and #417 add no test that reads a stored file. R 4.5 stays in `/opt/r45` (opal in `/opt/lib409r45`; SparseNUTS is a stand-in there):
   run new tests that read files on it before a pull request opens. Gemini review of #417 started by the user: 27a2ffba is frozen.
+* 2026-12-27, 20:40Z: `OPEN-ITEMS.md` here is now the one list (taken over from the milestone 1 session). #417 extended tests: 18 files, 7,554 checks, 0 failed, 9 skipped. **421: every check passes on 005f895d**, read to the end; merge command given to the user.
+  `bet_fit` in the memory job takes 60 instead of 43 evaluations in 420 and 421 alike (against the older baseline those branches carry; not gated), so neither causes it. 420 (399ed1cf) and 422 still running.

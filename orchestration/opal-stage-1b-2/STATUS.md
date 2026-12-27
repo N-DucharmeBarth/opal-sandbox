@@ -71,3 +71,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-27, 14:17Z: `dev` is 31d9c9fb (416 and 418 merged); #300 open as pull request 419 at d8becfe0.
 * 2026-12-27: review of the fixes after Gemini: #409 (0d36c307) and #301 part A (005f895d) sound; #316 needed two more rounds (labelled numbers refused; the rule that keeps a mistake in `parameters`
   from being reported again for `phases`), now 7c348e36, last check and whole suites of 316 and 409 running (scratch `suite.sh`).
+* 2026-12-27: pull request branches moved to the reviewed fixes: 409 0d36c307, 301a 005f895d, 316 453de798 (whole suites, extended tests and package checks pass). The user opens them with `open-pr.sh all`. The three and #417 merge one after another without conflict.

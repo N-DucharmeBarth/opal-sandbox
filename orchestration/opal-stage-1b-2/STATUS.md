@@ -77,4 +77,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-27, 19:15Z, from the milestone 1 session: its monitor session can read upstream's checks and sends the results for 420, 421 and 422; `check-prs.sh` is the fallback. #300 (419) is green and waits for the user's merge.
   423 open (benchmarks time the Opakapaka build on pull requests). **#301, new task** (relayed as the user's decision of today): add `io_yft_makeadfun` to the benchmarks when they run on the new engine.
 * 2026-12-27: CI monitor of this job, asked for by the user: session_01DnfY2KQTJVcoKptVHwcA8F (Haiku, opened on the upstream repository, which is what lets it read the checks; read only; brief in
-  `prs/ci-monitor/brief.md`). It watches 420, 421 and 422; send it new pull request numbers with `send_message`. `check-prs.sh` for the user is the fallback.
+  `prs/ci-monitor/brief.md`). It watches 420, 421 and 422; send it new numbers with `send_message` and fetch its replies with `list_events` (kinds `result`): it never messages sessions, because that stops at a permission prompt. `check-prs.sh` for the user is the fallback.

@@ -291,6 +291,10 @@ design.
   with the last two bins pooled. True when the constant is added once, as the new engine does.
 * *S1 on 0.2.0.* The error `setup_dirichlet_zero` is raised by `opal_setup()` already now, under both
   presets.
+* *SF-2.* It is held back if the model runs on the 0.2.0 engine and that engine's data have no empty bin:
+  the handler `opal_setup_dirichlet_zero` and `.opal_adapter_dirichlet_zero()` in `R/opal-setup.R`, with
+  the restart `opal_empty_dirichlet` of `.opal_engine_message_empty()`. Remove the three, the last
+  sentence of R57's paragraph and in the 13.1 row (2026-12-25), and "Until #301" in CONFIG-SPEC.
 
 **For #363**
 
@@ -342,3 +346,41 @@ The reason is that of any failed integral, since an ordinary value can get it to
 with an earlier text of the reason, which is all that changed after them. Both calculations are given
 the same values before (a test with a residual below 1 between two above 1). The scale is a value in an
 environment of the object, so that no second object is built; each repeat is a new call of RTMB.
+
+## Gemini's review: SF-1, SF-2, two guards, N-4 (2026-12-27, `tmp-300-gemini` from 08210012)
+
+* **SF-1.** `.opal_given_before()`: one tape in which the indicators of the observations are the parameters, as in
+  `oneStepPredict()`, and one inner optimisation per bin given all cells of `comp_obs` before it, whatever
+  their distribution; indices and the other terms are held. All four uses take theta x p from it, the scale
+  of the logits too: it matters only while RTMB varies that bin, so it can differ by bin on one tape.
+  The multinomial uses none of the four and gets no optimisation. No mode: blank, `.opal_reason$mode`.
+  Each optimisation starts at the random effects in `parameters`, so a choice of fleets changes nothing.
+* **theta is not always fixed:** setup accepts `random = TRUE` on `length_comp_theta` (`log_lf_tau`) and
+  `sigma_r`. So theta is taken at the same mode. The SD of an index with a random extra SD is still that at the
+  given values; it only sets the first steps, which are checked by halving.
+* **Results.** 540 Dirichlet and 689 Dirichlet-multinomial residuals of random models (3 samples of 4 bins, SD of u 0.3
+  to 6, theta 0.1 to 1e4): no reason changed, largest change of a probability 2e-6 (Dirichlet).
+  Opakapaka is multinomial, so nothing changes there. As a Dirichlet-multinomial (theta 50), 60 residuals in
+  four calls: no reason changed, largest change 1.5e-11, 3,152 and 3,158 evaluations in the walks, 767 and 857 s:
+  about 13 s once per call and 0.6 s a bin. As a Dirichlet (theta 5) 32 residuals took over 15 minutes
+  before the change already and were stopped; not compared.
+  The two sets of random models: `checks/shapes-before-random.{R,txt}`.
+* **One blank more in a test:** a Dirichlet residual of 1.58 (`large samples with a strong random effect`) is now blank, because the
+  second calculation, on 0.6 times a slightly other scale, fails. It is one of the rare ordinary values
+  that S8's check blanks.
+* **0.2.4** can give a finite wrong number by the same fault, for the Dirichlet-multinomial only
+  (`checks/shapes-before-0.2.4.R`): 0.31 to 1.48 in 7 of 10 draws where the exact value is at most 0. Its margin of 25 has
+  to be used up: shapes exp(25) times smaller before the bin than at the fitted effects. With recruitment
+  deviations, on which the log numbers depend with a slope of 1, that is a shift of 25. Its Dirichlet
+  uses the fitted shapes only for the wording of a blank, and has no rule of 1e-4.
+* **Guards of `.opal_predict_index()`.** `if (a$i == 1L) b <- settle(...)` stays: without it an outlier that only the
+  shorter steps show came out as 3.5 for 8 (test with a stand-in for RTMB). `a$past <= 10` tested the wrong walk: a
+  walk goes further than the last one if the *last* was not more than 10 past its end. A walk that is still more than
+  10 past its end with the shortest steps is now blank, and the condition is gone.
+* `checks/gemini-sf1-smoothed-p.R` calls functions that changed (`.opal_logits()`); both its cases are tests now.
+* **The author's tests** (c5444346, merged unchanged): one of the 14 new ones fails, "an empty Dirichlet bin that the
+  0.2.0 engine fills does not stop a truncate model". The model runs (372.4115), but the test expects the objective of
+  "accumulate" (350.9717) and of the 5 fish counted at 20 (351.4690). The same three numbers come out at
+  38afc87e, before #300. 0.2.0 pools the observations under "truncate" but not the predictions: the
+  first bin is expected 0.0132, with "accumulate" 0.0257, and observed 0.0658 in both. The moved fish change the start values of
+  selectivity (`par_sel` -0.717, -0.333 against -0.803, -0.219) and the centres of its priors, which come from the raw data.

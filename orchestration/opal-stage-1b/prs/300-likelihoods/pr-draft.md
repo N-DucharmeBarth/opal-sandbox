@@ -37,6 +37,8 @@ R7 and R57 below are rules of `dev/ENGINE-SPEC.md`: R7 says that one function pe
 * From #301 on, a message says which Dirichlet samples have empty bins (`setup_dirichlet_empty`); until then `opal_setup()` holds it back.
 * Rows that share a label must have the same prior under the default preset (R57). The error is in the new engine's tables; `opal_setup()` raises it from #301 on, because the 0.2.0 engine still counts every prior.
 
+**Package:** `methods`, which is part of R, is now in `Imports`.
+
 ## Checks
 
 * Objective of the four bundled models against 0.2.0 under the legacy preset; values worked by hand; tests by a separate author from the specification (`test-spec-300-likelihoods.R`).

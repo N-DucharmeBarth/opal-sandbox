@@ -7,7 +7,7 @@ Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemin
 1. (Done 27 December: Gemini on #300, nothing blocking; fixes with the first 1b session)
 2. (Done 27 December: PR 416, 0.2.9002)
 3. (Done 27 December: PR 418, benchmark baseline; dev 31d9c9fb)
-4. PR 419 (#300, d8becfe0): opened; merge when green, close #300
+4. PR 419 (#300, d8becfe0): every check green, merge, close #300
 5. Decide: keep the full MCMC draws of #340 as a release asset, or drop them
 6. The new 1b session asks for itself: its plan, and the TMB memory option for today's engine (#411)
 
@@ -30,7 +30,7 @@ Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemin
 - [x] Before the tag of the pre-release: remove the `release` trigger of `pkgdown.yaml` on `dev` (in the PR of 0.2.9001)
 - [x] Pre-release (0.2.4 orchestrator, asked 2026-12-25; before #299): version 0.2.9001, NEWS of `dev` complete (entries of the PR drafts), PR (**U**), tag `v0.2.9001` marked as a pre-release (**U**), `R CMD check` and the articles from a clean install
 - [ ] **U** issues and milestone 1 closed; board (`set-status.sh`)
-- [ ] Benchmark: `bet_fit` measures a real fit (PR 400 merged); short prior message (PR 401 merged); after #299 is merged **U** dispatches the baseline refresh (hours); baseline files in a PR
+- [x] Benchmark: `bet_fit` measures a real fit (PR 400 merged); short prior message (PR 401 merged); after #299 is merged **U** dispatches the baseline refresh (hours); baseline files in a PR (418, merged 27 December)
 - [ ] Test times after the refresh; the four slowest test files profiled (`prs/stage-1a-cleanup/notes.md`), user decides on a second PR
 
 ## Handover of stage 1b

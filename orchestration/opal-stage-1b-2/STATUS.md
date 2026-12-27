@@ -72,3 +72,5 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-27: review of the fixes after Gemini: #409 (0d36c307) and #301 part A (005f895d) sound; #316 needed two more rounds (labelled numbers refused; the rule that keeps a mistake in `parameters`
   from being reported again for `phases`), now 7c348e36, last check and whole suites of 316 and 409 running (scratch `suite.sh`).
 * 2026-12-27: pull request branches moved to the reviewed fixes: 409 0d36c307, 301a 005f895d, 316 453de798 (whole suites, extended tests and package checks pass). The user opens them with `open-pr.sh all`. The three and #417 merge one after another without conflict.
+* 2026-12-27: opened by the user: **420** (#409, 0d36c307), **421** (#301 part A, 005f895d), **422** (#316, 453de798). This session cannot read upstream's checks (`gh api` refused, git only): the user runs
+  `check-prs.sh 420 421 422`, which only reads, and pastes the report.

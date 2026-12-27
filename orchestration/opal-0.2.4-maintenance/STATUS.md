@@ -303,6 +303,8 @@ For the new engine (#300 / the issue): Dirichlet by longer walks until two agree
 
 * 2026-12-25: small PR `dev-9002-bet-article` = 86588745 on dev ca85ff29 pushed to the fork. Suite 167 files, 44,853 passed, 0 failed, 13 skipped; R CMD check 0/0/2 NOTEs; 8 articles and bet.qmd render (index residuals within 7e-6 of the old call; the document's fit has max gradient 0.74 and 10 parameters at bounds). Text: `prs/dev-9002-bet-article/pr-draft.md`. The user opens it after the break (from the evening of 26 December, Hawaii time).
 
+* 2026-12-27: **wave closed.** PR 416 merged (dev e8630ead, tree equal to 86588745), then 418 (not this wave), tip 31d9c9fb. Devlog entry `2026-12-27-opal-0.2.4-wave-end.md` on sandbox main. This folder (only files of this wave, no conflict with main) goes to sandbox main with the parent's collected PR. Workers and reviewers ran inside this session; no sessions to archive. Leftovers handed to the parent: the fit of bet.qmd is not converged; head()/tail() without import; this wave's branches on the fork can be deleted by the user.
+
 ## Pilot measure (two-worker tests)
 | Issue | Spec tests | Failed on the worker's branch (bugs found) | New and passing | Duplicates | Disagreements |
 | --- | --- | --- | --- | --- | --- |

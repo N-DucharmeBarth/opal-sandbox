@@ -1,17 +1,17 @@
-<!-- HOLD: run after #300 is merged; the commits are updated then. Delete this line. -->
+<!-- HOLD: the tests on the new base are running. This line goes when they pass. -->
 You are an independent code reviewer for the R package opal (fisheries stock assessment, RTMB). Review one branch, before its pull request opens. Report only: do not change the branch, push, or write on GitHub.
 
 Setup (in a terminal):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-length && cd opal-review-length
-  git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 300-likelihoods 417-length-within-age
-  git checkout --detach 5bed7733
-  git diff d8becfe0...5bed7733     # the change
+  git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 417-length-within-age
+  git checkout --detach 27a2ffba
+  git diff c71174c9...27a2ffba     # the change
 Use R 4.6.2 (the version opal's CI and the sandbox use).
 Read the diff in full and the code around it, plus dev/ENGINE-SPEC.md rule R58, sections 3.3 to 6 and rules R4, R15, R26-R30, R50, R51, and dev/DESIGN.md §5.5 and §5.6. If R is available, run
   Rscript -e 'Sys.setenv(NOT_CRAN = "true"); devtools::test(filter = "length-within-age|engine|spec-299|spec-300")'
 and reproduce any claim you make.
 
-The base is the branch of issue #300, which is reviewed on its own: review only the difference.
+The base is `dev` with #300 (the new engine's likelihoods) merged: review only the difference.
 
 What the branch does (issue #417, rule R58): with selectivity by length, the new engine averaged the curve over the lengths of each age, and gave the fish taken the lengths and weight of all fish of that age. Under the default preset they now have those of the selected fish, as in Stock Synthesis. With key[l, a], curve s[l], weight at length w[l]:
   selectivity at age (numbers taken, cap, index in numbers):  sum_l key s          (unchanged)

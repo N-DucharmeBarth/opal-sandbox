@@ -59,3 +59,5 @@ Newest at the bottom. Choices of the user have the word DECISION.
   * **New task for #301:** `setup_dirichlet_zero` is held back for a model that the 0.2.0 engine runs, unless its own data have an empty bin too; #301 turns it on, like `setup_share_conflict`.
   * Length within age: move onto the new head when it is announced; the residual functions changed there, so check them again under `"selected"`. Its Gemini prompt names fixed commits and stays valid.
 * 2026-12-27: issue posted by the user: **#417**. Branch now `417-length-within-age` (2c25f5b8: ee7ab0d7 with the number in the text; `tmp-length-within-age` is superseded), folder `prs/417-length-within-age/`. The user has the Gemini prompts of #409, #301 part A and #316.
+* 2026-12-27, 07:23Z, from the milestone 1 session: it told the user to hold the Gemini review of #417 until #300 is merged and #417 is rebased. Agreed: one review, on the final code, and nothing is lost,
+  because #417 cannot open before #300. The prompt gets the new commits then. Open pull requests of that session: 416 (0.2.9002, a new NEWS heading) and 418 (benchmark baseline); it says both merge with our three.

@@ -69,3 +69,5 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-27: Gemini reports of #316, #409 and #301 part A received (`prs/<branch>/gemini-review.md`, `gemini-triage.md`). Fixes on `tmp-316-gemini` 8265dbd1, `tmp-409-gemini` 64881ed3, `tmp-301a-gemini` 60861490;
   Claude review of the fixes and the whole suites of 316 and 409 running. The pull request branches move after both. Follow-up issue: `issue-draft-03-setup-gaps.md`. #417 on #300 d8becfe0: extended tests 4,466 checks, 0 failures.
 * 2026-12-27, 14:17Z: `dev` is 31d9c9fb (416 and 418 merged); #300 open as pull request 419 at d8becfe0.
+* 2026-12-27: review of the fixes after Gemini: #409 (0d36c307) and #301 part A (005f895d) sound; #316 needed two more rounds (labelled numbers refused; the rule that keeps a mistake in `parameters`
+  from being reported again for `phases`), now 7c348e36, last check and whole suites of 316 and 409 running (scratch `suite.sh`).

@@ -74,3 +74,5 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-27: pull request branches moved to the reviewed fixes: 409 0d36c307, 301a 005f895d, 316 453de798 (whole suites, extended tests and package checks pass). The user opens them with `open-pr.sh all`. The three and #417 merge one after another without conflict.
 * 2026-12-27: opened by the user: **420** (#409, 0d36c307), **421** (#301 part A, 005f895d), **422** (#316, 453de798). This session cannot read upstream's checks (`gh api` refused, git only): the user runs
   `check-prs.sh 420 421 422`, which only reads, and pastes the report.
+* 2026-12-27, 19:15Z, from the milestone 1 session: its monitor session can read upstream's checks and sends the results for 420, 421 and 422; `check-prs.sh` is the fallback. #300 (419) is green and waits for the user's merge.
+  423 open (benchmarks time the Opakapaka build on pull requests). **#301, new task** (relayed as the user's decision of today): add `io_yft_makeadfun` to the benchmarks when they run on the new engine.

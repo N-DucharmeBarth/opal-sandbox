@@ -68,3 +68,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
   * **#312, new task:** the help of `opal_osa()` states the limit in ENGINE-SPEC R7 (two values of the random effects that fit equally well) and the cost per bin.
 * 2026-12-27: Gemini reports of #316, #409 and #301 part A received (`prs/<branch>/gemini-review.md`, `gemini-triage.md`). Fixes on `tmp-316-gemini` 8265dbd1, `tmp-409-gemini` 64881ed3, `tmp-301a-gemini` 60861490;
   Claude review of the fixes and the whole suites of 316 and 409 running. The pull request branches move after both. Follow-up issue: `issue-draft-03-setup-gaps.md`. #417 on #300 d8becfe0: extended tests 4,466 checks, 0 failures.
+* 2026-12-27, 14:17Z: `dev` is 31d9c9fb (416 and 418 merged); #300 open as pull request 419 at d8becfe0.

@@ -4,7 +4,7 @@
 
 Closes #409. A data list without `len_mid`, whose `n_len` is not a number or does not agree with the bin edges, was accepted. If the model then used lengths and the user's workspace had a variable called `len_mid`, R took that one, without a message, and the objective was wrong (67,666.7 instead of 67,665.5 in the example of the issue).
 
-`opal_obj()`, `opal_update(data = )`, `rebuild_opal_object()` for older saved fits, and every function that builds the model of an `opal_obj` now stop with the error `opal_data_length_grid` when the model needs `len_mid`: for weight at age without a `weight` vector, or for a fleet with selectivity at length. A list whose model reads no lengths still builds.
+`opal_obj()`, `opal_update(data = )`, `rebuild_opal_object()` for older saved fits, and every function that builds the model of an `opal_obj` now stop with the error `opal_data_length_grid` when the model needs `len_mid`: for weight at age when no `weight` is given, or for a fleet with selectivity at length. A `weight` or `sel_fa_external` among the parameters counts, as in the model. `opal_profile()` stops too; it no longer returns a table of failed points. A list whose model reads no lengths still builds.
 
 The old call `opal_fit(data, obj, opt)` takes a model that you built yourself and does not check its list.
 
@@ -26,7 +26,7 @@ A list that gave a wrong objective is now refused.
 
 ## Tests
 
-The new test puts a `len_mid` in the workspace and tries each way in: `opal_obj()`, `opal_update()`, a stored object, weight at length only, one of two fleets with selectivity at length, and everything at age, which must build. It fails on `dev` at each of the refusals. Two more tests rebuild older saved fits: one with such a list is refused, one whose grid can be worked out is rebuilt. The whole suite passes (37 of its files were run on the last commit, the others on the first): 44,425 checks in 167 files, 0 failures, 32 skipped: the extended tests and those that need an extra library or are switched on by hand. After the review's fixes the 48 files that read saved fits or the specification passed again (7,307 checks).
+The new test puts a `len_mid` in the workspace and tries each way in: `opal_obj()`, `opal_update()`, a stored object, weight at length only, one of two fleets with selectivity at length, and everything at age, which must build. It fails on `dev` at each of the refusals. More tests cover weight and selectivity among the parameters, profiles, objects not built yet, and older saved fits: one with such a list is refused, one whose grid can be worked out is rebuilt. The whole suite passes on the last commit: 44,440 checks in 167 files, 0 failures, 32 skipped: the extended tests and those that need an extra library or are switched on by hand. Reviewed by Claude and by Gemini.
 
 **NEWS** (Bug fixes of the next version; the sentence "One rare case is left" stays under 0.2.9001, where it is true): `opal_obj()` refuses a data list without `len_mid` when the model needs it and opal cannot work it out. It could read a variable of that name from the workspace, without a message, and give a wrong objective. An older saved fit with such a list is not rebuilt or converted either: make it again (#409).
 

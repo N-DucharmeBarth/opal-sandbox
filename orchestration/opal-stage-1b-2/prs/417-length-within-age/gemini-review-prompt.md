@@ -2,9 +2,9 @@ You are an independent code reviewer for the R package opal (fisheries stock ass
 
 Setup (in a terminal):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-length && cd opal-review-length
-  git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 300-likelihoods tmp-length-within-age
-  git checkout --detach ee7ab0d7
-  git diff 3db7469e...ee7ab0d7     # the change
+  git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork 300-likelihoods 417-length-within-age
+  git checkout --detach 2c25f5b8
+  git diff 3db7469e...2c25f5b8     # the change
 Use R 4.6.2 (the version opal's CI and the sandbox use).
 Read the diff in full and the code around it, plus dev/ENGINE-SPEC.md rule R58, sections 3.3 to 6 and rules R4, R15, R26-R30, R50, R51, and dev/DESIGN.md §5.5 and §5.6. If R is available, run
   Rscript -e 'Sys.setenv(NOT_CRAN = "true"); devtools::test(filter = "length-within-age|engine|spec-299|spec-300")'
@@ -12,7 +12,7 @@ and reproduce any claim you make.
 
 The base is the branch of issue #300, which is reviewed on its own: review only the difference.
 
-What the branch does (rule R58): with selectivity by length, the new engine averaged the curve over the lengths of each age, and gave the fish taken the lengths and weight of all fish of that age. Under the default preset they now have those of the selected fish, as in Stock Synthesis. With key[l, a], curve s[l], weight at length w[l]:
+What the branch does (issue #417, rule R58): with selectivity by length, the new engine averaged the curve over the lengths of each age, and gave the fish taken the lengths and weight of all fish of that age. Under the default preset they now have those of the selected fish, as in Stock Synthesis. With key[l, a], curve s[l], weight at length w[l]:
   selectivity at age (numbers taken, cap, index in numbers):  sum_l key s          (unchanged)
   selected weight at age (catch and index in weight):          sum_l key s w        (was that mean times W[a])
   composition of N at age:                                     s[l] * sum_a key N   (was sum_a key sel N)

@@ -1,7 +1,7 @@
-<!-- Draft. Waits for #300 and the issue's number; then move onto the merged `dev` and run everything again. Use the headings of the PR template. Fill the places marked TO FILL. -->
+<!-- Draft. Waits for #300; then move onto the merged `dev` and run everything again. Use the headings of the PR template. Fill the places marked TO FILL. -->
 # New engine: selectivity by length keeps its curve within an age
 
-Closes TO FILL (issue). Rule R58 of `dev/ENGINE-SPEC.md`; `dev/DESIGN.md` §5.5, §5.6, §8.2.
+Closes #417. Rule R58 of `dev/ENGINE-SPEC.md`; `dev/DESIGN.md` §5.5, §5.6, §8.2.
 
 ## What changes
 With selectivity by length, the fish that a fleet takes now have the lengths and the weight of the *selected* fish of their age, as in Stock Synthesis. Before, they had those of all fish of that age. This changes length and weight compositions, catch in weight (so the harvest rate) and indices in weight. Numbers caught at age, selectivity by age and the harvest cap are as before.
@@ -28,7 +28,7 @@ Fitted, the last year's spawning output goes from 53.5 to 29.2 kt (albacore), 39
 Gradient time against the mean over the age, default preset, interleaved on a free machine: Opakapaka -1%, bundled WCPO bigeye +1%, `io_yft` +3 to 4%, `wcpo_bet` +1 to 8% in two runs. Single comparisons vary by 10-20%.
 
 ## NEWS (under the new engine's entry)
-* Selectivity by length: the catch has the lengths and weight of the selected fish of each age (default preset; TO FILL issue).
+* Selectivity by length: the catch has the lengths and weight of the selected fish of each age (default preset; #417).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

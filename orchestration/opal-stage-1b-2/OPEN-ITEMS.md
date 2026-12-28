@@ -1,9 +1,6 @@
 # Open items of stage 1b and later
 
-The one list from 2026-12-27 on, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). Taken over from
-`orchestration/opal-milestone-1/OPEN-ITEMS.md` (branch `claude/opal-milestone-1-orchestrator`), whose first table, the
-close of stage 1a, stays with the milestone 1 session. The section "From this session" adds what only this session's
-notes had. A line goes only when it is done.
+The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes the place of `orchestration/opal-milestone-1/OPEN-ITEMS.md` on `main` (handed over on 2026-12-28 with sandbox PR 40; compared line by line that day). The section "From this session" adds what only this session's notes had. A line goes only when it is done.
 
 ## From this session
 
@@ -66,6 +63,7 @@ notes had. A line goes only when it is done.
 | `pkgdown.yaml` on `main` still has the `release` trigger, which can cancel the site build after a release | goes with 0.3.0; until then dispatch `pkgdown.yaml` on `main` after a release |
 | TMB 1.9.27 and RTMB 3.0 are on CRAN; `renv.lock` has 1.9.25 and 2.0 | try opal with them: reference tests, memory of the Hessian, `opal_osa()`, the trace text that the residuals of #300 read |
 | kaskr/adcomp#428: TMB ends its walk at a NaN without a message | if TMB says yes, prepare the pull request (`opal-milestone-1/posting-2026-12-24/gemini-review-tmb.md` has tested lines); when TMB warns, use the warning |
+| `test-osa-random-effects.R` takes 377 s in the CI, the slowest file by far (residuals of the 0.2.0 engine, #393) | shorten with the same care as #300 (PR 424), or let it go with `opal_osa()` on the new engine (#312, #309) |
 | Coverage job of the CI: about 70 minutes, decides how long a pull request waits | after the shorter tests of #300, measure again; it runs the extended tests |
 | Parallel runs of slow functions (`opal_osa()` with random effects, `opal_multistart()`, `opal_profile()`, `opal_grid()`): an idea of the user, 2026-12-24 | investigate after stage 1b: one argument `cores = 1`, base R's `parallel`, Windows, memory per core, the same result for any number of cores |
 
@@ -82,5 +80,7 @@ notes had. A line goes only when it is done.
 * **Stage 11b, deviations of the initial numbers at age (found 2026-12-28):** one per age class for all partitions (`init_rdev_a`). Right for sexes and morphs, perhaps not for areas. No entry in DESIGN or CONFIG-SPEC yet: put it in with the curves-by-partition pull request, as an open question *(proposed)*.
 * **From Gemini's review of #301 B1 (2026-12-28):** B2: does the order of rows in a configuration change `identity$target` where fits are compared (kept so in B1); the settings of RTMB after a build (R8, `test-spec-301-settings.R`). #309: the checksum warning comes three times with `opal_read(rebuild = TRUE)`. #384: `.opal_setup_message_random_bounds()` stops for a random parameter that only a registered form declares.
 * **Test-time table (from the milestone 1 session, 2026-12-28):** `tests/testthat/_test-times.csv` has no rows for `test-engine-length-within-age.R` and `test-spec-length-within-age.R` (425). Take them in with the rows of the next pull request's own new files, from the `test-times` artifact of its first CI run.
-* **After sandbox PR 40:** `orchestration/opal-milestone-1/OPEN-ITEMS.md` on `main` passes to this session: read it, and take over what belongs to stage 1b.
+* **When this branch goes to `main`:** CLAUDE.md names the milestone 1 list as the current one; point it here.
+* **From the design check of the new engine (`orchestration/opal-engine-design-check/report.md`, sections 3 and 5): each is a decision for the user when its stage starts, one at a time.** 11a: `sex_ratio` beside a sex partition (recommended: refuse it). 11b: one removal event per area for the cap (recommended); the initial state with movement (recommended: solve the equilibrium). 10: observations inside an interval of continuous F (recommended: numbers at the fractions asked for); Newton steps as a setting, default from a test at high F. Its section 3 is reading for the author of each stage.
+* **Before #301 B3 reports estimates by name:** the change of `rdev_y` to `rdev_est` (#361) settled (design check, section 2).
 * **Reviews of #296:** selectivity versions across stages 5 and 11a; survival deviations by age and step (ENGINE-SPEC 13.2).

@@ -21,3 +21,19 @@ Numbers: U = `review.md`, F = `review-design-and-break.md`. Everything not named
 | Design: constants again for another map (#361) | Not now; F1's function that makes inputs from a configuration is the start of it |
 | Design: line "Engine: 0.2.0" in the summary | Stays; in the pull request text with the other visible differences, complete this time |
 | Design: functions that made a reader stop | Look at the four again for shorter names and simpler steps; only where the result is plainly easier to read |
+
+## Rulings on the check of the fixes (2a8dac7d)
+
+Neither reviewer found anything blocking; the default engine is unchanged. V = `review.md`, G = `review-design-and-break.md`, both under "Check of the fixes".
+
+| Point | Ruling |
+|---|---|
+| V1 a change of the input builder alone is not noticed | Fix: `.opal_engine_inputs()` becomes a root of the signature. A corrected builder must not leave a stored object on the old inputs in silence. The price is a warning (0.05 to 0.6 s for the check) more often |
+| V2 `counts`, `weighted` not in the signature | Add, or say in `notes.md` why not |
+| V3 order of the two messages | As 0.2.0 if it is a line or two; else leave |
+| G3 `all.equal()` averages over a vector | Compare element by element, relative to each element, 1e-12 |
+| G4 three test gaps | Close |
+| G design: `.opal_is_v7()` is "v7 or later" | Leave; its comment says so |
+| G1 objects that opal itself changed and sealed (profiles, jitter, multistart) | Part C: compare only what still follows from the configuration. In OPEN-ITEMS |
+| G2 a tape without an object is not checked | Part B2: look again when `opal_fit()` calls the tape builder. In OPEN-ITEMS |
+| Worker's question: one call that makes the object again from its own configuration and keeps `control`, `makeadfun_args`, `metadata` | Decided with B2; the user is asked if it becomes an exported function |

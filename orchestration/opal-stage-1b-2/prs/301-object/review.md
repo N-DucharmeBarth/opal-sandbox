@@ -143,3 +143,65 @@ Also run without failure: `object-v7`, `opal-gate`, `spec-301-*`, `engine-inputs
 The whole suite, R 4.5, `R CMD check`, the times and sizes in the notes, the author's list of deliberate errors, the
 table of readers line by line, real failures of an inner optimisation (only made ones), Windows, and
 conflicts with #417.
+
+## Check of the fixes (2a8dac7d)
+
+My own reproductions were run again on a library built from 2a8dac7d, beside 7e3bd0b7 (base) and 78edb413. Nothing blocks.
+
+### Findings
+
+* **V1. A change of the input builder alone is not noticed (should be settled before part B2; not blocking).**
+  `.opal_check_engine_inputs()` compares only when the signature differs, and the signature covers what is reached from
+  `.opal_engine_objective()`, the forms and the densities. `.opal_engine_inputs()`, `.opal_engine_composition_records()`,
+  `.opal_engine_scheme()`, `.opal_engine_observed()`, `.opal_engine_events()`, `.opal_composition_constants()` and
+  `.opal_optimiser_bounds()` are not in it. Reproduction: save an Opakapaka v7 object, let `.opal_engine_inputs()` give
+  `comp_obs * 1.1`, make the signature again, `opal_read(rebuild = TRUE)`: no error and no warning. The object runs on its
+  stored inputs, which this version would not make. A changed *layout* that the engine reads is caught, because the engine's
+  code then changes too. So the comment "Only an object whose signature differs can be concerned" (`R/opal-object-v7.R`),
+  ENGINE-SPEC section 11 and `?opal_read` say more than the code does. Way out: add `.opal_engine_inputs` to the roots in
+  `.opal_engine_signature_now()` (more warnings), or say in the three places that numbers changed by the builder alone are not seen.
+* **V2 (nit). Nit 10 of the first review is open and not named in the notes.** Changing `counts` or `weighted` in
+  `.opal_composition_likelihoods` changes the objective but not the signature, so F1's check does not run either.
+* **V3 (nit). Order of the two new messages.** When both apply, `"0.2.0"` gives `setup_legacy_random_bounds` first,
+  `"event_walk"` gives `setup_dm_integerization` first (Opakapaka, `opal_baseline`, `io_yft`). Texts are identical.
+
+### The U points
+
+| Point | Result | How checked |
+|---|---|---|
+| U1 | fixed | `opal_compare(f = , g = )`, `fn = ` and others work; every gate passes one list (57 functions) |
+| U2 | fixed | failed inner optimisation: the class and text of base and 2a8dac7d are the same on the default engine |
+| U3 | fixed | see "The two messages" |
+| U4 | fixed | `makeadfun_args` dropped from the tape, and `.opal_normalize_bounds()` dropped from the v7 branch, in two separate libraries: `object-v7` fails once for each, in the test meant for it |
+| U5 | fixed | comments and spec read; no "from #301 on" left in `R/`, `dev/ENGINE-SPEC.md` |
+| Nits | 7, 9, 11, 13 fixed; 6 in part (`setup_bias_adjustment` still names `opal_fit()` and `opal_bias_adjust()`, which part B2 brings); 8 reworded; 12 left, with a reason; 10 open (V2) | `e.R`, `h.R`, `g.R` |
+
+### Default engine
+
+* Opakapaka and `io_yft`: setup, messages and their order, object, names, print; Opakapaka also objective, gradient, report, a whole
+  fit, update, saved object: identical to base. The wrong calls of `b.R` are now all identical (3 of 34 differed before). Only `print(summary())` differs
+  (the line "Engine:").
+* 72 random configurations (60 Opakapaka, 12 `opal_baseline`): classes, texts and order of all conditions, inputs, data,
+  parameters, map, bounds and identity are identical to base.
+
+### The two messages with `engine = "event_walk"`
+
+* Rounding: 210 random configurations of three models (caps, `var_adjust`, `lambda`, `use`, `add_to_comp`, size ranges, tails, merged
+  bins, empty samples, scaled counts, theta fixed, free or shared, tables in another order). Among those with the legacy preset
+  every text and its presence agree with `"0.2.0"` (28 configurations stop on both engines). The 21 that differ all have the default preset, which does not
+  round on the new engine, as ruled. The same comparison at every `opal_setup()` call in `test-setup-start-messages.R` and `test-opal-setup.R`:
+  54 calls with a message and all others under the legacy preset agree. Also without the import record, without theta rows, with all samples rounded away.
+* It never failed, and it changes nothing: engine inputs, errors and all other messages of the 210 configurations are identical to 78edb413.
+* Bounds of random effects: 7 cases on each of three models (default, one element, infinite, missing, fixed rows): text or error as `"0.2.0"`.
+
+### `opal_engine_inputs_changed`
+
+Six models (four bundled, random effects, default preset), with another signature: an object with the same inputs is rebuilt with the
+same objective; an added element or a changed bound is the error; a plain read works.
+
+### Tests and what was left out
+
+* No check is weaker than before. Removed lines were moved or replaced by stricter ones (the contract error now has to name both contracts; "B0" became
+  "B0.*660"). The label test of `opal_compare()` compares only `dim` and class, which is enough for the mistake found.
+* `object-v7`, `opal-gate`, `spec-301-*`, `informing-checks`: 2,690 checks, `opal-setup`: 792, 0 failures. The whole suite was not run again.
+* What the notes leave for later (part D's set-up errors, repeated checksum warning) does not block: the default engine is not concerned.

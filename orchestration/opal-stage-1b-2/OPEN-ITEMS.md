@@ -52,6 +52,11 @@ notes had. A line goes only when it is done.
 | #306 | Credits for the design ideas from WHAM, SPoRC and CASAL2, which the README names without details (the user says which, some time) | credit audit |
 | #306 | Credits of group B of the inventory: each row credited, or found to be opal's own | `opal-milestone-1/prs/credit-audit/inventory.md` |
 
+## #301, for its later parts
+
+* **B2:** the check of stored engine inputs runs only when the object's runtime is made, not for a tape from `.opal_make_tape()` alone (review of B1, G2): look again when `opal_fit()` calls that. One call that makes an object again from its own configuration and keeps `control`, `makeadfun_args`, `metadata`: decide there; an exported function needs the user.
+* **C:** profiles, jitter and multistart change start values or the map of an object themselves. After a change of the engine the same check would refuse such objects with the wrong advice (G1): compare only what still follows from the configuration.
+
 ## No issue yet, small
 
 | Item | Proposal |

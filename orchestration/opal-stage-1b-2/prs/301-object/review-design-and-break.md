@@ -226,3 +226,104 @@ verb to use. `opal_obj(setup, parameters = )` is refused as on 0.2.0.
 * Fits, phases, profiles, MCMC on v7: not in B1. Whether B2 keeps the 17 identities per fit cheap.
 * The texts of ENGINE-SPEC and CONFIG-SPEC line by line, and the scan test for `$data`, beyond reading them.
 * Shared rows with different `init` start at their mean on both engines (`e2.R`); not B1, not followed.
+
+## Check of the fixes (2a8dac7d)
+
+Ten commits on 78edb413. Installed from `git archive 2a8dac7d` into my own library
+(`r301-fr/lib2`); the worktree was only read. Scripts as before in `r301-fr/`; new ones `q1.R` to `q5.R`,
+`mut2.R`, `mutations2.R`, logs in `mut2/`. I reran my own reproductions, not the worker's tests.
+
+No finding is wrongly fixed, and I found no new wrong result. Three things are left for later parts,
+and three small test gaps.
+
+### The F points
+
+| Point | State | My reproduction on 2a8dac7d |
+|---|---|---|
+| F1 stored inputs of another layout | fixed | `n1.R`: all 48 cases now stop (before: 6 built, 2 with another objective). `q4.R`: the error is `opal_engine_inputs_changed`, a plain read still works, and the call in the message builds a sound object |
+| F2 mark on the runtime | fixed | `k1.R`: `r[names(r)]`, `c(r)` and the old `opal_fit(data, obj, opt)` stop at the gate |
+| F3 `opal_inner_failed` on 0.2.0 | fixed | `g2.R`: output the same as on the base, class `simpleError` again |
+| F4 another contract | fixed | `q2.R`: a sealed v8 object gives "... (opal_model_contract_v8; this version of opal has opal_model_contract_v7)"; `strict = FALSE` warns and returns it, as a v5 object on 0.2.0; with `rebuild = TRUE` an error |
+| F5 test gaps | fixed | of my 17 unnoticed mistakes 13 are noticed now, among them all 11 that counted; left are `av` and `bc` (change nothing on v7), `bb` and `s23` (of no weight) |
+| Nit: advice in a circle | fixed | `p1.R`: "The engine of opal 0.2.0 cannot run this model, so opal_fit() has to wait for a later version of opal." |
+| Nit: row names in the identity | fixed | `d1.R`, `q2.R`, `q3.R`: one identity with and without row names, for each top table of the configuration |
+| Nit: kept hashes and `opal_clear_cache()` | fixed | noticed by the worker's test when I take the line out |
+
+### Trying to break the new code
+
+**`.opal_check_engine_inputs()`** (`q1.R`, `q1b.R`, `q4.R`, `q5.R`).
+
+* It refused no sound object. With an earlier signature all of these pass: the four imports (Opakapaka,
+  `opal_baseline`, `wcpo_bet`, `io_yft`, two of them with the pointer taken out of `legacy`); a built
+  object; after `opal_update()` of `control`, `phases` or `makeadfun_args`; a stored optimum, in memory and
+  through `opal_read(rebuild = TRUE)`; random effects with and without a stored optimum; priors under
+  `prior_mapped_only`; the legacy preset; everything fixed; one step; no length bins; a fleet "pêche";
+  `options(warn = 2)`, `scipen = 100`, `digits = 3`, `OutDec = ","`, `stringsAsFactors = TRUE`. An object
+  made under the collation of `en_US` (through ICU) passes under `LC_ALL=C`, with the same identity.
+* What it lets through. In each of the 38 numeric vectors of Opakapaka's inputs, starts and bounds I
+  changed the smallest element by 10%: 36 are refused, 2 pass (`constants$maturity`, an element that is
+  2.6e-34 of the vector's sum, and `priors$par1`, 1.2e-17). The objective is the same to 10 digits in both.
+  So the averaging of `all.equal()` hides only what is below 1e-12 of the sum of a vector; I found no case
+  where that matters. An element by element comparison would close it and is no longer.
+* **For part C.** The check compares `parameters`, `map`, `random` and `bounds` with those of the
+  configuration. An object whose start or map opal itself has changed (the internal function of design
+  section 4, for profiles, multistart and jitter) is therefore refused as soon as the signature differs,
+  with the advice to set up again, which is wrong for it (`q4.R`: a start of 700 for B0, sealed, and a map
+  with catchability held). Not reachable in B1. C has to say what is compared for such objects.
+* **For part B2.** The check is in `.opal_obj_make_runtime()`. A tape made by `.opal_make_tape()` alone, as
+  the phases and profiles do, is not checked (`q4.R`: tape made from a changed object, objective 3753.5).
+  Today every such path builds the object first, so nothing gets through; B2 should keep that true.
+* Cost when the signature differs: 0.05 s for Opakapaka and 0.6 s for `opal_baseline`, at every runtime.
+
+**The mark in `runtime$env`** (`q2.R`). Kept by `[`, `c()`, `modifyList()`, `unclass()`, replaced
+attributes, `unserialize(serialize())`, `retape()`, a copy of the environment, and a list of runtimes. A
+0.2.0 runtime built after a v7 one of the same configuration has no mark. A list without `env`, or with
+other names, is not seen, and each function I tried then stops with its own error (`opal_fit()`: "`obj`
+must be a fitted RTMB objective with `env`, `fn`, and `report`"). `list(list(runtime))` is not seen, as
+before. The mark does not disturb the tape.
+
+**`.opal_is_v7()` on a later contract** (`q2.R`). TRUE for v7, v8, v10, v70; FALSE for v6, "v07", "v7b",
+upper case, a trailing newline, NA, a vector of two. A sealed v8 object of v7's shape passes
+`validate_opal_obj()`, `print()`, `opal_update(control = )` and `opal_save()`, and stops at every runtime
+and at `opal_read()`; that is what a v5 object does on 0.2.0. One of another shape gives the contract
+message, also with `strict = FALSE`. A v7 object relabelled by hand says "Model state was modified
+directly", which is right.
+
+**Row names** (`q3.R`). Out of the identity for the eleven top tables that take row names; the engine's inputs do not carry
+them. Row names on `cfg$calendar` or on a table of `cfg$data` are an error of `opal_setup()` on both
+engines, as before. Row names changed by hand on a stored object pass and are saved; they change nothing.
+
+### Deliberate mistakes
+
+Same method as before; control 736 checks, 0 failed. The 17 old ones: above. 21 new ones in the new
+code: 16 noticed, 5 not.
+
+| Not noticed | What no test asks |
+|---|---|
+| `.opal_is_v7()` takes one digit only (`N9b`) | a contract v10 or later |
+| the check does not hold back the messages of setup (`N24`) | that a rebuild with an earlier signature is quiet but for the checksum warning |
+| the gate's advice is made for the first object, not for the new one (`N14`) | `opal_compare(<0.2.0 object>, <model only the new engine runs>)` |
+| the pattern of `.opal_is_v7()` without `^` and `$` (`N9`); a mark that needs `par` first (`N25`) | of no weight |
+
+Noticed: check switched off, inverted, or not called; tolerance 0.01; only, or all but, `engine_inputs`
+compared; a setup error taken for a pass; `.opal_is_v7()` exact again; no contract check in validation;
+the class on both engines; row names hashed; advice inverted; hashes not cleared; `opal_compare()` gating
+its first argument only; `opal_fit()` not gating `obj`; no message for bounds of random effects.
+
+### Is it the simplest that does the job?
+
+Mostly yes. The gate with one list, the mark, the row names and the class on v7 only are a line or two
+each. `.opal_check_engine_inputs()` reuses `.opal_model_from_inputs()`, the function that makes the
+object, so there is one place that says what the object holds of the inputs.
+
+Two remarks. `.opal_is_v7()` now means "contract v7 or later", so every branch for v7 also takes a v8
+object; it works, but the name misleads a reader, and the pattern is the least plain line of the file. A
+check of the contract at the start of `validate_opal_obj()` for an object whose model is named
+`"opal_engine"` would do the same with `.opal_is_v7()` exact. And the check compares more than the name
+says (starts, map, random set and bounds besides `engine_inputs`), which is what part C will meet.
+
+### Not checked this time
+
+R 4.5.3 on the new head (the worker reports 738 checks); the whole suite; the two set-up messages of U3
+and the rounding code in `R/engine-records.R` beyond one deliberate mistake (the other reviewer has the
+U points); the texts of the specifications.

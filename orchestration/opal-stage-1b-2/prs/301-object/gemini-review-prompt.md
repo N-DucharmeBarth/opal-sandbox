@@ -6,7 +6,7 @@ Setup (in a terminal):
   git checkout --detach 643c1c17
   git diff 96d9bf53...643c1c17     # the change
 Use R 4.6.2 (the version opal's CI and the sandbox use).
-Read the diff in full and the code around it, plus dev/DESIGN.md §2, 6, 7 and dev/ENGINE-SPEC.md sections 2, 3, 4 and 11. If R is available, run
+Read the diff in full and the code around it, plus dev/DESIGN.md sections 2, 6 and 7 and dev/ENGINE-SPEC.md sections 2, 3, 4 and 11. If R is available, run
   Rscript -e 'Sys.setenv(NOT_CRAN = "true"); devtools::test(filter = "object-v7|opal-gate|spec-301|opal-object|opal-setup|opal-compare|make-tape")'
 and reproduce any claim you make.
 

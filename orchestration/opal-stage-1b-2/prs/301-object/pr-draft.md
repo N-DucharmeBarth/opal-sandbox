@@ -42,7 +42,7 @@ On the new engine, the four bundled models have the objective of the 0.2.0 engin
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 48,993 checks in 182 files, 0 failures, 0 errors, 38 tests skipped (extended tests, tests that need opal 0.2.1, and one that needs #303).
+Whole suite with `NOT_CRAN=true`: 48,996 checks in 182 files, 0 failures, 0 errors, 38 tests skipped (extended tests, tests that need opal 0.2.1, and one that needs #303).
 
 Six files of tests (`test-spec-301-*.R`) were written from the specification before the code. Those that need a fit follow with the later parts. `test-object-v7.R` and `test-opal-gate.R` add, among others, that the bounds follow the order of the estimated values, that a tape with another map keeps the priors, that a kept hash is the one a new session finds, and that every refused function stops and names itself.
 

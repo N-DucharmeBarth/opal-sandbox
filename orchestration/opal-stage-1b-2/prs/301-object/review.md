@@ -205,3 +205,25 @@ same objective; an added element or a changed bound is the error; a plain read w
   "B0.*660"). The label test of `opal_compare()` compares only `dim` and class, which is enough for the mistake found.
 * `object-v7`, `opal-gate`, `spec-301-*`, `informing-checks`: 2,690 checks, `opal-setup`: 792, 0 failures. The whole suite was not run again.
 * What the notes leave for later (part D's set-up errors, repeated checksum warning) does not block: the default engine is not concerned.
+
+## Last check before the freeze (643c1c17)
+
+Library `/opt/lib301final2`; my own scripts again. Nothing blocks.
+
+* **V1, V2, V3 fixed.** A builder changed alone (`comp_obs * 1.1`) is now `opal_engine_inputs_changed`. `counts` and `weighted` of all three
+  likelihoods change the signature. Both messages come in the order of 0.2.0 on three models.
+* **Signature.** 234 functions and 17 tables or constants; no environment is reached. Of the functions in or named by the tables, only those for start
+  values, checks, derived values and residuals are left out; none of them makes the inputs or the objective. The same value in new sessions with other `digits`,
+  `OutDec`, `scipen`, `width`, `keep.source`, without JIT, with `LC_ALL=C`, after a fit, and when asked twice.
+* **`.opal_same_values()`: right for the case it was changed for.** With every `lgamma()` changed at random by one unit in the last place, `log_norm`
+  of the four models still passes, also with multinomial counts of up to 56,698 fish. In the inputs of the four models under both presets, what a change
+  can hide in the smallest numbers is without effect (maturity of 1e-13 to 2e-9 at the youngest ages, `log_norm` of 1e-8, catch to 1e-5 of its smallest value).
+  - W1 (small): the tolerance has no floor, so a vector whose values are *all* rounding of 0 is refused: `2e-16` against `0`, `c(1e-17, -3e-17)`
+    against `c(0, 0)`. None of the four models has one, but a model with one prior, or a parameter of length 1 that is 0 on the log scale, can.
+    `max(0.01, abs(a)[finite], abs(b)[finite])` would allow 1e-14 and cover it; a length-weight coefficient of 1e-8 would still be compared to 1e-6 of itself.
+* **Default engine.** The comparisons with 7e3bd0b7 and 60 random configurations are identical, but for `print(summary())`.
+  50 new random configurations: under the legacy preset the rounding text is the same on both engines, and the common messages have one order.
+* **Merge with #417.** Files of 2a8dac7d, written before `length_within_age` existed, read plainly, are refused for a rebuild, and can be made again from
+  `x$config`. The one text of #417 that B1 outdated (ENGINE-SPEC, "from #301 on") was corrected in e8f50b43. Nit: comments
+  "until #301" remain in six test files (`test-engine-walk.R:609`, `test-engine-inputs.R:316`, `helper-spec-300.R:777`, `test-spec-300-likelihoods.R:2447`,
+  `test-engine-objective.R:391`, `test-spec-299-engine.R:529`).

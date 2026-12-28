@@ -37,3 +37,5 @@ Neither reviewer found anything blocking; the default engine is unchanged. V = `
 | G1 objects that opal itself changed and sealed (profiles, jitter, multistart) | Part C: compare only what still follows from the configuration. In OPEN-ITEMS |
 | G2 a tape without an object is not checked | Part B2: look again when `opal_fit()` calls the tape builder. In OPEN-ITEMS |
 | Worker's question: one call that makes the object again from its own configuration and keeps `control`, `makeadfun_args`, `metadata` | Decided with B2; the user is asked if it becomes an exported function |
+
+Last check of 643c1c17 (`review.md`): nothing blocks. With Gemini's fixes: W1, a floor of 1e-14 in `.opal_same_values()` (`max(0.01, ...)`), so that a vector that is wholly rounding of 0 passes; and "until #301" in comments of six test files.

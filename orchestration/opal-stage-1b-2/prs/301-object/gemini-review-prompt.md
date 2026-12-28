@@ -3,8 +3,8 @@ You are an independent code reviewer for the R package opal (fisheries stock ass
 Setup (in a terminal):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-301b && cd opal-review-301b
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork tmp-301-object
-  git checkout --detach HEADSHA
-  git diff BASESHA...HEADSHA     # the change
+  git checkout --detach 643c1c17
+  git diff 96d9bf53...643c1c17     # the change
 Use R 4.6.2 (the version opal's CI and the sandbox use).
 Read the diff in full and the code around it, plus dev/DESIGN.md §2, 6, 7 and dev/ENGINE-SPEC.md sections 2, 3, 4 and 11. If R is available, run
   Rscript -e 'Sys.setenv(NOT_CRAN = "true"); devtools::test(filter = "object-v7|opal-gate|spec-301|opal-object|opal-setup|opal-compare|make-tape")'
@@ -18,6 +18,8 @@ Intended (report code that does not do this, not the decision itself):
 3. An object keeps the engine's inputs. When its signature differs from the installed engine's, the inputs are made again from its configuration and compared: a warning when they are the same, error `opal_engine_inputs_changed` when not. Reading without `rebuild = TRUE` still works.
 4. The signature covers the code that computes the model, so some changes of code that alter no result also give the warning.
 5. Whether an object belongs to the new engine is read from its contract; a runtime carries a mark in its environment.
+
+Known, no need to report: in the comparison of point 3, a vector that is wholly rounding of 0 (2e-16 against 0) counts as different; comments of six test files still say "until #301".
 
 Look for (examples, not a checklist):
 - any difference with the default engine before and after the branch;

@@ -6,12 +6,14 @@ Worktree `/home/user/opal-301b`, base `upstream/dev` 7e3bd0b7, pushed to the for
 
 | File | What |
 |---|---|
-| `R/opal-gate.R` (new) | names of the engines and contract, `.opal_is_v7()`, `.opal_engine_of()`, `.opal_data_of()`, the table `.opal_engine_functions`, `.opal_gate()`, the mark on a runtime |
+| `R/opal-gate.R` (new) | names of the engines and contract, `.opal_is_v7()`, `.opal_engine_of()`, `.opal_data_of()`, the table `.opal_engine_functions`, `.opal_gate(fn, objects)` (objects as one list), the mark on a runtime (in its `env`, so that copies keep it) |
 | `R/opal-object-v7.R` (new) | object from a setup, optimiser's bounds, identity, signature, tape, refusals of `opal_update()` |
 | `R/opal-setup.R` | `engine =`; the handlers that hold messages back moved, unchanged, to `.opal_engine_inputs_beside()`, used with `"0.2.0"` only |
 | `R/opal-object.R` | branches for v7; `.opal_obj_new()`, `.opal_obj_validate_growth()`, `.opal_b0_start()` and `.opal_build_finish()` cut out so that both engines share them |
 | `R/opal-io.R`, `R/opal-lifecycle.R`, `R/opal-fit.R`, `R/plot-meta.R` | save, read, update, metadata, calendar |
-| 23 other files of `R/` | a gate line in each refused export, reads of `$data` through `.opal_data_of()` |
+| 24 other files of `R/` | a gate line in each refused export, reads of `$data` through `.opal_data_of()` |
+| `R/engine-inputs.R`, `R/engine-walk.R` | comments only |
+| `R/engine-records.R` | the message on rounded Dirichlet-multinomial samples (after the reviews) |
 
 `rebuild_opal_object()` got the gate line only.
 
@@ -33,8 +35,8 @@ Worktree `/home/user/opal-301b`, base `upstream/dev` 7e3bd0b7, pushed to the for
   (attribute `problems`), and an object with one cannot be saved. `.opal_drop_nonportable()` takes it out of `legacy`,
   which the engine does not read. 0.2.0's `opal_obj()` already drops it from its data.
 * **`opal_inner_failed`.** The start check of a runtime with random effects had an error without a class. It now has
-  this class when the inner optimisation is the cause, on both engines, same text. `opal_read(rebuild = TRUE)` turns
-  it into `opal_read_inner_failed` for v7.
+  this class when the inner optimisation is the cause, for v7 only; on 0.2.0 it stays a plain error with the same text.
+  `opal_read(rebuild = TRUE)` turns it into `opal_read_inner_failed`.
 * **R9.** The tape uses the constants of the object as stored, whatever the map of the tape.
 
 ## Changes for `engine = "0.2.0"`
@@ -46,7 +48,11 @@ Setup, object, built object, objective, gradient and report of Opakapaka and `io
 * The message, the error and the line in `print()` for a model that 0.2.0 cannot run now name `engine = "event_walk"`,
   as the design says. **Three expectations in `test-engine-inputs.R` hold these texts word for word and were
   changed to the new ones**; the test now also builds that model on the new engine.
-* The class `opal_inner_failed` above.
+
+Compared with 7e3bd0b7 at 2a8dac7d as well: the 57 gated exports called without an argument, with `1`, with `NULL` and
+with a list; `opal_compare()` with eight pairs of odd labels (`f`, `fn`, `status`, `x`, empty, equal, ...); a start that is not finite and a
+failed inner optimisation: class, text, call, warnings and messages are the same (238 of 240 comparisons; the other two are the
+`print()` and `summary()` above).
 
 ## Hash and size (design 4)
 
@@ -169,6 +175,8 @@ The compression that is not put back after an error belongs to B2.
   not finite (on v7 it names the start of B0 only); texts of R8 and R9 on phases in ENGINE-SPEC.
 * B3: names of parameters from the engine's rows. `x$configuration$setup` of a v7 object has the plot tables, the start of B0 and
   no `sel_versions` (R48) or names record: everything else follows from `x$config`.
+* D: texts that a v7 user can meet and that say what fits 0.2.0 only: `init_from()`, `opal_fit()` and `opal_bias_adjust()` on wrong
+  arguments. The legacy preset's messages about 0.2.0's data list (`setup_dm_integerization`) go with that preset.
 * D: a model whose biology differs by partition sets up, and `opal_build()` stops with the internal text;
   `setup_spawning_youngest*` are not given; `opal_setup()` still asks for rows that only the 0.2.0 engine's inputs need (index terms, a
   weight sample out of use); the advice of `opal_read()` for refused `makeadfun_args` says `opal_obj(y$data, ...)`.
@@ -176,9 +184,42 @@ The compression that is not put back after an error belongs to B2.
 
 ## Doubts
 
-1. `opal_inner_failed` is new on the 0.2.0 engine too (class only). `opal_read()` needs to tell this cause from others. If 0.2.0's
-   errors must keep their class, it can be limited to v7.
+1. (Settled: `opal_inner_failed` is for v7 only.)
 2. The signature changes with any change to the text of a function the engine uses, comments excluded, so also with a rename or a
    new layout of code. During stage 1b, reading a v7 file from an earlier `dev` will therefore often warn. As today
    for `opal_model()`, but there are now about 100 functions.
 3. `opal_read(rebuild = TRUE)` of a changed file is an error without a class, as ruled (section 11, 10).
+
+## After the two reviews (on top of 78edb413)
+
+Rulings in `triage.md`. Commits: f96f94af tests first, dc52f6a7 gate, 9f98e4bc v7 objects, 695c8d6b two set-up messages, 982d4d13 texts, 090531c2 and
+6e48c542 corrections of the rounding message, last 2a8dac7d.
+
+* **F1.** `.opal_check_engine_inputs()` runs before any tape of a v7 object whose signature differs. It compares, to a relative
+  1e-12, `engine_inputs`, `parameters`, `map`, `random` and `bounds` with those made from `config` (`.opal_model_from_inputs()`, the
+  function that also makes the object). Phases are left out, because `opal_update()` can change them. Messages of
+  the set-up are not repeated.
+* **F4.** `.opal_is_v7()` is true for contract v7 and later, so an object of v8 meets the gate and the error that names both contracts,
+  never 0.2.0's code. The name is then a little narrow; its comment says so.
+* **`setup_dm_integerization` on the new engine.** 0.2.0's text is written from its data list. `.opal_engine_message_rounding()` makes the few fields it
+  reads from the engine's own samples, before and after rounding, so nothing of the adapter runs. Compared with the text of 0.2.0 on Opakapaka,
+  `opal_baseline` and `io_yft` with 18 sets each of caps, `var_adjust`, unused and unweighted fleets: 54 of 54 identical. Two differences
+  found on the way were corrected, each with a test: the order of length and weight, and the words on combining bins for a changed import. Only under the legacy preset: the default one does not round (R56).
+* **Left as it is.**
+  * The checksum warning can come more than once from one call: `opal_read()`, `opal_build()` and the tape each check, for v6 objects too, and
+    a single warning is more than one line.
+  * `opal_update()` has no early return for v7: the reset of build and fit at its end would then stand twice.
+  * The gate names the function that the user's function calls (`read_opal_fit()` says `validate_opal_fit()`).
+  * An added element `data` passes `validate_opal_obj()`; nothing can read it.
+
+### Checks
+
+* Whole suite at 2a8dac7d, `NOT_CRAN=true`: 180 files, 48,364 checks, 0 failures, 0 errors, 38 skipped. A first run at 982d4d13 had one failure, in
+  `spec-300-likelihoods` (`.opal_engine_observed()` no longer gave NULL for a sample rounded to 0); the code was corrected, not the test.
+* Extended tests of the files that have some (`OPAL_EXTENDED_TESTS=true`): 18 files, 7,690 checks, 0 failures, 0 errors, 9 skipped (no opal 0.2.1 library).
+* R 4.5.3: new test files at cc92b30a, 737 checks; the one error was a wrong expectation in a new test, corrected in 2a8dac7d and rerun:
+  738 checks, 0 failures. Same signature and identity as R 4.6.2; a file of 4.6.2 is rebuilt.
+* `R CMD check` without tests and vignettes at 6e48c542: the same 2 notes.
+* Deliberate errors: the reviewer's 64 and 16 for the new code, in the loaded namespace, `object-v7`, `opal-gate` and `spec-301-*`. All eleven that
+  the review names (`j`, `j2`, `k`, `n`, `o`, `o2`, `aw`, `w`, `s24`, `s15`, `ay`) are noticed. Three are not: `av` (changes nothing on v7), `bb` (a report that
+  is no list, which the new engine does not give), `s23` (only the trace that is printed). `bc` is noticed by `spec-338-catch`, `as` since cc92b30a.

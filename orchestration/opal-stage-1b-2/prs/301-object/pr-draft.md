@@ -5,10 +5,11 @@
 Second step of #301 (part B1). `opal_setup(cfg, engine = "event_walk")` sets a model up for the new engine, and `opal_obj()` makes an object of it that can be built, updated, saved and read. It cannot be fitted yet; that is the next part. The default stays `engine = "0.2.0"`.
 
 * The new object has the model contract `opal_model_contract_v7`. It holds the configuration (`x$config`) and the engine's inputs (`x$engine_inputs`) instead of `x$data`.
-* An exported function that does not work on such an object yet stops with an error of class `opal_engine_unsupported`, which says to use `engine = "0.2.0"`. One table in `R/opal-gate.R` lists every function that takes an object. A later pull request moves a function by changing its row.
+* An exported function that does not work on such an object yet stops with an error of class `opal_engine_unsupported`, which says to use `engine = "0.2.0"` when that engine can run the model. One table in `R/opal-gate.R` lists every function that takes an object. A later pull request moves a function by changing its row.
 * Inside the package, an object's data list is read in one place, `.opal_data_of()`, which stops on a new object. Read as `NULL`, it would lose warnings and give wrong names. A test looks for other reads.
 * `opal_update()` of `data`, `parameters`, `map`, `random`, `bounds`, `priors` or `lambdas` is an error on a new object, because its configuration would no longer describe the model. The error names the function to use on the configuration. `control`, `phases`, `makeadfun_args` and `metadata` can be changed.
-* An object records a checksum of the engine's code, forms included, and warns when read with another version of it.
+* An object records a checksum of the engine's code, forms included, and warns when read with another version of it. The configuration is the source: when the versions differ, the engine's inputs are made from it again and compared with the stored ones. If they differ, the model is not built, and the error (`opal_engine_inputs_changed`) says how to set it up again from `x$config`. Such an object can still be read.
+* `opal_setup()` gives two messages for the new engine too: bounds of random effects are not used, and rounding of Dirichlet-multinomial counts matters. The second is for the legacy preset only, because the default one does not round.
 
 `dev/ENGINE-SPEC.md`, `dev/CONFIG-SPEC.md` and `dev/DESIGN.md` say so, with *(proposed)* where you have not decided.
 
@@ -24,24 +25,28 @@ Goes under `# opal 0.2.9002 (development version)`:
 - [x] No change to model output
 - [ ] Changes model output (described above)
 
-With the default engine, the setup, the object, the objective, its gradient and the report of Opakapaka and `io_yft`, and a whole fit of Opakapaka, are identical to `dev`. Four things a user can see differ: `print(summary(x))` has a line that names the engine, `summary()` has an element `engine`, the texts for a model that the 0.2.0 engine cannot run name the new engine, and the error for a failed inner optimisation at the start has a class (`opal_inner_failed`).
+With the default engine, the setup, the object, the objective, its gradient and the report of Opakapaka and `io_yft`, and a whole fit of Opakapaka, are identical to `dev`. So are the errors and messages of wrong calls to the 57 functions with a gate, and the tables of `opal_compare()` with odd labels. What a user can see that differs, complete:
+
+* `opal_setup()` has the argument `engine`.
+* `print(summary(x))` has a line `Engine: 0.2.0 (opal_model_contract_v6)`, and `summary()` an element `engine`.
+* For a model that the 0.2.0 engine cannot run, three texts now say how to use the new engine: the message of `opal_setup()`, the line in the print of a setup, and the error of `opal_obj()`.
 
 On the new engine, the four bundled models have the objective of the 0.2.0 engine at the start (13 digits or more). For Opakapaka a test also compares it, and the gradient, at a second point.
 
 ## Checklist
 
 - [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that this branch does not cause)
-- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (three expectations in `test-engine-inputs.R` hold the texts named above)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (three expectations in `test-engine-inputs.R` hold the three texts named above)
 - [x] Backward compatibility considered, and any breaking change documented (objects and files of contract v6 work as before)
 - [x] Roxygen documentation regenerated if signatures changed
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 48,259 checks in 180 files, 0 failures, 0 errors, 38 tests skipped (extended tests, tests that need opal 0.2.1, and one that needs #303).
+Whole suite with `NOT_CRAN=true`: 48,364 checks in 180 files, 0 failures, 0 errors, 38 tests skipped (extended tests, tests that need opal 0.2.1, and one that needs #303).
 
 Six files of tests (`test-spec-301-*.R`) were written from the specification before the code. Those that need a fit follow with the later parts. `test-object-v7.R` and `test-opal-gate.R` add, among others, that the bounds follow the order of the estimated values, that a tape with another map keeps the priors, that a kept hash is the one a new session finds, and that every refused function stops and names itself.
 
-14 mistakes were made on purpose, such as a hash without the engine's inputs, a function without its gate, or bounds in the wrong order. The tests notice each; one, a function missing in the table, only after a test was added.
+About 90 mistakes were made on purpose, such as a hash without the engine's inputs, a function without its gate, or bounds in the wrong order. The tests notice all but three: one changes nothing on the new engine, one concerns a case that cannot occur there, and one only the printing of the optimiser's trace.
 
 R 4.5.3 reads a file written with R 4.6.2, rebuilds the model and finds the same checksums; the new test files pass there too.
 

@@ -138,3 +138,58 @@ about 4% longer (slower in all six pairs), which is small. `opal_baseline`, five
 
 Its claims that I checked hold: identical results on the four models, same number of operations
 (`io_yft`), times the same within noise apart from the possible 4% above, no NEWS entry needed.
+
+# Check of the fixes
+
+Head 12973921 against 5d734b1c, own builds; everything below was run unless it says "read". The
+other review's own findings (F1, F2, F8) are not judged here.
+
+**One new "should fix" (V1), which my first review missed. Nothing blocks this pull request.**
+
+**V1, should fix (at the latest before the new engine becomes the default). `not_run` refuses a
+model that `opal_setup()` makes today.** `R/engine-checks.R`, `quantities` in
+`.opal_engine_not_run()`. Input: Opakapaka with a `retention` version of the form `"none"`, which
+test C10 in `test-opal-setup.R` calls a no-op. Setup makes the model and the base's engine runs it.
+This engine stops with "does not run the quantity 'retention'", under both presets. The code was the
+same at 5d734b1c. No user sees it while models run on 0.2.0's engine; after the switch it would be
+an internal error. A quantity whose versions all have the form `"none"` asks for nothing: leave it out of
+the list, with a test. `retention` is the only later quantity for which setup takes this form.
+
+| Fix | Result |
+|---|---|
+| F3 | Done. A missing number and a missing table now stop, naming both tables. |
+| F4 | Done (read): the builder checks that every number covers every partition; the branch tests it with a mock. The engine still takes gaps (run). |
+| F5 | Done (read). R61 names the columns; R44 and DESIGN section 7 agree. See V2. |
+| F6 | Done: R60, the error, a test and 13.2 say "step and fraction". |
+| F7 | Done: `by_partition = TRUE` is now in `not_run`. Setup and the engine share one rule. |
+| F9, F10 | Done (read). |
+
+**V2, note. R61 has no name for a sum over some partitions**, such as females over all morphs. A
+sum has `partition` "all" and `sex` NA, so a table by sex would have two rows with one key. It can
+wait for #311, which makes the first such table.
+
+## Does a check refuse what `opal_setup()` makes today?
+
+I built a copy whose `opal_setup()` also makes the engine's tables and runs the check, under the
+model's own preset and the other one, and ran the 62 test files that use setup with it: 923 calls
+that made a model. The check refuses only V1's model. Ten more calls stop in the builder, not in the
+check: empty Dirichlet bins, and unequal priors on shared rows, which setup holds back on purpose
+until #301. The four bundled models pass under both presets.
+
+## Changed test inputs
+
+* `walk_model()` gets the `biology` and `selectivity` tables that its events already named. Its
+  curves are mocked, so no expected value depends on them.
+* `test-engine-length-within-age.R`: the test made fleet a's accumulators catch-weighted without
+  saying so in `form`. Now it does; no expected value changed.
+
+Both are right, and nothing is checked less.
+
+## Whole suite and results
+
+* All 175 files, each in its own process: 48,970 checks, 0 failures, 0 errors, 37 skipped, no crash.
+  The worker counted 48,966; I did not look for the four extra.
+* Identical to the base again: the four bundled models under both presets, and the `opal_setup()`
+  messages of twelve models.
+* 33 new random models with partitions against my own calculation: differences as in section (a).
+* Not repeated: extended tests, `R CMD check`, the deliberate mistakes, timing.

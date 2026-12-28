@@ -20,3 +20,11 @@ Nothing blocking in either. U = `review.md`, D = `review-design-and-break.md`. B
 **Not now:** D7 (cap per event: already open for 11b), D9 (wording of a message that setup never reaches now: 11a), D10 (follows from the rule; F4 keeps the builder from making it).
 
 **Rulings of mine, *(proposed)* for the project lead at the review of the pull request:** R59, R60, one set of weight bins per sample, partition columns: accepted as above. Time: tape of `io_yft` 1 to 4% slower, gradient equal, same operations: accepted; time the final head once more on a quiet machine.
+
+## Check of the fixes (12973921)
+
+Both reviewers: F1 to F10 done, nothing blocks. Whole suite by the reviewer: 48,970 checks, 0 failures.
+
+* **V1: fix before Gemini.** The engine refuses a model that setup makes: `retention` of form `"none"`, which does nothing. A quantity whose versions are all `"none"` is not listed in `not_run`. Look at the other entries of the list for the same mistake (a default or a "none" written out).
+* **V2: fix now, one line of text.** R61: a sum over some partitions has the name of their group in `partition` (e.g. "female"), so the key stays unique *(proposed)*.
+* Small, from the second review: the F1 message names the partitions when the set has no name; composition records without the column `partition_set`, and a set given as text, stop with an internal error.

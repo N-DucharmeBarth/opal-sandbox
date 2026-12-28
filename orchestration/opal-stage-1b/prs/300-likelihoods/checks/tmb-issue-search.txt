@@ -1,0 +1,12 @@
+## nb_walk models 15 with residuals 15 with an early stop 0 
+## pois_ricker models 15 with residuals 15 with an early stop 0 
+## pois_soft models 15 with residuals 15 with an early stop 0 
+## pois_logistic models 15 with residuals 15 with an early stop 0 
+## pois_quad models 15 with residuals 15 with an early stop 0 
+## sv models 15 with residuals 15 with an early stop 0 
+## norm_exp models 15 with residuals 15 with an early stop 0 
+## norm_sq models 15 with residuals 12 with an early stop 0 
+## norm_ricker models 15 with residuals 15 with an early stop 0 
+## theta_log models 15 with residuals 15 with an early stop 0 
+## t_walk models 15 with residuals 0 with an early stop 0 
+## cauchy_state models 15 with residuals 15 with an early stop 0 

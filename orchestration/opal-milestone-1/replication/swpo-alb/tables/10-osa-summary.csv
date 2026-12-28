@@ -1,0 +1,15 @@
+dataset,family,source,excluded,failures,n,sdnr,lower,upper,mean,mar
+CPUE LL_index,lognormal,exact conditional CDF,0,0,69,0.88256,0.755937,1.06054,0.0188017,0.655992
+CPUE TR_index,lognormal,exact conditional CDF,0,0,31,1.65116,1.31946,2.20707,0.117168,0.928882
+LF LL_DWFN_1c,multinomial,exact conditional CDF,883,0,1817,0.951879,0.921906,0.983881,0.118081,0.660174
+LF LL_DWFN_1d,multinomial,exact conditional CDF,1097,0,1353,0.964981,0.929943,1.00278,0.0673277,0.702428
+LF LL_PICT_1ab_6,multinomial,exact conditional CDF,371,0,1179,0.995244,0.956632,1.03713,0.086472,0.700046
+LF LL_AUNZ_1ab,multinomial,exact conditional CDF,222,0,428,0.934997,0.876275,1.00222,0.0423587,0.608421
+LF LL_DWFN_1cd,multinomial,exact conditional CDF,1695,0,405,1.00853,0.943531,1.08323,0.0102097,0.685232
+LF LL_PICT_1cd,multinomial,exact conditional CDF,556,0,144,0.99682,0.893465,1.12743,0.0790258,0.760362
+LF LL_AUNZ_1cd,multinomial,exact conditional CDF,655,0,695,0.87926,0.83534,0.928091,0.0757783,0.567581
+LF TR_1c,multinomial,exact conditional CDF,610,0,640,1.64525,1.55979,1.7407,0.104766,0.993735
+LF TR_1d,multinomial,exact conditional CDF,160,0,190,1.072,0.973961,1.19215,0.15427,0.674815
+LF DN_1cd,multinomial,exact conditional CDF,100,0,0,,,,,
+LF LL_index,multinomial,exact conditional CDF,2850,0,0,,,,,
+LF TR_index,multinomial,exact conditional CDF,706,0,544,0.963525,0.909472,1.02446,0.0185413,0.655966

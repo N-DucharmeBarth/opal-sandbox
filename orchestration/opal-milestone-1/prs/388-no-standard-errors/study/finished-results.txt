@@ -1,0 +1,39 @@
+opaka random, default                    grad   0.0011 | passes FALSE | dist  0.00013 | largest se    0.54 | worst at |g| 1e-3  0.0011, at 1e-2   0.011
+opaka random, default, start 1           grad    0.001 | passes FALSE | dist  4.7e-05 | largest se    0.54 | worst at |g| 1e-3  0.0011, at 1e-2   0.011
+opaka random, default, start 2           grad   0.0024 | passes FALSE | dist  8.3e-05 | largest se    0.54 | worst at |g| 1e-3  0.0011, at 1e-2   0.011
+opaka random, default, start 3           grad   0.0016 | passes FALSE | dist   0.0002 | largest se    0.54 | worst at |g| 1e-3  0.0011, at 1e-2   0.011
+opaka random, default, start 4           grad   0.0016 | passes FALSE | dist  9.7e-05 | largest se    0.54 | worst at |g| 1e-3  0.0011, at 1e-2   0.011
+opaka random, newton_steps 3             grad   0.0011 | passes FALSE | dist  0.00013 | largest se    0.54 | worst at |g| 1e-3  0.0011, at 1e-2   0.011
+opaka fixed, default                     grad   0.0058 | passes FALSE | dist  4.9e-05 | largest se    0.52 | worst at |g| 1e-3  0.0045, at 1e-2   0.045
+opaka random, gradient 0.9e-3, seed 1    grad  0.00084 | passes TRUE  | dist  0.00013 | largest se    0.54 | worst at |g| 1e-3  0.0011, at 1e-2   0.011
+opaka random, gradient 0.9e-3, seed 2    grad    0.002 | passes FALSE | dist  0.00013 | largest se    0.54 | worst at |g| 1e-3  0.0011, at 1e-2   0.011
+opaka random, gradient 0.9e-3, seed 3    grad    0.002 | passes FALSE | dist  0.00012 | largest se    0.54 | worst at |g| 1e-3  0.0011, at 1e-2   0.011
+opaka random, gradient 0.9e-3, seed 4    grad   0.0011 | passes FALSE | dist  0.00013 | largest se    0.54 | worst at |g| 1e-3  0.0011, at 1e-2   0.011
+opaka random, gradient 0.9e-3, seed 5    grad   0.0012 | passes FALSE | dist  0.00013 | largest se    0.54 | worst at |g| 1e-3  0.0011, at 1e-2   0.011
+opaka fixed, gradient 0.9e-3, seed 1     grad   0.0009 | passes TRUE  | dist    4e-06 | largest se    0.52 | worst at |g| 1e-3  0.0045, at 1e-2   0.045
+opaka fixed, gradient 0.9e-3, seed 2     grad   0.0009 | passes TRUE  | dist  3.2e-06 | largest se    0.52 | worst at |g| 1e-3  0.0045, at 1e-2   0.045
+opaka fixed, gradient 0.9e-3, seed 3     grad   0.0009 | passes TRUE  | dist  3.3e-06 | largest se    0.52 | worst at |g| 1e-3  0.0045, at 1e-2   0.045
+opaka fixed, gradient 0.9e-3, seed 4     grad   0.0009 | passes TRUE  | dist  3.5e-06 | largest se    0.52 | worst at |g| 1e-3  0.0045, at 1e-2   0.045
+opaka fixed, gradient 0.9e-3, seed 5     grad   0.0009 | passes TRUE  | dist  1.1e-05 | largest se    0.52 | worst at |g| 1e-3  0.0045, at 1e-2   0.045
+epo-bet-opal-fits O1                     grad  3.1e-11 | passes TRUE  | dist  2.3e-13 | largest se     1.1 | worst at |g| 1e-3  0.0065, at 1e-2   0.065
+epo-bet-opal-fits O2                     grad      0.2 | passes FALSE | not PD (no se at any threshold)
+io-yft-workflow-fit object               grad  1.1e-11 | passes TRUE  | dist  2.8e-13 | largest se     1.9 | worst at |g| 1e-3  0.0065, at 1e-2   0.065
+npo-bsh-opal-fits O1                     grad   0.0016 | passes FALSE | dist    7e-05 | largest se    0.46 | worst at |g| 1e-3  0.0012, at 1e-2   0.012
+npo-bsh-opal-fits O2                     grad    0.024 | passes FALSE | not PD (no se at any threshold)
+npo-swo-opal-fits-sexavg O1              grad  9.6e-13 | passes TRUE  | dist  1.1e-14 | largest se    0.79 | worst at |g| 1e-3  0.0029, at 1e-2   0.029
+npo-swo-opal-fits-sexavg O2              grad   0.0095 | passes FALSE | not PD (no se at any threshold)
+npo-swo-opal-fits-sexavg O2b             grad  6.4e-11 | passes TRUE  | dist  5.9e-12 | largest se      31 | worst at |g| 1e-3   0.032, at 1e-2    0.32
+npo-swo-opal-fits-sexavg O1-noLF         grad  4.1e-10 | passes TRUE  | dist    9e-11 | largest se     1.1 | worst at |g| 1e-3  0.0028, at 1e-2   0.028
+npo-swo-opal-fits-sexavg O1-noS6         grad    6e-13 | passes TRUE  | dist  5.7e-15 | largest se    0.77 | worst at |g| 1e-3  0.0029, at 1e-2   0.029
+npo-swo-opal-fits-sexavg D               grad    1e-12 | passes TRUE  | dist  2.1e-14 | largest se       2 | worst at |g| 1e-3  0.0039, at 1e-2   0.039
+npo-swo-opal-fits O1                     grad  7.1e-12 | passes TRUE  | dist  1.3e-14 | largest se    0.51 | worst at |g| 1e-3  0.0031, at 1e-2   0.031
+npo-swo-opal-fits O2                     grad  0.00042 | passes FALSE | not PD (no se at any threshold)
+npo-swo-opal-fits O2b                    grad  2.9e-09 | passes TRUE  | dist  1.5e-10 | largest se     1.2 | worst at |g| 1e-3  0.0033, at 1e-2   0.033
+npo-swo-opal-fits O1-noLF                grad  2.8e-10 | passes TRUE  | dist  3.7e-11 | largest se    0.86 | worst at |g| 1e-3  0.0025, at 1e-2   0.025
+npo-swo-opal-fits O1-noS6                grad  1.2e-11 | passes TRUE  | dist    2e-14 | largest se     0.5 | worst at |g| 1e-3   0.003, at 1e-2    0.03
+npo-swo-opal-fits D                      grad  1.7e-11 | passes TRUE  | dist  2.2e-14 | largest se     1.2 | worst at |g| 1e-3  0.0032, at 1e-2   0.032
+swpo-alb-opal-fits O1                    grad   0.0011 | passes FALSE | dist  0.00012 | largest se    0.63 | worst at |g| 1e-3   0.003, at 1e-2    0.03
+swpo-alb-opal-fits O1-mid                grad  0.00031 | passes TRUE  | dist  7.8e-05 | largest se    0.64 | worst at |g| 1e-3  0.0028, at 1e-2   0.028
+opaka_quickstart_fit                     grad  1.2e-11 | passes TRUE  | dist  4.7e-14 | largest se    0.52 | worst at |g| 1e-3  0.0045, at 1e-2   0.045
+assessment_example                       grad  8.7e-05 | passes TRUE  | dist  2.5e-05 | largest se    0.29 | worst at |g| 1e-3 0.00029, at 1e-2  0.0029
+io_yft_age_sf_fit                        grad  8.2e-12 | passes TRUE  | dist  1.3e-12 | largest se       2 | worst at |g| 1e-3  0.0064, at 1e-2   0.064

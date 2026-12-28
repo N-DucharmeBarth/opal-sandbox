@@ -1,0 +1,46 @@
+[1] 1878.652
+attr(,"logarithm")
+[1] TRUE
+newton counter 1 
+residuals 330 n 6 support 0 3 observed 2 1 0 0 0 0 far 0 
+walk       s   17.6 evals   35 newton steps    94
+support    s   20.4 evals   30 newton steps   129
+reversed   s   16.4 evals   30 newton steps   104
+ends       s   17.1 evals   18 newton steps    79
+largest difference in Fx 8.385181e-12 8.387402e-12 load 3.07 
+residuals 1 n 5 support 0 6 observed 0 0 0 0 0 far 0 
+walk       s   12.2 evals   32 newton steps    11
+support    s   12.8 evals   40 newton steps    11
+reversed   s   12.6 evals   40 newton steps    11
+ends       s   11.1 evals   15 newton steps    11
+largest difference in Fx 7.949197e-14 7.949197e-14 load 3.34 
+residuals 381 n 6 support 0 33 observed 5 4 4 12 10 16 far 0 
+walk       s   55.1 evals  200 newton steps   763
+support    s   92.3 evals  210 newton steps  1279
+reversed   s   68.8 evals  210 newton steps  1166
+ends       s   17.1 evals   18 newton steps   115
+largest difference in Fx 1.588722e-10 1.588811e-10 load 3.16 
+residuals 667 n 3 support 0 68 observed 28 29 29 far 0 
+walk       s   60.5 evals  240 newton steps   944
+support    s  102.3 evals  210 newton steps  1503
+reversed   s   99.3 evals  210 newton steps  1277
+ends       s   14.9 evals    9 newton steps    63
+largest difference in Fx 4.833678e-10 4.833742e-10 load 3.01 
+residuals 759 n 1 support 52 193 observed 134 far 0 
+walk       s   57.7 evals  202 newton steps   804
+support    s   70.1 evals  143 newton steps   888
+reversed   s   69.6 evals  143 newton steps   888
+ends       s   12.8 evals    3 newton steps    21
+largest difference in Fx 1.278807e-07 1.278807e-07 load 3.13 
+residuals 970 n 1 support 11 103 observed 60 far 0 
+walk       s   39.8 evals  109 newton steps   431
+support    s   47.0 evals   94 newton steps   545
+reversed   s   53.2 evals   94 newton steps   545
+ends       s   13.5 evals    3 newton steps    21
+largest difference in Fx 1.258268e-09 1.258268e-09 load 3.01 
+residuals 51 n 7 support 0 20 observed 1 2 4 4 4 4 9 far 0 
+walk       s   34.8 evals  156 newton steps   448
+support    s   60.8 evals  154 newton steps   906
+reversed   s   54.3 evals  154 newton steps   658
+ends       s   21.1 evals   21 newton steps   123
+largest difference in Fx 1.058595e-09 3.356523e-10 load 3.26 

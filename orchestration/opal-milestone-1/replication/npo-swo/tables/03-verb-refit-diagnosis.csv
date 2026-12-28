@@ -1,4 +1,4 @@
 variant,objective,max_gradient,n_at_bounds,check_passes,seconds,B0
-"C verb default start, verb default bounds",2444.30343876507,0.0115312282019622,2,FALSE,3.078,80257.8971390957
-"B verb default start, stored-fit bounds",2444.28382110491,0.951462132781434,3,FALSE,3.009,80310.5823985382
-"A stored estimates as start, stored-fit bounds",2442.68716268419,1.6193405367141,4,FALSE,2.278,80713.8071942176
+"C verb default start, verb default bounds",2444.30343876507,0.0115312282019622,2,FALSE,3.898,80257.8971390957
+"B verb default start, stored-fit bounds",2444.28382110491,0.951462132781434,3,FALSE,4.524,80310.5823985382
+"A stored estimates as start, stored-fit bounds",2442.68716268419,1.6193405367141,4,FALSE,4.467,80713.8071942176

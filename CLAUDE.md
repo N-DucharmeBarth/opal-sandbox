@@ -70,7 +70,7 @@ project root with `this.path::this.proj()`, so they still work from anywhere.
 
 | Repository | Claude sessions |
 | --- | --- |
-| `N-DucharmeBarth-NOAA/opal` ("upstream") | read only: clone, fetch, `gh api` GET (issues, PRs, runs, artifacts) |
+| `N-DucharmeBarth-NOAA/opal` ("upstream") | read only: clone, fetch; `gh api` GET (issues, PRs, runs, artifacts) only in a session that has upstream as its source: `orchestration/opal-milestone-1/ci-reader.md` |
 | `N-DucharmeBarth/opal` (the user's fork, "fork") | push (`add_repo` N-DucharmeBarth/opal, push) |
 | `N-DucharmeBarth/opal-sandbox` (this repository) | push |
 
@@ -84,17 +84,16 @@ to upstream; a session's cannot, whatever `list_repos` reports.
 `dev/DESIGN.md` in opal (goals, target architecture, invariants,
 forward-compatibility checklist, roadmap; merged, so read it from opal's
 `dev`; the copy in `opal-patches/design-doc/` is refreshed at each wave's
-end, last on 2026-12-22 from `dev` 2156b98). The stage 1a specification is opal's `dev/CONFIG-SPEC.md` (#251); the
-stage 1b one will be `dev/ENGINE-SPEC.md` (#296). Plans are checked against §2, 6, 7,
+end, last on 2026-12-28 from `dev` 07db2d71). The stage 1a specification is opal's `dev/CONFIG-SPEC.md` (#251), the
+stage 1b one `dev/ENGINE-SPEC.md` (#296). Plans are checked against §2, 6, 7,
 workers read §5-7, reviewers report design questions against §2, 6, 7, 8
-(`opal-patches/ORCHESTRATION.md` §4a).
+(`opal-patches/ORCHESTRATION.md`, "From issue to merge").
 
 ### Orchestrating several sessions
 
 Before starting a multi-PR batch, read `opal-patches/ORCHESTRATION.md`: one
 session per PR, few and final messages, NEWS entries in the PR drafts, small
-models for the CI reader. It is the token-efficient version of the fit
-roadmap's workflow.
+models for the CI reader, one owner for each PR.
 
 ### Fork workflow (default)
 
@@ -200,7 +199,7 @@ studies and `tests/testthat/` the tests of the shared code, which
   the series applies to a clean checkout of the base.
 * `orchestration/<job>/`: plan (`README.md`), `STATUS.md`, issue drafts and
   per-PR notes, drafts and reviews of each orchestrated job (layout in
-  `opal-patches/ORCHESTRATION.md` §1); jobs before 2026-12-10 kept theirs
+  `opal-patches/ORCHESTRATION.md`, "Files are the memory"); jobs before 2026-12-10 kept theirs
   under `opal-patches/<topic>/`.
 * `opal-patches/fit-roadmap/`: the fork-workflow plan for opal #181-#195
   (`README.md`), its status board (`STATUS.md`) and per-PR notes and drafts

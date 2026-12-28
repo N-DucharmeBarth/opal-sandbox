@@ -1,2 +1,2 @@
 fit,n_par,objective_start,objective_stored,objective_refit,objective_diff,max_gradient_refit,newton_steps,max_abs_par_diff,check_passes,check_status,positive_hessian,seconds
-F1_C2,310,14920.5695040351,14406.5848091557,14406.5848091557,0,1.13084628466931e-11,2,0,TRUE,"",TRUE,107.153
+F1_C2,310,14920.5695040351,14406.5848091557,14406.5848091557,1.81898940354586e-12,1.14505713938451e-11,2,8.88178419700125e-16,TRUE,"",TRUE,147.964

@@ -1,0 +1,13 @@
+--- a/R/proto-catch.R
++++ b/R/proto-catch.R
+@@ -177,6 +177,10 @@
+ .opal_proto_cap_scalar_age <- function(ctx, hrate_a, eps = 0.001) {
+   if (!identical(ctx$proto$catch, "pope_cap_scalar_age")) return(NULL)
+   hmax <- max(hrate_a)
++  if (identical(getOption("opal.proto.cap_form"), "reciprocal")) {
++    hlim <- 1 - eps * log(2)
++    return(1 / (1 + eps * logspace_add(0, (hmax / hlim - 1) / eps)))
++  }
+   excess <- eps * logspace_add(log1p(1) - (1 - hmax) / eps, 0)
+   1 - excess / (hmax + 1e-12)
+ }

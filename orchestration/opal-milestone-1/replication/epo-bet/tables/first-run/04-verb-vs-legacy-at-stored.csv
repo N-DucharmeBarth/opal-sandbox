@@ -1,0 +1,7 @@
+item,value
+"objective, verb-built",6169.81798002
+"objective, legacy",6169.81797994
+difference,8.23e-08
+n estimated parameters (verb / legacy),262 / 262
+max |parameter difference| (sorted vectors),3.55e-15
+max |gradient difference| (sorted; max gradient),0.000358 (0.199)

@@ -1,30 +1,64 @@
-# #320 replication: summary across case studies (2026-12-19)
+# #320 replication: does stage 1a replicate the case studies? (final run, 2026-12-24)
 
-opal upstream `dev` 12864ad3 (0.2.3 plus stage 1a). One report per case study, each on its own sandbox branch `claude/opal-milestone-1-320-<case-study>`, folder `orchestration/opal-milestone-1/replication/<case-study>/` (scripts, tables, figures). Brief: `replication/brief.md`; scope comment on #320 (seasons within a step out of scope, user decision 2026-12-18).
+**Yes, for every stored fit stage 1a can express, and no number, name or message was found to be wrong.** The fits it cannot express are known gaps, each with a stage and, mostly, an issue.
 
-## Result
+opal upstream `dev` 59bd47ab, R 4.6.2. Every replication script of the first run (12864ad3) ran **unchanged**, and every objective, estimate, derived series, simulated refit and OSA value is the same. The only differences are intended changes: outputs are named (#348), OSA marks only rows with a residual as included (#349), and one wrong setup message is gone. One report per case study in `<case-study>/report.md`.
 
-Every stored opal fit that stage 1a can express replicates exactly through the new interface. Every fit it cannot express is a listed gap with the stage that adds it. No replication needed a workaround.
+| Case study | Replicates | How far | Not expressible yet |
+| --- | --- | --- | --- |
+| IO yellowfin (quarterly, 2 stored fits) | yes, both | identical inputs, objective and gradient; refit; verb-built C2 equals C2 term by term | nothing |
+| North Pacific swordfish (12 fits) | O2, O2b, both sex treatments | identical; verb build equal at the stored estimates (2.5e-12), its own refit 1.6 higher (a local minimum) | O1 family: fixed selectivity at age (stage 5, #308); D: four seasons within a step (stage 6, #308) |
+| EPO bigeye (quarterly, 2 fits) | O2 | identical; verb build equal to 8e-8 | O1: fixed selectivity at age (stage 5, #308) |
+| South Pacific albacore (15 fits) | no stored fit; an annual variant exactly | 1.33 units in the verb build from a units dependence of `lf_addtocomp` (#352) | 11 fits: seasons within a step (stage 6); 4: quarterly steps with annual recruitment (stage 7); O1 family also fixed selectivity (stage 5) |
+| Simulation studies | no opal fits | the studies' removal and observation timing match opal's | Pope mid-step, Baranov, mid-step biology (stages 5, 6, 10) |
 
-| Case study | Stored fits | Legacy round trip | Refit through `opal_setup()` | Verb-built configuration | OSA, simulated refit | Gaps |
-| --- | --- | --- | --- | --- | --- | --- |
-| io-yft (`f5e15f6`) | C2, `io_yft_age_sf_fit` | identical (inputs, objective, gradient) | stored optimum (diff 0 / 4e-12; derived <= 2e-13); check passes | C2: every likelihood term equal | yes / yes (internal level) | growth K multipliers, bias ramp rows by hand (1b, draft 28); one selectivity prior via an internal function |
-| npo-swo (`0749fa4`) | 12 | O2, O2b (both sexes) identical; `min_age = 0` kept, objective unchanged | identical to legacy; O2b passes, O2 fails as stored (4 bounds) | B7 equal at stored estimates (2.5e-12); its own refit 1.6 higher from the default start (local minimum; bounds 0.02) | yes / yes | O1 family: S6 fixed external selectivity (stage 5); D, D-sexavg: seasons (out of scope) |
-| epo-bet (`c3b94a9`) | O1, O2 | O2 identical | identical to legacy to the last digit from both stored starts (6169.818 jitter, 6180.923 default: the model's ridge); check fails as stored | equal at stored estimates (8e-8); needs a `growth_age_offset` row and a +0.25 yr age-0 shift (handover finding 7) | yes / yes | O1: fixed external selectivity (stage 5) |
-| swpo-alb (`661982f`) | 15 | none in scope; annual M3 variant (optional, not stored) exact | annual variant identical | 1.33 units in the compositions: `lf_addtocomp` added in number units (#352) | yes / yes | 11 seasons (out of scope); 4 quarterly steps with annual recruitment (stage 7); O1 family also fixed external selectivity (stage 5) |
-| simulations (`6017730`) | none (studies use their own RTMB model) | n/a | n/a | n/a | n/a | sim conventions match C2 to 1.6e-6 SSB once the bias correction matches (sims' -sigma^2/2 vs C2's ramp: up to 20% SSB); Pope mid-step (stage 6), Baranov (stage 10), mid-step biology (5-6) |
+## What it cannot express, and where it comes
 
-## Issues found
+| Missing | Stage or issue |
+| --- | --- |
+| Seasons within a step (annual ages, seasonal catch) | stage 6; import in #308 |
+| Selectivity fixed at age; time blocks | stage 5; #308 |
+| Annual recruitment in quarterly steps | stage 7 |
+| An age-0 first class | #360 |
+| Annual rows (no month) with an October model year | stage 1b, #298 |
+| Simulation through the interface | #363 |
+| Age-specific K through `biology()`, `share` in `parameter_values()` and other short forms | #381 |
+| Growth given as length and SD at age | no issue: `issue-draft-empirical-growth.md` |
 
-* #349: `opal_osa()` marks bins with no residual `include = TRUE` (io-yft).
-* #352: `lf_addtocomp` is added in number units, so the composition likelihood depends on the catch units (swpo-alb). Documented in #347; fix in stage 1b.
-* Sandbox only: `mfcl_to_opal()` dropped array dimensions at `n_season = 1` (fix `a2e296a` on the swpo-alb branch, needs a sandbox PR); the epo-bet converter stores the month within the quarter where the interface reads a calendar month (converter note; objective unaffected).
+## What is awkward
 
-## Frictions met (already routed)
+Gone since the first run: outputs by engine position (#348), a stored object without its configuration (#348), quarterly compositions with annual steps and non-finite starts that did not explain themselves (#347), rows addressed by step instead of year (`years =`), wrong setup messages (#347).
 
-#347 (non-finite start, several samples per step, wrong setup messages, `years =`), #348 (fit outputs by engine position), handover findings 7 (age-0 first class) and 8 (no interface-level simulation), the data-derived default start reaching a local minimum (npo-swo), and opal's default bias adjustment of 1 on imported models that used none (swpo-alb: 14340 vs 5785 until set).
+Still there:
 
-## Open for the milestone close
+* **A fit with no standard errors says nothing** (EPO bigeye, all 262 `NA`, Hessian not positive definite). Draft `issue-draft-silent-na-se.md`.
+* **Plots of real models**: up to 169 composition panels with no way to choose; one y scale in `plot_cpue()`. Draft `issue-draft-plot-arguments.md`.
+* An estimated selectivity location off the length grid is silent; `unused_3` slot names appear in an error. Draft `issue-draft-selectivity-messages.md`.
+* Catchability is the centred value; the usual q comes from `opal_catchability()` (#302).
+* One value and one slot per `parameter_values()` call, `initial_f` for every fishery, `biology()` without units, `summary()` printing priors that are off (#381 covers most).
+* A verb build from another platform differs by default where that platform differs: bias adjustment 1 (albacore 14340 against 5785), a local minimum from the data-derived start (swordfish; #381 asks for the advice).
 
-* The milestone's closing devlog entry summarises this (acceptance of #320).
-* #320 can close when the user accepts this summary; the seasonal and stage 5/7 gaps are listed, not worked around (invariant 12).
+## Second pass after #379 (`dev` abd9c282, 2026-12-24)
+
+Every replication script was rerun unchanged on `dev` with #379 and the credit PR (#396). Stored-fit replications are unchanged. One verb-built number moved, by intent.
+
+| Where | What changed |
+| --- | --- |
+| Albacore verb build (`03b`) | fixing the last 3 recruitment deviations now sets their bias adjustment to 0, and says so. Refit 5783.15 -> 5782.05; at the legacy estimates with opal's defaults 14340.40 -> 14311.77 (`swpo-alb/tables/03-verb-bias0-at-legacy-estimates.csv`). With both adjustments at 0 (`03d`): 5783.73, as before |
+| Albacore and swordfish verb builds | `parameter_values(estimate = TRUE)` on initial deviations now says their adjustment became 1; `init =` on a parameter with a default prior says the prior moved |
+| IO yellowfin article model (`03-verb-built.R`, messages shown) | `init_from()` now says the fit's `log_lf_tau` values are not carried over (multinomial compositions do not use them) |
+| Fits and objectives elsewhere | unchanged: the moved priors have lambda 0 in the albacore build and the swordfish objective is the same 2444.303 |
+
+**Does setup or a verb now say that the albacore recruitment deviations were adjusted?** Partly. The verbs say what they change (3 deviations to 0, the initial ones to 1). Neither says that the estimated recruitment deviations keep the default adjustment of 1, which is what moves the legacy estimates to 14312 (against 5785): `opal_setup()` gives only the units and defaults messages, because `opal_bias_adjust()` cannot be applied to this model. So the warning of the first final run stands for a user porting a fit that had no adjustment.
+
+The new messages read correctly (counts, indices, the printed calls' values). One observation: the swordfish verb build prints 34 default-prior messages of about 300 characters each, one per `parameter_values()` call, which hides the two bias messages.
+
+The article renders, shows no new message, and its two test files (extended) and the setup catalogue test pass. The two small differences in the albacore perturbed-refit tables (an unconverged start) also appear with the old `dev`, so they are run-to-run noise and those tables were left as they were.
+
+## For the project lead
+
+* #320 can close on this summary once the article PR (branch `320-article-named-outputs`) is merged.
+* Four issue drafts to post or drop: silent `NA` standard errors, plot arguments, selectivity messages, empirical growth.
+* New fact for the IO yellowfin data: 69 composition samples are in quarters with no catch, so C2 and the article's models compare them with a flat composition. The new warning says so; whether the data are right is a question about the data.
+
+The first run's summary is in the git history of this file.

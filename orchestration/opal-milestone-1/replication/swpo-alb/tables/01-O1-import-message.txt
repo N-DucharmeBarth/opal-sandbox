@@ -1,0 +1,2 @@
+O1 (n_season = 4):
+opal_from_legacy(): fixed selectivity at age (`sel_fa_external`) is not imported in this version.

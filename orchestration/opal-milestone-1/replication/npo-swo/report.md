@@ -1,5 +1,27 @@
 # #320: npo-swo (North Pacific swordfish B7) through the stage 1a interface
 
+## Final run (2026-12-24)
+
+Date 2026-12-24. opal `dev` 59bd47ab, private library, R 4.6.2. The scripts in `scripts/` ran **unchanged**: no interface change since 12864ad3 broke one. The first run's tables are in `first-run/` subfolders; the new ones are at the old paths. By-name outputs: `../named-outputs.R` (tables `10-*`).
+
+**Result: replicates, as in the first run.** O2 and O2b (both sex treatments) identical; O1 and D are the same gaps.
+
+| Figure | First run | Final run |
+|---|---|---|
+| Legacy round trip, four fits | identical | identical |
+| Refit O2b objective, B0, depletion | 2442.687, 80,714, 0.3047 | the same |
+| Verb-built at the stored estimates, difference | 2.5e-12 | the same |
+| Verb-built refit objective, bounds | 2444.303, 2 | the same |
+| Simulated refit, OSA values | as below | the same; dataset names are now fleet names |
+
+**By name** (verb-built fit, against SS3): recruitment deviation years align with SS3's (correlation 0.955 at lag 0, below 0.32 at every other lag; the fixed last year has no row). Selectivity peaks are near SS3's (`10-selectivity-vs-ss3.csv`; largest difference F3, 191 against 166 cm). Catchability ratios to SS3 (`10-q-vs-ss3.csv`) are 0.99-1.11 for S3, S4, S6, S7, 0.92 S2, 0.84 S2_1994_97 and 0.73 S1; the verb model is not SS3's B7 to the digit, and index-to-fleet names are right. `F1_1994_97:descending_width` (near 2000 cm) has no standard error. Ages are labelled one high in the verb build (#360). `B0` has no unit (the fecundity is user-given).
+
+**Messages:** width beyond the grid span, S6 peak outside the grid, grid ending below mean length + 2 SD, and the defaults message are each true. No bias-adjustment message, correctly (the SS3 ramp is set).
+
+---
+
+The first run (2026-12-18, opal 12864ad3) follows as it was written.
+
 Worker report, 2026-12-18. Base: opal upstream `dev` 12864ad3 (0.2.3), installed in a private library; R 4.6.2.
 Scripts in `scripts/` (`01`, `02`, `03a`-`03d`), tables in `tables/`, one figure in `figures/`.
 Stored fits: `case-studies/npo-swo/vignettes/data/npo-swo-opal-fits{,-sexavg}.rds`, 12 fits, all contract v6 (no refit needed).

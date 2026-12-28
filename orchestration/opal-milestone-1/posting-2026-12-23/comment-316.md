@@ -1,0 +1,1 @@
+From the audit of recorded follow-ups (2026-12-23): the parameters that belong to a data component (composition theta, extra index SD and so on) are still listed by hand in `opal_setup()`'s rule for unused data (CONFIG-SPEC section 9 says "for later"). One list, read by the rule, in the way of the form registry (#297).

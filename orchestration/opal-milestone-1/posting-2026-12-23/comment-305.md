@@ -1,0 +1,1 @@
+From the audit of recorded follow-ups (2026-12-23), two points of #297 for forms with a variable number of values: **which options a form requires** (a spline without knots should stop at setup), and **their default priors** (the default preset gives none, so a spline would arrive without). To settle in this issue.

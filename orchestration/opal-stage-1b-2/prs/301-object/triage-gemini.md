@@ -26,3 +26,10 @@ With these: W1 (the floor in `.opal_same_values()`, see `triage.md`) and the com
 * The worker's own way for finding 5 (`.opal_drop_readr()` instead of `.opal_sanitize_tables()`, which reorders attributes): accepted, with the reason given.
 * Observed bins narrower than the model's: 0.2.0 warns, the new engine does not. No wrong number, the sharing by width is the same: into `issue-draft-03-setup-gaps.md` (point 6), not into this pull request.
 * To check: the usual reviewer, the difference 643c1c17 to cc06414a.
+
+## Check of the fixes (usual reviewer, 680575d5): nothing blocks
+
+* **X1, fix:** the advice of the gate may cost a second or two, not minutes: stop at the first object that 0.2.0 cannot run, try at most one adapter per different configuration, and at most three in all. If some were not tried, the advice does not promise that 0.2.0 runs them.
+* **X2, fix:** a runtime of a model that only the new engine runs gets advice that holds. A runtime has no configuration, so the sentence can be conditional ("if the 0.2.0 engine can run this model") or leave the advice out.
+* **X3, fix now:** the class of a table (base, tibble, readr) is left out of the identity, as with 0.2.0. Before any release stores such objects it costs nothing. The type and values of columns stay in.
+* Tibble list columns: no change; a message lost from both engines: other tests check each message by itself.

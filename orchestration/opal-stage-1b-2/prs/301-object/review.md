@@ -227,3 +227,69 @@ Library `/opt/lib301final2`; my own scripts again. Nothing blocks.
   `x$config`. The one text of #417 that B1 outdated (ENGINE-SPEC, "from #301 on") was corrected in e8f50b43. Nit: comments
   "until #301" remain in six test files (`test-engine-walk.R:609`, `test-engine-inputs.R:316`, `helper-spec-300.R:777`, `test-spec-300-likelihoods.R:2447`,
   `test-engine-objective.R:391`, `test-spec-299-engine.R:529`).
+
+# Check of the fixes after Gemini
+
+`git diff 643c1c17 680575d5`, run with the installed library of cc06414a. "Ran" unless it says "read".
+The whole suite is the coordinator's. **Nothing blocks. Two small "should fix" (X1, X2), one point to
+decide (X3), notes.**
+
+## Findings
+
+**X1, should fix. The gate can take minutes to say no.** `R/opal-gate.R`, `.opal_gate_text()`. It
+tries 0.2.0's adapter on every new object in the list, and does not stop at the first one that
+0.2.0 cannot run. Input: `opal_baseline` with a changed `n_cap`. `opal_fit(x)` takes 2.2 s to stop,
+`opal_compare()` of five such objects 17 s, so about 3 minutes for a grid of 50. Stop at the first
+refusal, and try only the first few, or each distinct configuration once.
+
+**X2, should fix. For the runtime of a model that only the new engine runs, the advice does not work.**
+Input: a model without length bins, `get_bounds(opal_rtmb(x))`. The text says to use
+`engine = "0.2.0"`, which cannot run it; `opal_fit(x)` on the object itself is right. A runtime has no
+configuration to try. Say "if that engine can run the model" there, or keep the answer in the runtime's mark.
+
+**X3, to decide. Tables of another class give another identity.** `.opal_identity_config()`. With all
+tables but the calendar as tibbles, or as from readr, the new engine's inputs, objective and messages are
+the same as with base tables, but the identity is not. Tibble and readr agree with each other. With
+0.2.0 all three have one identity. The class changes no model, unlike the order of rows (D1),
+which was kept on purpose. Taking the class off for the hash is one line. Latest in B2, where identities
+decide what can be compared.
+
+**Notes**
+* A new object in a list column of a data frame or tibble is not found, by design. `opal_compare()` then
+  says "`m` is not an opal_obj", so no result comes out. The sentence "somewhere in a list" in the
+  draft is a little wide.
+* Lists nested about 4,300 deep stop with R's stack error, also with only 0.2.0 objects in them; 300 deep
+  works. No real case.
+* An object whose `config` is no list gives "$ operator is invalid" instead of the gate's error. Damaged
+  objects only.
+* `config_format` Inf is reported as "format NA", as before. Harmless.
+
+## By point
+
+1. **The two warnings.** 500 random models under the legacy preset: 2 to 4 fleets, annual and quarterly
+   steps, length samples, and weight samples on the model's bins (120 models) or their own, catch missing or 0, size
+   limits by fleet, `use`, lambda 0, small samples under the multinomial and the Dirichlet-multinomial.
+   Ids and texts of both engines are identical in all, so samples, fleets, counts and shares are too;
+   none came twice with either engine (truncation once for lengths and once for weights).
+   `test-engine-messages.R` notices a lost, changed or doubled warning, a wrong total or count, one
+   given under the default preset too, and a lost message on rounding, empty bins or the size range (10
+   of 12 mistakes made on purpose). It misses samples with lambda 0 in the truncation text, which
+   `test-object-v7.R` checks (read), and a message lost from both engines, which it cannot see.
+2. **The gate.** Finds new objects in classed lists, `tibble::lst()`, nested lists and as a later
+   argument; `read_opal_fit()` names itself. Environments are not entered. Search: 0.1 s for 10,000 fits
+   of 0.2.0, 0.8 s for 5 million numbers, 2.9 s for 200,000 small nested lists. Advice: right but for X2.
+3. **`.opal_drop_readr()`.** Leaves an import and odd values (dates, versions, functions, NULL) exactly
+   as they are. A setup and its object hold the same configuration, and it can be saved and read. The
+   same object as from base tables: numbers yes, identity no (X3).
+4. **`.opal_same_values()`.** The floor means that differences up to 1e-14 count as rounding. In the
+   inputs of the four bundled models, vectors with values below 1e-10 have a largest value of 1 or more,
+   so the floor hides nothing there.
+5. **Default engine.** 18 models under both presets against `dev` 96d9bf53: messages, inputs and
+   configuration are identical, but for the known text that names the new engine. For six of them also
+   the objective, gradient, report and identity. So are the diagnosis of a start that is not finite and
+   the error of `read_opal_fit()`.
+6. **`pr-draft.md`.** True where I checked it, and the list of what a user can see is complete. Not checked:
+   the counts of the suite and of the deliberate mistakes, and R 4.5.3. After X1 and X2 no text has to change.
+
+Changed tests: nothing is checked less. The limits in `test-spec-301-settings.R` are now absolute, and what
+its old title claimed is noted for part B2.

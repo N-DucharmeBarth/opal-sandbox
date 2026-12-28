@@ -15,3 +15,9 @@
 6. Anything the user should know that nobody asked.
 
 Report only. Small scripts in `orchestration/opal-engine-design-check/prototypes/06-selectivity-by-sex/` if they are worth keeping, with a README of one page. Write the review to `review-selectivity-idea.md` beside this file: the answer in five lines first, plain words.
+
+## Decided (user, 2026-12-28)
+
+> Sure, we can make my idea the default but have an option where a user can specify selectivity at length differently for different partitions (sex or growth morph). I think it should be more general than just sex.
+
+So option (b), for partitions of any kind. Building: `brief.md`. Permanent home: DESIGN 5.5 and its decision log, ENGINE-SPEC 3 and 6, CONFIG-SPEC, with that pull request; until then the devlog.

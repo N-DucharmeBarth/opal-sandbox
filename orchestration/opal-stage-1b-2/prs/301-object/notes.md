@@ -245,7 +245,7 @@ a87aeed5 and f2556b7f, then `upstream/dev` 96d9bf53 (with #417) merged in 2c2753
 ## After Gemini's review (on top of 643c1c17)
 
 Rulings in `triage-gemini.md`. All findings reproduced first. Commits 342d80a0 (gate: 1, 3, 4), 08dd0d7c (2), ff080141 (9, comments), 4f73c5c1
-(5 to 8, D3, W1) and @LAST@.
+(5 to 8, D3, W1) and 680575d5 (two tests).
 
 * **1, 3, 4.** `.opal_find_new_engine()` collects the new objects and runtimes in any list, at any depth; opal's own objects and tables are closed,
   environments are never asked. The advice looks at all of them. Whether 0.2.0 can run a model is found by running its adapter, quietly, only for the text of the
@@ -289,4 +289,11 @@ import again. Suggested: an issue for a message with an id that names the fleets
 
 ### Checks
 
-@CHECKS@
+* Whole suite at 4f73c5c1, `NOT_CRAN=true`: 183 files, 49,144 checks, 0 failures, 0 errors, 38 skipped. After it only two tests grew (680575d5); their files were rerun.
+* Extended tests at 4f73c5c1: 18 files, 7,715 checks, 0 failures, 0 errors, 9 skipped (no opal 0.2.1 library).
+* R 4.5.3 at 680575d5: `object-v7`, `opal-gate`, `engine-messages`, `spec-301-*`: 932 checks, 0 failures, 1 skipped (#303). Same signature and identity as R 4.6.2.
+* `R CMD check` without tests and vignettes: the same 2 notes.
+* Default engine against `dev` 96d9bf53: Opakapaka and `io_yft` (setup, objects, objective, gradient, report, one fit) identical but for `updated_at`; of 248 calls 246 the same, the
+  other two are the known `print()` and `summary()`. New: `opal_setup()` on the 1,447 recorded configurations gives the same messages, errors and results but for the
+  text that names the new engine (40). (25 more had another hash only because they hold a pointer or a function; compared by value they are equal.)
+* Deliberate errors in the new code: 29 of 29 noticed, two of them (a gate whose try-out is not quiet, samples with lambda 0) only after a test was added.

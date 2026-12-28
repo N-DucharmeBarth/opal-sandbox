@@ -20,3 +20,9 @@ I ran 1, 2, 3 (two of its cases), 4, 5, 7.1 and the first design question at 643
 | D3 | question | Making the inputs again skips the checks of `opal_setup()`. **Fix the part that can mislead**: a `config_format` newer than the installed opal knows stops there, with the text of `setup_config_format`. The other checks are intended to be skipped: the inputs are what is compared. |
 
 With these: W1 (the floor in `.opal_same_values()`, see `triage.md`) and the comments "until #301" in six test files (`review.md`).
+
+## After the fixes (680575d5, with dev 07db2d71 merged: **cc06414a**, frozen)
+
+* The worker's own way for finding 5 (`.opal_drop_readr()` instead of `.opal_sanitize_tables()`, which reorders attributes): accepted, with the reason given.
+* Observed bins narrower than the model's: 0.2.0 warns, the new engine does not. No wrong number, the sharing by width is the same: into `issue-draft-03-setup-gaps.md` (point 6), not into this pull request.
+* To check: the usual reviewer, the difference 643c1c17 to cc06414a.

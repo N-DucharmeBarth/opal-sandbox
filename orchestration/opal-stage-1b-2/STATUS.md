@@ -128,3 +128,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-28: `301-curves-by-partition` at **3f263d40** (frozen, contains dev 07db2d71): V1, V2 fixed; whole suite 49,095 checks, 0 failures. **Gemini prompt given to the user.** Running beside it: extended tests, and the reviewer runs all of setup's models through the engine once more.
 * 2026-12-28: usual reviewer on 3f263d40: 958 models of the test files, none refused; nothing left to fix. With Gemini's fixes: a clear message for the reserved distribution `dirichlet_multinomial_linear`.
 * 2026-12-28: extended tests on 3f263d40: 18 files, 7,715 checks, 0 failures, 9 skipped (need opal 0.2.1). Waiting for Gemini on this part, and for the worker on #301 B1.
+* 2026-12-28: #301 B1: Gemini's findings fixed; head **cc06414a** (with dev 07db2d71) frozen on `tmp-301-object`. The usual reviewer checks the fixes; then branch `301-object`, `open-pr.sh 301b`, the user opens it.

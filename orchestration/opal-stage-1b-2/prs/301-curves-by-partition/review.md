@@ -193,3 +193,19 @@ Both are right, and nothing is checked less.
   messages of twelve models.
 * 33 new random models with partitions against my own calculation: differences as in section (a).
 * Not repeated: extended tests, `R CMD check`, the deliberate mistakes, timing.
+
+## Last check, head 3f263d40 (V1 and V2)
+
+* **V1 is fixed.** The same run as above at this head (62 test files, 34,256 checks, 0 failures): 958
+  calls of `opal_setup()` that made a model, each under both presets. The engine's check refuses none.
+  There are more calls than before because the branch has new tests. The same ten calls stop in the
+  builder, on errors that setup holds back on purpose until #301.
+* **Diff 12973921 to e677d8d9, read: nothing wrong found.** The new entries (forms of a later stage,
+  reserved components, `initial_depletion`) follow the lists that setup itself uses. Tried in
+  addition: recruitment deviations of a group that has every partition are refused by setup and by
+  the engine.
+* **V2 is settled:** a sum over some partitions has the name of their group.
+* **Note, no change needed.** The reserved distribution `"dirichlet_multinomial_linear"` is not in
+  `not_run`. The engine stops on it, but with an unclear message ("'arg' must be NULL or a character
+  vector"). Setup refuses it first.
+* The merge commit 3f263d40 adds only `dev/DESIGN.md` and the table of test times to e677d8d9.

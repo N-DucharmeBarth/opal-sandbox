@@ -132,8 +132,8 @@ given); the default `year = x$data$n_year` of `opal_msy()` (the gate comes first
 * From the specification, unchanged: `engine` (7), `object` (8), `update` (1 to 3), `save` (all but the second), `gate` (the
   one that lists the exports), `settings` (the third). All pass. One is skipped by its own condition: "the table of outputs is
   hashed apart" needs another `outputs` table, which does not set up before #303; an own test covers the hash.
-  `settings` 3 gives four testthat warnings, "Unused arguments (scale = 1)" (`expect_equal()` of the third edition has no
-  `scale`; the comparison is then relative, as in all files of that author). Not changed.
+  `settings` 3 now compares each number in absolute terms (it gave four warnings, "Unused arguments (scale = 1)").
+  **For B2:** that the compression cannot be switched off (section 5, R8) is in none of its checks.
 * Left out, with the part they need:
   * B2: `update` 4 and 5, `save` 2, `settings` 1 and 2; files `fit`, `order` (its last test B3), `phases-profile` (profiles C), `check`.
   * B3: `estimates`. C: `grid`, `mcmc`, `gate` (the other seven). D: `messages`.
@@ -171,8 +171,7 @@ The compression that is not put back after an error belongs to B2.
 
 ## Not done, by part
 
-* B2: compression of the random-effect Hessian and `TMB` in Imports; terms of the objective in the message of a start that is
-  not finite (on v7 it names the start of B0 only); texts of R8 and R9 on phases in ENGINE-SPEC.
+* B2: compression of the random-effect Hessian and `TMB` in Imports; texts of R8 and R9 on phases in ENGINE-SPEC.
 * B3: names of parameters from the engine's rows. `x$configuration$setup` of a v7 object has the plot tables, the start of B0 and
   no `sel_versions` (R48) or names record: everything else follows from `x$config`.
 * D: texts that a v7 user can meet and that say what fits 0.2.0 only: `init_from()`, `opal_fit()` and `opal_bias_adjust()` on wrong
@@ -180,7 +179,7 @@ The compression that is not put back after an error belongs to B2.
 * D: the message for a fleet with selectivity at length in a model with weight at age only (R58, ENGINE-SPEC 5, came with #417).
 * D: a model whose biology differs by partition sets up, and `opal_build()` stops with the internal text;
   `setup_spawning_youngest*` are not given; `opal_setup()` still asks for rows that only the 0.2.0 engine's inputs need (index terms, a
-  weight sample out of use); the advice of `opal_read()` for refused `makeadfun_args` says `opal_obj(y$data, ...)`.
+  weight sample out of use).
 * `gate` of D's messages: no test reads the messages for calls that v7 refuses.
 
 ## Doubts
@@ -210,7 +209,6 @@ Rulings in `triage.md`. Commits: f96f94af tests first, dc52f6a7 gate, 9f98e4bc v
   * The checksum warning can come more than once from one call: `opal_read()`, `opal_build()` and the tape each check, for v6 objects too, and
     a single warning is more than one line.
   * `opal_update()` has no early return for v7: the reset of build and fit at its end would then stand twice.
-  * The gate names the function that the user's function calls (`read_opal_fit()` says `validate_opal_fit()`).
   * An added element `data` passes `validate_opal_obj()`; nothing can read it.
 
 ### Checks
@@ -236,10 +234,59 @@ a87aeed5 and f2556b7f, then `upstream/dev` 96d9bf53 (with #417) merged in 2c2753
 * **V3.** `.opal_engine_inputs()` gives the message on bounds of random effects itself, before that on rounding. With the 0.2.0 engine it is held back.
 * **G3.** `.opal_same_values()`: each number by itself, to 1e-12 times the largest of its vector (corrected by the orchestrator in 643c1c17: rounding of 0 differs between computers); NA, NaN, Inf and -Inf only as themselves; everything that is no double
   (integers, factors, text) and all attributes exactly. The reviewer's 38 changed vectors of Opakapaka are all refused (36 before), and all
-  objects that they found sound still pass, the four imports among them. A 0 that another computer makes 1e-20 would be refused; not seen.
+  objects that they found sound still pass, the four imports among them. Since Gemini's review the largest counts as at least 0.01, so a vector that is all rounding of 0 is the same too (W1).
 * **G4.** Tests for a contract v10, for a check that is quiet, and for the advice when a 0.2.0 object comes first.
 * Deliberate errors in the new code: 9 of 9 noticed (one, `all.equal()` put back, only after a test was added).
 * Checks at 2c275395 (after it only a sentence of ENGINE-SPEC changed, e8f50b43): whole suite 182 files, 48,993 checks, 0 failures, 0 errors, 38 skipped.
   R 4.5.3: 781 checks of the new test files, 0 failures; signature and identity as in R 4.6.2, also in a new session and with `LC_ALL=C`.
   `R CMD check` without tests: the same 2 notes. Default engine against `dev` 96d9bf53: identical but for `updated_at`; of 244 calls and outputs 242
   are the same, the other two are the known `print()` and `summary()`. The extended tests were not run again.
+
+## After Gemini's review (on top of 643c1c17)
+
+Rulings in `triage-gemini.md`. All findings reproduced first. Commits 342d80a0 (gate: 1, 3, 4), 08dd0d7c (2), ff080141 (9, comments), 4f73c5c1
+(5 to 8, D3, W1) and @LAST@.
+
+* **1, 3, 4.** `.opal_find_new_engine()` collects the new objects and runtimes in any list, at any depth; opal's own objects and tables are closed,
+  environments are never asked. The advice looks at all of them. Whether 0.2.0 can run a model is found by running its adapter, quietly, only for the text of the
+  error (0.1 s for Opakapaka, some seconds for `opal_baseline`).
+* **2.** The two warnings come from the texts of 0.2.0, whose functions were split into "find" and "write": the new engine finds the samples in its own
+  records. They are raised while its inputs are made (phase "inputs"); 0.2.0's `composition_no_catch` has the phase "diagnostics" in `setup$messages`.
+  With `engine = "0.2.0"` both are held back, also for a model that only the new engine runs, where setup said nothing of them before.
+* **5.** Not with `.opal_sanitize_tables()`: it changes the order of the attributes of every table, and an import then no longer knows its
+  unchanged compositions by their hash (found by the comparison below: another text on rounding). `.opal_drop_readr()` touches only the tables concerned. Only with the new
+  engine, so the setup for 0.2.0 is as before.
+* **D3.** `setup_config_format` stops there, with the text of `opal_setup()`.
+
+### The messages of both engines
+
+Compared, id by id and text by text: every configuration that any test file which sets a model up gives to `opal_setup()`
+(recorded during a run of the tests; 1,447 different ones, the four bundled models among them), each under both presets.
+`test-engine-messages.R` keeps this for 18 models, with the table of the reasons; a difference without a row fails, and a row that no model needs too.
+
+| Message | Only with | Preset | Why |
+|---|---|---|---|
+| `setup_legacy_recomputed` | 0.2.0 | both | Says which of the stored inputs of an import are made again; the new engine uses none |
+| `setup_new_engine_only` | 0.2.0 | both | Names the new engine as the way out |
+| `composition_no_catch`, `setup_truncate_tails`, `setup_dm_integerization` | 0.2.0 | default | The new engine does not do this under the default preset (R18, #380, R56); 0.2.0 does it under both |
+| `setup_composition_snapshot` | new | default | What the new engine does instead of the flat composition |
+| `setup_composition_outside` | new | both | A fleet and type without any fish in its size range; 0.2.0 has no message |
+| `setup_dirichlet_empty` | new | both | New advice (#300); 0.2.0's messages stay as they are |
+| warning without id, "LF/WF scheme n has observed bins narrower than ..." | 0.2.0 | both | **A gap.** The new engine shares the fish predicted in a model bin among narrower bins by width as well, and does not say so. See below |
+| errors `setup_dirichlet_zero`, `setup_share_conflict` | new | default | Held back for 0.2.0, which runs these models (#300, R57) |
+| error `setup_bins` (no weight grid) | 0.2.0 | legacy | Only 0.2.0 needs that grid |
+
+* Where one engine stops with an error, the messages of its later checks (`setup_bias_adjustment`, `setup_bins_grid_short`, `setup_defaults`) come from the other only.
+* `composition_no_catch` differs for 7 configurations of `test-informing-checks.R`: imports whose stored fields were damaged on purpose. 0.2.0 reads these
+  fields, the new engine the tables. For one more, 0.2.0 cannot run the model.
+* **Finding 11.** Of the two messages that are held back without a condition no model loses one: `setup_legacy_random_bounds` is the same on both
+  engines in all configurations, and so is `setup_dm_integerization` under the legacy preset. For a model that 0.2.0 cannot run, `opal_setup()` with that engine gives neither,
+  as before; it names the new engine, which gives them.
+
+**Open: narrow bins.** 42 of the 1,447 configurations, among them those of the `io_yft` articles (weight samples), have the warning on 0.2.0 only. Not added:
+its text numbers the schemes of 0.2.0's data and has no id, and `opal_baseline` (weights) would get it on the new engine but not on 0.2.0, which does not prepare an
+import again. Suggested: an issue for a message with an id that names the fleets, on the new engine.
+
+### Checks
+
+@CHECKS@

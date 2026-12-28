@@ -8,8 +8,6 @@ One list, so that nothing depends on a session's memory. Gone through line by li
 
 | Item | Done when |
 | --- | --- |
-| PR 423, rule for baseline refreshes (the build check taken out: user, 2026-12-27) | merged |
-| PR 424 (`300-test-times`): five shorter tests, NEWS entry of #300 (first 1b session) | merged |
 | `_test-times.csv` from a `dev` run after that | in `dev` |
 | Copy of DESIGN, sandbox pull request, fork branches, devlog | see `CLOSE-OUT.md` |
 

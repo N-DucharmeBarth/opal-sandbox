@@ -1326,3 +1326,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-28 00:34Z Sandbox pull request in work: worker branches compared file by file (only one notes file was missing, added; nine large result files stay on their branches); main and the 0.2.4 records merged into this branch; the first 1b session's records follow at its close.
 - 2026-12-28 02:14Z USER merged 420, 421, 422 (second 1b session's): dev 7e3bd0b7, fork synced; 423 and 424 merge without conflict.
 - 2026-12-28 02:24Z PRs 423 (18744a6a; 46857, 0 failed) and 424 (151a2887; 46877, 0 failed; coverage 47578, 94.12%): every check read, green, clean. Suite adjusted about 3420 s with 424 against 3847 s without. Merge commands to the user.
+- 2026-12-28 03:08Z USER merged 423 and 424: dev ae560b07, fork synced. Left: test-time table from the run of this tip, wave end of the first 1b session, DESIGN copy, sandbox pull request, branches, devlog.

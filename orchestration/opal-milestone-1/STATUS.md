@@ -1323,3 +1323,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-27 21:19Z 300-test-times: five of the seven tests shorter (tests 6 and 7 stay long: the reviewer's deliberate errors), three files 779 to 415 s there; ready about 22:50Z.
 - 2026-12-27 22:47Z 300-test-times 151a2887 ready (47715 extended, 0 failed; five tests, 300 s less; NEWS of #300): diff and text read here; command to the user (open-pr.sh test-times).
 - 2026-12-28 00:31Z USER DECISION: PR 423 keeps only the rule for refreshes; build timing with #301. Branch now 18744a6a on dev c71174c9, CONTRIBUTING only; edit-pr-423.sh for title and text. USER opened PR 424 (300-test-times, 151a2887).
+- 2026-12-28 00:34Z Sandbox pull request in work: worker branches compared file by file (only one notes file was missing, added; nine large result files stay on their branches); main and the 0.2.4 records merged into this branch; the first 1b session's records follow at its close.

@@ -31,7 +31,7 @@ Neither reviewer found anything blocking; the default engine is unchanged. V = `
 | V1 a change of the input builder alone is not noticed | Fix: `.opal_engine_inputs()` becomes a root of the signature. A corrected builder must not leave a stored object on the old inputs in silence. The price is a warning (0.05 to 0.6 s for the check) more often |
 | V2 `counts`, `weighted` not in the signature | Add, or say in `notes.md` why not |
 | V3 order of the two messages | As 0.2.0 if it is a line or two; else leave |
-| G3 `all.equal()` averages over a vector | Compare element by element, relative to each element, 1e-12 |
+| G3 `all.equal()` averages over a vector | Compare element by element. **Corrected:** not relative to each element, as first ruled, but 1e-12 times the largest of its vector. Three of the four bundled models hold prior locations like 1.7e-16, the rounding of 0, which another computer can give as 0: a sound object would have been refused (643c1c17) |
 | G4 three test gaps | Close |
 | G design: `.opal_is_v7()` is "v7 or later" | Leave; its comment says so |
 | G1 objects that opal itself changed and sealed (profiles, jitter, multistart) | Part C: compare only what still follows from the configuration. In OPEN-ITEMS |

@@ -177,6 +177,7 @@ The compression that is not put back after an error belongs to B2.
   no `sel_versions` (R48) or names record: everything else follows from `x$config`.
 * D: texts that a v7 user can meet and that say what fits 0.2.0 only: `init_from()`, `opal_fit()` and `opal_bias_adjust()` on wrong
   arguments. The legacy preset's messages about 0.2.0's data list (`setup_dm_integerization`) go with that preset.
+* D: the message for a fleet with selectivity at length in a model with weight at age only (R58, ENGINE-SPEC 5, came with #417).
 * D: a model whose biology differs by partition sets up, and `opal_build()` stops with the internal text;
   `setup_spawning_youngest*` are not given; `opal_setup()` still asks for rows that only the 0.2.0 engine's inputs need (index terms, a
   weight sample out of use); the advice of `opal_read()` for refused `makeadfun_args` says `opal_obj(y$data, ...)`.
@@ -223,3 +224,22 @@ Rulings in `triage.md`. Commits: f96f94af tests first, dc52f6a7 gate, 9f98e4bc v
 * Deliberate errors: the reviewer's 64 and 16 for the new code, in the loaded namespace, `object-v7`, `opal-gate` and `spec-301-*`. All eleven that
   the review names (`j`, `j2`, `k`, `n`, `o`, `o2`, `aw`, `w`, `s24`, `s15`, `ay`) are noticed. Three are not: `av` (changes nothing on v7), `bb` (a report that
   is no list, which the new engine does not give), `s23` (only the trace that is printed). `bc` is noticed by `spec-338-catch`, `as` since cc92b30a.
+
+## After the check of the fixes (on top of 2a8dac7d)
+
+a87aeed5 and f2556b7f, then `upstream/dev` 96d9bf53 (with #417) merged in 2c275395, without a conflict.
+
+* **V1, V2.** The signature starts from `.opal_engine_inputs()` and `.opal_model_from_inputs()` as well, and has the values of the tables
+  that the code reads (`.opal_parameter_spec`, units, order of events, `counts` and `weighted` of the likelihoods, ...; 17 of them), without
+  functions in them. A corrected table is thus noticed like corrected code. 234 functions. 0.10 s once per session (0.05 before).
+  Price: an edit of a message of the builder also changes it.
+* **V3.** `.opal_engine_inputs()` gives the message on bounds of random effects itself, before that on rounding. With the 0.2.0 engine it is held back.
+* **G3.** `.opal_same_values()`: each number by itself, to 1e-12 times the largest of its vector (corrected by the orchestrator in 643c1c17: rounding of 0 differs between computers); NA, NaN, Inf and -Inf only as themselves; everything that is no double
+  (integers, factors, text) and all attributes exactly. The reviewer's 38 changed vectors of Opakapaka are all refused (36 before), and all
+  objects that they found sound still pass, the four imports among them. A 0 that another computer makes 1e-20 would be refused; not seen.
+* **G4.** Tests for a contract v10, for a check that is quiet, and for the advice when a 0.2.0 object comes first.
+* Deliberate errors in the new code: 9 of 9 noticed (one, `all.equal()` put back, only after a test was added).
+* Checks at 2c275395 (after it only a sentence of ENGINE-SPEC changed, e8f50b43): whole suite 182 files, 48,993 checks, 0 failures, 0 errors, 38 skipped.
+  R 4.5.3: 781 checks of the new test files, 0 failures; signature and identity as in R 4.6.2, also in a new session and with `LC_ALL=C`.
+  `R CMD check` without tests: the same 2 notes. Default engine against `dev` 96d9bf53: identical but for `updated_at`; of 244 calls and outputs 242
+  are the same, the other two are the known `print()` and `summary()`. The extended tests were not run again.

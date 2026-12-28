@@ -145,3 +145,53 @@ a configuration can ask), `mut.R`, `mut2.R`, `mut3.R` with `mut.out`, `mut2.out`
 (mistakes on purpose), `stored.R` (object stored by B1). My worktree of the head,
 `/tmp/claude-0/s/001378285473/scratchpad/design-check/wt-p`, is still registered in the
 repository of `/home/user/opal-301p`; the tests of `mut*.R` are read from it.
+
+## Check of the fixes
+
+Head 12973921 against 5d734b1c, for F1, F2, F3, F4 and F8 of `triage.md`. My own install
+(`/tmp/claude-0/s/001378285473/scratchpad/design-check/libf`). Report only. All of the
+following ran; scripts `break1f.R`, `break2f.R`, `same2.R`, `mutf.R` beside the others.
+
+**All five are fixed, and I found no way past the new checks and no sound model that
+they refuse.**
+
+| Fix | What I ran | Result |
+|---|---|---|
+| F1 | Fleet a on the big morph, a sample of the small morph, also through a copy of the set under another name, through the object builder and through the residuals; in the 12-partition model a sample of the southern fleet that covers the north | Stops each time: "a composition sample covers the partitions ..., none of which its fleet ... fishes" |
+| F1, sound | A sample of females where the fleet takes the big morph only; in the 12-partition model samples of one sex of which the fleet's area holds half | Run; within 1.1e-8 of my own prediction |
+| F2 | A set with partition 5, 0, -1, 4.5, NA, one partition twice, an empty set; `partition_set` NA or 99 in `selectivity`, `biology`, `composition_records`, `settlement`; no `partition_sets`; the same with one partition | Stops each time with an internal error that names the table |
+| F3 | A removal, index record, snapshot accumulator, composition record or event that names a number with no row, or NA; no table `selectivity`; no table `biology`; with one partition, a fleet with no row | Stops each time: "`removals` names `selectivity` 2, which has no row" and the like. The last one gave an objective of 2e7 before |
+| F4 | The builder made to drop a row (one function replaced); the five models K1 to K5 and the 12-partition model built as they are | The first stops ("partition 1 has no row of `selectivity` 1"); the others build. The engine still takes hand-made gaps. R59 says that from 11b a gap is right only outside the fleet's area |
+| F8 | The three mistakes that the partition tests missed | All three now fail a test of `test-engine-partitions.R` |
+
+Further:
+
+* **Sound models.** Recruits of a step to one morph only; rows of the tables in another
+  order and other numbers; samples of a fleet in years without its catch, with one, four
+  and twelve partitions, default preset (snapshots) and legacy preset (24 catch-weighted
+  accumulators, three of them without a removal, a fleet per area): all run, the catch
+  is the data.
+* **As ruled, not a finding:** under the legacy preset a sample in a year without the
+  fleet's catch runs whatever set it names (R18: the accumulator stays 0), so a wrong set
+  there is not seen. The same sample in a year with catch stops.
+* **Numbers.** K1 to K5 against my prototype engine as before: identical, terms within
+  1.3e-16. Samples of a sex and weight samples within 1.4e-8, both `tails`.
+* **Today's models against the base 96d9bf53:** Opakapaka, io_yft, opal_baseline and
+  wcpo_bet, both presets: `identical()` in all 56 comparisons (objective, gradient, both at
+  moved parameters, terms, walk, expected proportions). wcpo_bet at its bundled
+  parameters has too small a stock for its catch (objective 3.8e25 and 1.3e56, penalties);
+  equal in both, but a weak comparison. Times equal within the noise of a shared machine.
+* **Mistakes on purpose in the new checks:** nine more (any for all in the sample check;
+  the checks of empty and NA sets, of index records, initial removals, settlement, the
+  builder's cover and the engine's cover of `biology` taken out): each fails a test. One
+  did not apply.
+
+Small things, none to hold the change:
+
+* For a set without a name the message of F1 says `the partitions ""`; the partition
+  numbers would say more. Hand-made tables only.
+* A set written as text (`"2"`, `"4"`) and records without the column `partition_set`
+  stop with an R error, not an internal one.
+
+My worktrees are removed from the repository of `/home/user/opal-301p`, which is at
+12973921 and clean.

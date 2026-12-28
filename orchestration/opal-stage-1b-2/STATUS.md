@@ -131,3 +131,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-28: #301 B1: Gemini's findings fixed; head **cc06414a** (with dev 07db2d71) frozen on `tmp-301-object`. The usual reviewer checks the fixes; then branch `301-object`, `open-pr.sh 301b`, the user opens it.
 * 2026-12-28: #301 B1: check of the fixes: nothing blocks, X1 to X3 with the worker (worktree `/home/user/opal-301x`, branch `301-object-x`, same `tmp-301-object`).
 * 2026-12-28: #301 B1: X1 to X3 fixed, head **e7564735**, diff read by me; whole suite and `R CMD check` running on it. Then push `301-object` and give the user `open-pr.sh 301b`.
+* 2026-12-28: #301 B1 at **e7564735**: whole suite 183 files, 49,171 checks, 0 failures, 38 skipped; `R CMD check` 2 known notes. Pushed as `301-object`; **the user has the command to open it** (`open-pr.sh 301b`). After opening: CI by the monitor, rows of `_test-times.csv` from its artifact.

@@ -44,7 +44,7 @@ What could go wrong: with the default engine little, because its results were co
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 49,144 checks in 183 files, 0 failures, 0 errors, 38 tests skipped (extended tests, tests that need opal 0.2.1, and one that needs #303).
+Whole suite with `NOT_CRAN=true`: 49,171 checks in 183 files, 0 failures, 0 errors, 38 tests skipped (extended tests, tests that need opal 0.2.1, and one that needs #303).
 
 Six files of tests (`test-spec-301-*.R`) were written from the specification before the code. Those that need a fit follow with the later parts. `test-object-v7.R`, `test-opal-gate.R` and `test-engine-messages.R` add, among others, that the bounds follow the order of the estimated values, that a tape with another map keeps the priors, that a kept hash is the one a new session finds, that every refused function stops and names itself, and that both engines say the same of a model.
 

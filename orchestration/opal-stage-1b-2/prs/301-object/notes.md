@@ -297,3 +297,17 @@ import again. Suggested: an issue for a message with an id that names the fleets
   other two are the known `print()` and `summary()`. New: `opal_setup()` on the 1,447 recorded configurations gives the same messages, errors and results but for the
   text that names the new engine (40). (25 more had another hash only because they hold a pointer or a function; compared by value they are equal.)
 * Deliberate errors in the new code: 29 of 29 noticed, two of them (a gate whose try-out is not quiet, samples with lambda 0) only after a test was added.
+
+## After the check of those fixes (on top of cc06414a: 680575d5 with dev 07db2d71)
+
+14650333 and e7564735. `opal-structure`, set-up, object, gate, compare, messages and `spec-301-*` tests at e7564735: 7,967 checks, 0 failures, 2 skipped. The whole suite was not run again by the worker.
+
+* **X1.** `.opal_old_engine_runs(objects)`: first the quick limits of all, then the adapter for at most three different configurations, none after a refusal.
+  TRUE, FALSE or NA (not known). `opal_baseline` with a changed `n_cap`: one object 2.6 s, 50 with the same configuration 3.8 s, 8 different ones 10 s, which is about the
+  longest it can take for that model.
+* **X2.** A runtime gives NA, and the advice is then "If the engine of opal 0.2.0 can run the model, ...". With an object beside it that 0.2.0 cannot run, it says so.
+* **X3.** `.opal_plain_tables()` (was `.opal_drop_row_names()`): each table enters the hash of the configuration, and that of the outputs, as a plain data frame. Any other
+  attribute of a table is left out too; the engine reads none. Tibble, readr and plain tables: one identity. Column type, a value changed by 1e-15, order and names
+  of columns and a missing row: all different. R 4.6.2 and 4.5.3 agree on the signature (unchanged) and on the identities of Opakapaka and `opal_baseline`, plain and with
+  tibbles, and of a saved file. Identities of v7 objects saved before have changed.
+* The new tests fail on cc06414a.

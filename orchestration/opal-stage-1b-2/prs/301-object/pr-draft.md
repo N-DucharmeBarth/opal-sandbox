@@ -5,7 +5,7 @@
 Second step of #301 (part B1). `opal_setup(cfg, engine = "event_walk")` sets a model up for the new engine, and `opal_obj()` makes an object of it that can be built, updated, saved and read. It cannot be fitted yet; that is the next part. The default stays `engine = "0.2.0"`.
 
 * The new object has the model contract `opal_model_contract_v7`. It holds the configuration (`x$config`) and the engine's inputs (`x$engine_inputs`) instead of `x$data`.
-* An exported function that does not work on such an object yet stops with an error of class `opal_engine_unsupported`, also when the object is somewhere in a list. The error says to use `engine = "0.2.0"` when that engine can run the model. One table in `R/opal-gate.R` lists every function that takes an object. A later pull request moves a function by changing its row.
+* An exported function that does not work on such an object yet stops with an error of class `opal_engine_unsupported`, also when the object is in a list of models. The error says to use `engine = "0.2.0"` when that engine can run the model, and says "if" when that is not known. Finding out can take a few seconds for a large model. One table in `R/opal-gate.R` lists every function that takes an object. A later pull request moves a function by changing its row.
 * Inside the package, an object's data list is read in one place, `.opal_data_of()`, which stops on a new object. Read as `NULL`, it would lose warnings and give wrong names. A test looks for other reads.
 * `opal_update()` of `data`, `parameters`, `map`, `random`, `bounds`, `priors` or `lambdas` is an error on a new object, because its configuration would no longer describe the model. The error names the function to use on the configuration. `control`, `phases`, `makeadfun_args` and `metadata` can be changed.
 * An object records a checksum of the engine's code, including the code that makes its inputs from the configuration, and warns when read with another version of it. The configuration is the source: when the versions differ, the engine's inputs are made from it again and compared with the stored ones, number by number. If they differ, the model is not built, and the error (`opal_engine_inputs_changed`) says how to set it up again from `x$config`. Such an object can still be read.
@@ -32,6 +32,8 @@ With the default engine, the setup, the object, the objective, its gradient and 
 * For a model that the 0.2.0 engine cannot run, three texts now say how to use the new engine: the message of `opal_setup()`, the line in the print of a setup, and the error of `opal_obj()`.
 
 On the new engine, the four bundled models have the objective of the 0.2.0 engine at the start (13 digits or more). For Opakapaka a test also compares it, and the gradient, at a second point.
+
+What could go wrong: with the default engine little, because its results were compared with `dev` as above; the likeliest fault is a function that refuses, or lets through, an object it should not. On the new engine, a change to the engine's code makes files saved earlier warn when they are read, and that will happen often while stage 1b goes on. Two models that differ only in the order of their rows count as different.
 
 ## Checklist
 

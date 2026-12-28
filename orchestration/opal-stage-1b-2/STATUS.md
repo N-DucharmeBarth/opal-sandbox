@@ -130,3 +130,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-28: extended tests on 3f263d40: 18 files, 7,715 checks, 0 failures, 9 skipped (need opal 0.2.1). Waiting for Gemini on this part, and for the worker on #301 B1.
 * 2026-12-28: #301 B1: Gemini's findings fixed; head **cc06414a** (with dev 07db2d71) frozen on `tmp-301-object`. The usual reviewer checks the fixes; then branch `301-object`, `open-pr.sh 301b`, the user opens it.
 * 2026-12-28: #301 B1: check of the fixes: nothing blocks, X1 to X3 with the worker (worktree `/home/user/opal-301x`, branch `301-object-x`, same `tmp-301-object`).
+* 2026-12-28: #301 B1: X1 to X3 fixed, head **e7564735**, diff read by me; whole suite and `R CMD check` running on it. Then push `301-object` and give the user `open-pr.sh 301b`.

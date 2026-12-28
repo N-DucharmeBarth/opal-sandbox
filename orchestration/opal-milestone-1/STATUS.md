@@ -1331,3 +1331,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-28 04:34Z dev ae560b07 GREEN: 47508, 0 failed; coverage 48209, 94.23%; reference 336. Test-times artifact of run 52214486328 (sha256 of the csv e963a6be2a89...), suite 3479 s; the user is asked to download it.
 - 2026-12-28 07:01Z USER attached the test times; PR 425 (#417) merged by the user, dev 96d9bf53, fork synced. stage-1a-close 163d363f pushed (DESIGN status, test-time table); open-pr.sh close. Slowest file: test-osa-random-effects.R, 377 s (OPEN-ITEMS).
 - 2026-12-28 07:06Z USER opened PR 426 (stage-1a-close, 163d363f). Asked whether I may open the sandbox pull request.
+- 2026-12-28 07:10Z USER: open the sandbox pull request. Opened: opal-sandbox PR 40 (this branch into main; 740 files). It takes in what is still added here; to be merged after opal PR 426.

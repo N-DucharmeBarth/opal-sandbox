@@ -45,7 +45,7 @@ Done before the break: PRs 407, 408, 413, 414, pre-release 0.2.9001, #415, Gemin
 - [x] CLAUDE.md of the sandbox: opal version and SHA of the case studies, DESIGN copy date, workflow changes
 - [x] `ORCHESTRATION.md`: one set of rules (27 December), old ones removed
 - [x] Side lists emptied (review questions, triages, notes "for later") into OPEN-ITEMS or issues
-- [ ] Sandbox PR of the orchestrator branches (`claude/opal-milestone-1-orchestrator`, stage 1b, 0.2.4) into `main` (**U**); worker branches merged or listed
+- [ ] Sandbox PR 40 (opened 28 December on the user's word; merge after opal PR 426) of the orchestrator branches (`claude/opal-milestone-1-orchestrator`, stage 1b, 0.2.4) into `main` (**U**); worker branches merged or listed
 - [ ] Fork: `delete-merged-branches.sh` (**U**, fork login), list remade first; finished `tmp-*` branches looked through
 - [x] epo-bet converter month; engine report and shared document corrections
 - [ ] (#379 and #377 done) Finished sessions archived after their work is on a branch

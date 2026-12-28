@@ -127,7 +127,7 @@ have a table of all readers with what each does on v7. The review lists the firs
 | `model` | `name` `"opal_engine"`, `scientific_version` `"opal_model_contract_v7"`, `signature` |
 | `config` | the `opal_config` given to `opal_setup()`: data and tables (R5) |
 | `engine_inputs` | the inputs of setup with the constants made from the map, without `parameters`, `map`, `random`, `bounds`, `phases` |
-| `parameters`, `map`, `random`, `bounds`, `phases` | as today, at the top; the tape builder puts them back into the inputs |
+| `parameters`, `map`, `random`, `bounds`, `phases` | as today, at the top; the tape builder puts parameters, map and random set back into the inputs. `bounds` are those of the optimiser; the table with the bounds of fixed and random elements is made from `config` when needed (corrected 2026-12-28) |
 | `configuration$setup` | names and plot tables, from the engine's parameter rows and `config` |
 | `fit`, `mcmc`, `mcmc_history`, `validation`, `derived`, `provenance`, `build`, `control`, `makeadfun_args` | as today |
 
@@ -135,6 +135,7 @@ have a table of all readers with what each does on v7. The review lists the firs
   Elements are read as `x[["config"]]`: on a v6 object `x$config` is `configuration` by partial matching.
 * **Names.** Every name of a parameter comes from the engine's parameter rows, never from the fleet by
   slot matrix of 0.2.0, whose order is another. No silent fall back to engine names on v7.
+* **Stored inputs** (P, 2026-12-28, second review of B1): when the signature differs, the inputs are made again from `config` before a runtime is built; if they differ from the stored ones, error `opal_engine_inputs_changed`.
 * **Signature** (P): checksum of the text of the engine's functions, found from
   `.opal_engine_objective()` and from the engine functions of all registered forms, with the fields of
   the registry that the engine reads. A form of the user (#384) adds its own function. Written with

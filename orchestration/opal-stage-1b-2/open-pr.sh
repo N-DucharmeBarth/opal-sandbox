@@ -1,4 +1,4 @@
-# Open one reviewed opal pull request from the fork: bash open-pr.sh all   (or 409, 301a, 316)
+# Open one reviewed opal pull request from the fork: bash open-pr.sh all   (or 409, 301a, 316, 417)
 # Run as N-DucharmeBarth-NOAA. Safe to rerun.
 set -eu
 R=N-DucharmeBarth-NOAA/opal; O=N-DucharmeBarth-NOAA; REF=claude/opal-1b-orchestrator-2
@@ -6,8 +6,9 @@ case "${1:-}" in
   409) b=409-len-mid-workspace; sha=399ed1cf;;
   316) b=316-setup-hardening; sha=453de798;;
   301a) b=301-one-tape-builder; sha=005f895d;;
+  417) b=417-length-within-age; sha=a0ffc3ba;;
   all) for k in 409 301a 316; do bash "$0" "$k"; done; exit 0;;
-  *) echo "say which: 409, 301a, 316 or all"; exit 1;;
+  *) echo "say which: 409, 301a, 316, 417 or all"; exit 1;;
 esac
 who=$(gh api user --jq .login | tr -d '\r')
 [ "$who" = "$O" ] || { echo "logged in as $who; run: gh auth switch --user $O"; exit 1; }

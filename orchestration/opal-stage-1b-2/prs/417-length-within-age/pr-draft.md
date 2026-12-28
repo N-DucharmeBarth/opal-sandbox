@@ -23,7 +23,7 @@ Fitted, the last year's spawning output goes from 53.5 to 29.2 kt (albacore), 39
 * The cap still reads the largest rate at age. Whether it should read the share of a length too is open (ENGINE-SPEC 13.2).
 
 ## Tests and cost
-369 hand-worked checks, written from the rule by someone who had not seen the code, and 96 unit checks. 12 mistakes made on purpose are each caught. Whole suite (`NOT_CRAN=true`, not extended): about 47,300 checks, 0 failures, 37 skipped. Review: no wrong result; its points are in.
+552 checks of the rule and its code, most hand-worked and written by someone who had not seen the code; mistakes made on purpose are caught. Whole suite (`NOT_CRAN=true`, not extended): 47,554 checks, 0 failures, 37 skipped. Reviewed by Claude and by Gemini; the fixes after Gemini were checked again.
 
 Gradient time against the mean over the age, default preset, interleaved on a free machine: Opakapaka -1%, bundled WCPO bigeye +1%, `io_yft` +3 to 4%, `wcpo_bet` +1 to 8% in two runs. Single comparisons vary by 10-20%.
 

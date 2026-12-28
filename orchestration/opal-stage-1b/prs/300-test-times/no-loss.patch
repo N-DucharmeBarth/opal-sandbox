@@ -1,0 +1,60 @@
+diff --git a/tests/testthat/helper-spec-300.R b/tests/testthat/helper-spec-300.R
+index 8acf17f..dc9d4ea 100644
+--- a/tests/testthat/helper-spec-300.R
++++ b/tests/testthat/helper-spec-300.R
+@@ -263,7 +263,7 @@ s300_simulate_set <- function(samples, legacy = FALSE, times = 1L) {
+ # `R` draws of the `n_z` recruitment or initial-age deviations, one per row. A model holds `m`
+ # copies of them, drawn one copy after the other: a call of simulate() for each draw is slow.
+ s300_draw_deviations <- function(R, n_z, sigma_r, b = rep(1, n_z), lambda = 1) {
+-  m <- min(R, 200)
++  m <- min(R, 5)
+   inputs <- list(settlement = data.frame(bias_adjustment = rep(b, m)))
+   obj <- RTMB::MakeADFun(function(p) {
+     rdev_y <- p$rdev_y
+@@ -277,7 +277,7 @@ s300_draw_deviations <- function(R, n_z, sigma_r, b = rep(1, n_z), lambda = 1) {
+ # `R` draws of the log index values with log predictions `pred`, `m` copies to a model as above;
+ # the catchability is not centred, so a copy does not move the others' predictions.
+ s300_draw_index <- function(R, pred, sd_log, tau = 0, lambda = 1) {
+-  m <- min(R, 200)
++  m <- min(R, 5)
+   V <- rep(exp(pred), m)
+   t <- s300_index_tables(list(list(V = V, sd_log = sd_log, tau = tau, lambda = lambda)))
+   inputs <- s300_index_inputs(t)
+diff --git a/tests/testthat/test-engine-objective.R b/tests/testthat/test-engine-objective.R
+index 0f9ae66..a52035b 100644
+--- a/tests/testthat/test-engine-objective.R
++++ b/tests/testthat/test-engine-objective.R
+@@ -645,4 +645,10 @@ test_that("the random effects given to the composition residuals are only a star
+   compare(2002)
+   # The five years take 160 s.
+   if (identical(Sys.getenv("OPAL_EXTENDED_TESTS"), "true")) compare()
++  # Every year with a deviation before it, each at its own limit, without RTMB's integrals, which take the time: the
++  # start could change which bins have a residual.
++  testthat::local_mocked_bindings(.opal_predict_compositions = function(...) function(k) {
++    data.frame(below = rep(log(0.5), length(k)), at = -Inf, above = log(0.5), reason = "")
++  }, .package = "opal")
++  for (year in 2002:2005) compare(year)
+ })
+diff --git a/tests/testthat/test-spec-300-likelihoods.R b/tests/testthat/test-spec-300-likelihoods.R
+index 13a597e..5882740 100644
+--- a/tests/testthat/test-spec-300-likelihoods.R
++++ b/tests/testthat/test-spec-300-likelihoods.R
+@@ -698,7 +698,8 @@ test_that("the mean total over a set of samples is the sum of the sizes", {
+                   s300_one_bin(5, 3, 2.5), s300_one_bin(5, 4, 4, dm),
+                   s300_one_bin(3, 3, 11.9))
+   set.seed(311)
+-  sets <- s300_simulate_set(samples, times = 2000)$comp_obs        # one model for all of them
++  # 400 models of 5 simulations each.
++  sets <- replicate(400, s300_simulate_set(samples, times = 5)$comp_obs)
+   total <- apply(matrix(sets, ncol = 2000), 2L, sum)
+   expect_lte(abs(mean(total) - 26.1), 5 * 1.75 / sqrt(2000))
+ })
+@@ -1708,6 +1709,8 @@ test_that("residuals of simulated data are standard normal in mean, SD and indep
+       # Bin 2 is blank when both fish were in bin 1.
+       expect_identical(N, if (k == 1) as.integer(R) else sum(x[, 1] < 2))
+       label <- paste(d, "bin", k)
++      # A point used twice shows; by chance fewer than one pair in the 20,000.
++      expect_lt(sum(duplicated(v)), 5, label = paste("equal residuals,", label))
+       expect_lt(abs(mean(v)) * sqrt(N), 5.5, label = paste("mean,", label))
+       expect_gt(var(v), qchisq(tail, N - 1) / (N - 1), label = paste("variance,", label))
+       expect_lt(var(v), qchisq(tail, N - 1, lower.tail = FALSE) / (N - 1),

@@ -1,0 +1,56 @@
+--- a/R/proto-catch.R
++++ b/R/proto-catch.R
+@@ -3,7 +3,7 @@
+ 
+ # Values of opal.proto.catch; B adds its forms here.
+ .opal_proto_values_catch <- function() {
+-  list(catch = c("pope", "pope_cap_full", "pope_cap_survivors", "pope_cap_softmin", "pope_cap_scalar", "baranov_solve", "baranov_lean"))
++  list(catch = c("pope", "pope_cap_full", "pope_cap_survivors", "pope_cap_softmin", "pope_cap_scalar", "pope_cap_scalar_age", "baranov_solve", "baranov_lean"))
+ }
+ 
+ # Slot 9: numbers at the start of step (y, s) -> list(
+@@ -53,6 +53,8 @@
+   sc <- .opal_proto_cap_scalar(ctx, F_f, sel_fa, y = y)                     # B: scalar cap (NULL unless pope_cap_scalar)
+   if (!is.null(sc)) { F_f <- F_f * sc; h_fa <- h_fa * sc }
+   hrate_a <- colSums(h_fa)
++  sa <- .opal_proto_cap_scalar_age(ctx, hrate_a)
++  if (!is.null(sa)) { F_f <- F_f * sa; h_fa <- h_fa * sa; hrate_a <- hrate_a * sa }
+   cap <- .opal_proto_cap(ctx$proto$catch, hrate_a)                     # B: cap (NULL for "pope")
+   if (!is.null(cap)) {
+     if (!is.null(cap$scale_a)) {
+@@ -87,6 +89,8 @@
+   sc <- .opal_proto_cap_scalar(ctx, F_f, sel_fa, y = y)                     # B: scalar cap (NULL unless pope_cap_scalar)
+   if (!is.null(sc)) F_f <- F_f * sc
+   hrate_a <- .opal_matmul(ctx$tsel, RTMB::matrix(F_f, ncol = 1))[, 1]
++  sa <- .opal_proto_cap_scalar_age(ctx, hrate_a)
++  if (!is.null(sa)) { F_f <- F_f * sa; hrate_a <- hrate_a * sa }
+   cap <- .opal_proto_cap(ctx$proto$catch, hrate_a)                     # B: cap (NULL for "pope")
+   scale_a <- NULL
+   if (!is.null(cap)) {
+@@ -118,7 +122,7 @@
+ # 1 - excess / h so that sum_f h_fa = h_eff; survivors changes only the survivors.
+ # No branch on the parameters. Returns NULL for catch = "pope".
+ .opal_proto_cap <- function(form, hrate_a, eps = 0.001) {
+-  if (is.null(form) || identical(form, "pope") || identical(form, "pope_cap_scalar") || identical(form, "baranov_solve") || identical(form, "baranov_lean")) return(NULL)
++  if (is.null(form) || identical(form, "pope") || identical(form, "pope_cap_scalar") || identical(form, "pope_cap_scalar_age") || identical(form, "baranov_solve") || identical(form, "baranov_lean")) return(NULL)
+   excess <- if (identical(form, "pope_cap_softmin")) {
+     eps * logspace_add((hrate_a - (1 - eps)) / eps, 0)
+   } else {
+@@ -168,7 +172,16 @@
+   1 - excess / (hbar + 1e-12)
+ }
+ 
++# pope_cap_scalar_age: the same factor from the largest total harvest rate at age,
++# max_a sum_f F_f sel_fa, which the loop forms for the survivors anyway.
++.opal_proto_cap_scalar_age <- function(ctx, hrate_a, eps = 0.001) {
++  if (!identical(ctx$proto$catch, "pope_cap_scalar_age")) return(NULL)
++  hmax <- max(hrate_a)
++  excess <- eps * logspace_add(log1p(1) - (1 - hmax) / eps, 0)
++  1 - excess / (hmax + 1e-12)
++}
++
+ .opal_proto_globals_catch <- function() {
+-  c(.opal_proto_globals_catch_baranov(), .opal_proto_globals_catch_baranov_lean(), list(.opal_proto_cap_scalar = .opal_proto_cap_scalar, .opal_proto_catch = .opal_proto_catch, .opal_proto_cap = .opal_proto_cap, .opal_proto_catch_pope = .opal_proto_catch_pope,
++  c(.opal_proto_globals_catch_baranov(), .opal_proto_globals_catch_baranov_lean(), list(.opal_proto_cap_scalar_age = .opal_proto_cap_scalar_age, .opal_proto_cap_scalar = .opal_proto_cap_scalar, .opal_proto_catch = .opal_proto_catch, .opal_proto_cap = .opal_proto_cap, .opal_proto_catch_pope = .opal_proto_catch_pope,
+        .opal_proto_catch_pope_lean = .opal_proto_catch_pope_lean))
+ }

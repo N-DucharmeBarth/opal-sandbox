@@ -1,0 +1,4 @@
+densities after the walk:  ERROR: requires numeric/complex matrix/vector arguments 
+densities before the walk: works, sd of z 0.35, sd of y 0.16 
+same Laplace objective: TRUE 
+2000 simulations: sd of z 0.599, of z0 0.605 (0.6)

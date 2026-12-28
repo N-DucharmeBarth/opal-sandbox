@@ -1,0 +1,8 @@
+both before  fn 79.3480126899  simulate(): works
+z after      fn 79.3480126899  simulate(): ERROR requires numeric/complex matrix/vector arguments
+z0 after     fn 79.3480126899  simulate(): ERROR Class 'simref' does not allow operation 'sum' (argument must be fully simulated)
+sd by element of z, z0 (0.6): 0.594 0.599 0.6 0.603 0.606 0.609 0.607 0.597 0.593 
+cor(y4, y5): 0.54 
+z[3] pinned at 0.1 by the map; simulate() draws z[3]: 0.379 0.02 -0.443 1.257 
+z[3], z[4] tied by the map; drawn: -0.343/-0.505  -0.668/-1.005  0.3/0.057 
+pinned column in z against value in r0 with its density: Laplace objective 91.65029 91.65029  gradient difference 0 

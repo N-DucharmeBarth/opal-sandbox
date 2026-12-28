@@ -1,0 +1,190 @@
+== g2
+218 models, 1895 bins
+
+                            concentration below 1e-4
+  dirichlet             658                        7
+  dirichlet_multinomial 612                        0
+  multinomial           441                        0
+
+                        could not be calculated: an extreme outlier, or a failure of the integration
+  dirichlet                                                                                       80
+  dirichlet_multinomial                                                                            0
+  multinomial                                                                                      0
+
+                        exhausted counts
+  dirichlet                            0
+  dirichlet_multinomial               70
+  multinomial                         19
+
+                        expected share almost zero: residual cannot be calculated
+  dirichlet                                                                     6
+  dirichlet_multinomial                                                         0
+  multinomial                                                                   0
+
+                        extreme outlier: beyond the range of the calculation (far above its prediction)
+  dirichlet                                                                                           0
+  dirichlet_multinomial                                                                               0
+  multinomial                                                                                         1
+
+                        extreme outlier: beyond the range of the calculation (far below its prediction)
+  dirichlet                                                                                           0
+  dirichlet_multinomial                                                                               0
+  multinomial                                                                                         1
+$dirichlet
+         50%          90%          99%         100%
+0.0001882721 0.0155544265 0.3412050235 1.2039531403
+
+$dirichlet_multinomial
+         50%          90%          99%         100%
+0.0005624073 0.0324864498 0.2165465607 1.7297911241
+
+$multinomial
+         50%          90%          99%         100%
+5.529656e-05 2.628485e-02 7.118753e-01 9.784335e+00
+
+     case record bin          distribution  sd    theta   exact     shown error
+1295  148      3   4           multinomial 3.0  10.2518 -1.1803 -1.10e+01 9.784
+713    83      1   2 dirichlet_multinomial 3.0  13.6919 -0.5307 -2.26e+00 1.730
+1064  124      2   1           multinomial 3.0   0.0984 -1.0588 -2.56e+00 1.505
+304    36      2   2             dirichlet 1.5   0.0392  0.3595 -8.44e-01 1.204
+1879  216      2   2           multinomial 0.3   0.0665 -0.4115 -1.44e+00 1.030
+1329  152      1   2             dirichlet 3.0  16.8695  0.4254 -5.95e-01 1.020
+827    97      1   2             dirichlet 3.0 165.8551 -0.4098  4.80e-01 0.890
+1874  215      2   2           multinomial 3.0   7.4684 -0.8153 -2.49e-07 0.815
+1074  125      1   3             dirichlet 0.7   0.0886 -0.4855 -1.30e+00 0.811
+786    92      1   2           multinomial 0.7  12.3677  0.1874 -5.37e-01 0.724
+1429  165      1   1           multinomial 0.7   1.7603 -0.2673 -9.61e-01 0.693
+622    73      1   2           multinomial 3.0   0.4672  1.1265  4.90e-01 0.637
+442    51      1   2           multinomial 1.5   0.5987 -0.2812 -7.92e-01 0.511
+765    89      1   2 dirichlet_multinomial 3.0   0.0130  1.3579  8.65e-01 0.493
+255    30      1   2             dirichlet 0.3   2.8876 -0.2137 -7.01e-01 0.487
+1873  215      2   1           multinomial 3.0   7.4684  0.1015  5.65e-01 0.463
+1328  152      1   1             dirichlet 3.0  16.8695  0.3773 -7.72e-02 0.455
+730    84      3   1           multinomial 0.7   0.0119  0.0182 -4.18e-01 0.436
+621    73      1   1           multinomial 3.0   0.4672 -0.6257 -1.04e+00 0.410
+425    49      1   2           multinomial 3.0 132.3795  0.3652  1.44e-05 0.365
+702    82      1   1             dirichlet 1.5   0.9877  1.2908  9.32e-01 0.359
+470    55      1   2 dirichlet_multinomial 1.5 177.4019  2.3067  1.96e+00 0.342
+957   112      3   1           multinomial 0.3   1.6887  0.5586  2.23e-01 0.336
+1774  203      1   1             dirichlet 1.5 306.9045  0.9264  5.99e-01 0.328
+469    55      1   1 dirichlet_multinomial 1.5 177.4019 -0.2244 -5.34e-01 0.310
+== g3
+89 models, 814 bins
+
+                            concentration below 1e-4
+  dirichlet             255                        2
+  dirichlet_multinomial 242                        0
+  multinomial           237                        0
+
+                        could not be calculated: an extreme outlier, or a failure of the integration
+  dirichlet                                                                                       32
+  dirichlet_multinomial                                                                            0
+  multinomial                                                                                      0
+
+                        exhausted counts
+  dirichlet                            0
+  dirichlet_multinomial               41
+  multinomial                          0
+
+                        expected share almost zero: residual cannot be calculated
+  dirichlet                                                                     5
+  dirichlet_multinomial                                                         0
+  multinomial                                                                   0
+$dirichlet
+        50%         90%         99%        100%
+0.003443827 0.023009945 0.349231228 1.769220607
+
+$dirichlet_multinomial
+       50%        90%        99%       100%
+0.00121112 0.03169332 0.17551409 2.34640537
+
+$multinomial
+         50%          90%          99%         100%
+0.0004434918 0.0562383131 0.6229004658 1.7174108043
+
+    case record bin          distribution  sd    theta   exact     shown error
+511   55      1   3 dirichlet_multinomial 1.5  29.5729 -0.2226 -2.57e+00 2.346
+48     5      2   3             dirichlet 3.0  32.8554 -7.1751 -5.41e+00 1.769
+626   69      1   2           multinomial 1.5   6.5339  0.1386 -1.58e+00 1.717
+286   32      1   2           multinomial 3.0   0.0836 -1.1751 -4.32e-10 1.175
+337   37      3   2             dirichlet 3.0   1.7824  0.7562  1.66e+00 0.908
+510   55      1   2 dirichlet_multinomial 1.5  29.5729 -0.5086 -1.20e+00 0.690
+404   45      1   2           multinomial 1.5 158.5567  0.7201  6.19e-02 0.658
+437   47      3   3           multinomial 3.0   1.5092 -1.6363 -1.08e+00 0.560
+285   32      1   1           multinomial 3.0   0.0836 -0.7847 -1.32e+00 0.535
+416   46      1   1           multinomial 0.7 155.0510 -0.6943 -1.11e+00 0.416
+403   45      1   1           multinomial 1.5 158.5567  0.4861  7.66e-02 0.409
+436   47      3   2           multinomial 3.0   1.5092  0.7069  1.11e+00 0.408
+200   23      1   1             dirichlet 1.5   0.5793 -0.1798 -5.36e-01 0.356
+442   48      2   1             dirichlet 1.5   0.2844 -1.4742 -1.82e+00 0.343
+332   37      2   1             dirichlet 3.0   1.7824 -0.0887 -4.12e-01 0.323
+376   42      2   2           multinomial 1.5   0.0383 -0.3051 -5.36e-01 0.231
+540   59      1   1           multinomial 0.3   0.3005  1.2311  1.01e+00 0.221
+296   33      1   1           multinomial 3.0   0.0117  1.7374  1.53e+00 0.204
+625   69      1   1           multinomial 1.5   6.5339  0.0450  2.42e-01 0.197
+773   85      1   1 dirichlet_multinomial 1.5   1.5290 -0.1456 -3.29e-01 0.184
+521   57      1   1           multinomial 0.7   0.0373  0.3234  1.44e-01 0.180
+249   27      3   1             dirichlet 1.5 187.6035  1.3414  1.17e+00 0.168
+763   84      1   2 dirichlet_multinomial 3.0   0.5579 -0.6909 -8.55e-01 0.164
+488   53      1   1           multinomial 0.7   0.5011  1.2941  1.14e+00 0.150
+330   37      1   1 dirichlet_multinomial 3.0   1.7824 -0.3502 -4.95e-01 0.145
+== g4
+151 models, 1404 bins
+
+                            concentration below 1e-4
+  dirichlet             545                        1
+  dirichlet_multinomial 419                        0
+  multinomial           377                        0
+
+                        could not be calculated: an extreme outlier, or a failure of the integration
+  dirichlet                                                                                        1
+  dirichlet_multinomial                                                                            0
+  multinomial                                                                                      0
+
+                        exhausted counts
+  dirichlet                            0
+  dirichlet_multinomial               59
+  multinomial                          1
+
+                        expected share almost zero: residual cannot be calculated
+  dirichlet                                                                     1
+  dirichlet_multinomial                                                         0
+  multinomial                                                                   0
+$dirichlet
+         50%          90%          99%         100%
+0.0001814954 0.0213674715 0.0787874273 0.1557724580
+
+$dirichlet_multinomial
+         50%          90%          99%         100%
+6.637569e-05 1.112307e-02 6.169779e-02 1.247947e-01
+
+$multinomial
+         50%          90%          99%         100%
+0.0002317261 0.0225994717 0.0712475845 0.0920119962
+
+     case record bin          distribution sd    theta    exact   shown  error
+436    46      1   2             dirichlet  3   0.0838  0.39894  0.2432 0.1558
+770    84      1   1 dirichlet_multinomial  3   2.5881 -0.00521 -0.1300 0.1248
+416    44      2   1             dirichlet  3   1.0626  0.04268  0.1459 0.1032
+289    30      1   3             dirichlet  3   0.0527  0.21044  0.1101 0.1003
+161    16      1   1           multinomial  3   0.0947  0.36877  0.4608 0.0920
+771    84      1   2 dirichlet_multinomial  3   2.5881 -0.80717 -0.8934 0.0862
+290    30      1   4             dirichlet  3   0.0527 -1.45118 -1.3677 0.0834
+329    35      1   2             dirichlet  3  36.4941 -1.66143 -1.5785 0.0829
+652    69      1   1 dirichlet_multinomial  3   0.8121 -0.39304 -0.3125 0.0806
+1254  135      1   3             dirichlet  3  41.5733 -1.64823 -1.7274 0.0792
+288    30      1   2             dirichlet  3   0.0527  0.44793  0.3697 0.0782
+635    67      1   2             dirichlet  3   0.1667 -0.51107 -0.4331 0.0780
+634    67      1   1             dirichlet  3   0.1667  0.65297  0.5753 0.0777
+412    44      1   1             dirichlet  3   1.0626  1.33005  1.2524 0.0776
+885    96      1   2           multinomial  3   7.5406  0.05523 -0.0215 0.0767
+437    46      1   3             dirichlet  3   0.0838 -1.71168 -1.6359 0.0758
+1049  112      1   1           multinomial  3   0.1592 -0.35074 -0.2756 0.0752
+1252  135      1   1             dirichlet  3  41.5733 -0.81541 -0.8901 0.0747
+772    84      1   3 dirichlet_multinomial  3   2.5881  1.21796  1.1436 0.0744
+392    42      1   3           multinomial  3 272.9546  0.32132  0.2481 0.0732
+396    42      3   1             dirichlet  3 272.9546  0.04704  0.1198 0.0728
+328    35      1   1             dirichlet  3  36.4941  0.00682  0.0791 0.0723
+244    26      1   2           multinomial  3   0.1075 -0.27522 -0.2046 0.0706
+243    26      1   1           multinomial  3   0.1075  1.31134  1.2412 0.0701
+435    46      1   1             dirichlet  3   0.0838  0.05171 -0.0173 0.0690

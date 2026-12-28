@@ -1,0 +1,6 @@
+[1] 1141.579
+attr(,"logarithm")
+[1] TRUE
+fitted u 0.6711205 
+sample 2, bin 2, ten draws: -1.33 -0.5 -0.39 0.31 0.45 0.57 0.59 0.79 0.96 1.48 
+sample 2, bin 2: exact P(X = 0) 0.5 , so an exact residual is at most -2.504625e-15 

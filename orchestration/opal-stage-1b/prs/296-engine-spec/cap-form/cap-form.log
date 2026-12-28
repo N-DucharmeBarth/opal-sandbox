@@ -1,0 +1,79 @@
+a, d) tape lines and exactness at the start values (recommended lean combination)
+     model per_step_sel tape_none bound_pct age_pct fn_diff_bound fn_diff_age
+ opakapaka        FALSE     51093     2.079    14.1             0           0
+ gr_rel_bound gr_rel_age
+            0          0
+     model per_step_sel tape_none bound_pct age_pct fn_diff_bound fn_diff_age
+ opakapaka         TRUE     70137     1.642   10.27             0           0
+ gr_rel_bound gr_rel_age
+            0          0
+  model per_step_sel tape_none bound_pct age_pct fn_diff_bound fn_diff_age
+ io_yft        FALSE    347035     3.787   4.949             0           0
+ gr_rel_bound gr_rel_age
+            0          0
+  model per_step_sel tape_none bound_pct age_pct fn_diff_bound fn_diff_age
+ io_yft         TRUE    448321      3.19   3.831             0           0
+ gr_rel_bound gr_rel_age
+            0          0
+         model per_step_sel tape_none bound_pct age_pct fn_diff_bound
+ opal_baseline        FALSE   1603223    0.7217   1.554             0
+ fn_diff_age gr_rel_bound gr_rel_age
+           0    2.867e-14          0
+         model per_step_sel tape_none bound_pct age_pct fn_diff_bound
+ opal_baseline         TRUE   1742802    0.7164   1.426             0
+ fn_diff_age gr_rel_bound gr_rel_age
+           0            0          0
+
+b) fleets on different ages. Toy: 2 fleets, 2 age classes each, 100 fish per class, 120 caught by each
+     hbar      hmax   k_bound     k_age
+1.2000000 0.6000000 0.8327557 1.0000000
+Opakapaka modified: fleet 1 takes the first half of the ages, fleet 2 the rest (0/1 selectivity); each takes 55% of its fish in one step
+  y sumF hbar hmax   k_bound k_age
+ 30  1.1  1.1 0.55 0.9084608     1
+           none    bound      age
+taken1 1.000000 0.908461 1.000000
+taken2 1.000000 0.908461 1.000000
+min_N  0.500965 0.557013 0.500965
+pope_cap_scalar gradient along a random direction 137.9287 central difference 137.9287
+pope_cap_scalar_age gradient along a random direction 5546701395 central difference 5546701410
+
+c) lowered log B0
+There were 50 or more warnings (use warnings() to see the first 50)
+         model d_logB0  form         fn gr_finite max_abs_gr  max_rate
+     opakapaka    -1.5  none        NaN     FALSE        NaN   1.80263
+     opakapaka    -1.5 bound 1.7124e+17      TRUE 7.6399e+18   0.99931
+     opakapaka    -1.5   age 1.7124e+17      TRUE 7.6399e+18   0.99931
+     opakapaka    -3.0  none        NaN     FALSE        NaN  19.93439
+     opakapaka    -3.0 bound 9.2381e+19      TRUE 6.8896e+20   0.99931
+     opakapaka    -3.0   age 9.2381e+19      TRUE 6.8896e+20   0.99931
+        io_yft    -1.5  none        NaN     FALSE        NaN  15.72225
+        io_yft    -1.5 bound 1.8808e+24      TRUE 1.4232e+25   0.96928
+        io_yft    -1.5   age 2.4804e+24      TRUE 7.8348e+24   0.99931
+        io_yft    -3.0  none        NaN     FALSE        NaN  72.23366
+        io_yft    -3.0 bound 6.9707e+24      TRUE 3.2687e+24   0.98220
+        io_yft    -3.0   age 7.2166e+24      TRUE 2.0709e+24   0.99931
+ opal_baseline    -1.5  none        NaN     FALSE        NaN 111.21022
+ opal_baseline    -1.5 bound 1.2884e+07      TRUE 4.1504e+07   0.72680
+ opal_baseline    -1.5   age 2.1059e+09      TRUE 4.8087e+10   0.99931
+ opal_baseline    -3.0  none        NaN     FALSE        NaN 104.87899
+ opal_baseline    -3.0 bound 3.1089e+08      TRUE 8.9897e+08   0.97717
+ opal_baseline    -3.0   age 4.2000e+10      TRUE 9.7949e+11   0.99931
+        min_N
+  -7.7931e+03
+  3.1397e-115
+  3.1397e-115
+  -4.6217e+03
+  4.9788e-118
+  4.9787e-118
+  -7.2719e+05
+   5.5067e-17
+   2.5823e-22
+  -4.6946e+05
+   1.8880e-27
+   2.4248e-34
+  -1.1035e+05
+   6.5476e-10
+   7.3073e-54
+  -1.5305e+05
+   5.0558e-19
+   2.6437e-54

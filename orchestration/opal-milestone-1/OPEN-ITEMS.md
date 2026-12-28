@@ -8,8 +8,8 @@ One list, so that nothing depends on a session's memory. Gone through line by li
 
 | Item | Done when |
 | --- | --- |
-| PR 423, build of a model in the timing check | merged |
-| `300-test-times`: seven shorter tests, NEWS entry of #300 (first 1b session) | merged |
+| PR 423, rule for baseline refreshes (the build check taken out: user, 2026-12-27) | merged |
+| PR 424 (`300-test-times`): five shorter tests, NEWS entry of #300 (first 1b session) | merged |
 | `_test-times.csv` from a `dev` run after that | in `dev` |
 | Copy of DESIGN, sandbox pull request, fork branches, devlog | see `CLOSE-OUT.md` |
 
@@ -18,7 +18,7 @@ One list, so that nothing depends on a session's memory. Gone through line by li
 | Issue | Item | Source |
 | --- | --- | --- |
 | #301 | Remove what holds `setup_dirichlet_zero` back (restart in `R/engine-records.R`, handler in `R/opal-setup.R`) | #300, triage of Gemini |
-| #301 | `io_yft_makeadfun` into the timing check of pull requests when the benchmarks run on the new engine (user, 2026-12-27) | PR 423 |
+| #301 | `io_yft_makeadfun` into the timing check of pull requests when the benchmarks run on the new engine, after several hosted runs on equal code pass (user, 2026-12-27) | PR 423 |
 | #301 or #306 | Article `io-yft-new-interface.qmd`, line 221: "rounds the counts" is wrong once the new engine is the default | PR 419 |
 | #301 | Memory option of TMB for random effects: put back after use, also after an error and in parallel workers; same values and SEs; ask the user about today's engine | #411 |
 | #301, #300 | The guide to the SS3 converter says that the Dirichlet-multinomial has its constant on the predictions only: check the wording against R54 | #320 |

@@ -19,6 +19,7 @@ stage? Checked on opal `001a894f` (`dev` with #417 and part B1 of #301), 2026-12
 | `03-events-in-step` | 5 and 6 | Pulses and observations inside a step with the biology of their time | Events at fractions already work; biology at the event's time is six expressions in one file plus setup; a sample over several pulses uses one key (wrong once biology differs) |
 | `04-projection-step` | 2, #310; 8.2 closed-loop step | One step from a supplied state, inside and past the model's years | Works with no change, exact; a year past the end is rows in four tables; each call pays for the whole model (2 to 6 ms) |
 | `05-continuous-f` | 10 (and 6) | Baranov catch behind the removal's interface | One new function and one line; R58 carries over; three Newton steps reach 1e-14; an observation inside the interval is refused, which is where the interface is too narrow |
+| `06-selectivity-by-sex` | 11a; review of the rule "one curve at length per fishery for all sexes" (`opal-stage-1b-2/prs/301-curves-by-partition/`) | Can a common curve at length with a curve at age by sex stand in for the blue shark's curves at length by sex? | Not for both selectivity at age and lengths (females 0.4 to 7 cm too long; 18 log-likelihood units in one fishery); a scale by sex alone is worse; lengths alone cannot tell the two forms apart. Base R, 2 minutes, reads an extract of the Stock Synthesis report |
 
 To run all: `for d in prototypes/*/; do (cd "$d" && Rscript --no-init-file run.R); done`
 with `lib` at the top of each `run.R` set to a library that holds opal at the commit above.

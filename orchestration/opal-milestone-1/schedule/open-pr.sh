@@ -20,6 +20,7 @@ case "${1:-}" in
   build-check) b=benchmark-build-check; j=$M1; m="Stage 1b: new engine";;
   baseline) b=benchmark-baseline-2026-12; j=$M1; m="Stage 1b: new engine";;
   300) b=300-likelihoods; j=$S1B;;
+  close) b=stage-1a-close; j=$M1; m="Stage 1b: new engine";;
   test-times) b=300-test-times; j=$S1B;;
   9002) b=dev-9002-bet-article; j=$M024; m="Stage 1b: new engine";;
   348) b=348-fit-outputs-by-name; j=$M1;;
@@ -33,7 +34,7 @@ case "${1:-}" in
   credit) b=credit-borrowed-work; j=$M1; d=credit-audit;;
   380) b=380-truncate-warning; j=$M024;;
   320) b=320-article-named-outputs; j=$M1; d=320-article;;
-  *) echo "say which: test-times"; exit 1;;
+  *) echo "say which: close"; exit 1;;
 esac
 who=$(gh api user --jq .login | tr -d '\r')
 [ "$who" = "$O" ] || { echo "logged in as $who; run: gh auth switch --user $O"; exit 1; }

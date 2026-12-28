@@ -48,6 +48,7 @@ One list, so that nothing depends on a session's memory. Gone through line by li
 | `pkgdown.yaml` on `main` still has the `release` trigger, which can cancel the site build after a release | goes with 0.3.0; until then dispatch `pkgdown.yaml` on `main` after a release |
 | TMB 1.9.27 and RTMB 3.0 are on CRAN; `renv.lock` has 1.9.25 and 2.0 | try opal with them: reference tests, memory of the Hessian, `opal_osa()`, the trace text that the residuals of #300 read |
 | kaskr/adcomp#428: TMB ends its walk at a NaN without a message | if TMB says yes, prepare the pull request (`posting-2026-12-24/gemini-review-tmb.md` has tested lines); when TMB warns, use the warning |
+| `test-osa-random-effects.R` takes 377 s in the CI, the slowest file by far (residuals of the 0.2.0 engine, #393) | shorten with the same care as #300 (PR 424), or let it go with `opal_osa()` on the new engine (#312, #309) |
 | Coverage job of the CI: about 70 minutes, decides how long a pull request waits | after the shorter tests of #300, measure again; it runs the extended tests |
 | Parallel runs of slow functions (`opal_osa()` with random effects, `opal_multistart()`, `opal_profile()`, `opal_grid()`): an idea of the user, 2026-12-24 | investigate after stage 1b: one argument `cores = 1`, base R's `parallel`, Windows, memory per core, the same result for any number of cores |
 

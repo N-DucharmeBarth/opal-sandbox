@@ -1,0 +1,145 @@
+# Review of `301-object` (part B1 of #301)
+
+2026-12-28. Range 7e3bd0b7..78edb413. "Run" means executed with `/opt/lib301base` (base) and
+`/opt/lib301head` (head); everything else was read. Scripts and logs:
+`/tmp/claude-0/s/001378285473/scratchpad/r301-or/`. Line numbers are of 78edb413.
+
+**Verdict.** The object, its identity, bounds, tape and gate do what the design says. One regression
+with the default engine has to be repaired before the pull request (finding 1).
+
+## Blocking
+
+**1. `opal_compare()` fails on 0.2.0 fits when a model is named `f` or `fn`.** `R/opal-compare.R`
+(`.opal_gate("opal_compare", ...)`) and `R/opal-gate.R` (`.opal_gate <- function(fn, ...)`).
+The names in `...` are the user's labels of the models. `f =` and `fn =` match the gate's own argument
+`fn`, so the fit is taken for the function's name.
+
+| Call (`f` is the packaged Opakapaka fit) | Base | Head |
+|---|---|---|
+| `opal_compare(a = f, b = f)` | works | works |
+| `opal_compare(f = f, g = f)` | works | error "attempt to select more than one element in vectorIndex" |
+| `opal_compare(fn = f, g = f)` | works | the same error |
+
+Run (`d.R`). *Remedy:* `.opal_gate("opal_compare", list(...))`; the gate already looks into a plain list. A
+test with a model named `f`. The other calls of the gate pass their arguments by position and are safe.
+
+## Should fix
+
+**2. A class of error changes with the default engine.** `R/opal-object.R`, `.opal_runtime_start_check()`.
+A failed inner optimisation at the start was `simpleError/error/condition`; it is now
+`opal_inner_failed/opal_condition/error/condition`, same text. Run on both libraries with a start value
+made to fail (`k.R`). The brief says "with it everything behaves as today", and only `opal_read()` of a v7
+object needs the class. The author names it (notes, doubt 1; PR text; CONFIG-SPEC 9.4). *Remedy:* give the
+class for v7 only, as `.opal_stored_objective()` does, or have it ruled.
+
+**3. Two setup messages that apply to the new engine are not given with `engine = "event_walk"`, and no
+note says so.** Both live in the 0.2.0 adapter, which no longer runs.
+* `setup_legacy_random_bounds` (`R/opal-legacy.R:1453`). Run: Opakapaka, `recruitment_deviation` random with bounds
+  -3 and 3. `"0.2.0"` says "Bounds of ... are not used"; `"event_walk"` says nothing, and
+  `.opal_optimiser_bounds()` drops the same bounds.
+* `setup_dm_integerization` (`R/composition-schemes.R:521`). The legacy preset keeps the rounding of
+  Dirichlet-multinomial samples on the new engine (R56). Read from the code: only the adapter gives the message.
+  With the default set to `"event_walk"`, the tests of this message in `test-setup-start-messages.R` that
+  use an import find none. For the default preset its absence is right.
+
+Neither is in section 7 of the design, in "Not done, by part" or in CONFIG-SPEC 9.4 / 9.5, whose rows still
+read as if they were always given. *Remedy:* give them here or list them for part D, and say in the two rows which
+engine they belong to until then.
+
+**4. No test notices that the new tape ignores `makeadfun_args`.** Run: with `x$makeadfun_args` taken out of
+`.opal_make_tape_v7()`, all of `object-v7`, `opal-gate` and `spec-301-*` pass, but for the tests of the
+printed line that I had removed in the same copy. The code itself is right (`inner.method = "BFGS"` arrives in
+the runtime). `test-object-v7.R:142` checks only the identity. *Remedy:* one line that reads
+`opal_rtmb(y)$env$inner.method`. The same copy had also lost the call of `.opal_normalize_bounds()` in `.opal_build()` for
+v7 ("an error if the bounds are not those of the tape's elements"), which no test noticed either: test
+an object whose bounds have another order.
+
+**5. Comments that this branch made false.**
+* `R/opal-legacy.R:1089` (`.opal_adapter_limits()`): "Goes with #301, when opal_obj() uses the new engine". It goes
+  with #309, as the texts changed elsewhere say.
+* `R/engine-inputs.R:14`: "but does not store them before #301".
+* `R/engine-walk.R:348` (`.opal_engine_object()`): "For the tests until opal_obj() builds the new engine (#301)";
+  `opal_obj()` now uses this function. If #417 makes this file awkward, do it after that merge.
+* `R/opal-legacy.R:1095`: under the legacy preset "on the new engine ... a missing [weight] grid stays the adapter's
+  error". With `"event_walk"` no adapter runs: `opal_baseline` without the `weight_bin_*` settings is `opal_setup_bins`
+  on `"0.2.0"` and is set up and built on `"event_walk"` (run). The model is probably fine; the text is not, and the
+  wider rule should be stated in CONFIG-SPEC.
+* `R/engine-inputs.R:277` and `:584`, `R/engine-walk.R:352`, ENGINE-SPEC 3.3 (`.opal_engine_one_biology()`, "from #301 on")
+  and R23 (both spawning messages "from #301 on"): not true after B1, true after D. The notes say that D does it;
+  the specification should name the part or the pull request, or a reader takes it as done.
+
+## Nits
+
+6. `validate_opal_obj()` on a v7 object whose tables were edited says "Model state was modified directly; use
+   opal_update()." (run: `x$config$settings` changed). `opal_update()` refuses exactly that. Likewise the message of a
+   start that is not finite names `init_from()`, and `setup_bias_adjustment` names `opal_fit()` and
+   `opal_bias_adjust()`, all refused now. Design section 7 leaves such texts to D; these three are not in the notes' list.
+7. `read_opal_fit()` of a v7 file says "validate_opal_fit() is only for objects of the engine of opal 0.2.0 ... To use
+   validate_opal_fit(), set the model up with engine = "0.2.0"" (run). The user did not call that function, and a
+   0.2.0 setup does not help either: these functions want the old class `opal_fit`. For the "never" rows of the
+   old class the advice should be `opal_read()`.
+8. The refusal of `opal_update(data = )` reads "In the configuration, make the configuration again with opal_config()".
+9. `x$configuration$outputs_id` is written and never compared: a changed `x$config$outputs` or `outputs_id` passes
+   `validate_opal_obj()` (run). Right for the identity (R5), but say that the check comes with #303.
+10. The signature does not cover the flags `counts` and `weighted` of `.opal_composition_likelihoods` (run: changing
+    either leaves it the same). They decide simulated data, residuals and warnings, not the objective, so
+    ENGINE-SPEC R5 ("the code that the objective uses") holds.
+11. `opal_clear_cache()` leaves `.opal_hash_state` with up to four large elements (two `opal_baseline` objects: about
+    70 MB by the sizes in the notes).
+12. Reading with `rebuild = TRUE` a v7 file from another version of the engine gives the checksum warning three times
+    (run). I did not compare with a v6 file.
+13. With no argument given, `get_par_table()` now names `obj` as missing instead of `parameters`, and `init_from(1)`
+    names `fit` instead of saying that `cfg` is no configuration (run). Harmless; a consequence of the gate being first.
+
+## The points of the brief
+
+1. **Specification.** Every item of row B1 is there. The changed texts of R2, R3, R5, R6, section 2, 3.3 and
+   CONFIG-SPEC 5.2, 5.12a, 6 and 9.4 say what the code does, except findings 3 and 5. The help matches the code.
+2. **Correctness.** Run and held:
+   * Bounds, start and gradient at the start equal 0.2.0's by parameter, for Opakapaka with random deviations (52
+     values), `io_yft` (310) and `opal_baseline` (294); objectives equal to 2e-15, for `wcpo_bet` to 7e-16.
+   * A model with random effects is built, saved, read and rebuilt; another signature is a warning.
+   * A model with nothing estimated can be built.
+   * The signature is the same in the C locale and with `keep.source`.
+   * Changed tables are found by the identity; `legacy`, `outputs` and phases are outside it.
+   * `phases` with an unknown name is refused; `do.call()` and abbreviated argument names do not pass the
+     refusals of `opal_update()`.
+   * R9: the tape takes the stored constants whatever its map (read; the author's test derives the prior by hand).
+   * Opal at the base refuses a v7 file: "Invalid or unsupported opal_obj schema."
+3. **Gate.** All exports outside the table were called with a v7 object: each asks for another kind of argument, and
+   none reads the object as a model. The table and the calls agree. Grid functions given the object itself say
+   "Supply an opal_grid", as they should.
+4. **Default engine.** Identical on both libraries for Opakapaka and `io_yft`: messages with classes, setup, object,
+   `print()` of the setup. For Opakapaka also objective, gradient, report, a whole fit, its identity and that of an
+   update, and the saved built object without its `provenance`; the base reads head's file. Of 34 deliberate wrong calls 31
+   give the same class, text and call; two of the other three are in nit 13, and `get_bounds()` without an argument
+   differs only in R's own class of the missing argument. Different: findings 1 and 2, the texts the PR names, and nit 13.
+5. **Tests.** The files from the specification are unchanged but for tests left out, which the notes list. Expected values
+   are arithmetic or come from RTMB. The three changed texts in `test-engine-inputs.R` are justified: the design asks
+   for them, and the test now follows the advice they give. Gap: finding 4.
+   With the default switched to `"event_walk"` in a copy, `opal-setup`, `opal-setup-fuzz`, `setup-start-messages`,
+   `config-*`, `spec-348`, `spec-379` and `bias-adjustment-config` fail only where they read 0.2.0's inputs, call a refused
+   function, or miss a message of the adapter (finding 3). In these tests no error for a wrong configuration was lost.
+6. **Readability.** Good: short functions, one table for the gate, one reader of `$data`, shared construction and build.
+   `.opal_code_names()` is the hardest piece; its test against codetools makes up for it.
+7. **Notes and PR text.** True where checked, except: "Four things a user can see differ" (finding 1 is a fifth; nit 13),
+   and "Not done, by part" lacks finding 3. Notes: "23 other files" are 24, with two more where only a comment changed.
+
+## Extended tests (`OPAL_EXTENDED_TESTS=true`, head)
+
+| File | Checks | Failed | Errors | Skipped |
+|---|---|---|---|---|
+| `engine-equality` | 130 | 0 | 0 | 0 |
+| `engine-objective` | 271 | 0 | 0 | 0 |
+| `opal-config` | 247 | 0 | 0 | 0 |
+| `opal-legacy` | 975 | 0 | 0 | 0 |
+| `opal-setup` | 795 | 0 | 0 | 0 |
+
+Also run without failure: `object-v7`, `opal-gate`, `spec-301-*`, `engine-inputs` (4,118 checks, 1 skipped, as the notes say).
+`roxygen2` leaves `man/` unchanged.
+
+## Not checked
+
+The whole suite, R 4.5, `R CMD check`, the times and sizes in the notes, the author's list of deliberate errors, the
+table of readers line by line, real failures of an inner optimisation (only made ones), Windows, and
+conflicts with #417.

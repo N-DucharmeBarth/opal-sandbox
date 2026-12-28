@@ -18,6 +18,8 @@ notes had. A line goes only when it is done.
 | - | Fields read from the workspace: `issue-draft-01-fields-from-workspace.md`, not urgent | #409 |
 | - | `index_extra_sd` of an unused index stays estimated: small pull request | #316 |
 | #417, #351 | Should the cap read the share taken of a length, not the largest rate at age? **User decides** (ENGINE-SPEC 13.2) | #417 |
+| - | `get_pla()` (0.2.0): 1 - pnorm(z) has no digits left more than 8 SD beyond the bins, and its 1e-12 lets a class 7 SD beyond the bins still count for half. Changes 0.2.0's numbers, so only with a decision; the legacy preset must keep it | Gemini's review of #417, my check |
+| #311 | Plots and `get_*()`: the predicted catch of one length can exceed the fish of that length before the pulse (the cap reads ages) | Gemini's review of #417 |
 | #360, #411 | **User decides**: `min_age` as an own pull request; the memory option of TMB in today's engine | asked |
 | #301 | When the new engine becomes the default: the user will answer; do not ask again | 2026-12-27 |
 | #312 | Help of `opal_msy()` with a harvest penalty | #299 |
@@ -66,6 +68,8 @@ notes had. A line goes only when it is done.
 
 * **With the user, before stage 9:** what blue shark needs from the initial state over one cycle, and MSY for two sexes (DESIGN section 11).
 * **#305 and #384 (stage 5; growth and M in stage 8):** forms registered from a user's script (`opal_register_form()`, working name), then contributed to opal; tutorial for users and agents (user, 2026-12-23). #391, growth from length and SD at age, is decided with it.
+* **Stage 5, selectivity by age times length (#417, Gemini):** `available` has to be multiplied by the part at age before the key, and only the part at length after it.
+* **Stages 5 and 6, growth within a step (#417, Gemini):** one accumulator per fleet and step is exact only while all pulses of a step share one key; then one per biology, or accumulation at length.
 * **Stage 5:** the joiners of the double normal (age-based curves in quarters and in years differ by up to about 0.015 with the peak inside the age range, without a bound when it is at the last ages); conditional draws for correlated deviations with fixed elements.
 * **Stage 6:** penalty for catch not taken under `"pope"`; two hand-worked tests wait on fork branch `tmp-298-spec-tests`: **keep it.** **Stage 7:** order of spawning and settlement at one fraction; whether the youngest class counts in spawning output (same default as in #299, to be confirmed).
 * **#365, #406 (MCMC):** scales that respect natural limits (steepness on 0.2 to 1) and proper priors before sampling without bounds; whether a prior records who wrote it (a user's prior equal to a default moves with a new start); whether a run that has not converged always fails the check when all chains start at one bound.

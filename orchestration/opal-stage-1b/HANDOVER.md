@@ -1,6 +1,6 @@
 # Handover: opal stage 1b
 
-For the next orchestrator of stage 1b: a **top-level session, started by the user** (not a child of ours, see section 8), who knows none of our messages. State of 2026-12-27, 22:50Z: #300 is merged (PR 419, dev c71174c9), and a small pull request that shortens its tests, `300-test-times`, is ready to be opened. #301 has its own orchestrator (branch `claude/opal-1b-orchestrator-2`, `orchestration/opal-stage-1b-2/`), and what is there is newer than this file. Read the end of `STATUS.md` for anything later. Written by the present orchestrator (session_01DnfY2HxAj7oAisPXT19tb8), whose parent is the milestone 1 orchestrator (session_01DnfY2KFsN352tQp3kpf3R6).
+For the next orchestrator of stage 1b: a **top-level session, started by the user** (not a child of ours, see section 8), who knows none of our messages. State of 2026-12-28, 03:10Z, final: #300 is merged (PR 419), and so is the small pull request that shortens its tests (PR 424, dev ae560b07). The session that wrote this is closed. #301 has its own orchestrator (branch `claude/opal-1b-orchestrator-2`, `orchestration/opal-stage-1b-2/`), and what is there is newer than this file. Read the end of `STATUS.md` for anything later. Written by the present orchestrator (session_01DnfY2HxAj7oAisPXT19tb8), whose parent is the milestone 1 orchestrator (session_01DnfY2KFsN352tQp3kpf3R6).
 
 ## 1. In one paragraph
 
@@ -69,7 +69,7 @@ Near it, outside the milestone, no date: #406 (starts of `opal_mcmc()`), #365 (s
 * New error for today's users: `setup_dirichlet_zero` (Dirichlet, empty bin, constant 0). `setup_share_conflict` is ready but held back until #301.
 * Not written: `opal_osa()` itself (expected time, progress, arguments: #312), what needs fits (#301), and texts listed in `prs/300-likelihoods/notes.md`.
 * Gemini (27 December): nothing blocking. Repaired: with random effects, the shapes that decide on blanks, sums and scales come from the observations before the bin, not from the fit to all data (SF-1); `setup_dirichlet_zero` no longer stops `"truncate"` models that run on 0.2.0 (SF-2). Known limit (S9): two values of the random effects that fit equally well can give a wrong residual that is shown; in ENGINE-SPEC R7, for the help in #312.
-* **`300-test-times`** 151a2887 (tests and NEWS only): five slow tests shorter, about 300 s less per normal run; two stay long. The five-year version of the test of the start runs with `OPAL_EXTENDED_TESTS`. `prs/300-test-times/`.
+* **PR 424**, `300-test-times` 151a2887, merged as ae560b07 (tests and NEWS only): five slow tests shorter, about 300 s less per normal run; two stay long. The five-year version of the test of the start runs with `OPAL_EXTENDED_TESTS`. `prs/300-test-times/`.
 * `.opal_residual_data()` copies its table once per sample: time grows with the square (21 s for 20,000 samples). For #312.
 
 ## 6. Tasks collected for #301
@@ -100,14 +100,13 @@ For the next orchestrator to propose: relative constant or setup message for the
 * A frozen branch (somebody reviews it) does not move, also not for a rebase. Fixes go to `tmp-*`; the PR branch moves after the reviewer's check.
 * Stacked branches: put the lower one on the real merge commit with `rebase --onto` and compare the trees. Rebased copies of commits conflict.
 * `git merge-tree` for each open branch after every merge.
-* Next to merge: `300-test-times`.
 * To save a wait: rebase on a local trial merge of the open pull requests and test there. If the real dev then has the same files (`git diff` empty) and the final rebase the same tree, the results count.
 * Runs longer than two hours are stopped: save results in blocks.
 
 **Checks that fooled us**
 * `expect_equal()` compares absolutely when the expected value is smaller than the tolerance: a variance test could not fail (#300).
 * A deliberate error that no test notices is a missing test. Count only hand-worked tests, written by somebody who has not read the code.
-* Equal numbers with the same seed do not show that a shorter test is as strict: they hold for right code only. Four of six shortened tests of #300 had lost errors that matter, seen only with deliberate errors in old and new version (`prs/300-test-times/review.md`, scripts beside it).
+* Equal numbers with the same seed do not show that a shorter test is as strict: they hold for right code only. Five of six shortened tests of #300 had lost errors, seen only with deliberate errors in old and new version (`prs/300-test-times/review.md`, scripts beside it).
 * A test that injects a failure may not hit it: a walk with growing steps jumped over the count.
 * The reference job of PR 402 failed on one type of processor only (Xeon 8573C), always there: not chance. Rerunning until green would have hidden it.
 * A result can be finite, smooth and wrong with nothing failing (M2 of #300, M of 0 in #412). Compare with integration or by hand in the corners: large effects, small errors, narrow curves.
@@ -122,14 +121,87 @@ For the next orchestrator to propose: relative constant or setup message for the
 
 ## 9. Branches on the fork
 
-**Keep:** `300-test-times` until its pull request is merged; `301-*` and `tmp-301*` (second orchestrator); `tmp-298-spec-tests` until stage 6 (two tests for the `"pope"` rule); everything not named here belongs to other jobs.
+**Keep:** `301-*` and `tmp-301*` (second orchestrator); `tmp-298-spec-tests` until stage 6 (two tests for the `"pope"` rule); everything not in the command below belongs to other jobs.
 
-**Can go now** (merged or replaced; the user deletes): `299-engine-core`, `300-likelihoods`, all `tmp-299-*`, all `tmp-300-*`; `296-engine-spec`, `297-form-registry`, `298-engine-inputs`, `298-engine-records`, `307-reference-harness`; all `tmp-296-*`, `tmp-297-*`, `tmp-307-*`, `tmp-402-*`; all `tmp-298-*` except `tmp-298-spec-tests`.
+**Can go now**: 69 branches, all merged or replaced (checked 2026-12-28 against dev ae560b07: the pull request branches are contained in it; of the `tmp-*` ones many are rebased copies or trials, not contained by commit). Only the user can delete them, with the `N-DucharmeBarth` account:
+
+```bash
+git push https://github.com/N-DucharmeBarth/opal --delete \
+  296-engine-spec \
+  297-form-registry \
+  298-engine-inputs \
+  298-engine-records \
+  299-engine-core \
+  300-likelihoods \
+  300-test-times \
+  307-reference-harness \
+  tmp-296-followup \
+  tmp-296-gemini-fixes \
+  tmp-296-review-fixes \
+  tmp-297-gemini-fixes \
+  tmp-297-reconcile \
+  tmp-297-review-fixes \
+  tmp-297-spec-tests \
+  tmp-298-engine-spec \
+  tmp-298-gemini-fixes \
+  tmp-298-gemini-rebase \
+  tmp-298-gemini-tests \
+  tmp-298-min-age \
+  tmp-298-part1-final \
+  tmp-298-rebase \
+  tmp-298-records-final \
+  tmp-298-records-fixes \
+  tmp-298-records-gemini \
+  tmp-298-records-gemini-tests \
+  tmp-298-records-rebase \
+  tmp-298-records-stack \
+  tmp-298-records-stack2 \
+  tmp-298-review-fixes \
+  tmp-299-combined \
+  tmp-299-final \
+  tmp-299-gemini-b \
+  tmp-299-gemini-b-tests \
+  tmp-299-gemini-fixes \
+  tmp-299-gemini-tests \
+  tmp-299-lost-catch \
+  tmp-299-lost-catch-tests \
+  tmp-299-lost-catch-tests-2 \
+  tmp-299-lost-catch-tests-3 \
+  tmp-299-rebase \
+  tmp-299-rebased \
+  tmp-299-reconcile \
+  tmp-299-review-fixes \
+  tmp-299-spec-tests \
+  tmp-299-stack \
+  tmp-299-stack2 \
+  tmp-299-wip \
+  tmp-300-dev \
+  tmp-300-final \
+  tmp-300-gemini \
+  tmp-300-joined \
+  tmp-300-likelihoods \
+  tmp-300-osa-random \
+  tmp-300-rebased \
+  tmp-300-s8 \
+  tmp-300-spec-tests \
+  tmp-300-spec-tests-2 \
+  tmp-300-spec-tests-3 \
+  tmp-300-spec-tests-4 \
+  tmp-300-spec-tests-5 \
+  tmp-300-test-times \
+  tmp-300-test-times-spec \
+  tmp-307-gemini-fixes \
+  tmp-307-review-fixes \
+  tmp-307-spec-tests \
+  tmp-402-reference \
+  tmp-402-repair \
+  tmp-402-repair-check
+```
 
 ## 10. Who is running, and what they owe
 
 | Who | What | Owes |
 |---|---|---|
-| This session | `300-test-times` | its merge; devlog entry; this file up to date; final message to the parent |
+| This session | - | Nothing, closed |
 | Second orchestrator | #301 and later | See `orchestration/opal-stage-1b-2/` |
 | Parent | Milestone 1, dev, posts to TMB and GitHub, monitor of the pull requests | Merge order, refresh of the baselines |

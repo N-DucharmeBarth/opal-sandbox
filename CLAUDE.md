@@ -84,7 +84,7 @@ to upstream; a session's cannot, whatever `list_repos` reports.
 `dev/DESIGN.md` in opal (goals, target architecture, invariants,
 forward-compatibility checklist, roadmap; merged, so read it from opal's
 `dev`; the copy in `opal-patches/design-doc/` is refreshed at each wave's
-end, last on 2026-12-22 from `dev` 2156b98). The stage 1a specification is opal's `dev/CONFIG-SPEC.md` (#251), the
+end, last on 2026-12-28 from `dev` ae560b07 with the pull request `stage-1a-close`). The stage 1a specification is opal's `dev/CONFIG-SPEC.md` (#251), the
 stage 1b one `dev/ENGINE-SPEC.md` (#296). Plans are checked against §2, 6, 7,
 workers read §5-7, reviewers report design questions against §2, 6, 7, 8
 (`opal-patches/ORCHESTRATION.md`, "From issue to merge").

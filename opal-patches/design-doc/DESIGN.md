@@ -1,7 +1,8 @@
 # opal design: goals, architecture and roadmap
 
-Living document. Last revised 2026-12-22, against opal 0.2.3
-(`opal_model_contract_v6`) plus the stage 1a work merged to `dev` since.
+Living document. Last revised 2026-12-28, against opal 0.2.4
+(`opal_model_contract_v6`) plus stage 1a and the first part of stage 1b on `dev`
+(0.2.9002).
 
 `.github/copilot-instructions.md` and `.github/CONTRIBUTING.md` describe how
 opal is built today. This document describes where opal is going: the goals
@@ -193,6 +194,9 @@ billfish assessments and NPO albacore need.
 
 ## 4. Where opal is today
 
+The first version of opal was ported by Darcy Webber from his package sbt
+(quantifish/sbt).
+
 As of 0.2.3, opal's engine models one population vector over age, on a
 year-by-season layout. Catch is removed at the start of each season through
 harvest rates solved from the observed catch. Biology is evaluated at one time
@@ -206,7 +210,9 @@ contract (`opal_model_contract_v6`) are in place.
 
 On `dev`, stage 1a adds the new interface on the same engine:
 `opal_data()`, `opal_config()` with its tables and verbs, `opal_setup()`,
-data-driven defaults and options named with strings.
+data-driven defaults and options named with strings. The population model and the
+likelihoods of the new engine (stage 1b, #299 and #300) are there too, but no fit
+uses them before #301.
 
 The structural limits that block the case studies are the fixed time step,
 the single approach to fishing mortality, and the absence of sex and spatial
@@ -458,8 +464,9 @@ Separately:
   the same rule;
   in 0.2.x their adjustment stays off (b = 0) unless values are supplied, and
   opal says so when they are estimated without any (#358). From 0.2.4
-  opal warns when a random-effect or MCMC fit has b below 1, or no values for
-  the initial ages (#359); the reset
+  opal warns when a random-effect or MCMC fit has b below 1, no values for the
+  initial ages, or b above 1/m for a deviation that m steps or ages share
+  (#359); the reset
   to b = 1 comes with contract v7 (#361). *(Proposed, #296)* Draws from MCMC
   keep the adjustment they were sampled with, and every quantity computed from
   them uses it, also when the fit they started from was penalised. A ramp
@@ -717,8 +724,8 @@ for the project lead, not an implementation detail.
 13. **Every model can simulate its observations and give one-step-ahead
     residuals.** No optimisation, likelihood form or estimation mode may
     remove either. Both use the function that fits the model (section 5.8), with
-    every observation, and are tested. (Known gap: `simulate()` fails for models with
-    random recruitment deviations until #356.)
+    every observation, and are tested. (Known gaps, for #363: `simulate()` ignores
+    lambdas, and fails when random deviations have a prior.)
 
 ## 7. Keep general: the forward-compatibility checklist
 
@@ -803,13 +810,13 @@ between them, so there is a working, regression-tested model at every stage.
 | Stage | Content | Key tests | Main drivers |
 |---|---|---|---|
 | 1a | Interface and configuration on today's engine: `opal_data()`, `opal_config()`, the calendar, the editable tables, the verbs, `opal_setup()` validation, `opal_from_legacy(data, calendar)`, and a temporary adapter to today's data list; current engine unchanged | Golden tests match exactly; the adapter's data list is identical to the original for every bundled model; every documented setup message is triggered by a test; verbs and direct edits give identical tables; the sandbox case studies replicate through the new interface (#320, closes the stage) | All |
-| 1b | New engine: the event-walk loop in operator form over a schedule built by setup, with the state carrying a partition axis (section 5.1); a harvest-rate cap that caps (#351); likelihoods indexed by observation event, with one function per likelihood for fitting, simulation and residuals and empty bins of the Dirichlet-multinomial skipped when fitting (#364) and the composition floor in proportion units (#352); the form registry (#297); the recruitment deviation map, per step and per year, with bias adjustment by estimation mode (#361), and a window for poorly informed deviations at the ends of the series (#362); the age of the first age class (#360); phased random effects (#281); the fitted object holding its configuration *(proposed, #301)*; simulation at the interface (`opal_simulate()`, #363); uncentred catchability (#302) and the reported quantities as a table (#303); seasonal models and fixed selectivity at age through `opal_from_legacy()` (#308); the 0.2.0 engine and the adapter removed, contract v7 and the rebuild of v6 fits (#309, from stage 4); projections, `get_*()` outputs, plots and diagnostics ported at 0.2.0's scope (#310 to #312, from stages 2 and 3); setup hardening (#316), Newton steps for random-effect fits (#314) and, if confirmed, a setting for the tails of length at age (#304) | Golden tests match under the legacy preset, on reported quantities as well as the objective *(proposed, #307)*; equality with opal 0.2.1 run from a separate library (#307); each optimised form equals its plain form; one-step-ahead residuals and simulated data equal 0.2.1's (#309); a quarterly model with dt = 1/4 equals 0.2.0 running quarters as model years. Before the 0.2.0 engine goes, IO yellowfin is fitted on it with penalised, Laplace and MCMC recruitment deviations, as the reference for random effects (#340) | All |
+| 1b | New engine: the event-walk loop in operator form over a schedule built by setup, with the state carrying a partition axis (section 5.1); a harvest-rate cap that caps (#351); likelihoods indexed by observation event, with one function per likelihood for fitting, simulation and residuals and empty bins of the Dirichlet-multinomial skipped when fitting (#364) and the composition floor in proportion units (#352); the form registry (#297); the recruitment deviation map, per step and per year, with bias adjustment by estimation mode (#361), and a window for poorly informed deviations at the ends of the series (#362); the age of the first age class (#360); phased random effects (#281); the fitted object holding its configuration *(proposed, #301)*; simulation at the interface (`opal_simulate()`, #363); uncentred catchability (#302) and the reported quantities as a table (#303); seasonal models and fixed selectivity at age through `opal_from_legacy()` (#308); the 0.2.0 engine and the adapter removed, contract v7 and the rebuild of v6 fits (#309, from stage 4); projections, `get_*()` outputs, plots and diagnostics ported at 0.2.0's scope (#310 to #312, from stages 2 and 3); setup hardening (#316), Newton steps for random-effect fits (#314) and, if confirmed, a setting for the tails of length at age (#304) | Golden tests match under the legacy preset, on reported quantities as well as the objective *(proposed, #307)*; equality with opal 0.2.1 run from a separate library (#307); each optimised form equals its plain form; one-step-ahead residuals and simulated data equal 0.2.1's except for the changes decided on 2026-12-22 (section 9; #309); a quarterly model with dt = 1/4 equals 0.2.0 running quarters as model years. Before the 0.2.0 engine goes, IO yellowfin is fitted on it with penalised, Laplace and MCMC recruitment deviations, as the reference for random effects (#340) | All |
 | 2 | Projections beyond 0.2.0's scope (ported in stage 1b): future catch, recruitment and selectivity in calendar terms | Projection comparisons against SS3 forecasts | Blue shark, swordfish MSE |
 | 3 | Inspection and further outputs: `summary()`, `plot_mappings()`, fishing mortality output options (the `get_*()` functions and the plots rebuilt on them move to stage 1b) | Annual outputs from a quarterly model match an equivalent annual model | All |
 | 4 | Converters writing `opal_data()` and configuration tables (the bump to `opal_model_contract_v7`, the rebuild path for saved fits and the regenerated bundled data move to stage 1b, #309, with their key test: saved v6 fits are detected and rebuilt, with changes reported) | | All |
 | 5 | The versions-plus-map helper as a linear predictor, first for biology versions by event fraction and for selectivity (blocks, deviations, mirrors) | Selectivity blocks reproduce a fleet split exactly | All |
 | 6 | Catch pulses and observations at fractions | The Pope pulse settings track Baranov catch (indices and compositions closely, SSB within the prototype tolerance) with biology at each pulse's time on the simulated IOTC yellowfin case and the IATTC EPO bigeye exploratory model | All |
-| 7 | L and `get_survivorship()` (the deviation map moves to stage 1b, #361) | An annual model with quarterly events agrees with a quarterly-step model when recruitment is annual | All |
+| 7 | L and `get_survivorship()` (the deviation map moves to stage 1b, #361). With spawning within the step, fish that recruited in the same step do not count, as in stage 1b (section 9; to be confirmed then) | An annual model with quarterly events agrees with a quarterly-step model when recruitment is annual | All |
 | 8 | Catchability, growth and M through the helper | | All |
 | 9 | Initial state over one cycle | The initial-catch solver reproduces the stated initial catch | Albacore, blue shark |
 | 10 | Continuous F (Baranov) as a fully supported catch method | Catch with continuous F matches the converged Baranov catch; compositions from many catch-weighted pulses approach it; switching method changes nothing else | Blue shark, albacore, IOTC yellowfin |
@@ -834,6 +841,12 @@ configured models (#342), the outputs follow-up to #337 and the attach retry
 name (#348) and the acceptance of the case-study replication (#320). The
 stage 1b specification has started (#296).
 
+Progress (2026-12-28): stage 1a is complete, with the replication of the case
+studies accepted (#320), and out as the pre-release 0.2.9001. In stage 1b the
+specification (#296), the form registry (#297), the engine's tables (#298), the
+population model (#299), the likelihoods (#300) and the reference harness (#307)
+are merged. Next: the object and the fits (#301).
+
 ### 8.2 Requirements outside the stages
 
 | Item | Needed by | Timing |
@@ -855,6 +868,7 @@ stage 1b specification has started (#296).
 | Cubic-spline selectivity, with any number of knots (#305) | Blue shark, IOTC yellowfin | After April; not in stage 1b. The place for knots is reserved in the tables |
 | Analytic (profiled-out) catchability | Reserved in the tables | Stage 8 |
 | Age-based and combined age and length selectivity | Albacore, IOTC yellowfin, EPO bigeye | With stage 5 (the two-component design) |
+| Forms that users add: register one from a script, contribute it as a second step; tutorial "Add your own form" for people and agents, with a table of what an entry holds (#384) | Research; forms opal does not have | Selectivity with the splines of stage 5 (#305); growth and natural mortality with stage 8 |
 | MULTIFAN-CL converter on the new configuration | Albacore, WCPO bigeye | With or after stage 4 |
 | Tagging data | IOTC yellowfin, WCPO tunas | Design decision first; implementation longer term |
 | Close-kin (CKMR) likelihood | Albacore (P100d) | Longer term, after sex, areas, stage 7 and conditional age-at-length |
@@ -862,6 +876,15 @@ stage 1b specification has started (#296).
 | MCMC without optimiser bounds, with a proper prior on every sampled parameter (#365) | Bayesian fits | After the harvest-rate cap (#351, stage 1b) and, *(proposed)*, scales that keep to natural limits (section 5.6) |
 | Prior sampling, pushforward to derived quantities, prior predictive checks and prior-posterior comparison (#366) | Bayesian fits | After #365; needs simulation with random deviations (#356) and the cap |
 | Uncertainty of reference points: draws from the Hessian or MCMC as an alternative to the delta method, and an MSY solver inside the model (feasible in a sandbox prototype) | Management quantities | Later, with the reference-point work |
+| A new year of data in an existing configuration, keeping the user's edits *(proposed)* | Every annual assessment update | Stage 4 |
+| Reference-point settings (fleet allocation, benchmark years, SPR targets) in the configuration, so that a saved model says how its reference points were defined *(proposed)* | Blue shark, all | With stage 2 |
+| Growth given as mean length and SD at age *(proposed)* | MULTIFAN-CL models | Stage 8; name reserved before |
+| Francis and McAllister-Ianelli reweighting that writes `var_adjust` *(proposed)* | Models with the multinomial | Stage 3 |
+| `opal_tune_sigma_r()`: sigma_R for penalised fits, tuned between refits (#377) | Models without random effects | With #361 and #373, stage 1b |
+| Composition sample rules: a minimum sample size, and tail compression as in Stock Synthesis *(proposed)* | Parity with SS3 and MULTIFAN-CL | After April |
+| Stock-recruit forms beyond Beverton-Holt *(proposed)* | Sensitivities | Longer term |
+| Recruitment by penalised polynomials, as in MULTIFAN-CL *(proposed)*. The engine study found that it fits fast but follows recruitment less well | Replicating MULTIFAN-CL models | With the MULTIFAN-CL converter, or dropped then |
+| Configuration, setup and fitting code easier to read, without a change in behaviour (#378) | Contributors | After stage 1b |
 | Article: annual steps with monthly catch against monthly steps (dt = 1/12) on the same data | Shows what the within-step timing rules change | With stage 6 or 10 |
 
 ### 8.3 Schedule
@@ -894,9 +917,11 @@ first and generalises after April:
 | Period | Work |
 |---|---|
 | December | Configuration contract agreed: partition axis, v7 reservations (partitions only) |
-| By 31 December 2026 | Maintenance release 0.2.4 |
-| By 15 January 2027 | Interface and configuration: stage 1a complete |
+| By 31 December 2026 | Maintenance release 0.2.4 (done, 24 December) |
+| By 15 January 2027 | Interface and configuration: stage 1a complete (done, 25 December) |
+| When stage 1a closes (#320) | Pre-release 0.2.9001 from `dev`, tag `v0.2.9001` (done, 25 December) |
 | December to 26 February 2027 | Stage 1b, the new engine: specification from late December, in parallel with maintenance and stage 1a (to 13 January); engine (11 to 29 January); the work around it (25 January to 12 February); removal of the 0.2.0 engine and validation (15 to 26 February) |
+| After stage 1b | Release 0.3.0 on `main` |
 | March to early April | Stages 5, 6 and 7 at the scope blue shark needs; continuous-F prototype; sex (stages 8 and 11a) with selectivity offsets and sex-by-length compositions; the remaining minimal outputs (stage 3) and converter |
 | Mid-to-late April | Blue shark configured to the SS3 inputs; release frozen |
 | May to July | Projections (stage 2, in time for the ISC plenary); areas and movement (stage 11b), general enough for IOTC yellowfin |
@@ -986,7 +1011,7 @@ match SS3's hybrid F.
 | Stage 1b replaces the 0.2.0 engine and moves to contract v7; v6 fits and the 0.2.0 call form are rebuilt through `opal_from_legacy()` (#293, 2026-12-15) | One engine; users who need the old one stay on 0.2.x |
 | Functions downstream of a fit are ported in stage 1b, with no temporary 0.2.0 view (#295, 2026-12-15) | No throwaway code; output shapes are designed once, with partition columns |
 | The harvest-rate cap is built in stage 1b, at about 5% of the tape at most (#351, 2026-12-18); its penalty scale is settled in #351 by an MCMC test (2026-12-20) | The measured fix to the 0.2.0 engine added 10-49% to the tape. Until the test, no scale is fixed |
-| The harvest-rate cap limits the largest harvest rate at age, summed over fleets, with one factor for all fleets and ages of a removal event (#351, 2026-12-22) | Known catch is taken whenever the fish are there. Adding each fleet's own largest rate is cheaper, but cuts catch that could be taken when fleets take different ages (9% in a two-fleet test). It adds 4.9% to the tape on IO yellowfin, 1.6% on WCPO bigeye and 14.1% on Opakapaka, the smallest model, where the 5% limit is waived. Caps for each age cost up to 57% |
+| The harvest-rate cap limits the largest harvest rate at age, summed over fleets, with one factor for all fleets and ages of a removal event (#351, 2026-12-22) | Known catch is taken whenever the fish are there. Adding each fleet's own largest rate is cheaper, but cuts catch that could be taken when fleets take different ages (9% in a two-fleet test). It adds 4.9% to the tape on IO yellowfin, 1.5% on WCPO bigeye and 14.0% on Opakapaka, the smallest model, where the 5% limit is waived. Caps for each age cost up to 57% |
 | The stage 1b loop allows selectivity to vary by time step, keeps the unfished trajectory, and serves continuous F as well as instantaneous removals (2026-12-20) | Later stages must not need another loop. The unfished trajectory adds almost nothing to the tape, and dynamic depletion is reported from it |
 | Bias adjustment follows the estimation mode: a helper and a warning now (#359), with the default for the initial ages kept at 0 and a message when it is used (#358, 2026-12-22); the reset to b = 1 for random-effect and MCMC fits with v7 (#361) (2026-12-20) | A ramp is a correction for penalised fits; carried into Laplace fits it moved B0 by 2-9% on the four models that have one, with sigma_R at the model's value (sandbox engine study, December 2026). The reset changes refits, so it follows invariant 5. Data say little about the initial ages, so in a penalised fit their adjustment should be close to 0 (0 to 0.09 on average in the ramps SS3 supplied for our models) |
 | A recruitment deviation is indexed by its spawning step (#361, 2026-12-20) | As opal 0.2.0, SS3 and MULTIFAN-CL. Under the legacy timing, spawning is at the end of step s, which is the start of step s + 1, when the recruits enter |
@@ -996,20 +1021,36 @@ match SS3's hybrid F.
 | Stage 1b will let users fix or tie poorly informed recruitment deviations at the ends of the series (#362, 2026-12-19) | The data say little about them; the default treatment is open (section 11) |
 | opal will sample the priors, push the draws through the dynamics and compare them with the posterior (#366, 2026-12-19) | Priors are checked before sampling, and it shows what the data informed |
 | A composition sample in a step where its fleet has no catch is compared with the numbers at age times the fleet's selectivity in that step, from stage 1b under the default preset (#296); 0.2.4 warns about such samples and changes no result (2026-12-22) | 0.2.x predicts compositions from the catch at age, which is 0 there, so it compares the sample with a flat composition (69 of 1,114 length samples in `io_yft_data`). Where there is catch the two predictions are the same. The legacy preset keeps the flat one |
-| The joiners of the double normal selectivity stay as they are; stage 5 looks at them again (2026-12-22) | Their fixed width makes an age-based curve differ by up to 0.002 between ages in quarters and ages in years. Length-based curves are not affected in practice |
+| The joiners of the double normal selectivity stay as they are; stage 5 looks at them again (2026-12-22) | Changing them would change existing fits. Their fixed width makes an age-based curve differ between ages in quarters and ages in years: usually by about 0.002 or less for broad limbs (half-widths above about a year), by up to 0.036 for steep ones on the bundled IO yellowfin age-based fit (measured 2026-12-22; the decision was confirmed with these figures), and more with the peak at the last ages. Length-based curves are hardly affected unless a limb is narrower than a length bin |
 | Statistical correctness comes before computational gains, unless the project lead explicitly decides otherwise (2026-12-22) | Speed is no reason to accept a biased estimate (principle 2). First applied to the composition floor, next row |
 | The composition floor stays on the observed compositions as well as the predicted ones, in the same form, as Stock Synthesis does, except for the Dirichlet-multinomial (next row) (#296, 2026-12-22) | With the same treatment on both sides a perfect prediction gives the best fit. On the predictions alone it biases the fit: in a test with 40 bins and a floor of 1e-3, an SD of 4.00 was estimated as about 3.9. The multinomial cannot then skip empty bins, which costs tape. |
 | For the Dirichlet-multinomial under the default preset the floor is on the predictions only. This differs from Stock Synthesis, which adds `addtocomp` to the data as well, and is documented as a difference (2026-12-22) | This likelihood treats a trace of fish in an empty bin as evidence of fish. In a test with an SD of 4.00 the default floor of 1e-8 on both sides gave 4.04 to 4.13, on the predictions only 3.99 to 4.01; at 1e-3 both are biased, and on both sides the weight of the data is overstated too. Empty bins then contribute exactly 0 and can be skipped, which took 26 to 39% off the gradient time of the large models (#364). The help will advise keeping the small default (#300). The other likelihoods keep the floor on both sides |
 | The new engine's default preset fits the Dirichlet-multinomial to the data as given, without rounding, as Stock Synthesis does (#300, 2026-12-22) | Rounding changes nothing for samples of whole fish, but empties the tails of samples that are scaled down or hold fractions: 1,000 fish scaled to 5 gave an SD of 1.6 instead of 4.0. *(Proposed, #300, #363)* Simulated data are whole fish, drawn from the same code; residuals use whole counts. The legacy preset keeps the rounding, and 0.2.4 says so where it changes the data noticeably |
 | One function per likelihood, for fitting, simulation and residuals (#296, 2026-12-22) | It is how RTMB is meant to be used, and one piece of code to maintain. No measurable loss of speed in a synthetic test; #300 repeats the timing on the bundled models |
+| Simulated data and residuals follow the new engine's rules under the legacy preset too: a sample has its size rounded to the nearest whole number, and its counts are rounded so that they keep that total (#296, #309, #312, 2026-12-22; the sizes of simulated samples replaced on 2026-12-24, see below) | One function for every use. 0.2.1 draws 34 fish for a sample of 34.99997, and rounds each bin on its own for residuals, or not at all in fits with random effects. Fits do not change |
 | A recruitment deviation fixed at 0 has no bias adjustment; one fixed at another value keeps the adjustment it came with (#359, #361, 2026-12-22) | Fixing a deviation at its own estimate must not change recruitment. With a full adjustment set to 0 it would rise by 20% at sigma_R = 0.6 |
-| Under the default preset the prior of a value shared by several elements counts once (#296, #300, 2026-12-22) | It is one estimated parameter. 0.2.0 counts the prior once per element: on IO yellowfin a prior with SD 2 on a selectivity value shared by 3 or 4 fleets acts as SD 1.15 or 1.0. The legacy preset keeps that |
-| Under the default preset the penalty for infeasible catch reads the largest harvest rate at age, summed over fleets, as the cap does (#296, #351, 2026-12-22) | 0.2.0 adds the fleets' rates, also when they catch different ages, so it charges catch that can be taken: on WCPO bigeye, lowering log B0 by 0.05 gives a penalty of 109 although no age loses more than 49% of its fish. The penalty, not the data, could then set the lower limit of B0 in a profile or a posterior. The legacy preset keeps the sum. The scale of the penalty is open (section 11) |
+| Under the default preset the prior of a value shared by several elements counts once (#296, #300, 2026-12-22) | It is one estimated parameter. 0.2.0 counts the prior once per element: on IO yellowfin a prior with SD 2 on a selectivity value shared by 3 or 4 fleets acts as SD 1.15 or 1.0. The legacy preset keeps that for imported models |
+| Under the default preset the penalty for infeasible catch reads the largest harvest rate at age, summed over fleets, as the cap does (#296, #351, 2026-12-22) | 0.2.0 adds the fleets' rates, also when they catch different ages, so it charges catch that can be taken: on WCPO bigeye, lowering log B0 by 0.05 gives a penalty of 109 although no age loses more than 49% of its fish. The penalty, not the data, could then set the lower limit of B0 in a profile or a posterior. The legacy preset keeps the sum. The default penalty also covers catch that is lost because a fleet's selectivity finds almost no fish, which the harvest rate at age does not show (#351, 2026-12-24). The scale of the penalty is open (section 11) |
+| Under the default preset the default prior on the uncentred catchability is lognormal with an SD of 5 instead of 1.5; #302 tests it on real models with several indices before it is final; the legacy preset is unchanged (#302, 2026-12-22) | A prior on the uncentred q is also a prior on B0, and every index adds one. With SD 1.5 it moved B0 by 0.13% on Opakapaka and 0.27% on IO yellowfin, and more where data say little. It stays proper, for MCMC without bounds (#365) |
 | Age-based selectivity uses the names `a50` and `a95_minus_a50` in summaries, fit outputs and as input, beside `l50` and `l95_minus_l50` for lengths; the length names stay accepted as input (#348, 2026-12-22) | What opal shows is what a user can type. Before, the setup summary showed `A50` while outputs and input used `l50` |
 | Under the default preset a fixed recruitment deviation is left out of the penalty, and tied ones count once (#296, #361, 2026-12-22) | Counting a deviation that was not estimated pulls an estimated sigma_R down |
 | One estimated value can be shared by several selectivity versions (`share`; #296, 2026-12-22) | IO yellowfin uses it; merging the versions would drop prior terms |
 | `get_f()` returns the harvest rate of each removal, and annual F as the sum of `-log(1 - H)` (#296, #311, 2026-12-22) | The engine works in harvest rates; analysts expect F |
 | Quantities can be reported after a fit, at the stored optimum (#303, 2026-12-17) | No refit to obtain another standard error |
+| Compositions keep both `tails` settings; `"accumulate"` is the default, and with stage 1b `"truncate"` drops fish outside the size range in data and prediction (#380, 2026-12-23) | 0.2.0 dropped only the predicted ones: with 5% of the fish outside, B0 came out 86% too high in simulated data. That rule stays under the legacy preset only |
+| The objective does not change for an estimated `sigma_r`; one optional function offers refits that update it (default) and the weighting of Stock Synthesis (#377, 2026-12-23) | In simulated data a penalised fit put `sigma_r` 38 to 74% too low, the update within 5% where the data were informative |
+| A form can be registered from a user's own script, without editing or rebuilding opal, and can then be contributed to opal (`opal_register_form()` is a working name; #384, 2026-12-23). Selectivity comes with #305, growth and natural mortality with stage 8 | Users can try a form of their own first. The design that follows from it: the engine calls the function that a registry entry names, process functions have a fixed, documented set of arguments, and stored fits name their forms |
+| `project_dynamics()` with uncertainty from the fit, and `get_cor_pairs()`, stop with a classed error when a parameter is held at a bound or the Hessian is not positive definite, as #388 does for standard errors; the message says to fix the parameter there and refit, or to use MCMC (#397, 2026-12-24) | The inverse Hessian is not valid there. On Opakapaka with `log_B0` held at a bound, the SD of projected biomass was 1.5 to 1.8 times that of the refit with it fixed. Nothing is held fixed silently |
+| `opal_estimates()` gives no standard errors when the fit stopped more than 0.01 standard errors short of its optimum. The user can override this limit, with a warning, but not for a Hessian that is not positive definite or a parameter held at a bound (#388, 2026-12-24) | Near a distance of 0.06, up to 19% of the standard errors of a large model were more than 10% off; near 0.01, 2%. Finished fits stop at 0.0004 or closer. In the other two cases no standard error is valid |
+| In the new engine the size of a simulated composition sample is rounded up or down at random, so that it is right on average (#300, #363, 2026-12-24) | Rounding to the nearest whole fish (2026-12-22) leaves samples below half a fish always empty |
+| In the new engine a multinomial or Dirichlet-multinomial sample that counts as less than one fish has no residual, and the user is told so; the Dirichlet keeps its residuals (#300, 2026-12-24) | No set of proportions can vary as much as such a size implies: it is a weight, not a distribution |
+| In the new engine simulated data and residuals follow the lambdas where the weighted term is a known distribution (normal, multinomial); elsewhere opal warns (#300, #363, 2026-12-24) | A lambda changes the variance that the likelihood assumes. Where the weighted term is not a distribution there is nothing to draw from |
+| Empty bins with the Dirichlet give a message in the new engine; the user pools the bins or keeps the small constant (#300, 2026-12-24) | The Dirichlet has no density at a share of 0, so the constant is an assumption that the user should know of |
+| Residuals in the new engine are exact without random effects, and opal says first how long they are expected to take (#300, 2026-12-24). With random effects they come from TMB's `oneStepPredict()`, not from a sum of opal's own; an evaluation that fails gives a blank with its reason (2026-12-25) | Fast approximations make residuals look too small. TMB's own means are shared, tested code, and a sum of our own would be more to maintain. If the search for the random effects fails inside `oneStepPredict()`, a residual can be wrong without a sign of it (reported: kaskr/adcomp issue 428), so opal checks the steps. The error of the Laplace approximation remains |
+| `opal_estimates()` becomes the complete parameter table, with options for fixed parameters, deviations and random effects, and a fit report of one page is added; `get_par_table()` goes with 0.3.0 (#398, 2026-12-24) | One table for every parameter. opal has few users besides its developers, so the older function can go |
+| `opal_osa()` with random effects calculates large index residuals by repeated, finer and longer sums, and gives a blank with its reason where that fails; the error of the Laplace approximation is stated in the help, not corrected (#393, 2026-12-24) | A wrong residual that looks normal is worse than a slow or a blank one. RTMB's faster method `"cdf"` is wrong where the observation error is small next to the random effects: 1.34 where 0.5 is exact |
+| `dev` uses the versions 0.2.9000 and up: even last numbers are development, odd ones are pre-releases (0.2.9000 development, 0.2.9001 pre-release of stage 1a, 0.2.9002 development, 0.2.9003 the next pre-release if there is one). Stage 1a is a pre-release from `dev`, not a release on `main`. The next release from `main` after 0.2.4 is 0.3.0, after stage 1b. 0.2.5 and up stay free for maintenance (2026-12-23; even and odd numbers 2026-12-24) | Several defaults of the new interface change with stage 1b, so results would change twice for users of `main`. A saved fit must show which opal made it, also when it was made with a `dev` later than the pre-release |
+| Under the default preset the youngest age class does not count in spawning output, neither in B0 nor in the walk (#299, 2026-12-24) | It would be odd for fish to contribute to spawning in the step in which they recruit. 0.2.0 counts them in B0 only, so an unfished stock settles below B0. The case is rare, and shorter steps deal with it. The legacy preset keeps the rule of 0.2.0 |
 
 ## 10. Out of scope
 
@@ -1079,6 +1120,20 @@ match SS3's hybrid F.
 - How do the tables name a deviation on one of several selectivity parameters
   (stage 5), a survival deviation by age, and an output by spawning pool
   (stage 7)?
+- How old are fish that settle part-way through a step at the later events of
+  that step: is age counted from the step start or from settlement? It sets the
+  length, weight and selectivity of the youngest fish in an annual blue shark
+  model with pupping during the year. To settle by stage 7.
+- How do annual movement rates become proportions that sum to at most 1 with
+  three or more areas, and where does movement at a fraction below 1 fall in the
+  order of events (stage 11b)?
+- Does opal need the recruitment-deviation options of Stock Synthesis: a
+  sum-to-zero constraint, and early, main and forecast periods? The converters
+  need an answer (#361, #362 cover fixing, tying and per-year deviations).
+- Are random effects by the Laplace approximation practical with several regions?
+  A timing experiment (build, gradient, Hessian) before stage 11b.
+- Which settings does a new row of a partitioned composition inherit: those of
+  the same sex and area first (stage 11a)?
 - Should spawning shares over overlapping partition groups (sex by area) be
   allowed, and does `partition()` write cell-level groups (stages 7, 11)?
 - Should priors on derived quantities, such as depletion, be supported?
@@ -1144,12 +1199,6 @@ match SS3's hybrid F.
   from a harvest rate of about 0.6. In the engine study the penalty was finite
   but very large (4e6 to 1e24). It decides whether MCMC without bounds can be
   described as clean.
-
-**Stage 1b specification**
-
-- What default prior does the uncentred catchability carry (#302)? A prior on it
-  is also a prior on B0: in the review of #296 it moved B0 by 0.13% on Opakapaka
-  and 0.27% on IO yellowfin, and more where data say little.
 
 **Interface**
 

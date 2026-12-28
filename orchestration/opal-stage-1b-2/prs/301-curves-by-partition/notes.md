@@ -172,3 +172,39 @@ Checks of the final code, 12973921:
   more pairs in processor time, mean of the shortest: `wcpo_bet` 5.87 / 5.92 ms, `io_yft` 7.87 / 7.28 ms.
 * With B1 again: conflicts in the same four files, with one more in `R/engine-walk.R` (the comment on line 6: take
   B1's). 41 test files on the merged code: 29,858 checks, 0 failures. A stored object behaves as above.
+
+## After the check of the fixes (V1, V2 and small things)
+
+* V1. A version of form `"none"` asks for nothing, so its quantity is not in `not_run`. Tests: the model of test
+  C10 (Opakapaka, retention "keep_all") and the small model under both presets give the same terms as without it.
+* Every entry of `.opal_engine_not_run()`, tried on the small model by writing out a default or something that does
+  nothing. The measure is `opal_setup()`: the engine may not refuse what setup makes.
+
+| Entry | Written out, without effect | Setup | Engine |
+|---|---|---|---|
+| other quantities | form "none" used by a fleet; a version that no row uses | makes it | refused the first: **fixed** |
+| spawning shares or pools | a group that has every partition | makes it | refused: **fixed** |
+| several versions (fleet, stock, biology) | the same version again for one step, or by such a group; one not used | makes it | ran already |
+| outputs | the default rows in another order | refuses | runs |
+| recruitment | group with every partition | refuses | runs |
+| likelihood and parameter rows of a group | group with every partition | refuses | refuses |
+| versions within a step, of the initial cycle | the same version again | refuses | refuses |
+| deviations, random effects | on a version not used; random without deviations | refuses | refuses |
+| initial catch | `use = FALSE` | refuses | refuses |
+| fleets in areas | the one area of the stock | refuses | runs |
+
+  Movement, spawning fraction and output, settlements, delays, deviation map, intervals and biology timing have no
+  such case that setup makes. Where both refuse, the stage that opens setup must look at the entry again.
+* The same trial found the opposite: the engine ran, without a word, with a reserved likelihood component (age data,
+  discards, ...), catchability of form "analytic" and an `initial_depletion`. Setup refuses all three; the engine now
+  names them too. Not asked for, but the rule is that nothing is wrong in silence.
+* V2. R61: a sum over some partitions has the name of their group *(proposed)*.
+* Small: a set without a name is named by its partitions' numbers; a table without `partition_set`, or with one
+  that is text, stops with an internal error.
+* 10 more mistakes made on purpose.
+
+Checks of the final code, 3f263d40 (with `dev` 07db2d71 merged: documents and the test-time table only):
+
+* Identical to the base 96d9bf53 to the last bit: four bundled models under both presets, seven small ones.
+* Whole suite: 175 files, 49,095 checks, 0 failures, 37 skipped. All 60 mistakes made on purpose are noticed.
+* Not run again since 12973921: the extended tests, `R CMD check`, timings, and the merge with part B1.

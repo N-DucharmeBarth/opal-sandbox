@@ -125,3 +125,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-28: stage 1a closed; upstream `dev` is **07db2d71** (426: documents and the test-time table only). 643c1c17 and 12973921 both merge with it without conflicts; merge it in before each pull request opens.
 * 2026-12-28: fixes of `301-curves-by-partition` confirmed by both reviewers; one more found (V1: `retention` of form "none" refused), with the worker. Then the Gemini prompt with the new head.
 * 2026-12-28: sandbox PR 40 merged by the user; milestone 1 session closes. `OPEN-ITEMS.md` here is now the only list (compared with theirs; the points of the design check for later stages added).
+* 2026-12-28: `301-curves-by-partition` at **3f263d40** (frozen, contains dev 07db2d71): V1, V2 fixed; whole suite 49,095 checks, 0 failures. **Gemini prompt given to the user.** Running beside it: extended tests, and the reviewer runs all of setup's models through the engine once more.

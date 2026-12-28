@@ -38,3 +38,12 @@ At the end: whole suite, extended tests (`OPAL_EXTENDED_TESTS=true`), new test f
 Commit messages and files name no model, apart from the last lines of a commit message: `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>` and `Claude-Session: https://claude.ai/code/session_01DnfY2KUwgJr7JGMH87kaQa`.
 
 **Give back** (files in this folder, not committed by you): `notes.md` and `pr-draft.md` (title on line 1 as `# ...`, opal's template, NEWS entry in it if a user can see anything, else say that there is none). Then a report of at most 20 lines: commits, numbers, what is different from this brief, questions that need a ruling.
+
+## Added by the project lead (2026-12-28, after the start)
+
+> Add both now
+
+1. **Which fish a sample covers.** Each composition record names a set of partitions, and its prediction sums over these alone: a sample marked "female" is compared with the females the fishery took (all morphs of that sex), an unmarked one with everything. The set comes from `compositions$sex` and the partitions; a sex that no partition has is an error. Samples of one accumulator may have different sets. Female and male rows of one fleet, time and type: read CONFIG-SPEC on joint compositions (reservation R9, stage 11a); fitting them as one joint sample is not in this part, and must not become two separate samples without a word.
+2. **Length to weight bins by partition.** A weight sample's mapping uses the length-weight relationship of each partition: a rebinning matrix for each partition where they differ, one where they share it (fast path as today). The observed bins, their pooling and the size range stay one thing per sample: say in the spec what they are when the relationships differ. A relationship that changes over the steps stays an error (stage 8, ENGINE-SPEC 13.2).
+
+Setup goes on refusing such models. Same rules for tests, mistakes on purpose and speed; for 2 a hand-worked case with two relationships whose bins differ.

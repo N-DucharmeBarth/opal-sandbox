@@ -1,4 +1,3 @@
-<!-- Draft. Waits for #300; then move onto the merged `dev` and run everything again. Use the headings of the PR template. Fill the places marked TO FILL. -->
 # New engine: selectivity by length keeps its curve within an age
 
 Closes #417. Rule R58 of `dev/ENGINE-SPEC.md`; `dev/DESIGN.md` §5.5, §5.6, §8.2.
@@ -19,6 +18,7 @@ Fitted, the last year's spawning output goes from 53.5 to 29.2 kt (albacore), 39
 
 ## To look at in review
 * A model with a weight at age **and** a length-weight relationship keeps the given weight for fish taken without selection; the curve moves it from there (*proposed*).
+* An age class with almost no fish on the length bins (a part near or below 1e-12) has selected weight 0, as its selectivity. The first version counted it in weight, with a wrong gradient; found by the Gemini review.
 * With a weight at age only, the lengths follow the curve and the weight does not. Setup will say so from #301 on.
 * The cap still reads the largest rate at age. Whether it should read the share of a length too is open (ENGINE-SPEC 13.2).
 

@@ -1,0 +1,6 @@
+.opal_engine_growth_curve    paste("growth", row$growth)  ->  paste("growth", row$growth, row$fraction)
+.opal_engine_growth_curve    o$first_growth_age + seq_len(o$n_age) - 1  ->  o$first_growth_age + seq_len(o$n_age) - 1 + row$fraction
+.opal_engine_growth_at_age   o$first_growth_age + seq_len(o$n_age) - 1  ->  o$first_growth_age + seq_len(o$n_age) - 1 + row$fraction
+.opal_engine_mean_at_age     row$growth, row$growth_variability)  ->  row$growth, row$growth_variability, row$fraction)
+.opal_engine_curves          paste(rows$growth, rows$growth_variability)  ->  paste(rows$growth, rows$growth_variability, rows$fraction)
+.opal_engine_curves          c("growth", "growth_variability", "weight", "length_weight")  ->  c("growth", "growth_variability", "weight", "length_weight", "fraction")

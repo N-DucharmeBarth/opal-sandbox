@@ -1,0 +1,9 @@
+"check","value","passed"
+"12 calls of one step: numbers at the end, fished and unfished, against one run",0,TRUE
+"  spawning output, index quantity, catch and recruits of every step",0,TRUE
+"from a state of numbers at age alone, handed over after year 6: numbers at the end",0,TRUE
+"closed loop over years 4 to 12: numbers at the end against one run with those catches",0,TRUE
+"one year past the end against the model set up with 13 years: numbers at the end",0,TRUE
+"ten years past the end with random recruitment: the same from the same seed",0,TRUE
+"  a deviation of 0.5 in a projected year multiplies its recruits by exp(0.5)",0,TRUE
+"one step of a long model costs more than one step of a short one (the call prepares all years)",3.85294117647052,TRUE

@@ -1,0 +1,12 @@
+"check","value","passed"
+"rows at fraction 0 only: the edited engine gives opal's objective terms",0,TRUE
+"mean length at age of each row against the curve at age + fraction, by hand",5.55111512312578e-16,TRUE
+"a row at fraction 1 has the length and SD at age of the next class at fraction 0",0,TRUE
+"numbers of year 2 against the events of year 1 by hand",2.22044604925031e-16,TRUE
+"index quantity of year 1, at 0.5, by hand with the lengths of 0.5",1.11022302462516e-16,TRUE
+"catch in weight of fleet b, at 0.75, by hand with the weights of 0.75",6.66133814775094e-16,TRUE
+"  and it is the catch asked for (100 t)",2.46300646544739e-10,TRUE
+"the expected mean length of fleet b moves by more than 1 cm",1.20255502157993,TRUE
+"gradient on the tape against central differences (25 parameters, growth free)",4.71356315941657e-09,TRUE
+"two pulses of one fleet in a step: the two removals read different biology rows",2,TRUE
+"three times cost less than twice one time",1.21209812585708,TRUE

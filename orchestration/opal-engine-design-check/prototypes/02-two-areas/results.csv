@@ -1,0 +1,15 @@
+"check","value","passed"
+"fleets in both areas, split 0.7/0.3, movement 0.25 and 0.05: terms of the objective",2.22044604925031e-16,TRUE
+"  numbers at age, summed over the areas, against one area",1.11022302462516e-15,TRUE
+"fleets in one area each, full mixing: terms of the objective against one area",1.79576131742465e-10,TRUE
+"  spawning output",1.64991575957174e-10,TRUE
+"partial movement: unfished numbers at age over both areas against one area",4.44089209850063e-16,TRUE
+"  initial state with movement: the share of each age in the north does not change in 11 years",2.22044604925031e-16,TRUE
+"  plus group by area against the series summed by hand",8.88178419700125e-16,TRUE
+"  opal's initial state is not the equilibrium of a model with movement",0.672267428571429,TRUE
+"  gradient on the tape against central differences (22 parameters)",1.48836739846903e-08,TRUE
+"  the two movement rates have a gradient",0.348205563398621,TRUE
+"one removal event: the catch of the south is cut although its fish are there",0.924904440361313,TRUE
+"one removal event per area: the south takes its whole catch",4.56732180964536e-10,TRUE
+"  and where the cap does not act, the two layouts give the same objective",0,TRUE
+"the tape of two areas is at most 2.5 times that of one",1.45417187779167,TRUE

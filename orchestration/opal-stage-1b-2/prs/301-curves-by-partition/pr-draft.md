@@ -8,14 +8,15 @@ The new engine now keeps every curve by partition (sex, area, growth morph). Add
 * **Selectivity** as you decided on 2026-12-28. A fishery fishes in one area. By default it has one curve at length for all partitions there; different curves at length for any grouping are possible on request, with a message. Selectivity at age may differ between partitions.
 * **Samples.** A composition sample is compared with the fish of its sex, over all morphs, or with all fish when it has no sex.
 * **Weight samples** use the length-weight relationship of each partition. The bins, their pooling and the size range stay one thing per sample.
-* **Nothing wrong in silence.** What the engine does not run yet (movement, joint female and male samples, a length-weight relationship that changes over time with weight samples, ...) stops it with an error that names it.
+* **Nothing wrong in silence.** What the engine does not run yet (movement, joint female and male samples, a length-weight relationship that changes over time with weight samples, ...) stops it with an error that names it. So do damaged tables, and a sample of fish that its fleet does not take.
 
 ### To look at in review
 
-* `dev/ENGINE-SPEC.md` R59 and R60 are new, with *(proposed)* where you have not decided. A partition that a table of `selectivity` does not name is not fished by that fleet.
+* `dev/ENGINE-SPEC.md` R59 to R61 are new, with *(proposed)* where you have not decided. A partition that has no row in the table `selectivity` is not fished by that fleet. Until fleets fish in areas (stage 11b), the function that makes the tables stops if it leaves one out.
+* R61 names the partition columns of every public table: `partition`, `sex`, `area` and `morph`.
 * The message on different curves at length has its text in `dev/CONFIG-SPEC.md` but comes with stage 11a, because setup stops such models before it.
-* Two open questions for stage 11b in ENGINE-SPEC 13.2: one removal event per area, so that the harvest-rate cap works by area; and whether the initial age deviations should differ by area.
-* Female and male samples of one fleet and time are one joint composition by the specification, which stage 11a adds. Until then they are an error, not two samples.
+* ENGINE-SPEC 13.2 has new open questions. Two for stage 11b: one removal event per area, so that the harvest-rate cap works by area; and whether the initial age deviations should differ by area.
+* Female and male samples of one fleet and time are one joint composition by the specification, which stage 11a adds. Until then they are an error, not two samples, also when their months differ but the engine compares them with the same numbers.
 
 ### NEWS entry
 
@@ -37,9 +38,9 @@ On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, under both presets, and 
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 48,801 checks in 175 files, 0 failures, 37 skipped. The extended tests pass too.
+Whole suite with `NOT_CRAN=true`: 48,966 checks in 175 files, 0 failures, 37 skipped. The extended tests pass too.
 
-`test-engine-partitions.R` compares models whose partitions differ with a separate calculation that follows the fish of each partition by plain loops, and has cases worked by hand, such as two length-weight relationships whose bins differ. Of 29 mistakes made on purpose, such as the first partition's curve for all, all are noticed; one was not at first, and the tests were extended for it.
+`test-engine-partitions.R` compares models whose partitions differ with a separate calculation that follows the fish of each partition by plain loops, and has cases worked by hand, such as two length-weight relationships whose bins differ. Of 50 mistakes made on purpose, such as the first partition's curve for all, all are noticed; two were not at first, and the tests were extended for them. Two reviews, each with its own separate calculation of models whose partitions differ, found no wrong number; what they asked for is in.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

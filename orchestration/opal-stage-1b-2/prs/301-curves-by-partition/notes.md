@@ -89,7 +89,8 @@ which cost time while the tape is made. Fixed. The final code, medians in altern
 
 Three runs each; single runs differ by up to 40%. `wcpo_bet` was slower in all three pairs, but its tape is
 the same as the base's, operation by operation and value by value (checksum), so its gradient cannot differ.
-The other three have the same number of each operation, in another order. Four more pairs of
+The other three have the same number of each operation; the checksum of their tapes, which also
+covers the values, differs. (For `io_yft` a reviewer found the names of the operations in the same order.) Four more pairs of
 the time to make the tape of `io_yft`: 3.20 s against 3.23 s on average, slower in two and faster in two.
 
 ## Checks of the final code
@@ -117,7 +118,7 @@ the time to make the tape of `io_yft`: 3.20 s against 3.23 s on average, slower 
 
 ## Mistakes made on purpose
 
-29, each noticed by `test-engine-partitions.R` alone. One (keys shared by growth without its SD)
+29 before the reviews, each noticed by `test-engine-partitions.R` alone, and 21 after (below). One (keys shared by growth without its SD)
 passed at first, because in the test model growth and its SD differed between the same partitions;
 the model was changed. The others: partition 1's biology, selectivity, selected weight, mortality
 in survival, initial F or version for all; partitions swapped; one key for all; the last key only;
@@ -135,3 +136,39 @@ not fished, fished; an index with the curve of partition 1; the check not called
 * The deviations of the initial numbers at age are one per age class for all partitions: open
   question for 11b in ENGINE-SPEC 13.2.
 * A length-weight relationship that changes over the steps, with weight samples: stage 8.
+
+## After the two reviews (triage.md, F1 to F10)
+
+* F1. The engine stops on a sample none of whose partitions its fleet fishes, by the table, and names
+  the fleet and the set. A catch-weighted accumulator that no catch adds to is left alone (R18).
+* F2, F3. It stops on a `partition_set` that is NA, unknown, empty or outside the model (`biology`,
+  `selectivity`, and also composition records and settlement), and on a number of `biology` or
+  `selectivity` that has no row, a missing table included.
+* F4. The builder stops when a number of `selectivity` leaves a partition out.
+* F5. R61 names the partition columns; R44 and DESIGN section 7 agree.
+* F6. R60, the text of the error and a test say "same fleet, type, step and fraction".
+* F7. Outputs other than the default are in `not_run`. The rule for "default" is now one function, which
+  the stage check of setup uses too. In `not_run` the order of the rows does not count; setup still
+  refuses default rows in another order, as before.
+* F8. Tests of versions that change for partitions other than 1 only (mortality, selectivity), and of recruits
+  that enter partitions in unequal parts, which was the third mistake that the partition tests missed.
+* F9, F10. Comments, these notes, and three lines in ENGINE-SPEC 13.2.
+* Hand-made inputs of tests that changed: `walk_model()` got the tables `biology` and `selectivity`, which its
+  events already named, and one test of `test-engine-length-within-age.R` sets the `form` of the accumulators
+  that it makes catch-weighted. No expected value changed.
+* 21 more mistakes made on purpose, one or more for each fix; with the earlier 29 all 50 are noticed. One was
+  not at first (a catch-weighted sample read as a snapshot in F1's check); a test was added.
+* The checks take 1.4 to 1.8 ms on the bundled models, each time the engine is called, so when the tape is made (2 to
+  8 s) and not in its evaluations.
+
+Checks of the final code, 12973921:
+
+* Identical to the base to the last bit, as before: four bundled models under both presets, seven small ones.
+* Whole suite: 175 files, 48,966 checks, 0 failures, 37 skipped. The 18 files with extended tests: 0
+  failures. `R CMD check` as before: the same 2 notes.
+* Time, six alternating pairs, medians, base / mine: tape of `io_yft` 3.48 / 3.53 s, of `wcpo_bet` 1.92 / 1.95 s;
+  gradient 9.7 / 10.4 and 6.7 / 7.3 ms. The gradient of `wcpo_bet` was slower in four of six, so it was looked at
+  further: its printed tape (every operation with its value and inputs) is the same as the base's, line by line. Six
+  more pairs in processor time, mean of the shortest: `wcpo_bet` 5.87 / 5.92 ms, `io_yft` 7.87 / 7.28 ms.
+* With B1 again: conflicts in the same four files, with one more in `R/engine-walk.R` (the comment on line 6: take
+  B1's). 41 test files on the merged code: 29,858 checks, 0 failures. A stored object behaves as above.

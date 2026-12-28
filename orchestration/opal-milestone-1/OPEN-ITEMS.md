@@ -6,10 +6,7 @@ One list, so that nothing depends on a session's memory. Gone through line by li
 
 ## Close of stage 1a (milestone 1 session)
 
-| Item | Done when |
-| --- | --- |
-| `_test-times.csv` from a `dev` run after that | in `dev` |
-| Copy of DESIGN, sandbox pull request, fork branches, devlog | see `CLOSE-OUT.md` |
+Done on 2026-12-28 but for two steps of the user: merge of the sandbox pull request 40, then `schedule/delete-merged-branches.sh`.
 
 ## Stage 1b, by issue
 
@@ -20,6 +17,7 @@ One list, so that nothing depends on a session's memory. Gone through line by li
 | #301 or #306 | Article `io-yft-new-interface.qmd`, line 221: "rounds the counts" is wrong once the new engine is the default | PR 419 |
 | #301 | Memory option of TMB for random effects: put back after use, also after an error and in parallel workers; same values and SEs; ask the user about today's engine | #411 |
 | #301, #300 | The guide to the SS3 converter says that the Dirichlet-multinomial has its constant on the predictions only: check the wording against R54 | #320 |
+| next pull request that adds or removes test files | Rows of `test-engine-length-within-age.R` (3.3 s) and `test-spec-length-within-age.R` (4.6 s) into `tests/testthat/_test-times.csv`, from its own `test-times` artifact | Copilot on PR 426 |
 | #361 | With a lambda on random recruitment deviations their simulated SD is sigma_r / sqrt(lambda), but the bias adjustment uses sigma_r: at lambda 0.25 and sigma_r 0.6 the simulated mean recruitment is 1.72 times the curve. Follow the weight, or warn? **User decides when #361 starts** | #300 |
 | #361 | Bias adjustment of deviations shared by several steps or ages, derived and tested; then lift the refusal of 0.2.4. Shape of the value of `methot_taylor_ramp()` | ENGINE-SPEC |
 | #361 | `opal_bias_adjust(form = "ramp")` sets b = 0 at a step on its bound; the ramp's own value would stop the jumping between refits | Gemini on 0.2.4 |

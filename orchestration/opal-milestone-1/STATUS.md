@@ -1332,3 +1332,4 @@ Maintenance milestone "0.2.1 maintenance": #220-#222, #224-#227 (not tracked her
 - 2026-12-28 07:01Z USER attached the test times; PR 425 (#417) merged by the user, dev 96d9bf53, fork synced. stage-1a-close 163d363f pushed (DESIGN status, test-time table); open-pr.sh close. Slowest file: test-osa-random-effects.R, 377 s (OPEN-ITEMS).
 - 2026-12-28 07:06Z USER opened PR 426 (stage-1a-close, 163d363f). Asked whether I may open the sandbox pull request.
 - 2026-12-28 07:10Z USER: open the sandbox pull request. Opened: opal-sandbox PR 40 (this branch into main; 740 files). It takes in what is still added here; to be merged after opal PR 426.
+- 2026-12-28 08:34Z PR 426: checks still running at the last report of the monitor. Fork list compared with the fork: every listed branch still at its listed commit; stage-1a-close is added after 426 is merged.

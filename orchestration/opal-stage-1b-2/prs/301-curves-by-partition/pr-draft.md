@@ -1,0 +1,46 @@
+# New engine: curves, samples and weight bins by partition (part of #301)
+
+## What this changes
+
+The new engine now keeps every curve by partition (sex, area, growth morph). Added later, this would have changed the engine's tables and everything that reads them. `opal_setup()` still refuses models with several partitions, so no user can run one yet.
+
+* **Curves.** Growth, natural mortality, weight, spawning potential and selectivity can differ between partitions. An event still names one number of `biology` and one of the new table `selectivity`; the table says which partitions have which versions. Partitions that share curves share the calculation.
+* **Selectivity** as you decided on 2026-12-28. A fishery fishes in one area. By default it has one curve at length for all partitions there; different curves at length for any grouping are possible on request, with a message. Selectivity at age may differ between partitions.
+* **Samples.** A composition sample is compared with the fish of its sex, over all morphs, or with all fish when it has no sex.
+* **Weight samples** use the length-weight relationship of each partition. The bins, their pooling and the size range stay one thing per sample.
+* **Nothing wrong in silence.** What the engine does not run yet (movement, joint female and male samples, a length-weight relationship that changes over time with weight samples, ...) stops it with an error that names it.
+
+### To look at in review
+
+* `dev/ENGINE-SPEC.md` R59 and R60 are new, with *(proposed)* where you have not decided. A partition that a table of `selectivity` does not name is not fished by that fleet.
+* The message on different curves at length has its text in `dev/CONFIG-SPEC.md` but comes with stage 11a, because setup stops such models before it.
+* Two open questions for stage 11b in ENGINE-SPEC 13.2: one removal event per area, so that the harvest-rate cap works by area; and whether the initial age deviations should differ by area.
+* Female and male samples of one fleet and time are one joint composition by the specification, which stage 11a adds. Until then they are an error, not two samples.
+
+### NEWS entry
+
+None: a user can see no difference.
+
+## Numerical impact
+
+- [x] No change to model output
+- [ ] Changes model output (described above)
+
+On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, under both presets, and on seven small models, the objective, its gradient and all numbers of the walk are identical to `dev` to the last bit. The tapes have the same number of operations, and the times are the same within noise.
+
+## Checklist
+
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that this branch does not cause)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no output changed; some tests of the engine's tables expect the new row numbers and layout)
+- [x] Backward compatibility considered, and any breaking change documented (the new engine is not used by `opal_setup()` yet)
+- [x] Roxygen documentation regenerated if signatures changed (none changed)
+
+## Tests
+
+Whole suite with `NOT_CRAN=true`: 48,801 checks in 175 files, 0 failures, 37 skipped. The extended tests pass too.
+
+`test-engine-partitions.R` compares models whose partitions differ with a separate calculation that follows the fish of each partition by plain loops, and has cases worked by hand, such as two length-weight relationships whose bins differ. Of 29 mistakes made on purpose, such as the first partition's curve for all, all are noticed; one was not at first, and the tests were extended for it.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2KUwgJr7JGMH87kaQa

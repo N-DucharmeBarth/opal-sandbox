@@ -1,0 +1,140 @@
+# Usual review: curves by partition (part of #301)
+
+Frozen head 5d734b1c against `upstream/dev` 96d9bf53. Own builds of both in a scratch folder; nothing
+changed, committed or pushed. The other review was not read. "Ran" means I ran it myself.
+
+**Verdict: nothing blocks. No wrong number, and no change to today's models.** One text to settle
+before merging (S1); the rest are notes.
+
+## (a) Is any number wrong when partitions differ? None found (ran)
+
+I wrote a separate calculation in plain loops. It takes each partition's versions from
+`version_index`, never from the new tables or the branch's test helper, and follows the walk, the
+initial state, the index, the removals and the samples.
+
+* 95 random models: 2, 4 or 6 partitions (sexes, by up to 3 morphs). Growth, its SD, M, maturity,
+  length-weight, selectivity at length and at age each differed between random partitions; versions
+  could change at a random step for some partitions. Samples of a sex, of all, or both in
+  alternate years; weight samples (default preset only); initial F; both presets; in the last 65
+  models also catch in numbers. The last 25 all had weight samples and several length-weight
+  relationships.
+* Numbers, spawning output, index quantity and harvest rates: largest relative difference 3e-12.
+  Expected proportions: 6e-14 (default), 6e-9 (legacy, where my key leaves out a small constant).
+* In the last 65, the gradient against finite differences: largest relative difference 8e-6.
+* In the first 30 all partitions had the same length-weight values, so the 65 others test that part.
+* A partition without a row in `selectivity`: same results as a curve moved off the fish, for a
+  curve at length and one at age.
+
+Not covered by my route: a catch taken in several pulses, growth forms other than von Bertalanffy,
+an index in weight, M by length,
+weight samples under the legacy preset.
+
+## (b) Is any result of today's models changed? No (ran)
+
+* Opakapaka, `opal_baseline`, `io_yft`, `wcpo_bet`, both presets: objective and gradient at three
+  points, numbers, spawning output, index quantity, catch at age, harvest rates, penalty, B0, R0,
+  recruits and expected compositions are `identical()` to the base.
+* Twelve models (these four and eight small ones), both presets: the messages and errors of
+  `opal_setup()` are identical in all 24 cases. The engine's result is identical in 20. In the
+  other 4 the engine now stops: samples of a sex in a model without sexes, and weight samples with
+  a length-weight relationship that changes over time. `opal_setup()` refuses both on either commit.
+
+## (c) Is anything left out in silence?
+
+The builder or the engine stopped on: several areas, catchability by partition, values of a version
+for a group, spawning within the step, joint samples, a sex that no partition has (ran). Three
+gaps, none reachable through `opal_setup()` today: N1, N2, N3.
+
+## (d) Decisions and additions
+
+All four decisions and both additions are built, or written down for stage 11a, as decided. Curves
+may differ for any grouping; a mirror of a fleet with curves by sex takes both curves (ran). The
+message `setup_selectivity_length_partitions` is text only, which the draft says.
+
+## Findings
+
+### Should fix
+
+**S1. The rule on partition columns contradicts R44.** `dev/ENGINE-SPEC.md` 10.1, new paragraph
+before R44. It says every public table has "the columns of the partition", without naming them. R44,
+right below, names the common columns `sex` and `area`. In a model with two morphs, `get_numbers()`
+would then give two rows with the same key. Name the columns in one place and make R44 agree (see
+the ruling). Read, not run.
+
+### Notes
+
+**N1. Non-default `outputs` are not in `not_run`.** `R/engine-checks.R`, `.opal_engine_not_run()`.
+Input: two sexes, `cfg$outputs$by_partition <- TRUE`. The engine runs and `not_run` is empty (ran).
+Setup refuses it (`stage_outputs`). R59 says that nothing asked for is left out behind setup, so
+list it until #303, or say in R59 that outputs are not covered.
+
+**N2. A sample that covers only partitions the fleet does not fish gives equal proportions.** Input:
+the male row of fleet a removed from `selectivity`, samples of males of fleet a. Every bin is
+expected at 1/9, from the added constant alone; objective and gradient are finite (ran). The builder
+gives every partition a row today, so only stage 11b can reach it. An entry in the engine's check, or a
+line for stage 11b in ENGINE-SPEC 13.2, would keep it from being forgotten.
+
+**N3. A number of `selectivity` that is not in the table means "fished by nobody".** Input:
+`removals$selectivity` of fleet b set to 9, or `inputs$selectivity` removed. The engine runs with a
+harvest rate of 1e8 and a penalty of 9e6 or more, without an error (ran). R59 allows a missing partition, not
+a missing number. `.opal_engine_check_sets()` could compare the numbers in use with the table.
+Hand-made or damaged inputs only.
+
+**N4. "Joint" is judged by step and fraction, not by date.** `.opal_engine_samples_not_run()`.
+Input: annual step, samples of females in month 2 and of males in month 5. The engine stops with
+"female and male samples of one fleet, time and type" (ran). Stopping is the safe side, but stage 11a
+has to decide whether these are one joint sample; R60 says only "time".
+
+**N5. Order of operations in `notes.md`.** It says that the tapes of all models but `wcpo_bet` have
+their operations in another order. For `io_yft` (default preset) the operation names are the same,
+in the same order (ran). To correct only if the sentence stays.
+
+**N6. Comments that go stale.** `R/engine-walk.R` lines 6 and 359 and ENGINE-SPEC R58 say "from
+#301 on". `notes.md` covers R58 at the merge with part B1; the two comments should go with it.
+
+## Existing tests
+
+No check lost strength. The changes are layout (`c()`, `[[1]]$value`, version looked up from the
+number) and row numbers. The two removed checks that the engine refuses biologies that differ by
+partition are rightly gone: the engine now runs them. Their tests now check the table and the number
+at each step, and my random models include partitions that part at a step. The five patterns
+`engine|spec-29|spec-300|length-within|setup-catalogue`: 26,602 checks, 0 failures, 6 skipped (ran). I
+did not repeat the whole suite, `R CMD check` or the 29 deliberate mistakes.
+
+## Time
+
+Six alternating pairs, each value a median within one process. The other reviewer's R process was
+running on this 4-core machine, so small differences mean little.
+
+| Model | Tape, s: base / head | Gradient, ms: base / head |
+|---|---:|---:|
+| `io_yft` | 2.19 / 2.27 | 6.7 / 7.8 |
+| `wcpo_bet` | 1.39 / 1.37 | 5.8 / 5.6 |
+
+`io_yft`'s gradient was slower in all six pairs, so I looked further. The tape has the same 915,591
+operations in the same order, and five more pairs (shortest of 12 runs, processor time) gave
+6.7-8.3 ms for the base and 6.4-7.4 for the head. I read the first result as noise. Making its tape may take
+about 4% longer (slower in all six pairs), which is small. `opal_baseline`, five pairs: gradient
+51.1 / 51.8 ms.
+
+## Rulings
+
+* **R59, and a partition without a row is not fished: right.** One number per event with rows by set
+  keeps events small and makes sharing visible in the table. A missing row is the plain way to say
+  "this fleet does not fish there", and `biology` must cover every partition. Add N2 and N3, so that a
+  missing row cannot be mistaken for a missing number.
+* **R60: right.** Refusing joint samples is better than two separate samples, which would lose
+  the sex ratio. State "same step and fraction" (N4).
+* **One set of weight bins for all partitions of a sample: right.** The sample does not say whose
+  weights they are, so bins, pooling, size range and counts belong to the sample and only the map
+  from length differs. My calculation agrees.
+* **Partition columns in public tables from the first version: right, once S1 is settled.** Proposal:
+  `partition` (the name) with `sex`, `area` and `morph`, NA where the model is not split. `partition`
+  alone is a unique key; the others are for filtering. A table summed over partitions has one value for
+  "all" in `partition`. `natal_origin` is also a column of `partitions`: name it in R59 or
+  leave it out on purpose.
+
+## `pr-draft.md`
+
+Its claims that I checked hold: identical results on the four models, same number of operations
+(`io_yft`), times the same within noise apart from the possible 4% above, no NEWS entry needed.

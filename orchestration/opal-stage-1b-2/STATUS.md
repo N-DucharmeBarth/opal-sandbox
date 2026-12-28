@@ -119,3 +119,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-28: **user: "Add both now"**: a set of partitions for each composition sample (a females-only sample), and the length-to-weight conversion of samples by partition. In the brief of `301-curves-by-partition`; the worker is told. Its way of naming curves (a long table `selectivity` beside `biology`) accepted with three conditions.
 * 2026-12-28: `301-curves-by-partition` built by the worker, both additions included; head **5d734b1c** frozen (`tmp-301-partition`). Both reviews started (`review-brief.md`).
 * 2026-12-28: second review (design and breaking) of 5d734b1c: nothing blocking, 4 should fix. Fixes wait for the usual review.
+* 2026-12-28: both reviews of 5d734b1c in, nothing blocking; triage F1-F10 in `prs/301-curves-by-partition/triage.md`, with the worker. Then both reviewers check the fixes, then the Gemini prompt.

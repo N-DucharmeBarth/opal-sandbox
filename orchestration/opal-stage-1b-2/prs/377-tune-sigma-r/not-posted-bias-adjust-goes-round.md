@@ -1,3 +1,5 @@
+Not posted: dropped by the user on 2026-12-29, because the effect is small (`flip/README.md`).
+
 # opal_bias_adjust(max_refits = ): the bias adjustment can go back and forth and never settle
 
 With `max_refits` above 1, `opal_bias_adjust()` refits until the bias adjustment `b` no longer changes. For a recruitment deviation that the data say little about, this can go on for ever: refitted with one value it asks for another, and refitted with that one it asks for the first again.

@@ -1,5 +1,4 @@
 # Post the yellowfin correction on #377: bash post-377-texts.sh
-# With the word "bias" after it, also the issue on opal_bias_adjust().
 # Run as N-DucharmeBarth-NOAA. Safe to rerun: nothing is posted twice.
 set -eu
 R=N-DucharmeBarth-NOAA/opal; O=N-DucharmeBarth-NOAA; REF=claude/opal-1b-orchestrator-2
@@ -13,6 +12,3 @@ if grep -F 'Correction to the yellowfin result' old.txt; then echo "already post
   [ -s c.md ] || { echo "could not read the draft"; exit 1; }
   gh api "repos/$R/issues/377/comments" -F body=@c.md --jq '"posted: " + .html_url'
 fi
-[ "${1:-}" = bias ] || exit 0
-gh api -H "Accept: application/vnd.github.raw" "$RAW/post-issue.sh?ref=$REF" > post-issue.sh
-bash post-issue.sh bias

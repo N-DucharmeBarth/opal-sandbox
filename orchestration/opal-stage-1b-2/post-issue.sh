@@ -1,4 +1,4 @@
-# Post one drafted opal issue: bash post-issue.sh setup   (or length, workspace, bias)
+# Post one drafted opal issue: bash post-issue.sh setup   (or length, workspace)
 # Run as N-DucharmeBarth-NOAA. Safe to rerun: an issue with the same title is not posted twice.
 set -eu
 R=N-DucharmeBarth-NOAA/opal; O=N-DucharmeBarth-NOAA; REF=claude/opal-1b-orchestrator-2
@@ -6,8 +6,7 @@ case "${1:-}" in
   length) f=issue-draft-02-length-within-age.md; m="Stage 1b: new engine";;
   setup) f=issue-draft-03-setup-gaps.md; m="Stage 1b: new engine";;
   workspace) f=issue-draft-01-fields-from-workspace.md; m="Stage 1b: new engine";;
-  bias) f=prs/377-tune-sigma-r/issue-draft-bias-adjust-goes-round.md; m="Stage 1b: new engine";;
-  *) echo "say which: setup, length, workspace or bias"; exit 1;;
+  *) echo "say which: setup, length or workspace"; exit 1;;
 esac
 who=$(gh api user --jq .login | tr -d '\r')
 [ "$who" = "$O" ] || { echo "logged in as $who; run: gh auth switch --user $O"; exit 1; }

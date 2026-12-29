@@ -1,0 +1,6 @@
+# how much a fixed non-zero deviation matters under SS3's own counting (it counts dev^2 and b of read values)
+library(opal); for(h in list.files("head/tests/testthat","^helper",full.names=TRUE)) try(source(h),silent=TRUE); q<-function(e)suppressWarnings(suppressMessages(e))
+i<-tune_data(cv=.2); fx<-c(3,8,13,18,23,28); i$parameters$rdev_y[fx]<-c(1,-1,.8,-.9,1.1,-1); i$map$rdev_y<-factor(replace(1:30,fx,NA)); f<-q(tune_fit(i)); x<-q(opal_tune_sigma_r(f,"ss3",check=FALSE)); cat("package, fixed not counted:",tuning(x)$sigma_r,"n",tuning(x)$n_deviations,"b of fixed",x$data$bias_adj_y[fx],"\n")
+# same with the fixed ones counted, as in SS3 (biasadj_full of read years, norm2 over all)
+r<-opal:::.opal_sigma_ss3_slope; assignInNamespace(".opal_sigma_ss3_slope",function(x,counted,sigma_r) r(x,counted,sigma_r)+sum(x$data$bias_adj_y[fx])-sum(x$fit$parameters$rdev_y[fx]^2)/sigma_r^2,"opal")
+y<-q(opal_tune_sigma_r(f,"ss3",check=FALSE)); cat("counted as in SS3:",tuning(y)$sigma_r,"\n")

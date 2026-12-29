@@ -1,0 +1,62 @@
+opal_tune_sigma_r(): find sigma_r for penalised fits between refits (#377)
+
+## What this changes
+
+A penalised fit that estimates `sigma_r` gives a value far too low, or its lower bound. `opal_tune_sigma_r(fit, method = c("update", "ss3"))` finds it between refits, each with `sigma_r` fixed, and returns an ordinary fit with `sigma_r` fixed at the answer and its bias adjustment.
+
+* `"update"` (default) uses `sigma_r^2 = var(dev) + mean(SE^2)` (Methot and Taylor 2011; r4ss reports the same quantity).
+* `"ss3"` finds the minimum of Stock Synthesis' objective, whose penalty counts `log(sigma_r)` `sum(b)` times (Methot and Wetzel 2013).
+
+When there is no estimate (it collapses, runs to a limit, does not settle, is hardly informed by the data, or a refit fails) the function stops with a classed error that says why. The condition holds the refits and the last fit, marked as no estimate. A new message says so when a penalised fit estimates `sigma_r` directly.
+
+**Checked on the data sets of the study in #377** (20 opakapaka data sets per row):
+
+| True `sigma_r`, composition data | `"update"`: answers of 20, bias % (SE) | `"ss3"`: answers of 20, bias % (SE) | Answers of the same 20 in the study |
+| --- | --- | --- | --- |
+| 0.3, all | 20, -3 (4) | 20, -4 (4) | 20 and 6 |
+| 0.3, a tenth | 20, -3 (6) | 20, -3 (6) | 13 and 0 |
+| 0.6, all | 20, -3 (2) | 20, -6 (2) | 19 and 20 |
+| 0.6, a tenth | 20, -6 (3) | 20, -9 (3) | 20 and 1 |
+| 0.9, all | 20, -3 (2) | 20, -8 (2) | 20 and 20 |
+| 0.9, a tenth | 20, -4 (2) | 20, -11 (2) | 20 and 15 |
+
+Where the study had an answer too, the two differ by at most 1.5% (median 0.3%). On six yellowfin data sets with a true `sigma_r` of 0.6 both methods always gave an answer: 0 (2) and -3 (2).
+
+New decisions, each marked *(proposed)* in `dev/`: see the list in the pull request's notes.
+
+**What could go wrong:** the data came from the model that was fitted, so errors on real data are larger. The result treats `sigma_r` as known, so intervals of B0 and depletion are too narrow (the help gives the coverage). Of `"ss3"`'s 20 answers at 0.3 with a tenth of the data, 11 have no standard error: with b held, Stock Synthesis' objective has no minimum there, and a Stock Synthesis run would not stay at that value. A model with several optima has one `sigma_r` for each. The function takes 10 to 20 refits, so 10 to 15 minutes on a model of the size of Indian Ocean yellowfin.
+
+**Not in this pull request:** deviations shared by steps or ages are refused, as by `opal_bias_adjust()`, until #361. `init_from()` does not write the bias adjustment yet (#373), so the help shows the lines for it.
+
+NEWS (development version):
+
+```
+- `opal_tune_sigma_r()` finds `sigma_r` for a model whose recruitment deviations
+  are penalised fixed effects. Such a fit cannot estimate it: the value comes out
+  far too low. The function refits with `sigma_r` fixed until the value agrees with
+  the deviations and their standard errors (`method = "update"`, the relation of
+  Methot and Taylor 2011, which r4ss also reports), or until the objective of Stock
+  Synthesis is at its minimum (`method = "ss3"`, Methot and Wetzel 2013). It
+  returns a fit with `sigma_r` fixed, and stops with the reason when the data do
+  not determine it (#377).
+- `opal_fit()` and `opal_multistart()` say so when a model estimates `sigma_r`
+  together with penalised recruitment deviations. The fit itself is unchanged (#377).
+```
+
+Closes #377.
+
+## Numerical impact
+
+- [x] No change to model output (fits that do not call the function have the same objective, gradient and results; `opal_fit()` gives one new message)
+- [ ] Changes model output (described above)
+
+## Checklist
+
+- [x] `devtools::check()` passes locally (`R CMD check` without tests: no error or warning; the whole suite with the extended tests separately, one process per file: no failure)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
+- [x] Backward compatibility considered, and any breaking change documented (one new function, one new message)
+- [x] Roxygen documentation regenerated if signatures changed
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2J1yS3PVJEJwHLVGMT

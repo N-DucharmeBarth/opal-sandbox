@@ -3,8 +3,8 @@ You are an independent code reviewer for the R package opal (fisheries stock ass
 Setup (in a terminal):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-301f && cd opal-review-301f
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork tmp-301-fits
-  git checkout --detach 0d27ad28
-  git diff 103bd2cf...0d27ad28     # the change (103bd2cf is the pull request before this one)
+  git checkout --detach 42470ee1
+  git diff 103bd2cf...42470ee1     # the change (103bd2cf is the pull request before this one)
 Use R 4.6.2 (the version opal's CI and the sandbox use).
 Read the diff in full and the code around it, plus dev/DESIGN.md sections 2, 6 and 7 and, in dev/ENGINE-SPEC.md, sections 2, 3, 4 and 11 and rules R8, R9, R25, R29, R53 and R61. If R is available, run
   Rscript -e 'Sys.setenv(NOT_CRAN = "true"); devtools::test(filter = "values-v7|object-v7|opal-gate|spec-301|opal-phases|lambdas|attach-random")'

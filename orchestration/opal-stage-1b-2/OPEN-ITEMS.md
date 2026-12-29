@@ -94,5 +94,7 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * Part D: `opal_from_legacy()` drops a catch of -1 without a message (`wcpo_bet`, fleet 12, step 265); the import should say so.
 * #308: `npo-bsh` O2 is imported but `opal_setup()` stops on a selectivity `start` of 0 (as -Inf on the engine's scale 0.2.0 accepts it).
 * Part B3: take the original of the spec test "two indices have each their own q and bounds", with `opal_estimates()`.
-* `opal_bias_adjust(max_refits = )` may go round without settling on the bundled WCPO bigeye model (being checked by the #377 worker; issue draft if so).
 * Part B3: one list of quantities for estimates and comparisons on both engines, as the checks have. Part C: grid and profile points with nothing free are evaluated, not fitted. #303: derived quantities on a tape change the stored identity of an object: a second tape? #309: message code that turns the engine's tables back into names of 0.2.0's data (`R/lambdas.R`, `R/bias-adjustment.R`).
+* `opal_bias_adjust(max_refits = )` can go round and never settle on the bundled WCPO bigeye model: issue draft `prs/377-tune-sigma-r/issue-draft-bias-adjust-goes-round.md`, for the user to post.
+* With part C (small, from the last check of B2): the warning on a weight of 0 prints at most five calls, which can cut a shared set in two; following them then stops `opal_setup()` (4 of 220 random configurations). Print a shared set whole.
+* 0.2.0's path only, ends with #309: an estimated dispersion under a multinomial (`lf_switch = 1`) is informed by nothing and never named, whatever the weights.

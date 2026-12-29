@@ -60,7 +60,7 @@ What could go wrong: with the default engine little, because its results are ide
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true` and opal 0.2.1 installed: 51,032 checks in 189 files, 0 failures, 0 errors, 33 tests skipped. The 18 files of extended tests and the new file, run with `OPAL_EXTENDED_TESTS=true`, passed one commit earlier, and `lambdas` and the new file again at this one, with the comparisons of the default engine with opal 0.2.1. The test files of the new engine also passed on R 4.5.3, before the last small corrections.
+Whole suite with `NOT_CRAN=true` and opal 0.2.1 installed: 51,032 checks in 189 files, 0 failures, 0 errors, 33 tests skipped. After it only tests were added to `test-lambdas.R` (160 checks, passed) and a sentence of the specification corrected. The 18 files of extended tests and the new file, run with `OPAL_EXTENDED_TESTS=true`, passed one commit earlier, and `lambdas` and the new file again at this one, with the comparisons of the default engine with opal 0.2.1. The test files of the new engine also passed on R 4.5.3, before the last small corrections.
 
 `test-attach-random-start.R` replaced the old `opal_fit(data, obj, opt)` to simulate a failed attachment. It now replaces the check that both engines call, and notices the same mistakes, test by test, as before.
 

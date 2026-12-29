@@ -36,3 +36,7 @@ Before handing back: affected files, whole suite with extended tests, `R CMD che
 | F2 nit: long line | Fix |
 
 Before handing back: affected files, whole suite, package check, the default engine against 103bd2cf. The usual reviewer looks at the difference only.
+
+# Third look (difference f85e1f80..0d27ad28), by the orchestrator
+
+D1, D2: the sentence in ENGINE-SPEC corrected. D5: tests for the three mistakes in 0.2.0's function; each now fails them (checked by making the mistake). D3, D4: on the list in `OPEN-ITEMS.md`; no result is wrong. Head frozen for Gemini: 42470ee1.

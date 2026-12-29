@@ -167,3 +167,63 @@ is among the noticed; it had not been applied last time, because `opal_attach_fi
 * Default engine: my 30 calls of the first review again, identical to 103bd2cf but for the text on a weight of 0.
 * Not repeated: the other rows, EPO bigeye, times and memory, whole suite, extended tests, `R CMD check`, R 4.5.3 at this head.
   I ran `values-v7`, `object-v7`, `opal-phases`, `lambdas`, `attach-random-start` and five `spec-301` files: no failure.
+
+# Second round
+
+Only the difference f85e1f80..0d27ad28, on my own install. Run unless marked "read".
+
+## Blocking
+
+None.
+
+## Should fix
+
+**D1. One clause of ENGINE-SPEC R53 is not true as written** (l. 970): the inner optimisation "fails when the deviations have no
+density, at a recruitment weight of 0". It *can* fail. `engine_config()`, only the deviations free and random, recruitment weight 0:
+all five free fails; with the last one fixed (no data inform it) the runtime gives 373.3445, with the last two fixed 377.4543.
+What matters is a deviation that neither a density nor data inform. Suggested: "(it fails when a deviation has neither a density
+nor data that inform it, as the last one at a recruitment weight of 0)". The row "F2" of `notes.md` says the same. No code changes.
+
+## Nits
+
+* **D2.** In the case where the runtime fails, `opal_report()` and `opal_diagnose()` stop too ("Newton failed ..."), though the
+  sentence before says that they "give its values" and the error of `opal_fit()` names them. Their message says why, so a half sentence in
+  the specification is enough.
+* **D3.** The five-call limit can cut a shared set in two. With indices and fleets at weight 0 and one label `share` over several rows
+  (4 of my 220 random configurations), the five printed calls fix some of the rows and the last is hidden in "and 1 more";
+  `opal_setup()` then stops with "elements sharing ... differ in estimate". Print all the calls of a shared set, or do not cut.
+* **D4.** On 0.2.0 with `lf_switch = 1` (multinomial, which reads no dispersion), an estimated `log_lf_tau` shared by a fleet of weight 0
+  and one of weight 1 is no longer named, though nothing informs it. The old warning was right there by luck: with weights 1 and 1
+  neither version warns. This is the only warning lost.
+* **D5.** Mistakes that `test-lambdas.R` and `test-values-v7.R` do not notice in the new function of 0.2.0: `log_cpue_tau` ignored, the
+  weight compositions judged by the fleets of the length compositions, `cpue_switch` ignored. And one in the phases advice that
+  has no effect I could find (a wholly fixed parameter listed too).
+
+## The five questions
+
+1. **Warning on a weight of 0.**
+   * *0.2.0's path*: old and new code on 29,920 combinations: every pattern of weights 0 and 1 for two indices and two fleets; free,
+     shared, partly and wholly fixed maps of q, extra SD and dispersion; one value for all indices; and 11 data sets (CPUE switch 0 or
+     absent, LF switch 0, 1, 2, 3 or absent, an index without rows, a fleet without samples or with sizes of 0, a third index).
+     Compared with the truth, whether the objective moves when the estimate is moved. The new code is right in all but the 272 of D4.
+     It differs from the old in 6,420, only where a value is shared by the map or is the only one, and never names more than
+     the old. The advice names another parameter than before in 1,241 with the same list; the new one is an estimate in question.
+     Weight compositions were not in these data (read: the same code).
+   * *New engine*: 220 random configurations, 3 indices and 2 fleets, one in five without samples of a fleet: the names given are exactly the uses of
+     the estimates that do not move the objective. The printed calls work in all but the 4 of D3.
+2. **Printed `phases`.** 20,000 random requests to `.opal_phase_sets()` (2 to 5 parameters, vectors, partly and wholly fixed and shared
+   elements, one or two random effects, 2 to 4 phases): 3,876 gave advice. All 3,876 lists run as copied, keep the order in which the fixed effects are
+   freed and which are freed together, and have the random effects in the last phase. Phases that the move empties are closed up.
+3. **Specification.** CONFIG-SPEC is true. ENGINE-SPEC is true but for D1 and D2.
+4. **`opal_attach_fit()`.** An empty `opt`, a non-empty one and a wrong type are refused with `opal_fit_nothing_estimated` when nothing
+   is free. Own fits attach, on both engines, without and with random effects, and with B0 as the only estimate. An empty `opt` on a
+   model with estimates is refused by its layout, as before. A model saved and read again gives the same error.
+5. **New tests.** 23 mistakes, 19 noticed by the files of their topic or by `test-informing-checks.R`: position instead of map level on each engine, a sharing fleet without
+   data counted, the single value, fixed elements, the first name, version left out, the count of further calls, phases not renumbered, a fixed deviation given
+   a phase, the user's list dropped, the bias adjustment reversed or by row, no check at the attach, the error without its advice.
+   The other four are D5.
+
+Default engine: the 30 calls of the first review again, identical to 103bd2cf but for the text on a weight of 0.
+`pr-draft.md` and the NEWS entry on the warning agree with what I ran. Whole suite and `R CMD check` not repeated.
+
+**Ready for Gemini**, once the clause of D1 is corrected; that needs no further check by me. The nits can wait.

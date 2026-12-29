@@ -18,8 +18,8 @@ Branch `301-fits` in `/home/user/opal-301f`, base 2ea131f4 (103bd2cf merged late
 6. Gate rows, help, ENGINE-SPEC (R8, R9, row #281), CONFIG-SPEC, NEWS text.
 7. Spec tests, own tests, mistakes on purpose, comparison of the engines, case studies.
 
-Trouble expected: (a) texts of 0.2.0 have to stay to the byte while the code under them moves; (b) wcpo_bet does not
-converge on either engine, so it can only be compared at the same points; (c) two minima of the Laplace fit of
+Trouble expected: (a) texts of 0.2.0 have to stay to the byte while the code under them moves; (b) wcpo_bet with the
+inputs of the tests does not converge on either engine, so it can only be compared at the same points; (c) two minima of the Laplace fit of
 Opakapaka; (d) row counts that can be 0 (no catch, no weight, no maturity) where the old checks fail on empty values.
 
 ## What was done differently from the plan
@@ -28,8 +28,8 @@ Opakapaka; (d) row counts that can be 0 (no catch, no weight, no maturity) where
 * The gate calls of the ten functions are gone, not only their rows changed. That opened a hole that the gate had closed:
   `opal_fit(data, obj, opt)`, the old form, would have made a fit of 0.2.0's class of a runtime of the new engine. It
   still refuses, with the same error class and its own text (`.opal_refuse_new_runtime()`).
-* `opal_attach_fit()` on 0.2.0 goes through the old `opal_fit(data=, obj=, opt=)` as before: an existing test replaces
-  that function. Only v7 calls the two shared check functions directly.
+* `opal_attach_fit()` calls the two shared check functions on both engines (since the reviews; before, 0.2.0 went through the old
+  `opal_fit(data=, obj=, opt=)`, because a test replaced that function. The test now replaces the check of the fitted point).
 
 ## Proposals (the four questions of the brief)
 
@@ -57,19 +57,41 @@ Both engines, `newton_steps = 5`, legacy preset. "Estimates": largest difference
 | Opakapaka (127) | 1832.412128381 | 2e-12 | 2e-14 | 6e-13 | pass on both |
 | `io_yft` (310) | 14406.584798276 | -9e-12 | 1e-13 | 1e-12 | pass on both |
 | `opal_baseline` (294) | 4087.142542161 | 1e-12 | 3e-14 | 2e-11 | `harvest_penalty` (1.7e-4) and the gradient (0.0018) fail on both; the same two parameters at their bounds |
-| `wcpo_bet` (270) | does not converge | see below | | | fails on both |
+| `wcpo_bet`, inputs bundled in opal, start at `log_B0` = 15 (270) | 92360.151990096 | -1e-10 | 7e-12 | 1e-11 | pass on both |
+| `wcpo_bet`, inputs of the tests (270) | does not converge | see below | | | fails on both |
 | Opakapaka, recruitment random (52) | 1878.667666118 | 6e-10 | 2e-4 | 5e-5 | all model checks pass; the gradient (0.0036 and 0.0011) is over 1e-3 on both |
 | NPO swordfish O2b (84) | 2442.687162681 | 0 | 5e-14 | 7e-13 | pass on both |
 | IO yellowfin, stored fit (310) | 14406.584809156 | 7e-12 | 1e-13 | 2e-12 | pass on both |
 | EPO bigeye O2 (262) | 6169.818106 | see below | | | `selectivity` and the gradient fail on both |
 
-* **`wcpo_bet`** stops with "false convergence" on both engines, at different points (298630.40 and 297722.13). At each
+* **`wcpo_bet` with the inputs bundled in opal** (`get_data("wcpo_bet", include_parameters = TRUE)`: no length compositions) converges and passes.
+  From the bundled start (`log_B0` = 12) only the new engine can fit it: 0.2.0 stops at the start, where the catches are 2.07 times the
+  vulnerable biomass in step 132. So the table has both engines from `log_B0` = 15; the new engine ends at the same objective
+  from 12 (92360.151990). One pass of `nlminb()` from 12 stops earlier, at 92426.928411 with a gradient of 11 (the number in the design
+  review, the same in five orders of the parameters); the second pass, which `opal_fit()` always makes, goes on to 92360.152. 9 s
+  against 87 s.
+* **`wcpo_bet` with the inputs of the tests** (`reference_inputs("wcpo_bet")`: length compositions of fleets 8 and 9 added, start at
+  `log_B0` = 15) stops with "false convergence" on both engines, at different points (298630.40 and 297722.13). At each
   of the two points both engines have the same objective to 9 decimals. The gradient there differs (up to 46%), because
   the points lie at the edge of a cliff: 1e-6 to one side of the second point the gradient is -1.7e30 on the new engine and
   NaN on 0.2.0, to the other side both give 6130264222. So it is rounding at the edge, not the model.
-* **EPO bigeye O2** has two minima, 6169.818 and 6180.923. The new engine ends in the first, 0.2.0 in the second. Both
-  engines have the same objective at both ends, and from either end each stays at the same minimum. The start is the same;
-  the order of the parameters is not, and `nlminb()` depends on it. The stored fit of 0.2.0 is the better minimum too.
+* **EPO bigeye O2**: a fit ends at 6169.818 on the new engine and at 6180.923 on 0.2.0. Both engines have the same objective at both ends.
+  These notes said "two minima" and that the end "depends on the order of the parameters". Tested directly, neither is right. Each engine
+  with the parameters in five orders (two passes, no Newton steps; the first two rows are the orders of the engines):
+
+  | Order | New engine: end, after 6 more passes | 0.2.0: end, after 6 more passes |
+  |---|---|---|
+  | of the new engine | 6169.818, 6169.818 | 6186.173, 6186.173 |
+  | of 0.2.0 | 6186.979, 6169.818 | 6180.923, 6169.869 |
+  | reversed | 6184.070, 6169.818 | 6176.950, 6176.950 |
+  | random 1 | 6169.832, 6169.831 | 6180.576, 6169.818 |
+  | random 2 | 6180.543, 6169.818 | 6184.306, 6169.823 |
+
+  An engine given the other's order ends at neither's end, so the order alone does not explain them. What decides is rounding, which the
+  order changes and the engine changes too (their gradients differ in the last digits). And the ends are not minima of their own: the gradient
+  there is 0.02 to 0.9, the smallest eigenvalue of the Hessian after the further passes is 0 to within -3e-6, and 8 of the 10 go on to
+  6169.82 to 6169.87 with more passes. The surface has flat directions, `nlminb()` stops early on it, and the fit
+  fails its check on both engines, as it should. The stored fit of 0.2.0 is at 6169.818 too.
 * **The default preset** (`engine_config()`, a made-up model; 13 parameters) converges and passes on both engines, but ends elsewhere: objective
   264.640 against 264.871, estimates up to 1.9 standard errors apart. The whole difference is the new defaults that 0.2.0 does not
   have: at the start 386.153 against 380.692; with the legacy preset's rules the new engine gives 380.6923608228, as 0.2.0 does.
@@ -134,6 +156,26 @@ penalty, a tolerance that is ignored, the fit kept, only its parameters kept, bo
 corrected test notices each.
 
 Not taken: three tests of `opal_profile()` and those that need `opal_attach_mcmc()` (part C).
+
+## After the two reviews (triage.md)
+
+| Point | What was done |
+|---|---|
+| S1 | Test: from B0 = 120 the start fails `opal_diagnose()`, the fit passes, `max_harvest` is that of `opal_report(fit)` |
+| F1 | The error of `opal_update(parameters = )` names `opal_fit(x, start = )` for another start and says that `parameter_values(init = )` moves the default prior; help of `opal_update()` too. The help of `opal_fit()` advised `opal_update(parameters = )` for random effects, which the new engine refuses: it names the configuration for it |
+| F2 | Error `opal_fit_nothing_estimated`, before anything is built. With random effects left and no fixed effect there is no runtime at all (TMB's inner optimisation fails), so `opal_report()` and `opal_diagnose()` stop too; the error names them only when nothing is random. **For part C**: a grid point with only random effects free needs its own way |
+| F3 | One path. 66 attachments with 0.2.0 (33 right and wrong ones, without and with random effects), before and after: the same classes, texts and values. `.opal_cache_suspended()` had no use left and is gone |
+| N1 | `expect_within()` in `helper-spec-301.R`, 45 calls (53 comparisons with the loops) in four files; all pass with absolute differences |
+| N2 | Tests for all three |
+| N3 | Corrected |
+| N4, F7 | Two sentences in the help of `opal_diagnose()`, one in the warning |
+| N6, F6 | New engine: the calls with version or target, one for each parameter. 0.2.0: its function sees no configuration, so it keeps "map the corresponding parameters off" and adds one call with a note on `version` and `target`. Phases: the error gives the whole list, with `rep(2, 12)`. Tests run the calls as printed |
+| F9 | Not changed: `check_estimability()` prints the table, once per check, on both engines. It is exported and has always printed; without it the output of the default engine would change |
+| F8 | Open list, with #309: `.opal_weighted_uses()` and `.opal_bias_engine_inputs()` translate the engine's tables to names of 0.2.0's data |
+
+Texts of the default engine that change by these rulings: the warning on a weight of 0 and the error on phases of random effects.
+
+MUTS
 
 ## Mistakes on purpose
 

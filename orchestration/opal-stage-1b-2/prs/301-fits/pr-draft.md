@@ -9,6 +9,9 @@ Third step of #301 (part B2). A model set up with `opal_setup(cfg, engine = "eve
 * `opal_check()` and `opal_diagnose()` have the same rules, names and tolerances on both engines, in one place in the code. They read every partition and every version of the biology and selectivity in use, not only the first.
 * New warning `opal_fit_catch_not_taken`: when a fit does not take all of the catch in the data, it names the fleet, the year and the percentage, for the worst five. 0.2.0 could take more fish than there were and pass its check; the new engine cannot, so such a fit now fails `catch_reconstruction`.
 * Models with random effects always use TMB's compression of the Hessian (#411). It changes no result. The user's settings of TMB and RTMB are as before after a fit, also one that fails or is interrupted.
+* A model with nothing to estimate stops `opal_fit()` with an error in plain words (`opal_fit_nothing_estimated`), not one of `nlminb()`.
+* `opal_attach_fit()` uses the same check functions on both engines.
+* The warning on a weight of 0 and the error on random effects in an early phase now give a call that can be copied, also on the default engine.
 * The warnings on a bias adjustment below 1, on initial deviations without one, on a weight of 0 that leaves an estimate free, and on estimates at a bound also work on the new engine. They name the configuration, not the data list.
 
 `TMB` moves into `Imports`; RTMB needs it already and it is in `renv.lock`. `dev/ENGINE-SPEC.md` and `dev/CONFIG-SPEC.md` say all this, with *(proposed)* where you have not decided. Two sentences of the specification are corrected: elements that a phase holds keep the constants and priors of the fit, as in 0.2.0 (R9).
@@ -25,7 +28,7 @@ Goes under `# opal 0.2.9002 (development version)`; the first replaces the entry
 - [x] No change to model output
 - [ ] Changes model output (described above)
 
-With the default engine, fits, checks, diagnoses, reports, attached fits, and the messages and errors of wrong calls are identical to the base of this branch for Opakapaka, the same with random recruitment, and `io_yft`.
+With the default engine, fits, checks, diagnoses, reports, attached fits, and the messages and errors of wrong calls are identical to the base of this branch (apart from the two texts named above) for Opakapaka, the same with random recruitment, and `io_yft`.
 
 New engine against 0.2.0, legacy preset, fits with Newton steps:
 
@@ -35,15 +38,16 @@ New engine against 0.2.0, legacy preset, fits with Newton steps:
 | `io_yft` | 9e-12 | 1e-13 | 1e-12 |
 | `opal_baseline` | 1e-12 | 3e-14 | 2e-11 |
 | Opakapaka, random recruitment | 6e-10 | 2e-4 | 5e-5 |
+| `wcpo_bet`, bundled inputs | 1e-10 | 7e-12 | 1e-11 |
 | North Pacific swordfish (sandbox case study) | 0 | 5e-14 | 7e-13 |
 
-Both engines pass and fail the same checks on these models. `wcpo_bet` does not converge on either engine; where each stops, both have the same objective. EPO bigeye, a case study, has two minima. The new engine ends in the better one (6169.82) and 0.2.0 in the other (6180.92). Both engines agree at both, and differ in the order of the parameters, which the optimiser depends on.
+Both engines pass and fail the same checks on these models. `wcpo_bet` with the inputs bundled in opal converges on both and is in the table; from its bundled start only the new engine can fit it, because 0.2.0 stops where the catches exceed the stock, so both start at `log_B0` = 15 there. With the inputs of the tests, which add length compositions, `wcpo_bet` converges on neither engine; where each stops, both have the same objective. EPO bigeye, a case study, does not converge fully on either: the new engine stops at 6169.82 and 0.2.0 at 6180.92. Both engines agree at both points. The model has flat directions, and where the optimiser stops on them depends on rounding, which the order of the parameters and the engine both change; most such fits reach 6169.8 with more passes.
 
 With the default preset the engines are not expected to agree, because the new engine has rules that 0.2.0 has not, above all that selectivity at length keeps its curve within an age (#417). A small made-up model differs by 0.23 in the objective and up to 1.9 standard errors in an estimate. With the legacy rules the new engine gives the value of 0.2.0.
 
 A whole fit, four runs of each engine in turn: Opakapaka 1.4 s against 2.1 s, `io_yft` 17 s against 77 s, Opakapaka with random recruitment 79 s against 81 s. The last needs 0.7 GB of memory instead of 3.5 GB.
 
-What could go wrong: with the default engine little, because its results are identical. On the new engine, a fit of a model with several minima can end in another one than 0.2.0, as above. The number of names in `opal_report()` that change later is not known, so scripts should not rely on them yet. Memory of a model with random effects depends on TMB's compression; a tape that a user makes again with `retape()` does not have it.
+What could go wrong: with the default engine little, because its results are identical. On the new engine, a fit of a model that does not converge well can stop at another point than with 0.2.0, as above. The number of names in `opal_report()` that change later is not known, so scripts should not rely on them yet. Memory of a model with random effects depends on TMB's compression; a tape that a user makes again with `retape()` does not have it.
 
 ## Checklist
 

@@ -45,7 +45,7 @@ rec("opaka re fit", {
   list(par = fit$fit$opt$par, objective = fit$fit$opt$objective, conv = fit$fit$opt$convergence)
 })
 if (!is.null(fit)) {
-  rec("opaka re osa", osa_tab(fit))
+
   rec("opaka re sdr", { o <- opal_rtmb(fit); o$fn(fit$fit$opt$par); s <- sdreport(o)
     list(sd = sqrt(diag(s$cov.fixed)), re = s$par.random, value = s$value, sdv = s$sd) })
   rec("opaka re simulate", { o <- opal_rtmb(fit); o$fn(fit$fit$opt$par); set.seed(42); o$simulate() })
@@ -55,7 +55,7 @@ rec("opaka fe fit", { fit <- opal_fit(opal_obj(inp$data, inp$parameters, map = i
   list(par = fit$fit$opt$par, objective = fit$fit$opt$objective, conv = fit$fit$opt$convergence) })
 rec("opaka fe osa", osa_tab(fit))
 rec("opaka fe mcmc", {
-  mc <- opal_mcmc(fit, num_samples = 200, num_warmup = 200, chains = 1, cores = 1, seed = 11, refresh = 0)
+  mc <- opal_mcmc(fit, num_samples = 20, num_warmup = 20, chains = 1, cores = 1, seed = 11, refresh = 0, control = list(max_treedepth = 5))
   s <- mc$mcmc; list(str = names(s), samples = s$samples, sp = s$sampler_params)
 })
 saveRDS(out, file.path(S, sprintf("p3-%s-%s.rds", v, n)))

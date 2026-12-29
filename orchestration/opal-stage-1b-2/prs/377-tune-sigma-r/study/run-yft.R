@@ -19,5 +19,5 @@ reps <- a[1]:a[2]; for (r in reps[reps %% a[4] == a[3] %% a[4]]) {
     x <- data.frame(sigma_true = sigma, rep = r, method = method, outcome = if (ok) "settled" else class(z)[1], sigma = if (ok) g$sigma_r else NA,
       last = c(tail(g$path$sigma_r, 1), NA)[1], se_ls = if (ok) g$se_log_sigma_r else NA, n_refits = NROW(g$path), B0 = if (ok) q$B0 else NA,
       depl = if (ok) tail(q$static_depletion_y, 1) else NA, B0_true = truth$B0, depl_true = tail(truth$static_depletion_y, 1),
-      sec = sec, sec_first = sec1, why = if (ok) "" else conditionMessage(z))
+      sec = sec, sec_first = sec1, several = if (ok) g$several else NA, why = if (ok) "" else conditionMessage(z))
     write.csv(x, file, row.names = FALSE); cat(r, method, x$outcome, signif(x$last, 4), x$n_refits, round(sec), "s", x$why, "\n") } }

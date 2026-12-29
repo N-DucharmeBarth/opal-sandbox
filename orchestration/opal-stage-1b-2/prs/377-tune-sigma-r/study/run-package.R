@@ -27,7 +27,7 @@ for (i in seq_len(nrow(jobs))) {
       last = tail(r$path$sigma_r, 1), se_ls = if (ok) r$se_log_sigma_r else NA, n_refits = NROW(r$path),
       B0 = if (ok) q$B0 else NA, depl = if (ok) tail(q$static_depletion_y, 1) else NA,
       B0_true = truth$B0, depl_true = tail(truth$static_depletion_y, 1), sec = sec,
-      why = if (ok) "" else conditionMessage(z)) }
+      several = if (ok) r$several else NA, why = if (ok) "" else conditionMessage(z)) }
   x <- rbind(one("update"), one("ss3")); write.csv(x, file, row.names = FALSE)
   cat(basename(file), x$outcome, signif(x$last, 3), x$n_refits, round(x$sec), "\n"); gc(FALSE)
 }

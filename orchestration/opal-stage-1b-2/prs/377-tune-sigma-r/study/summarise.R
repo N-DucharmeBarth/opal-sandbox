@@ -15,6 +15,6 @@ out <- do.call(rbind, lapply(split(d, list(d$info, d$sigma_true, d$method), drop
   data.frame(method = z$method[1], sigma_true = z$sigma_true[1], info = z$info[1], n = nrow(z), usable = nrow(o), usable_study = nrow(u),
     bias = pc(mean(e)), se = pc(sd(e) / sqrt(nrow(o))), bias_study = pc(mean(u$sigma_study / u$sigma_true - 1)),
     max_diff = pc(max(abs(both$sigma / both$sigma_study - 1), 0)), B0 = pc(mean(o$B0 / o$B0_true - 1)), depl = pc(mean(o$depl / o$depl_true - 1)),
-    refits = median(o$n_refits), max = max(o$n_refits), refits_study = median(u$n_refits_study), sec = round(median(z$sec)), no_se = sum(is.na(o$se_ls)), cover = pc(mean(ci, na.rm = TRUE))) }))
+    refits = median(o$n_refits), max = max(o$n_refits), several = sum(o$several), refits_study = median(u$n_refits_study), sec = round(median(z$sec)), no_se = sum(is.na(o$se_ls)), cover = pc(mean(ci, na.rm = TRUE))) }))
 print(out, row.names = FALSE); write.csv(out, paste0(a[3], "-summary.csv"), row.names = FALSE)
 f <- d[!d$ok, ]; if (nrow(f)) print(f[c("sigma_true", "info", "rep", "method", "outcome", "last", "n_refits", "sigma_study", "usable")]); if (nrow(f)) cat(unique(f$why), sep = "\n")

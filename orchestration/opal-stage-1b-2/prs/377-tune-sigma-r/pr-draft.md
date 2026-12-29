@@ -9,7 +9,7 @@ A penalised fit that estimates `sigma_r` gives a value far too low, or its lower
 
 When there is no estimate (it collapses, runs to a limit, does not settle, is hardly informed by the data, or a refit fails) the function stops with a classed error that says why. The condition holds the refits and the last fit, marked as no estimate. A new message says so when a penalised fit estimates `sigma_r` directly.
 
-**Checked on the data sets of the study in #377** (@@YFTN@@ yellowfin):
+**Checked on the data sets of the study in #377** (20 opakapaka data sets per row):
 
 | True `sigma_r`, composition data | `"update"`: answers of 20, bias % (SE) | `"ss3"`: answers of 20, bias % (SE) | Answers of the same 20 in the study |
 | --- | --- | --- | --- |
@@ -20,11 +20,11 @@ When there is no estimate (it collapses, runs to a limit, does not settle, is ha
 | 0.9, all | 20, -3 (2) | 20, -8 (2) | 20 and 20 |
 | 0.9, a tenth | 20, -4 (2) | 20, -11 (2) | 20 and 15 |
 
-Where the study had an answer too, the two differ by at most 1.5% (median 0.3%). @@YFT@@
+Where the study had an answer too, the two differ by at most 1.5% (median 0.3%). On six yellowfin data sets with a true `sigma_r` of 0.6 both methods always gave an answer: 0 (2) and -3 (2).
 
 New decisions, each marked *(proposed)* in `dev/`: see the list in the pull request's notes.
 
-**What could go wrong:** the data came from the model that was fitted, so errors on real data are larger. The result treats `sigma_r` as known, so intervals of B0 and depletion are too narrow (the help gives the coverage). Of `"ss3"`'s 20 answers at 0.3 with a tenth of the data, 11 have no standard error: with b held, Stock Synthesis' objective has no minimum there, and a Stock Synthesis run would not stay at that value. A model with several optima has one `sigma_r` for each. The function takes 10 to 20 refits, so about 10 minutes on a model of the size of Indian Ocean yellowfin.
+**What could go wrong:** the data came from the model that was fitted, so errors on real data are larger. The result treats `sigma_r` as known, so intervals of B0 and depletion are too narrow (the help gives the coverage). Of `"ss3"`'s 20 answers at 0.3 with a tenth of the data, 11 have no standard error: with b held, Stock Synthesis' objective has no minimum there, and a Stock Synthesis run would not stay at that value. A model with several optima has one `sigma_r` for each. The function takes 10 to 20 refits, so 10 to 15 minutes on a model of the size of Indian Ocean yellowfin.
 
 **Not in this pull request:** deviations shared by steps or ages are refused, as by `opal_bias_adjust()`, until #361. `init_from()` does not write the bias adjustment yet (#373), so the help shows the lines for it.
 

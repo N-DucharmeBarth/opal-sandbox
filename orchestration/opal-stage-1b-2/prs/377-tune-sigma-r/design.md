@@ -40,17 +40,22 @@ points the wrong way. A step without a usable secant is at least 0.05, so that t
 * **Settled:** b changes by at most `tolerance`, and the *distance to the answer* in `log(sigma_r)` is
   at most `tolerance`. The distance is the change divided by the slope of the secant. The study
   used the change alone; near `sigma_r` = 0 that is small at every value, so it can pass for settled.
-  The slope must also say that the answer is a minimum.
+  Then the answer is tested: refits about 5% below
+  and above it, each with b settled, have to point back to it. For `"ss3"` this is the check that the
+  slope goes from negative to positive there. The search ends on the line through the two.
 * **Collapsed / upper limit:** at the limit, with the b of a refit there, the refit still points outward.
-* **Uninformed:** settled, but the approximate standard error of `log(sigma_r)`, `1 / sqrt(-2 n slope)`,
+* **Uninformed:** the two do not both point back, or the approximate standard error of `log(sigma_r)`, `1 / sqrt(-2 n slope)`,
   is above 1. Found with a small model whose search settled at 0.067 with almost no information.
+* **Several:** an answer, with a warning, when a refit on the way pointed away from it. There is then
+  probably a second one, which the function does not look for.
 * **Not settled:** `max_refits` reached.
 * **Failed:** a refit stopped, did not converge, or has no valid standard errors.
 
 **A failure is an error** (`opal_tune_sigma_r_collapsed`,
 `_upper_limit`, `_uninformed`, `_not_settled`, `_failed`; all also `_no_estimate`) that
 says why and what to do (random effects; more data; a fixed value). The condition carries the path as
-`$path`. No object is returned, so no script goes on with a value that is no estimate.
+`$path` and the last fit as `$last_fit`, whose record has `sigma_r = NA` and says that it is no
+estimate. No object is returned, so no script goes on with a value that is no estimate.
 
 ## The five points
 

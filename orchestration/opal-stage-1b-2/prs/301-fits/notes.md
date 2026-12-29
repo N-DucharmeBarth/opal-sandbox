@@ -182,6 +182,11 @@ retry, retry from the wrong start, any error retried, noisy `gc()`, the full tex
 attempt's tapes kept): run on the old and the new version of the file, with the same result, test by test: 7 noticed, and the last,
 which only costs memory, by neither.
 
+Checks at f85e1f80: whole suite with `NOT_CRAN` and opal 0.2.1 (51,001 checks, 189 files, none failed, 33 skipped); the 18 extended files
+and `values-v7`; `R CMD check` without tests and vignettes (2 notes, not of this branch); 1,491 checks of the new engine's files on R 4.5.3;
+default engine against 2ea131f4 (the R code of 103bd2cf) on Opakapaka, the same with random recruitment and `io_yft`: identical but for two
+time stamps and the text of the warning on a weight of 0.
+
 ## Mistakes on purpose
 
 67 mistakes over the new code: the report (order of dimensions, first age, unfished numbers, partitions), each check (first version

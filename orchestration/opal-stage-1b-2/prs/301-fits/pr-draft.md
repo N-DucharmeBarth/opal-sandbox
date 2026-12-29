@@ -9,9 +9,10 @@ Third step of #301 (part B2). A model set up with `opal_setup(cfg, engine = "eve
 * `opal_check()` and `opal_diagnose()` have the same rules, names and tolerances on both engines, in one place in the code. They read every partition and every version of the biology and selectivity in use, not only the first.
 * New warning `opal_fit_catch_not_taken`: when a fit does not take all of the catch in the data, it names the fleet, the year and the percentage, for the worst five. 0.2.0 could take more fish than there were and pass its check; the new engine cannot, so such a fit now fails `catch_reconstruction`.
 * Models with random effects always use TMB's compression of the Hessian (#411). It changes no result. The user's settings of TMB and RTMB are as before after a fit, also one that fails or is interrupted.
-* A model with nothing to estimate stops `opal_fit()` with an error in plain words (`opal_fit_nothing_estimated`), not one of `nlminb()`.
+* A model with nothing to estimate stops `opal_fit()` and `opal_attach_fit()` with an error in plain words (`opal_fit_nothing_estimated`), not one of `nlminb()`.
 * `opal_attach_fit()` uses the same check functions on both engines.
 * The warning on a weight of 0 and the error on random effects in an early phase now give a call that can be copied, also on the default engine.
+* The warning on a weight of 0 was false for a parameter that several indices or fleets share when one of them has a weight. It is corrected on both engines; no result changes.
 * The warnings on a bias adjustment below 1, on initial deviations without one, on a weight of 0 that leaves an estimate free, and on estimates at a bound also work on the new engine. They name the configuration, not the data list.
 
 `TMB` moves into `Imports`; RTMB needs it already and it is in `renv.lock`. `dev/ENGINE-SPEC.md` and `dev/CONFIG-SPEC.md` say all this, with *(proposed)* where you have not decided. Two sentences of the specification are corrected: elements that a phase holds keep the constants and priors of the fit, as in 0.2.0 (R9).
@@ -22,6 +23,7 @@ Goes under `# opal 0.2.9002 (development version)`; the first replaces the entry
 
 > - `opal_setup()` has an argument `engine`. With `engine = "event_walk"` the model runs on opal's new engine. Such a model can be built, fitted (also in phases and with random effects), checked, diagnosed, reported, updated, saved and read; functions that do not work on it yet say so. The default is unchanged (#301).
 > - A fit on the new engine warns when the model does not take all of the catch, and names the fleet, the year and the percentage (`opal_fit_catch_not_taken`, #301).
+> - The warning that a likelihood weight of 0 leaves a parameter unidentified no longer appears when another index or fleet with a weight shares that parameter, on either engine (#301).
 
 ## Numerical impact
 
@@ -41,7 +43,7 @@ New engine against 0.2.0, legacy preset, fits with Newton steps:
 | `wcpo_bet`, bundled inputs | 1e-10 | 7e-12 | 1e-11 |
 | North Pacific swordfish (sandbox case study) | 0 | 5e-14 | 7e-13 |
 
-Both engines pass and fail the same checks on these models. `wcpo_bet` with the inputs bundled in opal converges on both and is in the table; from its bundled start only the new engine can fit it, because 0.2.0 stops where the catches exceed the stock, so both start at `log_B0` = 15 there. With the inputs of the tests, which add length compositions, `wcpo_bet` converges on neither engine; where each stops, both have the same objective. EPO bigeye, a case study, does not converge fully on either: the new engine stops at 6169.82 and 0.2.0 at 6180.92. Both engines agree at both points. The model has flat directions, and where the optimiser stops on them depends on rounding, which the order of the parameters and the engine both change; most such fits reach 6169.8 with more passes.
+Both engines pass and fail the same checks on these models. `wcpo_bet` with the inputs bundled in opal converges on both and is in the table; from its bundled start only the new engine can fit it, because 0.2.0 stops where the catches exceed the stock, so both start at `log_B0` = 15 there. With the inputs of the tests, which add length compositions, `wcpo_bet` converges on neither engine; where each stops, both have the same objective. EPO bigeye, a case study, does not converge fully on either: the new engine stops at 6169.82 and 0.2.0 at 6180.92. Both engines agree at both points. The surface has a flat valley at 6169.8 and sharp places, with selectivity parameters at their bounds, where an optimiser can stall. Where a fit stops depends on rounding, which the order of the parameters and the engine both change.
 
 With the default preset the engines are not expected to agree, because the new engine has rules that 0.2.0 has not, above all that selectivity at length keeps its curve within an age (#417). A small made-up model differs by 0.23 in the objective and up to 1.9 standard errors in an estimate. With the legacy rules the new engine gives the value of 0.2.0.
 
@@ -58,7 +60,7 @@ What could go wrong: with the default engine little, because its results are ide
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true` and opal 0.2.1 installed: 51,001 checks in 189 files, 0 failures, 0 errors, 33 tests skipped. The 18 files of extended tests and the new file, run with `OPAL_EXTENDED_TESTS=true`, pass, with the comparisons of the default engine with opal 0.2.1. The test files of the new engine also pass on R 4.5.3.
+Whole suite with `NOT_CRAN=true` and opal 0.2.1 installed: 51,032 checks in 189 files, 0 failures, 0 errors, 33 tests skipped. The 18 files of extended tests and the new file, run with `OPAL_EXTENDED_TESTS=true`, passed one commit earlier, and `lambdas` and the new file again at this one, with the comparisons of the default engine with opal 0.2.1. The test files of the new engine also passed on R 4.5.3, before the last small corrections.
 
 `test-attach-random-start.R` replaced the old `opal_fit(data, obj, opt)` to simulate a failed attachment. It now replaces the check that both engines call, and notices the same mistakes, test by test, as before.
 
@@ -69,7 +71,7 @@ The files `test-spec-301-*.R` were written from the specification before the cod
 * `makeadfun_args` changed after a fit: an object without a fit has a list of empty elements in `x$fit`, not `NULL`;
 * two indices: it reads the fitted values; the names come with `opal_estimates()` in part B3.
 
-`test-values-v7.R` is new. It holds, among others, both engines at the same fit and the same checks, checks on models with partitions and late versions, each message, the settings of TMB after an error and an interruption, and the check of stored engine inputs before every fit. 67 mistakes were made on purpose at first. The tests noticed 66; for the other a test was added. The reviews found four more that no test noticed, which now have tests, and 26 mistakes for the fixes after them are noticed but for one that only costs memory.
+`test-values-v7.R` is new. It holds, among others, both engines at the same fit and the same checks, checks on models with partitions and late versions, each message, the settings of TMB after an error and an interruption, and the check of stored engine inputs before every fit. 67 mistakes were made on purpose at first. The tests noticed 66; for the other a test was added. The reviews found more that no test noticed, which now have tests, and 40 mistakes for the fixes after them are noticed but for one that only costs memory.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

@@ -87,11 +87,12 @@ Both engines, `newton_steps = 5`, legacy preset. "Estimates": largest difference
   | random 1 | 6169.832, 6169.831 | 6180.576, 6169.818 |
   | random 2 | 6180.543, 6169.818 | 6184.306, 6169.823 |
 
-  An engine given the other's order ends at neither's end, so the order alone does not explain them. What decides is rounding, which the
-  order changes and the engine changes too (their gradients differ in the last digits). And the ends are not minima of their own: the gradient
-  there is 0.02 to 0.9, the smallest eigenvalue of the Hessian after the further passes is 0 to within -3e-6, and 8 of the 10 go on to
-  6169.82 to 6169.87 with more passes. The surface has flat directions, `nlminb()` stops early on it, and the fit
-  fails its check on both engines, as it should. The stored fit of 0.2.0 is at 6169.818 too.
+  An engine given the other's order ends at neither's end, so the order alone does not explain them. The surface has a flat valley at
+  6169.818, where ends far apart in the parameters have the same objective, and at least one sharp place, with selectivity parameters at
+  their bounds, where the optimisers that were tried stall (6176.950: twelve more passes and L-BFGS-B stay there, found by the reviewer).
+  8 of the 10 ends go on to 6169.82 to 6169.87 with six more passes, and 6186.173 does with a few more. Where a fit stops depends on
+  rounding, which the order of the parameters and the engine both change. Both engines give the same objective at each point that was
+  compared. The fit fails its check on both engines, as it should. The stored fit of 0.2.0 is at 6169.818 too.
 * **The default preset** (`engine_config()`, a made-up model; 13 parameters) converges and passes on both engines, but ends elsewhere: objective
   264.640 against 264.871, estimates up to 1.9 standard errors apart. The whole difference is the new defaults that 0.2.0 does not
   have: at the start 386.153 against 380.692; with the legacy preset's rules the new engine gives 380.6923608228, as 0.2.0 does.
@@ -163,13 +164,13 @@ Not taken: three tests of `opal_profile()` and those that need `opal_attach_mcmc
 |---|---|
 | S1 | Test: from B0 = 120 the start fails `opal_diagnose()`, the fit passes, `max_harvest` is that of `opal_report(fit)` |
 | F1 | The error of `opal_update(parameters = )` names `opal_fit(x, start = )` for another start and says that `parameter_values(init = )` moves the default prior; help of `opal_update()` too. The help of `opal_fit()` advised `opal_update(parameters = )` for random effects, which the new engine refuses: it names the configuration for it |
-| F2 | Error `opal_fit_nothing_estimated`, before anything is built. With random effects left and no fixed effect there is no runtime at all (TMB's inner optimisation fails), so `opal_report()` and `opal_diagnose()` stop too; the error names them only when nothing is random. **For part C**: a grid point with only random effects free needs its own way |
+| F2 | Error `opal_fit_nothing_estimated`, before anything is built, also for `opal_attach_fit()` with an empty `opt`. With random effects left and no fixed effect the model has a runtime and a Laplace objective, unless the inner optimisation fails, as it does when the deviations have no density (recruitment weight 0). A first version of these notes said that there is never a runtime; that was one test model. **For part C**: a grid or profile point with only random effects free can be evaluated from its runtime |
 | F3 | One path. 66 attachments with 0.2.0 (33 right and wrong ones, without and with random effects), before and after: the same classes, texts and values. `.opal_cache_suspended()` had no use left and is gone |
 | N1 | `expect_within()` in `helper-spec-301.R`, 45 calls (53 comparisons with the loops) in four files; all pass with absolute differences |
 | N2 | Tests for all three |
 | N3 | Corrected |
 | N4, F7 | Two sentences in the help of `opal_diagnose()`, one in the warning |
-| N6, F6 | New engine: the calls with version or target, one for each parameter. 0.2.0: its function sees no configuration, so it keeps "map the corresponding parameters off" and adds one call with a note on `version` and `target`. Phases: the error gives the whole list, with `rep(2, 12)`. Tests run the calls as printed |
+| N6, F6 | New engine: the calls with version or target, one for each parameter. 0.2.0: its function sees no configuration, so it keeps "map the corresponding parameters off" and adds one call with a note on `version` and `target`. Phases: the error gives the whole list, with `rep(2, 12)`; the random effects move to the last phase and the phases are numbered again, so it also works when the move empties phase 1 or a middle phase. Tests run the calls as printed |
 | F9 | Not changed: `check_estimability()` prints the table, once per check, on both engines. It is exported and has always printed; without it the output of the default engine would change |
 | F8 | Open list, with #309: `.opal_weighted_uses()` and `.opal_bias_engine_inputs()` translate the engine's tables to names of 0.2.0's data |
 
@@ -186,6 +187,19 @@ Checks at f85e1f80: whole suite with `NOT_CRAN` and opal 0.2.1 (51,001 checks, 1
 and `values-v7`; `R CMD check` without tests and vignettes (2 notes, not of this branch); 1,491 checks of the new engine's files on R 4.5.3;
 default engine against 2ea131f4 (the R code of 103bd2cf) on Opakapaka, the same with random recruitment and `io_yft`: identical but for two
 time stamps and the text of the warning on a weight of 0.
+
+## Second round
+
+* **Weight of 0 and shared parameters.** `.opal_warn_unidentified()` compared elements by position, so a parameter that a fleet of weight 1
+  and one of weight 0 share was called unidentified, with a call that broke the configuration. It now compares the level of the map. The path of
+  0.2.0 had the same fault, there also for one catchability of several indices; it is corrected too. There a sharing index or fleet counts
+  only if it has data in the likelihood, because 0.2.0's weights have an entry for every fleet.
+* Tests for the five mistakes of C4, a shared value on both engines, random effects alone with recruitment weight 1 and 0, the empty `opt`,
+  and the lists of phases.
+
+Checks at 0d27ad28: whole suite (51,032 checks, 189 files, none failed, 33 skipped), `lambdas` and `values-v7` also with the extended tests,
+`R CMD check` (the same 2 notes), 14 mistakes on purpose (all noticed), default engine against the R code of 103bd2cf as above:
+identical but for two time stamps and the text of the warning on a weight of 0. The other extended files and R 4.5.3 were last run at f85e1f80.
 
 ## Mistakes on purpose
 

@@ -162,7 +162,7 @@ A sixth, `nrow(counted)` in the step of `"ss3"`, is not noticed either. It moves
 | B2 | Solved, see below |
 | S1 | Solved. Standard error for both methods; the case with SE 0.57 is refused. Two and three deviations: three of four calls refused, the fourth (0.514) has 0.47 |
 | S2 | Solved: 3 refits, 1 message |
-| S3 | Solved: 0.625, as in my own count. The slope of my own SS3 objective at the answer is 0.0003 standard steps from 0, and my own standard error with b held is the same (0.1422). Deviations fixed at 0 stay out |
+| S3 | Solved: 0.625, as in my own count. By the slope of my own SS3 objective the answer is 0.0002 (in the log) from the zero, and my own standard error with b held is the same (0.1422). Deviations fixed at 0 stay out |
 | S4 | Solved: an error with 4 and with 40 refits, both methods; the deviations are named and wider bounds advised |
 | S5 | Solved: with one deviation, an error before the first refit |
 | S6 | Solved: all 16 noticed |

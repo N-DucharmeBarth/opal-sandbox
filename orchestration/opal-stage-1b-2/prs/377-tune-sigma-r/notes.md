@@ -48,12 +48,12 @@ Same seeds as the study, through the exported function: 20 data sets of each of 
 4. When a refit on the way pointed away from the answer, a warning says that there may be a second one. The function does not search for it.
 5. Limits 0.05 to 3; first value 0.6 when the fit estimated `sigma_r`, else the fit's own.
 6. A prior on `sigma_r` counts for `"ss3"` only; `"update"` says that it is not used.
-7. A deviation fixed at a value other than 0 keeps its b, so its recruitment moves with `sigma_r` and pulls at it under `"ss3"`.
+7. A deviation fixed at a value other than 0 keeps its b, so its recruitment moves with `sigma_r`. `"ss3"` counts it, as Stock Synthesis does; `"update"` does not.
 8. The new message also comes when only one of the two blocks of deviations is penalised.
 9. The value of `"ss3"` comes with a warning, and without a standard error with b held, where the objective has no minimum with b held.
 10. Averaging of b when it goes round (B2).
 11. A message with the value and its approximate standard error, once per call.
-12. `"ss3"` counts deviations fixed at a value other than 0, as Stock Synthesis does; an error before the first refit when fewer than two deviations are estimated.
+12. An error before the first refit when fewer than two deviations are estimated.
 
 ## Differs from the brief
 

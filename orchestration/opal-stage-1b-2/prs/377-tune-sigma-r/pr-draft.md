@@ -22,9 +22,18 @@ When there is no estimate (it collapses, runs to a limit, does not settle, is ha
 
 The one without an answer had 0.15, with a standard error above the limit of 0.5. Where the study had an answer too, the two differ by at most 1.5% (median 0.3%). On six yellowfin data sets with a true `sigma_r` of 0.6 both methods always gave an answer: 0 (2) and -3 (2). On the bundled WCPO bigeye model, where `b` goes back and forth, `"update"` gives 0.786 (18 refits) and `"ss3"` 0.785 (22), each with an approximate standard error of 0.10; there is no true value to compare with.
 
-New decisions, each marked *(proposed)* in `dev/`: see the list in the pull request's notes.
+**Decisions to confirm:**
 
-**What could go wrong:** the data came from the model that was fitted, so errors on real data are larger. The result treats `sigma_r` as known, so intervals of B0 and depletion are too narrow (the help gives the coverage). Of `"ss3"`'s 19 answers at 0.3 with a tenth of the data, 10 come with the warning that a Stock Synthesis run would not stay at that value. The approximate standard error is local: a value near 0 can fit about as well. A model with several optima has one `sigma_r` for each. The function takes 10 to 20 refits, so 10 to 15 minutes on a model of the size of Indian Ocean yellowfin and 1 to 2 hours on bigeye.
+1. When there is no estimate, the function stops with an error and returns no fit. The last fit is in the error condition.
+2. There is no estimate when the approximate standard error of `log(sigma_r)` is above 0.5, a 95% interval that spans a factor of 7.
+3. `"ss3"` also returns a value where a Stock Synthesis run would not stay, with a warning.
+4. `"ss3"` counts deviations that the map fixes at a value other than 0, as Stock Synthesis does. `"update"` does not.
+5. The search covers `sigma_r` from 0.05 to 3. It starts at the value of the fit, or at 0.6 when the fit estimated `sigma_r`.
+6. There are two new messages: `opal_tune_sigma_r()` gives the answer with its approximate interval, and `opal_fit()` says that a `sigma_r` estimated together with penalised deviations is far too low.
+
+The smaller, technical ones are marked *(proposed, #377)* in `dev/CONFIG-SPEC.md` §9.7 and `dev/ENGINE-SPEC.md` R35.
+
+**What could go wrong:** the data came from the model that was fitted, so errors on real data are larger. The result treats `sigma_r` as known, so intervals of B0 and depletion are too narrow (the help gives the coverage). Of `"ss3"`'s 19 answers at 0.3 with a tenth of the data, 10 come with the warning that a Stock Synthesis run would not stay at that value. The approximate standard error is local: a value near 0 can fit about as well. A model with several optima has one `sigma_r` for each. The function takes 10 to 20 refits, so 10 to 15 minutes on a model of the size of Indian Ocean yellowfin and three quarters of an hour to 2 hours on bigeye.
 
 **Not in this pull request:** deviations shared by steps or ages are refused, as by `opal_bias_adjust()`, until #361. `init_from()` does not write the bias adjustment yet (#373), so the help shows the lines for it.
 

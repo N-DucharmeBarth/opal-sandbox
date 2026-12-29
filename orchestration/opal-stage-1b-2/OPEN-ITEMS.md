@@ -66,7 +66,9 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 | `test-osa-random-effects.R` takes 377 s in the CI, the slowest file by far (residuals of the 0.2.0 engine, #393) | shorten with the same care as #300 (PR 424), or let it go with `opal_osa()` on the new engine (#312, #309) |
 | Coverage job of the CI: about 70 minutes, decides how long a pull request waits | after the shorter tests of #300, measure again; it runs the extended tests |
 | Parallel runs of slow functions (`opal_osa()` with random effects, `opal_multistart()`, `opal_profile()`, `opal_grid()`): an idea of the user, 2026-12-24 | investigate after stage 1b: one argument `cores = 1`, base R's `parallel`, Windows, memory per core, the same result for any number of cores |
-| Maintenance release 0.2.5 | **User, 2026-12-28: wait for the trial with RTMB 3.0** (`orchestration/opal-rtmb-3-trial/`). Needed if 0.2.4 fails or gives wrong numbers with it. Then: fixes on `dev` first, cherry-picked to `main` as for the earlier maintenance releases; #377 could go along |
+| Maintenance release 0.2.5 | Trial with RTMB 3.0 and TMB 1.9.27 done 2026-12-29 (`orchestration/opal-rtmb-3-trial/results.md`): 0.2.4 and `dev` give the same results, so none is needed (the user had said to wait for the trial). If one comes later: cherry-pick from `dev` |
+| `renv.lock` to RTMB 3.0 and TMB 1.9.27 | At the next refresh of the benchmark baselines or when stage 1b closes, in a pull request of its own |
+| Weekly check with the newest CRAN packages | *(proposed, for the user)*: CI restores `renv.lock`, so it never runs what a new user installs. A schedule runs only from the default branch |
 
 ## Later stages
 

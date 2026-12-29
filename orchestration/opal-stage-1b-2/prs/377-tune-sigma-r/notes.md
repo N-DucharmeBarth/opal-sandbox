@@ -37,11 +37,15 @@ Same seeds as the study, through the exported function: 20 data sets of each of 
 
 * No run on R 4.5: the function and its tests read no stored files.
 * #428 is merged in. The function has its row in `.opal_engine_functions`, with that of `opal_bias_adjust()`: `"#361, #373"`.
-* The study runs and the 40 mistakes were made before #428 was merged in. The merge changed how the function reads `x$data` and added the gate, no calculation.
+* The study runs and the 40 mistakes were made before #428 was merged in. The merge changed how the function reads `x$data` and added the gate, no calculation; six data sets run again after it (both methods) give identical answers.
 * 0.2.5: of what the function uses, three internal functions are missing from 0.2.4 (`upstream/main` 9e5a9587): `.opal_make_tape()` (called once, in `.opal_sigma_free()`), and since #428 `.opal_data_of()` (there: `x$data`) and `.opal_gate()` (there: leave the line out). The documents in `dev/` would have to be left out. The commits are not split by this.
 
 ## Checks
 
-* Tests: four files, @@TESTS@@
+* Tests: four files, 33 tests, 210 expectations, none skipped, 4 to 45 s per file.
 * 40 mistakes on purpose (`study/mut.R`), each noticed.
-* @@SUITE@@
+* Whole suite with the extended tests (`OPAL_EXTENDED_TESTS=true`, `NOT_CRAN=true`), one process per file, at the merge with #428: 187 files, 2799 tests, 50,085 expectations, no failure. 13 skipped by their own conditions: 9 that compare with a library of opal 0.2.1 (the `reference` job of CI does), 2 self-tests, 1 benchmark, 1 that waits for #303.
+* `test-spec-301-gate.R` lists every export by hand, so the function has its line there: the only existing test file changed.
+* `R CMD check` with CI's arguments and without the tests (run above): no error or warning, 2 notes, neither from this branch.
+* Fits that do not call the function (`study/unchanged.R`, against `upstream/dev` 2085bf64): a refit, `opal_bias_adjust()` and a fit that estimates `sigma_r` are bit for bit the same: parameters, objective, gradient, report, standard errors.
+* `_test-times.csv` has no rows for the new files yet; they come from the pull request's `test-times` artifact.

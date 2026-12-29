@@ -52,7 +52,7 @@ Closes #377.
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally @@CHECK@@
+- [x] `devtools::check()` passes locally (`R CMD check` without tests: no error or warning; the whole suite with the extended tests separately, one process per file: no failure)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented (one new function, one new message)
 - [x] Roxygen documentation regenerated if signatures changed

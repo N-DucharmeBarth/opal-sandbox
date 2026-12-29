@@ -208,3 +208,68 @@ Checks of the final code, 3f263d40 (with `dev` 07db2d71 merged: documents and th
 * Identical to the base 96d9bf53 to the last bit: four bundled models under both presets, seven small ones.
 * Whole suite: 175 files, 49,095 checks, 0 failures, 37 skipped. All 60 mistakes made on purpose are noticed.
 * Not run again since 12973921: the extended tests, `R CMD check`, timings, and the merge with part B1.
+
+## After Gemini's review (triage-gemini.md)
+
+Each was reproduced at 3f263d40 first, and each fix has a test that fails without it.
+
+* 1. Female and male samples are joint when they use one accumulator: decided after the form is known. Tests: form
+  "catch_weighted", the legacy preset, "auto" with two pulses; two snapshots at two fractions run. The text of the
+  error and R60 say "compared with the same numbers".
+* 2. A row of `parameters` in use whose group lacks a partition is on the list, for every quantity. Added: two rows that
+  differ in the group only ("all" and a group with every partition), of which the engine would read the first.
+* 3. Versions of catchability and of the stock-recruit curve are compared at every step at which one changes.
+* 4. Selectivity "none" is 1 at every age, for all partitions, or for some beside others with a curve at length or at
+  age. **Not a fault in `dev`:** `opal_setup()` refuses a fleet without both ("Fleet 'a' has neither length nor age
+  selectivity"), tried with one partition, both presets, and on part B1 (680575d5) for `engine = "0.2.0"` and
+  `"event_walk"`. So 0.2.0 never runs such a model and there are no numbers to agree with.
+* 5. The builder returns with its list for several settlements and reserved parameters. The same fault was there for the
+  options of the splines; all parameters of later stages are now left out of the tables and named.
+* 6. NA is the only area; the order of the fleets says nothing.
+* 7. The matrices of a scheme have every partition once, and a scheme number has an entry.
+* 8. `.opal_engine_number_of()` finds a number with a gap. 9: not now, as ruled.
+* 10. Weight samples with powers 2.8 and 3.2, against a calculation by plain loops; selectivity that changes at step 4
+  for the males, run and compared; every entry of the list goes through the builder and the engine.
+* D1. Setup refuses an estimate of a length-weight parameter ("a fixed input on this engine"). The engine held it at
+  its value without a word, and so every other parameter that it keeps as a constant (maturity, M, bias adjustments):
+  all are on the list now.
+* D2. The check on the removals of an accumulator is in `.opal_engine_check()`, by the tables. Its test asks the new
+  function, with the same message. `dirichlet_multinomial_linear` is named too.
+
+### Every place where a partition can be named, or one is read for all
+
+| Place | Outcome |
+|---|---|
+| `version_map$group` | by partition for the biology and selectivity; catchability and stock-recruit: stops (3) |
+| `parameters$group` | stops unless the group has every partition (2) |
+| `likelihood$group` | stops for every group but "all" |
+| `spawning$group`, `share` | stops unless every partition with share 1 |
+| `recruitment$group` | read: the recruits enter its partitions in equal parts; several rows stop |
+| `phases$group` | matched with the group of the parameter row. A row that matches none has no effect in the builder; setup refuses it. Not by partition, and it cannot change the objective |
+| `outputs$by_partition` | stops |
+| `partitions$area`, `fleets$area` | several areas stop; fleets as in 6 |
+| `partitions$sex` with `compositions$sex` | by partition (R60); joint samples (1) and an unknown sex stop |
+| `partitions$morph`, `natal_origin` | kept for outputs, read by nothing |
+| `.opal_engine_index_records()`, `partition = 1L` | catchability: stops when they differ (3) |
+| `.opal_engine_bin_grid()`, step 1 | every partition; a change over the steps stops |
+| `.opal_initial_state()`, the stock-recruit version | one; several stop |
+| `.opal_engine_first_biology()`, `.opal_first_entry()` | step 1, all partitions |
+| `initial_ages`, `init_rdev_a` | one per age class for all partitions, on purpose: open question for 11b (13.2) |
+| `recruitment_deviation`, bias adjustments | by step; a group stops (2) |
+| `initial_f`, dispersions, index parameters | by fleet or index; a group stops (2) |
+| `.opal_accumulator_curves()`, first removal | one number, or none with a curve: checked (D2) |
+| `.opal_composition_binned()`, `[[1L]]` | the first of a batch with one biology; sizes only elsewhere |
+| `.opal_setup_message_grid_short()`, first biology | a message only: nit 9, OPEN-ITEMS |
+
+* 27 more mistakes made on purpose, 87 in all.
+* Merging with part B1 at cc06414a gives conflicts in the same four files as before (`git merge-tree`, not resolved).
+
+Checks of the final code, 77e01aec:
+
+* Identical to the base 96d9bf53 to the last bit: four bundled models under both presets, seven small ones. The tapes
+  have the same operations.
+* Whole suite: 175 files, 49,468 checks, 0 failures, 37 skipped. The 18 files with extended tests: 7,715 checks, 0
+  failures. `R CMD check` (without tests, vignettes and manual): the same 2 notes.
+* Time, six alternating pairs, medians, base / mine: tape of `io_yft` 2.67 / 2.62 s, of `wcpo_bet` 1.59 / 1.57 s;
+  gradient 6.29 / 6.23 and 4.87 / 4.89 ms. Making the inputs takes 0.01 to 0.02 s more (0.18 / 0.20 s for `io_yft`).
+* All 87 mistakes made on purpose are noticed (two older ones were rewritten for the changed code).

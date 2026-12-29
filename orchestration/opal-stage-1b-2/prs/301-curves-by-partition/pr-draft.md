@@ -8,6 +8,7 @@ The new engine now keeps every curve by partition (sex, area, growth morph). Add
 * **Selectivity** as you decided on 2026-12-28. A fishery fishes in one area. By default it has one curve at length for all partitions there; different curves at length for any grouping are possible on request, with a message. Selectivity at age may differ between partitions.
 * **Samples.** A composition sample is compared with the fish of its sex, over all morphs, or with all fish when it has no sex.
 * **Weight samples** use the length-weight relationship of each partition. The bins, their pooling and the size range stay one thing per sample.
+* **Selectivity "none"** is 1 at every age, for all partitions or for some beside others with a curve. `opal_setup()` goes on refusing a fleet with neither component.
 * **Nothing wrong in silence.** What the engine does not run yet (movement, age data, joint female and male samples, a length-weight relationship that changes over time with weight samples, ...) stops it with an error that names it. So do damaged tables, and a sample of fish that its fleet does not take. What a configuration writes out without effect, such as a retention that keeps every fish, does not stop it.
 
 ### To look at in review
@@ -16,7 +17,7 @@ The new engine now keeps every curve by partition (sex, area, growth morph). Add
 * R61 names the partition columns of every public table: `partition`, `sex`, `area` and `morph`. A sum over some partitions has the name of their group, such as "female".
 * The message on different curves at length has its text in `dev/CONFIG-SPEC.md` but comes with stage 11a, because setup stops such models before it.
 * ENGINE-SPEC 13.2 has new open questions. Two for stage 11b: one removal event per area, so that the harvest-rate cap works by area; and whether the initial age deviations should differ by area.
-* Female and male samples of one fleet and time are one joint composition by the specification, which stage 11a adds. Until then they are an error, not two samples, also when their months differ but the engine compares them with the same numbers.
+* Female and male samples of one fleet and time are one joint composition by the specification, which stage 11a adds. Until then they are an error, not two samples, also when their months differ but the engine compares them with the same numbers. For catch-weighted samples that is the catch of the whole step.
 
 ### NEWS entry
 
@@ -38,9 +39,9 @@ On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, under both presets, and 
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 49,095 checks in 175 files, 0 failures, 37 skipped. The extended tests passed before the last small fixes to the checks.
+Whole suite with `NOT_CRAN=true`: 49,468 checks in 175 files, 0 failures, 37 skipped. The extended tests pass too.
 
-`test-engine-partitions.R` compares models whose partitions differ with a separate calculation that follows the fish of each partition by plain loops, and has cases worked by hand, such as two length-weight relationships whose bins differ. Of 60 mistakes made on purpose, such as the first partition's curve for all, all are noticed; two were not at first, and the tests were extended for them. Two reviews, each with its own separate calculation of models whose partitions differ, found no wrong number; what they asked for is in.
+`test-engine-partitions.R` compares models whose partitions differ with a separate calculation that follows the fish of each partition by plain loops, and has cases worked by hand, such as two length-weight relationships whose bins differ. Of 87 mistakes made on purpose, such as the first partition's curve for all, all are noticed; two were not at first, and the tests were extended for them. Three reviews, each with its own separate calculation of models whose partitions differ, found no wrong number in a model that `opal_setup()` takes; what they asked for is in.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

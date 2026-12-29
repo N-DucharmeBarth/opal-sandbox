@@ -22,3 +22,17 @@
 **EPO bigeye, two minima.** Test the explanation directly: fit the new engine's tape with the parameters in 0.2.0's order, and 0.2.0's in the new order. Write down what comes out, also when it does not confirm the explanation; the words "depends on the order" become "rounding, which the order changes".
 
 Before handing back: affected files, whole suite with extended tests, `R CMD check`, new-engine files on R 4.5.3, mistakes on purpose for each fix, default engine compared with 103bd2cf. Then the usual reviewer checks F's fixes and the Fable reviewer U's and its own.
+
+# Second round, head f85e1f80 ("U2" = check in `review.md`, "F2" = check in `review-design-and-break.md`)
+
+| Point | Ruling |
+| --- | --- |
+| U2 C1, F2 A: "no runtime with random effects only" | Both ran it: not true in general, the inner optimisation of the test's model fails because its recruitment weight is 0. Correct ENGINE-SPEC, CONFIG-SPEC, the comment and `notes.md`; the error names `opal_report()` and `opal_diagnose()` here too; test with recruitment weight 1, and the case of weight 0 as it is |
+| U2 C2: false warning on a shared parameter with weights 1 and 0 | Fix: compare parameter and map level. See whether 0.2.0's path has it too; if so fix it on both and say so in the PR text and NEWS. Test: no warning when one user of the value has a weight, a warning when none has |
+| F2 B: EPO bigeye | Take the report's wording: flat valley at 6169.818, at least one sharp place where optimisers stall (6176.95). Both engines agree at each point that was compared |
+| U2 C3, F2 nit: phases advice | The list must be right when copied, also when no phase 1 remains or a random effect holds a middle phase; if it cannot be made in general, describe the rule and give no list |
+| U2 C4: five unnoticed mistakes | Tests for all five; the bias adjustment with an order that is not its own reverse |
+| F2 nit: an empty `opt` attaches | Refuse it with `opal_fit_nothing_estimated` |
+| F2 nit: long line | Fix |
+
+Before handing back: affected files, whole suite, package check, the default engine against 103bd2cf. The usual reviewer looks at the difference only.

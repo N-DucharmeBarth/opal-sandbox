@@ -1,6 +1,7 @@
-# Prototype on the study's own tape: Rscript proto.R <from> <to> <worker> <workers>
-source("lib.R"); source("/home/user/study-new/solver.R")
-a <- as.integer(commandArgs(TRUE)); out <- "/home/user/runs/proto"
+# Prototype on the study's own tape: Rscript proto.R <from> <to> <worker> <workers>, in the folder of the
+# study (lib.R) with solver.R beside it; results go to $STUDY_OUT.
+source("lib.R"); source("solver.R")
+a <- as.integer(commandArgs(TRUE)); out <- Sys.getenv("STUDY_OUT")
 jobs <- expand.grid(info = c(1, .1), sigma = c(.3, .6, .9), rep = a[1]:a[2]); jobs <- jobs[seq_len(nrow(jobs)) %% a[4] == a[3] %% a[4], ]
 m <- load_opaka(); osim <- make_obj(m, m$data, m$par); ti <- tape_info(m, osim); nd <- length(ti$dev)
 st <- m$par; st$rdev_y[] <- 0; st$init_rdev_a[] <- 0; lim <- log(c(.05, 3))

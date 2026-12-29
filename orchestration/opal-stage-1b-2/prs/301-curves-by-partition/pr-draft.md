@@ -2,7 +2,9 @@
 
 ## What this changes
 
-The new engine now keeps every curve by partition (sex, area, growth morph). Added later, this would have changed the engine's tables and everything that reads them. `opal_setup()` still refuses models with several partitions, so no user can run one yet.
+The new engine now keeps every curve by partition (sex, area, growth morph). Added later, this would have changed the engine's tables and everything that reads them. `opal_setup()` still refuses models with several partitions, for both engines, so no user can run one yet.
+
+The base is `dev` with pull request 428 (objects of the new engine) in it.
 
 * **Curves.** Growth, natural mortality, weight, spawning potential and selectivity can differ between partitions. An event still names one number of `biology` and one of the new table `selectivity`; the table says which partitions have which versions. Partitions that share curves share the calculation.
 * **Selectivity** as you decided on 2026-12-28. A fishery fishes in one area. By default it has one curve at length for all partitions there; different curves at length for any grouping are possible on request, with a message. Selectivity at age may differ between partitions.
@@ -10,6 +12,12 @@ The new engine now keeps every curve by partition (sex, area, growth morph). Add
 * **Weight samples** use the length-weight relationship of each partition. The bins, their pooling and the size range stay one thing per sample.
 * **Selectivity "none"** is 1 at every age, for all partitions or for some beside others with a curve. `opal_setup()` goes on refusing a fleet with neither component.
 * **Nothing wrong in silence.** What the engine does not run yet (movement, age data, joint female and male samples, a length-weight relationship that changes over time with weight samples, ...) stops it with an error that names it. So do damaged tables, and a sample of fish that its fleet does not take. What a configuration writes out without effect, such as a retention that keeps every fish, does not stop it.
+* **Objects.** `opal_obj()`, `opal_save()` and `opal_read()` of pull request 428 work with the new tables, tested for one and four partitions (the latter with a setup written by hand). A model made with `engine = "event_walk"` and saved before this change can still be read, with a warning. Building it stops with an error that says how to set it up again. Only saved models of the development version are concerned.
+
+### What could go wrong
+
+* **A model that ran stops.** The new checks could refuse something that `opal_setup()` takes. No model of the test suite does, nor any bundled model. The error starts with "internal: the engine does not run" and names the cause; `engine = "0.2.0"`, the default, does not use these checks when it fits.
+* **A stage opens setup and forgets an entry.** The checks in `R/engine-checks.R` then stop the model instead of giving a wrong number. A new option that nobody adds to that list would not be noticed.
 
 ### To look at in review
 
@@ -21,7 +29,7 @@ The new engine now keeps every curve by partition (sex, area, growth morph). Add
 
 ### NEWS entry
 
-None: a user can see no difference.
+None: results do not change, and models with several partitions are still refused. The new engine has no NEWS entry of its own yet.
 
 ## Numerical impact
 

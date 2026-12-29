@@ -260,6 +260,11 @@ Each was reproduced at 3f263d40 first, and each fix has a test that fails withou
 | `.opal_accumulator_curves()`, first removal | one number, or none with a curve: checked (D2) |
 | `.opal_composition_binned()`, `[[1L]]` | the first of a batch with one biology; sizes only elsewhere |
 | `.opal_setup_message_grid_short()`, first biology | a message only: nit 9, OPEN-ITEMS |
+| `index_records$catchability` | one version for all partitions: stops when they differ (3), and now also when it is no version of catchability (F1) |
+| the cap and its penalty, `max(H)` | one factor for each removal event, over all partitions, on purpose: open question for 11b (13.2) |
+| index records and the catch | no partition set: an index sees, and the catch takes, every partition that the fleet fishes. The data cannot name a sex for either |
+| the store of curves in `R/engine-curves.R` | partitions with the same versions share a curve; the key has every version that the value depends on, but not the fraction (13.2, stage 5) |
+| age range, plus group, length bins, `spawning_classes` | settings, one for all partitions; no table can say otherwise |
 
 * 27 more mistakes made on purpose, 87 in all.
 * Merging with part B1 at cc06414a gives conflicts in the same four files as before (`git merge-tree`, not resolved).
@@ -273,3 +278,31 @@ Checks of the final code, 77e01aec:
 * Time, six alternating pairs, medians, base / mine: tape of `io_yft` 2.67 / 2.62 s, of `wcpo_bet` 1.59 / 1.57 s;
   gradient 6.29 / 6.23 and 4.87 / 4.89 ms. Making the inputs takes 0.01 to 0.02 s more (0.18 / 0.20 s for `io_yft`).
 * All 87 mistakes made on purpose are noticed (two older ones were rewritten for the changed code).
+
+## Fifth round: the last points, and the merge with part B1
+
+### F1 to F4 and Y1 (head 5adbda24)
+
+* F1. The catchability of an index record has to be a version of that quantity. F2. The entry is now "several settlements in
+  a step, by time or by partition group". F3. A `length_weight` that changes within `biology` stops too when there are
+  weight samples. Y1. A partition without a version of catchability or of the stock-recruit curve counts as a
+  difference. F4. The rows above.
+* 6 mistakes made on purpose, one or more for each, all noticed. A seventh, about a `unique()`, showed that it did
+  nothing; it went.
+
+### The merge (5c66e26c: 5adbda24 and e7564735)
+
+* Conflicts in the four files that were expected, resolved as planned.
+* Decided: B1's warning on samples in steps without catch stood where the form of the samples was decided. This branch
+  asks for the form in two places (accumulators, joint samples), so the warning is given for the accumulators only, once.
+* `.opal_engine_functions` is the table of exported functions; this branch adds none. The identity of the engine is the
+  checksum of the code that `.opal_reached_code()` finds from its roots, and it finds the new functions by itself: of
+  the functions in `R/engine-*.R` it leaves out the same ones as at e7564735.
+* ENGINE-SPEC: section 3 said that tables refer to each other by row number, and 3.1 had "biology version used". Both
+  name the number of `biology` and `selectivity` now.
+* Models with several partitions: `opal_setup()` stops, on both engines (`stage_sex`, `stage_morph`, `stage_versions`). With a setup
+  written by hand, `opal_obj()`, `opal_build()`, `opal_save()` and `opal_read(rebuild = TRUE)` work for four partitions, with
+  the numbers of the engine to the last bit. Something on the list `not_run` stops when the tape is built. Tests in
+  `test-engine-partitions.R`.
+* `_test-times.csv`: the eleven rows of CI run 52437277608. `test-engine-partitions.R` has none yet: no hosted run of it.
+@@CHECKS@@

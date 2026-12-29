@@ -35,7 +35,7 @@ None: nothing changes for users.
 Run once on the fork with a push as its trigger, on 2026-12-29, R 4.6.2:
 
 * `main` (0.2.4): 34 of 209 packages newer than `renv.lock`, among them RTMB 3.0, TMB 1.9.27 and ggplot2 4.0.5. 10,644 checks, 0 failures, the 2 known notes, 33 minutes in all.
-* `dev`: @@DEV@@
+* `dev`: (07db2d71): the same packages. 48,074 checks, 0 failures, the same 2 notes, 56 minutes.
 
 Both GitHub packages were at their newest commit already, so the trial did not install a newer one.
 

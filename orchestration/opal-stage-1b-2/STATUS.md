@@ -158,3 +158,5 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-29: #301 B2: second round built, `tmp-301-fits` 0d27ad28 (suite 51,032 checks, 0 failures; 14 mistakes on purpose, all noticed). I read the difference. The usual reviewer checks it;
   then to Gemini (`prs/301-fits/gemini-review-prompt.md` is written). The false warning on a shared parameter was in 0.2.0's path too: fixed on both, no result changes.
 * 2026-12-29: **#301 B2 ready for Gemini, frozen at 42470ee1** (`tmp-301-fits`; since the last whole suite only one sentence of the specification and tests in `test-lambdas.R`). Waits for the user's review run.
+* 2026-12-29: user opened 429, 430 (weekly check) and 431 (curves by partition); monitor on all three. Gemini's review of B2 runs. **#377 on hold** at the user's wish: is averaging a bias adjustment that goes round worth it? Bigeye runs measure what the flip changes. Neither text for #377 posted, nor its Gemini review started, until that is settled.
+* 2026-12-29: **#427 started** (user), worker in a session of its own, brief `prs/427-setup-gaps/brief.md`.

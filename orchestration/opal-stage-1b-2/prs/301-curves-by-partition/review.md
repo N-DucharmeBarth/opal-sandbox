@@ -209,3 +209,40 @@ Both are right, and nothing is checked less.
   `not_run`. The engine stops on it, but with an unclear message ("'arg' must be NULL or a character
   vector"). Setup refuses it first.
 * The merge commit 3f263d40 adds only `dev/DESIGN.md` and the table of test times to e677d8d9.
+
+## Fix check after Gemini, head 77e01aec (3f263d40..77e01aec)
+
+Nothing blocking, nothing that should be fixed first, one nit (Y1).
+
+* **Each point is fixed at its cause.** 1 is decided on the accumulator's own key, 2 and D1 on the
+  parameter rows in use, 3 at every step at which a version changes, 4 where the version is looked up,
+  5 by a builder that finishes, 6 to 8 and D2 by the tables. R59, R60 and section 13.2 say what the code
+  does.
+* **The tests fail without the fix.** I undid 16 pieces, one at a time, and ran
+  `test-engine-partitions.R` (1,254 checks): joint samples by fraction; group rows, rows that differ in the
+  group only, rows of unused versions; versions at step 1 only; "none" at age, at length and in the lookup;
+  settlement; reserved rows; order of areas; schemes; number with a gap; check of accumulators; estimated
+  constants; the reserved distribution. All 16 are noticed. So is a power taken from the first version in
+  the bins of weight samples.
+* **Values, against my own calculation** (plain loops; versions looked up by partition; it does not read the
+  engine's selectivity or biology tables). 72 random models with 2, 4 or 6 partitions, both presets:
+  selectivity "none" for some or all partitions beside curves at length and at age, length-weight
+  relationships that differ in both a and b, catch in weight and numbers, an index in numbers and in weight,
+  one or two pulses of catch, compositions at four fractions and in all three forms. Numbers, spawning
+  output, index quantity and harvest rates agree to 3.2e-12 (relative), proportions to 2.4e-13 (absolute),
+  gradients with finite differences to 1.1e-5 at worst, mostly 1e-7 or better.
+* **Two pulses.** A sample of one sex, or of both sexes together, is the sum over the pulses of rate, numbers
+  and selectivity. Female and male samples of one step beside each other stop, as R60 says. Two snapshots at
+  fractions 0 and 0.4 run, and equal those of two models with one snapshot each (6e-17).
+* **Nothing that ran before stops.** The same 62 test files: 34,629 checks, 0 failures. 958 calls of
+  `opal_setup()` that made a model, each under both presets: the engine's check refuses none. The same ten
+  calls as before stop in the builder, on errors that setup holds back until #301. Four bundled models under
+  both presets are identical to the base; the messages of twelve models too.
+* **Affected tests** (`test-engine-*`, `test-spec-*`; 55 files, and `test-engine-partitions.R`): 28,903 checks,
+  0 failures.
+* "None" for both length and age: setup refuses it under both presets, as the worker says.
+* **Y1, nit.** `.opal_engine_tables_not_run()`: `any(version != version[, 1L])` is NA when a partition has no
+  version of catchability or of the stock-recruit curve and the others agree, and NA counts as "no
+  difference". With its rows for partition 3 removed by hand the engine runs in silence. The builder stops on
+  every such configuration ("No catchability version applies ..."), so only hand-made tables are affected.
+* Not repeated: whole suite, extended tests, `R CMD check`, timing.

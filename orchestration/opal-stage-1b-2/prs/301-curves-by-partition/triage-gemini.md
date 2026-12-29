@@ -29,3 +29,7 @@ Fable reviewer (review-design-and-break.md, "After Gemini's review"): nothing bl
 * **F2 fix, the name only:** the entry "several settlements in a step" also stops recruitment rows of one time that differ in their group; say so in the entry. It stays refused: nobody has checked its numbers. 11a/11b lift it (OPEN-ITEMS).
 * **F3 fix:** the length-weight relationship that changes over the steps with weight samples is visible in `biology`: check it there too, if it takes a few lines.
 * **F4 notes only:** the missing rows of the table (one value for all partitions on purpose).
+
+Usual reviewer (review.md, "Fix check after Gemini"): nothing blocking; 72 random models right against its own calculation; 16 pieces undone, all noticed.
+
+* **Y1 fix:** in `.opal_engine_tables_not_run()` a missing version of catchability or stock-recruit for a partition (NA) counts as a difference, or is an internal error; not as "no difference".

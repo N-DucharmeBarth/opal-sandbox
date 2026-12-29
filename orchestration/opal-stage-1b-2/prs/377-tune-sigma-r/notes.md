@@ -15,7 +15,7 @@ All points of `triage.md` are done.
 | `"update"` | 0.786 | 0.102 | | 18 (11 + 7) | 79 |
 | `"ss3"` | 0.785 | 0.100 | 0.137 | 22 (15 + 7) | 110 |
 
-* **S1:** the limit of 0.5 refuses one of the 120 data sets, by both methods: 0.3 with a tenth of the data, no 6 (0.15, standard error 0.61 and 0.63). `steps.csv` has only 10 of the 20 data sets of each case, so I ran this case again in full (**differs from the ruling**, "rerun nothing"). In the other five cases `steps.csv` shows none refused among their 10. For data sets 11 to 20 of these the approximate standard error was not calculated; the one with b held, which was larger in all 25 answers that have both, is at most 0.4 there.
+* **S1:** the limit of 0.5 refuses one of the 120 data sets, by both methods: 0.3 with a tenth of the data, no 6 (0.15, standard error 0.61 and 0.63). `steps.csv` has only 10 of the 20 data sets of each case, so I ran this case again in full (**differs from the ruling**, "rerun nothing"). In the other five cases `steps.csv` shows none refused among their 10. For data sets 11 to 20 of these the approximate standard error was not calculated; the one with b held, which was larger in all 19 answers that have both, is at most 0.4 there.
 * **Same answers as before:** 60 calls, all 20 data sets of that case and 2 of each other one, both methods (`run-after-review.R`): 58 identical to the last digit, 2 refused as above.
 * **S3:** yellowfin's 28 fixed initial deviations are all 0, so they stay out.
 * **`opal_bias_adjust(max_refits = 8)` on bigeye:** it settles at `sigma_r` 0.6 and goes round at 0.787 (`bigeye-bias-adjust.R`). Issue text: `issue-draft-bias-adjust-goes-round.md`.

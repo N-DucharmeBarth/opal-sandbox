@@ -246,3 +246,36 @@ Nothing blocking, nothing that should be fixed first, one nit (Y1).
   difference". With its rows for partition 3 removed by hand the engine runs in silence. The builder stops on
   every such configuration ("No catchability version applies ..."), so only hand-made tables are affected.
 * Not repeated: whole suite, extended tests, `R CMD check`, timing.
+
+## Merge check, head 859bef68 (3701e618 merged with e7564735)
+
+Nothing blocking, nothing that should be fixed first, two nits (Z1, Z2: texts).
+
+* **F1, F2 and Y1 are fixed at the cause.** With each undone, `test-engine-partitions.R` fails (1,271 checks
+  without a change). F3 is out, in the code, the tests and the text.
+* **The merge loses nothing.** Compared by machine, line by line and against the merge base 07db2d71, in every
+  file of code, tests, help and text: what a parent added is in the result, but for the two lines of the
+  warning that moved into `.opal_engine_record_forms()`, comments that the other side replaced, and the rows on
+  `.opal_engine_one_biology()`, which goes with its three lines in ENGINE-SPEC. Functions of `R/`: 1,088 and
+  1,106 in the parents, 1,142 in the result; the two that only one parent still has
+  (`.opal_engine_selectivity_pairs()`, `.opal_engine_one_biology()`) were removed on purpose. Of the tests, 2,678
+  and 2,725 became 2,763: the three missing ones were removed or replaced by one side, two are new.
+* **Warnings.** My case: four fleets, truncated tails, Dirichlet-multinomial, two fleets without catch in some
+  years, one without catch and with lambda 0; both presets, forms "auto" and "catch_weighted", both engines.
+  All messages are identical to those at e7564735, text and order. Under the legacy preset
+  `composition_no_catch`, `setup_truncate_tails` and the rounding message come once each, and leave out the
+  fleet with lambda 0; under the default preset none of the three comes, and the snapshot message once per
+  fleet.
+* **Objects.** The checksum of the engine is another than at e7564735. It changes with a change in any of eleven
+  functions of this branch or its merge, `.opal_engine_check()` and `.opal_accumulator_curves()` among them. An object
+  saved at e7564735 is read with the warning on the checksum; building it, or `rebuild = TRUE`, stops with
+  `opal_engine_inputs_changed`, which gives the call to set it up again. That call gives an object with the same
+  objective to the last bit.
+* **Specifications.** No statement of one side that the other made untrue. Two places of ENGINE-SPEC still say
+  "version" where the tables now have a number of `selectivity` (both older than the merge):
+  * **Z1.** Section 3, `initial_removals`: "its selectivity version at step 1".
+  * **Z2.** Section 3.4, `index_records`: "`selectivity`, `catchability` (versions)"; only the second is a version.
+* **Affected tests:** 18 files, 23,247 checks, 0 failures.
+* Not repeated: whole suite, extended tests, `R CMD check`, timing.
+* The builder called directly also gives each of these messages once, so nothing is hidden by
+  `opal_setup()`, which drops a repeated warning.

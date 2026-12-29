@@ -33,3 +33,5 @@ Fable reviewer (review-design-and-break.md, "After Gemini's review"): nothing bl
 Usual reviewer (review.md, "Fix check after Gemini"): nothing blocking; 72 random models right against its own calculation; 16 pieces undone, all noticed.
 
 * **Y1 fix:** in `.opal_engine_tables_not_run()` a missing version of catchability or stock-recruit for a partition (NA) counts as a difference, or is an internal error; not as "no difference".
+
+**F3 confirmed out**: the check refused right models (weight bins given with the tables); the builder names the case. Z1, Z2 (texts) fixed in 103bd2cf.

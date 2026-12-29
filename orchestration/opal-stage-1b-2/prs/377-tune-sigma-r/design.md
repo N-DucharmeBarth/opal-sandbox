@@ -1,6 +1,7 @@
 # `opal_tune_sigma_r()` (#377): design note
 
-Base opal `07db2d71`. Everything not decided in the issue is *(proposed)*.
+Base opal `07db2d71`. Everything not decided in the issue is *(proposed)*. Updated on 2026-12-29 to
+what was built; `notes.md` has the results.
 
 ## Call and result
 
@@ -9,8 +10,9 @@ opal_tune_sigma_r(fit, method = c("update", "ss3"), start = NULL,
                   max_refits = 40L, tolerance = 1e-3, limits = c(0.05, 3), ...)
 ```
 
-* `fit`: a converged penalised fit. Refused as by `opal_bias_adjust()`: random effects, a lambda or
-  prior on the deviations, shared deviations, no estimated deviation, not converged.
+* `fit`: a penalised fit. Refused as by `opal_bias_adjust()`: random effects, a lambda or prior on the
+  deviations, shared deviations, no estimated deviation. It need not have converged (one that estimates
+  `sigma_r` often has not); every refit has to.
 * `start`: first `sigma_r`. Default: the value of the fit when it is fixed there; 0.6 (opal's default)
   when the fit estimated it, because that estimate is the one that is too low.
 * `...`: arguments of `opal_fit()` for the refits, as in `opal_bias_adjust()`.
@@ -31,7 +33,7 @@ the method says which `sigma_r` the refit implies:
 
 This is the search over fixed values of point 1: nothing pulls a refit to 0. The next value is a secant
 step on `log(s_new / s)` against `log(s)` (point 2), limited in size, or the plain step when the secant
-points the wrong way.
+points the wrong way. A step without a usable secant is at least 0.05, so that the next refit gives one.
 
 ## Stopping
 
@@ -39,10 +41,14 @@ points the wrong way.
   at most `tolerance`. The distance is the change divided by the slope of the secant. The study
   used the change alone; near `sigma_r` = 0 that is small at every value, so it can pass for settled.
   The slope must also say that the answer is a minimum.
-* **Collapsed / upper limit:** the next value is outside `limits`.
-* **Not settled:** `max_refits` reached, or a refit has no valid standard errors.
+* **Collapsed / upper limit:** at the limit, with the b of a refit there, the refit still points outward.
+* **Uninformed:** settled, but the approximate standard error of `log(sigma_r)`, `1 / sqrt(-2 n slope)`,
+  is above 1. Found with a small model whose search settled at 0.067 with almost no information.
+* **Not settled:** `max_refits` reached.
+* **Failed:** a refit stopped, did not converge, or has no valid standard errors.
 
-**A failure is an error** (`opal_tune_sigma_r_collapsed`, `_limit`, `_not_settled`, `_refit_failed`) that
+**A failure is an error** (`opal_tune_sigma_r_collapsed`,
+`_upper_limit`, `_uninformed`, `_not_settled`, `_failed`; all also `_no_estimate`) that
 says why and what to do (random effects; more data; a fixed value). The condition carries the path as
 `$path`. No object is returned, so no script goes on with a value that is no estimate.
 

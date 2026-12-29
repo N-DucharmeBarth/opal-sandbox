@@ -149,3 +149,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-29: #377 reviewed (statistics right, numbers identical, yellowfin correction confirmed; two blocking points): `prs/377-tune-sigma-r/triage.md`, worker fixing.
 * 2026-12-29: #301 B2 (fitting) built, c004276e: both engines agree on five models to 1e-11 in the objective. Four spec tests had a wrong premise; rulings given, worker correcting. Then the usual and the Fable review on one head (`prs/301-fits/review-brief.md`).
 * 2026-12-29: three pull requests (`301p`, `newest-dev`, `newest-main`) wait for the user to open them.
+* 2026-12-29: #301 B2: both reviews in, nothing blocking; `prs/301-fits/triage.md`, worker fixing.

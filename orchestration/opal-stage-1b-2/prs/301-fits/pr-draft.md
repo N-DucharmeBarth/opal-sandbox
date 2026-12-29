@@ -52,22 +52,24 @@ What could go wrong: with the default engine little, because its results are ide
 ## Checklist
 
 - [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that this branch does not cause)
-- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (`test-opal-gate.R` and one line of `test-object-v7.R`: functions that now work are no longer expected to refuse)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (`test-opal-gate.R` and one line of `test-object-v7.R`: functions that now work are no longer expected to refuse; `test-lambdas.R`: the longer text of a warning)
 - [x] Backward compatibility considered, and any breaking change documented (objects and files of contract v6 work as before)
 - [x] Roxygen documentation regenerated if signatures changed
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true` and opal 0.2.1 installed: 50,921 checks in 189 files, 0 failures, 0 errors, 33 tests skipped. The 18 files of extended tests and the new file, run with `OPAL_EXTENDED_TESTS=true`, pass, with the comparisons of the default engine with opal 0.2.1. The test files of the new engine also ran on R 4.5.3, before the last corrections of the tests below, with the results of R 4.6.2.
+Whole suite with `NOT_CRAN=true` and opal 0.2.1 installed: 51,001 checks in 189 files, 0 failures, 0 errors, 33 tests skipped. The 18 files of extended tests and the new file, run with `OPAL_EXTENDED_TESTS=true`, pass, with the comparisons of the default engine with opal 0.2.1. The test files of the new engine also pass on R 4.5.3.
 
-The files `test-spec-301-*.R` were written from the specification before the code. Four of their tests had a wrong premise and are corrected, each with a comment that says why:
+`test-attach-random-start.R` replaced the old `opal_fit(data, obj, opt)` to simulate a failed attachment. It now replaces the check that both engines call, and notices the same mistakes, test by test, as before.
+
+The files `test-spec-301-*.R` were written from the specification before the code. Four of their tests had a wrong premise and are corrected, each with a comment that says why. Tolerances written as absolute are now absolute (`expect_within()`):
 
 * a fixed deviation that is not 0: `parameter_values()` gives it a bias adjustment of 1 (#359), not 0; both cases are tested now;
 * a catch just cut by the cap: near the cap the smooth penalty is already over its tolerance, on 0.2.0 too, so two checks fail and not one;
 * `makeadfun_args` changed after a fit: an object without a fit has a list of empty elements in `x$fit`, not `NULL`;
 * two indices: it reads the fitted values; the names come with `opal_estimates()` in part B3.
 
-`test-values-v7.R` is new. It holds, among others, both engines at the same fit and the same checks, checks on models with partitions and late versions, each message, the settings of TMB after an error and an interruption, and the check of stored engine inputs before every fit. 67 mistakes were made on purpose. The tests noticed 66; for the other a test was added.
+`test-values-v7.R` is new. It holds, among others, both engines at the same fit and the same checks, checks on models with partitions and late versions, each message, the settings of TMB after an error and an interruption, and the check of stored engine inputs before every fit. 67 mistakes were made on purpose at first. The tests noticed 66; for the other a test was added. The reviews found four more that no test noticed, which now have tests, and 26 mistakes for the fixes after them are noticed but for one that only costs memory.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

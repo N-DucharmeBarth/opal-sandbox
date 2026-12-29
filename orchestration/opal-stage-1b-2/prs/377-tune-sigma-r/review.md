@@ -118,3 +118,76 @@ On deviations fixed at a value other than 0: not what SS3 does, see S3.
 ## Not checked
 
 The whole test suite, `R CMD check`, the plain-against-secant comparison (`steps.csv`), the other yellowfin data sets, `"ss3"` to its end on the bigeye model, the bundled yellowfin data themselves (only a data set simulated from that model), `opal_grid()` by a run (it uses the same wrapper as `opal_profile()`), and a real SS3 run (I read the source at b2b0b03 and coded its formula).
+
+# Check of the fixes
+
+Checked: 5009f5d4 against 100af763, on 2026-12-29. Scripts: `review/fixfuzz.R`, `real.R`, `mymut3.R`, `bigeye2.R`, `ba06.R`; each expects `lib_fix` (5009f5d4 installed) and `fix/` (its checkout).
+
+**Result: both blocking points and all "should fix" points are solved, and the averaging does not report a false answer. No calculation has to change. Before Gemini: put the list of decisions into the PR text (it now points to a file that its readers do not have). Five missing test cases and three sentences are small and can go in the same commit.**
+
+## What still has to change
+
+**C1. PR text: "see the list in the pull request's notes" leads nowhere.** The notes are in the sandbox. Put the decisions into the text. The project lead should see these six:
+
+1. no estimate is an error, not an object (the last fit is in the condition);
+2. the limit of 0.5 on the approximate standard error, above which there is no estimate;
+3. `"ss3"` returns a value also where Stock Synthesis would not stay, with a warning;
+4. `"ss3"` counts deviations fixed at a value other than 0, `"update"` does not;
+5. the search range 0.05 to 3, and the start of 0.6 when the fit estimated `sigma_r`;
+6. two new messages: the one on an answer with its interval, and the one of `opal_fit()` on an estimated `sigma_r`.
+
+The others (test on both sides, warning about a second answer, prior, fixed deviations keep b, one penalised block, averaging) are technical; one line saying that they are marked in `dev/` is enough. In `notes.md`, points 7 and 12 are about the same deviations and could be one.
+
+**C2. Tests: five of my 16 new mistakes that matter are not noticed** (all of my earlier 16 now are):
+
+* the initial-age block is left out of the averaging (`.opal_sigma_between()`). The code is right, I checked it by a call; the tests have no case with a share below 1 for that block;
+* fixed deviations counted in the `n` of the standard error (`n = nrow(counted)`): `approximate_se` would be wrong under `"ss3"`;
+* the advice names the wrong deviation (`rdev_y[9]` instead of `rdev_y[8]`);
+* the deviations that were at a bound in the refit before are lost (`was_at_bound`);
+* the interval in the message is not 1.96 standard errors.
+
+A sixth, `nrow(counted)` in the step of `"ss3"`, is not noticed either. It moves no zero of the slope, so I do not count it.
+
+**C3. Three sentences.**
+
+* The message says "a 95% interval of 0.643 to 0.961. It is local: a lower value can still fit about as well." The second sentence takes back the first. Suggestion: "The interval describes the fit close to this value. Values well below it can still fit about as well: compare fits with `sigma_r` fixed there."
+* PR text, "1 to 2 hours on bigeye": 44 minutes here, 79 and 110 in the notes with several runs side by side. "Three quarters of an hour to 2 hours".
+* Issue draft, "about 4 to 5 minutes each": 2.3 to 3 minutes here. "2 to 5 minutes".
+
+## The points of the review
+
+| Point | Now |
+| --- | --- |
+| B1 | Solved. Seeds 1 and 4 give the value with `opal_tune_sigma_r_no_minimum`; seed 3 is refused by the new limit (0.57 and 0.64). Header and help are right |
+| B2 | Solved, see below |
+| S1 | Solved. Standard error for both methods; the case with SE 0.57 is refused. Two and three deviations: three of four calls refused, the fourth (0.514) has 0.47 |
+| S2 | Solved: 3 refits, 1 message |
+| S3 | Solved: 0.625, as in my own count. By the slope of my own SS3 objective the answer is 0.0002 (in the log) from the zero, and my own standard error with b held is the same (0.1422). Deviations fixed at 0 stay out |
+| S4 | Solved: an error with 4 and with 40 refits, both methods; the deviations are named and wider bounds advised |
+| S5 | Solved: with one deviation, an error before the first refit |
+| S6 | Solved: all 16 noticed |
+| Nits | Done |
+
+A small remark on S4: the text says "More refits will not help" also when `max_refits` is so small that a deviation leaves its bound only once. With the default of 40 this should be rare.
+
+## Averaging
+
+* 3,500 invented relations with five deviations each (`fixfuzz.R`, two seeds). 1,841 searches settled. In all of them the b used and the b asked for differ by less than 0.001, and the answer lies within 0.0015 (in the log) of a zero of the relation with b settled.
+* Where b goes round, 717 searches that failed before now settle; 68 of 1,121 still reach `max_refits`.
+* Where b jumps, as at a bound (1,214 relations), none was reported as settled.
+* Where b settles by itself (1,165), the path, the test and the number of refits are identical to 100af763. One value is now refused because of the limit of 0.5.
+* **Bigeye, `"update"`, to its end:** 0.7859, approximate standard error 0.102, 11 + 7 refits, 44 minutes; the same as in the notes. A refit of my own from the first fit, with the `sigma_r` and b returned, asks for 0.7861 and changes b by at most 0.0001. The answer lies 0.1% below the 0.7867 of my own averaged refits, within the tolerance.
+
+## The new message
+
+The numbers are right: the interval is `sigma_r * exp(±1.96 SE)`. On the author's `steps.csv` this interval holds the true value in 68 of 75 (`"ss3"`) and 70 of 75 (`"update"`) data sets, so 91 and 93% instead of 95%. That is good enough for "approximate". It is clear apart from its last sentence (C3).
+
+## The texts
+
+Computed again from the csv files: the whole table of `pr-draft.md` and of the help, the 19 of 20, the 10 warnings of 19, the median 0.3% and largest 1.5% difference from the study, the yellowfin means and times. All agree.
+* `issue-comment-yellowfin.md`: every number agrees. Ready to post.
+* `issue-draft-bias-adjust-goes-round.md`: the table is what my own trace shows. At `sigma_r` 0.6 the change falls to 0.0004 and 0.0002 at refits 5 and 6 here too. Only the minutes need changing (C3).
+
+## Not checked
+
+The whole suite and `R CMD check` at this head (the author reports both as passing), `"ss3"` to its end on bigeye, the repeated opakapaka runs, and the comparison of unchanged fits, which I ran only at 100af763. The six test files pass here (298 expectations).

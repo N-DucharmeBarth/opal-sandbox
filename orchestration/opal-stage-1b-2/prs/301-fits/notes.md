@@ -175,7 +175,12 @@ Not taken: three tests of `opal_profile()` and those that need `opal_attach_mcmc
 
 Texts of the default engine that change by these rulings: the warning on a weight of 0 and the error on phases of random effects.
 
-MUTS
+26 mistakes for these fixes. 18 in the changed code (the start judged, only the last version, the bias adjustment reversed or by row,
+steepness from 0, the new error missing, late or with the wrong text, the advice missing or always there, the wrong or an unnamed
+parameter, a wrong phase, phases lost, each part of the attach check missing): all noticed. 8 for `test-attach-random-start.R` (no
+retry, retry from the wrong start, any error retried, noisy `gc()`, the full text kept, record wrong, the start not checked, the failed
+attempt's tapes kept): run on the old and the new version of the file, with the same result, test by test: 7 noticed, and the last,
+which only costs memory, by neither.
 
 ## Mistakes on purpose
 

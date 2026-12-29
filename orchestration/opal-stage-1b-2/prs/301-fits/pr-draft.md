@@ -54,7 +54,7 @@ What could go wrong: with the default engine little, because its results are ide
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 50,894 checks in 189 files, 39 tests skipped (extended tests, tests that need opal 0.2.1, and one that needs #303). All pass but those named below. EXTTEXT
+Whole suite with `NOT_CRAN=true`: 50,894 checks in 189 files, 39 tests skipped (extended tests, tests that need opal 0.2.1, and one that needs #303). All pass but those named below. The 18 files of extended tests and the new file, run with `OPAL_EXTENDED_TESTS=true`, pass; 9 of their tests are skipped here and run in CI (opal 0.2.1 is not installed). On R 4.5.3 the test files of the new engine give the same results as on 4.6.2.
 
 The files `test-spec-301-*.R` were written from the specification before the code. Six expectations in three tests fail and one test stops, and are left as they are:
 
@@ -63,7 +63,7 @@ The files `test-spec-301-*.R` were written from the specification before the cod
 * `makeadfun_args` changed after a fit (1): the test expects `x$fit` to be `NULL`; an object without a fit has a list of empty elements there;
 * two indices (stops): it calls `opal_estimates()`, which comes with part B3.
 
-CI stays red until the first three are ruled on.
+CI stays red until these four are settled; the last needs part B3 or has to wait for it.
 
 `test-values-v7.R` is new. It holds, among others, both engines at the same fit and the same checks, checks on models with partitions and late versions, each message, the settings of TMB after an error and an interruption, and the check of stored engine inputs before every fit. 67 mistakes were made on purpose. The tests noticed 66; for the other a test was added.
 

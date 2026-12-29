@@ -88,3 +88,10 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * **Before #301 B3 reports estimates by name:** the change of `rdev_y` to `rdev_est` (#361) settled (design check, section 2).
 * **From Gemini's review of the curves by partition (2026-12-28).** Stage 8: `.opal_setup_message_grid_short()` looks at the first biology only. #384: the bins of weight samples compute the length-weight relationship themselves and not through the registry of forms.
 * **Reviews of #296:** selectivity versions across stages 5 and 11a; survival deviations by age and step (ENGINE-SPEC 13.2).
+
+## From #301 part B2 and the review of #377 (2026-12-29)
+
+* Part D: `opal_from_legacy()` drops a catch of -1 without a message (`wcpo_bet`, fleet 12, step 265); the import should say so.
+* #308: `npo-bsh` O2 is imported but `opal_setup()` stops on a selectivity `start` of 0 (as -Inf on the engine's scale 0.2.0 accepts it).
+* Part B3: take the original of the spec test "two indices have each their own q and bounds", with `opal_estimates()`.
+* `opal_bias_adjust(max_refits = )` may go round without settling on the bundled WCPO bigeye model (being checked by the #377 worker; issue draft if so).

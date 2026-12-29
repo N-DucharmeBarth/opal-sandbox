@@ -281,16 +281,18 @@ Checks of the final code, 77e01aec:
 
 ## Fifth round: the last points, and the merge with part B1
 
-### F1 to F4 and Y1 (head 5adbda24)
+### F1 to F4 and Y1 (head 3701e618)
 
 * F1. The catchability of an index record has to be a version of that quantity. F2. The entry is now "several settlements in
-  a step, by time or by partition group". F3. A `length_weight` that changes within `biology` stops too when there are
-  weight samples. Y1. A partition without a version of catchability or of the stock-recruit curve counts as a
+  a step, by time or by partition group". F3 was built and taken out again (below). Y1. A partition without a version of catchability or of the stock-recruit curve counts as a
   difference. F4. The rows above.
-* 6 mistakes made on purpose, one or more for each, all noticed. A seventh, about a `unique()`, showed that it did
-  nothing; it went.
+* **F3 is not in.** The check in `biology` refused models of `test-spec-length-within-age.R` that are right: their
+  relationship changes with the step, and their weight bins are given with the tables, not made from the relationship of
+  step 1. The tables do not say how the bins were made, so the engine cannot tell. The builder, which makes them, goes on
+  naming the case. The whole suite found this only after 5adbda24 was pushed; 3701e618 takes the check out.
+* 4 mistakes made on purpose for F1, F2 and Y1, all noticed; 91 in the list now.
 
-### The merge (5c66e26c: 5adbda24 and e7564735)
+### The merge (5c66e26c: 5adbda24 and e7564735; final head 859bef68)
 
 * Conflicts in the four files that were expected, resolved as planned.
 * Decided: B1's warning on samples in steps without catch stood where the form of the samples was decided. This branch

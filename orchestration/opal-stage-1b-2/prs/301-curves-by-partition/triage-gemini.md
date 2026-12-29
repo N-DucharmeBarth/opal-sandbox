@@ -20,3 +20,12 @@ I ran 2, 3, 4, 5.1 and 6 at 3f263d40: all as reported. 1: seen in the code (`.op
 With these: a clear message for the reserved distribution `dirichlet_multinomial_linear` (note of the usual reviewer).
 
 **The pattern behind 1 to 3**: the list of what is not run was tested entry by entry, not by asking "which table that a partition can be named in does the engine read for partition 1 only?". Go through every column `group`, `sex`, `area` and every use of `partition = 1L` or a first row in `R/engine-*.R` once, and write the outcome of each in `notes.md`.
+
+## Fix check of 77e01aec: rulings
+
+Fable reviewer (review-design-and-break.md, "After Gemini's review"): nothing blocking, no silent use of one partition's value found.
+
+* **F1 fix:** `index_records$catchability` joins the numbers that `.opal_engine_check()` looks at (NA, or the number of another quantity).
+* **F2 fix, the name only:** the entry "several settlements in a step" also stops recruitment rows of one time that differ in their group; say so in the entry. It stays refused: nobody has checked its numbers. 11a/11b lift it (OPEN-ITEMS).
+* **F3 fix:** the length-weight relationship that changes over the steps with weight samples is visible in `biology`: check it there too, if it takes a few lines.
+* **F4 notes only:** the missing rows of the table (one value for all partitions on purpose).

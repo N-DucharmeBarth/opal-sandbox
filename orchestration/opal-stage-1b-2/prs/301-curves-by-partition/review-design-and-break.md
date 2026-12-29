@@ -195,3 +195,92 @@ Small things, none to hold the change:
 
 My worktrees are removed from the repository of `/home/user/opal-301p`, which is at
 12973921 and clean.
+
+## After Gemini's review
+
+Head 77e01aec. Question: is the table "Every place where a partition can be named, or
+one is read for all" in `notes.md` complete, and is each outcome true? I went through
+`R/engine-*.R` first (every read of a first element, of partition 1, of a first match,
+and every sum over partitions), made my own list, then compared. `R/dynamics-loop.R`
+does not exist; `R/dynamics.R` is the engine of 0.2.0 and has no partitions, so I left
+it. My own install: `/tmp/claude-0/s/001378285473/scratchpad/design-check/libg`.
+Scripts `g1.R` to `g4.R` beside the others. I did not check the tests or the numbers of
+the fixes (the other reviewer does). Nothing changed in opal.
+
+**Blocking: none.** I found no input for which the engine uses one partition's value, or
+another value than the one given, for all, in silence.
+
+### Each outcome of the table
+
+| Place | What I ran | True? |
+|---|---|---|
+| `version_map$group` | K1 to K5 build and run with an empty list (the new check on parameter rows does not catch versions by group). Catchability by sex, and by table for partition 3 from step 5 only; stock-recruit of partition 2 from step 4: stop. Rows of groups that overlap (female and big for growth, either order): the builder stops, "two versions ... (groups overlap)" | yes |
+| `parameters$group` | `sigma_r`, a dispersion, `initial_f`, the deviations, a bias adjustment with the group of one sex: stop. A second row of M for males: stops twice (list and tables). A group "both" with every partition: runs | yes |
+| `likelihood$group` | index row of the group female: stops | yes |
+| `spawning$group`, `share` | group female: stops | yes |
+| `recruitment$group` | group female: runs; by table, recruits to the females go in equal parts to their morphs and none to the males, in the initial state too. Two rows (0.6 and 0.4): stop | yes |
+| `phases$group` | not run; the builder takes the table and the objective is the same | read only |
+| `outputs$by_partition` | stops | yes |
+| areas | several areas stop (earlier); a fleet in an area of a stock without areas stops | yes |
+| sex of samples | unknown sex ("big") stops; sexed samples under the legacy preset run. Joint samples: left to the other reviewer | yes |
+| morph, natal origin | a column `morph` in the samples is read by nothing | yes |
+| index records, `partition = 1L` | as catchability above | yes |
+| bin grid, step 1 | a relationship of the males that changes in step 6, with weight samples: stops; an estimated `length_weight_a`: stops | yes |
+| stock-recruit version | a second version by table: stops | yes |
+| first biology, first entry | K5 (initial F) against my prototype engine; recruits to one sex at step 1 | yes |
+| `initial_ages` | read in the code: one per age class | yes, as said |
+| deviations, initial F, dispersions, index parameters | as `parameters$group` | yes |
+| accumulator curves | removals of two selectivity numbers into one accumulator: stops where curves at length are kept; runs under the mean over the age, where the accumulator holds the catch at age of each | yes |
+| `.opal_composition_binned()` | read: batches are split by biology | yes |
+
+Also right, and not in the table by name: no component of selectivity for some
+partitions beside a curve at length for others. By my own route: selectivity 1 at every
+age, the samples within 6.3e-9, the index and the catch right, the partition taken at
+the fleet's rate at every age. Maturity 0 for the males: spawning output is the
+females' alone.
+
+### Should fix
+
+1. **`index_records$catchability` is not among the numbers that the check looks at.**
+   `R/engine-checks.R`, `.opal_engine_check_numbers()`; read in `R/engine-objective.R`.
+   Input: an index record whose `catchability` is NA, or the number of a selectivity
+   version. It stops, but with "replacement has length zero". It should be an internal
+   error that names the table, as for `selectivity` and `biology`. Ran it. Hand-made
+   tables only.
+
+### Nits
+
+2. Rows that the table lacks. None is a fault; each is a place where one value holds
+   for every partition, or where no partition can be named:
+   * the cap and its penalty: one factor per removal event over every partition
+     (`max(H)` in `R/engine-removal.R`); ENGINE-SPEC 13.2 has it for 11b;
+   * index records and the catch have no partition set: an index sees every partition
+     that its fleet fishes, and the data cannot name a sex for either;
+   * the store of curves in `R/engine-curves.R`: its keys are texts of versions, so
+     partitions share a curve by version. I read each key: every version that the value
+     depends on is in it, but for the fraction (13.2, stage 5);
+   * settings: age range, plus group, length bins, spawning classes hold for all
+     partitions and no table can say otherwise;
+   * `index_records$catchability` (finding 1).
+3. What the tables do not carry rests on `not_run` alone. With the list emptied by
+   hand, these run and give a number: `sigma_r`, a dispersion or `initial_f` of a group,
+   a spawning or likelihood row of a group, outputs by partition, a fleet in an area,
+   a length-weight relationship that changes with weight samples (1159.2), an estimated
+   `length_weight_a` (1150.5). That is the design (R59), and only emptying the list
+   reaches it. One of them could be seen in the tables too: `biology` shows a
+   `length_weight` version that changes over the steps while weight records exist.
+4. `dev` has no `R/dynamics-loop.R`; if the pattern sweep in `notes.md` names it,
+   correct the name.
+
+### Do the new checks refuse what 11a or 11b needs?
+
+Nothing beyond the entries that are meant to go with their stage ("several areas",
+"fleets in areas", the builder's cover of `selectivity`, joint samples). One entry to
+narrow rather than remove: **"several settlements in a step" stops any `recruitment`
+with two rows, also two rows of one time that differ in the group only** (female 0.6,
+male 0.4). The engine already runs that rightly from its `settlement` table (ran it
+with the list emptied; the branch has a test with three rows). Stage 11a (sex ratio of
+recruits, parts of morphs) and 11b (recruits by area) need exactly this, so the entry
+should then become "rows that differ in time", and its name says something else today.
+Values by partition go through versions, which the check on parameter rows leaves
+alone, and a group that has every partition passes: nothing lost there.

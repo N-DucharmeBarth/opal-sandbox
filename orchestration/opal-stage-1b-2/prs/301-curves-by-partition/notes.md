@@ -307,4 +307,18 @@ Checks of the final code, 77e01aec:
   the numbers of the engine to the last bit. Something on the list `not_run` stops when the tape is built. Tests in
   `test-engine-partitions.R`.
 * `_test-times.csv`: the eleven rows of CI run 52437277608. `test-engine-partitions.R` has none yet: no hosted run of it.
-@@CHECKS@@
+
+Checks of the final head, 859bef68:
+
+* Four bundled models under both presets, against e7564735, at two points, as objects of both engines: objective,
+  gradient and report identical to the last bit. For the new engine also the terms and all numbers of the walk, and on
+  seven small models. Only the layout of the kept curves differs: one per distinct selectivity, not one per version.
+* Whole suite: 184 files, 50,451 checks, 0 failures, 38 skipped. The 18 files with extended tests: 7,715 checks, 0
+  failures. `R CMD check` (without tests, vignettes and manual): the same 2 notes.
+* An object saved by the code of e7564735: `opal_read()` gives it with the warning on the checksum; building it, or
+  `rebuild = TRUE`, stops with `opal_engine_inputs_changed`; set up again from `x$config` it runs.
+* Mistakes made on purpose: the 91 of this branch, and 13 for the merged pieces (messages lost or given for the wrong
+  samples, samples whose n rounds to 0, checks not called, `not_run` or the sets lost by the object, a stored object of
+  other inputs built, the form of the legacy preset). All are noticed. One test of `test-object-v7.R` fails under any
+  such change of a function, also one that changes nothing, and was not counted.
+* Not repeated: timings.

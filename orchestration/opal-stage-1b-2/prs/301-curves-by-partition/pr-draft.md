@@ -36,20 +36,20 @@ None: results do not change, and models with several partitions are still refuse
 - [x] No change to model output
 - [ ] Changes model output (described above)
 
-On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, under both presets, and on seven small models, the objective, its gradient and all numbers of the walk are identical to `dev` to the last bit. The tapes have the same number of operations, and the times are the same within noise.
+On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, under both presets, and on seven small models, the objective, its gradient and all numbers of the walk are identical to `dev` with pull request 428 to the last bit; for the four bundled models with `engine = "0.2.0"` too. Before that merge, the tapes had the same number of operations, and the times were the same within noise.
 
 ## Checklist
 
 - [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no output changed; some tests of the engine's tables expect the new row numbers and layout)
-- [x] Backward compatibility considered, and any breaking change documented (the new engine is not used by `opal_setup()` yet)
+- [x] Backward compatibility considered, and any breaking change documented (the new engine runs only with `engine = "event_walk"`; its saved models have to be set up again)
 - [x] Roxygen documentation regenerated if signatures changed (none changed)
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 49,468 checks in 175 files, 0 failures, 37 skipped. The extended tests pass too.
+Whole suite with `NOT_CRAN=true`: 50,451 checks in 184 files, 0 failures, 38 skipped. The extended tests pass too.
 
-`test-engine-partitions.R` compares models whose partitions differ with a separate calculation that follows the fish of each partition by plain loops, and has cases worked by hand, such as two length-weight relationships whose bins differ. Of 87 mistakes made on purpose, such as the first partition's curve for all, all are noticed; two were not at first, and the tests were extended for them. Three reviews, each with its own separate calculation of models whose partitions differ, found no wrong number in a model that `opal_setup()` takes; what they asked for is in.
+`test-engine-partitions.R` compares models whose partitions differ with a separate calculation that follows the fish of each partition by plain loops, and has cases worked by hand, such as two length-weight relationships whose bins differ. Of 104 mistakes made on purpose, such as the first partition's curve for all, 13 of them in the pieces merged with pull request 428, all are noticed; two were not at first, and the tests were extended for them. Three reviews, each with its own separate calculation of models whose partitions differ, found no wrong number in a model that `opal_setup()` takes; what they asked for is in, apart from one small point on a message, which waits for stage 11.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

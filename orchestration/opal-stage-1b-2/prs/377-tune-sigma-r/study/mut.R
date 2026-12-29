@@ -81,8 +81,8 @@ M <- list( # name, file, right, wrong, test files that should notice
  collapse_never_up = list(t, "if (!length(up)) {", "if (TRUE) {", "no-estimate"),
  adjust_repeats = list(b, "if (informed) invokeRestart(\"muffleMessage\")", "", "warnings"),
  not_found_said = list(t, "  .opal_inform_sigma_r_found(.opal_sigma_value(x), found$probe_se, fn, method)\n", "", "warnings"),
- prior_silent = list(t, 'if (method == "update") .opal_inform_sigma_r_prior(fit, fn)', "", "messages"))
-files <- c(main = "test-tune-sigma-r.R", search = "test-tune-sigma-r-search.R", `no-estimate` = "test-tune-sigma-r-no-estimate.R", messages = "test-tune-sigma-r-messages.R", warnings = "test-tune-sigma-r-warnings.R")
+ prior_silent = list(t, 'if (method == "update") .opal_inform_sigma_r_prior(fit, fn)', "", "inputs"))
+files <- c(main = "test-tune-sigma-r.R", search = "test-tune-sigma-r-search.R", `no-estimate` = "test-tune-sigma-r-no-estimate.R", messages = "test-tune-sigma-r-messages.R", warnings = "test-tune-sigma-r-warnings.R", inputs = "test-tune-sigma-r-inputs.R")
 ns <- asNamespace("opal"); pk <- as.environment("package:opal")
 put <- function(e, n, v) { if (exists(n, e, inherits = FALSE)) { if (bindingIsLocked(n, e)) unlockBinding(n, e); assign(n, v, e) } }
 load_text <- function(text) { e <- new.env(parent = ns); eval(parse(text = text, keep.source = FALSE), e)

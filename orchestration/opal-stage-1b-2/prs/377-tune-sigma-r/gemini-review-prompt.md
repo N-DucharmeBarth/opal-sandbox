@@ -3,8 +3,8 @@ You are an independent code reviewer for the R package opal (fisheries stock ass
 Setup (in a terminal):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-377 && cd opal-review-377
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork tmp-377-tune-sigma-r
-  git checkout --detach HEAD_SHA
-  git diff 2085bf64...HEAD_SHA     # the change
+  git checkout --detach 8c2407db
+  git diff 2085bf64...8c2407db     # the change
 Use R 4.6.2 (the version opal's CI and the sandbox use).
 Read the diff in full and the code around it (R/tune-sigma-r.R is the new file; R/bias-adjustment.R holds the Methot-Taylor adjustment it uses), plus dev/ENGINE-SPEC.md R33 and R35 and what the branch changes in dev/. If R is available, run
   Rscript -e 'Sys.setenv(NOT_CRAN = "true"); devtools::test(filter = "tune-sigma-r|bias-adjust|spec-301-gate|opal-gate")'

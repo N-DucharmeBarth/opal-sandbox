@@ -81,7 +81,13 @@ M <- list( # name, file, right, wrong, test files that should notice
  collapse_never_up = list(t, "if (!length(up)) {", "if (TRUE) {", "no-estimate"),
  adjust_repeats = list(b, "if (informed) invokeRestart(\"muffleMessage\")", "", "warnings"),
  not_found_said = list(t, "  .opal_inform_sigma_r_found(.opal_sigma_value(x), found$probe_se, fn, method)\n", "", "warnings"),
- prior_silent = list(t, 'if (method == "update") .opal_inform_sigma_r_prior(fit, fn)', "", "inputs"))
+ prior_silent = list(t, 'if (method == "update") .opal_inform_sigma_r_prior(fit, fn)', "", "inputs"),
+ # The five of the second look at the fixes.
+ share_of_two_blocks = list(t, "if (is.null(asked[[block$vector]])) next", 'if (block$vector == "init_bias_adj_a") next', "search"),
+ fixed_counted_in_n = list(t, "n = sum(counted$estimated),", "n = nrow(counted),", "main"),
+ bound_names_wrong = list(t, 'sprintf("rdev_y[%d]", moves)', 'sprintf("rdev_y[%d]", moves + 1L)', "no-estimate"),
+ was_at_bound_lost = list(t, "was_at_bound = state$mt$at_bound)", "was_at_bound = NULL)", "search"),
+ interval_one_sided = list(t, "number(sigma_r * exp(-1.96 * se))", "number(sigma_r * exp(-1.0 * se))", "warnings"))
 files <- c(main = "test-tune-sigma-r.R", search = "test-tune-sigma-r-search.R", `no-estimate` = "test-tune-sigma-r-no-estimate.R", messages = "test-tune-sigma-r-messages.R", warnings = "test-tune-sigma-r-warnings.R", inputs = "test-tune-sigma-r-inputs.R")
 ns <- asNamespace("opal"); pk <- as.environment("package:opal")
 put <- function(e, n, v) { if (exists(n, e, inherits = FALSE)) { if (bindingIsLocked(n, e)) unlockBinding(n, e); assign(n, v, e) } }

@@ -153,3 +153,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-29: #377 fixes done, head 5009f5d4 frozen; the reviewer checks them. Texts for the user to post: `issue-comment-yellowfin.md`, `issue-draft-bias-adjust-goes-round.md` (after that check).
 * 2026-12-29: #377: fixes checked, all solved; three small points (tests, texts) with the worker, then Gemini (`gemini-review-prompt.md`, SHA to fill in).
 * 2026-12-29: #301 B2 fixes done, f85e1f80 frozen; both reviewers check (each also the other one's points). EPO bigeye does not have two minima: one flat minimum, the stop depends on rounding. `wcpo_bet` with the bundled inputs converges on both engines (0.2.0 from log_B0 = 15).
+* 2026-12-29: #377 ready for Gemini at 8c2407db (frozen). Command given to the user for the prompt and for the two texts (`post-377-texts.sh`).

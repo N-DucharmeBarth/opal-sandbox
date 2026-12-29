@@ -180,3 +180,114 @@ In `/tmp/claude-0/s/001378285473/scratchpad/design-check/fits/`: `cases.R` (the 
 model), `f1.R`, `f2.R` (the fit by my own calculation), `b1.R` to `b7.R` (breaking),
 `d1.R` (default engine, base against head), `p1.R` (partitions, another start), `w1.R`,
 `w2.R` (`wcpo_bet` in five orders).
+
+## Check of the fixes
+
+Head f85e1f80 against a857378b, in a library of my own built from the head. Everything
+below was run unless marked "read". The worktree is unchanged.
+
+**Result: nothing blocking. Two texts have to change (A, B), and there are three nits.**
+
+### Still to change
+
+**A. "With random effects and no fixed effect there is no runtime" is not true in
+general.** It stands in ENGINE-SPEC (the new *(proposed)* sentence just before R29), in the
+row `fit_nothing_estimated` of CONFIG-SPEC, in the comment above
+`.opal_check_estimates_any()` and in `notes.md` ("For part C: a grid point with only
+random effects free needs its own way"). It is what happens on the test's model, on both
+engines: the inner optimisation fails at the start ("Newton failed to find minimum"). On
+my small model (12 random deviations, everything else fixed) `opal_build()` works, the
+runtime gives the Laplace objective (919.808755), `opal_report()` gives the values at the
+configured random effects (objective terms 925.071362) and `opal_diagnose()` passes.
+The error of `opal_fit()` is right either way. *Effect*: part C would be designed around
+a limit that is a property of one model's start. *Fix*: say "may have no runtime, when
+the inner optimisation fails at the start"; the message can then name `opal_report()` for
+both cases, or keep leaving it out.
+
+**B. EPO bigeye: the evidence does not carry "not minima of their own" for every end.**
+What I ran (0.2.0 and new engine, the stored O2):
+* The end at 6186.172630 (0.2.0 in the new engine's order) leaves in the sixth pass of
+  eight and reaches 6169.817972. It lies 3.3 from the new engine's end in one selectivity
+  parameter (1.5, 1.1, 1.0 in others), and the objective on the straight line between the
+  two is 6169.818 at all 21 points. The free Hessian there has 9 eigenvalues below 1e-6.
+  Jitter of 1e-4 to 1e-2 comes back to 6169.8180. So 6169.818 is a flat valley, not a
+  point: confirmed.
+* The end at 6176.949750 (0.2.0, reversed order) is another thing. Twelve more passes
+  stay there, each with "false convergence" after 1 to 14 iterations; L-BFGS-B stays
+  there too. Three selectivity parameters are at bounds. The gradient of the free
+  parameters is 0.86, but a step of 1e-6 down it *raises* the objective by 2.5e-5 (1e-5:
+  0.0017; 1e-3: 0.33). On the line to the valley the objective falls with bumps (6175.369,
+  6175.381; 6172.449, 6172.485; 6170.525, 6170.721). So a gradient of 0.86 does not show
+  that this end is no minimum: the surface is very sharply curved or not smooth there,
+  and no optimiser I tried finds a way down. A jitter of 0.1 from the valley ends at
+  6170.2099 and stays for 8 passes, a third such place.
+The sentence in `notes.md` "the ends are not minima of their own: the gradient there is
+0.02 to 0.9 ... `nlminb()` stops early on it" is therefore right for 8 of the 10 and not
+shown for 6176.95 and 6186.17 by what the notes give (after their 6 more passes these two
+have gradients of 0.005 and 0.013, like the ends in the valley). The sentence of
+`pr-draft.md` is nearly right ("most such fits reach 6169.8"); "where the optimiser stops
+on them" should not put every stop down to flat directions. Suggested: "The surface has
+a flat valley at 6169.818 and sharp places with selectivity parameters at their bounds
+where an optimiser can stall (for example 6176.95). Where a fit stops depends on
+rounding, which the order of the parameters and the engine both change. Both engines
+give the same objective at every such point." What matters for this PR, that the engines
+agree, holds.
+
+### `wcpo_bet` with the bundled inputs: the triage's number is right, mine was wrong
+
+My 92426.928411 was one pass of `nlminb()`, which says "relative convergence" there with
+a gradient of 10.8. I took its word and should have looked at the gradient. Rerun, five
+orders of the parameters: pass 1 ends at 92426.928411 in all five; pass 2 at 92360.15199
+to 92360.15200; passes 3 and 4 at 92360.151991 to 92360.151995, with gradients of 0.006
+to 0.09 and ends up to 0.0035 apart in a parameter. The Hessian at the end is positive
+definite (smallest eigenvalue 0.28). `opal_fit(x, newton_steps = 5)` from the bundled
+start gives 92360.151990096 with a gradient of 1.6e-11 and passes, as in the table of
+`notes.md`. Without Newton steps `opal_fit(x)` ends at 92360.151999 and fails only the
+gradient (0.035): the table's header says `newton_steps = 5`, so the texts are right.
+My sentence above ("with the bundled inputs ... the same five orders end at the same
+point") holds for the first pass only.
+
+### My points
+
+| Point | Found |
+|---|---|
+| F1 | Fixed. The error names `opal_fit(x, start = )` and says that `parameter_values(init = )` moves the default prior; only when `parameters` is among the refused arguments. As copied, with `opal_rtmb(x)$par` and `log_B0` moved by 0.7: 584.821035674, the fit's own objective. Help of `opal_update()` and `opal_fit()` read. Without the advice the test fails (mistake on purpose) |
+| F2 | Fixed, see A. All fixed: class `opal_fit_nothing_estimated`, also with `control`, `start = numeric(0)`, on a built object and with `check = FALSE`; `opal_report()` and `opal_diagnose()` work as the message says; the copied `parameter_values(cfg, "B0", estimate = TRUE)` gives a model that fits. Random effects only: the same class, the other text. One fixed effect beside random effects fits, with phases and without, to the same 899.175582066; a refit of it too. A first phase with nothing free is refused as before ("Phase numbers must be contiguous from 1"). Without the check the test fails |
+| F3 | Fixed. 33 attachments and 2 fits on the default engine, base 103bd2cf against the head (right ones, wrong layout, names, objective off by 5e-7 and by 0.01, outside bounds, NA, Inf, not converged, no convergence, wrong types, functions and environments inside, on a fitted object, another model's `opt`, random effects each way): all 35 results `identical()`, with warnings, messages, error classes and texts. The cache at its limit of 2 holds the same after a reattachment and after an attachment in both |
+| F6 | Fixed, one nit (N-b). Phases: the printed list, evaluated, is accepted and fits to 594.1581161619, the fit without phases; with two deviations fixed the list has `NA` in their places and works. Weight 0: on both engines the copied calls (index; length compositions of two fleets) remove the warning |
+| F7 | Read: two sentences in the help of `opal_diagnose()` and one in the warning say it |
+
+### The usual reviewer's points
+
+* **S1**: with `.opal_numeric_pass(x$parameters, inputs)` in `.opal_model_diagnosis()` the
+  new test "a check judges the fit, not the start" fails. Fixed.
+* **N1**: no `scale = 1` left in the spec files; `expect_within()` compares the largest
+  absolute difference and the names (read), 45 calls in the four files.
+* **N2**: biology of the last version only, and of the first only; bias adjustment in
+  reverse order, and by row; steepness from 0: each makes a test of `test-values-v7.R`
+  fail. Without mistakes the file passes (39 s).
+
+### Nits
+
+* **N-a. An empty `opt` attaches to a model with nothing to estimate.**
+  `opal_attach_fit(x, list(par = setNames(numeric(0), character(0)), objective = <the
+  model's>, convergence = 0L))` gives a fitted object with no estimates and the warning
+  "The fit check failed; results are retained. Wrong range component." It can be saved
+  and read; `opal_fit()` of it stops with the new error. ENGINE-SPEC now says that such
+  a model has no fit. Suggest the same classed error in `opal_attach_fit()`.
+* **N-b. The copied phases do not always work.** `opal_update(x, phases = list(log_B0 =
+  1, log_cpue_q = 3, rdev_y = rep(2, 12)))` (the random effect alone in the middle
+  phase) advises `list(log_B0 = 1, log_cpue_q = 3, rdev_y = rep(3, 12))`, which is refused:
+  "Phase numbers must be contiguous from 1; `phases` uses 1, 3". Leave the list out when
+  moving the random effect empties a phase, or number the phases again.
+* **N-c.** `R/opal-cache.R`: the long line of the changed comment (read).
+
+### Not checked
+
+`R CMD check`, the whole suite, R 4.5.3, times: the worker's numbers in `notes.md` are
+taken as given. The second end of the notes' table that stays (6186.173 after their six
+passes) left in my run after five more; I did not look at it further.
+
+Scripts and outputs: `/tmp/claude-0/s/001378285473/scratchpad/design-check/fix2/`
+(`c1.R`, `c1b.R`, `c2.R`, `c3.R`, `m1.R`, `w3.R`, `w4.R`, `e1.R`, `e2.R`; `.out` of `c1`, `c2`, `m1`, `e1`, `e2`; `.rds`
+of `c2`).

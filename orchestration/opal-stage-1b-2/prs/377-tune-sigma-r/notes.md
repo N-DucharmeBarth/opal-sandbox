@@ -64,11 +64,11 @@ Same seeds as the study, through the exported function: 20 data sets of each of 
 
 ## Checks
 
-Run again after the review's fixes (head 5009f5d4, whose last commit is the generated `man/`); the study results above are from before them.
+Run again after the review's fixes (head 8c2407db; the comparison with `dev` in the last but one point and 75 of the mistakes at 5009f5d4, after which only tests and one message text changed); the study results above are from before them.
 
-* Tests: six files, 46 tests, 298 expectations, none skipped, 11 to 49 s per file alone on this machine.
-* 75 mistakes on purpose (`study/mut.R`), each noticed.
-* Whole suite with the extended tests (`OPAL_EXTENDED_TESTS=true`, `NOT_CRAN=true`), one process per file: 188 files, 2812 tests, 50,173 expectations, no failure. 13 skipped by their own conditions: 9 that compare with a library of opal 0.2.1 (the `reference` job of CI does), 2 self-tests, 1 benchmark, 1 that waits for #303. After it, two of the new tests moved to `test-tune-sigma-r-inputs.R` and one got a wider tolerance, to keep each file under a minute; the files concerned pass.
+* Tests: six files, 47 tests, 304 expectations, none skipped, 8 to 54 s per file alone on this machine.
+* 80 mistakes on purpose (`study/mut.R`), each noticed.
+* Whole suite with the extended tests (`OPAL_EXTENDED_TESTS=true`, `NOT_CRAN=true`), one process per file: 189 files, 2813 tests, 50,179 expectations, no failure. 13 skipped by their own conditions: 9 that compare with a library of opal 0.2.1 (the `reference` job of CI does), 2 self-tests, 1 benchmark, 1 that waits for #303.
 * `test-spec-301-gate.R` lists every export by hand, so the function has its line there: the only existing test file changed.
 * `R CMD check` with CI's arguments and without the tests (run above): no error or warning, 2 notes, neither from this branch.
 * Fits that do not call the function (`study/unchanged.R`, against `upstream/dev` 2085bf64): a refit, `opal_bias_adjust()` and a fit that estimates `sigma_r` are bit for bit the same: parameters, objective, gradient, report, standard errors.

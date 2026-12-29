@@ -2,7 +2,7 @@
 
 ## Plan (written before the code)
 
-Branch `301-fits` in `/home/user/opal-301f`, base 2ea131f4. In this order, one commit each:
+Branch `301-fits` in `/home/user/opal-301f`, base 2ea131f4 (103bd2cf merged later). In this order, one commit each:
 
 1. **One numeric pass.** `.opal_numeric_pass(parameters, inputs)`: the walk with history, the terms, the curve of
    maturity (the walk does not need it, a check does), the largest rate at age before the cap. `opal_report()` on v7
@@ -112,17 +112,26 @@ engine's optimiser takes 23 evaluations of the objective where 0.2.0 takes 11, i
 | `npo-bsh` O2 | imported, but `opal_setup()` stops: a selectivity `start` of 0, which has no value on the engine's scale | | see "Open" |
 | `io-yft` age-based exports | contract v5, not read | | |
 
-## Spec tests that fail, left as they are
+## Spec tests corrected after the ruling
 
-1. `test-spec-301-fit.R`, "a fixed deviation that is not 0 is in the density" (2 expectations). The hand model has a bias adjustment of 0 in
-   that step. `parameter_values(init = 0.4, estimate = FALSE)` sets it to 1 and says so (#359), so the model is right.
-   `test-values-v7.R` has the same test with a bias adjustment of 1; it passes.
-2. `test-spec-301-check.R`, "a catch that is just cut by the cap" (3 expectations). At a harvest rate of 0.995 the smooth penalty is
-   3.3e-7, over its tolerance of 1e-10, so `harvest_penalty` fails too, on 0.2.0 as well (3.294e-7). And the test's cap leaves out
-   the 1e-6 in the harvest rate, which is 5e-11 of a tolerance of 1e-12.
-3. `test-spec-301-update.R`, "arguments of MakeADFun()" (1). It expects `y$fit` to be `NULL`; an object without a fit has a list of `NULL`s.
-   The fit is dropped, as the test means.
-4. `test-spec-301-order.R`, "two indices have each their own values" (error). It calls `opal_estimates()`, which is part B3.
+Each test had a wrong premise and says so in a comment. None is skipped.
+
+1. `test-spec-301-fit.R`, a fixed deviation that is not 0. It took a bias adjustment of 0; `parameter_values()` sets 1 for such a value (#359).
+   The hand model has 1 now: recruits exp(0.4 - 0.6^2/2) = exp(0.22) times those of the curve. The case with the row set back to 0 by hand
+   keeps the original numbers. Both also have to differ from no deviation, a wrong step and the other adjustment.
+2. `test-spec-301-check.R`, a catch just cut by the cap (new title). It took the penalty to be 0 below a rate of 0.999; it is smooth, and
+   0.001 log(1 + exp(-4))^2 = 3.29e-7 at 0.995, so `harvest_penalty` fails beside `catch_reconstruction`. The value is tested. The cap of the
+   test has the 1e-6 of the harvest rate now, and its tolerance stays 1e-12. `catch_tolerance` is tested on the check itself.
+3. `test-spec-301-update.R`, `makeadfun_args`. An object that was never fitted has a list of `NULL`s in `fit`, so the test asks for
+   `opt` and `parameters` to be `NULL` and for the whole element to be that of an object without a fit.
+4. `test-spec-301-order.R`, two indices. It called `opal_estimates()`, which is part B3 (**on the list for B3: the test with
+   `opal_estimates()`**). It reads both q and their bounds from the fit. The order of the rows of the configuration is not that of the
+   engine, which numbers the versions by name ("another", "cpue"), so the test asks the table `versions` of the engine's inputs, which setup
+   makes of the configuration.
+
+Eleven mistakes for these four: a wrong step, a bias adjustment always 0 or always 1, a cap shifted by eps log(2), a rate without the 1e-6, no
+penalty, a tolerance that is ignored, the fit kept, only its parameters kept, bounds in reverse order, upper bounds in reverse order. The
+corrected test notices each.
 
 Not taken: three tests of `opal_profile()` and those that need `opal_attach_mcmc()` (part C).
 
@@ -138,11 +147,18 @@ rate just over 1 not named in the diagnosis of a start. A test for it was added 
 
 * Fixed effects at the bounds are named with the engine's names on v7 until B3.
 * `wcpo_bet`: `opal_from_legacy()` drops a catch of -1 (fleet 12, step 265) without a message. 0.2.0 warns about it at the fit; the new engine
-  says nothing, as it never sees it. Proposal: a message of the import, in part D.
+  says nothing, as it never sees it. Ruled: a message of the import, in part D.
 * `npo-bsh` O2: see the table. Where 0.2.0 accepts a `start` of 0 (as -Inf on the engine's scale) the import cannot be set up again on either engine.
-  Proposal: an issue for #308.
+  Ruled: on the open list for #308.
 * `opal_bias_adjust()` is named by the setup's message and refuses a v7 object until #361/#373 (part D).
 * Compression holds for tapes that the builder makes. If a user calls `retape()` on the runtime, TMB's own option applies.
 * No standard errors of derived quantities before #303. `opal_derived()` reads what is stored, which is nothing yet.
 * The Laplace fits of Opakapaka stop just over the gradient tolerance on both engines; Newton steps for them are #314.
 * The workflow that runs the suite with the new engine as default (design section 3) is not part of this branch.
+
+## The nine tests that need opal 0.2.1
+
+They were skipped in the first runs. The reference library was built here in 20 seconds (`dev/install-reference-library.R`, into
+`/opt/lib301ref`), and all nine ran and passed: in `test-reference-0.2.1.R` the four models (opaka, `io_yft`, `opal_baseline`, `wcpo_bet`);
+in `test-reference-harness.R` the unfished-trajectory mutant, the stored values, a model that is NaN in both versions, the thread
+settings, and `reference_run()` itself.

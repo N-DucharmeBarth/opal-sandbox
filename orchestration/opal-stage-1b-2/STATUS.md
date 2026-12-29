@@ -162,3 +162,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-29: **#427 started** (user), worker session_01DnfY2FkfsgVG4KwX4MiUs3, sandbox branch `claude/opal-427-setup-gaps`, brief `prs/427-setup-gaps/brief.md`.
 * 2026-12-29: **DECISION** (user): no issue and no change of code for `opal_bias_adjust()` going back and forth: on bigeye it moves B0 by 0.06% (`prs/377-tune-sigma-r/flip/`); its help says so. The half-step in `opal_tune_sigma_r()` stays. The #377 worker adds the text; then its Gemini prompt gets the new head.
 * 2026-12-29: the user posted the yellowfin correction on #377 (issuecomment-8199187684).
+* 2026-12-29: **#377 ready for Gemini again, frozen at 981898ac** (help and `dev/` texts only since 8c2407db; I read the difference).

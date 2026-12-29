@@ -18,7 +18,7 @@ All points of `triage.md` are done.
 * **S1:** the limit of 0.5 refuses one of the 120 data sets, by both methods: 0.3 with a tenth of the data, no 6 (0.15, standard error 0.61 and 0.63). `steps.csv` has only 10 of the 20 data sets of each case, so I ran this case again in full (**differs from the ruling**, "rerun nothing"). In the other five cases `steps.csv` shows none refused among their 10. For data sets 11 to 20 of these the approximate standard error was not calculated; the one with b held, which was larger in all 19 answers that have both, is at most 0.4 there.
 * **Same answers as before:** 60 calls, all 20 data sets of that case and 2 of each other one, both methods (`run-after-review.R`): 58 identical to the last digit, 2 refused as above.
 * **S3:** yellowfin's 28 fixed initial deviations are all 0, so they stay out.
-* **`opal_bias_adjust(max_refits = 8)` on bigeye:** it settles at `sigma_r` 0.6 and goes round at 0.787 (`bigeye-bias-adjust.R`). Issue text: `issue-draft-bias-adjust-goes-round.md`.
+* **`opal_bias_adjust(max_refits = 8)` on bigeye:** it settles at `sigma_r` 0.6 and goes round at 0.787 (`bigeye-bias-adjust.R`). Decided by the project lead on 2026-12-29: its code stays as it is, because the effect is small (`flip/` on the orchestrator's branch: B0 0.06%, spawning biomass at most 0.12%). The help says so, and no issue is posted.
 * Added without a ruling *(proposed)*: the message `opal_tune_sigma_r_found` with the value, its approximate standard error and interval, once per call.
 
 ## Results on the study's data sets
@@ -51,7 +51,7 @@ Same seeds as the study, through the exported function: 20 data sets of each of 
 7. A deviation fixed at a value other than 0 keeps its b, so its recruitment moves with `sigma_r`. `"ss3"` counts it, as Stock Synthesis does; `"update"` does not.
 8. The new message also comes when only one of the two blocks of deviations is penalised.
 9. The value of `"ss3"` comes with a warning, and without a standard error with b held, where the objective has no minimum with b held.
-10. Averaging of b when it goes round (B2).
+10. Averaging of b when it goes round (B2): decided on 2026-12-29, it stays.
 11. A message with the value and its approximate standard error, once per call.
 12. An error before the first refit when fewer than two deviations are estimated.
 
@@ -64,7 +64,7 @@ Same seeds as the study, through the exported function: 20 data sets of each of 
 
 ## Checks
 
-Run again after the review's fixes (head 8c2407db; the comparison with `dev` in the last but one point and 75 of the mistakes at 5009f5d4, after which only tests and one message text changed); the study results above are from before them.
+Run again after the review's fixes (head 8c2407db; 981898ac adds help and `dev/` texts only, with the bias adjustment test files and `R CMD check` repeated; the comparison with `dev` in the last but one point and 75 of the mistakes at 5009f5d4, after which only tests and one message text changed); the study results above are from before them.
 
 * Tests: six files, 47 tests, 304 expectations, none skipped, 8 to 54 s per file alone on this machine.
 * 80 mistakes on purpose (`study/mut.R`), each noticed.

@@ -3,8 +3,8 @@ You are an independent code reviewer for the R package opal (fisheries stock ass
 Setup (in a terminal):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-377 && cd opal-review-377
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork tmp-377-tune-sigma-r
-  git checkout --detach 8c2407db
-  git diff 2085bf64...8c2407db     # the change
+  git checkout --detach 981898ac
+  git diff 2085bf64...981898ac     # the change
 Use R 4.6.2 (the version opal's CI and the sandbox use).
 Read the diff in full and the code around it (R/tune-sigma-r.R is the new file; R/bias-adjustment.R holds the Methot-Taylor adjustment it uses), plus dev/ENGINE-SPEC.md R33 and R35 and what the branch changes in dev/. If R is available, run
   Rscript -e 'Sys.setenv(NOT_CRAN = "true"); devtools::test(filter = "tune-sigma-r|bias-adjust|spec-301-gate|opal-gate")'
@@ -15,7 +15,7 @@ What the branch does (issue #377): a penalised fit (recruitment deviations as fi
 Intended (report code that does not do this, not the decision itself):
 1. No estimate is a classed error with the reason, the refits and the last fit: collapse, a limit, not settled, hardly informed (approximate standard error of log(sigma_r) above 0.5), a refit that fails.
 2. Under "ss3" the answer may be a point where Stock Synthesis, with b held, has no minimum: the value is returned with a classed warning.
-3. When b goes back and forth between refits, the next refits go half of the way. What counts as settled is not loosened.
+3. When b goes back and forth between refits, the next refits go half of the way. What counts as settled is not loosened. `opal_bias_adjust()` has no such step on purpose: the effect is small, and its help says so.
 4. "ss3" counts deviations fixed at a value other than 0, as Stock Synthesis does; "update" does not. Deviations fixed at 0 are out of both.
 5. An answer is tested by refits about 5% below and above it. A prior on sigma_r counts under "ss3" only.
 6. Fits that do not call the function are unchanged, apart from one message when a penalised fit estimates sigma_r.

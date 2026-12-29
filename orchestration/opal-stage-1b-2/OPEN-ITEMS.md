@@ -11,7 +11,7 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 | #301 | Setup message for a model with weight at age only and selectivity by length (R58) | #417 |
 | #301 | Trial on stored fits after its second step | design of #301 |
 | #301 | The tasks in `HANDOVER.md`, section 6, and the corrections at its head | first 1b session |
-| #316 follow-up | Missing or NA `theta` row becomes 1 without a message, and Gemini's findings 2, 3, 4, 9, 10: `issue-draft-03-setup-gaps.md`, to be posted by the user | review of 422 |
+| #316 follow-up | Missing or NA `theta` row becomes 1 without a message, and Gemini's findings 2, 3, 4, 9, 10: issue 427 (posted by the user on 2026-12-28), with bins narrower than the model's as point 6 | review of 422 |
 | - | Fields read from the workspace: `issue-draft-01-fields-from-workspace.md`, not urgent | #409 |
 | - | `index_extra_sd` of an unused index stays estimated: small pull request | #316 |
 | #417, #351 | Should the cap read the share taken of a length, not the largest rate at age? **User decides** (ENGINE-SPEC 13.2) | #417 |

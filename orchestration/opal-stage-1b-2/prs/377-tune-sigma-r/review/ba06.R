@@ -1,0 +1,4 @@
+# opal_bias_adjust() step by step on the bundled bigeye model at its own sigma_r of 0.6: does it settle in 5 to 6 refits, as the issue draft says?
+suppressMessages(library(opal)); q <- function(e) suppressWarnings(suppressMessages(e)); ns <- asNamespace("opal"); x <- readRDS("base_fit.rds"); est <- ns$.opal_bias_check_fit(x, "x"); args <- ns$.opal_bias_refit_args(x, "x"); args$check <- FALSE
+v <- ns$.opal_bias_vectors(ns$.opal_bias_compute(x, "x", est), x, "values", est)
+for (i in 1:6) { t <- system.time({ x <- q(do.call(ns$.opal_bias_refit, c(list(x, v), args))); m <- ns$.opal_bias_compute(x, "x", est, strict = FALSE) })[3]; n <- ns$.opal_bias_vectors(m, x, "values", est); d <- ns$.opal_bias_in_use(x, n) - ns$.opal_bias_in_use(x, v); cat(i, round(t), "s, largest change", max(abs(d)), "at", which.max(abs(d)), "\n"); v <- n }

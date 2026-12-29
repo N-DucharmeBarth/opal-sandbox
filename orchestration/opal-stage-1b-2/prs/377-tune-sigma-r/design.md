@@ -1,7 +1,7 @@
 # `opal_tune_sigma_r()` (#377): design note
 
 Base opal `07db2d71`. Everything not decided in the issue is *(proposed)*. Updated on 2026-12-29 to
-what was built; `notes.md` has the results.
+what was built and to the review's rulings (`triage.md`); `notes.md` has the results.
 
 ## Call and result
 
@@ -18,7 +18,7 @@ opal_tune_sigma_r(fit, method = c("update", "ss3"), start = NULL,
 * `...`: arguments of `opal_fit()` for the refits, as in `opal_bias_adjust()`.
 * Result: an ordinary fitted `opal_obj`, `sigma_r` fixed at the answer (map `NA`, its bound dropped)
   and with its b. `x$fit$diagnostics$sigma_r_tuning` holds method, answer, path of all refits, n,
-  sum of b and, for `"ss3"`, the SE of `log(sigma_r)`.
+  sum of b, the approximate SE of `log(sigma_r)` for both methods and, for `"ss3"`, the one with b held.
 
 ## One iteration for both methods
 
@@ -27,7 +27,8 @@ the method says which `sigma_r` the refit implies:
 
 * `"update"`: `s_new^2 = var(dev) + mean(SE^2)`;
 * `"ss3"`: with g the slope of SS3's objective in `log(sigma_r)` at the refit (all else at its optimum,
-  b held), an answer has g = 0. As `n s^2 (1 - g/n) = sum(dev^2) + sum(SE^2)` plus the other terms of g,
+  b held), an answer has g = 0, with b computed again at each value. That is usually, not always, a minimum
+  with b held as SS3 holds it: where it is not, SS3 would leave the value, and the function warns. As `n s^2 (1 - g/n) = sum(dev^2) + sum(SE^2)` plus the other terms of g,
   the step `s_new^2 = s^2 (1 - g/n)` has the form of the update. g is opal's own slope with
   opal's penalty term taken out and `sum(b) log(s) + sum(dev^2) / (2 s^2)` put in.
 
@@ -42,12 +43,16 @@ points the wrong way. A step without a usable secant is at least 0.05, so that t
   used the change alone; near `sigma_r` = 0 that is small at every value, so it can pass for settled.
   Then the answer is tested: refits about 5% below
   and above it, each with b settled, have to point back to it. For `"ss3"` this is the check that the
-  slope goes from negative to positive there. The search ends on the line through the two.
+  slope, with b computed again, goes from negative to positive there. The search ends on the line through the two.
 * **Collapsed / upper limit:** at the limit, with the b of a refit there, the refit still points outward.
 * **Uninformed:** the two do not both point back, or the approximate standard error of `log(sigma_r)`, `1 / sqrt(-2 n slope)`,
-  is above 1. Found with a small model whose search settled at 0.067 with almost no information.
-* **Several:** an answer, with a warning, when a refit on the way pointed away from it. There is then
-  probably a second one, which the function does not look for.
+  is above 0.5 (a 95% interval that spans a factor of 7). Found with a small model whose search settled at 0.067 with almost no information.
+* **b goes round:** the b of a poorly informed deviation can go to and fro between refits (bundled bigeye:
+  used at 0, a refit asks for 0.11, and the other way round). When its change does not shrink between two
+  refits at almost the same `sigma_r`, the next refit goes half of the way to the b asked for, and at least
+  1/8. The settled test is the same as before: the b used against the b asked for.
+* **Several:** an answer, with a warning, when a refit on the way pointed away from it. There may
+  then be a second one, which the function does not look for.
 * **Not settled:** `max_refits` reached.
 * **Failed:** a refit stopped, did not converge, or has no valid standard errors.
 
@@ -63,7 +68,9 @@ estimate. No object is returned, so no script goes on with a value that is no es
 2. **Refits:** secant against plain steps on the same data sets: answers, number usable, number of refits.
    If the secant loses any answer that plain steps find, plain steps stay.
 3. **Which count:** estimated recruitment and initial-age deviations together, those not at a bound. A
-   fixed one keeps the rule for b of `opal_bias_adjust()`. Shared ones are refused until #361.
+   fixed one keeps the rule for b of `opal_bias_adjust()`; `"ss3"` counts those fixed at a value other than 0,
+   as SS3 does, and not those fixed at 0, which SS3 does not have. Fewer than two that count: an error, before
+   the first refit where the map shows it. Shared ones are refused until #361.
 4. **Uncertainty:** help says that intervals treat `sigma_r` as known, with the study's coverage.
 5. **Starting values:** each refit starts from the last optimum with the deviations shifted by
    `(b_new s_new^2 - b_old s_old^2) / 2`, so that recruitment stays the same, kept within bounds.
@@ -71,7 +78,7 @@ estimate. No object is returned, so no script goes on with a value that is no es
 A prior on `sigma_r`: part of g for `"ss3"`; `"update"` cannot use it and says so in a message.
 
 **Message** when a penalised fit estimates `sigma_r`: at the start of `opal_fit()` and
-`opal_multistart()`, once per profile or grid, naming the function and random effects.
+`opal_multistart()`, once per call, profile or grid, naming the function and random effects.
 
 ## Runs
 

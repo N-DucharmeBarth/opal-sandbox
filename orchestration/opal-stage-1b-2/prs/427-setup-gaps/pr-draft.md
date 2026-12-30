@@ -21,7 +21,7 @@ more tables and kinds of edit and checks the id of each targeted edit.
 
 This includes a model imported from opal 0.2.0 inputs whose parameter list has
 no `log_lf_tau` or `log_wf_tau`; the error names the parameter. Unchanged, such
-an import did not build before; after an edit of its parameters it ran on the
+an import failed in `opal_build()` before; after an edit of its parameters it ran on the
 0.2.0 engine with theta = 1.
 
 A fleet with weight (`lambda`) 0 needs its theta row too, because its data are
@@ -54,7 +54,10 @@ thousand edited configurations.
   of 0.2.0 inputs with Dirichlet compositions and no `log_lf_tau` or
   `log_wf_tau` is refused too. Observed
   bins narrower than the model's are reported as `setup_bins_narrow` by both
-  engines. A fleet of weight 0 needs its theta row as well (#427).
+  engines. A fleet of weight 0 needs its theta row as well. A catch or observation
+  `timing` row without a target is refused. `weights(distribution = "multinomial")`
+  for a whole component also removes theta rows of fleets without compositions
+  (#427).
 
 ## What could go wrong
 
@@ -62,7 +65,7 @@ thousand edited configurations.
   call estimates theta; to keep it at 1, add the row and set
   `estimate = FALSE`, or use the multinomial.
 - An import without `log_lf_tau` or `log_wf_tau` now stops at setup, not at
-  `opal_obj()`; code that only called `opal_setup()` on it now stops.
+  `opal_build()`; code that only called `opal_setup()` on it now stops.
 - A duplicated catch timing row now reports `setup_duplicate` instead of
   `setup_catch_shares`, for code that catches the class.
 - Names that `dev` could run for a few fleets (unmarked UTF-8 in a "C" locale,
@@ -76,3 +79,10 @@ thousand edited configurations.
   be fitted before, is now refused. `use = FALSE` leaves its data out instead.
 - `setup_bins_narrow` appears for data that gave no warning before (imports
   with stored prepared compositions, and the new engine).
+- A catch, index or composition `timing` row without a target, ignored before
+  when other rows covered the data, is now refused.
+- A second movement row for a step is refused whatever its `target`.
+- On Windows in a "C" locale every unmarked name with accents is refused.
+- `weights(cfg, component, distribution = "multinomial")` without `target` now
+  also removes theta rows of fleets that have no likelihood row (imports). An
+  untouched import keeps them, estimated, as on `dev` and in 0.2.0.

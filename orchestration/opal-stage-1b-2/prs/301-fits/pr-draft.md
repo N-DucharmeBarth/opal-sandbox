@@ -10,9 +10,10 @@ Third step of #301 (part B2). A model set up with `opal_setup(cfg, engine = "eve
 * New warning `opal_fit_catch_not_taken`: when a fit does not take all of the catch in the data, it names the fleet, the year and the percentage, for the worst five. 0.2.0 could take more fish than there were and pass its check; the new engine cannot, so such a fit now fails `catch_reconstruction`.
 * Models with random effects always use TMB's compression of the Hessian (#411). It changes no result. The user's settings of TMB and RTMB are as before after a fit, also one that fails or is interrupted.
 * A model with nothing to estimate stops `opal_fit()` and `opal_attach_fit()` with an error in plain words (`opal_fit_nothing_estimated`), not one of `nlminb()`.
+* `get_bounds()` and `check_bounds()` give an empty table for a model without fixed effects, and `check_estimability()` an error in plain words (`opal_estimability_nothing_estimated`).
 * `opal_attach_fit()` uses the same check functions on both engines.
 * The warning on a weight of 0 and the error on random effects in an early phase now give a call that can be copied, also on the default engine.
-* The warning on a weight of 0 was false for a parameter that several indices or fleets share when one of them has a weight. It is corrected on both engines; no result changes.
+* The warning on a weight of 0 was false for a parameter that several indices or fleets share when one of them has a weight. It is corrected on both engines; no result changes. On the default engine it was also missing where the sharing fleet is multinomial, which has no dispersion, or the index table is empty.
 * The warnings on a bias adjustment below 1, on initial deviations without one, on a weight of 0 that leaves an estimate free, and on estimates at a bound also work on the new engine. They name the configuration, not the data list.
 
 `TMB` moves into `Imports`; RTMB needs it already and it is in `renv.lock`. `dev/ENGINE-SPEC.md` and `dev/CONFIG-SPEC.md` say all this, with *(proposed)* where you have not decided. Two sentences of the specification are corrected: elements that a phase holds keep the constants and priors of the fit, as in 0.2.0 (R9).
@@ -60,7 +61,7 @@ What could go wrong: with the default engine little, because its results are ide
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true` and opal 0.2.1 installed: 51,032 checks in 189 files, 0 failures, 0 errors, 33 tests skipped. After it only tests were added to `test-lambdas.R` (160 checks, passed) and a sentence of the specification corrected. The 18 files of extended tests and the new file, run with `OPAL_EXTENDED_TESTS=true`, passed one commit earlier, and `lambdas` and the new file again at this one, with the comparisons of the default engine with opal 0.2.1. The test files of the new engine also passed on R 4.5.3, before the last small corrections.
+Whole suite with `NOT_CRAN=true` and opal 0.2.1 installed: 51,113 checks in 189 files, 0 failures, 0 errors, 33 tests skipped. After it only tests were added to `test-values-v7.R` (321 checks, passed). The 18 files of extended tests and the new file passed with `OPAL_EXTENDED_TESTS=true` before the last two rounds of corrections, and `lambdas`, `opal-phases` and the new file again after them, with the comparisons of the default engine with opal 0.2.1. The test files of the new engine also passed on R 4.5.3, before the last small corrections.
 
 `test-attach-random-start.R` replaced the old `opal_fit(data, obj, opt)` to simulate a failed attachment. It now replaces the check that both engines call, and notices the same mistakes, test by test, as before.
 
@@ -71,7 +72,7 @@ The files `test-spec-301-*.R` were written from the specification before the cod
 * `makeadfun_args` changed after a fit: an object without a fit has a list of empty elements in `x$fit`, not `NULL`;
 * two indices: it reads the fitted values; the names come with `opal_estimates()` in part B3.
 
-`test-values-v7.R` is new. It holds, among others, both engines at the same fit and the same checks, checks on models with partitions and late versions, each message, the settings of TMB after an error and an interruption, and the check of stored engine inputs before every fit. 67 mistakes were made on purpose at first. The tests noticed 66; for the other a test was added. The reviews found more that no test noticed, which now have tests, and 40 mistakes for the fixes after them are noticed but for one that only costs memory.
+`test-values-v7.R` is new. It holds, among others, both engines at the same fit and the same checks, checks on models with partitions and late versions, each message, the settings of TMB after an error and an interruption, and the check of stored engine inputs before every fit. 67 mistakes were made on purpose at first. The tests noticed 66; for the other a test was added. The reviews found more that no test noticed, which now have tests, and 40 mistakes for the fixes after them are noticed but for one that only costs memory. A further review found faults in advice, checks and error texts, none of which changed a result of a fit; they are corrected, and 27 more mistakes on purpose for these fixes are all noticed.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

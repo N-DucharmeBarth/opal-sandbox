@@ -23,3 +23,7 @@ Report: `gemini-review.md`. No finding changes a result of a fit. Run again by m
 | Design 3, two numeric passes after a fit | Stays, about 1 ms |
 
 Afterwards: affected files, whole suite, extended tests of touched files, `R CMD check`, a mistake on purpose for each fix, the default engine compared with 103bd2cf (only the texts of 2 may differ). Then a reviewer looks at the difference, and the pull request opens once 431 is merged.
+
+## Fixes
+
+All 13 fixed: bcc875c6 and aad96fff (tests), then `dev` 537af4df merged without a change of files: **5611a1d24d7ecee19a6620e37f531d83a02f284b**. I read the difference. The same fault of finding 3 on 0.2.0's engine: OPEN-ITEMS. Two texts can still pass 1,000 characters (phases that alternate all the time; both bias blocks without rows and shared deviations): left, rare. Now with the usual reviewer: the difference 42470ee1..5611a1d2.

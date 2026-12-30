@@ -201,6 +201,36 @@ Checks at 0d27ad28: whole suite (51,032 checks, 189 files, none failed, 33 skipp
 `R CMD check` (the same 2 notes), 14 mistakes on purpose (all noticed), default engine against the R code of 103bd2cf as above:
 identical but for two time stamps and the text of the warning on a weight of 0. The other extended files and R 4.5.3 were last run at f85e1f80.
 
+## A further review (gemini-triage.md)
+
+Every input was run first and behaved as reported, but for the details marked (!).
+
+1. One printed call fixes a whole set: `version = c("cpue", "another")`. It covers every row of the configuration that shares the value, also of
+   an index, fleet or version that is not used, so the limit of five calls cannot cut a set.
+2. 0.2.0: a fleet informs the dispersion only with switch 2 or 3; an empty index table informs nothing.
+3. The warning on the bias adjustment gives lines that run, also when the rows are missing. Those of `recruitment_bias_adjustment` can be
+   missing too: then 1 applies, which is right unless steps share a deviation; that case now has lines too.
+   (!) A configuration on 0.2.0 without `initial_bias_adjustment` rows gets the old advice, which cannot be followed there either. Not changed.
+4. `get_bounds()`, `check_bounds()`: empty tables. `check_estimability()`: class `opal_estimability_nothing_estimated` (CONFIG-SPEC row).
+5. `.opal_uses_without_records()`: indices and fleets with a weight of 0 and no observation in the model's years are named, also their extra SD and
+   dispersion. About 35 lines.
+6. Rates reach the check as they are; a catch error that is no number is Inf, as on 0.2.0.
+7. Curves at length are checked. Steepness is read version by version; `opal_setup()` cannot make a model with two versions today (by step it
+   refuses with `opal_stage_versions`, by pool with `opal_stage_spawning`; a version that nothing uses is dropped), so the test makes one by hand.
+8. Bias adjustments are read through `deviation_map`.
+9. The tests named, and three more errors without class or pattern, all in `test-spec-301-save.R`. (!) `.opal_engine_product()` is in
+   `R/engine-likelihood.R`.
+10. Phases are printed in runs (`c(NA, rep(2, 299))`). Values that change all the time still give a long text. The other long call was the one
+    of 1. The warning of 3 can pass 1000 characters only when both blocks lack their rows and deviations are shared (about 1200).
+11. With a cap of 0 the fleets are named without rates.
+12. `.opal_check_estimates_any()` validates the object and its contract first.
+13. Help of `opal_setup()`.
+
+Checks: whole suite at bcc875c6 (51,113 checks, 189 files, none failed, 33 skipped); aad96fff adds tests only (`values-v7` 321 checks). `lambdas`,
+`opal-phases`, `values-v7` with the extended tests, `R CMD check` (the same 2 notes), 27 mistakes on purpose (two were not noticed at first
+and have tests now), default engine against 103bd2cf: the same differences as before, two time stamps and the text on a weight of 0.
+The other extended files and R 4.5.3 were last run at f85e1f80.
+
 ## Mistakes on purpose
 
 67 mistakes over the new code: the report (order of dimensions, first age, unfished numbers, partitions), each check (first version
@@ -217,6 +247,7 @@ rate just over 1 not named in the diagnosis of a start. A test for it was added 
 * `npo-bsh` O2: see the table. Where 0.2.0 accepts a `start` of 0 (as -Inf on the engine's scale) the import cannot be set up again on either engine.
   Ruled: on the open list for #308.
 * `opal_bias_adjust()` is named by the setup's message and refuses a v7 object until #361/#373 (part D).
+* Several pulses in a step and the catch not taken: only #308 makes such models; on its list.
 * Compression holds for tapes that the builder makes. If a user calls `retape()` on the runtime, TMB's own option applies.
 * No standard errors of derived quantities before #303. `opal_derived()` reads what is stored, which is nothing yet.
 * The Laplace fits of Opakapaka stop just over the gradient tolerance on both engines; Newton steps for them are #314.

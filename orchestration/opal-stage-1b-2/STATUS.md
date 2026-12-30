@@ -172,3 +172,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: Gemini's review of #301 B2 is in: 13 findings, 3 questions, none changes a result; rulings in `prs/301-fits/gemini-triage.md`, with the worker.
 * 2026-12-30: **431 (curves by partition) merged by the user**: `dev` 537af4df, same files as the tested head. Fork `dev` follows. B2 and #427 merge cleanly; #377 has a conflict in ENGINE-SPEC only, solved after Gemini's report (frozen until then). 429 and 430 still open.
 * 2026-12-30: #427 second look: weight 0 without a theta row breaks `simulate()` on the new engine and the build of imports on 0.2.0. My ruling on weight 0 withdrawn: the row is needed at every weight. With the worker; it merges `dev` 537af4df in.
+* 2026-12-30: B2: Gemini's 13 findings fixed, head 5611a1d2; the usual reviewer checks the difference, then the pull request opens.

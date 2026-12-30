@@ -20,8 +20,11 @@ Observed bins narrower than the model's now give one message,
 more tables and kinds of edit and checks the id of each targeted edit.
 
 This includes a model imported from opal 0.2.0 inputs whose parameter list has
-no `log_lf_tau` or `log_wf_tau`; the error names the parameter. Such a model did
-not build before either.
+no `log_lf_tau` or `log_wf_tau`; the error names the parameter. Unchanged, such
+an import did not build before; after an edit of its parameters it ran on the
+0.2.0 engine with theta = 1.
+
+A fleet with weight (`lambda`) 0 needs no theta row.
 
 ## Numerical impact
 
@@ -46,7 +49,9 @@ thousand edited configurations.
   unclear error: a Dirichlet or Dirichlet-multinomial fleet without its
   `length_comp_theta` or `weight_comp_theta` row, a `version` on a parameter
   without versions, a duplicated `timing` row, a length-weight value of 0 or
-  below, and a name that is not valid text in the session's encoding. Observed
+  below, and a name that is not valid text in the session's encoding. An import
+  of 0.2.0 inputs with Dirichlet compositions and no `log_lf_tau` or
+  `log_wf_tau` is refused too. Observed
   bins narrower than the model's are reported as `setup_bins_narrow` by both
   engines (#427).
 
@@ -59,6 +64,14 @@ thousand edited configurations.
   `opal_obj()`; code that only called `opal_setup()` on it now stops.
 - A duplicated catch timing row now reports `setup_duplicate` instead of
   `setup_catch_shares`, for code that catches the class.
-- Names that passed only because nothing sorted them are now refused.
+- Names that `dev` could run for a few fleets (unmarked UTF-8 in a "C" locale,
+  Windows-1252 in a UTF-8 session) are now refused. Read the file with its
+  encoding, e.g. `read.csv(fileEncoding = "Windows-1252")`, or use a UTF-8
+  session.
+- `length_weight_a` or `length_weight_b` of 0 or below is refused also where
+  weight does not enter the fit (catch in numbers with fecundity given), which
+  ran before: the reports use the weights.
+- On the 0.2.0 engine, a fleet set up with weight 0 and no theta row keeps
+  theta = 1 if `opal_update()` or `opal_grid()` later gives it a weight.
 - `setup_bins_narrow` appears for data that gave no warning before (imports
   with stored prepared compositions, and the new engine).

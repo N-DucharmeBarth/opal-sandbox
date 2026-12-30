@@ -27,11 +27,10 @@ as `tmp-427-setup-gaps`. Decisions marked *(proposed)* are for the project lead.
   call that removes it; no NA or double row is left.
 - Point 1, imports: `opal_from_legacy()` of a Dirichlet source without
   `log_lf_tau` or `log_wf_tau` writes no theta rows, and setup now refuses it,
-  naming the parameter the list lacks (decided by the orchestrator). No such
-  model built on `dev` on either engine (tried with `opakapaka` length data and
-  with weight data: "object 'log_wf_tau' not found" or "Prior name and
-  parameter index disagree" on 0.2.0, a TMB type error on the new engine), so
-  no model that ran is refused.
+  naming the parameter the list lacks (decided by the orchestrator). On `dev`
+  such an import does not build unchanged; after an edit of its parameters
+  (B0 times 1.0001, found by the review) it ran on 0.2.0 with theta = 1 and no
+  message.
 - Point 1, other writers: the verbs, `opal_config()` and the bundled
   configurations write the rows. The sandbox's SS3 converter writes 0.2.0
   lists with a full `log_lf_tau`.
@@ -56,35 +55,43 @@ as `tmp-427-setup-gaps`. Decisions marked *(proposed)* are for the project lead.
 - Article `io-yft-new-interface`: the paragraph on the engine warning now
   explains `setup_bins_narrow`.
 
+## After the review (`review.md`, `triage.md`)
+
+- Narrow bins of fleets that are not fitted: neither engine says anything.
+- Observation and catch timing rows without a target are reported as missing
+  times, not duplicates (movement rows may have no target).
+- A fleet with `lambda` 0 needs no theta row. **Still open (ruling 3):** on the
+  0.2.0 engine, `opal_update(lambdas = )` or `(data = )`, and so `opal_grid()`,
+  can raise that weight on the object with theta held at 1. The new engine
+  refuses both. Closing it needs a change in `R/opal-lifecycle.R`; the
+  orchestrator was told.
+- Messages: one call a line; the legacy preset's calls are said to estimate
+  theta from 1 without a prior; the name message says how to keep the name;
+  `version` "" is named.
+- Nits not changed: one row with both a version and no target gives two
+  problems; mixed distributions take two rounds; `log_wf_tau` in the 0.2.0
+  data list is still dropped by `opal_from_legacy()`, and "bytes" names still
+  end in a plain R error (both older); the fuzz edit `narrow_bins` meets the
+  biology-at-length check on `opakapaka` (the gap tests cover narrow bins).
+
 ## Checks
 
-- Whole suite, `NOT_CRAN=true`, one process per file, at head 227eea4: 184
-  files, 49,736 checks, one failure (`test-opal-gate.R` read a `$engine` of the
-  parameter registry as an object's), fixed in the head; that file and the two
-  message files were run again and pass. 40 skipped (extended tests).
-- Extended tests (`OPAL_EXTENDED_TESTS=true`) of the nine setup, structure,
-  fuzz, message and legacy files: all pass (run before the change to imports).
-- `R CMD check --no-manual --ignore-vignettes --no-tests` (tests are the run
-  above): 2 notes (`.renvignore`; `head`/`tail` not imported), neither from
-  this change. `quarto` not available to the check.
-- Article `io-yft-new-interface`: every chunk runs (`knitr::knit`); the HTML
-  render stopped at the sass step of this container, not run.
-- Base against branch, 7,008 configurations (8 bundled, 4,000 value edits,
-  3,000 random edits of the fuzz test; 0.2.0 for all, the new engine for a
-  third): wherever both accept, `data`, `inputs` and `engine_inputs` are
-  identical (`opal_baseline` and `wcpo_bet` needed a hash that ignores readr's
-  `spec` and `problems` attributes, and were run again). Newly refused: 60 runs
-  with a duplicated timing row, 2 with a removed theta row. (Run before imports
-  without theta were refused; the bundled imports have their theta.) Newly accepted:
-  none. Messages differ only where 0.2.0's narrow-bin warning, or nothing on
-  the new engine, became `setup_bins_narrow`.
-- Fuzz file: now edits `settings` and `partition_groups`, draws wrong options
-  and column types, has a weight-composition model and compares the ids of
-  each targeted edit; 100 to 126 s here (about 105 s before).
-- Mistakes on purpose: 19, each noticed by `test-opal-setup-gaps.R` (made
-  before the advice for theta rows was rewritten; its new tests were not
-  mutated).
-- Memory benchmark cases (base to branch): allocation +0.1% to +0.7% for
-  `opaka_setup` and `io_yft_setup`, 0 for the build cases; peak RSS within 1%.
-  Times overlap between repeated runs (`opaka_setup` 0.14 to 0.24 s for the
-  same library).
+At head 6ff3ce7 (base 2085bf64; pull request 431 not merged):
+
+- Whole suite, `NOT_CRAN=true`, one process per file: 184 files, 49,775
+  checks, no failure or error, 40 skipped (extended tests).
+- Extended tests of the eight setup, structure, fuzz and message files: pass.
+- `R CMD check --no-manual --ignore-vignettes --no-tests`: 2 notes
+  (`.renvignore`; `head`/`tail` not imported), neither from this change.
+- Base against branch, 7,008 configurations: wherever both accept, `data`,
+  `inputs` and `engine_inputs` are identical. Newly refused: 60 runs with a
+  duplicated timing row, 2 with a removed theta row. Newly accepted: none.
+- Mistakes on purpose: 29, 28 noticed by `test-opal-setup-gaps.R`. Dropping the
+  `Encoding(x) == "unknown"` condition of the name check changes nothing that
+  can be seen (text is marked as UTF-8 before it). An earlier count of 19 of
+  19 was wrong on this one. The fuzz file noticed none of the eight the review
+  found unnoticed.
+- Before the review (heads e3131fa and f90e2b1): article `io-yft-new-interface`
+  chunks run with `knitr::knit` (HTML not rendered: sass step of this
+  container); memory benchmark setup cases, allocation +0.7% at most, peak RSS
+  within 1%.

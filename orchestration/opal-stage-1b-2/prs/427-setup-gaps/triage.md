@@ -1,0 +1,15 @@
+# #427: rulings on `review.md` (head f90e2b12)
+
+| Finding | Ruling |
+| --- | --- |
+| 1 narrow bins, `use = FALSE` | Fix. The message names fitted fleets only; when the narrow bins belong to fleets that are not fitted, neither engine says anything (0.2.0's own warning is muffled there too). It still comes for direct callers of `prep_lf_data()` and `prep_wf_data()`. Compare both engines in a test |
+| 2 timing rows without a target | Fix as proposed: leave them out of the key check, one problem as on `dev` |
+| 3 `lambda = 0` without a theta row | Accept it, on both engines: theta cannot matter. Then look at every way in which the weight can become positive later without a new setup (`opal_update()`, `opal_grid()`, lambdas in the data): theta = 1 must not come in silently there. If one is open and the fix is small, stop with the same error; if not, tell me |
+| 4 imports | Error stays. Correct PR text and notes (only unedited imports did not build; edited ones ran on 0.2.0 with theta = 1); add imports to NEWS |
+| 5 `length_weight_a` of 0 where weight is not used | Stays refused: the approved issue says so, and reports use the weights. List it in the PR text under "What could go wrong" |
+| 6 names not valid in the session | Stay refused: whether such a model works depends on the number of fleets. The message says what to do (read the file with its encoding, e.g. `fileEncoding = "Windows-1252"`, or use a UTF-8 session). List it in the PR text |
+| 7 theta estimated without a prior under the legacy preset | Say so in the text, half a sentence |
+| 8 tests | A test for each of the nine unnoticed mistakes with an effect, after a run of the fuzz file on them |
+| nits | Fix those that are right; say which not |
+
+Then: whole suite on the final head, extended tests of the touched files, comparison of base and branch and the mistakes on purpose repeated (all three predate f90e2b12), `R CMD check`. If pull request 431 is merged by then, merge `upstream/dev` in first. The reviewer looks at the difference only; then Gemini.

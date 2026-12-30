@@ -17,16 +17,21 @@ as `tmp-427-setup-gaps`. Decisions marked *(proposed)* are for the project lead.
 ## Differences from the brief and behaviour changes to report
 
 - Point 1: the repair command is `weights()`, not `parameter_values()`, which
-  cannot create a missing row (`verb_no_rows`). *(proposed)*
+  cannot create a missing row (`verb_no_rows`). Agreed by the orchestrator.
+  Under the legacy preset `weights()` adds the row fixed, so the message adds
+  `parameter_values(..., estimate = TRUE)` for the same fleets. There is one
+  `weights()` call per distribution, so none is overwritten. Tested: the calls
+  for one fleet change no other row (start values, bounds, priors, estimate),
+  no likelihood value but that fleet's `origin` mark, no data and no setting.
+  A theta row with target NA is `setup_reference`, and the message gives the
+  call that removes it; no NA or double row is left.
 - Point 1, imports: `opal_from_legacy()` of a Dirichlet source without
-  `log_lf_tau` or `log_wf_tau` writes no theta rows. The brief says nothing
-  opal makes may be refused, and tests of #369 rely on such an import of weight
-  data passing with a way out printed. So `setup_dispersion_missing` is not
-  raised when the import record shows the source had no such parameter.
-  *(proposed)* For these imports theta = 1 therefore still passes setup. With
-  length data (`opakapaka`, switch 2 or 3) such an import does not build on
-  `dev` or now ("Prior name and parameter index disagree" on 0.2.0, a TMB type
-  error on the new engine): an older fault, not changed here.
+  `log_lf_tau` or `log_wf_tau` writes no theta rows, and setup now refuses it,
+  naming the parameter the list lacks (decided by the orchestrator). No such
+  model built on `dev` on either engine (tried with `opakapaka` length data and
+  with weight data: "object 'log_wf_tau' not found" or "Prior name and
+  parameter index disagree" on 0.2.0, a TMB type error on the new engine), so
+  no model that ran is refused.
 - Point 1, other writers: the verbs, `opal_config()` and the bundled
   configurations write the rows. The sandbox's SS3 converter writes 0.2.0
   lists with a full `log_lf_tau`.
@@ -37,9 +42,12 @@ as `tmp-427-setup-gaps`. Decisions marked *(proposed)* are for the project lead.
 - Point 6: imports that did not warn before now get the message (the weight
   bins of `opal_baseline`, stored prepared).
 - Existing tests edited, none skipped or loosened:
-  - `test-setup-start-messages.R`: theta rows removed by hand are now refused,
-    so those cases assert the refusal; the printed calls are tested on theta
-    fixed with the rows there, or on rows added again by `weights()`.
+  - `test-setup-start-messages.R`: theta rows removed by hand, and an import
+    without `log_wf_tau`, are now refused, so those cases assert the refusal;
+    the printed calls are tested on theta fixed with the rows there, or on rows
+    added again by `weights()`.
+  - `test-spec-369-dm-rounding.R`: its imports with weight data now give the
+    source a fixed `log_wf_tau`.
   - `test-opal-setup.R`: a rebinned case expects both messages; a #316 case
     drops its row instead of setting the target to NA (now its own problem).
   - `test-informing-checks.R`: `setup_bins_narrow` added to the expected ids.
@@ -50,12 +58,12 @@ as `tmp-427-setup-gaps`. Decisions marked *(proposed)* are for the project lead.
 
 ## Checks
 
-- Whole suite, `NOT_CRAN=true`, one process per file: 184 files, 49,698
-  checks, no failure or error, 38 skipped. The first full run showed three
-  failing files (the last three above, before their edits, and the import
-  exemption); the files touched after it were run again, the rest not.
+- Whole suite, `NOT_CRAN=true`, one process per file, at head 227eea4: 184
+  files, 49,736 checks, one failure (`test-opal-gate.R` read a `$engine` of the
+  parameter registry as an object's), fixed in the head; that file and the two
+  message files were run again and pass. 40 skipped (extended tests).
 - Extended tests (`OPAL_EXTENDED_TESTS=true`) of the nine setup, structure,
-  fuzz, message and legacy files: all pass.
+  fuzz, message and legacy files: all pass (run before the change to imports).
 - `R CMD check --no-manual --ignore-vignettes --no-tests` (tests are the run
   above): 2 notes (`.renvignore`; `head`/`tail` not imported), neither from
   this change. `quarto` not available to the check.
@@ -66,13 +74,16 @@ as `tmp-427-setup-gaps`. Decisions marked *(proposed)* are for the project lead.
   third): wherever both accept, `data`, `inputs` and `engine_inputs` are
   identical (`opal_baseline` and `wcpo_bet` needed a hash that ignores readr's
   `spec` and `problems` attributes, and were run again). Newly refused: 60 runs
-  with a duplicated timing row, 2 with a removed theta row. Newly accepted:
+  with a duplicated timing row, 2 with a removed theta row. (Run before imports
+  without theta were refused; the bundled imports have their theta.) Newly accepted:
   none. Messages differ only where 0.2.0's narrow-bin warning, or nothing on
   the new engine, became `setup_bins_narrow`.
 - Fuzz file: now edits `settings` and `partition_groups`, draws wrong options
   and column types, has a weight-composition model and compares the ids of
   each targeted edit; 100 to 126 s here (about 105 s before).
-- Mistakes on purpose: 19, each noticed by `test-opal-setup-gaps.R`.
+- Mistakes on purpose: 19, each noticed by `test-opal-setup-gaps.R` (made
+  before the advice for theta rows was rewritten; its new tests were not
+  mutated).
 - Memory benchmark cases (base to branch): allocation +0.1% to +0.7% for
   `opaka_setup` and `io_yft_setup`, 0 for the build cases; peak RSS within 1%.
   Times overlap between repeated runs (`opaka_setup` 0.14 to 0.24 s for the

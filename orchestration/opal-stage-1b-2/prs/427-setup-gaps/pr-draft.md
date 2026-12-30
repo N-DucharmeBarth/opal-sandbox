@@ -19,8 +19,9 @@ Observed bins narrower than the model's now give one message,
 `setup_bins_narrow`, on both engines, naming the fleets. The fuzz test covers
 more tables and kinds of edit and checks the id of each targeted edit.
 
-An import whose 0.2.0 source had no `log_lf_tau` or `log_wf_tau` is not
-refused for its missing theta rows.
+This includes a model imported from opal 0.2.0 inputs whose parameter list has
+no `log_lf_tau` or `log_wf_tau`; the error names the parameter. Such a model did
+not build before either.
 
 ## Numerical impact
 
@@ -51,9 +52,11 @@ thousand edited configurations.
 
 ## What could go wrong
 
-- A script that relied on theta = 1 by dropping the row now stops. Fix it with
-  the printed call, or use the multinomial.
-- An import whose source had no theta parameter still passes with theta = 1.
+- A script that relied on theta = 1 by dropping the row now stops. The printed
+  call estimates theta; to keep it at 1, add the row and set
+  `estimate = FALSE`, or use the multinomial.
+- An import without `log_lf_tau` or `log_wf_tau` now stops at setup, not at
+  `opal_obj()`; code that only called `opal_setup()` on it now stops.
 - A duplicated catch timing row now reports `setup_duplicate` instead of
   `setup_catch_shares`, for code that catches the class.
 - Names that passed only because nothing sorted them are now refused.

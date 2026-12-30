@@ -23,3 +23,14 @@ D = design and breaking review, S/N = usual review. Names, standard errors, data
 | N1, D7 start outside the bounds of `cfg` | Stays: `opal_setup()` stops clearly |
 | N2 rows that share a value get two values | Not here; `OPEN-ITEMS.md` |
 | Proposals a to c of the worker | Accepted as changed above |
+
+## Check of the fixes at b9482067: design and breaking (2026-12-30)
+
+| Finding | Ruling |
+| --- | --- |
+| A the mark on the parameter list is part of what a rebuild compares: new-engine fits stored with `dev` stop with an untrue message | **Fix, required:** the mark stays out of that comparison; a test with a list without it |
+| B the mark is lost by `[`, `c()`, `lapply()` | Stays; the help says to give the fit, not a list |
+| Cuts: `rows()` in `.opal_check_fit_config()`; the switch once decided | Yes. `.opal_init_same_rows()` stays (equal layouts stay identical to `dev`); `.opal_fit_bias()` and its twin go with #373 |
+| Nit: "has" for several fits | Fix |
+| Nit: by position no `init_from_bias_kept`; `what = "diagnostics"` stops too | Stay, as on `dev` / rightly refused |
+| Rename: `opt` and `phases` can read `.opal_former_names` | Notes for the rename |

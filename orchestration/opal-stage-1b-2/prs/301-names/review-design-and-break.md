@@ -214,3 +214,106 @@ Scripts and outputs: `/tmp/claude-0/s/001378285473/scratchpad/design-check/names
 breaking, `n4.R` default engine, `n5.R` bounds, `r1.R` to `r3.R` and `t1.R` the rename;
 `fits.rds`, `d-base.rds`, `d-head.rds`). The copy with the rename:
 `/tmp/claude-0/s/001378285473/scratchpad/design-check/src-r`.
+
+## Check of the fixes
+
+Head b9482067 against 8bee2ff3, rulings in `triage.md`. Libraries of my own: the head, and
+a copy of it with the rename. Everything was run unless marked "read". The worktree is
+unchanged.
+
+**Result: my findings are fixed. One thing that the fixes broke has to be said or changed
+(A); one gap is left in D1 (B); three nits.**
+
+### What the fixes broke
+
+**A. Every fit of the new engine stored with `dev` as it is now stops working with this
+branch.** A new-engine fit made and saved with c8b95748 and read with b9482067:
+`opal_report()`, `opal_diagnose()`, `opal_rtmb()`, `opal_data_weights()` and
+`opal_read(rebuild = TRUE)` stop with `opal_engine_inputs_changed` ("made with another
+version of opal's new engine"); `opal_check()` and `opal_estimates()` still work. With
+8bee2ff3 all of them worked on the same file. The cause is the mark of D1 (read): the
+attribute `engine` on the parameter list is part of what the object is compared with when
+it is rebuilt (`.opal_model_from_inputs()`, `R/opal-object-v7.R`). The engine itself did
+not change, so the message is not true here. Neither `notes.md` nor `pr-draft.md` says
+it. *Fix*: leave the attribute out of that comparison, or put the mark where the
+comparison does not read; if stored fits may be lost at this stage, say so in the draft.
+
+### Left open
+
+**B. D1 holds only while the list keeps its attribute.** `fit$fit$parameters`,
+`x$parameters`, the list after save and read, after `modifyList()`, and the runtime's
+`parList()` are refused with the call `init_from(cfg, fit)`. The same list after
+`[names(.)]`, `c()` or `lapply(., identity)` has lost the attribute and is placed as
+before (30.71, 27.386, 48.322, 27.386 for a fit of 30.71, 21.46, 30.447, 21.093), with
+no message. A fit stored before this branch has no mark either. Enough for the ordinary
+call; a user who edits the list first is not protected. A cheap second net: such a list
+has no element of 0.2.0's that the new engine never has, or the reverse (read: not
+looked for).
+
+### My findings
+
+| Finding | Found |
+|---|---|
+| D1 | Fixed for the list as it comes; see B |
+| D2 | Fixed: the penalty (6e-266, 1e-208) is no longer named. The same default-preset model on both engines still has `delta` `NA`, now for "length composition": the form of the constant, as ruled (S1) |
+| D3 | Fixed. Index values or samples exchanged between years: `NA`, named. Other catches (0.067), fixed `sigma_r` (12.20), bias adjustment (5.04): `delta` given, named in `other_data` and in `opal_compare_other_data`; one switch, `.opal_other_data_comparable`. Steepness: `delta`, not named, as designed. Two fits of 0.2.0 with other catches: `delta` as always, `other_data` says "catch" with `what = "objective"` |
+| D4 | Fixed: in the copy with the rename, a comparison with a stored fit stops with `opal_engine_inputs_changed` and its call, in either order of the fits |
+| D5 | Fixed: `.opal_former_names`, empty now. With `c(rdev_est = "rdev_y")` in the copy a stored fit has identical labels and values and keeps `rdev_y[...]` as `engine_name`; `init_from()` works |
+| D6 | Fixed. From a fit of 0.2.0 and from one of the new engine alike: into fleets `(b, a)`, years 2003 to 2014, fleet `a` only, fleets `(c, a, b)` and a length grid of 5 cm, every value is in the row of its name (0 wrong of 20 each), what has no row or no value is said, and the values on the other grid give the same estimates back. Into the same layout the result is identical to `dev` |
+| D9 | Fixed: `NA` for weight compositions and initial recruitment |
+| D11 | Fixed: one index value of twelve changed by 3e-6 is noticed |
+| Random effects (S3) | A fit with random deviations against the penalised one: `NA`, "random effects" |
+| `init_from_fixed` (S4) | A fixed steepness of `cfg` replaced by the fit's: said, on both paths; the three statements of the message, copied, give 0.7 back |
+
+**Default engine against `dev`**: the 21 results of before, 19 `identical()`. The two that
+differ: the error text of a wrong `what`, and `init_from()` into other years, which is
+the ruled change of D6 (by year, two messages).
+
+### The rename, with the table of old names
+
+In the copy: the table row, `.opal_former_names`, and four lines of the engine
+(`R/engine-objective.R` 175 and 177, `R/engine-walk.R` 145, `R/bias-adjustment.R` 733).
+New objects fit to the same objective (584.821035674). Still for the next pull request:
+* a name per engine in `.opal_parameter_spec`: with one column 0.2.0's setup drops the
+  deviations, its fit stops with "object 'rdev_y' not found", and its stored fits with
+  "No parameter for 0.2.0 field 'rdev_y'";
+* `.opal_bias_blocks` (`R/bias-adjustment.R:14`): the message `opal_setup_bias_adjustment`
+  is still lost on the new engine without a word;
+* a stored `opt` does not attach ("does not match the active parameter layout"), and
+  `phases = list(rdev_y = )` says "unknown parameters: rdev_y": both can read
+  `.opal_former_names`;
+* stored fits need the runtime made again in any case (the guard), so only names, start
+  values and checks survive the rename.
+
+### Cuts
+
+The fixes changed `R/` by +403 and -166 lines. What can go with no result changed (read):
+* `.opal_other_data_comparable` and its branch in `.opal_compare_objectives()` (about 6
+  lines) once the project lead has decided; until then it is the one switch asked for.
+* `init_from()` has two ways and now a third function that decides between them
+  (`.opal_init_same_rows()`, 18 lines, plus `place()` in `init_from()`). By name gives
+  the same rows wherever a fit has names, so the position path is needed only for bare
+  lists and fits without a configuration: the decision could be "has names", and
+  `.opal_init_same_rows()` go, if identity with `dev` to the last digit is given up for
+  equal layouts (I did not measure how far the two ways differ there).
+* `.opal_fit_bias()` and `.opal_named_bias()` (about 30 lines) serve the one message
+  `init_from_bias_kept`; they go with #373.
+* `rows()` inside `.opal_check_fit_config()` (9 lines) exists for the half sentence "only
+  in the order of rows"; the message without it is still right.
+
+### Nits
+
+* "'catch' (catch) and 'sig' (sigma r) has other values": "have" for several fits.
+* By position (same layout) a fit with a bias adjustment of 0.5 into a `cfg` with 1 gives
+  no `init_from_bias_kept`; by name it does. As on `dev`.
+* `opal_compare(new, stored, what = "diagnostics")` also stops at a stored fit that cannot
+  be evaluated, though it needs no term.
+
+### Not checked
+
+The last commit's two cases (a sample in a step without catch; a fit without bias rows),
+seasons and weight compositions in the term tables, the 13 new tests and the suite: the
+other reviewer's part, and not run here.
+
+Scripts: `/tmp/claude-0/s/001378285473/scratchpad/design-check/names/` (`g1.R` to `g5.R`;
+the copy with the rename is `../src-r2`).

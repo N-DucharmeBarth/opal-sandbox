@@ -15,3 +15,5 @@ User decision 2026-12-22: wave 3 wrapped up in the next few days, maintenance be
 Cut first if 1b slips: the deviation window (N1b), #314 as written. #305 leaves 1b (decision 2). Held 1b issues (deviation map, deviation window, opal_simulate(), min_age, zero cells) get dates when posted.
 
 `dates.tsv`: per-issue dates. `set-dates.sh`: milestone due dates, #305 out of 1b, Start date / Target date on project 1 (creates the fields and adds missing issues).
+
+**Changed 2026-12-22 (user):** #348 starts when PRs 372, 374 and 376 are merged and #320 when #348 is merged, whatever the dates above and in `dates.tsv` say. The handover to a new orchestrator stays after the 0.2.4 release.

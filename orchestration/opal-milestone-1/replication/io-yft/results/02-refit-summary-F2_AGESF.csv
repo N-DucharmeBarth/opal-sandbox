@@ -1,2 +1,2 @@
 fit,n_par,objective_start,objective_stored,objective_refit,objective_diff,max_gradient_refit,newton_steps,max_abs_par_diff,check_passes,check_status,positive_hessian,seconds
-F2_AGESF,319,15661.2025495255,15601.9871525636,15601.9871525636,3.63797880709171e-12,1.07299221591139e-11,2,2.4088508965292e-12,TRUE,"",TRUE,115.718
+F2_AGESF,319,15661.2025495255,15601.9871525636,15601.9871525636,3.63797880709171e-12,1.07299221591139e-11,2,2.4088508965292e-12,TRUE,"",TRUE,147.981

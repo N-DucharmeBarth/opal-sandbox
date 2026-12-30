@@ -1,0 +1,5 @@
+largest difference: multinomial / ddirmult whole / SS3 form fractions / zero cells skipped
+ 2.842171e-14 2.614797e-12 1.818989e-12 0 
+zero cells skipped on the tape: value 0  gradient 1.24345e-14 
+class seen for a slice of the marked vector in fn / simulate / oneStepPredict:
+   integer / simref / osa  simulated totals 30 30 30 30 30 residuals finite 11 of 11

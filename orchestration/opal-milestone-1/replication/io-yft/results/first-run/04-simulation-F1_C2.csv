@@ -1,0 +1,2 @@
+fit,sim_seed,composition_data_carried,objective,max_gradient,seconds,check_passes,check_status,B0_true,B0_est,B0_re,ssb_term_true,ssb_term_est,dep_term_true,dep_term_est,max_abs_re_ssb,ssb_term_re,dep_term_re
+F1_C2,20261218,TRUE,14696.1941224765,1.16610974348896e-11,85.047,TRUE,converged,4095646.39538582,3767920.83096802,-0.0800180320222502,1258096.78124498,1215700.80515804,0.307179053021364,0.322644996987824,0.180178124033537,-0.0336985013545525,0.0503483027711018

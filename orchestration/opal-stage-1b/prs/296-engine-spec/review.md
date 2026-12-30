@@ -254,3 +254,102 @@ default preset keeps the constant on the data.
 
 Not checked: the cap's tape cost, Laplace or MCMC behaviour, the swordfish B7 and albacore M3
 configurations, and any timing.
+
+# Fix check (21ced34a)
+
+Verdict: the review fixes are sound; four small wording changes (F1-F4) before the PR opens. No
+blocking finding. S19 = P1, N9 = P2 and N10 = P3 above.
+
+## Findings of the first review: 32 fixed, 1 partly, 1 not
+
+| Finding | Result | Where, or what is left |
+|---|---|---|
+| B1 cap can bind on a feasible catch | fixed | R26, R27, R49, R53, 13.2. The example (1.1, 0.55, 0.91) is right |
+| B2 constant on the observed side | fixed | R54, R32, R31, R49. New wording gap: F4 |
+| S1 weight compositions | fixed | section 6 |
+| S2 two stage messages | fixed | section 1, two rows |
+| S3 "the same model" | fixed | after the R41 table; #302 row |
+| S4 rows of the centre | fixed | R37 |
+| S5 changes without a setting | fixed | 9.2, five listed |
+| S6 events inside an owned interval | fixed | R12. New nit: F7 |
+| S7 pulses a sample covers | fixed | R18 |
+| S8 `"catch_weighted"` without catch | fixed | R18 |
+| S9 fixed deviation, legacy random effects | fixed | R35 (0, both presets), R36; mode per vector |
+| S10 record tables incomplete | fixed | 3.4, section 6, `share` in 4.2. New nit: F6 |
+| S11, S12 `get_f()`, recruitment time | fixed | R44 |
+| S13 `initial_f` with pulses | fixed | R23 |
+| S14 cap allowance | fixed | #299 row |
+| S15 tolerances | fixed | R50, #298 row |
+| S16 scope items without text | fixed | R7, section 1, 9.1, 13.2. Selectivity in fishery terms is not named, but #337 answered it |
+| S17 precedence | fixed | section 1. New: F1 |
+| S18 what cannot be imported | fixed | R48 |
+| S19 `pr-draft.md` | fixed | cap, constant and formula checks are in. New: F1 |
+| N1-N7 | fixed | R43, section 6, R26, R13, R33, section 6, 3.2 |
+| N8 length | **not** | 8,432 words, from 6,718. The growth is mostly answers to this review and the proposed marks; not worth another round |
+| N9 NaN claim in `notes.md` | fixed | all three models |
+| N10 `.Rbuildignore` | fixed | one line |
+| D1 | fixed | open in 13.2, with the project lead |
+| D2 | **partly** | open in 13.2, before #308; `"exact"` and `"interpolated"` are rejected meanwhile |
+| D3 | fixed | open in 13.2, stage 7 |
+
+## New findings
+
+Blocking: none.
+
+Should-fix:
+
+* **F1. Proposed rules that read as decided: section 1, precedence table, and `pr-draft.md`.** "These
+  sentences there are superseded" covers 5.9 (`share`, R16) and 5.2 (`config_format`, R40, R41),
+  which are only proposed; `share` is question 4 for the project lead. `pr-draft.md` says the PR
+  "also settles" `share`. Suggested: "*(proposed, #296)*" and "*(proposed, #302)*" in those two
+  rows, "superseded once the rule is agreed", and "proposes" in the draft.
+* **F2. The reverse: decided text marked proposed, R33, R35 and the first row of R49.** DESIGN 9
+  decides that the deviations are set by a map; 13.1 lists this against R34 and R35, but the map is
+  in R33, marked proposed as a whole. DESIGN 5.4 and 5.6 also state without a mark that b comes from
+  the map, is 0 for a deviation fixed at 0, follows the same rule for the initial ages, and that a
+  ramp is for penalised fits only; R35 marks all of it. Suggested: open R33 with "A map from the
+  configuration says which deviation each settlement event uses." unmarked, and put the mark before
+  the linear form, the density on z and the counting; in R35 mark only the formula `diag(M M')`,
+  the value for a deviation fixed at another value and what the new text adds; cite R33 in 13.1.
+* **F3. R53: "a factor below 1" needs a threshold (verified).** The factor falls below 1 gradually:
+  1 - factor is 2e-16 at `hbar` 0.97, 4e-12 at 0.98, 9e-8 at 0.99. Read literally, a fit that takes
+  its catch to 12 digits is reported as not taking it. Suggested: "when more than a stated share of
+  a fleet's catch is not taken (for example 1e-6)".
+* **F4. R54: the Dirichlet under the default preset.** Legacy adds the constant to the data twice
+  for the Dirichlet; default says only "both sides". Once or twice changes the objective, and R49
+  has no row for it. Suggested: "once on each side", or "as 0.2.0 on the data".
+
+Nits:
+
+* F5. R52 promises a test on every bundled model. Section 12 has every distribution (#300) and one
+  model with random deviations (#363); #309 does not say which models. Add "every bundled model".
+* F6. 3.1, 3.4: `biology` has a row per partition group, but an event and a composition record hold
+  one biology version while section 6 uses `key[g]`. One sentence: the value for each partition
+  comes from `version_index`, or the column is for one group in stage 1b.
+* F7. R12: a pulse and an owning removal at the same fraction are two events; their order is not
+  given (R10 has one removal per fraction). It can go with the stage 10 row of 13.2.
+* F8. 13.1 names no source for the unmarked parts of R23 (0.2.0's initial state) and R46 (0.2.0's
+  scope of projections; stage 1b row of DESIGN 8.1).
+* F9. #351 row: "finite and positive when it cannot" has lost its subject ("when the catch cannot
+  be taken"). R31's title lacks its full stop.
+
+## Checked
+
+* R51-R54 and the changed R26-R31, read against each other, DESIGN d080cdc8 and
+  `lead-decisions.md`: consistent, apart from the above. R26: the factor is exactly 1 up to
+  `hbar` 0.965, and the capped rate stays below 0.9993. R54: 0.2.0's integer counts with and
+  without the constant differ by 1 in 11 of 1,114 `io_yft` samples and in none of the other three
+  sets of samples (run here). R27's percentages agree with `cap-form/tape.csv`.
+* 13.1's proposed list agrees with the marks in the text, issue by issue; its decided dates agree
+  with DESIGN 9; every "section 11" in 13.2 has its question there.
+* R1-R54 are each defined once and every cited rule exists. Section references and those to
+  CONFIG-SPEC 4.2-4.4, 4.6, 5.2, 5.6, 5.7, 5.9, 5.12, 8.5, 9.5, 10 (question 9) and Appendix A
+  resolve, and the sentences called superseded are there.
+* `git diff --check` clean; merges clean with `337-followup`, `347-setup-start-messages` and
+  `design-wave-3` (d080cdc8 and efd2d07d). `test-opal-setup-catalogue.R` (12) and
+  `test-spec-338-rename.R` (99): no failures.
+* `design-wave-3` has since moved to efd2d07d, which settles the three known differences
+  (cap per event, `data.frame`, percentages) in this document's favour; marks unchanged.
+
+Not run: any fit, the cap's tape cost, Laplace or MCMC. The full R walk was not repeated; the
+pseudocode's arithmetic for one partition has not changed since 8e859753.

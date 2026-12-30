@@ -1,0 +1,4 @@
+OBS() per record : ERROR A simulation can only be assigned to once! 
+OBS() once : fn 7.935295 | simulated totals 30, 40, 1 
+residuals, multinomial records: -0.746 -0.506 -0.563  0.759 -1.014  0.217 
+residuals, Dirichlet record:    1.013  0.275 -1.464 

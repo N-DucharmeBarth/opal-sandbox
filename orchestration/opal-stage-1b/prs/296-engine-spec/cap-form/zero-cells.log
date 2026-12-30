@@ -1,0 +1,13 @@
+opakapaka | cells 1394 | zero in 0.2.0's data 0 | zero without the constant 349 
+  tape lines: 0.2.0 75401; patch on 0.2.0's data 70121 (-7.0%); patch without the constant 68532 (-9.1%)
+io_yft | cells 43446 | zero in 0.2.0's data 0 | zero without the constant 33392 
+  tape lines: 0.2.0 954475; patch on 0.2.0's data 823023 (-13.8%); patch without the constant 689296 (-27.8%)
+opal_baseline | cells 292760 | zero in 0.2.0's data 0 | zero without the constant 140840 
+  tape lines: 0.2.0 3703938; patch on 0.2.0's data 2863869 (-22.7%); patch without the constant 2498450 (-32.5%)
+
+Dirichlet-multinomial integer counts with and without the constant
+opakapaka lf | samples 82 cells 1394 | cells that differ 0 in 0 samples, by at most 0 | counts above 0 where the data are 0: 0 | zero counts 610 
+io_yft lf | samples 1114 cells 43446 | cells that differ 58 in 11 samples, by at most 1 | counts above 0 where the data are 0: 0 | zero counts 36403 
+opal_baseline lf | samples 568 cells 53960 | cells that differ 0 in 0 samples, by at most 0 | counts above 0 where the data are 0: 0 | zero counts 53642 
+opal_baseline wf | samples 1194 cells 238800 | cells that differ 0 in 0 samples, by at most 0 | counts above 0 where the data are 0: 0 | zero counts 237976 
+io_yft samples that differ: 11 | largest spread of the remainders of their differing cells 8.9e-16 | of these, samples that also differ after the constant is subtracted and added again: 0 

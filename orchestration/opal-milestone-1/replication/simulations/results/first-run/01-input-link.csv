@@ -1,0 +1,3 @@
+"study","identical","all_equal_tol0","n_differences","first_difference","contract_check"
+"timing",FALSE,FALSE,4,"Component “truth”: Component “log_B0”: Mean relative difference: 1.958363e-09","pass"
+"selectivity",TRUE,TRUE,0,"","pass"

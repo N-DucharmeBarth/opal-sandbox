@@ -1,0 +1,53 @@
+There were 50 or more warnings (use warnings() to see the first 50)
+dirichlet_multinomial residuals 689 off by >0.01 in probability, now 12 before 12 
+   before
+now    
+    689
+     g                     d sd    theta    lo    hi    nl    nh    ol    oh nr
+10   2 dirichlet_multinomial  6    0.227 0.000 0.464 0.000 0.452 0.000 0.452   
+52   7 dirichlet_multinomial  6    0.668 0.000 0.704 0.000 0.728 0.000 0.728   
+57   7 dirichlet_multinomial  6    0.668 0.307 0.309 0.296 0.298 0.296 0.298   
+66   9 dirichlet_multinomial  6   30.783 0.000 0.397 0.000 0.384 0.000 0.384   
+154 19 dirichlet_multinomial  6    0.230 0.000 0.679 0.000 0.663 0.000 0.663   
+197 24 dirichlet_multinomial  6    0.104 0.280 0.284 0.263 0.266 0.263 0.266   
+212 26 dirichlet_multinomial  6    0.832 0.000 0.781 0.000 0.804 0.000 0.804   
+221 27 dirichlet_multinomial  6  691.122 0.582 0.585 0.571 0.574 0.571 0.574   
+479 56 dirichlet_multinomial  6  167.576 0.000 0.610 0.000 0.621 0.000 0.621   
+511 60 dirichlet_multinomial  3 6730.234 0.000 0.794 0.000 0.805 0.000 0.805   
+630 74 dirichlet_multinomial  6    0.192 0.000 0.827 0.000 0.845 0.000 0.845   
+685 80 dirichlet_multinomial  6    2.415 0.170 1.000 0.199 1.000 0.199 1.000   
+    or
+10    
+52    
+57    
+66    
+154   
+197   
+212   
+221   
+479   
+511   
+630   
+685   
+[1] g     sd    theta hi    nh    oh   
+<0 rows> (or 0-length row.names)
+s now 33.247 before 34.48 
+
+== dirichlet, the first 60 models (stopped)
+models 60 residuals 540 
+shown and off by > .01 in probability: now 1 before 1 
+                                          before
+now                                           
+                                           531
+  could not be calculated: an extreme outl   0
+                                          before
+now                                        could not be calculated: an extreme outl
+                                                                                  0
+  could not be calculated: an extreme outl                                        9
+[1] g     sd    theta lo    nl    ol    nr    or    ex   
+<0 rows> (or 0-length row.names)
+largest change of a value shown in both 2.2737e-06 
+     g sd    theta        lo        nl        ol
+100 12  6 3.689531 0.4157471 0.4259922 0.4259922
+s 337.738 330.559 
+[1] 11.585 11.625 13.762 13.819 15.094 17.101

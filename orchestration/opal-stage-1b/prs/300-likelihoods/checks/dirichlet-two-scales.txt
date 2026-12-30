@@ -1,0 +1,102 @@
+There were 50 or more warnings (use warnings() to see the first 50)
+== ordinary 700 values
+wrong shown, once: 0  now: 0  smallest shown, once: Inf 
+blank, once: 10  now: 11 
+seconds, once: 589.905  now: 850.512 
+          state
+exact      as before right, now blank
+  [0,1]          431                0
+  (1,2]          199                1
+  (2,3]           50                0
+  (3,5]           14                0
+  (5,7]            5                0
+  (7,8]            0                0
+  (8,9]            0                0
+  (9,10]           0                0
+  (10,15]          0                0
+  (15,Inf]         0                0
+reason
+an extreme outlier: its size could not be determined 
+                                                   1 
+            sd  theta     p1  exact   once now blank1
+elapsed337 0.3 797090 0.8214 -1.091 -1.091  NA  FALSE
+                                                         reason   t1    t2
+elapsed337 an extreme outlier: its size could not be determined 1.09 2.392
+There were 50 or more warnings (use warnings() to see the first 50)
+== aimed 524 values
+wrong shown, once: 119  now: 0  smallest shown, once: 2.769461 
+blank, once: 101  now: 283 
+seconds, once: 715.876  now: 1297.679 
+          state
+exact      as before right, now blank wrong, now blank
+  [0,1]            0                0                0
+  (1,2]            0                0                0
+  (2,3]            1                0                0
+  (3,5]           54                2                0
+  (5,7]          112               11                0
+  (7,8]           62                4                0
+  (8,9]           40                8                0
+  (9,10]          17                9                5
+  (10,15]         53               24               74
+  (15,Inf]         3                5               40
+reason
+an extreme outlier: its size could not be determined 
+                                                 182 
+              sd   theta      p1  exact   once now blank1
+elapsed87  4.285   22384 0.03507 -4.674 -4.677  NA  FALSE
+elapsed50  4.693 1090814 0.07654  4.701  4.702  NA  FALSE
+elapsed229 4.491  389245 0.01302 -5.171 -5.174  NA  FALSE
+elapsed176 4.363    2608 0.76732 -5.508 -5.511  NA  FALSE
+elapsed385 2.814  370098 0.63314 -5.527 -5.527  NA  FALSE
+elapsed246 3.993    8984 0.52322 -5.696 -5.698  NA  FALSE
+elapsed153 2.754 1021762 0.11009 -6.074 -6.076  NA  FALSE
+elapsed450 3.716    8615 0.43254 -6.086 -6.088  NA  FALSE
+                                                         reason    t1    t2
+elapsed87  an extreme outlier: its size could not be determined 1.122 1.438
+elapsed50  an extreme outlier: its size could not be determined 1.065 1.572
+elapsed229 an extreme outlier: its size could not be determined 1.587 1.823
+elapsed176 an extreme outlier: its size could not be determined 2.188 5.897
+elapsed385 an extreme outlier: its size could not be determined 1.259 2.323
+elapsed246 an extreme outlier: its size could not be determined 1.178 1.824
+elapsed153 an extreme outlier: its size could not be determined 4.544 7.010
+elapsed450 an extreme outlier: its size could not be determined 0.824 1.106
+There were 50 or more warnings (use warnings() to see the first 50)
+== extreme 950 values
+wrong shown, once: 36  now: 1  smallest shown, once: 4.366719 
+blank, once: 59  now: 120 
+seconds, once: 714.659  now: 1145.524 
+          state
+exact      as before right, now blank wrong, now blank
+  [0,1]          275                0                0
+  (1,2]          114                0                0
+  (2,3]          123                1                0
+  (3,5]           87                1                0
+  (5,7]           82                1                0
+  (7,8]           14                0                0
+  (8,9]           12                0                0
+  (9,10]          17                1                0
+  (10,15]         67                4                6
+  (15,Inf]        98               18               29
+reason
+an extreme outlier: its size could not be determined 
+                                                  61 
+            sd theta    p1   exact    once now blank1
+elapsed891 1.5 1e+06 3e-01   2.352   2.352  NA  FALSE
+elapsed650 0.5 1e+06 3e-01  -4.991  -4.991  NA  FALSE
+elapsed859 1.5 5e+04 3e-01   6.524   6.524  NA  FALSE
+elapsed819 1.5 5e+03 3e-01  -9.530  -9.531  NA  FALSE
+elapsed939 1.5 1e+08 1e-04 -10.829  -4.367  NA  FALSE
+elapsed895 1.5 1e+06 1e-02 -10.837  -4.389  NA  FALSE
+elapsed693 0.5 1e+08 1e-02 -11.114 -11.114  NA  FALSE
+elapsed851 1.5 5e+04 3e-01 -11.467  -4.652  NA  FALSE
+                                                         reason    t1    t2
+elapsed891 an extreme outlier: its size could not be determined 0.957 1.195
+elapsed650 an extreme outlier: its size could not be determined 1.596 8.104
+elapsed859 an extreme outlier: its size could not be determined 0.619 1.173
+elapsed819 an extreme outlier: its size could not be determined 0.945 1.115
+elapsed939 an extreme outlier: its size could not be determined 0.571 2.249
+elapsed895 an extreme outlier: its size could not be determined 0.227 1.144
+elapsed693 an extreme outlier: its size could not be determined 2.030 2.870
+elapsed851 an extreme outlier: its size could not be determined 0.386 0.784
+            sd theta    p1 exact  once   now blank1 reason    t1    t2
+elapsed817 1.5   500 1e-04 16.84 25.14 25.14  FALSE        1.389 2.703

@@ -1,0 +1,3 @@
+#!/bin/bash
+export PATH=/opt/renv46/bin:$PATH LANG=C.UTF-8 LC_ALL=C.UTF-8 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NOT_CRAN=true OPAL_EXTENDED_TESTS=true
+cd $1; Rscript --no-init-file -e "devtools::load_all('.',quiet=TRUE); R<-testthat::test_file('tests/testthat/$2',reporter='silent',load_package='none',env=new.env(parent=asNamespace('opal'))); r<-as.data.frame(R); cat('FILE $2 pass',sum(r\$passed),'fail',sum(r\$failed),'err',sum(r\$error),'skip',sum(r\$skipped),'warn',sum(r\$warning),'\n'); for(t in R) for(x in t\$results) if(inherits(x,'expectation_warning')) cat('WARN $2 ::',t\$test,'::',substr(gsub('\n',' ',conditionMessage(x)),1,160),'\n')" 2>&1 | grep -E "^(FILE|WARN)" || echo "FILE $2 NORESULT"

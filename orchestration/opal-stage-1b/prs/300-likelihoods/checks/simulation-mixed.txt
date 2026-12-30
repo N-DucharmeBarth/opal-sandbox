@@ -1,0 +1,4 @@
+whole fish: TRUE ; smallest and largest totals for n = 10, 7, 4: 10 10 7 7 4 4 
+SD of the simulated deviations (0.6): 0.608 0.6 0.6 
+correlation of deviation 1 with bin 2 of sample 1: 0.66 
+residuals in a mixed vector: largest error in probability 0.0012 

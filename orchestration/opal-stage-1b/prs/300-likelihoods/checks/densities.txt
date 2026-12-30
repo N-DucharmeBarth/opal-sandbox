@@ -1,0 +1,17 @@
+largest difference from ddirmult(), theta 0.01 to e^9: 2.216893e-12 
+the same when p sums to 1 + 1e-8: 9.994477e-08 
+multinomial -2.93452 and DM at theta 1e4, 1e6, 1e8: -2.93502 -2.934525 -2.93452 
+sum over all samples of 3 fish: multinomial 1  DM 1 
+n = 0.5 : integral of the two-bin multinomial over real counts 0.3587586 
+n = 2.5 : integral of the two-bin multinomial over real counts 0.8101885 
+n = 10.5 : integral of the two-bin multinomial over real counts 0.9923385 
+n = 1000 : lgamma(n + 1) times machine precision 1.312756e-12 
+n = 1e+05 : lgamma(n + 1) times machine precision 2.334353e-10 
+n = 1e+07 : lgamma(n + 1) times machine precision 3.356892e-08 
+DM of (0.4, 2) on the tape at a small p of bin 1: value, gradient (log p, log theta)
+log p   -10, log theta -9: 17.90151 | -0.9999092 -0.9999716 
+log p   -10, log theta  9: 3.780036 | -0.6517248 -0.2519291 
+log p  -300, log theta -9: 307.9014 | -1 -0.9999716 
+log p  -300, log theta  9: 293.2846 | -1 -0.6000839 
+log p  -700, log theta -9: 707.9014 | NaN NaN 
+log p  -700, log theta  9: 693.2846 | -1 -0.6000839 

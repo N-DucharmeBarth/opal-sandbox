@@ -1,0 +1,32 @@
+Truth: mean 10, SD 1.500, theta 10.0. Means over 60 data sets (standard error of theta)
+
+empty tails (20 bins), a = 1e-08: smallest concentration n theta p = 2e-05; drawn cells raised to the smallest double: 21.4%
+  before    mean 10.000  SD 1.517  theta  18.41 (0.17)
+  again     mean 10.000  SD 1.515  theta  18.69 (0.14)
+  as_drawn  mean 10.000  SD 1.504  theta  14.23 (0.10)
+
+empty tails (20 bins), a = 0.001: smallest concentration n theta p = 2; drawn cells raised to the smallest double: 0.0%
+  before    mean  9.999  SD 1.499  theta  22.70 (0.17)
+  again     mean 10.001  SD 1.529  theta   9.04 (0.05)
+  as_drawn  mean 10.001  SD 1.501  theta   9.99 (0.06)
+
+tails pooled (7 bins), a = 1e-08: smallest concentration n theta p = 96; drawn cells raised to the smallest double: 0.0%
+  before    mean  9.999  SD 1.500  theta  10.35 (0.12)
+  again     mean  9.999  SD 1.500  theta  10.21 (0.13)
+  as_drawn  mean  9.999  SD 1.500  theta  10.21 (0.13)
+
+tails pooled (7 bins), a = 0.001: smallest concentration n theta p = 97; drawn cells raised to the smallest double: 0.0%
+  before    mean 10.001  SD 1.499  theta  10.43 (0.09)
+  again     mean 10.000  SD 1.506  theta  10.39 (0.12)
+  as_drawn  mean 10.000  SD 1.500  theta  10.20 (0.11)
+
+When is theta recovered? Empty tails, rule as_drawn, by the concentration of an empty bin (n theta a):
+  0.0001: raised cells  20.3%  as_drawn theta  14.22 (0.11) SD 1.500 | before theta  20.11 SD 1.510 | again theta  19.75 SD 1.511
+  0.0005: raised cells  15.2%  as_drawn theta  13.39 (0.09) SD 1.496 | before theta  20.61 SD 1.506 | again theta  21.36 SD 1.504
+   0.001: raised cells  10.7%  as_drawn theta  12.21 (0.08) SD 1.496 | before theta  21.39 SD 1.503 | again theta  21.61 SD 1.503
+   0.002: raised cells   5.4%  as_drawn theta  10.95 (0.08) SD 1.498 | before theta  21.20 SD 1.502 | again theta  21.86 SD 1.502
+   0.005: raised cells   0.7%  as_drawn theta  10.14 (0.07) SD 1.500 | before theta  22.28 SD 1.500 | again theta  21.95 SD 1.501
+    0.01: raised cells   0.0%  as_drawn theta  10.02 (0.08) SD 1.500 | before theta  22.49 SD 1.500 | again theta  22.15 SD 1.500
+    0.02: raised cells   0.0%  as_drawn theta   9.99 (0.08) SD 1.500 | before theta  22.36 SD 1.499 | again theta  21.64 SD 1.500
+     0.1: raised cells   0.0%  as_drawn theta  10.06 (0.05) SD 1.499 | before theta  21.31 SD 1.498 | again theta  19.93 SD 1.500
+       1: raised cells   0.0%  as_drawn theta  10.06 (0.08) SD 1.500 | before theta  21.23 SD 1.499 | again theta  12.42 SD 1.515

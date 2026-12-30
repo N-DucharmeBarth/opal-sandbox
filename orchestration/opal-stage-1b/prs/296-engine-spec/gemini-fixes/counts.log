@@ -1,0 +1,5 @@
+opakapaka      lf    82 samples | residuals: counts differ in 48 (59%), total differs in 47, largest change of a total 3 of 218 | simulation: n differs in 44 (54%), by at most 1; n rounds to 0 in 0
+io_yft         lf  1114 samples | residuals: counts differ in 809 (73%), total differs in 808, largest change of a total 8 of 17 | simulation: n differs in 430 (39%), by at most 1; n rounds to 0 in 0
+opal_baseline  lf   568 samples | residuals: counts differ in 191 (34%), total differs in 191, largest change of a total 4 of 4 | simulation: n differs in 120 (21%), by at most 1; n rounds to 0 in 375
+opal_baseline  wf  1194 samples | residuals: counts differ in 518 (43%), total differs in 518, largest change of a total 6 of 6 | simulation: n differs in 329 (28%), by at most 1; n rounds to 0 in 676
+opal today, Opakapaka: sample 1 has n = 34.99997 and simulate() draws 34 fish

@@ -85,6 +85,9 @@ index:
   keep_ss3_fleets: [23]
   normalise:    mean1
   month_labels: [1]
+  # An SS3 "year" is a quarter (3 calendar months), so month 1 of it is
+  # calendar month 1, 4, 7 or 10, which is what opal reads.
+  step_months: 3
   keep_negative_fleets: false
   add_survey_var_adjust: true
 

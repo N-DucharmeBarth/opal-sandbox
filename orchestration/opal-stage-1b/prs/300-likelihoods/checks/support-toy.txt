@@ -1,0 +1,10 @@
+no failure: walk, support, reversed 0.5648439 0.5648463 0.5648463 integration 0.5648412 
+failure at 10 walk NaN support NaN reversed NaN 
+failure at 9 walk 0.3681875 support NaN reversed NaN 
+failure at 11 walk 0.820114 support NaN reversed NaN 
+failure at 5 walk 0.551457 support NaN reversed NaN 
+failure at 15 walk 0.582223 support NaN reversed NaN 
+failure at 0 walk 0.5648506 support NaN reversed NaN 
+failure at 20 walk 0.5648375 support NaN reversed NaN 
+shapes with a dip: 101 of 720 | largest a + b among them 2 | largest min(a,b), max(a,b) 1 1 
+shapes 0.01, 300 fish: P(0) 0.4696831 P(100) 7.388928e-05 P(300) 0.4696831 

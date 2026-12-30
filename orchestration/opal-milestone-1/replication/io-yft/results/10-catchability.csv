@@ -1,0 +1,5 @@
+index,fishery,rows,log_q_centred,centre,q,index_name,fishery_name
+1,17,44,-0.0128572,11.5151,9.85053e-06,index_1,fleet_17
+2,18,44,-0.0206696,11.5125,9.79986e-06,index_2,fleet_18
+3,19,44,0.0210999,11.5178,1.01639e-05,index_3,fleet_19
+4,20,44,0.00907001,11.5122,1.00985e-05,index_4,fleet_20

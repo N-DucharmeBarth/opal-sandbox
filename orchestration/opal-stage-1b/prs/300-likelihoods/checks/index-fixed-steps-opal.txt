@@ -1,0 +1,93 @@
+sigma_R 1 sd 0.05 ages 1 1 seed 1 | blank 2 | max |now-Laplace| 0.009 | 22 secs 
+sigma_R 1 sd 0.05 ages 1 1 seed 2 | blank 0 | max |now-Laplace| 0.042 | 43 secs 
+sigma_R 1 sd 0.05 ages 1 1 seed 3 | blank 0 | max |now-Laplace| 0.006 | 59 secs 
+sigma_R 1 sd 0.05 ages 1 1 seed 4 | blank 1 | max |now-Laplace| 0.004 | 1 mins 
+sigma_R 1 sd 0.05 ages 1 5 seed 1 | blank 0 | max |now-Laplace| 0.001 | 1 mins 
+sigma_R 1 sd 0.05 ages 1 5 seed 2 | blank 0 | max |now-Laplace| 0.002 | 2 mins 
+sigma_R 1 sd 0.05 ages 1 5 seed 3 | blank 0 | max |now-Laplace| 0 | 2 mins 
+sigma_R 1 sd 0.05 ages 1 5 seed 4 | blank 0 | max |now-Laplace| 0.076 | 2 mins 
+sigma_R 1 sd 0.1 ages 1 1 seed 1 | blank 3 | max |now-Laplace| 0.004 | 2 mins 
+sigma_R 1 sd 0.1 ages 1 1 seed 2 | blank 1 | max |now-Laplace| 0.034 | 2 mins 
+sigma_R 1 sd 0.1 ages 1 1 seed 3 | blank 1 | max |now-Laplace| 0.002 | 3 mins 
+sigma_R 1 sd 0.1 ages 1 1 seed 4 | blank 0 | max |now-Laplace| 0.006 | 3 mins 
+sigma_R 1 sd 0.1 ages 1 5 seed 1 | blank 0 | max |now-Laplace| 0.001 | 3 mins 
+sigma_R 1 sd 0.1 ages 1 5 seed 2 | blank 0 | max |now-Laplace| 0.002 | 3 mins 
+sigma_R 1 sd 0.1 ages 1 5 seed 3 | blank 0 | max |now-Laplace| 0.001 | 3 mins 
+sigma_R 1 sd 0.1 ages 1 5 seed 4 | blank 0 | max |now-Laplace| 0.008 | 3 mins 
+sigma_R 1 sd 0.3 ages 1 1 seed 1 | blank 0 | max |now-Laplace| 0.01 | 3 mins 
+sigma_R 1 sd 0.3 ages 1 1 seed 2 | blank 0 | max |now-Laplace| 0.01 | 3 mins 
+sigma_R 1 sd 0.3 ages 1 1 seed 3 | blank 0 | max |now-Laplace| 0.003 | 3 mins 
+sigma_R 1 sd 0.3 ages 1 1 seed 4 | blank 0 | max |now-Laplace| 0.009 | 4 mins 
+sigma_R 1 sd 0.3 ages 1 5 seed 1 | blank 0 | max |now-Laplace| 0.039 | 4 mins 
+sigma_R 1 sd 0.3 ages 1 5 seed 2 | blank 0 | max |now-Laplace| 0.005 | 4 mins 
+sigma_R 1 sd 0.3 ages 1 5 seed 3 | blank 0 | max |now-Laplace| 0.005 | 4 mins 
+sigma_R 1 sd 0.3 ages 1 5 seed 4 | blank 0 | max |now-Laplace| 0.022 | 4 mins 
+sigma_R 0.6 sd 0.05 ages 1 1 seed 1 | blank 0 | max |now-Laplace| 0 | 4 mins 
+sigma_R 0.6 sd 0.05 ages 1 1 seed 2 | blank 0 | max |now-Laplace| 0.002 | 4 mins 
+sigma_R 0.6 sd 0.05 ages 1 1 seed 3 | blank 0 | max |now-Laplace| 0 | 4 mins 
+sigma_R 0.6 sd 0.05 ages 1 1 seed 4 | blank 0 | max |now-Laplace| 0.005 | 5 mins 
+sigma_R 0.6 sd 0.05 ages 1 5 seed 1 | blank 0 | max |now-Laplace| 0 | 5 mins 
+sigma_R 0.6 sd 0.05 ages 1 5 seed 2 | blank 0 | max |now-Laplace| 0 | 5 mins 
+sigma_R 0.6 sd 0.05 ages 1 5 seed 3 | blank 0 | max |now-Laplace| 0 | 5 mins 
+sigma_R 0.6 sd 0.05 ages 1 5 seed 4 | blank 0 | max |now-Laplace| 0 | 5 mins 
+sigma_R 0.6 sd 0.1 ages 1 1 seed 1 | blank 0 | max |now-Laplace| 0 | 5 mins 
+sigma_R 0.6 sd 0.1 ages 1 1 seed 2 | blank 0 | max |now-Laplace| 0 | 5 mins 
+sigma_R 0.6 sd 0.1 ages 1 1 seed 3 | blank 0 | max |now-Laplace| 0 | 5 mins 
+sigma_R 0.6 sd 0.1 ages 1 1 seed 4 | blank 0 | max |now-Laplace| 0 | 6 mins 
+sigma_R 0.6 sd 0.1 ages 1 5 seed 1 | blank 0 | max |now-Laplace| 0.001 | 6 mins 
+sigma_R 0.6 sd 0.1 ages 1 5 seed 2 | blank 0 | max |now-Laplace| 0 | 6 mins 
+sigma_R 0.6 sd 0.1 ages 1 5 seed 3 | blank 0 | max |now-Laplace| 0 | 6 mins 
+sigma_R 0.6 sd 0.1 ages 1 5 seed 4 | blank 0 | max |now-Laplace| 0.001 | 6 mins 
+sigma_R 0.6 sd 0.3 ages 1 1 seed 1 | blank 0 | max |now-Laplace| 0 | 6 mins 
+sigma_R 0.6 sd 0.3 ages 1 1 seed 2 | blank 0 | max |now-Laplace| 0 | 6 mins 
+sigma_R 0.6 sd 0.3 ages 1 1 seed 3 | blank 0 | max |now-Laplace| 0 | 6 mins 
+sigma_R 0.6 sd 0.3 ages 1 1 seed 4 | blank 0 | max |now-Laplace| 0 | 6 mins 
+sigma_R 0.6 sd 0.3 ages 1 5 seed 1 | blank 0 | max |now-Laplace| 0.001 | 6 mins 
+sigma_R 0.6 sd 0.3 ages 1 5 seed 2 | blank 0 | max |now-Laplace| 0.001 | 6 mins 
+sigma_R 0.6 sd 0.3 ages 1 5 seed 3 | blank 0 | max |now-Laplace| 0 | 6 mins 
+sigma_R 0.6 sd 0.3 ages 1 5 seed 4 | blank 0 | max |now-Laplace| 0 | 6 mins 
+   sigma   sd ages blank ordinary over.02 over.1
+1    0.6 0.05    1     0        0       0      0
+2    1.0 0.05    1     3        3       3      0
+3    0.6 0.10    1     0        0       0      0
+4    1.0 0.10    1     5        5       3      0
+5    0.6 0.30    1     0        0       0      0
+6    1.0 0.30    1     0        0       0      0
+7    0.6 0.05    5     0        0       0      0
+8    1.0 0.05    5     0        0       2      0
+9    0.6 0.10    5     0        0       0      0
+10   1.0 0.10    5     0        0       0      0
+11   0.6 0.30    5     0        0       0      0
+12   1.0 0.30    5     0        0       2      0
+
+                                                                                 
+                                                                             568 
+             could not be calculated: it depends on the steps of the calculation 
+                                                                               4 
+could not be calculated: the model has no finite value at a possible observation 
+                                                                               4 
+    sigma   sd ages seed k     now reason laplace       e
+88      1 0.05    5    4 4 -0.8047        -0.8811 0.07637
+87      1 0.05    5    4 3 -1.3620        -1.4170 0.05504
+16      1 0.05    1    2 4  1.2292         1.1875 0.04173
+243     1 0.30    5    1 3  1.5268         1.5654 0.03857
+116     1 0.10    1    2 8 -0.9154        -0.9491 0.03374
+111     1 0.10    1    2 3 -0.4807        -0.4518 0.02886
+13      1 0.05    1    2 1  0.3755         0.3473 0.02818
+21      1 0.05    1    2 9 -1.2323        -1.2585 0.02616
+117     1 0.10    1    2 9 -1.1634        -1.1879 0.02452
+281     1 0.30    5    4 5  0.6027         0.5811 0.02167
+19      1 0.05    1    2 7 -1.2269        -1.2098 0.01713
+242     1 0.30    5    1 2 -2.3663        -2.3558 0.01052
+213     1 0.30    1    2 9 -0.7547        -0.7650 0.01032
+193     1 0.30    1    1 1 -0.0325        -0.0426 0.01012
+5       1 0.05    1    1 5  1.2884         1.2975 0.00914
+    sigma   sd ages seed k now                                                                           reason laplace  e
+1       1 0.05    1    1 1  NA              could not be calculated: it depends on the steps of the calculation   0.611 NA
+3       1 0.05    1    1 3  NA could not be calculated: the model has no finite value at a possible observation   0.243 NA
+41      1 0.05    1    4 5  NA could not be calculated: the model has no finite value at a possible observation  -0.235 NA
+97      1 0.10    1    1 1  NA              could not be calculated: it depends on the steps of the calculation   0.587 NA
+99      1 0.10    1    1 3  NA could not be calculated: the model has no finite value at a possible observation   0.360 NA
+102     1 0.10    1    1 6  NA could not be calculated: the model has no finite value at a possible observation   0.641 NA
+109     1 0.10    1    2 1  NA              could not be calculated: it depends on the steps of the calculation   0.378 NA
+121     1 0.10    1    3 1  NA              could not be calculated: it depends on the steps of the calculation   1.478 NA

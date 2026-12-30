@@ -81,7 +81,7 @@ The function tests call. `current` is a record, or a function without arguments 
 |---|---|
 | Library usable | Live comparison at `tolerance`; no skip |
 | On CRAN (`NOT_CRAN` not true, not interactive) | Skip, nothing evaluated: `Not compared with opal 0.2.1 (<what>): on CRAN.` |
-| No library, stored values exist | Compare with them at `max(tolerance, reference_tolerance())` (1e-6), **then** skip: `Not compared with opal 0.2.1 itself (<what>): <reason> Compared with stored 0.2.1 values only (relative tolerance 1e-06).` |
+| No library, stored values exist | Compare with them at `max(tolerance, reference_stored_tolerance())` (1e-6), **then** skip: `Not compared with opal 0.2.1 itself (<what>): <reason> Compared with stored 0.2.1 values only (relative tolerance 1e-06).` |
 | No library, no stored values | Skip: `Not compared with opal 0.2.1 (<what>): <reason>` |
 | `quantities` not stored (e.g. `"all"`) | As stored, for the stored ones; adds ` Not compared: <names>.` (`"all"`: ` Not compared: the rest of the report.`) |
 | Heavy model without `OPAL_EXTENDED_TESTS=true` | Skip: `Not compared with opal 0.2.1 (<what>): set OPAL_EXTENDED_TESTS=true to run this model.` |
@@ -144,9 +144,9 @@ Name their files `test-reference-<topic>.R`, so the CI filter finds them.
 | Issue | Call |
 |---|---|
 | #298 | `reference_inputs(model)` as the 0.2.0 list |
-| #299, #300 | `expect_matches_reference(function() reference_record(new_obj, points, read = <their reader>), model = ...)`; #299 without likelihoods passes a subset of `quantities` |
+| #299, #300 | `expect_matches_reference(function() reference_record(new_obj, read = <their reader>, par_names = <0.2.1's names>, index = <positions>), model = ...)`. `index` gives, for each parameter of 0.2.1, its position in `new_obj$par`; both are left out when names and order are 0.2.1's. Points, `par` and `gradient` are then in 0.2.1's order. The reader returns the names of section 4 it can give, with 0.2.1's order of dimensions (only values and lengths are compared), and `quantities` names those; `"all"` is for the 0.2.0 engine's report. #299 without likelihoods has no comparable objective, so it leaves `objective` and `gradient` out |
 | #308 | `expect_matches_reference(..., inputs = <two-season or sel_fa_external list>)`; live only |
-| #309-#312 | `reference_run(function(inputs) ..., list(reference_inputs(model)))` for projections, simulation, residuals, MSY. They set the seed inside `fun`, compare themselves, and must skip when `is.na(reference_library())` |
+| #309-#312 | `reference_run(function(inputs) ..., list(reference_inputs(model)))` for projections, simulation, residuals, MSY. They set the seed inside `fun`, compare themselves, and call `skip_if_no_reference()` first |
 
 After #309 removes `opal_model()`, `reference_objective()` still works in the child; only the current-engine tests change, to the new builder.
 
@@ -168,3 +168,34 @@ Accepted as written, with every default of section 10 (1 to 7). In addition:
 * The CI job failing when the library cannot be built departs from the text of #307 (skip). `pr-draft.md` says so and why; the skip remains for local runs.
 * `reference_record()` keeps `objective` and `gradient` first and evaluates `read()` at the same parameters; a test covers a `read` that is called after another point was evaluated.
 * `notes.md` gives the measured time the tests add to `test-coverage.yaml` (`OPAL_EXTENDED_TESTS` is true there, without the library). If it is more than 3 minutes, leave the heavy current-engine tests out of that job and say how.
+
+## 12. Changes in phase 2
+
+No message text or skip of sections 2 and 3 changed, and the only signature that did is `reference_record()`, which gained two arguments after the review. Behaviour the design left open or did not foresee:
+
+* **`reference_run()` without a library** is an error: `The opal 0.2.1 reference library is not available: <reason>`. The environment of `fun` is dropped, since sending a test's environment would load the current opal in the child.
+* **Nothing requested is stored** (all the named quantities, or `points` other than the stored ones): the "no library, no stored values" skip, and the model is not built.
+* **`par` at tolerance > 0** may differ by 1e-12 relative, because stored parameters come from another platform. At tolerance 0 it must be identical.
+* **Input hash** is taken on a normalised copy (`design-clarifications.md`, point 7), with numbers rounded to 10 significant digits because some inputs are computed with `log()` and `exp()`.
+* **Changed stored inputs** (question 6) are a test failure, not an R error, and nothing is compared.
+* **Order of checks:** CRAN skip, library errors, heavy-model skip, comparison.
+* **Argument errors** come from one checker, `benchmark_check_arg()`: `` `<argument>` must be <what>. ``, for every argument a test author gives (`test-reconciliation.md`, finding 1). They come before the CRAN skip and the library checks.
+* **Threads:** `reference_run()` gives the child the caller's `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS`, unset ones included; `benchmark_child_process()` keeps one thread for the benchmarks. Section 5's "any difference comes from opal" needs this: with one thread in the child and four in the caller, the gradient of Opakapaka with `rdev_y` random differs by 3.7e-13.
+* **Other added errors:** an unknown `model`; a `tolerance` that is negative or names a quantity not compared; a `read()` that returns `objective` or `gradient`; an install into a folder that holds another opal.
+* **Coverage job** (section 11): `test-reference-0.2.1.R` skips the three heavy models when covr runs the tests (`R_COVR=true`): `Not compared with opal 0.2.1 (<what>): left out of the coverage run; the reference job runs it.` The harness itself does not look at `R_COVR`. It was measured at about 2 minutes, under the 3-minute limit of section 11 (`notes.md`).
+
+After the review (`review.md`):
+
+* **A point where 0.2.1's own objective or gradient is not finite fails** (S1), live or stored, at any tolerance, with the note `reference not finite`. If `quantities` leaves the objective out and it is not finite, `reference_compare()` adds a failing `objective` row. Other quantities keep the NaN rule of clarification 3.
+* **`reference_record(obj, points, read, par_names = names(obj$par), index = seq_along(obj$par))`** (S4); see section 9. An `index` that is not a permutation, or `par_names` or a point of another length, is an error naming the argument.
+* **CI fails on any skipped test** (S2). testthat's results leave out a `skip()` outside `test_that()`, so a harness test forbids those in `test-reference-*.R`.
+* **A test searches the test files** for calls of the harness outside `test-reference-*.R` (N5).
+* **An empty comparison** is a failure, `nothing was compared` (N2).
+* **The install script** loads the library in a child and, if that fails, says to delete the folder (N1).
+
+After the Gemini review (`gemini-triage.md`):
+
+* **`OPAL_REFERENCE_TOL`** is read by `reference_stored_tolerance()`: empty means 1e-6, and a value that is not a finite non-negative number is an error that names the variable.
+* **An element that is NULL in both records is equal**; one that is in only one record is missing and fails. `reference_read()` leaves out a quantity the report does not have, so that also fails.
+* **The child's library** must be the tagged commit, not only version 0.2.1: `The reference child loaded opal 0.2.1 without the v0.2.1 commit from <library>.`
+* **A `tolerance` for a quantity that does not exist** is an error with the stored values and `quantities = "all"` too. `current` is evaluated before that check.

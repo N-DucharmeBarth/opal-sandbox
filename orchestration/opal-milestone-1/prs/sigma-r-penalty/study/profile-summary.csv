@@ -1,0 +1,13 @@
+"sigma_true","info","rep","min_A","min_B","min_C","min_C_b_of_F","A","B","C","E","F","all_ok"
+0.3,1,1,"none","none","0.21","0.2","collapsed","collapsed","collapsed","0.21","0.215",TRUE
+0.3,1,2,"none","none","0.26","0.25","collapsed","collapsed","collapsed","0.265","0.27",TRUE
+0.3,1,3,"none","none","0.32","0.3","collapsed","collapsed","0.327","0.33","0.336",TRUE
+0.3,1,4,"none","none","0.21","none","collapsed","collapsed","collapsed","0.206","0.213",TRUE
+0.3,0.1,1,"none","none","0.34","none","collapsed","collapsed","collapsed","0.326","0.345",TRUE
+0.3,0.1,2,"none","none","0.38","none","collapsed","collapsed","collapsed","0.353","0.385",TRUE
+0.3,0.1,3,"none","none","0.38","0.37","collapsed","collapsed","collapsed","0.368","0.38",TRUE
+0.3,0.1,4,"none","none","0.18","none","collapsed","collapsed","collapsed","0.175","0.203 (not settled)",TRUE
+0.6,0.1,1,"none","none","0.46","0.45","collapsed","collapsed","collapsed","0.445","0.47",TRUE
+0.6,0.1,2,"none","none","0.48","none","collapsed","collapsed","collapsed","0.474","0.506",TRUE
+0.6,0.1,3,"none","none","0.5","0.45","collapsed","collapsed","collapsed","0.504","0.506",TRUE
+0.6,0.1,4,"none","none","0.44","0.45","collapsed","collapsed","collapsed","0.436","0.446",TRUE

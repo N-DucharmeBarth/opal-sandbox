@@ -1,0 +1,4 @@
+# PR A: accepted design (final, 2026-12-22)
+
+* **#358 (user decision).** The default of an absent `init_bias_adj_a` stays 0 everywhere in 0.2.x. No exception for fixed deviations, no change to any objective. `opal_check()` only says, in a message of class `opal_init_bias_adj_default`, that initial deviations are estimated without the vector, so 0 applies: right or nearly so for a penalised fit, whose initial ages are poorly informed, while random-effect and MCMC fits need 1. `passes` is unchanged. Nothing is said when the vector is there or the model's map fixes every initial deviation. The rule by estimation mode comes with contract v7 (#361).
+* **#356.** Priors before the dynamics. With `rdev_y` random and partly mapped, `simulate()` must not draw a new value for a deviation the map fixes, if the objective stays identical and no branching on parameters is needed; otherwise it is documented as a known limit.

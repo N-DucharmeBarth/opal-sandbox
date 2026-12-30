@@ -205,3 +205,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: **user: the tables of #311 take the names `get_recruitment()` and `get_selectivity()`**; the old two become internal with #311. All choices of the plan check are answered.
 * 2026-12-30: board dates written by the user, #433 included ("all done").
 * 2026-12-30: archived with the user's agreement: the RTMB 3.0 trial (session_01DnfY2HU53PpW8emMJWcYvz; results on `claude/opal-rtmb-3-trial`) and the plan check (session_01DnfY2HVCW31P7RhJdZFJg8; `prs/plan-check/report.md`). For a live read of an upstream issue now: the CI monitor.
+* 2026-12-30: #304 fixes at 1c8fdd0a (dev c8b95748 in; 51,260 checks, 0 failed); the reviewer checks them. More than ruled: `setting()` recalculates the default fecundity at age, new message `setup_fecundity_length_grid_tails`.

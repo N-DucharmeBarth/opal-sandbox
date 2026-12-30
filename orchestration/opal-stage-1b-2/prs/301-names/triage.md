@@ -53,3 +53,7 @@ A number with a note, also when priors or weights differ. So:
 * `delta` NA with the reason: other observations, another distribution or form of its constant, random effects against penalised.
 
 The last group and the assignment of sample sizes, SDs, number of deviations and penalty rule are the orchestrator's reading of it.
+
+## Last look at ae689056 (2026-12-30)
+
+Clean. T1, the tolerance for whole fish hides a few moved fish when the sample size differs too: the note then says that the observations may differ within that rounding (a tighter factor does not help; never silent). "Rules" is added to the kinds the note lists. Then frozen for Gemini.

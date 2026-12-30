@@ -230,3 +230,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: #301 B3 at ae689056 (51,722 checks, 0 failed), decision on `delta` built; a short last look by the usual reviewer, then Gemini (prompt written).
 * 2026-12-30: #427 opened as opal pull 436 (eeb3c4e0), CI monitor asked. Board dates written by the user, #435 included.
 * 2026-12-30: Gemini's review of #304 in: nothing wrong with the calculation but NaN at an SD of 0; one false message with imports (required); rulings in triage.md, with the worker. No question for the user.
+* 2026-12-30: #301 B3: last look clean, two texts with the worker, then Gemini.

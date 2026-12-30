@@ -33,8 +33,10 @@ New engine against 0.2.0, legacy preset, fits with Newton steps, estimates match
 |---|---|---|---|
 | `opal_baseline` | 294 | 1e-12 | 2e-14 |
 | `wcpo_bet`, bundled inputs | 270 | 1e-10 | 1e-11 |
+| Opakapaka | 127 | 2e-12 | 2e-15 |
+| `io_yft` | 310 | 9e-12 | 6e-15 |
 
-Opakapaka (127 estimates) and `io_yft` (310) pass the same test, with the test's limits: 1e-4 of a standard error for estimates, 1e-5 relative for standard errors.
+Standard errors, data weights and start values are equal within 1e-9.
 
 ## What could go wrong
 

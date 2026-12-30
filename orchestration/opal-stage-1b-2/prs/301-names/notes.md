@@ -73,10 +73,8 @@ Both engines, legacy preset, `newton_steps = 5`, matched by label. Every other c
 |---|---|---|---|---|
 | `opal_baseline` | 294 | 1e-12 | 2e-14 | equal within 1e-9; two estimates at a bound, so no standard errors on either |
 | `wcpo_bet`, bundled inputs, `log_B0` = 15 | 270 | 1e-10 | 1e-11 | equal within 1e-9 |
-| Opakapaka | 127 | < 1e-6 | < 1e-3 | within 1e-5 (tolerance of the test) |
-| `io_yft` | 310 | < 1e-6 | < 1e-3 | within 1e-5 (tolerance of the test) |
-
-For the last two only the test's limits are recorded, not the differences themselves.
+| Opakapaka | 127 | 2e-12 | 2e-15 | equal within 1e-9 |
+| `io_yft` | 310 | 9e-12 | 6e-15 | equal within 1e-9 |
 
 The default engine against c8b95748: `opal_estimates()`, `opal_data_weights()`, `opal_compare()`,
 `init_from()`, `summary()` and their messages are identical for fits of Opakapaka (from a data list

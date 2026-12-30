@@ -24,3 +24,22 @@ Six of seven settled; nothing blocking. "renormalise" again `dev` bit for bit (2
 | B: five mistakes in the new helper not noticed | Tests for two: a given fecundity equal to the default is kept; rows in another order. The other three stay |
 | C: several versions | Stages 8 and 11a, in `OPEN-ITEMS.md` |
 | D: checklist names `setting()` too | Yes |
+
+## Gemini's review of fda19068 (2026-12-30, `gemini-review.md`)
+
+Run again by me: 1, 2, 3.1, 4 and 6, all as reported. 3.2, 5 and 8 to 10 read only.
+
+| Finding | Ruling |
+| --- | --- |
+| 1 (ranked blocking) an imported fecundity at age is taken for opal's default: false message, and `setting()` overwrites it | **Fix, required.** Only what `opal_config()` itself wrote: no imports (`cfg$legacy`), and as many bins as ages |
+| 2 `setting()` recalculates with a growth curve without the plus group adjustment and k multipliers | Fix in the helper: with either of them growth counts as changed, so it does nothing (as the help says). `.opal_config_growth_curve()` stays: it also gives start values. The rest is #435 |
+| 3 active `spawning_potential`; versions not in use | Fix: the row filter of `.opal_spawning_is_biomass()`, shared, not copied |
+| 4 SD of 0 gives NaN under "accumulate" (`get_pla()` does not) | Fix: a floor under the SD that leaves every SD above it exact; tests of value and gradient |
+| 5 message on M when the SD is enormous (CV 1e11) | Not followed: no such model, and "accumulate" is right there |
+| 6 text names weight and selectivity though both are at age | Fix: "with the values at length of its middle" |
+| 7 test never looks at spawning; the old saved object keeps the setting | Fix both |
+| 8 tolerance 1e-8 leaves a fecundity that differs by less | Not followed: 1.5e-8 of one age changes nothing |
+| 9 `summary()` of a configuration saved before #304, once the preset changes | `OPEN-ITEMS.md`, the day the new engine becomes the default |
+| 10 internal errors; `opal_check(scope = "mcmc")` runs without the check of stored inputs | The option is checked in `.opal_engine_check()` (one line). The mcmc check: part C of #301 |
+| Design 1 and 2 | #435: a default at length also with as many bins as ages, or the general message |
+| Design 3 upper tail beyond 8.3 SD | Stays, as `get_pla()` and Stock Synthesis |

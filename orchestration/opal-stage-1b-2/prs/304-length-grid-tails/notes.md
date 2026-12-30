@@ -63,7 +63,15 @@ The study has all 1401 values.
   the message without length bins); the test was extended.
 * The walk, the index, the harvest rate and both kinds of composition against the count by loops of
   `helper-spec-length-within-age.R`, which got the second rule, on bins that miss much of the ages at both ends.
-SUITE
+* Whole suite, `NOT_CRAN=true`, one process per file, on 858c2fc4: 185 files, 50,579 checks, 38 skipped, 1 failure in
+  `test-spec-299-engine.R`: the hand-written tables lacked the new option (`helper-spec-299.R`). Corrected in b86dcda9;
+  the 21 files that use that helper were run again, all pass. The only other changes since are comments, help and one check.
+* Extended tests: `test-length-grid-tails`, `test-opal-setup-catalogue`, `test-spec-length-within-age`, and, though not
+  touched, `test-engine-objective`, `test-io-yft-new-interface-part1`, `test-reference-0.2.1`, `test-reference-harness`:
+  all pass. Opal 0.2.1's own library was not installed here, so the last two compare with stored values only.
+* `R CMD check` without tests, vignettes and manual: 2 notes, neither from this change (`.renvignore`; `head`/`tail`).
+* The row of `test-length-grid-tails.R` in `_test-times.csv` has to come from the CI run of the pull request (6 s here).
+* `dev` e0d3c1b2 is merged; `301-fits` (9992dbe1) merges without conflict.
 
 ### The mistakes
 

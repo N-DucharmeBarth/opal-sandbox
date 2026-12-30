@@ -24,8 +24,8 @@ no `log_lf_tau` or `log_wf_tau`; the error names the parameter. Unchanged, such
 an import did not build before; after an edit of its parameters it ran on the
 0.2.0 engine with theta = 1.
 
-A fleet with weight (`lambda`) 0 needs no theta row; on the 0.2.0 engine setup
-says that its theta is held at 1 (`setup_dispersion_weight_zero`).
+A fleet with weight (`lambda`) 0 needs its theta row too, because its data are
+still simulated; the printed calls add that row fixed and keep the weight at 0.
 
 ## Numerical impact
 
@@ -54,7 +54,7 @@ thousand edited configurations.
   of 0.2.0 inputs with Dirichlet compositions and no `log_lf_tau` or
   `log_wf_tau` is refused too. Observed
   bins narrower than the model's are reported as `setup_bins_narrow` by both
-  engines (#427).
+  engines. A fleet of weight 0 needs its theta row as well (#427).
 
 ## What could go wrong
 
@@ -72,8 +72,7 @@ thousand edited configurations.
 - `length_weight_a` or `length_weight_b` of 0 or below is refused also where
   weight does not enter the fit (catch in numbers with fecundity given), which
   ran before: the reports use the weights.
-- On the 0.2.0 engine, a fleet set up with weight 0 and no theta row keeps
-  theta = 1 if `opal_update()` or `opal_grid()` later gives it a weight. Setup
-  says so; the gap ends with the 0.2.0 engine (#309).
+- A configuration with a weight-0 Dirichlet fleet and no theta row, which could
+  be fitted before, is now refused. `use = FALSE` leaves its data out instead.
 - `setup_bins_narrow` appears for data that gave no warning before (imports
   with stored prepared compositions, and the new engine).

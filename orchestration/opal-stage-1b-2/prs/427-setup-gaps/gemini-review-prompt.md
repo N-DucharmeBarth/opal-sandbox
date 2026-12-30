@@ -3,8 +3,8 @@ You are an independent code reviewer for the R package opal (fisheries stock ass
 Setup (in a terminal):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-427 && cd opal-review-427
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork tmp-427-setup-gaps
-  git checkout --detach 2650f012
-  git diff 2085bf64...2650f012     # the change
+  git checkout --detach 946fb70c
+  git diff 537af4df...946fb70c     # the change
 Use R 4.6.2 (the version opal's CI and the sandbox use).
 Read the diff in full and the code around it (R/opal-setup.R, R/opal-structure.R), plus the rows of dev/CONFIG-SPEC.md that the branch changes. If R is available, run
   Rscript -e 'Sys.setenv(NOT_CRAN = "true"); devtools::test(filter = "opal-setup|opal-structure|start-messages|engine-messages|informing|369")'
@@ -14,7 +14,7 @@ What the branch does (issue #427): `opal_setup()` checks a model configuration (
 
 Intended (report code that does not do this, not the decision itself):
 1. A fleet fitted with a Dirichlet or Dirichlet-multinomial needs its theta row (error `setup_dispersion_missing`, also for imports of 0.2.0 inputs without `log_lf_tau` or `log_wf_tau`). Before, theta was 1 without a word.
-2. At weight 0 no row is needed. With `engine = "0.2.0"` a message says so, because `opal_update()` can raise the weight later.
+2. This holds at weight 0 too, because data of weight 0 are still simulated. The printed calls then add the row fixed.
 3. Refused as well: a version on a parameter without versions; a fleet or index parameter without a target; two `timing` rows with one key; `length_weight_a` or `length_weight_b` of 0 or below, also where weight does not enter the fit; names that are not valid text in the session's encoding, also where a small model would have run.
 4. Observed composition bins narrower than the model's give one message on both engines, for fitted fleets only. 0.2.0's own warning then never comes from `opal_setup()`, but still from `prep_lf_data()` and `prep_wf_data()`.
 5. A sound configuration gives the same data and inputs as before.

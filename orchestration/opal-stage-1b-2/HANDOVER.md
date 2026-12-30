@@ -36,18 +36,20 @@ Out of date, for history only: `proposal.md`, `spec-outline.md`, `issue-draft-01
 
 Merged: #293 to #299, #307. (#313, #315 are merged pull requests, not issues.)
 
+State of this table: 2026-12-30. The newest state is at the end of `STATUS.md`; the text outside the table is from 2026-12-25.
+
 | Issue | State | Needs first |
 |---|---|---|
 | #299 engine core, with the cap of #351 | Merged 2026-12-25 (PR 414, dev ca85ff29; section 4) | - |
-| #300 likelihoods, with #352, #364 | Frozen for Gemini as `300-likelihoods` (section 5) | #299 |
-| #301 `opal_obj()` and fits on the new engine | Not started. The large one: first fits, contract v7, messages. Collected tasks: section 6 | #300 |
+| #300 likelihoods, with #352, #364 | Merged (dev, 2026-12-28) | #299 |
+| #301 `opal_obj()` and fits on the new engine | Under way. Merged: one tape builder (421), objects (428), curves by partition (431). Fits: 432, open. Left: B3 estimates and comparisons, C profiles and MCMC, D import | #300 |
 | #312, first part (`opal_check()`, `opal_diagnose()`, `opal_profile()`) | Not started | with #301 |
 | #361 map of deviations, with #373 (adjustment after a refit) | Not started. #361 lifts the stop in `simulate()` for shared deviations | #301 |
-| #377 sigma_R between refits | Decided (user): `opal_tune_sigma_r()`, both methods of the engine study, the objective unchanged | - (0.2.9001 is out) |
+| #377 sigma_R between refits | Built, reviewed; waits for Gemini (981898ac). Six choices for the user | - (0.2.9001 is out) |
 | #362 window of poorly informed deviations; #281 phases with random effects; #314 Newton steps with random effects | Not started. The default of #362 is the user's to choose | #361 (#314: #281) |
 | #351 cap | Built in #299. Left: message for catch not taken (R53, with #301), MCMC test that settles the scale of the penalty, unit of the 1e-6 in the rate | #301, #361 |
 | #302 uncentred catchability | Not started | #301 for fits |
-| #304 tails of the length grid | Not started; default is open | #300 |
+| #304 tails of the length grid | Under way since 2026-12-30, session of its own; default of the default preset open until its numbers are in | #300 |
 | #308 import of seasonal models | Not started; needs a value of `biology_timing` for "start of step" | #301 |
 | #303 outputs with uncertainty; #311 `get_*()` and plots, with #389 (arguments of the plots: which composition panels are drawn, own y scale in `plot_cpue()`) | Not started | #301 |
 | #310 projections, with #397 (stop at a bound or bad Hessian: decided) | Not started | #301, #307 |
@@ -58,9 +60,9 @@ Merged: #293 to #299, #307. (#313, #315 are merged pull requests, not issues.)
 | #340 reference results on the 0.2.0 engine | Part A merged (PR 408): the reference fits themselves (penalised, Laplace, MCMC, with SDs, correlations and tolerances). Nothing is left to fit on the old engine. Part B: the new engine compared with them, chains without parameter bounds included | #301, #361; before #309 |
 | #309 removal of the 0.2.0 engine, contract v7 | Last | all above, #340 |
 | #306 validation and documentation | Last | #309 |
-| #316 checks in setup | One rule in ENGINE-SPEC section 12, no dependency known | - |
+| #316 checks in setup | Merged (422); its gaps are #427, with Gemini at 946fb70c | - |
 | #305 splines | After stage 1b (user). One signature for forms is to be decided with it and #384 | - |
-| #409 `len_mid` taken from the workspace | Not started, small. A data list without `len_mid` and with a damaged `n_len` reads it from the user's workspace, without a message, and the objective is wrong. Remedy: stop with `opal_data_length_grid` when the model needs lengths; a model with weight and selectivity at age must still build. Text: `orchestration/opal-milestone-1/issue-draft-46-len-mid-workspace.md` on `claude/opal-milestone-1-orchestrator` | - |
+| #409 `len_mid` taken from the workspace | Merged (420) | - |
 
 Near it, outside the milestone, no date: #406 (starts of `opal_mcmc()`), #365 (sampling without bounds, proper priors).
 

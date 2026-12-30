@@ -17,4 +17,8 @@ Spawning biomass by year differs by less than 0.1%: the fit takes the shift up i
 
 The converter of the sandbox gives positions instead of ages, so our case studies are not affected.
 
-Open: (1) **user:** build #360 or not; (2) after that, **user:** correct the bundled example (stored fits, references and pages change).
+**User, 2026-12-30: build it.** The first age class can be age 0 or one step; the default stays one step.
+
+For the brief: `opal_config(min_age = )`; ENGINE-SPEC R43; one place for the ages of growth on the new engine (`first_growth_age`), with the reference ages, `growth_t50`, `growth_age_offset`, the K multipliers, vectors at age, selectivity at age, names of estimates and tables. While today's engine is there, the adapter gives it reference ages as positions, or setup stops for `min_age = 0` on it: never the half rule. An import of a 0.2.0 list keeps growth from 1, and says so when its `min_age` is 0. Tests: 0, and one step with every age shifted by hand, give identical inputs; swordfish B7 without shifted ages; existing configurations bit for bit. After #427 (same setup code), before #308 and #311; 18 to 26 January.
+
+Open: **user:** correct the bundled example (stored fits, references and pages change).

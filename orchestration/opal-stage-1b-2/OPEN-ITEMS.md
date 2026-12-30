@@ -17,7 +17,8 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 | #417, #351 | Should the cap read the share taken of a length, not the largest rate at age? **User decides** (ENGINE-SPEC 13.2) | #417 |
 | - | `get_pla()` (0.2.0): 1 - pnorm(z) has no digits left more than 8 SD beyond the bins, and its 1e-12 lets a class 7 SD beyond the bins still count for half. Changes 0.2.0's numbers, so only with a decision; the legacy preset must keep it | Gemini's review of #417, my check |
 | #311 | Plots and `get_*()`: the predicted catch of one length can exceed the fish of that length before the pulse (the cap reads ages) | Gemini's review of #417 |
-| #360, #411 | **User decides**: `min_age` as an own pull request; the memory option of TMB in today's engine | asked |
+| #360 | **User, 2026-12-30: build it**, default stays one step (`prs/360-min-age/notes.md`); after #427, before #308 and #311 | planned |
+| #411 | **User decides**: the memory option of TMB in today's engine | asked |
 | #301 | When the new engine becomes the default: the user will answer; do not ask again | 2026-12-27 |
 | #312 | Help of `opal_msy()` with a harvest penalty | #299 |
 
@@ -108,7 +109,7 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 
 * **When the new engine becomes the default** (date parked): `length_grid_tails = "accumulate"` and `catchability_unit = "uncentred"` in the default preset; `config_format` step with migration; vignette caches and help; tests and benchmark harness that use the old call form.
 * **Changes of the stored form, to be complete before that:** #302 (unit, format), #304 (setting), #308 (`biology_timing` for the start of a step), #360 (`min_age`), #361 (deviations per year), #303 (Hessian, outputs), #351's test (scale of the deviations, `cap_eps`).
-* **User, one at a time:** #360 (under discussion since 2026-12-30, `prs/360-min-age/notes.md`), then the growth of the bundled Opakapaka example (one year ahead); `get_recruitment()` and `get_selectivity()` (before #311, 20 January).
+* **User, one at a time:** the growth of the bundled Opakapaka example (one year ahead); `get_recruitment()` and `get_selectivity()` (before #311, 20 January).
 * #361 + #373: setup of the map, b by estimation mode as one function that #281 calls, `simulate()` with shared values, the port of `opal_bias_adjust()`, `methot_taylor_ramp()`, `opal_tune_sigma_r()`, the two points left from #377, the scale of the deviations as one switch.
 * #303: outputs given when the tape is made, not in the stored inputs; the covariance stored once with its validity, for #310, #397, #398, #314. #362: data curvature. #314: Schur complement. #340 B after #351's test.
 * #309: before the work, a list of every exported function (keep, internal, remove), the bundled data and stored files. `opal_as_tmbfit()` leaves with it.

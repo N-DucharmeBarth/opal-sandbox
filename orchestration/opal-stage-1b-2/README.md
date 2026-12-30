@@ -11,7 +11,7 @@ Order and dates agreed with the user on 2026-12-30; per issue in `schedule/dates
 | Step | When | Issues | Done when |
 |---|---|---|---|
 | 1 | to 15 Jan | **#301** (left: estimates and comparisons, profiles and MCMC with #410 and #411, import); #304, #377, #427 | a configuration goes from setup to MCMC on the new engine; then the handover |
-| 2 | 11 to 26 Jan | **#361 + #373**; beside it #302, #303, #308; #360 if the user agrees | all numerical changes but #362 are in |
+| 2 | 11 to 26 Jan | **#361 + #373**; beside it #302, #303, #308; #360 (first age 0, decided 2026-12-30) | all numerical changes but #362 are in |
 | 3 | 20 Jan to 4 Feb | **#311** (+ #389, #398), then **#310** (+ #397); beside it #281, #362, MCMC test of #351 | tables, plots, projections on the new engine |
 | 4 | 29 Jan to 10 Feb | **rest of #312** (+ #390, #415, `opal_osa()`, mean size), then #363 (+ #403); #314 | no function is refused on a new object |
 | 5 | 3 to 19 Feb | #340 B, recovery study of #380, then **#309** (closes #352, #364, #412), then **#306** | 0.2.0's engine is gone, validation written |

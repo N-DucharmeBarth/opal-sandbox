@@ -105,3 +105,7 @@ message after an edit; the legacy text on M lost.
 Head 1c8fdd0a, with `dev` c8b95748 (432) merged.
 Whole suite: 190 files, 51,260 checks, 0 failures, 39 skipped; the extended tests pass; `R CMD check`: the same 2 notes;
 `"renormalise"` identical to `dev` c8b95748 to the last bit.
+
+Check of 1c8fdd0a: help and ENGINE-SPEC 9.1 say when fecundity does not follow the setting (growth or length-weight changed
+since; its own issue). Two tests added, each noticing its own mistake (36 in all). Head fda19068: the 23 test files concerned
+pass; the whole suite was not run again (texts and tests only since 1c8fdd0a). The count in the draft is that suite plus the two checks.

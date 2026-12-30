@@ -3,8 +3,8 @@ You are an independent code reviewer for the R package opal (fisheries stock ass
 Setup (in a terminal):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-304 && cd opal-review-304
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork tmp-304-length-grid-tails
-  git checkout --detach @HEAD@
-  git diff c8b95748...@HEAD@     # the change
+  git checkout --detach fda19068
+  git diff c8b95748...fda19068     # the change
 Use R 4.6.2 (the version opal's CI and the sandbox use).
 Read the diff in full and the code around it (R/engine-curves.R, R/opal-config.R, R/opal-names.R, R/opal-setup.R, R/opal-verbs.R), and section 9.1 of dev/ENGINE-SPEC.md. If R is available, run
   Rscript -e 'Sys.setenv(NOT_CRAN = "true"); devtools::test(filter = "length-grid-tails|length-within-age|engine-curves|setup-catalogue|config-summary")'

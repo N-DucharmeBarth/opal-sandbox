@@ -1,6 +1,6 @@
 # `opal_tune_sigma_r()` (#377): notes
 
-Branch `377-tune-sigma-r`, pushed to the fork as `tmp-377-tune-sigma-r`; base `upstream/dev` 2085bf64, with #428 (merged in on 2026-12-29). Design: `design.md`. Scripts and tables: `study/`. The review and its rulings: `review.md`, `triage.md` (orchestrator's branch).
+Branch `377-tune-sigma-r`, pushed to the fork as `tmp-377-tune-sigma-r`; `upstream/dev` c8b95748 merged in on 2026-12-30. Design: `design.md`. Scripts and tables: `study/`. The review and its rulings: `review.md`, `triage.md` (orchestrator's branch).
 
 ## After the independent review
 
@@ -83,12 +83,12 @@ Smaller choices, still *(proposed)*: the test by refits about 5% below and above
 
 ## Checks
 
-Run again after the review's fixes (head 8c2407db; 981898ac adds help and `dev/` texts only, with the bias adjustment test files and `R CMD check` repeated; the comparison with `dev` in the last but one point and 75 of the mistakes at 5009f5d4, after which only tests and one message text changed); the study results above are from before them.
+After the independent review, with `upstream/dev` c8b95748 merged in. After the whole suite one small thing changed (which arguments of the refits are checked; it had failed one existing test); the tune and bias adjustment test files, the comparison with `dev` and four of the mistakes were repeated after it, the rest was not. The study's runs are from before the merge; one data set of each opakapaka case, both methods, gives identical answers after it.
 
-* Tests: six files, 47 tests, 304 expectations, none skipped, 8 to 54 s per file alone on this machine.
-* 80 mistakes on purpose (`study/mut.R`), each noticed.
-* Whole suite with the extended tests (`OPAL_EXTENDED_TESTS=true`, `NOT_CRAN=true`), one process per file: 189 files, 2813 tests, 50,179 expectations, no failure. 13 skipped by their own conditions: 9 that compare with a library of opal 0.2.1 (the `reference` job of CI does), 2 self-tests, 1 benchmark, 1 that waits for #303.
+* Tests: six files, 52 tests, 352 expectations, none skipped, 6 to 44 s per file.
+* 98 mistakes on purpose (`study/mut.R`), each noticed; one only after its test was improved.
+* Whole suite with the extended tests (`OPAL_EXTENDED_TESTS=true`, `NOT_CRAN=true`), one process per file: 195 files, 2934 tests, 52,164 expectations; one failure, fixed since (above). 13 skipped by their own conditions: 9 that compare with a library of opal 0.2.1 (the `reference` job of CI does), 2 self-tests, 1 benchmark, 1 that waits for #303.
 * `test-spec-301-gate.R` lists every export by hand, so the function has its line there: the only existing test file changed.
 * `R CMD check` with CI's arguments and without the tests (run above): no error or warning, 2 notes, neither from this branch.
-* Fits that do not call the function (`study/unchanged.R`, against `upstream/dev` 2085bf64): a refit, `opal_bias_adjust()` and a fit that estimates `sigma_r` are bit for bit the same: parameters, objective, gradient, report, standard errors.
+* Fits that do not call the function (`study/unchanged.R`, against `upstream/dev` c8b95748): a refit, `opal_bias_adjust()` and a fit that estimates `sigma_r` are bit for bit the same: parameters, objective, gradient, report, standard errors.
 * `_test-times.csv` has no rows for the new files yet; they come from the pull request's `test-times` artifact.

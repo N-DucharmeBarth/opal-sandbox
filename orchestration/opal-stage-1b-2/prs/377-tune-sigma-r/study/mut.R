@@ -101,7 +101,7 @@ M <- list( # name, file, right, wrong, test files that should notice
  advice_always = list(t, "    if (found$tune) {", "    if (TRUE) {", "messages"),
  weight_0_penalised = list(t, "!block$parameter %in% x$random && lambdas[[block$lambda]] > 0", "!block$parameter %in% x$random", "messages"),
  names_not_checked = list(b, "if (!all(given %in% allowed) || anyDuplicated(given)) {", "if (FALSE) {", "search"),
- values_not_checked = list(b, "value(\"n_passes\"), TRUE, value(\"newton_steps\")", "2L, TRUE, 5L", "search"),
+ values_not_checked = list(b, "value(\"n_passes\", 1L), TRUE, value(\"newton_steps\", 0L)", "2L, TRUE, 5L", "search"),
  control_not_checked = list(b, "if (!is.null(args[[\"control\"]])) .opal_validate_named_list(args[[\"control\"]], \"control\")", "", "search"),
  phase_1_kept = list(t, "used <- sort(unique(c(if (others(phases)) 1,", "used <- sort(unique(c(1,", "search"),
  empty_phase_kept = list(t, "return(phases[frees & !duplicated(phases)])", "return(phases[!duplicated(phases)])", "search"),

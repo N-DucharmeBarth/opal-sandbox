@@ -115,3 +115,4 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * #303: outputs given when the tape is made, not in the stored inputs; the covariance stored once with its validity, for #310, #397, #398, #314. #362: data curvature. #314: Schur complement. #340 B after #351's test.
 * #309: before the work, a list of every exported function (keep, internal, remove), the bundled data and stored files. `opal_as_tmbfit()` leaves with it.
 * Part C: gate labels (`get_cor_pairs` with #310, `plot_composition` with #311).
+* Default fecundity at age left behind by a change of growth or length-weight (found with #304; older): `issue-draft-05-default-fecundity.md`, for the user to post; with #360, which changes the same code. Stages 8 and 11a: with several versions of fecundity, growth or length-weight the default is not recalculated by `setting()`.

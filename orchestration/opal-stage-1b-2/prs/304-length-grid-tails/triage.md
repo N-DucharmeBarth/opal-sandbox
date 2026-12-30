@@ -13,3 +13,14 @@ Independent Claude review, everything run unless said. Nothing blocking. "renorm
 | 7 SD of exactly 0 | Nothing |
 
 Then `dev` c8b95748 merged in (432 is in it), the files concerned and the whole suite again, and the reviewer checks.
+
+## Check of the fixes at 1c8fdd0a (2026-12-30)
+
+Six of seven settled; nothing blocking. "renormalise" again `dev` bit for bit (20 runs), same tape size and gradient time.
+
+| Finding | Ruling |
+| --- | --- |
+| A: after a change of growth or length-weight the default fecundity at age no longer follows the setting; help promises more. On `dev` the change of growth alone already leaves it behind, without a message | Here: the help of `opal_config()` and `setting()` and ENGINE-SPEC 9.1 say "unless growth or the length-weight relationship was changed since". The older problem: an issue of its own (`../../issue-draft-05-default-fecundity.md`) |
+| B: five mistakes in the new helper not noticed | Tests for two: a given fecundity equal to the default is kept; rows in another order. The other three stay |
+| C: several versions | Stages 8 and 11a, in `OPEN-ITEMS.md` |
+| D: checklist names `setting()` too | Yes |

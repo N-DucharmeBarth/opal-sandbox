@@ -207,3 +207,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: archived with the user's agreement: the RTMB 3.0 trial (session_01DnfY2HU53PpW8emMJWcYvz; results on `claude/opal-rtmb-3-trial`) and the plan check (session_01DnfY2HVCW31P7RhJdZFJg8; `prs/plan-check/report.md`). For a live read of an upstream issue now: the CI monitor.
 * 2026-12-30: #304 fixes at 1c8fdd0a (dev c8b95748 in; 51,260 checks, 0 failed); the reviewer checks them. More than ruled: `setting()` recalculates the default fecundity at age, new message `setup_fecundity_length_grid_tails`.
 * 2026-12-30: #427 fixes at a878397 (51,401 checks, 0 failed; 7,008 configurations as before); the reviewer checks them, the worker merges `dev` c8b95748. Then the user's Windows test on the merged head.
+* 2026-12-30: #304 fixes checked: clean but for texts and two tests, with the worker; an older gap in the default fecundity gets an issue of its own.

@@ -203,3 +203,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: **user: correct the bundled Opakapaka example right after #360**, own pull request; issue text drafted.
 * 2026-12-30: #433 posted by the user (Opakapaka example); dates 27 to 30 January, after #360.
 * 2026-12-30: **user: the tables of #311 take the names `get_recruitment()` and `get_selectivity()`**; the old two become internal with #311. All choices of the plan check are answered.
+* 2026-12-30: board dates written by the user, #433 included ("all done").

@@ -189,4 +189,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: Gemini's review of #427 is in: 12 findings, 3 questions; none changes a sound model; rulings in `prs/427-setup-gaps/triage.md`, with the worker.
 * 2026-12-30: DECISION (user): new order and dates of the 33 open issues (`schedule/`, `README.md`); the user has the command for the board.
 * 2026-12-30: Gemini's review of #377 is in: 11 findings, 2 questions, several confirmed here; rulings in `prs/377-tune-sigma-r/triage.md`, with the worker. The six choices go to the user one at a time meanwhile.
-* 2026-12-30: DECISION (user), #377 choice 1: no reliable value is an error, as built; choice 2: the limit of the standard error stays at 0.5. Choices 3 to 6 follow one at a time; listed in `prs/377-tune-sigma-r/triage.md`.
+* 2026-12-30: DECISION (user), #377 choice 1: no reliable value is an error, as built; choice 2: the limit of the standard error stays at 0.5; choice 3: `"ss3"` gives its value without a warning, the difference to Stock Synthesis is documented (an option to hold the adjustment: open). Choices 4 to 6 follow one at a time; listed in `prs/377-tune-sigma-r/triage.md`.

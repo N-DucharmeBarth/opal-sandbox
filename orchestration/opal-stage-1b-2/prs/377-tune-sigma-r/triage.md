@@ -45,3 +45,11 @@ Then: the study's 120 opakapaka data sets again with both methods (1, 3 and 6 ch
 
 1. **Decided 2026-12-30:** no reliable value is an error with the reason; the last fit is in the condition, marked as no estimate.
 2. **Decided 2026-12-30:** the limit on the approximate standard error of log(sigma_r) stays at 0.5.
+3. **Decided 2026-12-30:** `"ss3"` returns its value without the warning `opal_tune_sigma_r_no_minimum`. The help says plainly that opal calculates the bias adjustment again at every `sigma_r` tried, where Stock Synthesis keeps it fixed in a run, so the two can differ. Why a standard error with b held is missing stays in the stored result.
+   **Open:** the project lead asks whether `"ss3"` should have an option to keep b fixed. Trial (`study/held-b.R`, the small test model, truth 0.5; minimum by hand of SS3's objective over all parameters with b held; the lines "b held from" of the function itself in that script do not hold b in the slope and mean nothing):
+
+   | Index error | b calculated again | b held, as computed at `sigma_r` 0.3 | at 0.6 | at 1 |
+   | --- | --- | --- | --- | --- |
+   | 0.05 | 0.476 | 0.480 | 0.475 | 0.474 |
+   | 0.3 | 0.452 | 0.611 | 0.369 | collapses to 0 |
+   | 0.6 (another data set) | 0.666 | 1.75 | 0.81 | collapses to 0 |

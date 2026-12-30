@@ -60,11 +60,12 @@ as `tmp-427-setup-gaps`. Decisions marked *(proposed)* are for the project lead.
 - Narrow bins of fleets that are not fitted: neither engine says anything.
 - Observation and catch timing rows without a target are reported as missing
   times, not duplicates (movement rows may have no target).
-- A fleet with `lambda` 0 needs no theta row. **Still open (ruling 3):** on the
-  0.2.0 engine, `opal_update(lambdas = )` or `(data = )`, and so `opal_grid()`,
-  can raise that weight on the object with theta held at 1. The new engine
-  refuses both. Closing it needs a change in `R/opal-lifecycle.R`; the
-  orchestrator was told.
+- A fleet with `lambda` 0 needs no theta row. On the 0.2.0 engine
+  `opal_update()` or `opal_grid()` can raise that weight on the object with
+  theta held at 1, so setup says so there, with `setup_dispersion_weight_zero`
+  (ruling 3; *(proposed)*). The new engine refuses both updates and says
+  nothing. The gap ends with the 0.2.0 engine (#309). `R/opal-lifecycle.R` is
+  not touched.
 - Messages: one call a line; the legacy preset's calls are said to estimate
   theta from 1 without a prior; the name message says how to keep the name;
   `version` "" is named.
@@ -76,10 +77,13 @@ as `tmp-427-setup-gaps`. Decisions marked *(proposed)* are for the project lead.
 
 ## Checks
 
-At head 6ff3ce7 (base 2085bf64; pull request 431 not merged):
+At head 2650f01 (base 2085bf64; pull request 431 not merged):
 
-- Whole suite, `NOT_CRAN=true`, one process per file: 184 files, 49,775
+- Whole suite, `NOT_CRAN=true`, one process per file: 184 files, 49,781
   checks, no failure or error, 40 skipped (extended tests).
+- At 6ff3ce7, before `setup_dispersion_weight_zero` (a message only): the
+  next extended tests, comparison and 29 mistakes. Three more mistakes on the
+  new message were each noticed.
 - Extended tests of the eight setup, structure, fuzz and message files: pass.
 - `R CMD check --no-manual --ignore-vignettes --no-tests`: 2 notes
   (`.renvignore`; `head`/`tail` not imported), neither from this change.

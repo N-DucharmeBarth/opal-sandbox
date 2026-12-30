@@ -24,7 +24,8 @@ no `log_lf_tau` or `log_wf_tau`; the error names the parameter. Unchanged, such
 an import did not build before; after an edit of its parameters it ran on the
 0.2.0 engine with theta = 1.
 
-A fleet with weight (`lambda`) 0 needs no theta row.
+A fleet with weight (`lambda`) 0 needs no theta row; on the 0.2.0 engine setup
+says that its theta is held at 1 (`setup_dispersion_weight_zero`).
 
 ## Numerical impact
 
@@ -72,6 +73,7 @@ thousand edited configurations.
   weight does not enter the fit (catch in numbers with fecundity given), which
   ran before: the reports use the weights.
 - On the 0.2.0 engine, a fleet set up with weight 0 and no theta row keeps
-  theta = 1 if `opal_update()` or `opal_grid()` later gives it a weight.
+  theta = 1 if `opal_update()` or `opal_grid()` later gives it a weight. Setup
+  says so; the gap ends with the 0.2.0 engine (#309).
 - `setup_bins_narrow` appears for data that gave no warning before (imports
   with stored prepared compositions, and the new engine).

@@ -17,9 +17,9 @@ All call `.opal_length_key()`. `get_pla()` itself, which 0.2.0 uses, is as it wa
 
 ## Choices *(proposed)*, for the project lead
 
-1. **Both presets have `"renormalise"`** until the lead has chosen: `.opal_preset_length_grid_tails` in
-   `R/opal-config.R` is the only place. ENGINE-SPEC 9.1 had `"accumulate"` as proposed default; it now says
-   "open".
+1. **Decided on 2026-12-30:** the default preset uses `"accumulate"`, the legacy preset `"renormalise"`; the value
+   changes together with the default engine (#301, part D). Until then `.opal_preset_length_grid_tails` in
+   `R/opal-config.R`, the only place, has `"renormalise"` for both.
 2. **0.2.0 refuses `"accumulate"` through `setup_new_engine_only`**, not by a stage check: `opal_setup()`
    accepts the configuration with `inputs` NULL and names the setting and the new engine; `opal_obj()` stops.
    A stage check would say that a later version of opal has it, which is not so.

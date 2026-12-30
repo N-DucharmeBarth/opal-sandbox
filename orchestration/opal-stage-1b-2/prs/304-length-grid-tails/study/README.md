@@ -69,6 +69,8 @@ the weight and selectivity of the first bin or more.
 
 ## Recommendation: `"accumulate"` in the default preset, `"renormalise"` in the legacy one
 
+The project lead decided so on 2026-12-30, with the change of the default engine.
+
 1. No fish is lost or moved to other lengths: a fish longer than the grid is counted as long, not spread
    over the lengths of its age that the grid has.
 2. It is SS3's rule, so a converted model has the same matrix, and the setting drops out of comparisons.

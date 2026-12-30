@@ -4,7 +4,7 @@
 
 Lengths at age are normally distributed, so some fish of an age are shorter than the first length bin or longer than the last. opal 0.2.0 cuts the lengths of each age at the bins and rescales the rest to 1. Stock Synthesis counts these fish in the first and last bin. The new setting `length_grid_tails` offers both:
 
-* `"renormalise"`: the rule of 0.2.0. **Both presets have it, so no result changes with this pull request.**
+* `"renormalise"`: the rule of 0.2.0. **Both presets have it for now, so no result changes with this pull request.**
 * `"accumulate"`: the rule of Stock Synthesis, on the new engine only. `setting(cfg, "length_grid_tails", "accumulate")`, then `opal_setup(cfg, engine = "event_walk")`.
 
 The setting acts on everything that uses length at age: selectivity, the weight of the fish taken, weight, maturity, fecundity and natural mortality at length, length and weight compositions, and the start of B0. It works with estimated growth and by partition. Under `"accumulate"` the shares of an age sum to 1 without a division, so nothing goes missing or jumps when an age leaves the grid.
@@ -18,17 +18,17 @@ A fish counted in an end bin has the weight, maturity and selectivity of the mid
 * **A grid that is too short goes unnoticed.** `"accumulate"` hides the problem better than `"renormalise"`, because the fit looks reasonable. With `io_yft` cut at 150 cm, spawning biomass of the last year is 33% too high (76% with `"renormalise"`). The message on the grid's upper end comes under both values; there is none for the lower end, where the study finds little effect.
 * **Starting values that `opal_config()` has written stay** when the setting is changed afterwards: B0 and, in a model with as many bins as ages, fecundity at age.
 
-### To decide
+### Decided, and when it takes effect
 
-Which value the default preset gets. The choice is one word in `R/opal-config.R` (`.opal_preset_length_grid_tails`) and is not made here. The study (`study/README.md` in the sandbox) recommends `"accumulate"` for the default preset, from the pull request on that makes the new engine the default: before that, `opal_setup()` with the default engine would refuse every configuration of the default preset. The bundled models change by at most 0.08% in spawning biomass.
+You decided on 2026-12-30: the default preset uses `"accumulate"`, the legacy preset `"renormalise"`. The default preset changes with the pull request that makes the new engine the default, because the 0.2.0 engine cannot run `"accumulate"`. It is one word in `R/opal-config.R` (`.opal_preset_length_grid_tails`). The decision is in `dev/DESIGN.md` section 9; `dev/ENGINE-SPEC.md`, `dev/CONFIG-SPEC.md` and the help of `opal_config()` say when it comes. Still *(proposed)* are the details in ENGINE-SPEC 9.1 and the message `setup_length_grid_tails`.
 
-With `"accumulate"` the article `io-yft-new-interface` changes (by about 0.001%, judged from `io_yft`; not rerun). No other vignette does. With `"renormalise"` nothing changes.
+This pull request changes no vignette. The later change moves the article `io-yft-new-interface` (by about 0.001%, judged from `io_yft`; not rerun) and no other vignette.
 
 ### NEWS entry
 
 ```
 - New setting `length_grid_tails` for fish that are shorter than the first
-  length bin or longer than the last. `"renormalise"`, the default, rescales the
+  length bin or longer than the last. `"renormalise"`, the present default, rescales the
   lengths of each age to the bins, as before. `"accumulate"` counts these fish in
   the first and last bin, as Stock Synthesis does. It needs the new engine:
   `opal_setup(cfg, engine = "event_walk")` (#304).

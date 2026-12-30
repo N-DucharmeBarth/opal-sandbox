@@ -103,3 +103,57 @@ Test files run: `object-v7`, `names-v7`, `compare-v7`, `opal-compare`, `spec-301
 
 Whole suite, `R CMD check`, extended tests, R 4.5.3, the 0.2.1 references, `wcpo_bet` and `opal_baseline`; the notes' numbers for them are the worker's. Weight compositions in `opal_data_weights()`. Files stored by an older opal.
 The rename of `rdev_y` and hand-changed fits: the other review.
+
+# Check of the fixes: b9482067 against 8bee2ff3
+
+Own library from `git archive b9482067`, own inputs. **Nothing blocking. Ready after F1 and F2; F3 is a small addition.** S1 to S5 and the nits N3 to N8 are fixed.
+
+## Should fix
+
+**F1. An index added to the configuration still gets the q of another index, silently (default engine).** `R/opal-legacy.R`, `n %in% c(1L, .opal_legacy_size(name, ctx))`: a fit with one index has one q, which counts
+as "the same rows" and is then recycled over all indices of `cfg`. Fit with `cpue`; `cfg` with a second index 1000 times as large (own q 989.9): `new` starts at 1.01, the objective at the start is 3256 instead of 263, no message. A
+fit of the new engine into the same `cfg` keeps 989.9 and says so. This is `dev`'s behaviour, but D6, the help and NEWS now say the opposite. With `n == .opal_legacy_size(name, ctx)` the start is 263 with the message; `spec-379*`,
+`spec-348*`, `opal-compare`, `spec-301-estimates`, `names-v7`, `compare-v7` pass with it (1,162 checks). It needs a test: none covers this.
+
+**F2. NEWS, draft and notes do not name what else changes in `init_from()` on the default engine.** They say "other fleets, years or length bins", and that values went to the wrong row or stopped before. Also changed:
+
+* A version of catchability added *before* the call: `dev` starts both versions at the fitted q (1.01), a useful start; now both keep their `init`, with `init_from_no_rows` and `init_from_no_values`. This follows from D6, and the help
+  says to call `init_from()` first, but the first paragraph of the help names just this use. Name it in NEWS and the draft; the message could add "call `init_from()` before `vary()`".
+* Another form of selectivity (logistic to double normal): `dev` wrote the l50 into the peak and so on; now the rows keep their `init`. Better, but not named.
+
+**F3. A prior on another parameter is not noticed.** The table `prior` has no parameter, version or target. The same lognormal prior on the dispersion of fleet a or of fleet b, both fitted: `delta` 5.34, no message, `not_comparable` `NA`. It is S2
+for priors. Both readers have the names; without a configuration `NA`, as for the others.
+
+## Nits
+
+* `init_from()` by name into a `cfg` without rows of bias adjustment (the engine then takes 1) from a fit with 0.5: nothing is said, because `.opal_bias_by_time(cfg)` reads rows only.
+* A growth version added: "not carried over: growth_L1, growth_L2 and growth_k", although these are fixed inputs with the same values in the new versions.
+* By name, one call can give two messages `init_from_no_rows`; CONFIG-SPEC says once per call.
+* `.opal_other_data()` looks for `sigma_r` under today's name only: with a trial rename and a line in `.opal_former_names` a stored fit gives `NA`, and another `sigma_r` (0.3 against 0.6) is no longer named.
+* The mark of the bare list is lost by `lapply()`, and the list is then accepted. `readRDS()`, `parList()` and `modifyList()` keep it.
+* `opal_compare()` of two new-engine fits of `opal_baseline` takes 3.4 s (0.1 s on 0.2.0): 54,000 rows are ordered, also for the reference against itself. `io_yft` 0.7 s.
+
+## Cuts
+
+About 30 lines without a changed value, and up to 20 more after the project lead's decision. The rest pays for the rulings. *(Read and counted, not tried.)*
+
+1. `.opal_init_inform_lost()`: the part that sorts out rows a verb can make and prints its call (22 lines, with `by_name` in `R/opal-silent-changes.R`). One message with the labels says the same, and once per call.
+2. `.opal_check_fit_config()`: `rows()` and `only_order` (about 8 lines) serve half a sentence. A fixed text does: "(the order of rows and the type of columns count)".
+3. `.opal_other_data_comparable`: once decided, the branch not taken goes: about 8 lines if `delta` stays, about 20 (column `other_data`, second message) if it becomes `NA`.
+
+## Confirmed
+
+* **S1**: converged multinomial fits with 0, 1 and 3 fish where none is predicted (0.0005, 10.6, 31.9 units): `delta` `NA`, term named. **S2**: index values exchanged between years, an index one year late, one fish moved, the same mean bin with another
+  spread: all noticed; catches, `sigma_r`, bias adjustment named with `delta`. **S3**: `NA`, "random effects". **S4**: steepness, `sigma_r`, dispersion and fixed deviations named on both engines.
+* **S5**: the mistakes of the 13 that still have code (11), and two on counts and bins of samples, are all noticed. Of 15 on the new code 5 are not: the recycled q of `also`, bias rows counted as fixed values, both messages for one fit, and two about columns
+  that are partly `NA`.
+* **Table of terms**: half-year steps with samples and catches in two months, steps without catch, weight compositions (`opal_baseline`), swordfish: both engines give the same tables. A sample, index or catch in the other half of the year is noticed, also in a
+  year without catch. Swordfish under the legacy preset has no `delta` between the engines, rightly: 0.2.0 counts the priors of a shared curve twice (44.45 against 34.78).
+* **No false alarm**: rows of data, fleets or parameters in another order, integer or double, a year of zero catch, no bias rows, a data list without configuration, 0.2.0 against the new engine: Opakapaka, `opal_baseline`, `io_yft`, small models.
+* **`init_from_fixed`**: silent for a fit into its own configuration on both engines, for added versions and for bias adjustments; a tuned `sigma_r` in `cfg` is named, as it should be.
+* **Names** of 17 models as before. **Default engine**: 92 calls against c8b95748 are identical but for times and `init_from()` into the configuration of another model.
+* Help of `opal_compare()`, CONFIG-SPEC and the draft agree with the code, except F1 to F3.
+
+Test files run on b9482067: `spec-379*`, `spec-348*`, `opal-compare`, `spec-301-estimates`, `names-v7`, `compare-v7`: 1,162 checks, 0 failures. `opal-gate` and `opal-legacy` were cut off by my time limit, without a failure until then.
+
+Not checked: whole suite, extended tests, `R CMD check`, `wcpo_bet`; `opal_baseline` and `io_yft` only at their start values, not refitted.

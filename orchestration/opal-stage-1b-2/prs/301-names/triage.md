@@ -34,3 +34,13 @@ D = design and breaking review, S/N = usual review. Names, standard errors, data
 | Nit: "has" for several fits | Fix |
 | Nit: by position no `init_from_bias_kept`; `what = "diagnostics"` stops too | Stay, as on `dev` / rightly refused |
 | Rename: `opt` and `phases` can read `.opal_former_names` | Notes for the rename |
+
+## Check of the fixes at b9482067: usual review (2026-12-30)
+
+| Finding | Ruling |
+| --- | --- |
+| F1 an added index starts at the q of the only index of the fit (today's engine) | Fix: `n == .opal_legacy_size(name, ctx)`; test with an index of another scale |
+| F2 versions of catchability added before the call keep their `init` | Right (no value of another row without being asked); say it in NEWS, help and draft, with the order that carries the value: `init_from()` first, then `vary()`. The same for a changed selectivity form |
+| F3 same prior on another fleet's dispersion not seen | Fix: parameter and target in the table of priors |
+| Cuts: verb-call part of `.opal_init_inform_lost()` (22 lines), `rows()` and `only_order` (8) | Second yes, if the message still says that only the order differs or simply names the table. First: only if no message loses a call that works |
+| Nits | Those that are one line; the 5 unnoticed mistakes: tests where a wrong value would result |

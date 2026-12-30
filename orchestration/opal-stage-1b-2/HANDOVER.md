@@ -62,7 +62,7 @@ State of this table: 2026-12-30. The newest state is at the end of `STATUS.md`; 
 | #310 projections, with #397 (stop at a bound or bad Hessian: decided) | Not started | #301, #307 |
 | #312 rest, with #390 (selectivity messages) and #398 (table of all estimates) | Not started. Takes the plot and table of mean size (Francis TA1.8) and the interface of `opal_osa()` | #311 |
 | #363 `opal_simulate()`; #403 `simulate()` drops length data | #403 is tested on the new engine in #300; 0.2.x keeps the fault | #312 |
-| Growth of the Opakapaka example (issue to be posted by the user) | Decided 2026-12-30: own pull request right after #360 | `issue-draft-04-opaka-growth.md` |
+| #433 growth of the Opakapaka example | Decided 2026-12-30: own pull request right after #360 | `issue-draft-04-opaka-growth.md` |
 | #360 `min_age` | Decided by the user 2026-12-30: build it, default unchanged. Notes for the brief: `prs/360-min-age/notes.md` | - |
 | #380 tails `"truncate"` | Decided and built in the tables (#298). Left: recovery by simulation, message only for legacy | #301 |
 | #340 reference results on the 0.2.0 engine | Part A merged (PR 408): the reference fits themselves (penalised, Laplace, MCMC, with SDs, correlations and tolerances). Nothing is left to fit on the old engine. Part B: the new engine compared with them, chains without parameter bounds included | #301, #361; before #309 |

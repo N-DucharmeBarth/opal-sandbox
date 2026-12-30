@@ -201,3 +201,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: #360 taken up with the user; found that the bundled Opakapaka example grows one year ahead (`prs/360-min-age/notes.md`).
 * 2026-12-30: **user: build #360** (first age class 0 or one step, default stays one step). Next question: correct the bundled Opakapaka example.
 * 2026-12-30: **user: correct the bundled Opakapaka example right after #360**, own pull request; issue text drafted.
+* 2026-12-30: #433 posted by the user (Opakapaka example); dates 27 to 30 January, after #360.

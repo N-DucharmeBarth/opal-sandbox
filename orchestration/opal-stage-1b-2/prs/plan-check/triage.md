@@ -17,3 +17,5 @@ Report of the stronger model: `report.md` (issues read live; `dev` c8b95748). Ch
 | F11 #302: where the start of q is computed | not checked | Design question of #302's brief |
 | S1 to S8 | S1 in the gate | S1 with part C (labels of the gate); S2: closing stays as decided, with #309; the others into the briefs |
 | Gap table: exported functions, bundled data and tests of the old call form | not counted again | `OPEN-ITEMS.md`, #309: a list "keep, internal, remove" before the work starts |
+
+**F2, looked at again (2026-12-30).** The new engine calls neither function (it has its own, `R/engine-*.R`; only two comments name them). Users of the old two: today's engine (`R/model.R`, `R/dynamics.R`), five test files, one article of the package site (`io-yft-ss3-comparison`), three uses in two development articles. With hardly any users, one name for two functions is not worth its price. Proposed now: the tables take the names; the old two become internal under other names with #311 and go with #309.

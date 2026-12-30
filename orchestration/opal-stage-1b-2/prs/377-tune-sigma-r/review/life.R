@@ -1,5 +1,5 @@
 # Phases, control and opal_update() after tuning; arguments that dev accepts in opal_bias_adjust(). Each step is run on the tuned fit and on the fit it came from.
-suppressMessages(library(opal)); for (h in list.files("g917/tests/testthat", "^helper", full.names = TRUE)) try(source(h), silent = TRUE); q <- function(e) suppressWarnings(suppressMessages(e)); tr <- function(e) tryCatch(q(e), error = function(e) paste0("ERROR ", class(e)[1], " ", substr(conditionMessage(e), 1, 230)))
+suppressMessages(library(opal)); for (h in list.files("g52/tests/testthat", "^helper", full.names = TRUE)) try(source(h), silent = TRUE); q <- function(e) suppressWarnings(suppressMessages(e)); tr <- function(e) tryCatch(q(e), error = function(e) paste0("ERROR ", class(e)[1], " ", substr(conditionMessage(e), 1, 230)))
 show <- function(l, z) cat(sprintf("%-34s %s\n", l, if (is.character(z)) z else sprintf("ok sigma %.4f obj %.5f par %d", exp(z$fit$parameters$log_sigma_r), z$fit$opt$objective, length(z$fit$opt$par))))
 refit <- function(x) opal_fit(x, newton_steps = 5L, check = FALSE); i <- tune_data(); f <- tune_fit(i); t0 <- q(opal_tune_sigma_r(f, check = FALSE)); b0 <- q(opal_bias_adjust(f, check = FALSE)); j <- i; j$map$log_sigma_r <- NULL; g <- tune_fit(j); t1 <- q(opal_tune_sigma_r(g, check = FALSE))
 show("tuned", t0); show("tuned from estimated", t1)

@@ -1,0 +1,8 @@
+# Opakapaka, "ss3", upper bound of the deviations 0.002 above the largest: what moves in the test refit, and does another start or do wider bounds help?
+suppressMessages(library(opal)); q <- function(e) suppressWarnings(suppressMessages(e)); ns <- asNamespace("opal"); a <- commandArgs(TRUE); me <- a[1]; f <- opal_read(system.file("extdata", "opaka_quickstart_fit.rds", package = "opal")); k <- grep("rdev", names(f$fit$opt$par))
+b <- f$bounds; top <- if (me == "ss3") 0.9781173 else 0.9791732; b$upper[k] <- top + as.numeric(a[2]); p <- f$fit$parameters; for (n in c("rdev_y", "init_rdev_a")) if (n %in% names(p)) p[[n]][] <- pmin(p[[n]], top + as.numeric(a[2]) - 1e-3)
+h <- q(opal_fit(opal_update(f, bounds = b, parameters = p), newton_steps = 5L, check = FALSE))
+o <- ns$.opal_sigma_settle_b; n <- 0
+g <- function(evaluate, value, state, tolerance) o(function(v, s, share) { e <- evaluate(v, s, share); if (is.null(e$failed)) { d <- ns$.opal_sigma_b_change(e$state$x, e$state$vectors); i <- which.max(abs(d)); cat(sprintf("  test %.4f share %.3f change %.4f b change %.4f largest at %d, bound now %s before %s, dev %.5f\n", exp(v), share, e$change, e$b_change, i, paste(e$state$mt$at_bound$rdev_y, collapse=","), paste(e$state$was_at_bound$rdev_y, collapse=","), e$state$x$fit$parameters$rdev_y[i])) }; e }, value, state, tolerance)
+assignInNamespace(".opal_sigma_settle_b", g, "opal")
+for (s in as.numeric(a[-(1:2)])) { z <- tryCatch(q(opal_tune_sigma_r(h, me, start = s, check = FALSE)), error = identity); cat("start", s, if (inherits(z, "error")) conditionMessage(z) else unlist(z$fit$diagnostics$sigma_r_tuning[c("sigma_r", "approximate_se")]), "\n"); if (inherits(z, "error")) h0 <- z }

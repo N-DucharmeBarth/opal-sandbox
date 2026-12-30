@@ -1,0 +1,1 @@
+library(testthat); library(opal); for (f in list.files("g52/tests/testthat", "test-(tune-sigma|bias-adj).*R$", full.names = TRUE)) { x <- as.data.frame(test_file(f, package = "opal", load_package = "installed", reporter = "silent", stop_on_failure = FALSE)); cat(basename(f), "expectations", sum(x$nb), "failed", sum(x$failed) + sum(x$error), "skipped", sum(x$skipped), "\n") }

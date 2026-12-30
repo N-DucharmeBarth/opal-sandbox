@@ -109,3 +109,13 @@ Whole suite: 190 files, 51,260 checks, 0 failures, 39 skipped; the extended test
 Check of 1c8fdd0a: help and ENGINE-SPEC 9.1 say when fecundity does not follow the setting (growth or length-weight changed
 since; its own issue). Two tests added, each noticing its own mistake (36 in all). Head fda19068: the 23 test files concerned
 pass; the whole suite was not run again (texts and tests only since 1c8fdd0a). The count in the draft is that suite plus the two checks.
+
+## Second review, of fda19068 (2026-12-30)
+
+1 only the default fecundity that `opal_config()` wrote follows the setting: no imports, and as many bins as ages; 2 the plus
+group adjustment and k multipliers count as changed growth; 3 the row filter is shared with `.opal_spawning_is_biomass()`
+(`.opal_rows_in_use()`), and nothing with a spawning potential; 4 a floor of 1e-30 under the SD, every SD above about 1e-14
+exact to the last bit; 6 text "with the values at length of its middle"; 7 both tests; 10 checked in `.opal_engine_check()`.
+Not done, as ruled: 5, 8, 9. 11 more mistakes on purpose (47 in all), each noticed. Head 0fc571fe. "renormalise" identical
+to `dev` c8b95748 to the last bit; `R CMD check`: the same 2 notes. Whole suite: 190 files, 51,294 checks,
+0 failures, 39 skipped; the extended tests pass.

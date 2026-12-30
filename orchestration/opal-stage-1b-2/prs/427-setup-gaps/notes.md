@@ -76,23 +76,56 @@ as `tmp-427-setup-gaps`. Decisions marked *(proposed)* are for the project lead.
   end in a plain R error (both older); the fuzz edit `narrow_bins` meets the
   biology-at-length check on `opakapaka` (the gap tests cover narrow bins).
 
+## After the second reviewer (`gemini-review.md`)
+
+All twelve reproduced as reported (1.1 is Windows only; imitated by mocking
+`.opal_session_ascii_only()`).
+
+1. Names: "bytes" and invalid UTF-8 are reported; an ASCII-only session is told
+   by `l10n_info()`; bytes beyond ASCII are shown from `charToRaw()`.
+2. `setup_bins_narrow` does not name fleets of weight 0.
+3. `weights(distribution = "multinomial")` without `target` removes orphan theta
+   rows. On `dev` an untouched import estimates theta for a fleet without
+   compositions (as 0.2.0 does with that map); not changed.
+4. An overlap within the edge tolerance does not count, in the message only.
+5. An untargeted row of a wrong parameter or quantity is one problem.
+6. Narrow bins are judged as pooled or cut, with `.opal_engine_scheme()`.
+7. Only likelihood rows in use ask for theta. **For OPEN-ITEMS:** the printed
+   calls give no `group` (setup refuses such models until stage 11a).
+8. Not followed (ruling): the recomputation is said by `setup_legacy_recomputed`.
+9. A movement is one row per step; an untargeted catch or observation row is
+   `setup_reference`, once. Timing keys are named with month and season.
+10. Fuzz ids are asserted by model and edit; `narrow_bins` splits the observed
+    bins and checks its message. It found a crash of the new code (`tails` NA),
+    fixed.
+11. Fleets are named in sorted order.
+12. CONFIG-SPEC text of `setup_dm_integerization`; the `""` hint.
+
+Design: estimated theta at weight 0 unchanged (ruling). **For OPEN-ITEMS:**
+several length-weight versions in the bin checks, with stages 8 and 11a.
+Third-look nits done.
+
+On Windows, in a checkout of the branch:
+`Rscript -e "devtools::test(filter = '^opal-setup-gaps$')"`
+
 ## Checks
 
-At head 946fb70 (base 537af4df):
+At head a878397 (`upstream/dev` e0d3c1b2 merged; pull request 432, merged later,
+is not in it and merges without conflicts):
 
-- Whole suite, `NOT_CRAN=true`, one process per file: 185 files, 51,132
+- Whole suite, `NOT_CRAN=true`, one process per file: 185 files, 51,401
   checks, no failure or error, 40 skipped (extended tests).
-- Extended tests of the eight setup, structure, fuzz and message files: pass.
+- Extended tests of the nine setup, structure, fuzz, informing and message
+  files: pass (six of them at e52d15c, before a change to how bytes are shown).
 - `R CMD check --no-manual --ignore-vignettes --no-tests`: 2 notes
   (`.renvignore`; `head`/`tail` not imported), neither from this change.
-- Base against branch, 7,008 configurations: wherever both accept, `data`,
-  `inputs` and `engine_inputs` are identical. Newly refused: 60 runs with a
-  duplicated timing row, 2 with a removed theta row. Newly accepted: none.
-- Mistakes on purpose in the code changed by the second round: 10, all noticed
-  by `test-opal-setup-gaps.R`. The 29 of the first round (28 noticed; dropping
-  the `Encoding(x) == "unknown"` condition changes nothing that can be seen)
-  were run at 6ff3ce7.
-- Before the reviews (heads e3131fa and f90e2b1): article
+- Base (537af4df; e0d3c1b2 changes no R code) against branch, 7,008
+  configurations: wherever both accept, `data`, `inputs` and `engine_inputs`
+  are identical. Newly refused: 60 runs with a duplicated timing row, 2 with a
+  removed theta row. Newly accepted: none.
+- Mistakes on purpose, one or more per fix: 21, all noticed. Those of the
+  earlier rounds were not repeated.
+- Before the first review (heads e3131fa and f90e2b1): article
   `io-yft-new-interface` chunks run with `knitr::knit` (HTML not rendered: sass
   step of this container); memory benchmark setup cases, allocation +0.7% at
   most, peak RSS within 1%.

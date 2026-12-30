@@ -44,3 +44,12 @@ D = design and breaking review, S/N = usual review. Names, standard errors, data
 | F3 same prior on another fleet's dispersion not seen | Fix: parameter and target in the table of priors |
 | Cuts: verb-call part of `.opal_init_inform_lost()` (22 lines), `rows()` and `only_order` (8) | Second yes, if the message still says that only the order differs or simply names the table. First: only if no message loses a call that works |
 | Nits | Those that are one line; the 5 unnoticed mistakes: tests where a wrong value would result |
+
+## Decided by the project lead, 2026-12-30: `delta` in `opal_compare()`
+
+A number with a note, also when priors or weights differ. So:
+
+* `delta` with a note naming what differs: catches, fixed `sigma_r`, bias adjustment, priors, weights (lambda, sample sizes, SDs), number of deviations, rule of the penalty;
+* `delta` NA with the reason: other observations, another distribution or form of its constant, random effects against penalised.
+
+The last group and the assignment of sample sizes, SDs, number of deviations and penalty rule are the orchestrator's reading of it.

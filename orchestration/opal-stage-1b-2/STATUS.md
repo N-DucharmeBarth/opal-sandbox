@@ -200,3 +200,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: **user: `rdev_y` becomes `rdev_est` on the new engine**, as a step of its own after B3 and before part C (few users yet; the exact name keeps scripts from reading shared or yearly deviations as one per step). I had first recommended keeping it.
 * 2026-12-30: #360 taken up with the user; found that the bundled Opakapaka example grows one year ahead (`prs/360-min-age/notes.md`).
 * 2026-12-30: **user: build #360** (first age class 0 or one step, default stays one step). Next question: correct the bundled Opakapaka example.
+* 2026-12-30: **user: correct the bundled Opakapaka example right after #360**, own pull request; issue text drafted.

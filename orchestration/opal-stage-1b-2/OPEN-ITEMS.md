@@ -95,5 +95,4 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * #308: `npo-bsh` O2 is imported but `opal_setup()` stops on a selectivity `start` of 0 (as -Inf on the engine's scale 0.2.0 accepts it).
 * Part B3: take the original of the spec test "two indices have each their own q and bounds", with `opal_estimates()`.
 * Part B3: one list of quantities for estimates and comparisons on both engines, as the checks have. Part C: grid and profile points with nothing free are evaluated, not fitted. #303: derived quantities on a tape change the stored identity of an object: a second tape? #309: message code that turns the engine's tables back into names of 0.2.0's data (`R/lambdas.R`, `R/bias-adjustment.R`).
-* With part C (small, from the last check of B2): the warning on a weight of 0 prints at most five calls, which can cut a shared set in two; following them then stops `opal_setup()` (4 of 220 random configurations). Print a shared set whole.
-* 0.2.0's path only, ends with #309: an estimated dispersion under a multinomial (`lf_switch = 1`) is informed by nothing and never named, whatever the weights.
+* #308: with several catch pulses of one fleet in a step, the removal tables of `opal_report()` and the message on catch not taken need the fraction or the event beside step and fleet (Gemini on B2).

@@ -169,3 +169,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: #427 reviewed at f90e2b12: nothing blocking, eight points; rulings in `prs/427-setup-gaps/triage.md`, with the worker.
 * 2026-12-30, 03:00Z: #427 fixes at 6ff3ce7c read by me (suite 49,775 checks, 0 failures). Missing: the message for weight 0 without a theta row on 0.2.0 (messages crossed); asked again. Then the reviewer looks at f90e2b12..head, then Gemini.
 * 2026-12-30: #427 at 2650f012 (message for weight 0 added; suite 49,781 checks, 0 failures); read by me; the reviewer checks the difference; Gemini prompt written.
+* 2026-12-30: Gemini's review of #301 B2 is in: 13 findings, 3 questions, none changes a result; rulings in `prs/301-fits/gemini-triage.md`, with the worker.

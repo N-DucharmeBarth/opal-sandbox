@@ -64,7 +64,7 @@ Closes #377.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (`R CMD check` without tests: no error or warning; the whole suite with the extended tests separately, one process per file: one failure, fixed, and the test files concerned repeated)
+- [x] `devtools::check()` passes locally (`R CMD check` without tests: no error or warning; the whole suite with the extended tests separately, one process per file: 195 files, 2937 tests, 52,185 expectations, no failure, 13 skipped by their own conditions)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented (one new function, one new message)
 - [x] Roxygen documentation regenerated if signatures changed

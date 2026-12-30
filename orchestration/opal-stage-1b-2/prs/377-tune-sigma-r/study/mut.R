@@ -14,7 +14,7 @@ M <- list( # name, file, right, wrong, test files that should notice
  penalty_half = list(t, "w - sum(dev^2) / sigma_r^2", "w - sum(dev^2) / (2 * sigma_r^2)", "main"),
  fixed_devs_in_ss3 = list(t, ".opal_sigma_penalty_slope(dev, length(dev), sigma_r)", ".opal_sigma_penalty_slope(dev, sum(.opal_bias_estimated(x, block$parameter)), sigma_r)", "main"),
  lambda_ignored = list(t, "own <- own + lambdas[[block$lambda]] * .opal", "own <- own + .opal", "main"),
- slope_sign = list(t, "exp(-g / (2 * sum(counted$estimated)))", "exp(g / (2 * sum(counted$estimated)))", "main"),
+ slope_sign = list(t, "  -.opal_sigma_ss3_slope(x, counted, sigma_r) /", "  .opal_sigma_ss3_slope(x, counted, sigma_r) /", "main"),
  se_wrong_hessian = list(t, "hessian[k, k] <- hessian[k, k] + 2 *", "hessian[k, k] <- hessian[k, k] + 4 *", "main"),
  se_ignores_bounds = list(t, "active <- append(point$active | (point$held & deviation), FALSE, after = k - 1L)", "active <- rep(FALSE, length(free$par))", "main"),
  settle_on_change = list(t, "if (b_settled && abs(distance) <= tolerance)", "if (abs(fit$change) <= tolerance && fit$b_change <= tolerance)", "search"),
@@ -57,8 +57,8 @@ M <- list( # name, file, right, wrong, test files that should notice
  n_ignored_in_se = list(t, "1 / sqrt(-2 * n * probe$slope)", "1 / sqrt(-2 * 100 * probe$slope)", "main"),
  warn_several_dropped = list(t, "several <- .opal_sigma_warn_several(found, fn, method)", "several <- FALSE", "warnings"),
  probe_refits_uncounted = list(t, "n_refits = NROW(path) + probe_refits)", "n_refits = NROW(path))", "search"),
- origins_kept = list(t, '  x$configuration$origins[c("parameters", "map", "bounds")] <- "supplied"\n', "", "main"),
- ss3_floor = list(t, "exp(-g / (2 * sum(counted$estimated)))", "sqrt(max(1 - g / sum(counted$estimated), 0.25))", "inputs"),
+ origins_kept = list(t, '  x$configuration$origins[c("parameters", "map")] <- "supplied"\n', "", "main"),
+ ss3_floor = list(t, "-.opal_sigma_ss3_slope(x, counted, sigma_r) / (2 * sum(counted$estimated))", "log(max(1 - .opal_sigma_ss3_slope(x, counted, sigma_r) / sum(counted$estimated), 0.25)) / 2", "inputs"),
  probe_failure_ignored = list(t, 'if (!is.null(probe$failed)) return(end("failed", probe))', "", "search"),
  text_without_numbers = list(t, 'number <- function(x) format(signif(x, 3))\n  text', 'number <- function(x) "x"\n  text', "no-estimate"),
  # For the fixes of the review.
@@ -92,7 +92,7 @@ M <- list( # name, file, right, wrong, test files that should notice
  line_zero_settles = list(t, "distance <- path$distance[nrow(path)] <- -fit$change / slope", "distance <- path$distance[nrow(path)] <- probe$distance", "search"),
  change_not_between = list(t, "probe$change[1] > max(change, 0) && probe$change[2] < min(change, 0)", "probe$change[1] > 0 && probe$change[2] < 0", "search"),
  share_kept_in_probe = list(t, "  share <- 1\n  last_b_change <- NULL\n  for", "  share <- 1 / 8\n  last_b_change <- NULL\n  for", "search"),
- origins_late = list(t, "  x$configuration$origins[c(\"parameters\", \"map\", \"bounds\")] <- \"supplied\"\n  position <- which(names(x$fit$opt$par) == \"log_sigma_r\")\n  if (!length(position)) return(x)\n", "  position <- which(names(x$fit$opt$par) == \"log_sigma_r\")\n  if (!length(position)) return(x)\n", "main"),
+ origins_late = list(t, "  x$configuration$origins[c(\"parameters\", \"map\")] <- \"supplied\"\n  position <- which(names(x$fit$opt$par) == \"log_sigma_r\")\n  if (!length(position)) return(x)\n", "  position <- which(names(x$fit$opt$par) == \"log_sigma_r\")\n  if (!length(position)) return(x)\n", "main"),
  held_stays_in = list(t, "point$active | (point$held & deviation)", "point$active", "main"),
  tolerance_not_for_se = list(t, "    held <- .opal_sigma_ss3_se(x, found$state$counted, .opal_sigma_value(x),\n                               args$check_args$gradient_tolerance)", "    held <- .opal_sigma_ss3_se(x, found$state$counted, .opal_sigma_value(x), 1e-3)", "no-estimate"),
  tolerance_not_first = list(t, "fn, estimated, args$check_args$gradient_tolerance)", "fn, estimated, 1e-3)", "no-estimate"),
@@ -106,7 +106,15 @@ M <- list( # name, file, right, wrong, test files that should notice
  phase_1_kept = list(t, "used <- sort(unique(c(if (others(phases)) 1,", "used <- sort(unique(c(1,", "search"),
  empty_phase_kept = list(t, "return(phases[frees & !duplicated(phases)])", "return(phases[!duplicated(phases)])", "search"),
  doubles_named = list(t, "away <- unique(vapply(signif(away, 3), format, \"\"))", "away <- vapply(signif(away, 3), format, \"\")", "search"),
- prior_unsaid = list(t, "prior = method == \"ss3\" && .opal_sigma_has_prior(x))", "prior = FALSE)", "inputs"))
+ prior_unsaid = list(t, "prior = method == \"ss3\" && .opal_sigma_has_prior(x))", "prior = FALSE)", "inputs"),
+ # For the check after it.
+ jump_measured = list(t, "min(abs(fit$change), .opal_sigma_b_loose)", "abs(fit$change)", "search"),
+ jump_no_failure = list(t, "if (is.null(fit$failed) && fit$b_change > max(tolerance, .opal_sigma_b_loose)) {", "if (FALSE) {", "search"),
+ jump_no_advice = list(t, "if (length(.opal_sigma_at_bound_moves(fit$state, tolerance))) {", "if (FALSE) {", "search"),
+ bounds_supplied = list(t, "origins[c(\"parameters\", \"map\")] <-", "origins[c(\"parameters\", \"map\", \"bounds\")] <-", "main"),
+ change_from_value = list(t, "change <- probe$change\n", "change <- probe$change <- log(probe$path$implied / probe$path$sigma_r)\n", "inputs"),
+ step_all_rows = list(t, "/ (2 * sum(counted$estimated))", "/ (2 * nrow(counted))", "main"),
+ half_step_floor = list(t, "-.opal_sigma_ss3_slope(x, counted, sigma_r) / (2 * sum(counted$estimated))", "max(-.opal_sigma_ss3_slope(x, counted, sigma_r) / (2 * sum(counted$estimated)), -0.5)", "inputs"))
 files <- c(main = "test-tune-sigma-r.R", search = "test-tune-sigma-r-search.R", `no-estimate` = "test-tune-sigma-r-no-estimate.R", messages = "test-tune-sigma-r-messages.R", warnings = "test-tune-sigma-r-warnings.R", inputs = "test-tune-sigma-r-inputs.R")
 ns <- asNamespace("opal"); pk <- as.environment("package:opal")
 put <- function(e, n, v) { if (exists(n, e, inherits = FALSE)) { if (bindingIsLocked(n, e)) unlockBinding(n, e); assign(n, v, e) } }

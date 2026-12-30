@@ -206,3 +206,114 @@ Not noticed, 11:
 - Two that change nothing that can be seen: catch key without the year (the step
   differs anyway), and widths looked up for split bins only (a narrow bin is
   always split).
+
+## Second round (f90e2b12..2650f01)
+
+**Verdict: no blocking finding; not ready for Gemini yet.** Findings 1, 2 and 4
+to 8 are solved as ruled. Finding 3 (weight 0) is accepted as ruled, but its reason,
+"theta cannot matter at weight 0", does not hold in two places (A and B). Fix those
+two and the tests of C first; they are small. All below is reproduced at 2650f01.
+
+### Should fix
+
+**A. New engine: a model with a weight-0 fleet and no theta row cannot be
+simulated from, and setup says nothing.** `R/engine-likelihood.R:314`
+(`.opal_composition_theta()` gives NULL when `dispersion` is NA) and `:302` (only the
+fit skips records of weight 0). Input: `engine_config()`, `lambda = 0` for fleet b, its
+`length_comp_theta` row removed, `opal_setup(cfg, "event_walk")`,
+`opal_rtmb(opal_build(opal_obj(setup)))$simulate()`: "no positive probabilities"
+for each of 12 seeds. With the row there (estimated or fixed) it simulates. With the
+Dirichlet and weights: "replacement has length zero". The import of B stops too.
+ENGINE-SPEC (R52 and the 2026-12-24 decision) says every model can be simulated,
+and that data of weight 0 are simulated with a warning. `dev` stops the same way;
+f90e2b12 refused the configuration.
+On 0.2.0 the simulation runs, with theta = 1 for that fleet: the drawn lengths differ
+from those with theta 50. So "That does not matter at weight 0" is not right
+there either.
+Fix, one of (a decision by the project lead):
+(a) ask for the theta row at weight 0 too, as at f90e2b12, with the reason in
+the text ("not used in the fit at weight 0, but simulated data need it"). This is
+the simplest: it also solves B, and the message `setup_dispersion_weight_zero`
+is not needed;
+(b) keep accepting, use theta = 1 for such records in `.opal_composition_theta()`,
+give the message on both engines and name simulation in it.
+
+**B. 0.2.0: an unedited import with weight 0 and no `log_wf_tau` passes setup,
+is told that theta is held at 1, and then does not build.**
+`R/opal-setup.R:958` and `:997`. Input: `dm_legacy(weight = TRUE)`,
+`data$lambdas <- list(wf = rep(0, n_fishery))`, `log_wf_tau` removed from parameters
+and map, `opal_from_legacy()`, `opal_setup()`: accepted, with
+`setup_dispersion_weight_zero`; `opal_build()`: "object 'log_wf_tau' not found". The same
+with an edited composition count; with B0 edited it runs. Without `log_lf_tau`:
+"Prior name and parameter index disagree in prior 3" (that source has a prior on it).
+`dev` fails the same way, but this is the unclear error that #427 removes, now
+after a message that says all is well; f90e2b12 refused it clearly. The PR text ("a fleet
+with weight 0 needs no theta row") is wrong for it.
+Fix: with (a) above nothing more. With (b), on 0.2.0 keep refusing when the
+import's list lacks the parameter (`.opal_setup_source_lacks()` is not ""); the
+printed `weights()` call makes the model build.
+
+**C. Four mistakes in the new weight-0 code pass the gap tests**
+(`test-opal-setup-gaps.R`, "a fleet with weight 0 needs no theta row"; only
+this file was run on them). The first would open the gap of #427 again:
+- one fleet of weight 0 excuses all fleets of the component, also a fleet
+  of weight 1 without a row;
+- the message is given although the theta row is there;
+- the message looks at lengths only;
+- weight compositions of weight 0 are still refused.
+
+Fix: in that test add a case with b at 0 and both rows removed (refused, naming only
+'a'), one with b at 0 and its row kept (nothing said), and one with weight
+compositions. With (a) most of this falls away.
+
+### Nits
+
+- "which removes every theta row" (`R/opal-setup.R:971`) is not always true:
+  `weights()` keeps rows of fleets without a likelihood row (the three-fleet import
+  keeps 'fleet_2'). The model sets up all the same. "removes their theta rows" is right.
+- NEWS does not name `setup_dispersion_weight_zero`, nor that weight 0 is excused.
+- A catch timing row without a target: putting it back into the key check is not
+  noticed by a test (index and composition are).
+
+### The six questions
+
+1. **Findings 1 to 8**, run again with the inputs of the first round:
+   1 neither engine speaks of a fleet with `use = FALSE`, and both still speak for the
+   other fleet and at weight 0; 2 one `setup_timing_missing`, no duplicate; 3 accepted,
+   see A and B; 4 PR text and NEWS corrected; 5 and 6 still refused, listed in the PR
+   text, and the name message says what to do; 7 said; 8 see 5 below.
+2. **The message** names the right fleets, never a false or missing one, in 15
+   settings: kept rows, one, two or all fleets at 0, mixed weights, `use = FALSE`
+   (alone and beside another), multinomial, Dirichlet, -0, 1e-300 and NA (both
+   refused), weight type, both types. A fleet without samples was not run
+   (the check goes through the same function as the refusal).
+   **Raising the weight on `event_walk`** is refused every way tried:
+   `opal_update(lambdas = )` (also NULL) and `(data = )`; `opal_grid()` does not
+   work on such objects; an object whose `config` was changed by hand is refused at
+   build; changing `config` inside the setup object has no effect. Only replacing
+   `engine_inputs` by those of another model gets through, which is a different model.
+   On 0.2.0 `opal_update()` (lambdas or data) and `opal_grid()` do raise it, as the
+   message says. A new `opal_setup()` with the weight above 0 stops with
+   `setup_dispersion_missing` on both engines.
+3. **Printed calls** run as printed on both presets (one, several, all, 13 of 14
+   fleets, one left out, accents, weights, both types, shared labels): each
+   sets the model up and changes no other row. Where fleets have different
+   distributions, 0.2.0 then stops for that reason, as before. "Estimated from 1 without
+   a prior" is printed under the legacy preset only, and true each time there (init 1,
+   estimated, prior "none"); under the default preset the row has its lognormal prior.
+4. **Muffling**: nothing fitted goes unsaid. Whenever 0.2.0's preparation gave the raw
+   warning for a fitted fleet, `setup_bins_narrow` came too: four bundled imports,
+   also with edited length-weight values or counts; weight bins inside, across and
+   beyond the grid; weight-at-age models; split length bins. Weight samples are
+   skipped by the check only when no single length-weight version applies, and setup
+   stops for those cases anyway.
+5. **Mistakes**: the nine with an effect that went unnoticed: six were made again as
+   they were, two (of the choice of `target`) as the one form the code now
+   has, and "muffle always" is now the ruling, so its opposite was made. All
+   are noticed now. Of eight more, three are noticed (unfitted fleets named in the
+   narrow-bin message; the weight-0 message on both engines; unfitted fleets named
+   in it) and five are not (the four of C and the catch timing row).
+6. **PR text and NEWS** match the code apart from B and the NEWS nit. CONFIG-SPEC
+   has the new id and texts; its "which does not matter at that weight" falls under A.
+
+Not repeated: whole suite, `R CMD check`, comparison of base and branch, merge.

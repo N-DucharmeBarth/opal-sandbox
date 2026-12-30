@@ -14,3 +14,14 @@
 | nits | Fix those that are right; say which not |
 
 Then: whole suite on the final head, extended tests of the touched files, comparison of base and branch and the mistakes on purpose repeated (all three predate f90e2b12), `R CMD check`. If pull request 431 is merged by then, merge `upstream/dev` in first. The reviewer looks at the difference only; then Gemini.
+
+# Second round (head 2650f012)
+
+**Ruling 3 is withdrawn: my mistake.** Weight 0 was looked at for the fit only. Data with weight 0 are still simulated (ENGINE-SPEC R52), and the engines then need theta.
+
+| Point | Ruling |
+| --- | --- |
+| A, B | A fleet in the calendar with `use = TRUE` needs its theta row at every weight, 0 too, on both engines. `setup_dispersion_weight_zero` goes out again (code, tests, CONFIG-SPEC, catalogue, PR text) |
+| Advice at weight 0 | The row is added **fixed** (`estimate = FALSE`), so that nothing uninformed is estimated; the text says that it can be estimated once the fleet has a weight, and that `use = FALSE` leaves the data out altogether. The weight stays 0 after the printed calls. Run them on both presets: setup, build and `simulate()` work, no warning on an unidentified parameter |
+| C | One test each for the mistakes that still make sense; above all one fleet of weight 0 beside one of weight 1, each and both without a row |
+| Nits | Text: "removes the theta rows of these compositions"; test for a catch timing row without a target; NEWS follows |

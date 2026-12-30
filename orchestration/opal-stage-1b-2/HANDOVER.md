@@ -67,7 +67,7 @@ State of this table: 2026-12-30. The newest state is at the end of `STATUS.md`; 
 | #340 reference results on the 0.2.0 engine | Part A merged (PR 408): the reference fits themselves (penalised, Laplace, MCMC, with SDs, correlations and tolerances). Nothing is left to fit on the old engine. Part B: the new engine compared with them, chains without parameter bounds included | #301, #361; before #309 |
 | #309 removal of the 0.2.0 engine, contract v7 | Last | all above, #340 |
 | #306 validation and documentation | Last | #309 |
-| #316 checks in setup | Merged (422); its gaps are #427, with Gemini at 946fb70c | - |
+| #316 checks in setup | Merged (422); its gaps are #427, Gemini's findings being fixed | - |
 | #305 splines | After stage 1b (user). One signature for forms is to be decided with it and #384 | - |
 | #409 `len_mid` taken from the workspace | Merged (420) | - |
 

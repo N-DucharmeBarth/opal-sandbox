@@ -179,3 +179,5 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: the user said to start **#304** (tails of the length grid): brief in `prs/304-length-grid-tails/`, worker session of its own. Default of the default preset is open until the numbers are in. Merge commands for 429 and 430 and the Gemini prompt of #377 given again.
   #304 worker: session_01DnfY2EqU55x8KrSZkyhjLS.
 * 2026-12-30: the user merged **429 and 430** (weekly check with the newest packages): `dev` e0d3c1b2, `main` 2e944426; fork `dev` follows; 432 merges without conflict. Gemini on #377 (981898ac) started. The user asked for a pull request that brings the records to sandbox `main` now.
+* 2026-12-30: sandbox pull request 41 opened as the user asked (records of this stage to `main`, `CLAUDE.md` points to the current open items; branch `claude/hopeful-tesla-5fjqj7`, 0f67e683). This branch stays the live copy.
+* 2026-12-30: the user asked where this session ends. *(proposed, not decided)*: hand over when #301 is finished and #377, #427, #304 are merged; the next session takes the functions around a fit (#302, #303, #361 on) to #309 and #306.

@@ -1,0 +1,105 @@
+# Review of #301 B3 (`tmp-301-names` at 8bee2ff3, against `dev` c8b95748)
+
+Usual reviewer. R 4.6.2, libraries of my own of both commits, one R run at a time. No code changed. All that follows was run unless marked *(read)*.
+
+**Blocking**: none for the default engine and none for names and start values. S1 to S3 give a `delta` that means nothing, without a word;
+I would correct them before the pull request is opened.
+
+## Should fix
+
+**S1. The form of a constant of 1e-8 is not a small difference in general (proposal 1, second exception).** The constant is added to the numbers
+(legacy) or to the proportions (default). In a bin where almost nothing is predicted, the first is in effect 1e-8 divided by the predicted catch,
+so each fish observed there costs the log of that catch more. `io_yft` and the test model have no such fish.
+
+| Converged fits, both presets, penalty 0, multinomial, one sample changed | The other form changes the length term by | `delta` | Message |
+|---|---|---|---|
+| no fish in the smallest bin | 0.0005 | 181.4 | none |
+| 1 fish there | **10.6** | 183.6 | none |
+| 3 fish there | **31.9** | 172.4 | none |
+
+With the Dirichlet-multinomial: 6e-5 at three converged fits, but 34 and 115 at starts with steep curves. The help ("nor whether a constant of at most
+1e-7 ...") and the comment "by as little in either form" are not true then. Input: `engine_config()`, `B0` fixed at 5e4, catches / 5, counts from a curve
+with 50% at 65 cm, bin 10-20 cm of fleet a in 2003 set to 1 or 3.
+*Suggestion*: calculate the term of the new-engine fit with both forms at its estimates (one numeric pass), and leave the form out only when they
+differ by less than, say, 0.001. Else `NA` and the message, as for any other term.
+
+**S2. Data moved to another year or fleet, and other catches, are not noticed.** `.opal_term_data()` sorts the observations by value and keeps no
+year, series or fleet, so only the set of numbers is compared. `delta` is given and nothing is said for:
+an index one year late (`d$indices$year + 1`), two index values exchanged between years, the years of an index reversed, the length samples of fleets a and b
+exchanged *(read: in my model both have the same samples)*, catches doubled or moved between years. The help says "the same observations", and the message that nothing was found
+is what a user relies on.
+*Suggestion*: keep the model year and step in the tables of index and compositions, and the name of the series or fleet where both fits have names (a fit of 0.2.0
+has them in its record). Catches belong to no term. They need a line of their own ("the catches differ"); whether `delta` is then `NA` needs a ruling.
+
+**S3. A fit with random effects gets a `delta` against one without.** The first objective is the Laplace marginal, the second the penalised one.
+Example: `s301_config(rec_lambda = 1, preset = "legacy")`, deviations random on 0.2.0 and penalised on the new engine, both fitted: `delta` 0.25 and 0, no message.
+Two objects of the new engine get a number too. The seven terms are made of the same data, so `not_comparable` is `NA` too.
+*Suggestion*: `delta` only between fits with the same set of random effects; name the reason.
+
+**S4. `init_from()` writes over fixed values of `cfg` and does not say so.** `cfg` with steepness fixed at 0.6, fit with it fixed at 0.8: the result has 0.8. This is what one
+does for a sensitivity run. 0.2.0's engine does the same today, so it is not new, but the help says "Rows the fit does not estimate keep their values",
+which is not true on either engine. A dispersion fixed in `cfg` and estimated in the fit is replaced too.
+*Suggestion (ruling)*: on the new engine at least a message with the fixed rows that changed; correct the sentence in the help.
+
+**S5. Mistakes that no test notices.** 42 of my own, one at a time in the loaded package, against `names-v7`, `compare-v7`, `spec-301-estimates` and, for the
+weights, `config-biology` and the Opakapaka part of `names-models-v7`. 22 noticed, 20 not. Of the 20, seven change nothing that I could find.
+These 13 do *(effect read from the code)*:
+
+| Where | Mistake | Effect |
+|---|---|---|
+| `.opal_element_key()` | step in the year left out | with two steps a year both deviations of a year start at the value of the first |
+| `.opal_bias_by_time()` | initial ages shifted by one | wrong or missing message |
+| `.opal_init_inform_clamped()` | never says anything | value changed in silence |
+| `.opal_init_inform_lost()` | deviations of 0 are listed | needless message |
+| `.opal_term_data_v7()` | number of initial deviations 0 | a `delta` that should be `NA`, or the reverse |
+| `.opal_sample_data()` | no sum of squares | samples with the same mean and another spread count as equal |
+| `.opal_on_reference_scale()` | `dt` ignored | wrong difference between models of other steps |
+| `.opal_compare_estimates()` | labels counted, not estimates | `n_compared` too high with shared values |
+| `.opal_form_label()` | "selectivity_length" for the only curve | name of a rule |
+| `.opal_match_vectors()` | lengths not compared | names given to a vector of another length (or none) |
+| `.opal_row_units()` | length unit always metres | wrong unit of growth parameters |
+| `.opal_weights_table()` | mean for the median of `n` | wrong `input_n` |
+| `.opal_weigh_v6()` | weight samples called length | wrong rows on today's engine (the extended `opal_baseline` test may notice; not run) |
+
+The first is the most important: the only test with two steps a year reads labels and no start values.
+
+## Nits
+
+* N1. `init_from()` can write a value outside the bounds of `cfg` (`B0` 900 with an upper bound of 850) and says nothing; `opal_setup()` then stops with a clear error. As on 0.2.0.
+* N2. Rows that share a value in `cfg` get two values when the fit has two (dispersions 2 and 5), and setup accepts them. As on 0.2.0.
+* N3. The message on lost values shows names of 0.2.0's vectors for a fit of the new engine: "(init_rdev_a)", "(log_init_F_f)", "(log_lf_tau)". Its printed call runs, and the second
+  `init_from()` then brings the values over.
+* N4. CONFIG-SPEC: the rows `init_from_no_rows` and `init_from_bias_kept` have only the old texts; the new ones ("`cfg` has no row of the same version, ...", "the bias adjustment is not
+  taken from the fit, and {n} of its values ...") are missing.
+* N5. Something that is no configuration is `opal_estimates_argument` in one function and `opal_config_mismatch` in the other.
+* N6. A `cfg` with only its rows or tables in another order, or `index` stored as double, is refused as another configuration. Consistent with the identity of an object; the
+  message "they differ in `parameters`" does not help the reader find that only the order differs.
+* N7. `what = "objective"` for fits of 0.2.0 alone fills `not_comparable`, while `delta` is given as before. The help does not say so *(read)*.
+* N8. The help of `opal_setup()` ("Two engines") does not list the four functions that now work *(read)*.
+
+## Confirmed
+
+1. **Names.** 17 models, five of them the same as another with the rows of its tables shuffled: partitions, two versions of catchability and selectivity, double normal and mirror, reference ages and initial
+   deviations, selectivity at age, four indices named `cpue`, `cpue_2`, `cpue[1]` and `z:q`, two steps a year, K multipliers, growth, steepness, extra SD and creep free, shared and fixed
+   values, random effects. For each estimated row I moved its `init`, saw which engine element moved, and compared that element with the table of `opal_estimates()`: keys, label, year, value, bounds, and the slope that
+   scales the standard error. No wrong name, no label twice. The only rows that move nothing are versions that no partition uses.
+2. **`opal_compare()`** sees changed values, SDs, counts (one fish), weights, distributions, priors (also moved to another parameter), and the number of deviations, also between the engines. A fit
+   that cannot be compared does not set the lowest objective. The first exception (rule of the penalty where it is 0) is right.
+   `io_yft`, default against legacy preset: `NA` because of `prior`, named, and the three rules are printed. So there the exceptions do not help.
+3. **`init_from()`** both ways: other years, other fleets, multinomial fit into a Dirichlet-multinomial `cfg`, random effects, bias adjustments: right rows and scale, and said. By name it is better than 0.2.0, which puts the curve
+   of fleet b into fleet c by position.
+4. **Default engine unchanged.** 92 calls on 7 fitted models (Opakapaka, small models with each distribution, swordfish, albacore, an estimate at its bound), one with random effects and wrong arguments, on both
+   commits: values, messages, errors and prints identical but for elapsed times and the text on a wrong `what`.
+5. **`opal_data_weights()`** against my own calculation (the change of the objective when a series or fleet gets weight 0; sizes and effective sizes from the counts by hand): multinomial, Dirichlet and
+   Dirichlet-multinomial, with weights and `n_cap`, all equal. With `var_adjust` I had divided and multiplied the wrong way round at first; compared with 0.2.0 instead: equal under
+   legacy. Under the default preset the size of a Dirichlet-multinomial is not rounded (300.3 against 300), as the engine rule says.
+6. **`opal_config_mismatch`**: every change of a table is refused and the table named; tibbles, outputs, origin and phases are accepted. A saved and read fit gives the same tables.
+7. **Changed tests.** `test-object-v7.R`, `test-opal-gate.R`, `test-values-v7.R`: expectations kept or stronger *(read)*, all pass. The spec test on two indices is the original.
+8. **Time on `io_yft`**, new engine (0.2.0): `opal_estimates()` 12.5 s (32.3), without standard errors 0.0 (0.1), `opal_data_weights()` 0.4 (0.2), `init_from()` 0.1 (0.0), `opal_compare()` 0.7 (0.0).
+
+Test files run: `object-v7`, `names-v7`, `compare-v7`, `opal-compare`, `spec-301-order` 820 checks, 0 failures; `spec-301-estimates`, `opal-gate`, `values-v7` without a failure.
+
+## Not checked
+
+Whole suite, `R CMD check`, extended tests, R 4.5.3, the 0.2.1 references, `wcpo_bet` and `opal_baseline`; the notes' numbers for them are the worker's. Weight compositions in `opal_data_weights()`. Files stored by an older opal.
+The rename of `rdev_y` and hand-changed fits: the other review.

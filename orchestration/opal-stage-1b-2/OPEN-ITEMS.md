@@ -116,3 +116,5 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * #309: before the work, a list of every exported function (keep, internal, remove), the bundled data and stored files. `opal_as_tmbfit()` leaves with it.
 * Part C: gate labels (`get_cor_pairs` with #310, `plot_composition` with #311).
 * Default fecundity at age left behind by a change of growth or length-weight (found with #304; older): `issue-draft-05-default-fecundity.md`, for the user to post; with #360, which changes the same code. Stages 8 and 11a: with several versions of fecundity, growth or length-weight the default is not recalculated by `setting()`.
+* Rows of the parameters table that share a value but have two different `init` are accepted by `opal_setup()` (seen with `init_from()`, #301 B3, N2): which one counts is not said. Check and refuse or say; with #361.
+* `init_from()` and fixed values (#301 B3, S4): a message now names fixed rows that it replaces. Whether it should leave them alone instead: with #361 and #373.

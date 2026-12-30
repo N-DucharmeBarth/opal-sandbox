@@ -212,4 +212,5 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: #427 fixes checked: nothing blocking, four small points and nits, with the worker (triage.md).
 * 2026-12-30: #301 B3 built, frozen at 8bee2ff3 (`tmp-301-names`; 51,435 checks, 0 failed; four models equal on both engines). Both reviews started (`prs/301-names/review-brief.md`). Proposals a to c accepted unless a review speaks against them.
 * 2026-12-30: #301 B3: design and breaking review in: one fault to fix before merging (start values from a bare parameter list of the new engine land in wrong rows, no message), four more should-fix, one for a ruling. Triage when the usual review is in.
+* 2026-12-30: #301 B3: usual review in, nothing blocking; rulings in `prs/301-names/triage.md`, with the worker. Open for the user: number or blank in `opal_compare()` when catches, fixed sigma_r or bias adjustment differ. Notes for the rename: `prs/301-rdev-est/notes.md`.
 * 2026-12-30: #377 fixes at 917536f1 (dev c8b95748 in; 120 + 2 + 1 studies rerun: "update" as before, "ss3" within 0.22%); the reviewer checks them, the worker repeats the whole suite.

@@ -125,8 +125,8 @@ conflicts):
 - 432 adds no message or check in `opal_setup()`. Its warning of estimates that
   only data with `lambda` 0 use is at check and fit time; the theta rows the
   setup message adds for such fleets are fixed, so it does not arise from them.
-- `R CMD check --no-manual --ignore-vignettes --no-tests` was last run at
-  a878397 (before the merge): 2 notes, neither from this change.
+- `R CMD check --no-manual --ignore-vignettes --no-tests`: 2 notes, neither
+  from this change.
 - Mistakes on purpose, one or more per fix of the second reviewer: 21, all
   noticed (at a878397 and before).
 - Before the first review (heads e3131fa and f90e2b1): article

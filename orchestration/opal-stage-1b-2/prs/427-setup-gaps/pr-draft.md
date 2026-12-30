@@ -52,6 +52,8 @@ with one of an earlier run.
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed (none changed)
 
+On Windows (hosted runner, R 4.6.2) the four test files of `opal_setup()` were run once: 2,816 checks, no failure.
+
 ## NEWS entry
 
 - `opal_setup()` stops for configurations it used to accept or fail on with an

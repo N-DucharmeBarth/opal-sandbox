@@ -6,7 +6,7 @@
 
 **What it does not do:** no change for a sound model: 7,008 configurations identical to `dev` on both engines. One exception: `weights(<whole component>, distribution = "multinomial")` on an import also drops dispersion rows of fleets without data, so the objective shifts by a constant; estimates do not move.
 
-**How checked:** five looks by a reviewer, Gemini, 52,077 checks, 0 failures; the user's Windows test.
+**How checked:** five looks by a reviewer, Gemini, 52,077 checks, 0 failures; on Windows (GitHub runner, R 4.6.2) the four files of setup tests, 2,816 checks, 0 failures.
 
 **What could go wrong:** a script that ran with one of these mistakes now stops. Accented names in a file read with the wrong encoding are refused, with the way to read it.
 

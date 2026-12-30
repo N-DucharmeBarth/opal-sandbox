@@ -85,6 +85,21 @@ length grid. Before, values went by position: to another fleet or year when the 
 error (`opal_legacy_shape`) when they were not. Nothing changes where the rows are the same; the messages
 gain `opal_init_from_fixed`.
 
+## The rulings on the check of b9482067
+
+| Finding | Done |
+|---|---|
+| A | `.opal_unmarked()`: the mark is no part of the comparison, nor of the hash that identifies the object. Test with a list without it. By hand: a fit of Opakapaka made and saved with c8b95748 is read with `rebuild = TRUE`; report (same terms), check, estimates, weights, runtime, diagnosis, comparison and `init_from()` work |
+| F1 | `n == .opal_legacy_size(name, ctx)`; test with an index 1000 times as large, both engines, and one with a value that two indices share |
+| F2 | help, CONFIG-SPEC, NEWS entry and draft: `init_from()` first, then `vary()` or `form()` |
+| F3 | the table of priors has the key of the element: parameter, version, target, slot, place. The same on both engines |
+| Cuts | `rows()` and `only_order` are gone; fixed text. The calls in `.opal_init_inform_lost()` stay: without them messages lose calls that work |
+| Nits done | "has" or "have"; a table compared with itself is not ordered; `sigma_r` is found under a former name; CONFIG-SPEC says that `init_from_no_rows` can come twice |
+| Nits left | not one line: bias adjustment by name into a `cfg` without its rows; growth versions named though fixed and equal |
+| Mistakes not noticed | tests for the recycled q and the columns that are partly `NA`. Not for the two that change only a message |
+
+Left as on `dev`: a 0.2.0 fit with one catchability for two indices gives it to every index of `cfg`, also to a third.
+
 ## Numbers
 
 Both engines, legacy preset, `newton_steps = 5`, matched by label. Every other column of
@@ -112,6 +127,8 @@ switch its stage checks off (`names_all_stages()`); the fit objects are otherwis
 Each in a copy of the package, against the new test files.
 
 First head (8bee2ff3): 47, of which 42 were noticed at first and four more after additions to the tests.
+
+For the second check: 10 more, for the changes above; 9 noticed at first, the last after a correction of its test.
 
 After the rulings: 84. They are the 13 mistakes of S5 and 22 others in the code of the rulings, 35 of the first 47
 (the other 12 have no code to change any more), 10 that replace those of the 12, and 4 for the two faults

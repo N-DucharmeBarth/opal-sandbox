@@ -55,3 +55,4 @@ Then: the study's 120 opakapaka data sets again with both methods (1, 3 and 6 ch
    | 0.6 (another data set) | 0.666 | 1.75 | 0.81 | collapses to 0 |
 4. **Decided 2026-12-30:** `"ss3"` counts deviations that the map fixes at a value other than 0, as Stock Synthesis does; `"update"` does not. Trial on the small test model (10 of 30 deviations fixed at the truth, three data sets): at most 8% apart.
 5. **Decided 2026-12-30:** the search covers 0.05 to 3 and starts at the fit's own `sigma_r`, or at 0.6 when the fit estimated it.
+6. **Decided 2026-12-30:** both new messages stay: the answer with its interval, and that of `opal_fit()` for a `sigma_r` estimated with penalised deviations.

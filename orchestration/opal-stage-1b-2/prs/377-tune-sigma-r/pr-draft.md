@@ -33,7 +33,7 @@ The one without an answer had 0.15, with a standard error above the limit of 0.5
 
 The smaller, technical choices are marked *(proposed, #377)* in `dev/CONFIG-SPEC.md` §9.7 and `dev/ENGINE-SPEC.md` R35.
 
-**What could go wrong:** the data came from the model that was fitted, so errors on real data are larger. The result treats `sigma_r` as known, so intervals of B0 and depletion are too narrow (the help gives the coverage). Of `"ss3"`'s 19 answers at 0.3 with a tenth of the data, 10 are values at which a Stock Synthesis run would not stay; the stored result says so. Two answers less than 5% apart count as one. The approximate standard error is local: a value near 0 can fit about as well. A model with several optima has one `sigma_r` for each. The function takes 10 to 20 refits, so 10 to 17 minutes on a model of the size of Indian Ocean yellowfin and about 50 minutes on bigeye.
+**What could go wrong:** the data came from the model that was fitted, so errors on real data are larger. The result treats `sigma_r` as known, so intervals of B0 and depletion are too narrow (the help gives the coverage). Of `"ss3"`'s 19 answers at 0.3 with a tenth of the data, 10 are values at which a Stock Synthesis run would not stay; the stored result says so. Two answers less than 5% apart count as one. A bound set by the user within about 0.01 of the largest deviation stops the function, with the advice to widen the bounds; opal's own bounds of ±5 do that only at a very large `sigma_r`. The approximate standard error is local: a value near 0 can fit about as well. A model with several optima has one `sigma_r` for each. The function takes 10 to 20 refits, so 10 to 17 minutes on a model of the size of Indian Ocean yellowfin and about 50 minutes on bigeye.
 
 **Not in this pull request:** deviations shared by steps or ages are refused, as by `opal_bias_adjust()`, until #361. `init_from()` does not write the bias adjustment yet (#373), so the help shows the lines for it. These are two points of the text of #377 that this pull request does not meet: a shared deviation that counts once, and `init_from()`. Both move to #361 (the second with #373), so closing #377 loses nothing.
 
@@ -64,7 +64,7 @@ Closes #377.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (`R CMD check` without tests: no error or warning; the whole suite with the extended tests separately, one process per file: 195 files, 2937 tests, 52,185 expectations, no failure, 13 skipped by their own conditions)
+- [x] `devtools::check()` passes locally (`R CMD check` without tests: no error or warning; the whole suite with the extended tests separately, one process per file: 195 files, 2937 tests, 52,185 expectations, no failure, 13 skipped by their own conditions; after that run only the advice in an error changed, and the tune, bias adjustment, message and catalogue test files were run again, not the whole suite)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented (one new function, one new message)
 - [x] Roxygen documentation regenerated if signatures changed

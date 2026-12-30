@@ -114,7 +114,10 @@ M <- list( # name, file, right, wrong, test files that should notice
  bounds_supplied = list(t, "origins[c(\"parameters\", \"map\")] <-", "origins[c(\"parameters\", \"map\", \"bounds\")] <-", "main"),
  change_from_value = list(t, "change <- probe$change\n", "change <- probe$change <- log(probe$path$implied / probe$path$sigma_r)\n", "inputs"),
  step_all_rows = list(t, "/ (2 * sum(counted$estimated))", "/ (2 * nrow(counted))", "main"),
- half_step_floor = list(t, "-.opal_sigma_ss3_slope(x, counted, sigma_r) / (2 * sum(counted$estimated))", "max(-.opal_sigma_ss3_slope(x, counted, sigma_r) / (2 * sum(counted$estimated)), -0.5)", "inputs"))
+ half_step_floor = list(t, "-.opal_sigma_ss3_slope(x, counted, sigma_r) / (2 * sum(counted$estimated))", "max(-.opal_sigma_ss3_slope(x, counted, sigma_r) / (2 * sum(counted$estimated)), -0.5)", "inputs"),
+ bounds_forgotten = list(t, "was_at_bound = .opal_sigma_bounds_met(state)))", "was_at_bound = state$mt$at_bound))", "search"),
+ bounds_last_only = list(t, "list(rdev_y = union(before$rdev_y, now$rdev_y),", "list(rdev_y = now$rdev_y,", "search"),
+ bounds_test_lost = list(t, "probe$met <- state$was_at_bound <- .opal_sigma_bounds_met(fit$state)", "probe$met <- NULL", "search"))
 files <- c(main = "test-tune-sigma-r.R", search = "test-tune-sigma-r-search.R", `no-estimate` = "test-tune-sigma-r-no-estimate.R", messages = "test-tune-sigma-r-messages.R", warnings = "test-tune-sigma-r-warnings.R", inputs = "test-tune-sigma-r-inputs.R")
 ns <- asNamespace("opal"); pk <- as.environment("package:opal")
 put <- function(e, n, v) { if (exists(n, e, inherits = FALSE)) { if (bindingIsLocked(n, e)) unlockBinding(n, e); assign(n, v, e) } }

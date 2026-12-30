@@ -108,27 +108,29 @@ Third-look nits done.
 On Windows, in a checkout of the branch:
 `Rscript -e "devtools::test(filter = '^opal-setup-gaps$')"`
 
+## Fourth look
+
+F1: 0.2.0 keeps every bin of samples not on the model's own, so its narrow bins
+are said whatever the limits (objective 294.08195 with and without). F2: in the
+"C" locale, text marked Latin-1 is converted as before. F3: behaviour kept, said
+in NEWS and the PR text. F4: no look at narrow bins with invalid options. End
+bins reach the ends of the grid under "accumulate". `.opal_engine_kept_bins()`
+is shared with the engine (20,000 random inputs: `.opal_engine_scheme()` as at
+69b6ead). **For OPEN-ITEMS:** an extra `timing` row naming an unknown fleet or
+index is accepted, as on `dev` (needs more than one line).
+
 ## Checks
 
-At head 69b6ead (`upstream/dev` c8b95748, pull request 432, merged without
-conflicts):
+At head eeb3c4e (`upstream/dev` c8b95748 merged):
 
-- Whole suite, `NOT_CRAN=true`, one process per file: 190 files, 52,057
+- Whole suite, `NOT_CRAN=true`, one process per file: 190 files, 52,077
   checks, no failure or error, 41 skipped (extended tests).
-- Extended tests of the ten setup, structure, fuzz, informing, gate and message
-  files: pass.
-- Base c8b95748 against branch, 7,008 configurations on **both** engines:
-  wherever both accept, `data`, `inputs` and `engine_inputs` are identical; for
-  300 of them the built `event_walk` object has identical parameters, objective
-  and gradient. Newly refused: duplicated timing rows (80 runs) and removed
-  theta rows (2). Newly accepted: none.
-- 432 adds no message or check in `opal_setup()`. Its warning of estimates that
-  only data with `lambda` 0 use is at check and fit time; the theta rows the
-  setup message adds for such fleets are fixed, so it does not arise from them.
-- `R CMD check --no-manual --ignore-vignettes --no-tests`: 2 notes, neither
-  from this change.
-- Mistakes on purpose, one or more per fix of the second reviewer: 21, all
-  noticed (at a878397 and before).
+- `R CMD check --no-manual --ignore-vignettes --no-tests`: 2 notes
+  (`.renvignore`; `head`/`tail` not imported), neither from this change.
+- Mistakes on purpose for the fourth look: 9, all noticed.
+- At 69b6ead, not repeated: extended tests (all pass); base against branch,
+  7,008 configurations on both engines (identical where both accept, newly
+  accepted none).
 - Before the first review (heads e3131fa and f90e2b1): article
   `io-yft-new-interface` chunks run with `knitr::knit` (HTML not rendered: sass
   step of this container); memory benchmark setup cases, allocation +0.7% at

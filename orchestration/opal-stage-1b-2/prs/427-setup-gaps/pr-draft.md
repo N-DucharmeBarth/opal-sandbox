@@ -29,12 +29,18 @@ still simulated; the printed calls add that row fixed and keep the weight at 0.
 
 ## Numerical impact
 
-None for a sound configuration: `data`, `inputs` and `engine_inputs` of
-`opal_setup()` are identical to `dev` for the bundled models and several
-thousand edited configurations.
+`data`, `inputs` and `engine_inputs` of `opal_setup()` are identical to `dev`
+for every configuration both accept (bundled models and several thousand edited
+ones, on both engines), with one exception:
+`weights(cfg, <component>, distribution = "multinomial")` without `target` on an
+import now also removes the theta rows of fleets without compositions. Under
+the legacy preset their priors counted, so the objective changes by those
+constants (`io_yft` 14886.447 on `dev`, 14875.073 now; `opakapaka` 67660.923,
+now 67658.648). Estimates do not move, but such an objective does not compare
+with one of an earlier run.
 
-- [x] No change to model output
-- [ ] Changes model output (described above)
+- [ ] No change to model output
+- [x] Changes model output (described above)
 
 ## Checklist
 
@@ -56,7 +62,8 @@ thousand edited configurations.
   bins narrower than the model's are reported as `setup_bins_narrow` by both
   engines. A fleet of weight 0 needs its theta row as well. A catch or observation
   `timing` row without a target is refused. `weights(distribution = "multinomial")`
-  for a whole component also removes theta rows of fleets without compositions
+  for a whole component also removes theta rows of fleets without compositions;
+  under the legacy preset the objective changes by the constants of their priors
   (#427).
 
 ## What could go wrong

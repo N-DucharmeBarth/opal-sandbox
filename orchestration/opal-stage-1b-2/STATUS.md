@@ -167,3 +167,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
   Row for `_test-times.csv`, to go in with the next pull request: `test-engine-partitions.R`, 24.01 s, test_seconds 23.93, 1271 expectations (run 52603546995).
 * 2026-12-29: #427 built (`tmp-427-setup-gaps` e3131fae, suite 49,698 checks, 0 failures); review running. Open: imports whose 0.2.0 source had no theta pass with theta = 1 (worker's default); ruling after the review.
 * 2026-12-30: #427 reviewed at f90e2b12: nothing blocking, eight points; rulings in `prs/427-setup-gaps/triage.md`, with the worker.
+* 2026-12-30, 03:00Z: #427 fixes at 6ff3ce7c read by me (suite 49,775 checks, 0 failures). Missing: the message for weight 0 without a theta row on 0.2.0 (messages crossed); asked again. Then the reviewer looks at f90e2b12..head, then Gemini.

@@ -159,3 +159,4 @@ For the next orchestrator to propose: relative constant or setup message for the
 | Parent | Milestone 1, dev, posts to TMB and GitHub, monitor of the pull requests | Merge order, refresh of the baselines |
 
 **Moment of the handover** (agreed with the parent, which tells the user): at the merge of #299 the user starts the new orchestrator, with #301 (design note and hand-worked tests first), and this session finishes #300 up to its merge, then closes. Reason: the worker, the author and the reviewer of #300 live in this session, and what they know of the code would be lost in the middle of the review fixes. #301 builds on #300, but its design can start from `300-likelihoods`.
+* When committing a new folder: `.gitignore` leaves out what it does not list, silently (the brief of the plan check, 2026-12-30). Check with `git ls-files`.

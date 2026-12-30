@@ -87,6 +87,6 @@ default one, or after it.
 ## Files
 
 `common.R`, `cases.R` (models, cut grids); `01-beyond.R`; `02-fit.R` with `run-all.sh`; `03-ss3-key.R`;
-`04-compare.R`; `05-ss3-biomass.R`; `06-same-parameters.R`; `07-timing.R`. Tables in `results/`; the fits
-(`results/fits/`, 6 MB) are not stored here, `run-all.sh` makes them in about 15 minutes. opal: branch of
+`04-compare.R`; `05-ss3-biomass.R`; `06-same-parameters.R`; `07-timing.R`. Tables in `results/`, the fits in
+`results/fits/`; `run-all.sh` makes them again in about 15 minutes. opal: branch of
 #304 (`d4d95d04`) merged locally with `301-fits` (`9992dbe1`).

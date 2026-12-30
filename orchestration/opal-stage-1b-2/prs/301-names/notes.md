@@ -100,3 +100,24 @@ changes nothing.
 `test-object-v7.R`: 9 mistakes in the messages of the engine's records, against the two slow tests as
 they were and as they are now. Failures are the same in number for each (2, 3, 1, 2, 1, 4, 1, 1, 1), and 0
 without a mistake. Time 108 s before, 40 s now (three processes at once).
+
+## Where B3 reads or writes a name of the engine (for the rename of `rdev_y` to `rdev_est`)
+
+Nothing in B3's code has `rdev_y` as text for the new engine. Fits are matched by labels and keys of the
+configuration. A test renames the vector in the table and in a stored fit, and compares both with a
+fit of 0.2.0.
+
+| Place | What it does | To do for the rename |
+|---|---|---|
+| `R/config-parameters.R`, `.opal_parameter_spec$engine` | the one table of names | the new name, for the new engine only (see below) |
+| `R/opal-names-v7.R`, `.opal_names_context_v7()` | finds the vector of each row by the column `name` of `.opal_engine_parameter_rows()` | nothing |
+| `R/opal-names-v7.R`, `.opal_match_vectors()` | pairs a stored fit's old names with the new ones | nothing |
+| `R/objective-terms.R`, `.opal_engine_name()` | looks a name up in the table; used for `length_comp_theta` and `weight_comp_theta` (at-bound flag of the data weights) and for the calls printed by `init_from()` | nothing |
+| `R/objective-terms.R`, `.opal_term_data_v6()` | `rdev_y`, `init_rdev_a` as text: the reader of 0.2.0's fits | nothing: 0.2.0 keeps its names |
+| `R/opal-data-weights.R`, `.opal_weigh_v6()` | `log_lf_tau`, `log_wf_tau` as text, for 0.2.0 | nothing |
+| `engine_name` of `opal_estimates()`, `largest_diff` of `opal_compare()`, `parameter` of `metrics$at_bounds` | show the engine's name to the user | they show the new name |
+
+**Watch in the rename itself.** The same table also reads fits and data lists of 0.2.0:
+`.opal_legacy_spec("rdev_y")` (`R/opal-legacy.R:512`) finds its row by the column `engine`. If the name is
+only replaced there, naming the estimates of a 0.2.0 fit stops with "No parameter for 0.2.0 field
+'rdev_y'". The table needs both names, one per engine. That code is older than B3 and not changed here.

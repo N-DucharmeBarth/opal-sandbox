@@ -55,7 +55,7 @@ No vignette changes.
 
 ## Tests
 
-@@SUITE
+The whole suite with `NOT_CRAN=true`: 193 files, 51,435 expectations passed, none failed, 44 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of the eight files this change touches or affects, and the comparison with opal 0.2.1 for all its models, were run too: none failed or skipped.
 
 The specification tests `test-spec-301-estimates.R` pass unchanged, and "two indices have each their own q and bounds" in `test-spec-301-order.R` is the original again.
 

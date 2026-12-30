@@ -119,3 +119,18 @@ fit of 0.2.0.
 `.opal_legacy_spec("rdev_y")` (`R/opal-legacy.R:512`) finds its row by the column `engine`. If the name is
 only replaced there, naming the estimates of a 0.2.0 fit stops with "No parameter for 0.2.0 field
 'rdev_y'". The table needs both names, one per engine. That code is older than B3 and not changed here.
+
+## Checks on the last code (a9eec251; 8bee2ff3 changes one comment in a test file)
+
+* Whole suite, `NOT_CRAN=true`, one process per file: 193 files, 51,435 passed, 0 failed, 44 skipped.
+* Extended, 0 failed and 0 skipped: `test-names-models-v7.R` (four models, 15.5 min with two other
+  processes), `test-values-v7.R`, `test-opal-setup.R`, `test-opal-legacy.R`, `test-cleanup-338.R`,
+  `test-plots-configured.R`, `test-io-yft-new-interface-part1.R`, `-refined.R`. Not run extended:
+  `test-engine-equality.R`, `test-engine-objective.R`, `test-io-yft-matches-0.2.0.R`,
+  `test-io-yft-random-effects.R`, `test-opal-baseline.R`.
+* Against opal 0.2.1: `test-reference-0.2.1.R` and `test-reference-harness.R`, all passed, no skips.
+* `R CMD check` (`--no-manual --ignore-vignettes --no-tests`): 0 errors, 0 warnings, 2 notes
+  (`.renvignore`; `head`/`tail` not imported in the composition code), neither from this branch.
+* The specification tests all pass. The mistakes on purpose were run before the last two small changes of code
+  (which errors `init_from()` catches; how deviations are counted), which have tests of their own.
+* `upstream/dev` was still at c8b95748 at the end.

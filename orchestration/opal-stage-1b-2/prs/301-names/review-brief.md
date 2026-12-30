@@ -21,3 +21,14 @@ Every changed line; brief, design and specification point by point; help, CONFIG
 
 ## Report
 Blocking, should fix, nits; each with how to reproduce it, what it does to a result, and a suggested fix. Then what you confirmed, and what you did not check. Heavy R runs: at most one at a time each. Commands near a minute, longer ones in the background and split.
+
+# Check of the fixes: b9482067 against 8bee2ff3
+
+The worktree `/home/user/opal-301f` is at b9482067. Rulings: `triage.md`; what the worker says: `notes.md`. Report only.
+
+Both: your own findings again with your own inputs; the last commit (b9482067: years of samples in steps without catch; a fit without bias rows); anything the fixes broke; and **cuts**: the fixes added 237 lines to `R/`, where several rulings should have removed some. Name what can go or be one function, with its size, and no result changed.
+
+* **Usual reviewer:** S1 to S5 and the nits; the terms table (year, step, series, fleet) with seasons, steps without catch, weight compositions; false alarms: two fits of the same data that now get no `delta` or a needless message (rows in another order, integer or double, 0.2.0 against the new engine, imports); `init_from_fixed` in ordinary use (its own fit back, versions added, bias adjustments, tuned sigma_r); help, CONFIG-SPEC, NEWS, draft.
+* **Design and breaking:** D1 to D6, D9, D11; `init_from()` by name from a fit of today's engine: every value in its row for fleets, years, order and length grid that differ, scale and bias adjustment right, and identical to `dev` where the layouts are the same; the table of old names with the trial rename: a stored fit, and what the next pull request still has to do.
+
+Add "Check of the fixes" to your own report; at most 20 lines back.

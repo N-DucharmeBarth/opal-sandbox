@@ -218,3 +218,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: #427 frozen at eeb3c4e0 (52,077 checks, 0 failed); last short look by the reviewer; the user's Windows test asked; then `open-pr.sh` key 427.
 * 2026-12-30: #427: last look clean; branch `427-setup-gaps` pushed at eeb3c4e0, `open-pr.sh 427` ready, walk-through written. Waits for the user's Windows test.
 * 2026-12-30: #377 at 52eeb08e: last points fixed, whole suite clean (52,185 checks, 0 failures); a short last look by the reviewer, then the pull request.
+* 2026-12-30: #301 B3 fixes in, frozen at b9482067 (51,620 checks, 0 failed); both reviewers check them. Lines grew by 237 net: reviewers look for cuts.

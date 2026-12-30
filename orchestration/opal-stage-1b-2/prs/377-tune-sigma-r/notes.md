@@ -37,6 +37,7 @@ One opakapaka data set (0.3, a tenth, no 6) is refused by both methods, as befor
 * **N1**, a deviation at its bound in a test refit: `.opal_sigma_settle_b()` stops early only while b moves by at most 0.1, and a test refit whose b still moves more after 10 refits is a failure, with the advice on bounds. `jump.R`: 2.692 before, 2.737 now (the reviewer's own value 2.737). `jumpfuzz.R`, 3,000 invented relations: 127 wrong values before, none now. The price: of the 1,097 relations with the bound within 5% above the answer, 1,091 now give an error, most of which gave a right value before. In those the adjustment jumps for ever; in the small opal models tried (`jump.R`, and bounds a little above the largest deviation) it settled.
 * **N2**: only `parameters` and `map` are marked as supplied, so default bounds are made again for another map or random effects.
 * **N3**: the change itself is handed on; priors with a standard deviation down to 0.0001 give an answer.
+* **N5** (last look, 8b441afb): the advice names a deviation that met its bound in any refit of the search or the test, not only in the last two. The reviewer's `opbound.R` on opakapaka, 8 bounds and both methods: all 13 stops now say to widen the bounds; the outcomes are as before. Run after it: the tune, bias adjustment, message and catalogue test files (42), no failure; not the whole suite or `R CMD check` again.
 * **N4** and the nits: two tests, the text of a collapse, DESIGN.
 * **Answers:** the 12 opakapaka data sets closest to a limit (standard error, number of refits), both methods, and bigeye: same outcomes and refits, values equal to 1e-11 (the change no longer goes through `exp()` and `log()`).
 
@@ -95,8 +96,8 @@ Smaller choices, still *(proposed)*: the test by refits about 5% below and above
 
 At 52eeb08e, with `upstream/dev` c8b95748 merged in, unless said otherwise. The study's 120 data sets and yellowfin ran before the merge; after it, one opakapaka data set of each case (917536f1), and 12 more and bigeye at 52eeb08e.
 
-* Tests: six files, 55 tests, 367 expectations, none skipped, 5 to 41 s per file.
-* 105 mistakes on purpose (`study/mut.R`), each noticed.
+* Tests: six files, 55 tests, 370 expectations, none skipped, 2 to 43 s per file.
+* 108 mistakes on purpose (`study/mut.R`), each noticed (the last three, for N5, with one of the others after it).
 * Whole suite with the extended tests (`OPAL_EXTENDED_TESTS=true`, `NOT_CRAN=true`), one process per file: 195 files, 2937 tests, 52,185 expectations, no failure. 13 skipped by their own conditions: 9 that compare with a library of opal 0.2.1 (the `reference` job of CI does), 2 self-tests, 1 benchmark, 1 that waits for #303.
 * `test-spec-301-gate.R` lists every export by hand, so the function has its line there: the only existing test file changed.
 * `R CMD check` with CI's arguments and without the tests (run above): no error or warning, 2 notes, neither from this branch.

@@ -222,3 +222,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: #301 B3 check, first of two reports: one fault of the fixes (stored new-engine fits refused), ruled in triage.md; sent to the worker with the second report.
 * 2026-12-30: #377: last look clean but for one message text (N5), with the worker; then `open-pr.sh` key 377 and walk-through.
 * 2026-12-30: #301 B3 check complete: nothing blocking; F1 to F3 and A with the worker; then Gemini.
+* 2026-12-30: #377 frozen at 8b441afb, branch `377-tune-sigma-r` pushed, `open-pr.sh 377` ready, walk-through written. After the pull request: rows of the test times from its CI.

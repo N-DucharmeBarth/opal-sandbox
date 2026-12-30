@@ -16,7 +16,7 @@ A fish counted in an end bin has the weight, maturity and selectivity of the mid
 ### What could go wrong
 
 * **A grid that is too short goes unnoticed.** `"accumulate"` hides the problem better than `"renormalise"`, because the fit looks reasonable. With `io_yft` cut at 150 cm, spawning biomass of the last year is 33% too high (76% with `"renormalise"`). The message on the grid's upper end comes under both values; there is none for the lower end. At the lower end the two values hardly differ: with `io_yft` cut at 35 cm the last year's spawning biomass is about 6% too low with both.
-* **Fecundity made with the other rule.** In a model with as many length bins as ages, `opal_config()` writes the default fecundity at age with the rule of that moment. `setting()` now calculates it again, unless growth or the length-weight relationship was changed since (then it matches neither rule; mostly older than this change, and it gets an issue of its own), and `opal_setup()` says when a direct edit of `cfg$settings` has left the old one. A fecundity that the user gave or edited stays. The starting value of B0 stays too; it is only a start.
+* **Fecundity made with the other rule.** In a model with as many length bins as ages, `opal_config()` writes the default fecundity at age with the rule of that moment. `setting()` now calculates it again, unless growth or the length-weight relationship was changed since (then it matches neither rule; mostly older than this change, and it gets an issue of its own), and `opal_setup()` says when a direct edit of `cfg$settings` has left the old one. A fecundity that was imported with `opal_from_legacy()`, or that the user gave or edited, stays. The starting value of B0 stays too; it is only a start.
 * **An object of the new engine saved before this change** has to be set up again: building it stops with an error that says how. Only objects of the development version are concerned.
 
 ### Decided, and when it takes effect
@@ -51,9 +51,9 @@ On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, on the new engine under 
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 51,262 checks in 190 files, 0 failures, 39 skipped. The extended tests of the files concerned pass too. The comparison with stored values of opal 0.2.1 passes; the one with opal 0.2.1 itself needs its library and runs in CI.
+Whole suite with `NOT_CRAN=true`: (running). The extended tests of the files concerned pass too. The comparison with stored values of opal 0.2.1 passes; the one with opal 0.2.1 itself needs its library and runs in CI.
 
-`test-length-grid-tails.R` (about 6 s) compares the shares with those that Stock Synthesis printed for North Pacific blue shark and swordfish. A separate calculation with the approximation of the normal curve that Stock Synthesis uses gives all 6 printed digits; opal, with the exact curve, is within 1e-6. Whole models on bins that are too short at both ends are compared with a count of every class of fish by plain loops. Of 36 mistakes made on purpose all are noticed; three were not at first, and the tests were extended for them. An independent review found no wrong number under `"renormalise"` and a second calculation of its own agrees with `"accumulate"`; its points are in.
+`test-length-grid-tails.R` (about 6 s) compares the shares with those that Stock Synthesis printed for North Pacific blue shark and swordfish. A separate calculation with the approximation of the normal curve that Stock Synthesis uses gives all 6 printed digits; opal, with the exact curve, is within 1e-6. Whole models on bins that are too short at both ends are compared with a count of every class of fish by plain loops. Of 47 mistakes made on purpose all are noticed; three were not at first, and the tests were extended for them. An independent review found no wrong number under `"renormalise"` and a second calculation of its own agrees with `"accumulate"`; its points are in, as are those of a second review by another tool.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

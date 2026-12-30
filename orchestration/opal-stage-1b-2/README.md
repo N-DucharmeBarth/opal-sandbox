@@ -29,9 +29,9 @@ old fits. What is most at risk:
 
 1. **#301** is large: six pull requests, each reviewed and tested on its own (`prs/301-object-workflow/design.md`, section 8).
 2. **#309**: every stored fit must be rebuilt or explained. A trial on the stored fits of the
-   package runs as soon as 301 B2 exists (wave 2), not in February.
+   package runs as soon as 301 B2 exists (step 2), not in February.
 3. **Memory and time with random effects**: see `prs/301-object-workflow/design.md`, section 2.
-4. **Studies that need many fits** (#351, #377, #380): designs are written in wave 2 and they run
+4. **Studies that need many fits** (#351, #377, #380): designs are written in step 2 and they run
    in the background on hosted runners.
 
 If time gets short I ask to postpone #362 and #314, in that order. Never #340 or #309.

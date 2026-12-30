@@ -234,3 +234,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: opal pull 434 (#377): every check green at 8b441afb (51,350 checks on three R versions, 0 failures; timing within bounds; 0.2.1 comparison 336 of 336). Merge command given to the user.
 * 2026-12-30: #301 B3 frozen for Gemini at 07e09f3d; prompt given to the user.
 * 2026-12-30: #304 fixes after Gemini in at 0fc571fe (51,294 checks, 0 failures); short last look by the reviewer; then merge dev (ENGINE-SPEC conflicts with #377) and open.
+* 2026-12-30: **#377 merged** (opal pull 434), issue closed; `dev` = 4310f807. Gemini's review of #301 B3 started by the user. #304's worker merges dev.

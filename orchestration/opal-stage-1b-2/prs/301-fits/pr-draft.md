@@ -61,6 +61,8 @@ What could go wrong: with the default engine little, because its results are ide
 
 ## Tests
 
+Test-time rationale: `test-values-v7.R` (63 s) is new and compares fits on both engines; its slowest cases are extended tests. `test-object-v7.R` (89 s against a stored 57 s) is not slower through this pull request: side by side on one machine it takes 90 s with it and 92 s without it, so the stored time is out of date.
+
 Whole suite with `NOT_CRAN=true` and opal 0.2.1 installed: 51,113 checks in 189 files, 0 failures, 0 errors, 33 tests skipped. After it came one small correction of the warning on a weight of 0 with its test, and tests: 24 files near it were run again (6,112 checks, 0 failures), not the whole suite. The 18 files of extended tests and the new file passed with `OPAL_EXTENDED_TESTS=true` before the last two rounds of corrections, and `lambdas`, `opal-phases` and the new file again after them, with the comparisons of the default engine with opal 0.2.1. The test files of the new engine also passed on R 4.5.3, before the last small corrections.
 
 `test-attach-random-start.R` replaced the old `opal_fit(data, obj, opt)` to simulate a failed attachment. It now replaces the check that both engines call, and notices the same mistakes, test by test, as before.

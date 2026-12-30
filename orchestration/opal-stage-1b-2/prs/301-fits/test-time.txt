@@ -1,0 +1,1 @@
+Test-time rationale: `test-values-v7.R` (63 s) is new and compares fits on both engines; its slowest cases are extended tests. `test-object-v7.R` (89 s against a stored 57 s) is not slower through this pull request: side by side on one machine it takes 90 s with it and 92 s without it, so the stored time is out of date.

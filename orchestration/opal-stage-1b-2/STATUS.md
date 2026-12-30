@@ -211,3 +211,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: #304 frozen at fda19068 for Gemini's review (texts and two tests since the checked head).
 * 2026-12-30: #427 fixes checked: nothing blocking, four small points and nits, with the worker (triage.md).
 * 2026-12-30: #301 B3 built, frozen at 8bee2ff3 (`tmp-301-names`; 51,435 checks, 0 failed; four models equal on both engines). Both reviews started (`prs/301-names/review-brief.md`). Proposals a to c accepted unless a review speaks against them.
+* 2026-12-30: #301 B3: design and breaking review in: one fault to fix before merging (start values from a bare parameter list of the new engine land in wrong rows, no message), four more should-fix, one for a ruling. Triage when the usual review is in.

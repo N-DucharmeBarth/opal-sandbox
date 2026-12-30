@@ -227,3 +227,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: **User's decision on `opal_compare()`**: number with a note, also when priors or weights differ; NA only for other observations, distribution or random effects (`prs/301-names/triage.md`); sent to the B3 worker.
 * 2026-12-30: #427: the user's Windows computer has no R where the command looks. The test runs on GitHub's Windows machine instead: throwaway branch `tmp-427-windows`, run 52795254542 on the fork.
 * 2026-12-30: #427 on Windows (run 52795254542): 476 + 355 + 1,195 + 790 checks, 0 failures. Ready for the user to open (`open-pr.sh 427`). `tmp-427-windows` can be deleted.
+* 2026-12-30: #301 B3 at ae689056 (51,722 checks, 0 failed), decision on `delta` built; a short last look by the usual reviewer, then Gemini (prompt written).

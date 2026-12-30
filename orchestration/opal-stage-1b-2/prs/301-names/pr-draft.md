@@ -6,9 +6,9 @@ Fourth step of #301 (part B3). For a model set up with `opal_setup(cfg, engine =
 
 * **Names.** Estimates are named from the configuration (`cpue:catchability`, `longline:l50`, `recruitment_deviation[2003]`), with the same labels, values, standard errors, bounds and flags as 0.2.0 gives for the same model. With partitions or several versions of a curve, every estimate still has a name of its own. The engine's own names (`rdev_y`) are in one table of the code. When #361 renames one, a line in a second table keeps stored fits readable, and no script has to change.
 * `opal_estimates(fit)` and `opal_data_weights(fit)` need no `cfg`, because such a fit holds its configuration. A `cfg` that is not the fit's is an error (`opal_config_mismatch`) that names the tables that differ.
-* **`opal_compare()`** compares fits of both engines. The table names the engine, and the printed table lists the rules and forms that differ. The objectives are compared (`delta`) only when they are made of the same data (also the same years, series and fleets), weights and priors, with the same random effects. Otherwise `delta` is `NA` and a message names what differs. With other catches, or another fixed `sigma_r` or bias adjustment, `delta` is given and a message names them. `what = "objective"` is new and shows the seven terms of the objective. With `parameters = TRUE`, estimates are matched by name, and those that only one fit has are named.
-* **`init_from()`** takes a fit of either engine into a configuration for either. The values of a fit of the new engine go to the rows of the same name, so the configuration can have other years, fleets or versions. What cannot be carried over is said. The bias adjustment is left as it is, with a message where the fit's is another (#373).
-* **`init_from()` with the default engine** changes in two ways. When the configuration has other fleets, years or length bins than the fit, or has them in another order, values now go by name instead of by position. And a message (`opal_init_from_fixed`) names the fixed values of the configuration that the fit replaces, such as a steepness, with the call that sets them back. The values themselves were replaced before too.
+* **`opal_compare()`** compares fits of both engines. The table names the engine, and the printed table lists the rules and forms that differ. The difference of the objectives (`delta`) follows a rule decided by the project lead, 2026-12-30. It is `NA`, with the reason, where the fits have other observations, another distribution or constant for them, or other random effects. It is given with a note where weights, sample sizes, SDs, priors, the number of deviations, the rule of the penalty, catches, a fixed `sigma_r` or bias adjustments differ. Otherwise it is given without a note. `what = "objective"` is new and shows the seven terms of the objective. With `parameters = TRUE`, estimates are matched by name, and those that only one fit has are named.
+* **`init_from()`** takes a fit of either engine into a configuration for either. The values of a fit of the new engine go to the rows of the same name, so the configuration can have other years, fleets or versions. What cannot be carried over is said. So `init_from()` comes first, and `vary()` or `form()` after it: a version or another selectivity form that the configuration already has keeps its `init`. The bias adjustment is left as it is, with a message where the fit's is another (#373).
+* **`init_from()` with the default engine** changes in three ways. When the configuration has other fleets, years or length bins than the fit, or has them in another order, values now go by name instead of by position. So they no longer reach what the fit does not have: an added index, a version added before the call, or another selectivity form keeps its `init`, and a message names it (before, it got the value at its position). And a message (`opal_init_from_fixed`) names the fixed values of the configuration that the fit replaces, such as a steepness, with the call that sets them back. The values themselves were replaced before too.
 
 Estimates at a bound now have their configuration name in warnings and checks on both engines, with the engine's name beside it. `get_bounds()` only gets a runtime and keeps the engine's names.
 
@@ -19,8 +19,8 @@ Estimates at a bound now have their configuration name in warnings and checks on
 Goes under `# opal 0.2.9002 (development version)`; the first replaces the entry on `engine` of the part before:
 
 > - `opal_setup()` has an argument `engine`. With `engine = "event_walk"` the model runs on opal's new engine. Such a model can be built, fitted (also in phases and with random effects), checked, diagnosed, reported, updated, saved and read, its estimates and data weights shown, compared with other fits and used for start values; functions that do not work on it yet say so. The default is unchanged (#301).
-> - `opal_compare()` compares fits of both engines, and `what = "objective"` shows the terms of the objective of each fit (#301).
-> - `init_from()` places the values of a fitted model by name when the configuration has other fleets, years or length bins than the fit, or has them in another order. Before, they went by position, to the wrong fleet or year, or stopped with an error. Check start values made in this way. It also names the fixed values that it replaces (#301).
+> - `opal_compare()` compares fits of both engines, and `what = "objective"` shows the terms of the objective of each fit. With a fit of the new engine, `delta` is `NA` where the observations, their distribution or the random effects differ, and has a note where weights, priors or fixed inputs differ (#301).
+> - `init_from()` places the values of a fitted model by name when the configuration has other fleets, years or length bins than the fit, or has them in another order. Before, they went by position, to the wrong fleet or year, or stopped with an error. An index, a version or a selectivity form that the fit does not have keeps its `init`; to carry values over, call `init_from()` first and then `vary()` or `form()`. Check start values made in this way. It also names the fixed values that it replaces (#301).
 
 ## Numerical impact
 
@@ -45,8 +45,9 @@ Standard errors, data weights and start values are equal within 1e-9.
 ## What could go wrong
 
 * With compositions there is no `delta` between the default and the legacy preset: the two add the small constant to the proportions and to the numbers. The message names the term.
-* `delta` with other catches, or another fixed `sigma_r` or bias adjustment, is not only a difference in fit. It is given and the difference is named. One line of code makes it `NA` instead.
-* A script that relied on `init_from()` placing the values of one fleet in another by position gets other start values.
+* With a note, `delta` is not only a difference in fit. The message and the column `differs` say so and name what differs.
+* The Dirichlet-multinomial of 0.2.0 and of the legacy preset only has whole fish. At another sample size, observations that differ by no more than this rounding count as the same, so a note is given instead of `NA`.
+* A script that relied on `init_from()` placing the values of one fleet in another by position gets other start values. So does one that adds versions of catchability before the call: both used to start at the fitted value, now they keep their `init`. Call `init_from()` first.
 * `init_from()` from a new-engine fit does not take over bias adjustments, so the objective at the new start can differ from the fit's. A message says so.
 
 No vignette changes.
@@ -60,15 +61,15 @@ No vignette changes.
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true`: 193 files, 51,620 expectations passed, none failed, 44 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of the eight files this change touches or affects, and the comparison with opal 0.2.1 for all its models, were run too: none failed or skipped.
+The whole suite with `NOT_CRAN=true`: 193 files, 51,722 expectations passed, none failed, 44 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of the eight files this change touches or affects, and the comparison with opal 0.2.1 for all its models, were run too: none failed or skipped.
 
 The specification tests `test-spec-301-estimates.R` pass unchanged, and "two indices have each their own q and bounds" in `test-spec-301-order.R` is the original again.
 
-New: `test-names-v7.R`, `test-compare-v7.R` and `test-names-models-v7.R` (whole fits of the four bundled models on both engines; three of them are extended tests). Names are also worked out from the table by a second function, and standard errors from a Hessian by differences. Of 84 mistakes made on purpose in the final code, 81 were noticed at first and two more after additions to the tests. The last one changes nothing today, because no parameter has both a target and a version.
+New: `test-names-v7.R`, `test-compare-v7.R` and `test-names-models-v7.R` (whole fits of the four bundled models on both engines; three of them are extended tests). Names are also worked out from the table by a second function, and standard errors from a Hessian by differences. Of 113 mistakes made on purpose in the code (84 before the last changes, 29 in them), 106 were noticed at first and six more after additions to the tests. The last one changes nothing today, because no parameter has both a target and a version.
 
 Changed tests: `test-opal-gate.R` used `opal_compare()` as its example of a refused function and now uses `plot_cpue()`, with the same expectations. One line of `test-values-v7.R` expects the label of an estimate at its bound, not only the engine's name. Two slow tests of `test-object-v7.R` read fewer samples and keep repeated results; no expectation changed. Nine mistakes made on purpose in the messages they check give the same number of failures with the old and the new form of both tests.
 
-Test-time rationale: `test-names-v7.R` (about 30 s), `test-compare-v7.R` (about 65 s) and `test-names-models-v7.R` (about 20 s, one model) are new; most of their time is building models for both engines. The two shortened tests of `test-object-v7.R` take 40 s instead of 108 s on the same machine, with three processes running. The table of test times has the rows of CI run 52696246912, from before this change.
+Test-time rationale: `test-names-v7.R` (about 30 s), `test-compare-v7.R` (about 85 s) and `test-names-models-v7.R` (about 20 s, one model) are new; most of their time is building models for both engines. The two shortened tests of `test-object-v7.R` take 40 s instead of 108 s on the same machine, with three processes running. The table of test times has the rows of CI run 52696246912, from before this change.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

@@ -17,22 +17,26 @@ Base: opal `dev` c8b95748. Branch `301-names`, pushed to the fork as `tmp-301-na
 
 ## Proposals *(proposed; the orchestrator rules)*
 
-**1. Fits whose data or rules differ** (as ruled after the two reviews). Each of the seven terms of
-the objective is compared on its own. A term of two fits can be compared when what it is made of
-besides the estimates is the same: observations with their year, step and series or fleet, SDs,
-sample sizes, distribution, constant and its form, weight (`lambda`), priors, number of deviations.
-`delta` is given only when all seven can and the random effects are the same; otherwise it is `NA`,
-and the message `opal_compare_objective` and the column `not_comparable` name what differs. A
-difference of the model (forms, spawning rule, length within age, selectivity) does not count: that is
-what a comparison is for, and the printed table names it. The rule of the penalty does not count
-where the penalty is at most `penalty_tolerance` of `opal_check()` (1e-10) in both fits. The form of
-the constant counts, so with compositions the default and the legacy preset have no `delta`.
+**1. Fits whose data or rules differ** (decided by the project lead, 2026-12-30). Three groups:
 
-**Open, for the project lead:** other catches, another fixed `sigma_r` or bias adjustment belong to
-no term but move the objective. Now `delta` is given, and the column `other_data` and the message
-`opal_compare_other_data` name them. With `.opal_other_data_comparable <- FALSE`
-(`R/opal-compare-engines.R`, one line) `delta` is `NA` for them and they are named as the terms are;
-a test runs both.
+* `delta` is `NA`, with the reason: other observations (values, years and steps, series or fleets, bins,
+  proportions), another distribution, constant or form of the constant, other random effects.
+* `delta` with a note: `lambda`, sample sizes with caps and variance adjustments, SDs of an index, priors, number of
+  deviations, rule of the penalty, catches, fixed `sigma_r`, bias adjustments.
+* `delta` without a note: nothing of these differs. Forms and rules of the model are what a comparison is for.
+
+`.opal_observations` (`R/objective-terms.R`) has the tables and columns of the first group; every other difference
+gives a note. One message (`opal_compare_objective`) and the columns `comparable` and `differs`. The rule of the penalty
+is not noted where the penalty is at most `penalty_tolerance` of `opal_check()` (1e-10) in both fits.
+
+* **Sample size and observations** are apart for the multinomial, the Dirichlet and the Dirichlet-multinomial of the
+  default preset: proportions are compared, and the size by itself. The Dirichlet-multinomial of 0.2.0 and of the legacy preset
+  has whole fish only. With another size, proportions within `1/n1 + 1/n2` count as the same: a sample of few fish that differs by one
+  or two fish then gets a note, not `NA`. With the same size they are compared exactly. A sample whose size rounds to 0 is not
+  in the fit, so it counts as missing (`NA`).
+* A series or fleet with `lambda` 0 in one fit and the same observations gets a note. One that is not used
+  (`use = FALSE`) or not there is another set of observations.
+* The size of the constant is counted with its form (`NA`): it changes the observations. *(proposed)*
 
 **2. Names of `opal_report()`.** Only `objective_terms` and its seven names, which one table in
 the code (`.opal_objective_terms`) lists beside 0.2.0's (`lp_*_w`). No other name of the report is
@@ -67,7 +71,7 @@ names. One line of `test-values-v7.R` had the engine's name in the warning; it n
 |---|---|
 | D1 bare list of a new-engine fit | `legacy_argument` with the call `init_from(cfg, fit)`; the list has the attribute `engine`, also in `fit$fit$parameters` |
 | D2, S1 | the tolerance of the checks; the exception for a small constant is gone |
-| S2, D3 | year, step and series or fleet in the tables of the terms, counts per bin; `mean_bin` and `squares` are gone; other data named |
+| S2, D3 | year, step and series or fleet in the tables of the terms, counts per bin; `mean_bin` and `squares` are gone; other data named (as decided since, proposal 1) |
 | S3 | random effects compared by name |
 | D4 | the check of `opal_report()` before anything is read |
 | D5 | table of former names in place of the guess |
@@ -84,6 +88,21 @@ the rows of `cfg` are others: fleets in another order, other years, another numb
 length grid. Before, values went by position: to another fleet or year when the sizes were equal, and an
 error (`opal_legacy_shape`) when they were not. Nothing changes where the rows are the same; the messages
 gain `opal_init_from_fixed`.
+
+## The rulings on the check of b9482067
+
+| Finding | Done |
+|---|---|
+| A | `.opal_unmarked()`: the mark is no part of the comparison, nor of the hash that identifies the object. Test with a list without it. By hand: a fit of Opakapaka made and saved with c8b95748 is read with `rebuild = TRUE`; report (same terms), check, estimates, weights, runtime, diagnosis, comparison and `init_from()` work |
+| F1 | `n == .opal_legacy_size(name, ctx)`; test with an index 1000 times as large, both engines, and one with a value that two indices share |
+| F2 | help, CONFIG-SPEC, NEWS entry and draft: `init_from()` first, then `vary()` or `form()` |
+| F3 | the table of priors has the key of the element: parameter, version, target, slot, place. The same on both engines |
+| Cuts | `rows()` and `only_order` are gone; fixed text. The calls in `.opal_init_inform_lost()` stay: without them messages lose calls that work |
+| Nits done | "has" or "have"; a table compared with itself is not ordered; `sigma_r` is found under a former name; CONFIG-SPEC says that `init_from_no_rows` can come twice |
+| Nits left | not one line: bias adjustment by name into a `cfg` without its rows; growth versions named though fixed and equal |
+| Mistakes not noticed | tests for the recycled q and the columns that are partly `NA`. Not for the two that change only a message |
+
+Left as on `dev`: a 0.2.0 fit with one catchability for two indices gives it to every index of `cfg`, also to a third.
 
 ## Numbers
 
@@ -112,6 +131,10 @@ switch its stage checks off (`names_all_stages()`); the fit objects are otherwis
 Each in a copy of the package, against the new test files.
 
 First head (8bee2ff3): 47, of which 42 were noticed at first and four more after additions to the tests.
+
+After the check of b9482067 and the decision on `delta`: 29 more, 10 in the changes for A, F1 and F3 and 19 in the rule for
+`delta`. 25 were noticed at first, four after additions to the tests (a value missing in both tables, the form of the constant
+alone, one fish at the same sample size, dispersions of samples without weight).
 
 After the rulings: 84. They are the 13 mistakes of S5 and 22 others in the code of the rulings, 35 of the first 47
 (the other 12 have no code to change any more), 10 that replace those of the 12, and 4 for the two faults
@@ -154,10 +177,10 @@ fit of 0.2.0.
 only replaced there, naming the estimates of a 0.2.0 fit stops with "No parameter for 0.2.0 field
 'rdev_y'". The table needs both names, one per engine. That code is older than B3 and not changed here.
 
-## Checks on the last code (b9482067)
+## Checks on the last code (ae689056)
 
-* Whole suite, `NOT_CRAN=true`, one process per file: 193 files, 51,620 passed, 0 failed, 44 skipped.
-* Extended, 8 files, 2,550 passed, 0 failed, 0 skipped: `test-names-models-v7.R` (four models, 14.5 min with other
+* Whole suite, `NOT_CRAN=true`, one process per file: 193 files, 51,722 passed, 0 failed, 44 skipped.
+* Extended, 8 files, 2,550 passed, 0 failed, 0 skipped: `test-names-models-v7.R` (four models, 11.3 min with other
   processes), `test-values-v7.R`, `test-opal-setup.R`, `test-opal-legacy.R`, `test-cleanup-338.R`,
   `test-plots-configured.R`, `test-io-yft-new-interface-part1.R`, `-refined.R`. Not run extended:
   `test-engine-equality.R`, `test-engine-objective.R`, `test-io-yft-matches-0.2.0.R`,
@@ -166,6 +189,9 @@ only replaced there, naming the estimates of a 0.2.0 fit stops with "No paramete
 * The default engine against c8b95748, as under "Numbers": outputs and messages identical.
 * `R CMD check` (`--no-manual --ignore-vignettes --no-tests`): 0 errors, 0 warnings, 2 notes
   (`.renvignore`; `head`/`tail` not imported in the composition code), neither from this branch.
-* Size: the changes after the reviews add 237 lines net to `R/` (against c8b95748: +801 before, +1,038 now), although
+* A fit made and stored with c8b95748 (`opakapaka`) is read with `rebuild = TRUE`; check, estimates, weights, comparison and
+  start values work on it.
+* `test-compare-v7.R` takes 84 s alone and 114 s in the whole suite, over the 60 s the brief aims for.
+* Size: the changes after the reviews add 282 lines net to `R/` (against c8b95748: +801 before, +1,083 now), although
   some code went. Most are the tables of year, step and series per term, start values by name, and `init_from_fixed`.
 * `upstream/dev` was still at c8b95748 at the end.

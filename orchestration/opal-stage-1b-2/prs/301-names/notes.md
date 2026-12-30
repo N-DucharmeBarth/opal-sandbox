@@ -109,12 +109,24 @@ switch its stage checks off (`names_all_stages()`); the fit objects are otherwis
 
 ## Mistakes made on purpose
 
-47 in names, terms, weights, comparison and start values, each in a copy of the package, against the
-new test files. 42 noticed at first. Four more after additions to the tests: composition terms in
-reverse order (both fleets of the small model had the same data), estimates matched by position,
-one catchability for several indices, and the slot in the key of a start value.
-Left: naming a row by its version where it also has a target. No parameter has both, so it
-changes nothing.
+Each in a copy of the package, against the new test files.
+
+First head (8bee2ff3): 47, of which 42 were noticed at first and four more after additions to the tests.
+
+After the rulings: 84. They are the 13 mistakes of S5 and 22 others in the code of the rulings, 35 of the first 47
+(the other 12 have no code to change any more), 10 that replace those of the 12, and 4 for the two faults
+below. Noticed at first: 81. Two more after additions to the tests: the sample size left out of the comparison,
+and the dispersions of a multinomial fit of 0.2.0 (its test could not fail). Left: naming a row by its version
+where it also has a target. No parameter has both, so it changes nothing. The first 80 ran before the
+last commit (b9482067), which changes two readers and adds tests; the 4 for those readers ran on it.
+
+**Two faults of the changes for the rulings**, found by the extended whole-model tests and corrected in b9482067,
+each with a test in the small model:
+
+* A composition sample in a step without catch of its fleet had no year in the table of the terms (`io_yft`), so
+  the two engines did not match. The step now comes from the configuration's timing.
+* A fit of the new engine without rows of bias adjustment was read as having none (`opal_baseline`, `wcpo_bet`),
+  so a difference was said that is not there. Now what the engine uses is read: 1 for recruitment, 0 for initial ages.
 
 `test-object-v7.R`: 9 mistakes in the messages of the engine's records, against the two slow tests as
 they were and as they are now. Failures are the same in number for each (2, 3, 1, 2, 1, 4, 1, 1, 1), and 0
@@ -142,17 +154,18 @@ fit of 0.2.0.
 only replaced there, naming the estimates of a 0.2.0 fit stops with "No parameter for 0.2.0 field
 'rdev_y'". The table needs both names, one per engine. That code is older than B3 and not changed here.
 
-## Checks on the last code (a9eec251; 8bee2ff3 changes one comment in a test file)
+## Checks on the last code (b9482067)
 
-* Whole suite, `NOT_CRAN=true`, one process per file: 193 files, 51,435 passed, 0 failed, 44 skipped.
-* Extended, 0 failed and 0 skipped: `test-names-models-v7.R` (four models, 15.5 min with two other
+* Whole suite, `NOT_CRAN=true`, one process per file: 193 files, 51,620 passed, 0 failed, 44 skipped.
+* Extended, 8 files, 2,550 passed, 0 failed, 0 skipped: `test-names-models-v7.R` (four models, 14.5 min with other
   processes), `test-values-v7.R`, `test-opal-setup.R`, `test-opal-legacy.R`, `test-cleanup-338.R`,
   `test-plots-configured.R`, `test-io-yft-new-interface-part1.R`, `-refined.R`. Not run extended:
   `test-engine-equality.R`, `test-engine-objective.R`, `test-io-yft-matches-0.2.0.R`,
   `test-io-yft-random-effects.R`, `test-opal-baseline.R`.
-* Against opal 0.2.1: `test-reference-0.2.1.R` and `test-reference-harness.R`, all passed, no skips.
+* Against opal 0.2.1: `test-reference-0.2.1.R` and `test-reference-harness.R`, 336 passed, no skips.
+* The default engine against c8b95748, as under "Numbers": outputs and messages identical.
 * `R CMD check` (`--no-manual --ignore-vignettes --no-tests`): 0 errors, 0 warnings, 2 notes
   (`.renvignore`; `head`/`tail` not imported in the composition code), neither from this branch.
-* The specification tests all pass. The mistakes on purpose were run before the last two small changes of code
-  (which errors `init_from()` catches; how deviations are counted), which have tests of their own.
+* Size: the changes after the reviews add 237 lines net to `R/` (against c8b95748: +801 before, +1,038 now), although
+  some code went. Most are the tables of year, step and series per term, start values by name, and `init_from_fixed`.
 * `upstream/dev` was still at c8b95748 at the end.

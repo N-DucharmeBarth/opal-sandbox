@@ -52,7 +52,7 @@ State of this table: 2026-12-30. The newest state is at the end of `STATUS.md`; 
 | #301 `opal_obj()` and fits on the new engine | Under way. Merged: one tape builder (421), objects (428), curves by partition (431). Fits: 432, open. Left: B3 estimates and comparisons, C profiles and MCMC, D import | #300 |
 | #312, first part (`opal_check()`, `opal_diagnose()`, `opal_profile()`) | Not started | with #301 |
 | #361 map of deviations, with #373 (adjustment after a refit) | Not started. #361 lifts the stop in `simulate()` for shared deviations | #301 |
-| #377 sigma_R between refits | Built, reviewed; waits for Gemini (981898ac). Six choices for the user | - (0.2.9001 is out) |
+| #377 sigma_R between refits | Built, reviewed; Gemini's findings being fixed. Six choices for the user | - (0.2.9001 is out) |
 | #362 window of poorly informed deviations; #281 phases with random effects; #314 Newton steps with random effects | Not started. The default of #362 is the user's to choose | #361 (#314: #281) |
 | #351 cap | Built in #299. Left: message for catch not taken (R53, with #301), MCMC test that settles the scale of the penalty, unit of the 1e-6 in the rate | #301, #361 |
 | #302 uncentred catchability | Not started | #301 for fits |

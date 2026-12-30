@@ -18,3 +18,25 @@ Reviewed: `review.md`. Everything it confirmed stays as it is. Fixes go on top o
 Also: draft a short correction for issue #377 about the -15% on yellowfin (`issue-comment-yellowfin.md`): 28 fixed deviations were counted by the study's own code; with them put back 0.528, the study had 0.530; without them 0.609 for a true 0.6 on data set 3, and -2.6% on average over 6 data sets.
 
 Check before handing back: the four test files, the whole suite, `R CMD check`, the mistakes on purpose for changed code, the three `identical()` comparisons, and two data sets of each of the six opakapaka cases (same answers as before unless a ruling above explains it).
+
+# Gemini's review (head 981898ac)
+
+Report: `gemini-review.md`. Run again by me: 1 (both cases), 3 (both), 5, 8: as reported. 2 and 4 confirmed by reading the code only.
+
+| Finding | Ruling |
+| --- | --- |
+| 1 step of `"ss3"` cut off at a half | **Fix with Gemini's form**, `sigma_r * exp(-g / (2 n))`. In my trial the failing model gives 0.5996 (SE 0.0200) after 4 refits, the other SE is 0.0497 as with b held; the usual test model gives 0.476 as before, with 8, 4 and 7 refits from 0.15, 0.6 and 1.5 instead of 4, 4 and 5. (The present form continued as a straight line beyond the limit did not cure the first model.) Say what it does to the refits of the study |
+| 2 `opal_update()` resets a tuned `sigma_r` | **Fix**: map and `origins` are set before the early return. Test with a model on opal's defaults |
+| 3 settled away from the zero; a maximum accepted | **Fix**: what counts as settled uses the change at the value itself, divided by the slope of the test. The zero of the test's line stays the next step. A held answer needs a falling change on both halves, judged with the settled change at the value, not with the one from before its bias adjustment settled |
+| 4 SE of `"ss3"`: other tolerance, other mask | **Fix**: pass the tolerance on; leave out the active parameters **and** the deviations that do not count because they are held. Other parameters at a bound stay with opal's usual rule |
+| 5 fixed deviations of a block with weight 0 | **Fix**: weight 0 does not count; another weight than 1 is refused as for estimated ones |
+| 6 test on both sides starts with a small share | **Fix**, first refit there with the full step; bigeye again with both methods (the case it was made for). If it then needs clearly more refits or gives no answer, tell me before going on |
+| 7 advice that cannot be followed | **Fix** |
+| 8 wrong arguments in `...` | **Fix**, before the first refit, for `opal_bias_adjust()` too if it is the same function |
+| 9 phase plan dropped | **Fix** |
+| 10 two weak tests | **Fix** |
+| 11 wording | **Fix** the first two. The third (a fit taken out of `opal_profile()` has lost its prior) with part C of #301: OPEN-ITEMS |
+| Design 1, `parameters` of the result | **No change**: they are what the last refit started from, as in every opal object. One sentence in the help |
+| Design 2, prior in the standard error of `"ss3"` | **Say it** in the message, where there is a prior on `sigma_r`, and in the help: the limit of 0.5 can then be met by the prior alone |
+
+Then: the study's 120 opakapaka data sets again with both methods (1, 3 and 6 change the search), 2 yellowfin data sets, bigeye; differences to the present answers; mistakes on purpose per fix; `dev` e0d3c1b2 merged in, with the conflict in ENGINE-SPEC; whole suite with the extended tests; `R CMD check`; `opal_fit()` and `opal_bias_adjust()` bit for bit as before.

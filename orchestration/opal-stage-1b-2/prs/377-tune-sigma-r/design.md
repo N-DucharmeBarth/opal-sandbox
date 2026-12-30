@@ -30,7 +30,7 @@ the method says which `sigma_r` the refit implies:
   b held), an answer has g = 0, with b computed again at each value. That is usually, not always, a minimum
   with b held as SS3 holds it: where it is not, SS3 would leave the value; the help explains it and the record
   says why there is no standard error with b held. The step is `s_new = s exp(-g / (2 n))`, n the estimated
-  deviations that count. For small g it is that of the update, `s_new^2 = s^2 (1 - g/n)`, and a strong prior
+  deviations that count; the code passes on `-g / (2 n)` itself, as `s_new` can be too large for a number. For small g it is that of the update, `s_new^2 = s^2 (1 - g/n)`, and a strong prior
   cannot make it impossible. g is opal's own slope with
   opal's penalty term taken out and `sum(b) log(s) + sum(dev^2) / (2 s^2)` put in.
 
@@ -58,7 +58,9 @@ points the wrong way. A step without a usable secant is at least 0.05, so that t
 * **Several:** an answer, with a warning, when a refit on the way pointed away from it. There may
   then be a second one, which the function does not look for.
 * **Not settled:** `max_refits` reached.
-* **Failed:** a refit stopped, did not converge, or has no valid standard errors.
+* **Failed:** a refit stopped, did not converge, or has no valid standard errors; or the b of a refit beside
+  the answer still moves by more than 0.1 after 10 refits. A deviation at its bound does that: b is 0 there and
+  near 1 off it, and the measured change jumps with it. The advice is then to widen the bounds.
 
 **A failure is an error** (`opal_tune_sigma_r_collapsed`,
 `_upper_limit`, `_uninformed`, `_not_settled`, `_failed`; all also `_no_estimate`) that

@@ -108,23 +108,29 @@ Third-look nits done.
 On Windows, in a checkout of the branch:
 `Rscript -e "devtools::test(filter = '^opal-setup-gaps$')"`
 
+## Fourth look
+
+F1: 0.2.0 keeps every bin of samples not on the model's own, so its narrow bins
+are said whatever the limits (objective 294.08195 with and without). F2: in the
+"C" locale, text marked Latin-1 is converted as before. F3: behaviour kept, said
+in NEWS and the PR text. F4: no look at narrow bins with invalid options. End
+bins reach the ends of the grid under "accumulate". `.opal_engine_kept_bins()`
+is shared with the engine (20,000 random inputs: `.opal_engine_scheme()` as at
+69b6ead). **For OPEN-ITEMS:** an extra `timing` row naming an unknown fleet or
+index is accepted, as on `dev` (needs more than one line).
+
 ## Checks
 
-At head a878397 (`upstream/dev` e0d3c1b2 merged; pull request 432, merged later,
-is not in it and merges without conflicts):
+At head eeb3c4e (`upstream/dev` c8b95748 merged):
 
-- Whole suite, `NOT_CRAN=true`, one process per file: 185 files, 51,401
-  checks, no failure or error, 40 skipped (extended tests).
-- Extended tests of the nine setup, structure, fuzz, informing and message
-  files: pass (six of them at e52d15c, before a change to how bytes are shown).
+- Whole suite, `NOT_CRAN=true`, one process per file: 190 files, 52,077
+  checks, no failure or error, 41 skipped (extended tests).
 - `R CMD check --no-manual --ignore-vignettes --no-tests`: 2 notes
   (`.renvignore`; `head`/`tail` not imported), neither from this change.
-- Base (537af4df; e0d3c1b2 changes no R code) against branch, 7,008
-  configurations: wherever both accept, `data`, `inputs` and `engine_inputs`
-  are identical. Newly refused: 60 runs with a duplicated timing row, 2 with a
-  removed theta row. Newly accepted: none.
-- Mistakes on purpose, one or more per fix: 21, all noticed. Those of the
-  earlier rounds were not repeated.
+- Mistakes on purpose for the fourth look: 9, all noticed.
+- At 69b6ead, not repeated: extended tests (all pass); base against branch,
+  7,008 configurations on both engines (identical where both accept, newly
+  accepted none).
 - Before the first review (heads e3131fa and f90e2b1): article
   `io-yft-new-interface` chunks run with `knitr::knit` (HTML not rendered: sass
   step of this container); memory benchmark setup cases, allocation +0.7% at

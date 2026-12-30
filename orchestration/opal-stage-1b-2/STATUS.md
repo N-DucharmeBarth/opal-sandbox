@@ -187,4 +187,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: **DECISION (home: DESIGN sections 9 and 11, ENGINE-SPEC 9.1, CONFIG-SPEC, with the pull request of #304; devlog): `length_grid_tails` is `"accumulate"` in the default preset, `"renormalise"` in the legacy one.** The value changes together with the default engine, because the 0.2.0 engine cannot run it.
 * 2026-12-30: sandbox pull request 41 merged (a2ca754e); `main` merged into this branch, this folder unchanged by it. The user now has both logins of `gh` in the shell `cosyrauser` too (gh 2.106).
 * 2026-12-30: Gemini's review of #427 is in: 12 findings, 3 questions; none changes a sound model; rulings in `prs/427-setup-gaps/triage.md`, with the worker.
-* 2026-12-30: the user asked for a new order and dates of the 33 open issues; proposal in `schedule/`, not decided.
+* 2026-12-30: DECISION (user): new order and dates of the 33 open issues (`schedule/`, `README.md`); the user has the command for the board.

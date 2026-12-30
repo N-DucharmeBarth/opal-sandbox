@@ -73,7 +73,7 @@ State of this table: 2026-12-30. The newest state is at the end of `STATUS.md`; 
 
 Near it, outside the milestone, no date: #406 (starts of `opal_mcmc()`), #365 (sampling without bounds, proper priors).
 
-**Next:** #299 merged; #300 rebased, checked, opened; then #301. #302, #304, #308, #311 can run side by side after it; #316, #360 and #409 at any time, #377 after 0.2.9001.
+**Next:** order and dates in `README.md` and `schedule/dates.tsv` (agreed with the user, 2026-12-30).
 
 **By 26 February:** #296 to #300 took four days of work (22 to 25 December), with the engine planned to end on 29 January. So the milestone looks reachable with a month in hand. That is my judgement and not a calculation: the pace was set by reviews and by the user opening and merging, and three things can cost weeks: #301 (first real fits), #309 (old fits must rebuild) and the simulation studies (#377, MCMC of #351, recovery of #380 and #300). If time gets short, I would propose to the user to postpone #362 and #314 first (#377 is decided; not without asking), never #340 or #309. DESIGN section 8.3 says what has to follow by April.
 

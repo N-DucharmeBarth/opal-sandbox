@@ -1,0 +1,17 @@
+"check","value","passed"
+"the catch of every fleet and year is taken (6 Newton steps): largest relative error",9.76996261670138e-15,TRUE
+"F of both fleets in year 1 against the two catch equations solved in base R",9.10382880192628e-15,TRUE
+"numbers at the start of year 1 = survivors + catch + natural deaths, by age",2.22044604925031e-16,TRUE
+"  and the survivors, one year older, are the numbers of year 2",2.22044604925031e-16,TRUE
+"unfished numbers are those of the harvest-rate model",0,TRUE
+"fleet a keeps its curve at length within an age (R58)",1,TRUE
+"  catch at length of fleet a, summed, is its catch at age, summed",0,TRUE
+"  expected proportions at length of opal's likelihood against those by hand",4.16333634234434e-17,TRUE
+"gradient on the tape against central differences (20 parameters)",3.63448540942833e-09,TRUE
+"nlminb() runs on the model and lowers the objective",586.887619057911,TRUE
+"impossible catch in year 5: every number is finite",128297.548346738,TRUE
+"  the largest F at age of that year is at the limit (4)",4,TRUE
+"  opal's report of catch not taken has the year and fleet",16,TRUE
+"  the gradient there is finite",275699.51911863,TRUE
+"continuous F with 3 Newton steps costs less than 4 times the harvest rate",3.37127032338753,TRUE
+"an index at 0.5 of a step that a catch owns is refused by opal's builder",1,TRUE

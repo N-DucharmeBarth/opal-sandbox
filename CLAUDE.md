@@ -15,7 +15,9 @@ your task.
   (DESIGN.md, CONFIG-SPEC, CONTRIBUTING, the workflow document, this file or
   the devlog) as set out in `opal-patches/ORCHESTRATION.md`, "Recording
   decisions". Open work is in the current `OPEN-ITEMS.md` (now
-  `orchestration/opal-milestone-1/OPEN-ITEMS.md`).
+  `orchestration/opal-stage-1b-2/OPEN-ITEMS.md`). While stage 1b runs, the
+  newest copy of that folder is on the branch `claude/opal-1b-orchestrator-2`;
+  `main` has the state of the last records pull request.
 * Permission: a session may push NEW files under `devlog/<handle>/` directly
   to `main`, and nothing else there. From a clean checkout of `origin/main`
   (e.g. a separate `git worktree`), add only the entry, commit,

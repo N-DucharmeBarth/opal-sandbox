@@ -1,0 +1,18 @@
+# Review of `opal_tune_sigma_r()` (#377): brief
+
+Orchestrator: opal stage 1b (session_01DnfY2KUwgJr7JGMH87kaQa). You review only: no change to opal, nothing pushed to the fork, nothing written to `N-DucharmeBarth-NOAA/opal`. You have a machine of your own.
+
+**What.** Head **100af763** on the fork `https://github.com/N-DucharmeBarth/opal` (branch `tmp-377-tune-sigma-r`), against `upstream/dev` 2085bf64 (`git diff upstream/dev...100af763`). If the branch has moved, review 100af763 and say so.
+**Read.** In this folder: `brief.md`, `design.md`; the issue (`orchestration/opal-milestone-1/issue-draft-38-sigma-r-penalty.md` on sandbox `main`) and the study (`orchestration/opal-milestone-1/prs/sigma-r-penalty/results.md` there). Form your own view of the code before you read `notes.md` and `pr-draft.md`.
+
+**Questions, in this order of weight.**
+1. **Is the statistics right?** Derive both rules yourself: `sigma_r^2 = var(dev) + mean(SE^2)` (which mean, which divisor, over which deviations, SE from which Hessian; correlation between deviations; the mean of the deviations) and the slope of Stock Synthesis' objective with `sum(b)` (does it hold `sigma_r` everywhere it enters, b held as SS3 does, the envelope argument, a prior). Check on a small model with a calculation of your own that shares no code with the branch.
+2. **Can it give a false answer?** Try to make it return a `sigma_r` that is no solution, or a maximum or flat place, a bound, the first of two answers without a word; and to refuse a good one. Real cases first: the four bundled models and a real fit with weak data; then models with few deviations, block bias ramps, fixed and shared deviations, deviations at a bound, fits that did not converge, a prior on `sigma_r`, no initial-age deviations.
+3. **The claim against the issue:** the study's `ss3` result for Indian Ocean yellowfin (-15%) is said to come from the prototype counting `log(sigma_r)` for 28 fixed initial-age deviations. Confirm or refute it from the study's code and a run. Does Stock Synthesis really have no such term (`SS_popdyn.tpl`, `SS_objfunc.tpl`, source b2b0b03)? Is the proposal on deviations fixed at a value other than 0 what SS3 does?
+4. **The numbers in `pr-draft.md`:** repeat at least two data sets of three cases and one of yellowfin; recompute the table from the committed csv files. Are 20 data sets per case enough for what the help promises?
+5. **The nine points marked *(proposed)*:** for each: agree, or a better choice, with its reason. In particular an error instead of an object when there is no estimate, and the limit on the standard error of `log(sigma_r)`.
+6. **Nothing else changes:** fits that do not call the function, to the last bit; the new message only where it is right, and once.
+7. Help, NEWS and documents: can a stock assessor who has not read the issue use it and understand when not to? Credits as the issue asks. Is the code easy to read; is anything there that is not needed?
+8. Tests: undo or break at least ten things of your choice in the code; which are not noticed? A test that could pass for the wrong reason?
+
+**Give back.** `review.md` in this folder on your own sandbox branch `claude/opal-377-review` (findings with place, how to reproduce, blocking / should fix / nit; what you checked and found right; what you did not check). Then `send_message` to the orchestrator, at most 15 lines. Keep the session for the check of the fixes. Read the sandbox's `CLAUDE.md` first (R set-up; `/opt/renv46` holds an old opal: install into a library of your own). Commands near a minute, long ones in the background. No model names in files or commits, apart from the attribution lines that your own instructions give. No personal data of the user to any outside service.

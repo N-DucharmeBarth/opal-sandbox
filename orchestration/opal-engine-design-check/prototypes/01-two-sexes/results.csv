@@ -1,0 +1,17 @@
+"check","value","passed"
+"identical sexes = one partition: objective (start), relative difference",0,TRUE
+"  spawning output, index quantity, numbers at age (start)",0,TRUE
+"identical sexes = one partition: objective (perturbed), relative difference",0,TRUE
+"  spawning output, index quantity, numbers at age (perturbed)",0,TRUE
+"sexes differ: unfished numbers at age by sex against R0/2 x exp(-M_sex x age)",4.44089209850063e-16,TRUE
+"  unfished spawning output = female numbers x maturity x fecundity",0,TRUE
+"  the male column of the spawning potential is 0",0,TRUE
+"  index quantity of step 1 against a sum by sex, age and length",0,TRUE
+"  catch in weight of fleet a, step 1, against the same sum with weight at length",2.22044604925031e-16,TRUE
+"  numbers of year 2 = (numbers of year 1 - catch) x exp(-M_sex), one year older",2.22044604925031e-16,TRUE
+"  gradient on the tape against central differences (22 parameters)",6.76823346069518e-09,TRUE
+"  the offset of the female selectivity has a gradient",16.8879958141585,TRUE
+"  nlminb() runs on the two-sex model and lowers the objective",526.5381132152,TRUE
+"joint sex-by-length sample: change of the objective against the known constant",2.8421709430404e-14,TRUE
+"  expected proportions by sex and length against the sum by hand",0,TRUE
+"the tape of two sexes is at most 2.5 times that of one",1.37091017251636,TRUE

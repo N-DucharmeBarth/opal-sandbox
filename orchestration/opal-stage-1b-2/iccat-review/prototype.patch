@@ -1,0 +1,143 @@
+diff -ru base/R/engine-curves.R pkg/R/engine-curves.R
+--- base/R/engine-curves.R	2026-12-25 14:56:46.000000000 +0000
++++ pkg/R/engine-curves.R	2026-12-26 08:36:41.142733819 +0000
+@@ -328,7 +328,25 @@
+       for (b in used[first[used] == g]) selectivity[[b]][[s]] <- curve
+     }
+   }
+-  list(biology = biology, selectivity = selectivity)
++  # PROTOTYPE: selectivity x weight at age by biology row and version, and the curve at length.
++  keep <- identical(inputs$options$length_within_age, "selected")
++  selected_weight <- rep(list(vector("list", nrow(inputs$versions))), nrow(rows))
++  at_length <- vector("list", nrow(inputs$versions))
++  for (i in seq_len(nrow(pairs))) {
++    b <- pairs$biology[i]; s <- pairs$version[i]
++    if (keep && inputs$versions$quantity[s] == "selectivity_length") {
++      y <- once(paste("curve", s), NULL)
++      at_length[[s]] <- y
++      w <- once(paste("curve", rows$length_weight[b]), .opal_engine_curve(
++        rows$length_weight[b], inputs$length_bins$mid, parameters, inputs))
++      selected_weight[[b]][[s]] <- once(paste("selected weight", s, first[b], rows$length_weight[b]),
++        .opal_engine_at_age(growth[[first[b]]]$key, y * w))
++    } else if (!is.null(biology[[b]]$weight)) {
++      selected_weight[[b]][[s]] <- selectivity[[b]][[s]] * biology[[b]]$weight
++    }
++  }
++  list(biology = biology, selectivity = selectivity, selected_weight = selected_weight,
++       at_length = at_length)
+ }
+ 
+ # Natural mortality at age of each biology row at the starting values, for opal_setup()'s
+diff -ru base/R/engine-likelihood.R pkg/R/engine-likelihood.R
+--- base/R/engine-likelihood.R	2026-12-25 14:56:46.000000000 +0000
++++ pkg/R/engine-likelihood.R	2026-12-26 08:36:41.145854016 +0000
+@@ -49,7 +49,7 @@
+ # The plain form is `rebin %*% sum over partitions of (key %*% numbers)` for each sample.
+ # Here all accumulators of a biology are one product (R30, "batched"), and a key without
+ # parameters is multiplied by the rebinning matrix beforehand ("constant key").
+-.opal_composition_binned <- function(wanted, compositions, keys, schemes) {
++.opal_composition_binned <- function(wanted, compositions, keys, schemes, curve = NULL) {
+   "[<-" <- ADoverload("[<-")
+   out <- vector("list", nrow(wanted))
+   for (b in unique(wanted$biology)) {
+@@ -66,8 +66,13 @@
+       }
+       N
+     })
+-    constant <- !any(vapply(key, inherits, logical(1), "advector"))
++    kept <- !is.null(curve) && !all(vapply(curve[accumulator], is.null, NA))
++    constant <- !kept && !any(vapply(key, inherits, logical(1), "advector"))
+     if (!constant) at_length <- Reduce(`+`, Map(.opal_engine_product, key, numbers))
++    if (kept) for (j in seq_along(accumulator)) {
++      y <- curve[[accumulator[j]]]
++      if (!is.null(y)) at_length[, j] <- at_length[, j] * y
++    }
+     for (s in unique(wanted$scheme[of_b])) {
+       k <- of_b[wanted$scheme[of_b] == s]
+       rebin <- schemes[[s]]$rebin
+@@ -315,7 +320,7 @@
+   id <- .opal_key(records$accumulator, records$biology, records$scheme)
+   wanted <- records[!duplicated(id), c("accumulator", "biology", "scheme")]
+   y <- .opal_composition_binned(wanted, walk$compositions, lapply(walk$biology, `[[`, "key"),
+-                                inputs$schemes)
++                                inputs$schemes, .opal_accumulator_curves(walk, inputs))
+   y <- y[match(id, unique(id))]
+   added <- .opal_constant_added(records$distribution, records$constant_form)
+   same <- .opal_key(id, sprintf("%.17g", records$constant), records$constant_form, added)
+@@ -531,3 +536,11 @@
+   }
+   .opal_composition_residuals(data, p, theta, predict)
+ }
++
++.opal_accumulator_curves <- function(walk, inputs) {
++  a <- inputs$accumulators
++  s <- a$selectivity
++  k <- match(a$accumulator, inputs$removals$accumulator)
++  s[is.na(s)] <- inputs$removals$selectivity[k][is.na(s)]
++  lapply(s, function(i) if (!is.na(i)) walk$at_length[[i]])
++}
+diff -ru base/R/engine-removal.R pkg/R/engine-removal.R
+--- base/R/engine-removal.R	2026-12-25 14:56:46.000000000 +0000
++++ pkg/R/engine-removal.R	2026-12-26 08:36:41.143803140 +0000
+@@ -84,9 +84,7 @@
+   }
+   "c" <- ADoverload("c")
+   V <- lapply(seq_along(catch), function(r) {
+-    vulnerable <- N * selectivity[[r]]
+-    if (in_weight[r]) vulnerable <- vulnerable * weight
+-    sum(vulnerable)
++    sum(N * if (in_weight[r]) weight[[r]] else selectivity[[r]])
+   })
+   u <- Map(function(catch, V) catch / (V + 1e-6), catch, V)
+   H <- Reduce(`+`, Map(function(u, sel) u * sel, u, selectivity))
+diff -ru base/R/engine-walk.R pkg/R/engine-walk.R
+--- base/R/engine-walk.R	2026-12-25 14:56:46.000000000 +0000
++++ pkg/R/engine-walk.R	2026-12-26 08:36:41.145281301 +0000
+@@ -227,27 +227,32 @@
+         SB0[[ref]] <- sum(N0 * biology$spawning_potential)
+       },
+       index = {
+-        seen <- N * curves$selectivity[[b]][[index$selectivity[ref]]]
+-        if (index$in_weight[ref]) seen <- seen * biology$weight
++        seen <- N * (if (index$in_weight[ref]) curves$selected_weight else
++          curves$selectivity)[[b]][[index$selectivity[ref]]]
+         # As in 0.2.0, 1e-6 keeps the logarithm finite.
+         vulnerable[[ref]] <- sum(seen) + 1e-6
+       },
+       snapshot = {
+-        compositions[[ref]] <- N * curves$selectivity[[b]][[accumulators$selectivity[ref]]]
++        s <- accumulators$selectivity[ref]
++        compositions[[ref]] <- if (is.null(curves$at_length[[s]])) N * curves$selectivity[[b]][[s]] else N
+       },
+       removal = {
+         k <- removals_of[[e]]
+         interval <- events$fraction_end[e] - events$fraction[e]
+         taken <- removal(N, removals$catch[k], removals$in_weight[k],
+-                         curves$selectivity[[b]][removals$selectivity[k]], biology$weight,
++                         curves$selectivity[[b]][removals$selectivity[k]],
++                         curves$selected_weight[[b]][removals$selectivity[k]],
+                          if (!is.na(interval)) biology$natural_mortality * interval,
+                          inputs$options)
+         .opal_check_removal(taken, length(k), dim(N))
++        before <- N
+         N <- taken$numbers
+         penalty <- penalty + taken$penalty
+         for (i in which(!is.na(removals$accumulator[k]))) {
+           a <- removals$accumulator[k[i]]
+-          compositions[[a]] <- compositions[[a]] + taken$catch_at_age[[i]]
++          compositions[[a]] <- compositions[[a]] +
++            if (is.null(curves$at_length[[removals$selectivity[k[i]]]])) taken$catch_at_age[[i]] else
++              before * taken$harvest_rate[i]
+         }
+         if (keep_history) kept$taken[[as.character(events$event[e])]] <- taken
+       },
+@@ -329,7 +334,8 @@
+     b <- events$biology[match(r$event[i], events$event)]
+     catch_at_age[[i]] <- at_age
+     harvest_rate[i] <- taken$harvest_rate[position[i]]
+-    catch[i] <- sum(if (r$in_weight[i]) at_age * curves$biology[[b]]$weight else at_age)
++    catch[i] <- sum(if (r$in_weight[i]) at_age / pmax(curves$selectivity[[b]][[r$selectivity[i]]], 1e-300) *
++                    curves$selected_weight[[b]][[r$selectivity[i]]] else at_age)
+     not_taken[i] <- r$catch[i] - catch[i]
+     lost_penalty[i] <- (taken$lost_penalty %||% numeric(position[i]))[position[i]]
+   }

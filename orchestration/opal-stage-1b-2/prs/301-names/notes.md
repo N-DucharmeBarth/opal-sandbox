@@ -17,22 +17,26 @@ Base: opal `dev` c8b95748. Branch `301-names`, pushed to the fork as `tmp-301-na
 
 ## Proposals *(proposed; the orchestrator rules)*
 
-**1. Fits whose data or rules differ** (as ruled after the two reviews). Each of the seven terms of
-the objective is compared on its own. A term of two fits can be compared when what it is made of
-besides the estimates is the same: observations with their year, step and series or fleet, SDs,
-sample sizes, distribution, constant and its form, weight (`lambda`), priors, number of deviations.
-`delta` is given only when all seven can and the random effects are the same; otherwise it is `NA`,
-and the message `opal_compare_objective` and the column `not_comparable` name what differs. A
-difference of the model (forms, spawning rule, length within age, selectivity) does not count: that is
-what a comparison is for, and the printed table names it. The rule of the penalty does not count
-where the penalty is at most `penalty_tolerance` of `opal_check()` (1e-10) in both fits. The form of
-the constant counts, so with compositions the default and the legacy preset have no `delta`.
+**1. Fits whose data or rules differ** (decided by the project lead, 2026-12-30). Three groups:
 
-**Open, for the project lead:** other catches, another fixed `sigma_r` or bias adjustment belong to
-no term but move the objective. Now `delta` is given, and the column `other_data` and the message
-`opal_compare_other_data` name them. With `.opal_other_data_comparable <- FALSE`
-(`R/opal-compare-engines.R`, one line) `delta` is `NA` for them and they are named as the terms are;
-a test runs both.
+* `delta` is `NA`, with the reason: other observations (values, years and steps, series or fleets, bins,
+  proportions), another distribution, constant or form of the constant, other random effects.
+* `delta` with a note: `lambda`, sample sizes with caps and variance adjustments, SDs of an index, priors, number of
+  deviations, rule of the penalty, catches, fixed `sigma_r`, bias adjustments.
+* `delta` without a note: nothing of these differs. Forms and rules of the model are what a comparison is for.
+
+`.opal_observations` (`R/objective-terms.R`) has the tables and columns of the first group; every other difference
+gives a note. One message (`opal_compare_objective`) and the columns `comparable` and `differs`. The rule of the penalty
+is not noted where the penalty is at most `penalty_tolerance` of `opal_check()` (1e-10) in both fits.
+
+* **Sample size and observations** are apart for the multinomial, the Dirichlet and the Dirichlet-multinomial of the
+  default preset: proportions are compared, and the size by itself. The Dirichlet-multinomial of 0.2.0 and of the legacy preset
+  has whole fish only. With another size, proportions within `1/n1 + 1/n2` count as the same: a sample of few fish that differs by one
+  or two fish then gets a note, not `NA`. With the same size they are compared exactly. A sample whose size rounds to 0 is not
+  in the fit, so it counts as missing (`NA`).
+* A series or fleet with `lambda` 0 in one fit and the same observations gets a note. One that is not used
+  (`use = FALSE`) or not there is another set of observations.
+* The size of the constant is counted with its form (`NA`): it changes the observations. *(proposed)*
 
 **2. Names of `opal_report()`.** Only `objective_terms` and its seven names, which one table in
 the code (`.opal_objective_terms`) lists beside 0.2.0's (`lp_*_w`). No other name of the report is
@@ -67,7 +71,7 @@ names. One line of `test-values-v7.R` had the engine's name in the warning; it n
 |---|---|
 | D1 bare list of a new-engine fit | `legacy_argument` with the call `init_from(cfg, fit)`; the list has the attribute `engine`, also in `fit$fit$parameters` |
 | D2, S1 | the tolerance of the checks; the exception for a small constant is gone |
-| S2, D3 | year, step and series or fleet in the tables of the terms, counts per bin; `mean_bin` and `squares` are gone; other data named |
+| S2, D3 | year, step and series or fleet in the tables of the terms, counts per bin; `mean_bin` and `squares` are gone; other data named (as decided since, proposal 1) |
 | S3 | random effects compared by name |
 | D4 | the check of `opal_report()` before anything is read |
 | D5 | table of former names in place of the guess |
@@ -128,7 +132,9 @@ Each in a copy of the package, against the new test files.
 
 First head (8bee2ff3): 47, of which 42 were noticed at first and four more after additions to the tests.
 
-For the second check: 10 more, for the changes above; 9 noticed at first, the last after a correction of its test.
+After the check of b9482067 and the decision on `delta`: 29 more, 10 in the changes for A, F1 and F3 and 19 in the rule for
+`delta`. 25 were noticed at first, four after additions to the tests (a value missing in both tables, the form of the constant
+alone, one fish at the same sample size, dispersions of samples without weight).
 
 After the rulings: 84. They are the 13 mistakes of S5 and 22 others in the code of the rulings, 35 of the first 47
 (the other 12 have no code to change any more), 10 that replace those of the 12, and 4 for the two faults

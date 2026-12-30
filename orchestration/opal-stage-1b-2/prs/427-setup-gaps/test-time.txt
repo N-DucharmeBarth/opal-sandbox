@@ -1,0 +1,1 @@
+Test-time rationale: `test-opal-setup-fuzz.R` (73 s) now also draws edits of the settings and partition groups and wrong options and types, and sets up a model with weight compositions on the new engine; it makes 1,195 checks instead of 709.

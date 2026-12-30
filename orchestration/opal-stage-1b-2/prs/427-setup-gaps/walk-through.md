@@ -10,4 +10,6 @@
 
 **What could go wrong:** a script that ran with one of these mistakes now stops. Accented names in a file read with the wrong encoding are refused, with the way to read it.
 
+**Speed:** fitting is not slower. `opal_setup()` takes about 9% longer on Opakapaka (0.17 s, so about 0.015 s), within the accepted range.
+
 **Docs:** CONFIG-SPEC and NEWS; no vignette changes.

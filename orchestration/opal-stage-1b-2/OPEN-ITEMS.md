@@ -102,6 +102,7 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * Stage 11a: `setup_dispersion_missing` prints `weights()` without `group`, which fails for likelihood rows by partition group. Stages 8 and 11a: the checks of weight composition bins skip models with several `length_weight` versions (Gemini on #427, 7 and design 2).
 * #301 C: a fit taken out of `opal_profile()` with `prior_mapped_only` and a fixed `sigma_r` has its prior on `sigma_r` switched off, so `opal_tune_sigma_r(method = "ss3")` leaves it out without a word (Gemini on #377, 11).
 * `_test-times.csv`, with #301 B3: rows of `test-values-v7.R` (63.17, 63.04, 327), `test-spec-301-check.R` (7.12, 7.09, 80), `test-spec-301-fit.R` (4.98, 4.95, 119), `test-spec-301-order.R` (2.23, 2.22, 55), `test-spec-301-phases-profile.R` (1.91, 1.9, 40) and a new one of `test-object-v7.R` (88.8, 88.71, 275), CI run 52696246912. Two tests of `test-object-v7.R` (rounding of Dirichlet-multinomial samples; samples without catch) take 70 of its 90 s: look whether smaller models do.
+  And from opal pull 436 (run 52811916441, artifact 18269521209): test-opal-setup-gaps 28.91, test-opal-setup-fuzz 72.63 (stored 93.61, 709 checks; now 1,195).
 
 ## From the check of the plan (2026-12-30, `prs/plan-check/`)
 
@@ -120,4 +121,5 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * `init_from()` and fixed values (#301 B3, S4): a message now names fixed rows that it replaces. Whether it should leave them alone instead: with #361 and #373.
 * From Gemini's review of #304: (a) the day the new engine is the default, `summary()` of a configuration saved before #304 must show `length_grid_tails = "renormalise"`; (b) #301 C: `opal_check(scope = "mcmc")` runs a stored fit of the new engine without `.opal_check_engine_inputs()`; (c) #435: can the default fecundity be kept at length also with as many bins as ages (the table has a `basis`)? Then the recalculation in `setting()` and its message go.
 * `_test-times.csv`, with #301 B3 or the rename: rows from opal pull 434's run 52794368846 (artifact test-times 18264235516): test-tune-sigma-r-inputs 36.92, -messages 33.63, -no-estimate 22.7, -search 1.26, -warnings 20.53, test-tune-sigma-r 19.43.
+  And from opal pull 436 (run 52811916441, artifact 18269521209): test-opal-setup-gaps 28.91, test-opal-setup-fuzz 72.63 (stored 93.61, 709 checks; now 1,195).
 * #435, from #304: with `ss3_approximation` or multipliers of k, a direct edit of cfg$settings$length_grid_tails leaves the old default fecundity without a message.

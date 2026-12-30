@@ -25,3 +25,7 @@ Then: whole suite on the final head, extended tests of the touched files, compar
 | Advice at weight 0 | The row is added **fixed** (`estimate = FALSE`), so that nothing uninformed is estimated; the text says that it can be estimated once the fleet has a weight, and that `use = FALSE` leaves the data out altogether. The weight stays 0 after the printed calls. Run them on both presets: setup, build and `simulate()` work, no warning on an unidentified parameter |
 | C | One test each for the mistakes that still make sense; above all one fleet of weight 0 beside one of weight 1, each and both without a row |
 | Nits | Text: "removes the theta rows of these compositions"; test for a catch timing row without a target; NEWS follows |
+
+# Third look (head 946fb70c)
+
+Ready for Gemini. With the fixes after Gemini: a test for the weight-0 fleets of weight compositions alone; plural in the weight-0 sentence; the "that of 'a' estimated" form in CONFIG-SPEC; the draft says `opal_build()` where the import failed.

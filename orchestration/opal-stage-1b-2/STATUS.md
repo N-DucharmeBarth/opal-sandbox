@@ -174,3 +174,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: #427 second look: weight 0 without a theta row breaks `simulate()` on the new engine and the build of imports on 0.2.0. My ruling on weight 0 withdrawn: the row is needed at every weight. With the worker; it merges `dev` 537af4df in.
 * 2026-12-30: B2: Gemini's 13 findings fixed, head 5611a1d2; the usual reviewer checks the difference, then the pull request opens.
 * 2026-12-30: #427 at 946fb70c (dev 537af4df in it; theta row needed at every weight; 51,132 checks, 0 failures); read by me, the reviewer looks at the last difference, then Gemini. Prompt updated.
+* 2026-12-30: B2 ready: `301-fits` at 9992dbe1; `open-pr.sh 301f` given to the user. #427 at 946fb70c ready for Gemini, prompt given.

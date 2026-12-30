@@ -2,7 +2,7 @@
 
 ## What this changes
 
-Third step of #301 (part B2). A model set up with `opal_setup(cfg, engine = "event_walk")` can now be fitted, in phases and with random effects, checked, diagnosed and reported. The default stays `engine = "0.2.0"`, and nothing changes there. This branch stands on the one with the curves by partition, which has to be merged first.
+Third step of #301 (part B2). A model set up with `opal_setup(cfg, engine = "event_walk")` can now be fitted, in phases and with random effects, checked, diagnosed and reported. The default stays `engine = "0.2.0"`, and nothing changes there. It builds on the curves by partition (#431), which are in `dev`.
 
 * These functions now work on an object of the new engine: `opal_fit()`, `opal_attach_fit()`, `opal_phases()`, `opal_phase_records()`, `opal_check()`, `opal_diagnose()`, `opal_report()`, `opal_derived()`, `get_bounds()` and `check_estimability()`. The old form `opal_fit(data, obj, opt)` still refuses such a model, because its result has the class of 0.2.0.
 * All numbers that a function says about a model come from one numeric pass of the engine (`R/opal-values-v7.R`). `opal_report()` gives numbers at age by step, age and partition, with tables that say which fleet and year each catch, harvest rate and cap belongs to. The names are not those of 0.2.0, and can still change until #303 and #311.
@@ -61,7 +61,7 @@ What could go wrong: with the default engine little, because its results are ide
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true` and opal 0.2.1 installed: 51,113 checks in 189 files, 0 failures, 0 errors, 33 tests skipped. After it only tests were added to `test-values-v7.R` (321 checks, passed). The 18 files of extended tests and the new file passed with `OPAL_EXTENDED_TESTS=true` before the last two rounds of corrections, and `lambdas`, `opal-phases` and the new file again after them, with the comparisons of the default engine with opal 0.2.1. The test files of the new engine also passed on R 4.5.3, before the last small corrections.
+Whole suite with `NOT_CRAN=true` and opal 0.2.1 installed: 51,113 checks in 189 files, 0 failures, 0 errors, 33 tests skipped. After it came one small correction of the warning on a weight of 0 with its test, and tests: 16 files near it were run again (6,112 checks, 0 failures), not the whole suite. The 18 files of extended tests and the new file passed with `OPAL_EXTENDED_TESTS=true` before the last two rounds of corrections, and `lambdas`, `opal-phases` and the new file again after them, with the comparisons of the default engine with opal 0.2.1. The test files of the new engine also passed on R 4.5.3, before the last small corrections.
 
 `test-attach-random-start.R` replaced the old `opal_fit(data, obj, opt)` to simulate a failed attachment. It now replaces the check that both engines call, and notices the same mistakes, test by test, as before.
 

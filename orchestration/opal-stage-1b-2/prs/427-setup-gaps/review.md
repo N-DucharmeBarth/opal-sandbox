@@ -317,3 +317,39 @@ compositions. With (a) most of this falls away.
    has the new id and texts; its "which does not matter at that weight" falls under A.
 
 Not repeated: whole suite, `R CMD check`, comparison of base and branch, merge.
+
+## Third look (16c495c2..946fb70c)
+
+**Verdict: ready for Gemini.** A, B and C are solved as ruled; only nits are left.
+
+- **A and B** now stop at setup with `setup_dispersion_missing`, on both engines
+  (B for `log_wf_tau` and for `log_lf_tau`). The message names the fleets of weight 0
+  and says why they need theta.
+- **Printed calls**, run as printed, 80 runs: both presets and engines, lengths
+  and weights, Dirichlet (made-up lengths only) and Dirichlet-multinomial; weight 0
+  only, weight 1 only, 1 and 0, 0 and 0.5, each with one or both rows missing; the
+  unedited imports of B. Every repaired model sets up without a warning, builds and
+  simulates. All weights and all other parameter rows stay as they were. Rows of weight 0
+  are fixed, the others estimated. The multinomial call sets every model up too.
+- **No unidentified estimate comes from weight 0.** Two zero gradients of an estimated theta were seen,
+  neither from the new code: under the default preset, a weight-0 fleet's row that was
+  there already and that the user left estimated (the calls do not touch it; it
+  keeps its prior); and 'fleet_3' of the `dm_legacy()` test import at weight 1,
+  whose samples round to about one fish, which says nothing about theta
+  (`setup_dm_integerization` names the fleet).
+- **Mistakes on purpose**, six, gap tests only. Noticed, five: one weight-0
+  fleet excuses all; weight-0 fleets excused; weight-0 text for a fleet that has its
+  row; weights matched by position; weight-0 rows estimated under the legacy preset.
+  Not noticed: weight-0 fleets excused for weight compositions only.
+- **Texts and PR draft** are true, apart from the first two nits.
+
+### Nits (none need hold up Gemini)
+
+- PR draft, "What could go wrong", second point: an import without `log_lf_tau` or
+  `log_wf_tau` failed at `opal_build()`, not at `opal_obj()` (run on `dev`, `log_wf_tau`).
+- Several fleets of weight 0: "'a' and 'b' are of weight 0: ... so the row is added
+  fixed. It can be estimated once the fleet has a weight" should be plural.
+- CONFIG-SPEC's text of `setup_dispersion_missing` lacks the form "that of 'a'
+  estimated from 1 ..." that the legacy preset prints for mixed weights.
+- One case with weight compositions of weight 0 in the gap tests would catch the
+  mistake above.

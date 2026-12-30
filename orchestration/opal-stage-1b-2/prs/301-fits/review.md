@@ -227,3 +227,53 @@ Default engine: the 30 calls of the first review again, identical to 103bd2cf bu
 `pr-draft.md` and the NEWS entry on the warning agree with what I ran. Whole suite and `R CMD check` not repeated.
 
 **Ready for Gemini**, once the clause of D1 is corrected; that needs no further check by me. The nits can wait.
+
+# After Gemini's review
+
+Checked: 42470ee1..5611a1d2 (the merge has the files of aad96fff). R 4.6.2, own libraries of the tip, 42470ee1 and 103bd2cf.
+No code changed.
+
+**Blocking**: none.
+
+**Should fix**
+
+* **E1. An index with two catchability versions, one without observations: a weight of 0 leaves that version free, and nobody is told**
+  (new engine; finding 5 is corrected only for an index without any record). `.opal_uses_without_records()` skips an index as soon as it has
+  one record, and `.opal_weighted_uses()` knows only the versions of records. Input: `vary(cfg, "catchability", "cpue", by = by_blocks(2003))`,
+  observations of 2001-2002 only, weight 0.
+
+  | Estimated | 0.2.0 names | New engine names |
+  |---|---|---|
+  | second version | CPUE index 2 | nothing |
+  | both | CPUE index 1, CPUE index 2 | index 'cpue'; its call fixes the first version only, and the next run says nothing |
+
+  Same at 42470ee1. Proposal: compare pairs of index and version with the records, not indices; and a test with this input.
+  It does not change a result: the free version has no information on either engine.
+
+**Nits**
+
+* E2. A `length_comp_theta` row whose `target` is NA is accepted by `opal_setup()`. When it shares with a named fleet, the printed call leaves the NA row
+  out and `opal_setup()` then refuses the result (`setup_share_conflict`). Such a model is not sound (the fleet has no dispersion; with the
+  Dirichlet-multinomial the new engine cannot be built, "Not compatible with requested type"), so the check belongs in `opal_setup()`, for an issue.
+  For catchability the question does not arise: a version of NA and any target are refused.
+* E3. The new test of `get_bounds()` passes with the old `get_bounds()`: for a model with random effects only `obj$par` is an empty
+  vector with names, which the old code handled. Only `check_bounds()` and `check_estimability()` failed. The two changed lines of `get_bounds()` are harmless.
+
+## The questions
+
+1. **Printed calls.** 1,200 random configurations on both presets (4 indices, 2 of them outside the model's years, 2 fleets; two versions of q; weights 0
+   and 1, used or not, one or two shared sets; fleet without samples), and 300 more on an earlier set of inputs: every printed call
+   runs, `opal_setup()` takes the result, no warning is left, and no estimate that moves the objective was fixed. What E1 leaves free is not named.
+   Bias adjustment: 240 random models (120 per preset; rows of one or both blocks missing, shared and partly fixed deviations):
+   208 warnings, all lines run and leave no warning; where deviations are shared, 1/m as the text says leaves none either. Longest text 1,219 characters, as the notes say.
+   Rows for partition groups, which the calls do not name, are refused at this stage.
+2. **`.opal_uses_without_records()`.** Compared with whether the objective moves: no false warning in the 1,500; 12 missing, all of the kind of E1.
+   q shared with a fitted index is right.
+3. **Values.** 30 calls per engine. 0.2.0 against 103bd2cf and 42470ee1, and the new engine against 42470ee1: identical but for times, time stamps and the identity made from
+   them, and against 103bd2cf the known text. 0.2.0's warning on 29,920 combinations: right in all, the 272 of D4 too; never more than the old one named.
+   Phases: 3,876 printed lists of 20,000 requests, all run and keep the order.
+4. **Fixes taken out.** 24 mistakes over findings 1 to 12, 23 noticed; the other is E3. (Finding 13 is help; it agrees with `.opal_engine_functions`.)
+
+Files touched, with extended tests: 995 checks, 0 failures. Whole suite, `R CMD check` and R 4.5.3 not repeated.
+
+**Ready to open** once E1 is corrected or put on the open list. E2 and E3 can wait.

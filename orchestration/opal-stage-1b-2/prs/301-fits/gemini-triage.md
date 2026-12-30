@@ -27,3 +27,5 @@ Afterwards: affected files, whole suite, extended tests of touched files, `R CMD
 ## Fixes
 
 All 13 fixed: bcc875c6 and aad96fff (tests), then `dev` 537af4df merged without a change of files: **5611a1d24d7ecee19a6620e37f531d83a02f284b**. I read the difference. The same fault of finding 3 on 0.2.0's engine: OPEN-ITEMS. Two texts can still pass 1,000 characters (phases that alternate all the time; both bias blocks without rows and shared deviations): left, rare. Now with the usual reviewer: the difference 42470ee1..5611a1d2.
+
+Usual reviewer: nothing blocking. E1 (a second version of catchability without observations, weight 0) fixed by me in 370a2be9, with a test that fails without it. E2 (a theta row with target NA) is solved by #427, which refuses such a row. E3 left. **Final head 9992dbe117bef1e1c83553a68feafb8beae1ad0a**, branch `301-fits`.

@@ -220,3 +220,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: #377 at 52eeb08e: last points fixed, whole suite clean (52,185 checks, 0 failures); a short last look by the reviewer, then the pull request.
 * 2026-12-30: #301 B3 fixes in, frozen at b9482067 (51,620 checks, 0 failed); both reviewers check them. Lines grew by 237 net: reviewers look for cuts.
 * 2026-12-30: #301 B3 check, first of two reports: one fault of the fixes (stored new-engine fits refused), ruled in triage.md; sent to the worker with the second report.
+* 2026-12-30: #377: last look clean but for one message text (N5), with the worker; then `open-pr.sh` key 377 and walk-through.

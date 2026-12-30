@@ -278,3 +278,55 @@ Apart from N1 every value returned lies within about 0.001 (in the log) of my ze
 ## Not checked
 
 The whole suite, `R CMD check`, bigeye and yellowfin runs at this head, `opal_profile()` and `opal_grid()`, the 98 mistakes of the author.
+
+# Last look: 52eeb08e
+
+Checked: the difference from 917536f1 only, with my own inputs, on 2026-12-30.
+
+**Result: N1 to N4 and the nits are fixed. The cure of N1 stops no model with opal's own bounds at an ordinary `sigma_r`. One new small point, N5: in about half of the stops at a bound the advice leaves out the bounds, and what it says instead does not help.**
+
+| Point | Now |
+| --- | --- |
+| N1 | Fixed: 2.7367 (0.0942) from the start of 0.6. None of the 3,000 invented relations settles on a wrong value |
+| N2 | Fixed: another map (one parameter fixed, or `sigma_r` free) and random effects work after tuning, and the value is kept |
+| N3 | Fixed: prior standard deviations of 0.01 to 0.0001, from 0.6 and 0.06, give 0.5999 to 0.6 and the standard error of the prior |
+| N4 | Fixed: ratios in the test; the divisor of the step is tested. I read this and did not run the two mistakes again |
+| Nits | Fixed (message, DESIGN) |
+
+The tune files and the bias adjustment files pass.
+
+## Does the cure stop a sound model?
+
+**With opal's bounds of ±5: no, at an ordinary `sigma_r`.**
+* The largest deviation is 0.98 on opakapaka and 1.24 on bigeye, far from 5.
+* Small model, `"ss3"`, 68 simulated data sets (`review/dflt.R`, `dflt2.R`):
+
+| Simulated `sigma_r` | Data sets | Value found | Stopped |
+| --- | --- | --- | --- |
+| 1.0 | 25 | 25 | 0 |
+| 1.5 | 16 | 16 | 0 |
+| 2.0 | 20 | 17 | 3 |
+| 2.5 | 7 | 7 | 0 |
+
+  The three have a deviation at 5.00 and stop in the search ("not settled"), not in the new test. Data sets whose simulated deviations lie outside ±5 are left out, so the rows for 2.0 and 2.5 are favourable.
+
+**With narrow bounds of the user: only when a bound lies within about 0.01 of the largest deviation.** Opakapaka, upper bound of the deviations moved to the largest one at the answer (0.98) plus:
+
+| Bound minus largest | 917536f1, `"ss3"` | 52eeb08e, both methods |
+| --- | --- | --- |
+| 0.05, 0.02, 0.01 | not run | found, same value |
+| 0.005, 0.002, 0 | 0.4611 (right) after 26 refits | **stopped**, `failed`: this is what the cure costs |
+| -0.005 to -0.12 | not settled (-0.005 and -0.03 run) | not settled |
+| -0.3 | not run | `"ss3"` stopped; `"update"` 0.4218, with deviations at their bound |
+
+On the small model 72 runs with a bound 0.003 to 0.04 above the largest deviation all gave the right value. I think the price is fair: the bound is in the way in such a fit, and widening it cures it.
+
+## N5, should fix, small: the advice often leaves out the bounds
+
+Of the 19 stops on opakapaka, 11 say "Try another `start`" or "Allow more with `max_refits`" and nothing on bounds; so do 2 of the 3 on the small model. That advice does not help: another start (0.35) ended in the same place.
+
+Reason: `.opal_sigma_at_bound_moves()` looks at the last refit and the one before. When only part of the way is taken (`share` below 1), the deviation needs several refits to come back to its bound, and in between it is at none. Opakapaka, bound + 0.002 (`review/why.R`): `rdev_y[68]` is at its bound in the first and the sixth of the 10 test refits, and still moves by 0.118 in the last.
+
+Cure: keep the deviations that were at a bound in any refit of this search or test, and name those whose adjustment still moves.
+
+Widening the bounds, as the other message says, is true and works: `opal_fit(opal_update(fit, bounds = b))` with ±5 again, then `opal_tune_sigma_r()`, gave the usual value in all 19 cases, and with ±15 a value in the 3 others.

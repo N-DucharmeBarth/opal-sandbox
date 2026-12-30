@@ -68,3 +68,7 @@ Findings 1 to 11 fixed as ruled, the six decisions built as decided.
 | N3 overflow with a very strong prior | Fix: pass the change on directly |
 | N4 a test that passes for anything; `nrow(counted)` not noticed | Fix both |
 | Nits: text just below 0.05; "(Proposed)" in DESIGN | Fix |
+
+## Last look at 52eeb08e (2026-12-30)
+
+N1 to N4 fixed. Default bounds and ordinary `sigma_r`: no sound model stopped. A bound set within about 0.01 of the largest deviation stops the function: accepted, said in the pull request. N5 (the advice to widen the bounds is missing in 11 of 19 such stops): fix, text only.

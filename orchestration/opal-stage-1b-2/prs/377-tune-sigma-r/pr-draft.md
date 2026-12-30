@@ -7,7 +7,7 @@ A penalised fit that estimates `sigma_r` gives a value far too low, or its lower
 * `"update"` (default) uses `sigma_r^2 = var(dev) + mean(SE^2)` (Methot and Taylor 2011; r4ss reports the same quantity).
 * `"ss3"` finds the value at which the slope of Stock Synthesis' objective is zero, with the bias adjustment `b` computed again at every value; its penalty counts `log(sigma_r)` `sum(b)` times (Methot and Wetzel 2013). Stock Synthesis keeps `b` fixed during a run, so its own estimate can differ, and may not exist where the data say little. The help says so.
 
-When there is no estimate (it collapses, runs to a limit, does not settle, is hardly informed by the data, or a refit fails) the function stops with a classed error that says why. The condition holds the refits and the last fit, marked as no estimate. For both methods the function says and stores an approximate standard error of `log(sigma_r)`; above 0.5 there is no estimate. When `b` of a poorly informed deviation goes back and forth between refits, the next refits go only half of the way; what counts as settled stays the same. `opal_bias_adjust()` can go back and forth in the same way and is left as it is, because the effect is small (on bigeye 0.06% of B0 and at most 0.12% of spawning biomass); its help now says so. A new message says so when a penalised fit estimates `sigma_r` directly.
+When there is no estimate (it collapses, runs to a limit, does not settle, is hardly informed by the data, a refit fails, or the bias adjustment beside the answer does not settle because a deviation is at its bound) the function stops with a classed error that says why. The condition holds the refits and the last fit, marked as no estimate. For both methods the function says and stores an approximate standard error of `log(sigma_r)`; above 0.5 there is no estimate. When `b` of a poorly informed deviation goes back and forth between refits, the next refits go only half of the way; what counts as settled stays the same. `opal_bias_adjust()` can go back and forth in the same way and is left as it is, because the effect is small (on bigeye 0.06% of B0 and at most 0.12% of spawning biomass); its help now says so. A new message says so when a penalised fit estimates `sigma_r` directly.
 
 **Checked on the data sets of the study in #377** (20 opakapaka data sets per row, run with the present code):
 
@@ -35,7 +35,7 @@ The smaller, technical choices are marked *(proposed, #377)* in `dev/CONFIG-SPEC
 
 **What could go wrong:** the data came from the model that was fitted, so errors on real data are larger. The result treats `sigma_r` as known, so intervals of B0 and depletion are too narrow (the help gives the coverage). Of `"ss3"`'s 19 answers at 0.3 with a tenth of the data, 10 are values at which a Stock Synthesis run would not stay; the stored result says so. Two answers less than 5% apart count as one. The approximate standard error is local: a value near 0 can fit about as well. A model with several optima has one `sigma_r` for each. The function takes 10 to 20 refits, so 10 to 17 minutes on a model of the size of Indian Ocean yellowfin and about 50 minutes on bigeye.
 
-**Not in this pull request:** deviations shared by steps or ages are refused, as by `opal_bias_adjust()`, until #361. `init_from()` does not write the bias adjustment yet (#373), so the help shows the lines for it.
+**Not in this pull request:** deviations shared by steps or ages are refused, as by `opal_bias_adjust()`, until #361. `init_from()` does not write the bias adjustment yet (#373), so the help shows the lines for it. These are two points of the text of #377 that this pull request does not meet: a shared deviation that counts once, and `init_from()`. Both move to #361 (the second with #373), so closing #377 loses nothing.
 
 NEWS (development version):
 
@@ -64,7 +64,7 @@ Closes #377.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (`R CMD check` without tests: no error or warning; the whole suite with the extended tests separately, one process per file: one failure, fixed, and the test files concerned repeated)
+- [x] `devtools::check()` passes locally (`R CMD check` without tests: no error or warning; the whole suite with the extended tests separately, one process per file: 195 files, 2937 tests, 52,185 expectations, no failure, 13 skipped by their own conditions)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented (one new function, one new message)
 - [x] Roxygen documentation regenerated if signatures changed

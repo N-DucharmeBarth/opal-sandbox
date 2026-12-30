@@ -1,6 +1,7 @@
 # #427: gaps in the checks of `opal_setup()`, worker notes
 
-opal branch `427-setup-gaps` (base `upstream/dev` 2085bf64), pushed to the fork
+opal branch `427-setup-gaps` (base `upstream/dev` 537af4df, with pull request
+431 merged in), pushed to the fork
 as `tmp-427-setup-gaps`. Decisions marked *(proposed)* are for the project lead.
 
 ## The six points: before (on `dev`) and now
@@ -60,12 +61,12 @@ as `tmp-427-setup-gaps`. Decisions marked *(proposed)* are for the project lead.
 - Narrow bins of fleets that are not fitted: neither engine says anything.
 - Observation and catch timing rows without a target are reported as missing
   times, not duplicates (movement rows may have no target).
-- A fleet with `lambda` 0 needs no theta row. On the 0.2.0 engine
-  `opal_update()` or `opal_grid()` can raise that weight on the object with
-  theta held at 1, so setup says so there, with `setup_dispersion_weight_zero`
-  (ruling 3; *(proposed)*). The new engine refuses both updates and says
-  nothing. The gap ends with the 0.2.0 engine (#309). `R/opal-lifecycle.R` is
-  not touched.
+- A fleet in the calendar with `use = TRUE` needs its theta row at every
+  `lambda`, 0 too, on both engines (second round; ruling 3 withdrawn): data of
+  weight 0 are still simulated (ENGINE-SPEC R52). The printed calls add such a
+  row fixed and keep the weight at 0. Run on both presets: setup, build and
+  `simulate()` work; the only warning is that compositions are simulated
+  without the weight. `setup_dispersion_weight_zero` is gone again.
 - Messages: one call a line; the legacy preset's calls are said to estimate
   theta from 1 without a prior; the name message says how to keep the name;
   `version` "" is named.
@@ -77,25 +78,21 @@ as `tmp-427-setup-gaps`. Decisions marked *(proposed)* are for the project lead.
 
 ## Checks
 
-At head 2650f01 (base 2085bf64; pull request 431 not merged):
+At head 946fb70 (base 537af4df):
 
-- Whole suite, `NOT_CRAN=true`, one process per file: 184 files, 49,781
+- Whole suite, `NOT_CRAN=true`, one process per file: 185 files, 51,132
   checks, no failure or error, 40 skipped (extended tests).
-- At 6ff3ce7, before `setup_dispersion_weight_zero` (a message only): the
-  next extended tests, comparison and 29 mistakes. Three more mistakes on the
-  new message were each noticed.
 - Extended tests of the eight setup, structure, fuzz and message files: pass.
 - `R CMD check --no-manual --ignore-vignettes --no-tests`: 2 notes
   (`.renvignore`; `head`/`tail` not imported), neither from this change.
 - Base against branch, 7,008 configurations: wherever both accept, `data`,
   `inputs` and `engine_inputs` are identical. Newly refused: 60 runs with a
   duplicated timing row, 2 with a removed theta row. Newly accepted: none.
-- Mistakes on purpose: 29, 28 noticed by `test-opal-setup-gaps.R`. Dropping the
-  `Encoding(x) == "unknown"` condition of the name check changes nothing that
-  can be seen (text is marked as UTF-8 before it). An earlier count of 19 of
-  19 was wrong on this one. The fuzz file noticed none of the eight the review
-  found unnoticed.
-- Before the review (heads e3131fa and f90e2b1): article `io-yft-new-interface`
-  chunks run with `knitr::knit` (HTML not rendered: sass step of this
-  container); memory benchmark setup cases, allocation +0.7% at most, peak RSS
-  within 1%.
+- Mistakes on purpose in the code changed by the second round: 10, all noticed
+  by `test-opal-setup-gaps.R`. The 29 of the first round (28 noticed; dropping
+  the `Encoding(x) == "unknown"` condition changes nothing that can be seen)
+  were run at 6ff3ce7.
+- Before the reviews (heads e3131fa and f90e2b1): article
+  `io-yft-new-interface` chunks run with `knitr::knit` (HTML not rendered: sass
+  step of this container); memory benchmark setup cases, allocation +0.7% at
+  most, peak RSS within 1%.

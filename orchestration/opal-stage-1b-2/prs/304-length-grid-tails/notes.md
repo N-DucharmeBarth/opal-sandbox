@@ -117,4 +117,5 @@ group adjustment and k multipliers count as changed growth; 3 the row filter is 
 (`.opal_rows_in_use()`), and nothing with a spawning potential; 4 a floor of 1e-30 under the SD, every SD above about 1e-14
 exact to the last bit; 6 text "with the values at length of its middle"; 7 both tests; 10 checked in `.opal_engine_check()`.
 Not done, as ruled: 5, 8, 9. 11 more mistakes on purpose (47 in all), each noticed. Head 0fc571fe. "renormalise" identical
-to `dev` c8b95748 to the last bit; `R CMD check`: the same 2 notes. Suite: running.
+to `dev` c8b95748 to the last bit; `R CMD check`: the same 2 notes. Whole suite: 190 files, 51,294 checks,
+0 failures, 39 skipped; the extended tests pass.

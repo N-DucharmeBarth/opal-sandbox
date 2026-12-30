@@ -87,3 +87,16 @@ tibble's warning about a missing column.
 
 Setup still refuses partitions and several versions over time on both engines, so the tests of those
 switch its stage checks off (`names_all_stages()`); the fit objects are otherwise made as by a user.
+
+## Mistakes made on purpose
+
+47 in names, terms, weights, comparison and start values, each in a copy of the package, against the
+new test files. 42 noticed at first. Four more after additions to the tests: composition terms in
+reverse order (both fleets of the small model had the same data), estimates matched by position,
+one catchability for several indices, and the slot in the key of a start value.
+Left: naming a row by its version where it also has a target. No parameter has both, so it
+changes nothing.
+
+`test-object-v7.R`: 9 mistakes in the messages of the engine's records, against the two slow tests as
+they were and as they are now. Failures are the same in number for each (2, 3, 1, 2, 1, 4, 1, 1, 1), and 0
+without a mistake. Time 108 s before, 40 s now (three processes at once).

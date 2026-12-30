@@ -44,3 +44,4 @@ Then: the study's 120 opakapaka data sets again with both methods (1, 3 and 6 ch
 # The six choices of the draft (project lead)
 
 1. **Decided 2026-12-30:** no reliable value is an error with the reason; the last fit is in the condition, marked as no estimate.
+2. **Decided 2026-12-30:** the limit on the approximate standard error of log(sigma_r) stays at 0.5.

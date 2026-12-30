@@ -110,21 +110,25 @@ On Windows, in a checkout of the branch:
 
 ## Checks
 
-At head a878397 (`upstream/dev` e0d3c1b2 merged; pull request 432, merged later,
-is not in it and merges without conflicts):
+At head 69b6ead (`upstream/dev` c8b95748, pull request 432, merged without
+conflicts):
 
-- Whole suite, `NOT_CRAN=true`, one process per file: 185 files, 51,401
-  checks, no failure or error, 40 skipped (extended tests).
-- Extended tests of the nine setup, structure, fuzz, informing and message
-  files: pass (six of them at e52d15c, before a change to how bytes are shown).
-- `R CMD check --no-manual --ignore-vignettes --no-tests`: 2 notes
-  (`.renvignore`; `head`/`tail` not imported), neither from this change.
-- Base (537af4df; e0d3c1b2 changes no R code) against branch, 7,008
-  configurations: wherever both accept, `data`, `inputs` and `engine_inputs`
-  are identical. Newly refused: 60 runs with a duplicated timing row, 2 with a
-  removed theta row. Newly accepted: none.
-- Mistakes on purpose, one or more per fix: 21, all noticed. Those of the
-  earlier rounds were not repeated.
+- Whole suite, `NOT_CRAN=true`, one process per file: 190 files, 52,057
+  checks, no failure or error, 41 skipped (extended tests).
+- Extended tests of the ten setup, structure, fuzz, informing, gate and message
+  files: pass.
+- Base c8b95748 against branch, 7,008 configurations on **both** engines:
+  wherever both accept, `data`, `inputs` and `engine_inputs` are identical; for
+  300 of them the built `event_walk` object has identical parameters, objective
+  and gradient. Newly refused: duplicated timing rows (80 runs) and removed
+  theta rows (2). Newly accepted: none.
+- 432 adds no message or check in `opal_setup()`. Its warning of estimates that
+  only data with `lambda` 0 use is at check and fit time; the theta rows the
+  setup message adds for such fleets are fixed, so it does not arise from them.
+- `R CMD check --no-manual --ignore-vignettes --no-tests` was last run at
+  a878397 (before the merge): 2 notes, neither from this change.
+- Mistakes on purpose, one or more per fix of the second reviewer: 21, all
+  noticed (at a878397 and before).
 - Before the first review (heads e3131fa and f90e2b1): article
   `io-yft-new-interface` chunks run with `knitr::knit` (HTML not rendered: sass
   step of this container); memory benchmark setup cases, allocation +0.7% at

@@ -28,8 +28,10 @@ the method says which `sigma_r` the refit implies:
 * `"update"`: `s_new^2 = var(dev) + mean(SE^2)`;
 * `"ss3"`: with g the slope of SS3's objective in `log(sigma_r)` at the refit (all else at its optimum,
   b held), an answer has g = 0, with b computed again at each value. That is usually, not always, a minimum
-  with b held as SS3 holds it: where it is not, SS3 would leave the value, and the function warns. As `n s^2 (1 - g/n) = sum(dev^2) + sum(SE^2)` plus the other terms of g,
-  the step `s_new^2 = s^2 (1 - g/n)` has the form of the update. g is opal's own slope with
+  with b held as SS3 holds it: where it is not, SS3 would leave the value; the help explains it and the record
+  says why there is no standard error with b held. The step is `s_new = s exp(-g / (2 n))`, n the estimated
+  deviations that count. For small g it is that of the update, `s_new^2 = s^2 (1 - g/n)`, and a strong prior
+  cannot make it impossible. g is opal's own slope with
   opal's penalty term taken out and `sum(b) log(s) + sum(dev^2) / (2 s^2)` put in.
 
 This is the search over fixed values of point 1: nothing pulls a refit to 0. The next value is a secant
@@ -43,7 +45,9 @@ points the wrong way. A step without a usable secant is at least 0.05, so that t
   used the change alone; near `sigma_r` = 0 that is small at every value, so it can pass for settled.
   Then the answer is tested: refits about 5% below
   and above it, each with b settled, have to point back to it. For `"ss3"` this is the check that the
-  slope, with b computed again, goes from negative to positive there. The search ends on the line through the two.
+  slope, with b computed again, goes from negative to positive there. Settled is judged by the change at the value
+  itself, divided by the slope of the line through the two, and that change has to lie between theirs. What
+  happens between the three refits is not seen.
 * **Collapsed / upper limit:** at the limit, with the b of a refit there, the refit still points outward.
 * **Uninformed:** the two do not both point back, or the approximate standard error of `log(sigma_r)`, `1 / sqrt(-2 n slope)`,
   is above 0.5 (a 95% interval that spans a factor of 7). Found with a small model whose search settled at 0.067 with almost no information.

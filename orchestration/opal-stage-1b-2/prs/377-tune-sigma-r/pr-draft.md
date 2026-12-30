@@ -9,7 +9,7 @@ A penalised fit that estimates `sigma_r` gives a value far too low, or its lower
 
 When there is no estimate (it collapses, runs to a limit, does not settle, is hardly informed by the data, or a refit fails) the function stops with a classed error that says why. The condition holds the refits and the last fit, marked as no estimate. For both methods the function says and stores an approximate standard error of `log(sigma_r)`; above 0.5 there is no estimate. When `b` of a poorly informed deviation goes back and forth between refits, the next refits go only half of the way; what counts as settled stays the same. `opal_bias_adjust()` can go back and forth in the same way and is left as it is, because the effect is small (on bigeye 0.06% of B0 and at most 0.12% of spawning biomass); its help now says so. A new message says so when a penalised fit estimates `sigma_r` directly.
 
-**Checked on the data sets of the study in #377** (20 opakapaka data sets per row):
+**Checked on the data sets of the study in #377** (20 opakapaka data sets per row, run with the present code):
 
 | True `sigma_r`, composition data | `"update"`: answers of 20, bias % (SE) | `"ss3"`: answers of 20, bias % (SE) | Answers of the same 20 in the study |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ When there is no estimate (it collapses, runs to a limit, does not settle, is ha
 | 0.9, all | 20, -3 (2) | 20, -8 (2) | 20 and 20 |
 | 0.9, a tenth | 20, -4 (2) | 20, -11 (2) | 20 and 15 |
 
-The one without an answer had 0.15, with a standard error above the limit of 0.5. Where the study had an answer too, the two differ by at most 1.5% (median 0.3%). On six yellowfin data sets with a true `sigma_r` of 0.6 both methods always gave an answer: 0 (2) and -3 (2). On the bundled WCPO bigeye model, where `b` goes back and forth, `"update"` gives 0.786 (18 refits) and `"ss3"` 0.785 (22), each with an approximate standard error of 0.10; there is no true value to compare with.
+The one without an answer had 0.15, with a standard error above the limit of 0.5. Where the study had an answer too, the two differ by at most 1.5% (median 0.3%). On six yellowfin data sets with a true `sigma_r` of 0.6 both methods always gave an answer: 0 (2) and -3 (2). On the bundled WCPO bigeye model, where `b` goes back and forth, `"update"` gives 0.786 (19 refits) and `"ss3"` 0.784 (18), each with an approximate standard error of 0.10; there is no true value to compare with.
 
 **Decided by the project lead (2026-12-30):**
 
@@ -33,7 +33,7 @@ The one without an answer had 0.15, with a standard error above the limit of 0.5
 
 The smaller, technical choices are marked *(proposed, #377)* in `dev/CONFIG-SPEC.md` §9.7 and `dev/ENGINE-SPEC.md` R35.
 
-**What could go wrong:** the data came from the model that was fitted, so errors on real data are larger. The result treats `sigma_r` as known, so intervals of B0 and depletion are too narrow (the help gives the coverage). Of `"ss3"`'s 19 answers at 0.3 with a tenth of the data, 10 are values at which a Stock Synthesis run would not stay; the stored result says so. Two answers less than 5% apart count as one. The approximate standard error is local: a value near 0 can fit about as well. A model with several optima has one `sigma_r` for each. The function takes 10 to 20 refits, so 10 to 15 minutes on a model of the size of Indian Ocean yellowfin and three quarters of an hour to 2 hours on bigeye.
+**What could go wrong:** the data came from the model that was fitted, so errors on real data are larger. The result treats `sigma_r` as known, so intervals of B0 and depletion are too narrow (the help gives the coverage). Of `"ss3"`'s 19 answers at 0.3 with a tenth of the data, 10 are values at which a Stock Synthesis run would not stay; the stored result says so. Two answers less than 5% apart count as one. The approximate standard error is local: a value near 0 can fit about as well. A model with several optima has one `sigma_r` for each. The function takes 10 to 20 refits, so 10 to 17 minutes on a model of the size of Indian Ocean yellowfin and about 50 minutes on bigeye.
 
 **Not in this pull request:** deviations shared by steps or ages are refused, as by `opal_bias_adjust()`, until #361. `init_from()` does not write the bias adjustment yet (#373), so the help shows the lines for it.
 

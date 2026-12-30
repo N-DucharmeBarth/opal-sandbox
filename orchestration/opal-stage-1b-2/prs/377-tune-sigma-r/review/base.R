@@ -1,0 +1,5 @@
+suppressMessages(library(opal)); q<-function(e)suppressWarnings(suppressMessages(e)); d<-opal_baseline_data;p<-opal_baseline_parameters;m<-opal_baseline_map
+cat("steps",d$n_year,"est rdev",sum(!is.na(if(is.null(m$rdev_y)) seq_along(p$rdev_y) else m$rdev_y)),"init",length(p$init_rdev_a),"est init",sum(!is.na(m$init_rdev_a)),"sigma",exp(p$log_sigma_r),"sd rdev",sd(p$rdev_y),"\n")
+b<-opal_baseline_bounds; str(b,1)
+t<-system.time(f<-q(opal_fit(opal_obj(d,p,m,bounds=if(all(c("lower","upper")%in%names(b))) b[c("lower","upper")]),newton_steps=3L,check=FALSE)))[3]; cat("fit",t,"s, max grad",max(abs(opal_rtmb(f)$gr(f$fit$opt$par))),"\n"); saveRDS(f,"base_fit.rds")
+for(me in c("update","ss3")){t<-system.time(z<-tryCatch(q(opal_tune_sigma_r(f,me,check=FALSE)),error=identity))[3]; if(inherits(z,"opal_obj")){r<-z$fit$diagnostics$sigma_r_tuning;cat(me,r$sigma_r,"se",r$se_log_sigma_r,"n",r$n_deviations,"refits",r$n_refits,"several",r$several,round(t),"s\n");print(r$path)} else {cat(me,class(z)[1],conditionMessage(z),round(t),"s\n");print(z$path)}}

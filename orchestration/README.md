@@ -1,12 +1,15 @@
 # Orchestrated jobs
 
-| Folder | What | State (2026-12-22) |
+| Folder | What | State (2026-12-30) |
 | --- | --- | --- |
-| `opal-milestone-1/` | Stage 1a, waves 1-3; the top-level STATUS, `OPEN-ITEMS.md`, schedule, #320 replication, handover review | wave 3 closing; the live copy is on `claude/opal-milestone-1-orchestrator` |
+| `opal-stage-1b-2/` | Stage 1b from #301 on; the top-level `STATUS.md`, `HANDOVER.md` and the one `OPEN-ITEMS.md` | running; the live copy is on `claude/opal-1b-orchestrator-2` |
+| `opal-engine-design-check/` | Check of the new engine against the design, with prototypes | done |
+| `opal-rtmb-3-trial/` | opal with RTMB 3.0 and TMB 1.9.27 | done |
+| `opal-milestone-1/` | Stage 1a, waves 1-3; its STATUS, schedule, #320 replication, handover review | done; its open items moved to `opal-stage-1b-2/` |
 | `opal-engine-study/` | Random effects, MCMC and engine study; `engine-study-plan.md` is the report, `HANDOVER.md` the guide to the rest | done |
-| `opal-stage-1b/` | Stage 1b plan and issue drafts | running; live copy on `claude/opal-stage-1b-orchestrator` |
+| `opal-stage-1b/` | Stage 1b: plan, issue drafts, #296 to #300 | done; `opal-stage-1b-2/` goes on |
 | `opal-0.2.1-maintenance/`, `opal-0.2.2-maintenance/`, `opal-0.2.3-maintenance/` | Maintenance releases | done |
-| `opal-0.2.4-maintenance/` | Maintenance release | running; on `claude/opal-0.2.4-orchestrator` until the wave ends |
+| `opal-0.2.4-maintenance/` | Maintenance release | done |
 | `opal-doc-5-opal-0.2.0-vignettes/`, `opal-catch-method-research/`, `opal-project-board/`, `sandbox-17/` | Earlier jobs | done |
 
 Running jobs work on their own branch and merge here at the end of each wave (`opal-patches/ORCHESTRATION.md`, "Recording decisions").

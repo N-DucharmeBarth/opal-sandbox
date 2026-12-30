@@ -1,0 +1,113 @@
+selectivity at age from key x curve at length against the report's, all 13 fisheries     9.21e-07   ok
+expected proportions by sex and length of all 216 samples against the report's           0.00101    ok
+
+By fishery. n: sum of the adjusted sample sizes. female_scale: the top of the female curve over the
+top of the male curve. For each model: _age the largest difference in selectivity at age (as a share
+of the largest value); _bin the largest difference in a proportion by sex and length; _cm the
+difference in the mean length of the females caught; _loglik the expected loss of multinomial
+log-likelihood over all samples of the fishery.
+
+                fleet samples   n female_share female_scale
+               F1_MEX      15 271        0.317        0.335
+             F3_CHINA      26   5        0.455        0.578
+         F4_JPN_KK_SH      13 371        0.267        0.272
+         F5_JPN_KK_DP       5  21        0.161        0.147
+        F7_JPN_ENY_DP      29 440        0.417        0.498
+ F8_JPN_LG_MESH_EARLY       5  10        0.000        0.032
+  F9_JPN_LG_MESH_LATE      12  61        0.382        0.595
+          F14_NON_ISC      19   2        0.528        0.795
+        F15_USA_GIILL      31  27        0.382        0.656
+   F17_USA_Lonline_DP      18   2        0.496        0.794
+   F18_USA_Lonline_SH      17   3        0.535        1.107
+          F19_TAIW_LG      17  13        0.384        0.317
+          F20_TAIW_SM       9 114        0.318        0.336
+
+Model: scale 
+                fleet scale_age scale_bin scale_cm scale_loglik
+               F1_MEX     0.064    0.0046      8.5         4.47
+             F3_CHINA     0.207    0.0093     14.9         0.30
+         F4_JPN_KK_SH     0.034    0.0028      6.4         3.35
+         F5_JPN_KK_DP     0.038    0.0100     10.6         0.73
+        F7_JPN_ENY_DP     0.167    0.0286     12.4        49.55
+ F8_JPN_LG_MESH_EARLY     0.002    0.0002   -124.6         0.05
+  F9_JPN_LG_MESH_LATE     0.102    0.0103      7.6         2.07
+          F14_NON_ISC     0.113    0.0091      5.5         0.03
+        F15_USA_GIILL     0.173    0.0058     11.5         1.05
+   F17_USA_Lonline_DP     0.400    0.0353     25.4         0.36
+   F18_USA_Lonline_SH     0.419    0.0029      7.3         0.06
+          F19_TAIW_LG     0.172    0.0150     18.6         1.21
+          F20_TAIW_SM     0.049    0.0067      5.5         1.47
+
+Model: exact 
+                fleet exact_age exact_bin exact_cm exact_loglik
+               F1_MEX         0    0.0021      3.9         0.88
+             F3_CHINA         0    0.0047      6.6         0.08
+         F4_JPN_KK_SH         0    0.0015      2.9         0.85
+         F5_JPN_KK_DP         0    0.0081      7.8         0.43
+        F7_JPN_ENY_DP         0    0.0225      8.1        27.49
+ F8_JPN_LG_MESH_EARLY         0    0.0002    -74.2         0.04
+  F9_JPN_LG_MESH_LATE         0    0.0064      4.8         0.96
+          F14_NON_ISC         0    0.0060      3.2         0.01
+        F15_USA_GIILL         0    0.0028      4.5         0.33
+   F17_USA_Lonline_DP         0    0.0236     11.9         0.13
+   F18_USA_Lonline_SH         0    0.0022      1.5         0.02
+          F19_TAIW_LG         0    0.0093      9.1         0.36
+          F20_TAIW_SM         0    0.0049      3.5         0.71
+
+Model: both 
+                fleet both_age both_bin both_cm both_loglik
+               F1_MEX        0   0.0015     2.8        0.63
+             F3_CHINA        0   0.0027     3.8        0.05
+         F4_JPN_KK_SH        0   0.0011     2.2        0.63
+         F5_JPN_KK_DP        0   0.0069     6.6        0.37
+        F7_JPN_ENY_DP        0   0.0134     4.8       17.76
+ F8_JPN_LG_MESH_EARLY        0   0.0002   -74.1        0.02
+  F9_JPN_LG_MESH_LATE        0   0.0041     3.1        0.66
+          F14_NON_ISC        0   0.0029     1.6        0.01
+        F15_USA_GIILL        0   0.0018     2.9        0.23
+   F17_USA_Lonline_DP        0   0.0116     6.0        0.07
+   F18_USA_Lonline_SH        0   0.0009     0.4        0.01
+          F19_TAIW_LG        0   0.0059     5.9        0.23
+          F20_TAIW_SM        0   0.0034     2.5        0.50
+
+Model: best 
+                fleet best_age best_bin best_cm best_loglik
+               F1_MEX    0.179   0.0003     0.0        0.01
+             F3_CHINA    0.668   0.0004     0.0        0.00
+         F4_JPN_KK_SH    0.116   0.0001     0.0        0.00
+         F5_JPN_KK_DP    0.191   0.0008     0.0        0.00
+        F7_JPN_ENY_DP    0.935   0.0015     0.0        0.06
+ F8_JPN_LG_MESH_EARLY    0.806   0.0001   -52.9        0.01
+  F9_JPN_LG_MESH_LATE    0.937   0.0010     0.0        0.00
+          F14_NON_ISC    0.679   0.0005     0.0        0.00
+        F15_USA_GIILL    0.445   0.0004     0.0        0.00
+   F17_USA_Lonline_DP    0.928   0.0010     0.0        0.00
+   F18_USA_Lonline_SH    0.684   0.0003     0.0        0.00
+          F19_TAIW_LG    0.214   0.0004     0.0        0.00
+          F20_TAIW_SM    0.157   0.0005     0.0        0.00
+
+Totals of the expected loss of log-likelihood over the 13 fisheries: scale 64.7, exact 32.29, both 21.17, best 0.08
+the 'best' model from two starts gives the same lengths (largest difference in a proportion) 0          ok
+'exact' and 'both' give the report's selectivity at age                                  0          ok
+  'both' from a second start: difference in the loss of log-likelihood by fishery: 0 0 0.01 0 0 0 0 0 0 0 0 0 0 
+'best' is at least as close to the lengths as 'exact' and 'scale' in every fishery       1          ok
+  F7_JPN_ENY_DP, model 'exact': loss 27.49 with the average numbers at age, 27.37 sample by sample
+the largest loss of 'exact' by a second route (each sample with its own year) agrees within 25% 27.4       ok
+
+Model 'exact': the females' value at age (ages 1 to 20) relative to the males', by fishery
+                        1    2    3    4    5    6    7    8    9   10   11   12   13   14   15   16   17   18   19   20
+F1_MEX               0.83 0.55 0.44 0.38 0.35 0.32 0.30 0.29 0.27 0.26 0.25 0.24 0.23 0.23 0.22 0.22 0.21 0.21 0.20 0.20
+F3_CHINA             1.58 1.08 0.85 0.72 0.63 0.56 0.49 0.43 0.38 0.33 0.29 0.26 0.23 0.20 0.18 0.16 0.15 0.14 0.12 0.12
+F4_JPN_KK_SH         0.76 0.42 0.33 0.30 0.28 0.27 0.26 0.25 0.24 0.23 0.23 0.22 0.21 0.21 0.20 0.20 0.19 0.19 0.19 0.18
+F5_JPN_KK_DP         0.13 0.27 0.24 0.20 0.16 0.14 0.12 0.10 0.09 0.08 0.07 0.07 0.06 0.06 0.05 0.05 0.05 0.04 0.04 0.04
+F7_JPN_ENY_DP        0.19 0.70 0.73 0.63 0.52 0.44 0.37 0.31 0.26 0.22 0.19 0.16 0.14 0.12 0.11 0.10 0.09 0.08 0.07 0.06
+F8_JPN_LG_MESH_EARLY 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+F9_JPN_LG_MESH_LATE  1.01 0.77 0.64 0.55 0.48 0.42 0.37 0.33 0.29 0.25 0.22 0.19 0.17 0.15 0.13 0.12 0.11 0.10 0.09 0.08
+F14_NON_ISC          1.17 1.09 0.99 0.90 0.83 0.77 0.72 0.68 0.65 0.61 0.58 0.56 0.54 0.51 0.50 0.48 0.47 0.45 0.44 0.43
+F15_USA_GIILL        0.85 0.69 0.60 0.50 0.40 0.31 0.24 0.18 0.13 0.10 0.07 0.06 0.04 0.03 0.02 0.02 0.02 0.01 0.01 0.01
+F17_USA_Lonline_DP   0.43 1.36 1.32 1.09 0.87 0.69 0.55 0.43 0.34 0.26 0.20 0.16 0.13 0.10 0.08 0.07 0.05 0.05 0.04 0.03
+F18_USA_Lonline_SH   1.04 1.06 1.08 1.08 1.08 1.05 0.99 0.90 0.80 0.68 0.57 0.47 0.38 0.31 0.26 0.22 0.19 0.17 0.15 0.13
+F19_TAIW_LG          0.38 0.79 0.80 0.66 0.54 0.44 0.36 0.30 0.26 0.23 0.20 0.18 0.17 0.16 0.15 0.14 0.13 0.12 0.12 0.12
+F20_TAIW_SM          0.25 0.41 0.43 0.40 0.37 0.34 0.32 0.30 0.28 0.27 0.26 0.24 0.24 0.23 0.22 0.21 0.21 0.20 0.20 0.20
+
+All checks passed. Results are in results.csv.

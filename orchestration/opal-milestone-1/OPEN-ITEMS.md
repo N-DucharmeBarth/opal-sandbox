@@ -1,5 +1,7 @@
 # Open items
 
+**No longer kept.** The current list is `orchestration/opal-stage-1b-2/OPEN-ITEMS.md` (since 2026-12-28).
+
 One list, so that nothing depends on a session's memory. Gone through line by line on 2026-12-27 at the close of stage 1a: finished lines are in this file's git history. Each line was checked against `dev` c71174c9 where that was possible. A line goes only when its "done when" holds.
 
 **Owner from the merge of the sandbox pull request on: the second stage 1b session** (session_01DnfY2KUwgJr7JGMH87kaQa), except for the first table. How stage 1a closes is in `CLOSE-OUT.md`.

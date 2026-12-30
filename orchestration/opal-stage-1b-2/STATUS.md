@@ -237,3 +237,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: **#377 merged** (opal pull 434), issue closed; `dev` = 4310f807. Gemini's review of #301 B3 started by the user. #304's worker merges dev.
 * 2026-12-30: worker and reviewer sessions of #377 archived with the user's agreement; their study and review files are now in `prs/377-tune-sigma-r/`.
 * 2026-12-30: #304: reviewer's last look at 0fc571fe clean (`check-gemini.md`); waiting for the worker's merge of dev, then PR branch, key 304, walk-through.
+* 2026-12-30: #304 with dev 4310f807 merged: ad202c61, 51,672 checks, 0 failures. Opened after #427 (opal pull 436) is merged: both change the same lines of CONFIG-SPEC.

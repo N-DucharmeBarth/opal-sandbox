@@ -7,7 +7,7 @@
 ## Blocking
 
 ### 1. `timing$process` only checks for `NA`, silently accepting unknown strings or misreporting them
-- **Location:** [opal-structure.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-structure.R#L574-L577) (`R/opal-structure.R:574-577`), [opal-setup.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-setup.R#L335-L345) (`R/opal-setup.R:335-345`)
+- **Location:** [opal-structure.R] (`R/opal-structure.R:574-577`), [opal-setup.R] (`R/opal-setup.R:335-345`)
 - **Status:** Verified (R 4.6.2)
 - **Failing input & outcome:**
   ```r
@@ -26,13 +26,13 @@
   # -> Fails with setup_timing_missing ("No timing for spawning of 'stock' in 1949, ...")
   #    instead of setup_option on timing$process.
   ```
-  `.opal_check_structure()` checks `if (anyNA(cfg$timing$process))` rather than `check_options("timing", "process", ...)`, violating [CONFIG-SPEC.md](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/dev/CONFIG-SPEC.md#L48-L50) §1 and §9.4 (`setup_option` on unknown option strings). Integer codes in `timing$process` (e.g. `"1"`) are also absent from `.opal_setup_check_integer_codes()`.
+  `.opal_check_structure()` checks `if (anyNA(cfg$timing$process))` rather than `check_options("timing", "process", ...)`, violating [CONFIG-SPEC.md] §1 and §9.4 (`setup_option` on unknown option strings). Integer codes in `timing$process` (e.g. `"1"`) are also absent from `.opal_setup_check_integer_codes()`.
 - **Suggested fix:** Replace lines 574–577 of `R/opal-structure.R` with `processes <- c("catch", "index", "composition", "spawning", "movement"); check_options("timing", "process", cfg$timing$process, processes)`, fold `all(cfg$timing$process %in% processes)` into `timing_sound`, and add `timing = list(process = processes)` to `.opal_setup_check_integer_codes()`.
 
 ---
 
 ### 2. Accented / non-ASCII names crash with plain R errors in `"C"` locales and on invalid bytes outside `partitions`
-- **Location:** [opal-structure.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-structure.R#L769-L791) (`R/opal-structure.R:769-791`), [opal-setup.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-setup.R#L80) (`R/opal-setup.R:80`), [conditions.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/conditions.R#L10) (`R/conditions.R:10`)
+- **Location:** [opal-structure.R] (`R/opal-structure.R:769-791`), [opal-setup.R] (`R/opal-setup.R:80`), [conditions.R] (`R/conditions.R:10`)
 - **Status:** Verified (R 4.6.2 under UTF-8, `French_France.1252`, and `C` locales)
 - **Failing inputs & outcomes:**
   1. **Non-UTF-8 `"C"` locale (`LC_CTYPE = "C"`):**
@@ -67,7 +67,7 @@
 ---
 
 ### 3. `NA` `target` on per-target parameters and non-`NA` `version` on unversioned quantities bypass reference checks
-- **Location:** [opal-setup.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-setup.R#L433-L452) (`R/opal-setup.R:433-452`), [opal-setup.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-setup.R#L785) (`R/opal-setup.R:785`)
+- **Location:** [opal-setup.R] (`R/opal-setup.R:433-452`), [opal-setup.R] (`R/opal-setup.R:785`)
 - **Status:** Verified (R 4.6.2)
 - **Failing inputs & outcomes:**
   1. **`target = NA` on `length_comp_theta` (single `na_cell` edit):**
@@ -95,7 +95,7 @@
 ---
 
 ### 4. Non-positive `length_weight_a` or `length_weight_b` causes a plain R error in `rebin_matrix()` or a non-finite `opal_obj()` start
-- **Location:** [opal-structure.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-structure.R#L339-L420) (`R/opal-structure.R:339, 408-420`), [opal-setup.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-setup.R#L1121-L1180) (`R/opal-setup.R:1121-1180`)
+- **Location:** [opal-structure.R] (`R/opal-structure.R:339, 408-420`), [opal-setup.R] (`R/opal-setup.R:1121-1180`)
 - **Status:** Verified (R 4.6.2)
 - **Failing inputs & outcomes:**
   ```r
@@ -126,7 +126,7 @@
 ## Should-Fix
 
 ### 5. Four new `test_that` blocks in `test-opal-setup.R` pass with the entire branch reverted (`ca85ff29`)
-- **Location:** [test-opal-setup.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/tests/testthat/test-opal-setup.R#L1615-L1796) (`tests/testthat/test-opal-setup.R:1615-1641, 1673-1681, 1692-1715, 1785-1796`)
+- **Location:** [test-opal-setup.R] (`tests/testthat/test-opal-setup.R:1615-1641, 1673-1681, 1692-1715, 1785-1796`)
 - **Status:** Verified (ran `test-opal-setup.R` against a detached `ca85ff29` checkout in R 4.6.2)
 - **What happens:**
   1. `"duplicated keys are counted whatever the rows and the key hold"` (`1615-1641`, 6/6 pass on `ca85ff29`): every sub-case duplicates only one key, which `ca85ff29`'s `sum(id %in% id[duplicated(id)])` already counted; two distinct duplicated keys (e.g. `""` and `"NaN"` in the same table) are needed to distinguish per-key `tabulate()` counting from `ca85ff29`.
@@ -138,7 +138,7 @@
 ---
 
 ### 6. Bad `version_map$step` and invalid `partitions$sex`/`area`/`morph`/`natal_origin` hide independent `setup_no_version` / `setup_version_overlap` errors
-- **Location:** [opal-structure.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-structure.R#L641-L645) (`R/opal-structure.R:641-645`), [opal-structure.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-structure.R#L719-L742) (`R/opal-structure.R:719-742`), [opal-structure.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-structure.R#L907-L912) (`R/opal-structure.R:907-912`)
+- **Location:** [opal-structure.R] (`R/opal-structure.R:641-645`), [opal-structure.R] (`R/opal-structure.R:719-742`), [opal-structure.R] (`R/opal-structure.R:907-912`)
 - **Status:** Verified (R 4.6.2)
 - **Failing inputs & outcomes:**
   ```r
@@ -164,7 +164,7 @@
 ---
 
 ### 7. When `cfg$phases` has rows, a broken key or `index = NA` in `cfg$parameters` causes follow-on or misdirected `setup_phases` errors
-- **Location:** [opal-setup.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-setup.R#L401-L458) (`R/opal-setup.R:401-458, 534-553, 585-591`)
+- **Location:** [opal-setup.R] (`R/opal-setup.R:401-458, 534-553, 585-591`)
 - **Status:** Verified (R 4.6.2)
 - **Failing inputs & outcomes:**
   ```r
@@ -189,7 +189,7 @@
 ---
 
 ### 8. Format-phase collection edge cases: safety-net crash on factor `settings$setting`, classed `Date` vectors passing `type_ok`, and early exit on invalid `cfg$data`
-- **Location:** [opal-setup.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-setup.R#L317-L328) (`R/opal-setup.R:317-328`), [opal-config.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-config.R#L745-L784) (`R/opal-config.R:745-784`)
+- **Location:** [opal-setup.R] (`R/opal-setup.R:317-328`), [opal-config.R] (`R/opal-config.R:745-784`)
 - **Status:** Verified (R 4.6.2)
 - **Failing inputs & outcomes:**
   1. **Factor `settings$setting` triggers the `setup_errors` safety net:**
@@ -210,7 +210,7 @@
 ---
 
 ### 9. Duplicated keys in `cfg$timing` are checked only for `"spawning"`, not `"index"`, `"composition"`, `"catch"`, or `"movement"`
-- **Location:** [opal-structure.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-structure.R#L578-L579) (`R/opal-structure.R:578-579`)
+- **Location:** [opal-structure.R] (`R/opal-structure.R:578-579`)
 - **Status:** Verified (R 4.6.2)
 - **Failing input & outcome:**
   ```r
@@ -220,12 +220,12 @@
   opal_setup(cfg)
   # -> PASSES silently without setup_duplicate; match() silently uses the first row.
   ```
-- **Suggested fix:** Check `.opal_check_keys()` on `cfg$timing` for observation rows (`c("process", "target", "year", "month", "season")`), `movement` (`c("process", "target", "step")`), and `catch` (`c("process", "target", "step", "year", "month", "season", "fraction")`) per [CONFIG-SPEC.md](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/dev/CONFIG-SPEC.md#L469-L483) §5.4.
+- **Suggested fix:** Check `.opal_check_keys()` on `cfg$timing` for observation rows (`c("process", "target", "year", "month", "season")`), `movement` (`c("process", "target", "step")`), and `catch` (`c("process", "target", "step", "year", "month", "season", "fraction")`) per [CONFIG-SPEC.md] §5.4.
 
 ---
 
 ### 10. Fuzz test coverage gaps (`test-opal-setup-fuzz.R`)
-- **Location:** [test-opal-setup-fuzz.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/tests/testthat/test-opal-setup-fuzz.R#L36-L49) (`tests/testthat/test-opal-setup-fuzz.R:36-49, 118-123, 439-456, 705-712`)
+- **Location:** [test-opal-setup-fuzz.R] (`tests/testthat/test-opal-setup-fuzz.R:36-49, 118-123, 439-456, 705-712`)
 - **Status:** Verified (by inspection and reproduction of Findings 1–4, 7–9)
 - **What the fuzz test cannot reach:**
   1. `fuzz_tables` omits `settings`, `partition_groups`, and `calendar` from random edits, and `fuzz_targeted` has no edits on `partition_groups`.
@@ -239,7 +239,7 @@
 ## Nits
 
 ### 11. `.opal_setup_check_integer_codes()` formats empty `()` when `versions$quantity` is unknown or `NA`
-- **Location:** [opal-setup.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-setup.R#L355-L363) (`R/opal-setup.R:355-363`)
+- **Location:** [opal-setup.R] (`R/opal-setup.R:355-363`)
 - **Status:** Verified (R 4.6.2)
 - **Failing input & outcome:**
   ```r
@@ -252,13 +252,13 @@
 - **Suggested fix:** Skip `column == "form"` rows whose `quantity` is not in `.opal_form_quantities()` (leaving the unknown `quantity` to `structure`).
 
 ### 12. `cfg$calendar` as a `tibble` or `data.table` fails with `setup_calendar`
-- **Location:** [opal-config.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-config.R#L760-L765) (`R/opal-config.R:760-765`)
+- **Location:** [opal-config.R] (`R/opal-config.R:760-765`)
 - **Status:** Verified (R 4.6.2 with `tibble` and `data.table` attached)
 - **Failing input & outcome:** `cfg <- opaka(); cfg$calendar <- tibble::as_tibble(cfg$calendar); opal_setup(cfg)` fails with `setup_calendar` (*"The calendar does not match first_year, last_year, dt and year_start_month..."*), whereas every other configuration table works as a `tibble` or `data.table`. (Also, `.opal_mark_utf8()` at `R/opal-structure.R:785-787` copies `data.table`'s `.internal.selfref` attribute onto a plain list.)
 - **Suggested fix:** Compare `identical(calendar, as.data.frame(cfg$calendar))` (or coerce `tibble`/`data.table` configuration tables to plain `data.frame`s).
 
 ### 13. Minor spec and roxygen wording discrepancies
-- **Location:** [CONFIG-SPEC.md](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/dev/CONFIG-SPEC.md#L802) (`dev/CONFIG-SPEC.md:802, 969`), [opal-setup.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-setup.R#L40-L41) (`R/opal-setup.R:40-41`, `man/opal_setup.Rd:56-58`)
+- **Location:** [CONFIG-SPEC.md] (`dev/CONFIG-SPEC.md:802, 969`), [opal-setup.R] (`R/opal-setup.R:40-41`, `man/opal_setup.Rd:56-58`)
 - **Status:** Verified
 - **Details:**
   1. `R/opal-names.R:64` (`!all(fecundity$origin %in% "default")`) and `test-opal-setup.R:1645` explicitly support `parameters$origin = NA_character_` (and `likelihood$origin = NA_character_` also passes), whereas `dev/CONFIG-SPEC.md` §5.9 (`line 802`) and §5.10 (`line 969`) still list `NA: no` for `origin`.
@@ -269,9 +269,9 @@
 
 ## Design Questions (Non-Blocking)
 
-1. **Index observation parameters when an index has `use = FALSE` ([config-likelihood.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/config-likelihood.R#L13), [CONFIG-SPEC.md](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/dev/CONFIG-SPEC.md#L2515-L2520)):**
+1. **Index observation parameters when an index has `use = FALSE` ([config-likelihood.R], [CONFIG-SPEC.md]):**
    `.opal_likelihood_components` now owns `parameters` per data component (`length_comp_theta`, `weight_comp_theta`), preserving the exact pre-branch set of auto-held parameters. `CONFIG-SPEC.md` §9 (`line 2518`) notes *"the same rule is meant for later data-specific parameters (e.g. an index's extra SD when the index is switched off)"*. Is adding `parameters = c("index_creep", "index_extra_sd", "index_hyperstability")` to `.opal_likelihood_components$index` (and generalizing `setup_dispersion_unused`'s wording) planned for stage 1b alongside uncentred/analytic catchability, or intentionally separate?
-2. **Uniformity of `origin` validation across tables ([opal-structure.R](file:///D:/PICSR72/HOME/Code/opal-sandbox/opal-review-316/R/opal-structure.R#L685-L688)):**
+2. **Uniformity of `origin` validation across tables ([opal-structure.R]):**
    Structure tables and `timing` reject `origin = NA` with `setup_option`, whereas `parameters` and `likelihood` do not check `origin` at all (and #316 hardened `.opal_spawning_is_biomass()` so `parameters$origin = NA` works). Since power users and converters build rows directly (DESIGN.md §2 principle 1, §6 invariant 10), should `origin` either be optional/`NA`-allowed everywhere (except where `timing` catch rows inspect `"default"`/`"preset"`/`"data"`, where `%in%` handles `NA` safely) or validated uniformly across all tables?
 
 ---

@@ -191,3 +191,90 @@ Computed again from the csv files: the whole table of `pr-draft.md` and of the h
 ## Not checked
 
 The whole suite and `R CMD check` at this head (the author reports both as passing), `"ss3"` to its end on bigeye, the repeated opakapaka runs, and the comparison of unchanged fits, which I ran only at 100af763. The six test files pass here (298 expectations).
+
+# Check after Gemini
+
+Checked: 917536f1 against 981898ac and `dev` c8b95748, on 2026-12-30. Scripts in `review/`: they expect `lib_917`, `lib_dev917`, `lib_fix` (5009f5d4) installed and the checkouts `g917/`, `fix/` in the working folder.
+
+**Result: all eleven findings of Gemini are dealt with as ruled, and the six decisions are built as decided. One wrong value can still come back without an error (N1): it needs a deviation that reaches its bound within 5% of the answer. I saw it in one of 14 small models, with a `sigma_r` of 2.7. It should be fixed before the pull request; the cure is two lines. N2 to N4 are small.**
+
+## New findings
+
+**N1, should fix: a test refit whose bias adjustment does not settle is used as a measurement.** (`.opal_sigma_settle_b()`)
+In the refit 5% above the answer a deviation reaches its bound. Its b then goes between 0 and 1 for ever, and the implied value jumps. The loop stops when b changes by less than the measured change (`enough <- max(tolerance, abs(fit$change))`), and here that change is itself the jump. The slope of the test comes out about 20 times too steep, so the distance to the answer and the standard error come out too small.
+
+* `review/jump.R` (small model, simulated `sigma_r` 2.9, opal's own bounds of ±5, `"ss3"`, start 0.6):
+
+| | `sigma_r` | Approximate SE | Test refit above: change of b |
+| --- | --- | --- | --- |
+| Returned, without a warning | 2.692 | 0.023 | 0.99 |
+| My own calculation | 2.737 | 0.095 | |
+| The function at 5009f5d4 | 2.736 | 0.093 | 0.06 |
+
+  At the value returned the refit asks for 2.76, so it is 1.7% from the answer, 17 times the tolerance. The start of 2.5 does not settle within 40 refits; 5009f5d4 found the answer from 0.6, so this case is new since then.
+* 3,000 invented relations with one such deviation (`review/jumpfuzz.R`): 2,560 settled, 127 of them outside the tolerance (up to 9%), and 449 with a standard error more than 30% too small.
+* How likely on ordinary models: 98 runs of the small model with `sigma_r` 0.5 to 1.4 and a bound set 0.002 to 0.04 above the largest deviation gave no wrong value (`review/bndscan.R`, `bndscan2.R`). With bounds of ±5 it needs a very large `sigma_r`; narrow bounds make it more likely.
+* Cure, tried in `review/trial.R`: `enough <- max(tolerance, min(abs(fit$change), 0.1))`, and a test refit whose b still changes by more than 0.1 after the 10 refits is a failure, with the advice to widen the bounds. Then none of the 3,000 is wrong, the model above gives 2.7367 (0.094), and the usual model stays at 0.4758.
+
+**N2, should fix (small): after tuning, `opal_update()` refuses a new map or random effects on a model with default bounds.** (`.opal_sigma_fix()`)
+The cure of Gemini's finding 2 marks the bounds as "supplied" too. `opal_update(tuned, map = )` that fixes or frees a parameter, and `opal_update(tuned, random = "rdev_y")`, then stop with `opal_bounds_layout`; the same calls work on the fit before tuning and after `opal_bias_adjust()` (`review/life.R`). It is an error, no wrong result, and `bounds = NULL` in the call helps. Cure: mark only `parameters` and `map`. Default bounds are then made again, as before; supplied ones stay supplied.
+
+**N3, small: a very narrow prior on `sigma_r` ends in a bare R error.** With `"ss3"` and a prior with a standard deviation of 0.003 or less, `-g / (2 n)` can pass 745. `exp()` then gives 0 or Inf, the slope of the test is NaN and R stops with "missing value where TRUE/FALSE needed", without a class (`review/tiny.R`; 0.01 works from every start tried). Cure: hand on the change itself instead of `log(implied / sigma_r)`.
+
+**N4, tests: one check cannot fail.** `test-tune-sigma-r-inputs.R:45-46`, `expect_equal(se, 0.02, tolerance = 0.03)`: testthat compares absolutely when the expected value is below the tolerance, so everything from 0 to 0.05 passes. A step cut off at a half on one side gives 0.0277 and is not noticed. Use `expect_equal(se / 0.02, 1, tolerance = 0.03)`. The other mistake not noticed, `nrow(counted)` in the step of `"ss3"`, now also changes the approximate standard error when deviations are fixed at a value (the step and `n` in the test have to agree). One line with fixed deviations would cover it.
+
+**Nits**
+* The collapsed message says that the data show no more variation than the standard errors explain. With a true value of 0.04, just below the limit, that is not so: add "or `sigma_r` is below the limit".
+* DESIGN section on `sigma_r`: "*(Proposed, #377)* When the data do not determine ..." was decided on 2026-12-30.
+* `opal_bias_adjust(fit, n_pass = 1)` (a shortened name) worked on `dev` and is refused now. I think that is right.
+
+## Gemini's findings
+
+| Finding | Now |
+| --- | --- |
+| 1 step of `"ss3"` | Fixed: 0.5996 (0.0200), and 0.0497 for the second model |
+| 2 `opal_update()` resets the value | Fixed; side effect N2 |
+| 3 off the zero; a maximum | Fixed as ruled: 0.0009 from the zero. The maximum with minima within 3% stays accepted (known) |
+| 4 tolerance and mask of the standard error | Fixed: 0.1377 at every tolerance |
+| 5 blocks of weight 0 | Fixed; weight 2 is refused. Fixed values under weight 0 still act on the stock, so the answer rightly differs from that with zeros |
+| 6 small first step in the test | Fixed: standard error 1.0 in both cases. See N1 for what full steps can do at a bound |
+| 7 advice | Fixed, five cases |
+| 8 arguments | Fixed, before the first refit, in both functions |
+| 9 phases | Fixed: six plans in both forms keep their other phases, and the phased refit ends at the same objective |
+| 10, 11 | Fixed; the third part of 11 is with part C of #301 |
+
+## The questions
+
+**1. Is the value the zero it claims to be?** `review/own.R`: my own tape, optimiser, b and, for `"ss3"`, differences of re-optimised objectives; all zeros on a grid from 0.05 to 3; three starts (0.06, 0.6, 2.5); 14 models, both methods, 84 calls.
+
+| Model | `"update"`: mine, function | `"ss3"`: mine, function |
+| --- | --- | --- |
+| usual | 0.4827, 0.4826 to 0.4829 | 0.4758, 0.4758 |
+| 3 deviations | 0.5788, 0.5788 to 0.5790 | 0.8370, 0.8362 to 0.8370 |
+| 4 deviations, prior 0.6 (0.02) | 0.3084, 0.3084 | 0.5996, 0.5996 |
+| 5 deviations | 0.5457, 0.5454 to 0.5461 | 0.4841, 0.4837 to 0.4843 |
+| prior 1.5 (0.05) against the data | not used | 1.4067, 1.4066 to 1.4068 |
+| hardly informed, SE 0.83 and 0.99 | refused | refused |
+| near the lower limit | 0.0686, 0.0686 | 0.0675, 0.0675 |
+| below the lower limit | collapsed | collapsed |
+| near the upper limit | 2.3812, 2.3833 to 2.3834 | 2.3202, 2.3202 |
+| near 3, deviations at their bounds | no zero; upper limit or not settled | 2.737, **2.692 (N1)** or not settled |
+| fixed at values other than 0 | 0.4674, 0.4672 to 0.4675 | 0.6256, 0.6255 to 0.6256 |
+
+Apart from N1 every value returned lies within about 0.001 (in the log) of my zero, and the approximate standard errors agree. From 0.06, 40 refits are sometimes too few on weak data, because the search climbs in steps of 5%; the error then rightly advises another `start`. In 1,200 more invented relations with slopes from 0.02 to 60 no false value was settled.
+
+**2. The six decisions: as decided.** Error with `last_fit`; limit 0.5; `"ss3"` gives its value without a warning, `se_note` gives the reason, and the help says that opal calculates b again at every `sigma_r` tried while Stock Synthesis keeps it fixed; fixed values other than 0 count under `"ss3"` (equal to my own count) and not under `"update"`; range and start; both messages.
+
+**3. What is refused.** 18 sets of arguments on `dev` and here, for both functions: only the shortened name differs. Nothing sound is stopped by the weight check in the cases I tried (weights 0, 1, 2; fixed values, zeros).
+
+**4. Afterwards.** Control settings, phases, new data and new parameters work on the tuned fit, with `sigma_r` kept; map and random effects: N2.
+
+**5. Otherwise as `dev`.** Identical (`identical()`) on opakapaka: a refit, a phased fit, a fit that estimates `sigma_r`, `opal_bias_adjust()` with one refit, with four, and as a ramp with its own settings (parameters, objective, gradient, report, standard errors, b). `opal_multistart()` differs only in the seconds.
+
+**6. Texts.** Calculated again from the new csv files: the table of the draft and the help, 19 and 10 of 20, median 0.3% and largest 1.5%, the yellowfin and bigeye rows. All agree. NEWS and draft describe what the code does; the draft holds the decisions now.
+
+**Mistakes on purpose:** 24 in the changed code, 22 noticed (N4). The six tune files and `test-bias-adjustment.R` pass.
+
+## Not checked
+
+The whole suite, `R CMD check`, bigeye and yellowfin runs at this head, `opal_profile()` and `opal_grid()`, the 98 mistakes of the author.

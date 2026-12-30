@@ -1,0 +1,3 @@
+suppressMessages(library(opal)); for (h in list.files("g917/tests/testthat", "^helper", full.names = TRUE)) try(source(h), silent = TRUE); q <- function(e) suppressWarnings(suppressMessages(e))
+for (s in c(.01, .003, .001, .0001)) for (st in c(.6, .06)) { i <- tune_data(n = 6); i$data$priors <- c(i$data$priors, list(list(type = "normal", par1 = log(.6), par2 = s, index = match("log_sigma_r", names(i$parameters))))); f <- q(tune_fit(i)); z <- tryCatch(q(opal_tune_sigma_r(f, "ss3", start = st, check = FALSE)), error = identity)
+  cat("prior sd", s, "start", st, if (inherits(z, "error")) c(class(z)[1], substr(conditionMessage(z), 1, 200)) else c(tuning(z)$sigma_r, tuning(z)$approximate_se), "\n") }

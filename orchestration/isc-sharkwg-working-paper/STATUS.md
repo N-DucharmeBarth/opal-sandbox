@@ -41,7 +41,7 @@ Workers (max two):
 | W1 writer | done, archived; final PR head 9c7b900 (fork isc-sharkwg-wp-2027, 5 commits on upstream main 415c163); notes/pr-draft on claude/isc-sharkwg-wp-writer @ 219dce9 |
 | W2 review | done, archived; review.md on claude/isc-sharkwg-wp-review @ 475b30e; all blocking/should-fix fixed (checked by orchestrator) |
 | PR | #8 merged by the user (upstream main 04a2e15) |
-| Navbar follow-up | upstream PR #9 opened by the user; head branch navbar-documentation-menu deleted by mistake right after (closes the PR), restored by orchestrator at c6646d0; user to reopen #9. tmp-isc-sharkwg-wp deleted |
+| Navbar follow-up | upstream PR #9 merged by the user (2026-12-30); orchestrator mistakenly re-pushed navbar-documentation-menu after the user's post-merge delete; user to delete it again. Job done. |
 | W6 prose polish | done, archived; patch on claude/isc-sharkwg-wp-writer @ b9a0364 (tree 1065741 matched); plan polish-plan.md |
 | W3 fits/selectivity figures | done, archived; 1 patch on claude/isc-sharkwg-wp-writer @ 546510c |
 | W4 review of round 2 | done, archived: 0 blocking, 5 should-fix, 7 nits; review-round-2.md on claude/isc-sharkwg-wp-review @ 48bf48c |

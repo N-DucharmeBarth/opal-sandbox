@@ -53,3 +53,19 @@ Report: `gemini-review.md`. Run again by me on Linux: 1.2, 1.3, 2, 3, 4, 5, 6: a
 | Design 3, key of timing rows | In the same edit as 9 if it takes a few lines |
 
 Together with the nits of the third look. Then `dev` e0d3c1b2 merged in, and the same checks as in the second round.
+
+## Check of the fixes at a8783979 (2026-12-30, "Fourth look" in review.md)
+
+Nothing blocking; 666 sound configurations: none newly refused, data equal but for F3.
+
+| Finding | Ruling |
+| --- | --- |
+| F1 fitted narrow bins not said on 0.2.0 with the default preset and `min_size`/`max_size` | Fix: what the engine does decides, not the preset; the test that expects the wrong result is corrected, with the objective as its reason |
+| F2 "C" locale: a name marked Latin-1 in one table and UTF-8 in another is refused | Fix: only unmarked text is left alone there |
+| F3 `weights(<component>, distribution = "multinomial")` on an import changes the objective by the constants of the removed theta priors | Behaviour stays; pull request text and NEWS say it |
+| F4 `max_size` at or beyond the end of the grid reported twice | Fix: no check of narrow bins when the options are invalid; the filter for `tails` goes |
+| Nit: end bin short of the grid under "accumulate" | Fix, if the engine extends it as said |
+| Nit: timing row of an unknown fleet or index passes | Fix if it is one line in the check that is there; else open items |
+| Nit: comment in the fuzz test; two fixes no test notices | Comment; a test each |
+| Nit: text marked "bytes" in option columns | Stays, as on `dev` |
+| Simpler: `validEnc()`, a shared function for the first and last bin kept, two clean-ups | Yes, where the result is the same |

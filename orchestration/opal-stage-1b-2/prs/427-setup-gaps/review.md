@@ -462,7 +462,7 @@ checks that every edit applies to some model. One test expects the wrong thing (
   refused; the one refused with another id is a catch pulse written twice, as ruled. All data
   equal except after `weights(..., distribution = "multinomial")` for a whole component
   (F3; 16 runs). New messages: only `setup_bins_narrow`.
-- 34 values of `min_size`, `max_size`, `tails` for lengths (both presets) and weights (with
+- 23 values of `min_size`, `max_size`, `tails` for lengths (both presets) and weights (with
   and without the weight-bin settings), and wrong grid settings, against `dev`.
 - 70 random bins, limits and tails: message against the engine's own scheme.
 - Names: seven marks, as fleet, index, pool and version, on two- and three-fleet
@@ -472,3 +472,19 @@ checks that every edit applies to some model. One test expects the wrong thing (
 - Cost of the new checks: 0.15 s of 7.7 s of setup for opal_baseline, 0.03 s of 1.3 s for io_yft.
 - `test-opal-setup-fuzz.R`, `-gaps`, `test-informing-checks.R`, `test-opal-structure.R`: pass.
 - Not repeated: whole suite, `R CMD check`.
+
+## Fifth look (69b6ead4..eeb3c4e0)
+
+**Verdict: ready; no finding.** Only this difference was checked, on Linux.
+
+- **F1** 0.2.0 now names the narrow bins that it fits in spite of `min_size` (both
+  presets); the new engine, which pools them under the default preset, says nothing there.
+- **F2** The four Latin-1/UTF-8 mixtures set up and build in "C" on both engines, with
+  the objectives of a UTF-8 session. **F4** One report, and all option values of the fourth look and
+  the wrong grid settings answer as on `dev`.
+- **Narrow bins** 70 random models, both engines and presets (280 setups): the message
+  agrees with the engine's own rebinning matrix each time (208 narrow, 72 not), end bins
+  included. The same comparison finds disagreements at a8783979.
+- **`.opal_engine_scheme()`** 20,000 random inputs: identical results before and after.
+- **`validEnc()`** 20,000 random names with four marks: the same reports in UTF-8 and "C".
+- `test-opal-setup-gaps.R` passes (476 checks). No other test file was run.

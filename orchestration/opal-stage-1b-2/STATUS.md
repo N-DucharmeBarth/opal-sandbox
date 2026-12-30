@@ -216,3 +216,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: #377 fixes at 917536f1 (dev c8b95748 in; 120 + 2 + 1 studies rerun: "update" as before, "ss3" within 0.22%); the reviewer checks them, the worker repeats the whole suite.
 * 2026-12-30: #377 fixes checked: one wrong value left in a rare case (deviation at its bound) and three small points, with the worker; a short check after that, then the pull request.
 * 2026-12-30: #427 frozen at eeb3c4e0 (52,077 checks, 0 failed); last short look by the reviewer; the user's Windows test asked; then `open-pr.sh` key 427.
+* 2026-12-30: #427: last look clean; branch `427-setup-gaps` pushed at eeb3c4e0, `open-pr.sh 427` ready, walk-through written. Waits for the user's Windows test.

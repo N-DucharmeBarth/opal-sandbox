@@ -46,7 +46,7 @@ Standard errors, data weights and start values are equal within 1e-9.
 
 * With compositions there is no `delta` between the default and the legacy preset: the two add the small constant to the proportions and to the numbers. The message names the term.
 * With a note, `delta` is not only a difference in fit. The message and the column `differs` say so and name what differs.
-* The Dirichlet-multinomial of 0.2.0 and of the legacy preset only has whole fish. At another sample size, observations that differ by no more than this rounding count as the same, so a note is given instead of `NA`.
+* The Dirichlet-multinomial of 0.2.0 and of the legacy preset only has whole fish. At another sample size, observations that differ by no more than this rounding count as the same, so a note is given instead of `NA`. The note then says that the observations may differ too: at a quarter of the sample size, up to 5 of 100 fish moved to other bins can be hidden by it.
 * A script that relied on `init_from()` placing the values of one fleet in another by position gets other start values. So does one that adds versions of catchability before the call: both used to start at the fitted value, now they keep their `init`. Call `init_from()` first.
 * `init_from()` from a new-engine fit does not take over bias adjustments, so the objective at the new start can differ from the fit's. A message says so.
 
@@ -61,11 +61,11 @@ No vignette changes.
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true`: 193 files, 51,722 expectations passed, none failed, 44 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of the eight files this change touches or affects, and the comparison with opal 0.2.1 for all its models, were run too: none failed or skipped.
+The whole suite with `NOT_CRAN=true`: 193 files, 51,722 expectations passed, none failed, on the commit before the last one (the last only changes a message of `opal_compare()`; the three test files concerned were run again), 44 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of the eight files this change touches or affects, and the comparison with opal 0.2.1 for all its models, were run too: none failed or skipped.
 
 The specification tests `test-spec-301-estimates.R` pass unchanged, and "two indices have each their own q and bounds" in `test-spec-301-order.R` is the original again.
 
-New: `test-names-v7.R`, `test-compare-v7.R` and `test-names-models-v7.R` (whole fits of the four bundled models on both engines; three of them are extended tests). Names are also worked out from the table by a second function, and standard errors from a Hessian by differences. Of 113 mistakes made on purpose in the code (84 before the last changes, 29 in them), 106 were noticed at first and six more after additions to the tests. The last one changes nothing today, because no parameter has both a target and a version.
+New: `test-names-v7.R`, `test-compare-v7.R` and `test-names-models-v7.R` (whole fits of the four bundled models on both engines; three of them are extended tests). Names are also worked out from the table by a second function, and standard errors from a Hessian by differences. Of 116 mistakes made on purpose in the code (84 before the last changes, 32 in them), 109 were noticed at first and six more after additions to the tests. The last one changes nothing today, because no parameter has both a target and a version.
 
 Changed tests: `test-opal-gate.R` used `opal_compare()` as its example of a refused function and now uses `plot_cpue()`, with the same expectations. One line of `test-values-v7.R` expects the label of an estimate at its bound, not only the engine's name. Two slow tests of `test-object-v7.R` read fewer samples and keep repeated results; no expectation changed. Nine mistakes made on purpose in the messages they check give the same number of failures with the old and the new form of both tests.
 

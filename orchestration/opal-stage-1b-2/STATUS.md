@@ -231,3 +231,5 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: #427 opened as opal pull 436 (eeb3c4e0), CI monitor asked. Board dates written by the user, #435 included.
 * 2026-12-30: Gemini's review of #304 in: nothing wrong with the calculation but NaN at an SD of 0; one false message with imports (required); rulings in triage.md, with the worker. No question for the user.
 * 2026-12-30: #301 B3: last look clean, two texts with the worker, then Gemini.
+* 2026-12-30: opal pull 434 (#377): every check green at 8b441afb (51,350 checks on three R versions, 0 failures; timing within bounds; 0.2.1 comparison 336 of 336). Merge command given to the user.
+* 2026-12-30: #301 B3 frozen for Gemini at 07e09f3d; prompt given to the user.

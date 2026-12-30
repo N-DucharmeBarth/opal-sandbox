@@ -214,3 +214,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: #301 B3: design and breaking review in: one fault to fix before merging (start values from a bare parameter list of the new engine land in wrong rows, no message), four more should-fix, one for a ruling. Triage when the usual review is in.
 * 2026-12-30: #301 B3: usual review in, nothing blocking; rulings in `prs/301-names/triage.md`, with the worker. Open for the user: number or blank in `opal_compare()` when catches, fixed sigma_r or bias adjustment differ. Notes for the rename: `prs/301-rdev-est/notes.md`.
 * 2026-12-30: #377 fixes at 917536f1 (dev c8b95748 in; 120 + 2 + 1 studies rerun: "update" as before, "ss3" within 0.22%); the reviewer checks them, the worker repeats the whole suite.
+* 2026-12-30: #377 fixes checked: one wrong value left in a rare case (deviation at its bound) and three small points, with the worker; a short check after that, then the pull request.

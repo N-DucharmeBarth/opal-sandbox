@@ -56,3 +56,15 @@ Then: the study's 120 opakapaka data sets again with both methods (1, 3 and 6 ch
 4. **Decided 2026-12-30:** `"ss3"` counts deviations that the map fixes at a value other than 0, as Stock Synthesis does; `"update"` does not. Trial on the small test model (10 of 30 deviations fixed at the truth, three data sets): at most 8% apart.
 5. **Decided 2026-12-30:** the search covers 0.05 to 3 and starts at the fit's own `sigma_r`, or at 0.6 when the fit estimated it.
 6. **Decided 2026-12-30:** both new messages stay: the answer with its interval, and that of `opal_fit()` for a `sigma_r` estimated with penalised deviations.
+
+## Check of the fixes at 917536f1 (2026-12-30, "Check after Gemini" in review.md)
+
+Findings 1 to 11 fixed as ruled, the six decisions built as decided.
+
+| Finding | Ruling |
+| --- | --- |
+| N1 a deviation at its bound makes the test refit beside the answer unsettled; "ss3" gives 2.692 for 2.737 | Fix, required: the reviewer's cure (cap at 0.1, a test refit that still moves fails, with the advice on bounds) |
+| N2 `opal_update()` after tuning stops with `opal_bounds_layout` | Fix: mark only parameters and map |
+| N3 overflow with a very strong prior | Fix: pass the change on directly |
+| N4 a test that passes for anything; `nrow(counted)` not noticed | Fix both |
+| Nits: text just below 0.05; "(Proposed)" in DESIGN | Fix |

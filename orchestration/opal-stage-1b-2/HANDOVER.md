@@ -49,7 +49,7 @@ State of this table: 2026-12-30. The newest state is at the end of `STATUS.md`; 
 |---|---|---|
 | #299 engine core, with the cap of #351 | Merged 2026-12-25 (PR 414, dev ca85ff29; section 4) | - |
 | #300 likelihoods, with #352, #364 | Merged (dev, 2026-12-28) | #299 |
-| #301 `opal_obj()` and fits on the new engine | Under way. Merged: one tape builder (421), objects (428), curves by partition (431). Fits: 432, open. Left: B3 estimates and comparisons, C profiles and MCMC, D import | #300 |
+| #301 `opal_obj()` and fits on the new engine | Under way. Merged: one tape builder (421), objects (428), curves by partition (431), fits (432). Under way: B3 estimates and comparisons (`prs/301-names/`). Left: C profiles and MCMC, D messages and import | #300 |
 | #312, first part (`opal_check()`, `opal_diagnose()`, `opal_profile()`) | Not started | with #301 |
 | #361 map of deviations, with #373 (adjustment after a refit) | Not started. #361 lifts the stop in `simulate()` for shared deviations | #301 |
 | #377 sigma_R between refits | Built, reviewed; Gemini's findings being fixed. Six choices for the user | - (0.2.9001 is out) |

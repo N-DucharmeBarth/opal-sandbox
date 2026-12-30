@@ -17,28 +17,22 @@ Base: opal `dev` c8b95748. Branch `301-names`, pushed to the fork as `tmp-301-na
 
 ## Proposals *(proposed; the orchestrator rules)*
 
-**1. Fits whose data or rules differ.** Each of the seven terms of the objective is compared on
-its own. A term of two fits can be compared when what it is made of besides the estimates is the
-same: observations, SDs, sample sizes, distribution, constant, weight (`lambda`), priors, number
-of deviations. `delta` is given only when all seven can; otherwise it is `NA` and the message
-`opal_compare_objective` names the terms. `what = "objective"` shows the seven terms. A difference
-of the model (forms, spawning rule, length within age, selectivity) does not count: that is what a
-comparison is for, and the printed table names it. Fits of 0.2.0's engine alone are tabulated as
-today.
+**1. Fits whose data or rules differ** (as ruled after the two reviews). Each of the seven terms of
+the objective is compared on its own. A term of two fits can be compared when what it is made of
+besides the estimates is the same: observations with their year, step and series or fleet, SDs,
+sample sizes, distribution, constant and its form, weight (`lambda`), priors, number of deviations.
+`delta` is given only when all seven can and the random effects are the same; otherwise it is `NA`,
+and the message `opal_compare_objective` and the column `not_comparable` name what differs. A
+difference of the model (forms, spawning rule, length within age, selectivity) does not count: that is
+what a comparison is for, and the printed table names it. The rule of the penalty does not count
+where the penalty is at most `penalty_tolerance` of `opal_check()` (1e-10) in both fits. The form of
+the constant counts, so with compositions the default and the legacy preset have no `delta`.
 
-Two things are not counted, so that the default preset can be compared with the legacy one:
-
-* the rule of the penalty (`penalty_reads`) where the penalty is 0 in both fits;
-* whether a constant of at most 1e-7 is added to the numbers or to the proportions, with the
-  multinomial and the Dirichlet-multinomial. With the usual 1e-8 the other form changes the
-  objective by this much (same values, the terms evaluated twice):
-
-| Model | Composition term | Change | Largest change of a sample |
-|---|---|---|---|
-| small model of the tests, Dirichlet-multinomial, 10 samples | 365.4 | 1.6e-5 | 1.7e-6 |
-| `io_yft`, multinomial, 1114 samples | 14502.5 | -6.3e-5 | 2.6e-5 |
-
-The Dirichlet takes the log of the constant, so there the form counts.
+**Open, for the project lead:** other catches, another fixed `sigma_r` or bias adjustment belong to
+no term but move the objective. Now `delta` is given, and the column `other_data` and the message
+`opal_compare_other_data` name them. With `.opal_other_data_comparable <- FALSE`
+(`R/opal-compare-engines.R`, one line) `delta` is `NA` for them and they are named as the terms are;
+a test runs both.
 
 **2. Names of `opal_report()`.** Only `objective_terms` and its seven names, which one table in
 the code (`.opal_objective_terms`) lists beside 0.2.0's (`lp_*_w`). No other name of the report is
@@ -57,12 +51,39 @@ names. One line of `test-values-v7.R` had the engine's name in the warning; it n
   `opal_estimates()`, the labels at bounds, `opal_compare()` and `init_from()` read that list.
 * One list of terms (`R/objective-terms.R`), read by `opal_data_weights()` and `opal_compare()`.
 * **The engine's names (#361).** They are only in `.opal_parameter_spec`. A stored fit has the old
-  name of a renamed vector; it is recognised as the one left over, by order and length. A test
-  renames `rdev_y` to `rdev_est` and asks for the same estimates and start values from a stored fit.
-  Limit: two vectors of the same length renamed at once are told apart by their order only.
+  name of a renamed vector; `.opal_former_names` (`R/config-parameters.R`), empty now, says which name
+  that is today. A test renames `rdev_y` to `rdev_est` with a line in that table and asks for the same
+  estimates and start values from a stored fit.
 * `init_from()` from a fit of the new engine goes by name (version, target, slot, model year and
   step, or age). So `cfg` can have other years, fleets or versions; what has no row, and what gets no
   value, is said. No bias adjustment is taken from such a fit (#373); one that differs is said.
+* `init_from()` from a fit of 0.2.0's engine goes by name too when its rows are not the same in the same
+  order as those of `cfg`, or a selectivity has another length grid. With equal rows it goes by position
+  as before. A bare list goes by position; that of a new-engine fit has an attribute and is refused.
+
+## The rulings on the two reviews
+
+| Finding | Done |
+|---|---|
+| D1 bare list of a new-engine fit | `legacy_argument` with the call `init_from(cfg, fit)`; the list has the attribute `engine`, also in `fit$fit$parameters` |
+| D2, S1 | the tolerance of the checks; the exception for a small constant is gone |
+| S2, D3 | year, step and series or fleet in the tables of the terms, counts per bin; `mean_bin` and `squares` are gone; other data named |
+| S3 | random effects compared by name |
+| D4 | the check of `opal_report()` before anything is read |
+| D5 | table of former names in place of the guess |
+| S4 | message `init_from_fixed` on both engines, with the call that sets the values back; help corrected |
+| D6 | by name; values change where they were in the wrong row (below) |
+| S5 | each of the 13 mistakes is noticed (below) |
+| D9, D11 | `NA`; each number is compared by itself |
+| N3, N4, N5, N6 and D8, N7, N8 | done. N5: something that is no configuration is `weights_fit` in `opal_data_weights()` and `estimates_argument` in `opal_estimates()` |
+| D10 | not one line, so left |
+| N1, D7, N2 | as ruled, no change |
+
+**Values that change with the default engine (D6).** `init_from(cfg, fit)` for a fit of 0.2.0's engine where
+the rows of `cfg` are others: fleets in another order, other years, another number of fleets, another
+length grid. Before, values went by position: to another fleet or year when the sizes were equal, and an
+error (`opal_legacy_shape`) when they were not. Nothing changes where the rows are the same; the messages
+gain `opal_init_from_fixed`.
 
 ## Numbers
 
@@ -109,8 +130,9 @@ fit of 0.2.0.
 |---|---|---|
 | `R/config-parameters.R`, `.opal_parameter_spec$engine` | the one table of names | the new name, for the new engine only (see below) |
 | `R/opal-names-v7.R`, `.opal_names_context_v7()` | finds the vector of each row by the column `name` of `.opal_engine_parameter_rows()` | nothing |
-| `R/opal-names-v7.R`, `.opal_match_vectors()` | pairs a stored fit's old names with the new ones | nothing |
-| `R/objective-terms.R`, `.opal_engine_name()` | looks a name up in the table; used for `length_comp_theta` and `weight_comp_theta` (at-bound flag of the data weights) and for the calls printed by `init_from()` | nothing |
+| `R/config-parameters.R`, `.opal_former_names` | says which vector a stored fit's old name is | **the entry `c(rdev_est = "rdev_y")`** |
+| `R/opal-names-v7.R`, `.opal_stored_names()`, `.opal_present_name()` | read that table, for vectors and for random effects | nothing |
+| `R/objective-terms.R`, `.opal_engine_name()` | looks a name up in the table; used for `length_comp_theta` and `weight_comp_theta` (at-bound flag of the data weights), for `sigma_r` and for the calls printed by `init_from()` | nothing |
 | `R/objective-terms.R`, `.opal_term_data_v6()` | `rdev_y`, `init_rdev_a` as text: the reader of 0.2.0's fits | nothing: 0.2.0 keeps its names |
 | `R/opal-data-weights.R`, `.opal_weigh_v6()` | `log_lf_tau`, `log_wf_tau` as text, for 0.2.0 | nothing |
 | `engine_name` of `opal_estimates()`, `largest_diff` of `opal_compare()`, `parameter` of `metrics$at_bounds` | show the engine's name to the user | they show the new name |

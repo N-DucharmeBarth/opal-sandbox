@@ -1,0 +1,84 @@
+# #304, `length_grid_tails`: notes of the worker
+
+Base `upstream/dev` 537af4df, branch `304-length-grid-tails`, pushed to the fork as
+`tmp-304-length-grid-tails`. The numbers and the recommendation are in `study/README.md`.
+
+## Where length at age is used, and that all of it goes by the setting
+
+| Place | Uses |
+|---|---|
+| `.opal_engine_key()` (`R/engine-curves.R`), once per growth curve | on the tape: selectivity, selected weight, weight, maturity, fecundity, M at length, both kinds of composition, by partition |
+| `.opal_weight_at_age()` (`R/config-biology.R`) | fecundity from the weight at length, when a model has as many bins as ages |
+| `.opal_per_recruit()` (`R/config-defaults.R`) | the start of B0 |
+| `.opal_spawning_is_biomass()` (`R/opal-names.R`) | the unit in which B0 is shown |
+| `.opal_engine_share_on_bins()` | the share within the bins, for the check of M by length; the same under both values |
+
+All call `.opal_length_key()`. `get_pla()` itself, which 0.2.0 uses, is as it was.
+
+## Choices *(proposed)*, for the project lead
+
+1. **Both presets have `"renormalise"`** until the lead has chosen: `.opal_preset_length_grid_tails` in
+   `R/opal-config.R` is the only place. ENGINE-SPEC 9.1 had `"accumulate"` as proposed default; it now says
+   "open".
+2. **0.2.0 refuses `"accumulate"` through `setup_new_engine_only`**, not by a stage check: `opal_setup()`
+   accepts the configuration with `inputs` NULL and names the setting and the new engine; `opal_obj()` stops.
+   A stage check would say that a later version of opal has it, which is not so.
+3. **Message `setup_length_grid_tails`** when the value is not the preset's, as ENGINE-SPEC 9.1 asks.
+4. **M by length and an age off the bins** (`setup_mortality_length_bins`): under `"accumulate"` a message, not
+   an error. The M is that of the end bin, by the rule, and not near 0. All ages concerned are named.
+5. **`opal_config()` always writes the setting**, so that a later change of a preset does not change a written
+   configuration. A configuration or saved engine inputs without it mean `"renormalise"`.
+6. **The SD counts without its sign.** The CV line can make it negative (`npo-bsh`: -1.2 at the first age);
+   `get_pla()` cancels the sign by its division.
+7. **Starting values already written stay** when the setting is changed with `setting()`: B0 and, with as many
+   bins as ages, fecundity at age. As for every other setting.
+8. **No message for a grid that starts too high.** `setup_bins_grid_short` looks at the upper end only. The
+   fits say that the lower end hardly matters (study). Not added; a question for the lead.
+
+## Middle of the end bin
+
+A fish beyond the grid has the weight, maturity, selectivity and M of the middle of the end bin, as in SS3
+(manual, chapter on the data file: "population length bins"; `calc_ALK()` in `SS_ALK.tpl`,
+nmfs-ost/ss3-source-code b2b0b034). It matters when an end bin holds much of an age: with `io_yft` cut at
+150 cm (mean of the oldest age 144 cm) SB comes out 33% too high (76% with `"renormalise"`). A longer grid is
+the remedy, and the message says so. I propose no further setting.
+
+SS3's data bins are a second matter: they may be fewer than the population bins and pool the rest at both ends
+(`SS_readdata_330.tpl`). opal's samples have bins of their own and their own setting (`tails` of a composition).
+
+## Reference
+
+SS3's printed matrix has 6 digits and is made with ADMB's `cumd_norm()` (Abramowitz and Stegun 26.2.17, error up
+to 7.5e-8). So 1e-8 cannot be reached with the exact curve. The test holds 12 and 8 values from the matrices of
+`npo-bsh` 02e and `npo-swo` 07: a calculation by loops with that formula gives all 6 digits, opal is within 1e-6.
+The study has all 1401 values.
+
+## Verified
+
+* `"renormalise"`: objective, gradient, every result and every message identical to the base to the last bit, for
+  Opakapaka, `io_yft`, `wcpo_bet` and `opal_baseline` under both presets on the new engine, and on 0.2.0.
+* Tape of the curves: 23,180 operations with `"renormalise"`, 21,332 with `"accumulate"` (Opakapaka); 91,217
+  and 88,809 (`io_yft`).
+* 27 mistakes on purpose (below), each noticed by `test-length-grid-tails.R`. Two were not at first (the unit of B0;
+  the message without length bins); the test was extended.
+* The walk, the index, the harvest rate and both kinds of composition against the count by loops of
+  `helper-spec-length-within-age.R`, which got the second rule, on bins that miss much of the ages at both ends.
+SUITE
+
+### The mistakes
+
+Last or first bin ending at its edge; edges off by one bin; the sign of the SD kept; a grid of one bin empty; shares
+that sum to less than 1; the engine, the B0 start, the unit of B0 or fecundity at setup ignoring the setting; the
+option not passed on; saved inputs without it; 0.2.0 running `"accumulate"`; no setting read as `"accumulate"`;
+each preset changed; a third value accepted; old configurations refused; `"renormalise"` changed by 1e-15; the texts
+of `setup_bins_grid_short` swapped; the message at the preset's value, or without bins; M by length refused, only one
+age named, the wrong end named, the other checks of M skipped; the summary silent.
+
+## What changes with each choice of the default
+
+* `"renormalise"`: nothing.
+* `"accumulate"`: only models of `opal_config()` with the default preset. Of the vignettes that is
+  `io-yft-new-interface.qmd`: its fit should move by about 0.001% (`io_yft` in the study; the vignette itself was not rerun), but with the 0.2.0 engine as
+  the default its `opal_setup()` would refuse the model, so the engine has to change first. `quickstart.qmd` and the
+  others use the 0.2.0 lists or the legacy preset: no change. Fits with the default preset in the tests would move in the
+  digits the study shows.

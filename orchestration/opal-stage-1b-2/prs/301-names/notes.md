@@ -1,0 +1,136 @@
+# #301 B3: estimates by name, data weights, comparisons, start values
+
+Base: opal `dev` c8b95748. Branch `301-names`, pushed to the fork as `tmp-301-names`.
+
+## Plan
+
+1. Names. `R/opal-names-v7.R` turns the rows of the configuration's `parameters` table that the
+   model uses into the table of elements that `R/opal-names.R` already works with. All that
+   follows (one row per estimate, table values, standard errors, labels at bounds, messages) is
+   the code of both engines.
+2. `opal_estimates()` and `opal_data_weights()` refuse a `cfg` that is not the fit's
+   (`opal_config_mismatch`), by the hash of the configuration that identifies the object.
+3. `opal_data_weights()`: one table of terms, filled by a reader per engine.
+4. `opal_compare()`: engine, rules and forms that differ; estimates matched by their table keys.
+5. `init_from()`: from the elements of a fit of the new engine to the rows of `cfg`.
+6. Tests, mistakes on purpose, documentation, `_test-times.csv`, the two slow tests.
+
+## Proposals *(proposed; the orchestrator rules)*
+
+**1. Fits whose data or rules differ.** Each of the seven terms of the objective is compared on
+its own. A term of two fits can be compared when what it is made of besides the estimates is the
+same: observations, SDs, sample sizes, distribution, constant, weight (`lambda`), priors, number
+of deviations. `delta` is given only when all seven can; otherwise it is `NA` and the message
+`opal_compare_objective` names the terms. `what = "objective"` shows the seven terms. A difference
+of the model (forms, spawning rule, length within age, selectivity) does not count: that is what a
+comparison is for, and the printed table names it. Fits of 0.2.0's engine alone are tabulated as
+today.
+
+Two things are not counted, so that the default preset can be compared with the legacy one:
+
+* the rule of the penalty (`penalty_reads`) where the penalty is 0 in both fits;
+* whether a constant of at most 1e-7 is added to the numbers or to the proportions, with the
+  multinomial and the Dirichlet-multinomial. With the usual 1e-8 the other form changes the
+  objective by this much (same values, the terms evaluated twice):
+
+| Model | Composition term | Change | Largest change of a sample |
+|---|---|---|---|
+| small model of the tests, Dirichlet-multinomial, 10 samples | 365.4 | 1.6e-5 | 1.7e-6 |
+| `io_yft`, multinomial, 1114 samples | 14502.5 | -6.3e-5 | 2.6e-5 |
+
+The Dirichlet takes the log of the constant, so there the form counts.
+
+**2. Names of `opal_report()`.** Only `objective_terms` and its seven names, which one table in
+the code (`.opal_objective_terms`) lists beside 0.2.0's (`lp_*_w`). No other name of the report is
+read by the comparison, so #303 and #311 can change the others.
+
+**3. One name for an estimate at a bound.** The label (`B0`, `cpue:catchability`) is the name on
+both engines, in `opal_check()` (`metrics$at_bounds$label`), `summary()`, the warnings and
+`opal_estimates()`. The engine's name stays beside it (`parameter`, `engine_name`), as on 0.2.0's
+engine. `get_bounds()` takes a runtime, which has no configuration, so it keeps the engine's
+names. One line of `test-values-v7.R` had the engine's name in the warning; it now has the label.
+
+## How it is made
+
+* One list of quantities: the elements of the parameter vectors (`R/opal-names.R`). A fit of the
+  new engine fills it from its configuration (`R/opal-names-v7.R`), one of 0.2.0 as before.
+  `opal_estimates()`, the labels at bounds, `opal_compare()` and `init_from()` read that list.
+* One list of terms (`R/objective-terms.R`), read by `opal_data_weights()` and `opal_compare()`.
+* **The engine's names (#361).** They are only in `.opal_parameter_spec`. A stored fit has the old
+  name of a renamed vector; it is recognised as the one left over, by order and length. A test
+  renames `rdev_y` to `rdev_est` and asks for the same estimates and start values from a stored fit.
+  Limit: two vectors of the same length renamed at once are told apart by their order only.
+* `init_from()` from a fit of the new engine goes by name (version, target, slot, model year and
+  step, or age). So `cfg` can have other years, fleets or versions; what has no row, and what gets no
+  value, is said. No bias adjustment is taken from such a fit (#373); one that differs is said.
+
+## Numbers
+
+Both engines, legacy preset, `newton_steps = 5`, matched by label. Every other column of
+`opal_estimates()` is identical.
+
+| Model | Estimates | `delta` | Largest difference of an estimate, engine scale | Standard errors, weights, start values |
+|---|---|---|---|---|
+| `opal_baseline` | 294 | 1e-12 | 2e-14 | equal within 1e-9; two estimates at a bound, so no standard errors on either |
+| `wcpo_bet`, bundled inputs, `log_B0` = 15 | 270 | 1e-10 | 1e-11 | equal within 1e-9 |
+| Opakapaka | 127 | 2e-12 | 2e-15 | equal within 1e-9 |
+| `io_yft` | 310 | 9e-12 | 6e-15 | equal within 1e-9 |
+
+The default engine against c8b95748: `opal_estimates()`, `opal_data_weights()`, `opal_compare()`,
+`init_from()`, `summary()` and their messages are identical for fits of Opakapaka (from a data list
+and from a configuration), and at the start for `opal_baseline` and the small model with each of the
+three distributions and with two versions of catchability. One thing differs: with an index table that
+is a tibble without a column `index` (`wcpo_bet`), `opal_data_weights()` no longer gives the
+tibble's warning about a missing column.
+
+Setup still refuses partitions and several versions over time on both engines, so the tests of those
+switch its stage checks off (`names_all_stages()`); the fit objects are otherwise made as by a user.
+
+## Mistakes made on purpose
+
+47 in names, terms, weights, comparison and start values, each in a copy of the package, against the
+new test files. 42 noticed at first. Four more after additions to the tests: composition terms in
+reverse order (both fleets of the small model had the same data), estimates matched by position,
+one catchability for several indices, and the slot in the key of a start value.
+Left: naming a row by its version where it also has a target. No parameter has both, so it
+changes nothing.
+
+`test-object-v7.R`: 9 mistakes in the messages of the engine's records, against the two slow tests as
+they were and as they are now. Failures are the same in number for each (2, 3, 1, 2, 1, 4, 1, 1, 1), and 0
+without a mistake. Time 108 s before, 40 s now (three processes at once).
+
+## Where B3 reads or writes a name of the engine (for the rename of `rdev_y` to `rdev_est`)
+
+Nothing in B3's code has `rdev_y` as text for the new engine. Fits are matched by labels and keys of the
+configuration. A test renames the vector in the table and in a stored fit, and compares both with a
+fit of 0.2.0.
+
+| Place | What it does | To do for the rename |
+|---|---|---|
+| `R/config-parameters.R`, `.opal_parameter_spec$engine` | the one table of names | the new name, for the new engine only (see below) |
+| `R/opal-names-v7.R`, `.opal_names_context_v7()` | finds the vector of each row by the column `name` of `.opal_engine_parameter_rows()` | nothing |
+| `R/opal-names-v7.R`, `.opal_match_vectors()` | pairs a stored fit's old names with the new ones | nothing |
+| `R/objective-terms.R`, `.opal_engine_name()` | looks a name up in the table; used for `length_comp_theta` and `weight_comp_theta` (at-bound flag of the data weights) and for the calls printed by `init_from()` | nothing |
+| `R/objective-terms.R`, `.opal_term_data_v6()` | `rdev_y`, `init_rdev_a` as text: the reader of 0.2.0's fits | nothing: 0.2.0 keeps its names |
+| `R/opal-data-weights.R`, `.opal_weigh_v6()` | `log_lf_tau`, `log_wf_tau` as text, for 0.2.0 | nothing |
+| `engine_name` of `opal_estimates()`, `largest_diff` of `opal_compare()`, `parameter` of `metrics$at_bounds` | show the engine's name to the user | they show the new name |
+
+**Watch in the rename itself.** The same table also reads fits and data lists of 0.2.0:
+`.opal_legacy_spec("rdev_y")` (`R/opal-legacy.R:512`) finds its row by the column `engine`. If the name is
+only replaced there, naming the estimates of a 0.2.0 fit stops with "No parameter for 0.2.0 field
+'rdev_y'". The table needs both names, one per engine. That code is older than B3 and not changed here.
+
+## Checks on the last code (a9eec251; 8bee2ff3 changes one comment in a test file)
+
+* Whole suite, `NOT_CRAN=true`, one process per file: 193 files, 51,435 passed, 0 failed, 44 skipped.
+* Extended, 0 failed and 0 skipped: `test-names-models-v7.R` (four models, 15.5 min with two other
+  processes), `test-values-v7.R`, `test-opal-setup.R`, `test-opal-legacy.R`, `test-cleanup-338.R`,
+  `test-plots-configured.R`, `test-io-yft-new-interface-part1.R`, `-refined.R`. Not run extended:
+  `test-engine-equality.R`, `test-engine-objective.R`, `test-io-yft-matches-0.2.0.R`,
+  `test-io-yft-random-effects.R`, `test-opal-baseline.R`.
+* Against opal 0.2.1: `test-reference-0.2.1.R` and `test-reference-harness.R`, all passed, no skips.
+* `R CMD check` (`--no-manual --ignore-vignettes --no-tests`): 0 errors, 0 warnings, 2 notes
+  (`.renvignore`; `head`/`tail` not imported in the composition code), neither from this branch.
+* The specification tests all pass. The mistakes on purpose were run before the last two small changes of code
+  (which errors `init_from()` catches; how deviations are counted), which have tests of their own.
+* `upstream/dev` was still at c8b95748 at the end.

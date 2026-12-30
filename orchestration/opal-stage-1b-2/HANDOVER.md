@@ -1,5 +1,12 @@
 # Handover: opal stage 1b
 
+**Next handover: when #301 is finished** (the lead, 2026-12-30), with #377, #427 and #304 merged. The next session then takes #302, #303, #308, #361 on, to #309 and #306, and is a session that the lead starts. **How we work together: `WORKING-TOGETHER.md`.** Before that day this session:
+
+1. brings this file up to date from top to bottom (state, traps, branches; sections 4 to 6 are of the first session and go);
+2. goes through `OPEN-ITEMS.md` line by line and gives every line an issue or an owner;
+3. writes the brief for the new session: first tasks, what is running, which agents and sessions exist and which can be archived;
+4. brings the records to `main` by pull request, writes the devlog entry, and stays reachable for questions.
+
 > **Copy of the first 1b session's file, checked on 2026-12-25 by the second session.** Its
 > original is on `claude/opal-stage-1b-orchestrator`. Corrections:
 >

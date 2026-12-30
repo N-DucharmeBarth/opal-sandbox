@@ -85,7 +85,7 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * **Test-time table (from the milestone 1 session, 2026-12-28):** `tests/testthat/_test-times.csv` has no rows for `test-engine-length-within-age.R` and `test-spec-length-within-age.R` (425). Take them in with the rows of the next pull request's own new files, from the `test-times` artifact of its first CI run. The row of `test-engine-partitions.R` went in with `301-fits`; next: `test-values-v7.R`.
 * **When this branch goes to `main`:** CLAUDE.md names the milestone 1 list as the current one; point it here.
 * **From the design check of the new engine (`orchestration/opal-engine-design-check/report.md`, sections 3 and 5): each is a decision for the user when its stage starts, one at a time.** 11a: `sex_ratio` beside a sex partition (recommended: refuse it). 11b: one removal event per area for the cap (recommended); the initial state with movement (recommended: solve the equilibrium). 10: observations inside an interval of continuous F (recommended: numbers at the fractions asked for); Newton steps as a setting, default from a test at high F. Its section 3 is reading for the author of each stage.
-* `rdev_y` becomes `rdev_est` with #361 (ENGINE-SPEC). The name itself is with the user (plan check F4, 2026-12-30). For #301 B3 either way: estimates are named from the configuration's table, the engine's name stands in one place.
+* `rdev_y` becomes `rdev_est` with #361 (ENGINE-SPEC). **User, 2026-12-30: renamed**, on the new engine only, in a small pull request of its own after B3 and before part C (so that draws are stored under the new name). For #301 B3 either way: estimates are named from the configuration's table, the engine's name stands in one place.
 * **From Gemini's review of the curves by partition (2026-12-28).** Stage 8: `.opal_setup_message_grid_short()` looks at the first biology only. #384: the bins of weight samples compute the length-weight relationship themselves and not through the registry of forms.
 * **Reviews of #296:** selectivity versions across stages 5 and 11a; survival deviations by age and step (ENGINE-SPEC 13.2).
 
@@ -104,9 +104,11 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 
 ## From the check of the plan (2026-12-30, `prs/plan-check/`)
 
+* **Rename `rdev_y` to `rdev_est`** (user, 2026-12-30; next after #301 B3): parameter list, map, random set, phases, bounds, stored fit of the new engine; `opal_from_legacy()` and the import of `random = "rdev_y"` translate; `"rdev_y"` in a call on the new engine stops with a message that names `rdev_est`. Today's engine keeps `rdev_y` until #309. ENGINE-SPEC R33: "decided 2026-12-30" for the name. Vignettes and case studies change when they move to the new engine.
+
 * **When the new engine becomes the default** (date parked): `length_grid_tails = "accumulate"` and `catchability_unit = "uncentred"` in the default preset; `config_format` step with migration; vignette caches and help; tests and benchmark harness that use the old call form.
-* **Changes of the stored form, to be complete before that:** #302 (unit, format), #304 (setting), #308 (`biology_timing` for the start of a step), #360 (`min_age`), #361 (deviations: names, per year), #303 (Hessian, outputs), #351's test (scale of the deviations, `cap_eps`).
-* **User, one at a time:** the name `rdev_y` (before #301 C); #360 (by 18 January); `get_recruitment()` and `get_selectivity()` (before #311, 20 January).
+* **Changes of the stored form, to be complete before that:** #302 (unit, format), #304 (setting), #308 (`biology_timing` for the start of a step), #360 (`min_age`), #361 (deviations per year), #303 (Hessian, outputs), #351's test (scale of the deviations, `cap_eps`).
+* **User, one at a time:** #360 (by 18 January); `get_recruitment()` and `get_selectivity()` (before #311, 20 January).
 * #361 + #373: setup of the map, b by estimation mode as one function that #281 calls, `simulate()` with shared values, the port of `opal_bias_adjust()`, `methot_taylor_ramp()`, `opal_tune_sigma_r()`, the two points left from #377, the scale of the deviations as one switch.
 * #303: outputs given when the tape is made, not in the stored inputs; the covariance stored once with its validity, for #310, #397, #398, #314. #362: data curvature. #314: Schur complement. #340 B after #351's test.
 * #309: before the work, a list of every exported function (keep, internal, remove), the bundled data and stored files. `opal_as_tmbfit()` leaves with it.

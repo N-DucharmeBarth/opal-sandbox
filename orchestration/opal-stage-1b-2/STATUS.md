@@ -197,3 +197,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: the user asked for a review of the remaining 1b issues against the design plan and the new engine, by the stronger model: `prs/plan-check/brief.md`; runs in a session on upstream (read only), so that it can read the live issues.
 * 2026-12-30: review of #304 in: nothing blocking, 3 to fix, 4 small; rulings in `prs/304-length-grid-tails/triage.md`, with the worker.
 * 2026-12-30: plan check in (`prs/plan-check/`): nothing blocks, no cycle; findings checked and placed. Three choices for the user, one at a time: name `rdev_y` (first, before #301 C), #360, two function names of #311.
+* 2026-12-30: **user: `rdev_y` becomes `rdev_est` on the new engine**, as a step of its own after B3 and before part C (few users yet; the exact name keeps scripts from reading shared or yearly deviations as one per step). I had first recommended keeping it.

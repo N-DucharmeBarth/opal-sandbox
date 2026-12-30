@@ -51,7 +51,7 @@ On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, on the new engine under 
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 51,294 checks in 190 files, 0 failures, 39 skipped. The extended tests of the files concerned pass too. The comparison with stored values of opal 0.2.1 passes; the one with opal 0.2.1 itself needs its library and runs in CI.
+Whole suite with `NOT_CRAN=true`: 51,672 checks in 196 files, 0 failures, 39 skipped. The extended tests of the files concerned pass too. The comparison with stored values of opal 0.2.1 passes; the one with opal 0.2.1 itself needs its library and runs in CI.
 
 `test-length-grid-tails.R` (about 6 s) compares the shares with those that Stock Synthesis printed for North Pacific blue shark and swordfish. A separate calculation with the approximation of the normal curve that Stock Synthesis uses gives all 6 printed digits; opal, with the exact curve, is within 1e-6. Whole models on bins that are too short at both ends are compared with a count of every class of fish by plain loops. Of 47 mistakes made on purpose all are noticed; three were not at first, and the tests were extended for them. An independent review found no wrong number under `"renormalise"` and a second calculation of its own agrees with `"accumulate"`; its points are in, as are those of a second review by another tool.
 

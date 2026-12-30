@@ -119,3 +119,6 @@ exact to the last bit; 6 text "with the values at length of its middle"; 7 both 
 Not done, as ruled: 5, 8, 9. 11 more mistakes on purpose (47 in all), each noticed. Head 0fc571fe. "renormalise" identical
 to `dev` c8b95748 to the last bit; `R CMD check`: the same 2 notes. Whole suite: 190 files, 51,294 checks,
 0 failures, 39 skipped; the extended tests pass.
+
+`dev` 4310f807 (#377) merged: head ad202c61. One conflict, in ENGINE-SPEC's list of decisions; both texts kept. Whole suite: 196
+files, 51,672 checks, 0 failures, 39 skipped; `R CMD check`: the same 2 notes; "renormalise" as before to the last bit.

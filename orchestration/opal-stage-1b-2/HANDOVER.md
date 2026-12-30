@@ -56,7 +56,7 @@ State of this table: 2026-12-30. The newest state is at the end of `STATUS.md`; 
 | #362 window of poorly informed deviations; #281 phases with random effects; #314 Newton steps with random effects | Not started. The default of #362 is the user's to choose | #361 (#314: #281) |
 | #351 cap | Built in #299. Left: message for catch not taken (R53, with #301), MCMC test that settles the scale of the penalty, unit of the 1e-6 in the rate | #301, #361 |
 | #302 uncentred catchability | Not started | #301 for fits |
-| #304 tails of the length grid | Under way since 2026-12-30, session of its own; default of the default preset open until its numbers are in | #300 |
+| #304 tails of the length grid | Under way, session of its own. Decided 2026-12-30: `"accumulate"` in the default preset, from the day the new engine is the default | #300 |
 | #308 import of seasonal models | Not started; needs a value of `biology_timing` for "start of step" | #301 |
 | #303 outputs with uncertainty; #311 `get_*()` and plots, with #389 (arguments of the plots: which composition panels are drawn, own y scale in `plot_cpue()`) | Not started | #301 |
 | #310 projections, with #397 (stop at a bound or bad Hessian: decided) | Not started | #301, #307 |
@@ -110,7 +110,7 @@ Open decisions:
 With the user:
 1. #360 as an own small pull request.
 2. A parameter that is estimated although its form does not use it: stop or say (#298 part 1).
-3. Defaults of #362 and #304; penalty scale after the MCMC test (#351).
+3. Default of #362; penalty scale after the MCMC test (#351).
 
 For the next orchestrator to propose: relative constant or setup message for the 1e-6 in the harvest rate when a stock is given in very large units (#351). The rest: ENGINE-SPEC section 13.2, each with its owner.
 

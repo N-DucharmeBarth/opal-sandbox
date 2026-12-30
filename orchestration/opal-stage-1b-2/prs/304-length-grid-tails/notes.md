@@ -102,4 +102,6 @@ message after an edit; the legacy text on M lost.
 
 1 texts on saved objects corrected, no default in the key; 2 fecundity follows the setting; 3 sentence on the lower end;
 4 test of M by length under the legacy preset; 5 no message at constant M; 6 `summary()` with an unknown preset; 7 nothing.
-Head 1c8fdd0a, with `dev` c8b95748 (432) merged. Suite: running.
+Head 1c8fdd0a, with `dev` c8b95748 (432) merged.
+Whole suite: 190 files, 51,260 checks, 0 failures, 39 skipped; the extended tests pass; `R CMD check`: the same 2 notes;
+`"renormalise"` identical to `dev` c8b95748 to the last bit.

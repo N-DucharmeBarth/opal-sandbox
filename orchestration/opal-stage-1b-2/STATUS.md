@@ -177,3 +177,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: B2 ready: `301-fits` at 9992dbe1; `open-pr.sh 301f` given to the user. #427 at 946fb70c ready for Gemini, prompt given.
 * 2026-12-30: the user opened **432** (#301 B2, head 9992dbe1) and started Gemini on #427 (946fb70c). CI monitor on 432.
 * 2026-12-30: the user said to start **#304** (tails of the length grid): brief in `prs/304-length-grid-tails/`, worker session of its own. Default of the default preset is open until the numbers are in. Merge commands for 429 and 430 and the Gemini prompt of #377 given again.
+  #304 worker: session_01DnfY2EqU55x8KrSZkyhjLS.

@@ -61,15 +61,15 @@ No vignette changes.
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true`: 193 files, 51,620 expectations passed, none failed, 44 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of the eight files this change touches or affects, and the comparison with opal 0.2.1 for all its models, were run too: none failed or skipped.
+The whole suite with `NOT_CRAN=true`: 193 files, 51,722 expectations passed, none failed, 44 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of the eight files this change touches or affects, and the comparison with opal 0.2.1 for all its models, were run too: none failed or skipped.
 
 The specification tests `test-spec-301-estimates.R` pass unchanged, and "two indices have each their own q and bounds" in `test-spec-301-order.R` is the original again.
 
-New: `test-names-v7.R`, `test-compare-v7.R` and `test-names-models-v7.R` (whole fits of the four bundled models on both engines; three of them are extended tests). Names are also worked out from the table by a second function, and standard errors from a Hessian by differences. Of 84 mistakes made on purpose in the final code, 81 were noticed at first and two more after additions to the tests. The last one changes nothing today, because no parameter has both a target and a version.
+New: `test-names-v7.R`, `test-compare-v7.R` and `test-names-models-v7.R` (whole fits of the four bundled models on both engines; three of them are extended tests). Names are also worked out from the table by a second function, and standard errors from a Hessian by differences. Of 113 mistakes made on purpose in the code (84 before the last changes, 29 in them), 106 were noticed at first and six more after additions to the tests. The last one changes nothing today, because no parameter has both a target and a version.
 
 Changed tests: `test-opal-gate.R` used `opal_compare()` as its example of a refused function and now uses `plot_cpue()`, with the same expectations. One line of `test-values-v7.R` expects the label of an estimate at its bound, not only the engine's name. Two slow tests of `test-object-v7.R` read fewer samples and keep repeated results; no expectation changed. Nine mistakes made on purpose in the messages they check give the same number of failures with the old and the new form of both tests.
 
-Test-time rationale: `test-names-v7.R` (about 30 s), `test-compare-v7.R` (about 65 s) and `test-names-models-v7.R` (about 20 s, one model) are new; most of their time is building models for both engines. The two shortened tests of `test-object-v7.R` take 40 s instead of 108 s on the same machine, with three processes running. The table of test times has the rows of CI run 52696246912, from before this change.
+Test-time rationale: `test-names-v7.R` (about 30 s), `test-compare-v7.R` (about 85 s) and `test-names-models-v7.R` (about 20 s, one model) are new; most of their time is building models for both engines. The two shortened tests of `test-object-v7.R` take 40 s instead of 108 s on the same machine, with three processes running. The table of test times has the rows of CI run 52696246912, from before this change.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

@@ -177,10 +177,10 @@ fit of 0.2.0.
 only replaced there, naming the estimates of a 0.2.0 fit stops with "No parameter for 0.2.0 field
 'rdev_y'". The table needs both names, one per engine. That code is older than B3 and not changed here.
 
-## Checks on the last code (b9482067)
+## Checks on the last code (ae689056)
 
-* Whole suite, `NOT_CRAN=true`, one process per file: 193 files, 51,620 passed, 0 failed, 44 skipped.
-* Extended, 8 files, 2,550 passed, 0 failed, 0 skipped: `test-names-models-v7.R` (four models, 14.5 min with other
+* Whole suite, `NOT_CRAN=true`, one process per file: 193 files, 51,722 passed, 0 failed, 44 skipped.
+* Extended, 8 files, 2,550 passed, 0 failed, 0 skipped: `test-names-models-v7.R` (four models, 11.3 min with other
   processes), `test-values-v7.R`, `test-opal-setup.R`, `test-opal-legacy.R`, `test-cleanup-338.R`,
   `test-plots-configured.R`, `test-io-yft-new-interface-part1.R`, `-refined.R`. Not run extended:
   `test-engine-equality.R`, `test-engine-objective.R`, `test-io-yft-matches-0.2.0.R`,
@@ -189,6 +189,9 @@ only replaced there, naming the estimates of a 0.2.0 fit stops with "No paramete
 * The default engine against c8b95748, as under "Numbers": outputs and messages identical.
 * `R CMD check` (`--no-manual --ignore-vignettes --no-tests`): 0 errors, 0 warnings, 2 notes
   (`.renvignore`; `head`/`tail` not imported in the composition code), neither from this branch.
-* Size: the changes after the reviews add 237 lines net to `R/` (against c8b95748: +801 before, +1,038 now), although
+* A fit made and stored with c8b95748 (`opakapaka`) is read with `rebuild = TRUE`; check, estimates, weights, comparison and
+  start values work on it.
+* `test-compare-v7.R` takes 84 s alone and 114 s in the whole suite, over the 60 s the brief aims for.
+* Size: the changes after the reviews add 282 lines net to `R/` (against c8b95748: +801 before, +1,083 now), although
   some code went. Most are the tables of year, step and series per term, start values by name, and `init_from_fixed`.
 * `upstream/dev` was still at c8b95748 at the end.

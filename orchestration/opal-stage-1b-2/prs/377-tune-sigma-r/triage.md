@@ -40,3 +40,7 @@ Report: `gemini-review.md`. Run again by me: 1 (both cases), 3 (both), 5, 8: as 
 | Design 2, prior in the standard error of `"ss3"` | **Say it** in the message, where there is a prior on `sigma_r`, and in the help: the limit of 0.5 can then be met by the prior alone |
 
 Then: the study's 120 opakapaka data sets again with both methods (1, 3 and 6 change the search), 2 yellowfin data sets, bigeye; differences to the present answers; mistakes on purpose per fix; `dev` e0d3c1b2 merged in, with the conflict in ENGINE-SPEC; whole suite with the extended tests; `R CMD check`; `opal_fit()` and `opal_bias_adjust()` bit for bit as before.
+
+# The six choices of the draft (project lead)
+
+1. **Decided 2026-12-30:** no reliable value is an error with the reason; the last fit is in the condition, marked as no estimate.

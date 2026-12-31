@@ -287,3 +287,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #303: last look clean; a2588be9 pushed as `303-outputs`, key 303; draft corrected; open command to the user.
 * 2026-12-31 (UTC): #301 C1: 36caeebe frozen for Gemini (54,000 checks, 0 failures); prompt written; base for the diff on `tmp-301-c1-base` (throwaway). C2 fixes at e74f125d, suite running.
 * 2026-12-31 (UTC): #360 and #435 built: 538fe5f5 on `tmp-360-min-age` (53,874 checks, 0 failures); review started.
+* 2026-12-31 (UTC): #360/#435: review in, nothing blocking; rulings in triage.md, with the worker. For the user later, with numbers: hold the CV of length constant outside the reference ages, as Stock Synthesis does?

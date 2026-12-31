@@ -8,6 +8,7 @@ Read `README.md` for the protocol.
 - 2026-12-31 · nico · [Readable names of parameters by default, internal ones as an option](nico/2026-12-31-readable-and-internal-names.md) · new-engine, interface, documentation · #301, #311, #398
 - 2026-12-31 · nico · [opal_profile() takes readable names and units on the new engine](nico/2026-12-31-profile-names-and-units.md) · new-engine, profiles, interface · #301
 - 2026-12-31 · nico · [Fish beyond the length grid, and estimates and comparisons on the new engine, are merged](nico/2026-12-31-length-grid-and-comparisons-merged.md) · new-engine, length-grid, comparisons · #304, #301, #303, #360, #435, PR #437, PR #438
+- 2026-12-31 · nico · [init_from() keeps the values that a configuration fixes](nico/2026-12-31-init-from-keeps-fixed-values.md) · interface, starting-values · #361, #373, #302, #301
 - 2026-12-31 · nico · [The CV of length is held constant outside the reference ages](nico/2026-12-31-cv-of-length-held.md) · growth, new-engine, mcmc · #360, #435, #303, #301, #406, #410, #411, PR #439
 - 2026-12-31 · nico · [The bias adjustment follows a weight on the recruitment deviations](nico/2026-12-31-bias-adjustment-follows-weight.md) · recruitment, bias-adjustment, planning · #361, #303, #304, #301, PR #437, PR #438
 - 2026-12-30 · nico · [opal_tune_sigma_r() is merged](nico/2026-12-30-tune-sigma-r-merged.md) · recruitment, bias-adjustment · #377, #361, #373, PR #434

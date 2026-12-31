@@ -29,7 +29,9 @@ Closes #361 and #373. For models set up with `opal_setup(cfg, engine = "event_wa
   with 1 and says that the fit is then only the start of the chains.
 * **A weight (lambda) on the deviations** is the same as another `sigma_r`, and the adjustment follows it. A message
   names the `sigma_r` that it means. A weight of 0 is refused for random and sampled deviations, unless they have a
-  normal prior of their own: that is then their density, and the adjustment follows its standard deviation.
+  normal prior of their own and `sigma_r` is fixed.
+* **A normal prior on random or sampled deviations** is a second density, and the adjustment follows both. With an
+  adjustment of 1, a prior with a standard deviation of 0.3 at `sigma_r` 0.6 put mean recruitment 13% too low.
 * **`opal_bias_adjust()`, `methot_taylor_ramp()` and `opal_tune_sigma_r()` work on the new engine**, also with shared
   deviations, one deviation per year and weights. They write their values into the configuration of the result, so
   `opal_setup(x$config, engine = "event_walk")` builds the adjusted model. `methot_taylor_ramp()` returns a table per
@@ -38,9 +40,10 @@ Closes #361 and #373. For models set up with `opal_setup(cfg, engine = "event_wa
   as on the engine of 0.2.0, refits can go to and fro for ever: in 240 simulated fits 180 settled, and all 240 now.
 * **`init_from()` keeps fixed values.** Values that the configuration holds fixed now stay, on both engines;
   `fixed = "replace"` takes those of the fit, as before. A message names those that differ, with both numbers and the
-  other option. The help has an example of each. It also takes the bias adjustment that a fit of the new engine used
-  for the estimated deviations, and says so.
-* The scale on which MCMC draws the deviations is one switch in one place, for the test in #351. It is not changed.
+  other option. The help has an example of each. It also takes the bias adjustment that a penalised fit of the new
+  engine used, and says so. A penalised configuration keeps its own when the fit has random deviations, and, unless
+  `fixed = "replace"`, one that the user typed in.
+
 
 The formula for shared and weighted deviations is Methot and Taylor's (2011, doi:10.1139/f2011-092) with the variance
 that the penalty gives the deviation in place of 1. It was derived and tested for this change: exact in linear
@@ -62,6 +65,9 @@ change where a model estimates it and holds deviations fixed: it is no longer pu
 
 `init_from()` gives other starting tables when the fixed values of the configuration and of the fit differ (above).
 
+Under the default preset a deviation fixed at 0 has no bias adjustment, also where the configuration has a value for
+it, for example from an imported ramp. Setup says so.
+
 `opal_bias_adjust()` and `opal_tune_sigma_r()` give the same Opakapaka fits on both engines, to
 10 digits.
 
@@ -69,7 +75,8 @@ Fits with random deviations and MCMC of models with a ramp change, as decided. B
 
 | Model | Mean of the ramp | B0, Laplace fit with the ramp | B0, Laplace fit now | Change |
 |---|---|---|---|---|
-| Opakapaka | 0.77 | 4,292 | 4,480 | +4.4% |
+| Opakapaka, random recruitment deviations | 0.77 | 4,379 | 4,494 | +2.6% |
+| Opakapaka, random initial-age deviations too | 0.77 | 4,292 | 4,480 | +4.4% |
 | `io_yft` | 0.51 | 3,844,391 | 4,144,865 | +7.8% |
 
 Both are set up as penalised fits, so only a user who makes the deviations random, or samples them, sees this.
@@ -96,11 +103,12 @@ Both are set up as penalised fits, so only a user who makes the deviations rando
   (#361).
 - With the new engine (`opal_setup(cfg, engine = "event_walk")`) recruitment deviations that are random effects or
   sampled by MCMC always have the full bias adjustment; a ramp is for penalised fits only. Laplace fits and MCMC of
-  models with a ramp change (with random deviations B0 is 4.4% higher on Opakapaka and 7.8% on `io_yft`). With a weight (lambda) on the deviations
+  models with a ramp change (B0 is higher: on Opakapaka 2.6% with random recruitment deviations and 4.4% with random
+  initial-age deviations too; on `io_yft` 7.8%). With a weight (lambda) on the deviations
   the adjustment follows the weight (#361).
 - `opal_bias_adjust()`, `methot_taylor_ramp()` and `opal_tune_sigma_r()` work on the new engine, also when several
   steps or ages share a deviation, and write their result into the configuration of the fit. `init_from()` takes the
-  bias adjustment of such a fit (#361, #373).
+  bias adjustment of such a fit where both are penalised (#361, #373).
 - `init_from()` now keeps the values that the configuration holds fixed. A script that relied on taking those of the
   fit, for example a `sigma_r` found by `opal_tune_sigma_r()`, needs `init_from(cfg, fit, fixed = "replace")` (#373).
 
@@ -126,6 +134,8 @@ Both are set up as penalised fits, so only a user who makes the deviations rando
   functions accept such fits now and a message names that value.
 - Under the legacy preset a weight does not change the adjustment, and the three functions refuse such fits.
 - `methot_taylor_ramp()` returns another shape for the new engine. A script that reads `$b_y` gets `NULL` there.
+- A short series can still be off the curve: with an index of five years alone and an unknown B0, estimated recruits
+  were 12% above it (1% with both known). The help says so.
 - A fit of the 0.2.0 engine gives `init_from()` no adjustment, as before; the message stays.
 
 Vignettes: none shows the new engine yet. The one on recruitment should show `opal_bias_adjust()` with a

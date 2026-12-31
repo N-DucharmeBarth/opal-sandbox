@@ -81,3 +81,17 @@ until the review of part 2 is done.
 * Nits 4 to 7 done. For 7, steps that all have one value give it to their year in `init_from()`.
 * Nit 5: DESIGN 5.4 still says "a fixed deviation is a zero row with its value in r0": for the next change of DESIGN.
 * Found beside nit 6: when two years share an estimate, the advice on a bound did not name the second year.
+
+## Review of part 2
+
+* b is the variance of the whole density for every weight: `.opal_deviation_variance()`. The legacy preset: every step
+  that shares a deviation counts its prior too, so three steps with an SD of 0.3 at `sigma_r` 0.6 give 1 / (3 + 12).
+* `init_from()`: b only from a penalised fit into a penalised configuration. "Typed in by the user" is `origin` "user"
+  *and* a value other than 0 and 1: `recruitment()` and `initial_state()` write their 0 and 1 with that origin too. Values
+  taken from a fit get the origin "default", so that the next `init_from()` does not spare them. *(proposed)*
+* `sigma_r` estimated with weight 0 and a prior: error at setup and in `opal_mcmc()`. `simulate()` of such a model
+  (with `sigma_r` fixed) draws from the prior.
+* All four cuts done: one rule for the variance; the branch for weight 0; `r0`; the scale of #351, which is kept
+  as `scale-under-mcmc-351.patch` (apply with `git apply`).
+* `bias_years` of the ramp are in model years on the new engine.
+* Tests for the four mistakes that none noticed.

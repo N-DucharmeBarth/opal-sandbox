@@ -46,10 +46,43 @@ moves here, but the objective is 7 to 253 too high); with 100, 1000 or none each
 number of iterations. **Proposed: 1000 times**, the mirror of the lower bound of 0.001: a start of B0 3 times too high and
 a stock at 1% of the unfished one need 300. The other idea, the level over the stock at the starting values, does not
 help with a start of B0 that is too high, because the stock is not depleted there. With an index of the last three years
-only, every fit goes to a flat optimum at a large B0, in either unit, from any start and with any bound.
+only, the model has a flat optimum at a large B0 too. From a start at the true B0 both units find the truth when q starts at the
+level over the stock there; from the default start of q, and from a B0 3% or more too high in either unit, the fit goes to
+the flat one, whatever the bound.
 
 The level over the stock *at the starting values* was tried first. It is nearer, but with a third of the default B0 the
 Opakapaka stock collapses at the start, and the fitted q of its second index was 2e-8 of that start.
+
+## Estimated hyperstability
+
+`04-hyperstability.R` (`hyperstability.csv`): with `V^omega` alone the default prior and bounds of the uncentred q pull an estimated omega,
+and more so the larger the stock in numbers: a true 0.4 becomes 0.405 for 280 fish and 0.465 for 280,000. Relative to the unfished
+stock, or to the mean of the series, it is 0.400 for both, as centred. Decided on 2026-12-31: relative to the unfished stock.
+
+`05-condition.R` (`condition-*.csv`): real models with omega estimated for each index, no prior or bounds on q. At the same estimates
+the three forms (centred, unfished, mean) have the same objective, and each stays there. From the model's own start `io_yft` gives the same fit to
+1e-14 in all three; Opakapaka and npo-swo end at different optima (1774.4 centred, 1719.4 the others; 2442.3 centred, 2458.5 and
+2459.3). They need several starts in any unit.
+
+## Which optimum a fit reaches, with hyperstability 1
+
+`06-optima.R` (`optima-*.csv`), `07-starts.R` (`starts-npo_swo.csv`): no prior or bounds on q, five Newton steps (three in
+`07-starts.R`). The two units are then one model, but the search goes another way. Made with this branch merged locally with `tmp-301-mcmc`, for
+`opal_multistart()`.
+
+| Model | From the default start: centred / uncentred | `opal_multistart()` from it, best: centred / uncentred |
+| --- | --- | --- |
+| Opakapaka | 1719.742 / 1719.742 | the same, 11 of 11 starts in both |
+| `io_yft` | 13792.699 / 13792.699 | the same, 7 of 7 in both |
+| `wcpo_bet` | 92359.404 / 92359.404 | the same, 11 of 11 in both |
+| `opal_baseline` | 4103.620 / 4103.620 | not run (over 2 minutes a fit) |
+| npo-swo | 2452.5 / **2518.7** | 2452.5 / 2485.8 (11 starts); 2438.4 / 2441.8 (62 starts) |
+
+* The four bundled models end at the same optimum. From the source's own values `opal_baseline` stops 0.027 higher uncentred, with B0
+  0.6% higher. The difference of 1.17 on Opakapaka that the review saw does not come up here, without prior and bounds.
+* npo-swo has many optima. From the same 62 jittered starts the uncentred fit ends higher in 47 and lower in 15 (medians about 30
+  higher). It is not the start of q: from the same predictions as the centred one it ends higher in 50 of 62. The likely reason is that the
+  uncentred q moves with B0, so the search has a longer and narrower valley; that was not tested.
 
 ## What to know
 
@@ -61,6 +94,7 @@ Opakapaka stock collapses at the start, and the fitted q of its second index was
 
 ## Files
 
-`common.R` (models), `01-fit.R` (one model and start, six fits), `run-all.sh` (all of them; about an hour), `02-table.R`.
+`common.R` (models), `01-fit.R` (one model and start, six fits), `run-all.sh` (all of them; about an hour), `02-table.R`,
+`03-depleted.R`, `04-hyperstability.R`, `05-condition.R <model>`, `06-optima.R <model> [n]`, `07-starts.R`.
 Fits in `results/`, all changes in `summary.csv`. opal: `tmp-302-catchability-unit` at the commit
 "Default start of the uncentred catchability from the unfished stock".

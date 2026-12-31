@@ -354,3 +354,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #411 built: eaeaf5bf on `tmp-411-memory-setting` (55,202 checks, 0 failures); review by the reviewer of the last part of #301.
 * 2026-12-31 (UTC): #361: review of part 1 in, nothing blocking; both parts become one pull request; part 2 in review.
 * 2026-12-31 (UTC): #361/#373: review of part 2 in, nothing blocking; rulings in triage.md, with the worker.
+* 2026-12-31 (UTC): #302: final head ddce3b13 with hyperstability relative to unfished (54,281 checks, 0 failures); reviewer checks, then Gemini.

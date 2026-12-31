@@ -5,13 +5,25 @@
 opal 0.2.0 divides the predictions of an index by their mean before it multiplies them by the catchability q. Such a "centred" q says how the index compares with its own mean prediction, not with the stock. The new setting `catchability_unit` offers both:
 
 * `"centred"`: the rule of 0.2.0. **Both presets have it for now, so no result changes with this pull request.**
-* `"uncentred"`: the usual catchability. The predicted index is q times the vulnerable stock, in biomass for an index in weight, else in numbers. New engine only: `setting(cfg, "catchability_unit", "uncentred")`, then `opal_setup(cfg, engine = "event_walk")`.
+* `"uncentred"`: the usual catchability. The predicted index is q times the vulnerable stock, in biomass for an index in weight, else in numbers. New engine only: `cfg <- setting(cfg, "catchability_unit", "uncentred")`, then `opal_setup(cfg, engine = "event_walk")`.
 
-With one estimated q for each index, the two give the same fit apart from the prior on q. They are different models when q is fixed, or shared by several indices: only the uncentred one then ties an index to the size of the stock.
+With one estimated q for each index, the two give the same fit apart from the prior on q and bounds that are reached. They are different models when q is fixed, or shared by several indices: only the uncentred one then ties an index to the size of the stock.
 
-**Start values.** The uncentred q starts at the level of its index over the unfished vulnerable stock at the starting values, calculated by the new engine, with bounds of 0.001 to 1000 times that (the centred one has 10: too near for a stock that is down to a few percent of its unfished size, whose q is that much above the start). It is a number in `cfg$parameters`, like the start of B0. If B0, growth or selectivity is changed later, it stays; `opal_setup()` says when it is far off and gives the call that calculates it again.
+**Hyperstability** (decided on 2026-12-31). Under `"uncentred"` the exponent acts on the stock relative to the unfished one, so q is the index per tonne (or per 1000 fish) when the stock is unfished. Before, q took up the exponent, and its prior and bounds pulled an estimated one. The condition of the decision, that the estimated results do not change, holds: with one estimated q for each index and no prior on it, stock, exponent and predictions are the same as centred and as relative to the average stock.
 
-**Changing the unit.** `setting()` converts the rows: start, bounds and the centre of the prior, in both directions, with a message that shows old and new values. A value that you or a fit gave is converted so that the predictions at the starting values stay the same. A fixed q is refused, because the size of the stock at the starting values would decide it. A shared q is converted at the mean of its indices, and the message says that the model changes.
+| Exponent estimated for every index | Largest difference in stock, exponent and predictions | Objective |
+| --- | --- | --- |
+| `io_yft` (4 indices), from the model's own start | 1e-14 | 4e-12 |
+| Opakapaka (2), North Pacific swordfish (7), from the same estimates | 1e-14 | 1e-12 |
+| Small model, also with blocks of selectivity (test) | 1e-6 | 1e-9 |
+
+With an exponent of 1 the objective and gradient are the same to the last bit (test). It is the model that is the same, not every search: from their own starts Opakapaka and swordfish end at different optima in the two units (objective 1774.4 centred and 1719.4 uncentred; 2442.3 and 2458.5). Such models need several starts in either unit when the exponent is estimated.
+
+With an exponent of 1 the four bundled models reach the same optimum in both units from the default start, and `opal_multistart()` finds the same best one (not run for `opal_baseline`). The swordfish model, which has many optima, more often ends at a worse one uncentred: in 47 of 62 starts. The start of q is not the cause. This matters for the later change of default. Where the choice does matter: a fixed q, or one shared by several indices, with an exponent other than 1.
+
+**Start values.** The uncentred q starts at the level of its index over the unfished vulnerable stock at the starting values, calculated by the new engine, with bounds of 0.001 to 1000 times that (the centred one has 10: too near for a stock that is down to a few percent of its unfished size, whose q is that much above the start). It is a number in `cfg$parameters`, like the start of B0. If B0, growth or selectivity is changed later, it stays; `opal_setup()` says when it is far off and gives the call that calculates it again. On the bundled models the fitted q is 1.3 to 4.4 times this start. The issue asked for a factor of 3; `wcpo_bet` misses it, because its stock is far below the unfished one, for which the start stands.
+
+**Changing the unit.** `setting()` converts the rows: start, bounds and the centre of the prior, in both directions, with a message that shows old and new values. A value that you or a fit gave is converted so that the predictions at the starting values stay the same. A fixed q is refused, because the size of the stock at the starting values would decide it. A shared q is converted at the mean of its indices, and the message says that the model changes; one for an index in weight and one in numbers is an error. Default bounds and a default prior become those of the new unit.
 
 **Prior.** The default prior on the uncentred q is lognormal with an SD of 5 (1.5 for the centred one), because it is also a prior on the size of the stock and every index adds one.
 
@@ -24,6 +36,7 @@ With one estimated q for each index, the two give the same fit apart from the pr
 * **The unit edited in `cfg$settings` by hand.** The rows are then not converted, and a centred q is read as an uncentred one. `opal_setup()` says so, because the start is then far from the level of the index. It does not for a fixed q.
 * **A start that is out of date.** After a change of B0 by a factor of 10 or more `opal_setup()` gives a message. Below that the start is only a little worse.
 * **The prior on q with data that say little about stock size.** See the numbers below: SD 5 stays harmless there, SD 1.5 would not have been.
+* **A search that ends at a worse optimum.** The uncentred q moves with B0. In a model with many optima the fit can need more starts (see above).
 * **A fixed uncentred q decides the size of the stock.** That is its purpose, but it is new for users of 0.2.0.
 
 ### Proposed, for the project lead
@@ -35,7 +48,7 @@ With one estimated q for each index, the two give the same fit apart from the pr
 
 This pull request changes no vignette. The later change of default moves the article `io-yft-new-interface`, which also explains the centred q in its text.
 
-Decided on 2026-12-31: the default prior on the uncentred q keeps its SD of 5.
+Decided on 2026-12-31: the default prior on the uncentred q keeps its SD of 5, and hyperstability is relative to the unfished stock.
 
 ### NEWS entry
 
@@ -67,9 +80,9 @@ The default prior was tried on five models with 1 to 7 indices (penalised fits, 
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 54,206 checks in 205 files, 0 failures, 43 skipped. Extended tests of the 10 files concerned: 3,097 checks, 0 failures, 9 skipped (most need opal 0.2.1's own library, which is not installed here).
+Whole suite with `NOT_CRAN=true`: 54,281 checks in 205 files, 0 failures, 43 skipped. Extended tests of the 12 files concerned: 5,412 checks, 0 failures, 9 skipped (they need opal 0.2.1's own library, which is not installed here).
 
-`test-catchability-unit.R` compares starts, conversions, objectives and `opal_catchability()` with a small model worked out by hand in plain R. The advice in the messages is taken from their text and run. Of 55 mistakes made on purpose all are noticed; four were not at first, and the tests were extended for them.
+`test-catchability-unit.R` compares starts, conversions, objectives and `opal_catchability()` with a small model worked out by hand in plain R. The advice in the messages is taken from their text and run. Of 81 mistakes made on purpose all are noticed; four were not at first, and the tests were extended for them.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

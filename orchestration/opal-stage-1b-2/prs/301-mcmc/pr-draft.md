@@ -53,14 +53,16 @@ No vignette changes.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (@@CHECK@@)
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented (above)
 - [x] Roxygen documentation regenerated if signatures changed
 
 ## Tests
 
-@@TESTS@@
+The whole suite with `NOT_CRAN=true`: 209 files, 54,473 expectations passed, none failed, 43 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of eight files that this change can affect were run too (2,267 expectations, none failed), and a longer comparison with 0.2.0's engine on Opakapaka: same means and SDs within Monte Carlo error.
+
+New: `test-mcmc-v7.R` (45 s) and `test-mcmc-draws-v7.R` (25 s): the objective and bounds that the sampler gets, a posterior cut by a bound against an integration, the same first iterations as 0.2.0's engine, Laplace sampling, parallel processes, weights; every draw of the check against the numeric pass, names, bias adjustment, draws of other models, grids and summaries. The specification tests with posteriors worked out by hand (`test-spec-301-mcmc.R`) are added and pass. Of 24 mistakes made on purpose, 22 were noticed at first and two after additions to the tests.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

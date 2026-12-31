@@ -90,3 +90,21 @@ With finite bounds StanEstimators reads the starts on the logit scale. Opakapaka
 * SparseNUTS leaves TMB's trace settings changed. `opal_mcmc()` puts them back, on both engines.
 * 0.2.0's engine: a vector in which some elements have a prior and an *estimated* one has none still gives the warning of #410. In the data list that looks like a weight of 0 set by the user. The new engine tells them apart.
 * `opal_grid_mcmc()` has no checkpoints; the help says what an interrupted run loses.
+
+## Verified at 91f34d61
+
+| | |
+|---|---|
+| Whole suite, `NOT_CRAN=true` | 209 files, 54,473 passed, 0 failed, 43 skipped |
+| Extended: engine-equality, -objective, -predict, values-v7, names-models-v7, io-yft-matches-0.2.0, io-yft-random-effects, opal-baseline | 2,267 passed, 0 failed |
+| Extended: Opakapaka against 0.2.0's engine, 2 chains of 400 + 400 each | log B0, the first index's q and the first initial deviation agree within 4 standard errors; 5 min |
+| `R CMD check`, no vignettes, no tests | 2 notes: `.renvignore`; `head` and `tail` in code of others |
+| Mistakes on purpose | 24, all noticed in the end. Two were not at first (the joint tape without the map of random deviations; TMB's settings not put back): seen only because an old test failed for another reason. Each has a test now |
+
+The first run of the suite found one error of mine: `test-lambdas.R` calls `.opal_warn_tempered()` with a data list, which now takes the object. The test makes that object now, and also expects silence without a weight.
+
+**Not checked:** a full-length posterior of a large model on the new engine; `io_yft` with random effects sampled; Windows; that `opal_update(x, outputs = )` keeps the draws (#303 is not in this branch; the outputs are not in the identity that the draws are matched by).
+
+**Merging with `tmp-303-outputs`** conflicts in `R/opal-gate.R`, `R/opal-lifecycle.R` and `dev/ENGINE-SPEC.md`. In the gate `opal_posterior` stays "works". `opal_posterior()` can then also take the rows of the `outputs` table.
+
+**For `OPEN-ITEMS.md`:** checkpoints for `opal_grid_mcmc()`; #411 for today's engine (project lead); the starts of the chains, #406.

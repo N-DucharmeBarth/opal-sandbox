@@ -245,3 +245,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): the user asked for comments on the issues that the plan check changes: 14 drafts in `prs/plan-check-comments/` (281, 302, 303, 306, 308 to 311, 314, 360 to 362, 373, 398; live texts read), posted by the user with `post-comments.sh`.
 * 2026-12-31 (UTC): the user posted the 14 comments of the plan check.
 * 2026-12-31 (UTC): #304 merged with dev a04317d4: 3d7396dc on `304-length-grid-tails`, merge read by me; key 304 in open-pr.sh; waits for the worker's suite.
+* 2026-12-31 (UTC): **user: start both**: #303 (outputs with standard errors, `prs/303-outputs/`) and the groundwork for #361 (bias adjustment of shared and weighted deviations, a study, `prs/361-shared-deviations/`), ahead of the dates. Next: #360 with #435 once #304 is merged.

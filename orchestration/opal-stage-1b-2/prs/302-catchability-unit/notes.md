@@ -1,7 +1,7 @@
 # #302, `catchability_unit`: notes of the worker
 
 Base: `upstream/dev` 925b6f48 with `301-rdev-est` 4baf5353 of the fork. Branch `302-catchability-unit`, pushed to the
-fork as `tmp-302-catchability-unit`, head ddce3b13 (`dev` 0e9e676f merged). The prior: `study/README.md`.
+fork as `tmp-302-catchability-unit`, head 9c4168d6 (`dev` 0e9e676f merged). The prior: `study/README.md`.
 
 ## How it is built
 
@@ -48,7 +48,7 @@ Decided by the project lead on 2026-12-31, after the study: SD 5 for the default
 
 ## Verified
 
-All on the final head ddce3b13:
+All on ddce3b13; what came after is in the last section:
 * Whole suite, `NOT_CRAN=true`, one process per file: 205 files, 54,281 checks, 0 failures, 43 skipped.
   `test-catchability-unit.R`: 283 checks, about 36 s here.
 * Extended tests of the 12 files concerned: 5,412 checks, 0 failures, 9 skipped (they need opal 0.2.1's own library, not installed here).
@@ -78,3 +78,13 @@ All on the final head ddce3b13:
   * The tests of #300 that give the engine a vulnerable stock by hand now give it a reference of 1, which leaves their numbers as they
     were.
   * `init_from()` does not carry over the q of a 0.2.0 fit with omega other than 1 to `"uncentred"`.
+
+## Check of ddce3b13 (2026-12-31)
+
+F1 a default prior is also known by its centre, and the message names a prior that keeps its SD. F2 the advice for an index in weight and
+one in numbers says which rows to write, and gives the call back to `"centred"`, which now works from there. F3 the calls of
+`setup_catchability_start` take in every row of a label, and one version of two indices gets one call. A 0.2.0 fit with an
+exponent: the message gives the reason and the exact way. Not found: a default prior whose value was converted (not a default start), then given
+another lower bound and another `init`; the message names it.
+7 mistakes on purpose, all noticed (88 in all). The 25 test files concerned pass: 7,482 checks, 4 skipped; `test-catchability-unit.R` has 308.
+The whole suite, extended tests, `R CMD check` and the comparison to the last bit were not run again. Head 9c4168d6 is frozen for Gemini.

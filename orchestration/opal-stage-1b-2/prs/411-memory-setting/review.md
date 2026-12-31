@@ -7,22 +7,22 @@ not right yet is the advice on when to switch the compression off, and the estim
 ## Should fix
 
 **1. "Worth it for a small model and a long run, such as many starts" is not what the example shows** (help of `opal_fit()`, draft, NEWS).
-Opakapaka with 75 random deviations, both ways side by side on one machine:
+Opakapaka with 75 random deviations, both ways at the same time on one machine:
 
 | | compressed | not compressed |
 |---|---|---|
-| build | 2.5 s | 11 s |
-| gradient | 0.45 s | 0.20 s |
-| whole `opal_fit()` | **102 s, 0.8 GB** | **99 s, 4.5 GB** |
+| build | 1.9 s | 9.8 s |
+| gradient | 0.36 s | 0.24 s |
+| whole `opal_fit()` | **95 s, 0.8 GB** | **94 s, 4.5 GB** |
 | `opal_multistart()` of 2 starts | **197 s, 0.9 GB** | **189 s, 6.3 GB** |
 
-A fit tapes the Hessian three times (on a small model), and each taping costs some 9 s more. That uses up most of what the faster gradients
+A fit tapes the Hessian three times (on a small model), and each taping costs some 8 s more. That uses up most of what the faster gradients
 save. The hosted runs in `../301-last-part/notes.md` say the same: 87 against 93 s on one machine, 269 against 175 s on the other. So the user pays
-five to seven times the memory for a fit that takes 4% less time here. The draft shows the gradient alone, and NEWS promises "gradients 1.5 to 3
+five to seven times the memory for 2 to 4% less time here. The draft shows the gradient alone, and NEWS promises "gradients 1.5 to 3
 times as fast". One start is one more fit, so many starts do not change the ratio.
 
 It should pay where one build is followed by very many gradients: chains with `laplace = TRUE` (one taping in each process), or one's own sampler on
-`opal_rtmb()`. By these numbers a taping is paid back after about 35 gradients (8.5 s against 0.25 s each). I did not time long chains.
+`opal_rtmb()`. By these numbers a taping is paid back after some 35 to 65 gradients (two pairs of runs). I did not time long chains.
 *Proposal for the help:* "Leave it on for fits: a fit of the Opakapaka example takes about as long either way, because the model is built
 several times. Switching it off can pay for long chains with `laplace = TRUE`, if the memory below is there for each chain." The
 row with the whole fit belongs in the table of the draft, and the time of a fit in NEWS.
@@ -75,5 +75,6 @@ starts, profiles and grids, since the session keeps up to four models", and lowe
 ## Not checked
 
 IO yellowfin (its numbers are from the hosted runs, which I did not read), the whole suite, extended tests, `R CMD check`, Windows and macOS,
-an interruption by the user during taping, the time of long chains. My times come from a machine with other runs beside them: the two ways ran at the
-same time, so the comparison is fair, but the seconds are not those of a quiet machine.
+an interruption by the user during taping, the time of long chains. The two ways ran at the same time, two
+processes on four cores, so the comparison is fair, but the seconds are not those of a quiet machine. An earlier pair of fits, one after
+the other beside other runs, gave 102 and 99 s.

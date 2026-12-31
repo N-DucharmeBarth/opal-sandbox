@@ -122,3 +122,9 @@ to `dev` c8b95748 to the last bit; `R CMD check`: the same 2 notes. Whole suite:
 
 `dev` 4310f807 (#377) merged: head ad202c61. One conflict, in ENGINE-SPEC's list of decisions; both texts kept. Whole suite: 196
 files, 51,672 checks, 0 failures, 39 skipped; `R CMD check`: the same 2 notes; "renormalise" as before to the last bit.
+
+`dev` a04317d4 (#427) merged: head 3d7396dc, on `tmp-304-length-grid-tails` and `304-length-grid-tails`. One conflict, in the
+catalogue of CONFIG-SPEC; rows of both sides kept. Whole suite: 197 files, 52,642 checks, 0 failures, 39 skipped; extended tests
+of 8 files pass; `R CMD check`: the same 2 notes; "renormalise" identical to a04317d4 to the last bit. The 88 targeted edits of
+#427's fuzz test were also tried with "accumulate" on three models: a classed error or a model that runs, each time.
+No test file of this change takes over 8 s.

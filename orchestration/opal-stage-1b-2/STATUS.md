@@ -326,3 +326,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 profiles, grid, MCMC: review B's last look at 8f3582cd clean; waiting for A.
 * 2026-12-31 (UTC): #301 profiles, grid, MCMC: review A's last look: code right, draft to complete; then branch `301-profiles-grid-mcmc`, key 301c, after the rename is merged.
 * 2026-12-31 (UTC): #301 profiles, grid, MCMC final: f45de1b1 on `301-profiles-grid-mcmc`, last diff read by me; key 301c; to open after 439 and the rename are merged. Their merge closes #410; #411 stays open for today's engine.
+* 2026-12-31 (UTC): #301 last part: both pull requests built (import 8db54c7c, benchmarks 8085efe7; 55,212 checks, 0 failures); review started; the worker studies the cost of the cap.

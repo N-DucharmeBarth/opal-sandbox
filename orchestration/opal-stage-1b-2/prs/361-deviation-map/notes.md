@@ -61,6 +61,11 @@ Base: `301-profiles-grid-mcmc` f45de1b1. Two branches in the fork, the second on
 ## Runs on the final code
 
 * Whole suite, `NOT_CRAN=true`, one process per file: part 1 at 7cc164fc 216 files, 55,124 checks; part 2 at e85614ec
-  218 files, 55,295 checks; no failure, 42 skipped in each. After e85614ec only an example in the help changed.
+  218 files, 55,295 checks; no failure, 42 skipped in each. What changed after e85614ec is below.
 * `R CMD check` without tests and vignettes: no error or warning, 2 notes that the base has too (hidden files of the
   worktree; `head` and `tail` without an import).
+* Extended tests (`OPAL_EXTENDED_TESTS=true`), the 14 files that have some, with part 2: 12 passed at once. Two needed the
+  new rules and pass since: the article `dev/vignettes/io-yft-matches-0.2.0.qmd` takes the fixed values of its fit
+  (`fixed = "replace"`), and the comparison of MCMC on both engines gives 0.2.0's the full adjustment.
+* Final heads: part 1 7cc164fc, part 2 e12cd39d. Since the full suite of part 2 (e85614ec): one help example, the
+  article and one extended test. Part 1 alone had no extended run; part 2 contains it.

@@ -79,7 +79,7 @@ until the review of part 2 is done.
   too, as the review suggests: under the legacy preset a shared and an unshared fit have the same density and differ in
   rows only, and their objectives can be compared.
 * Nits 4 to 7 done. For 7, steps that all have one value give it to their year in `init_from()`.
-* Nit 5: DESIGN 5.4 still says "a fixed deviation is a zero row with its value in r0": for the next change of DESIGN.
+* Nit 5: DESIGN 5.4 is changed in this pull request, marked (proposed).
 * Found beside nit 6: when two years share an estimate, the advice on a bound did not name the second year.
 
 ## Review of part 2

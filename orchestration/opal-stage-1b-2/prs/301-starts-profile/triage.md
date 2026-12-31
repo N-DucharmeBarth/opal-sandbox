@@ -27,3 +27,7 @@ For the build: ENGINE-SPEC (R35, profiles) and CONFIG-SPEC say so, "decided 2026
 ## Check of the fixes at def182a8, review B (2026-12-31)
 
 Nothing to fix before the merge. Two nits: on a point the held name should say "held by this point"; `"rdev_est[1]"` in the hint should name the first element of the vector, and say that it is fixed when it is, not the first estimated one: both small, with what review A brings.
+
+## Check of the fixes at def182a8, review A (2026-12-31)
+
+A1 to A5 fixed; values and units right against hand-written formulas (1e-9). F1, a value copied from the printed bound is refused: fix. Nits: yes, texts. Then one whole suite, and the head is frozen for Gemini.

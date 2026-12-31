@@ -1,0 +1,51 @@
+# mistakes on purpose: each is applied to a copy of the branch, installed, and the named tests are run
+import subprocess, sys, os, shutil, re
+src='/home/user/opal'; part=sys.argv[1]; worker=int(sys.argv[2]); workers=int(sys.argv[3])
+D='R/engine-deviations.R'; B7='R/bias-adjustment-v7.R'; B='R/bias-adjustment.R'; T='R/tune-sigma-r.R'; I='R/init-from-names.R'; M='R/opal-mcmc.R'
+one=[
+ ('M1 a shared deviation reads its own element',D,"element[shared] <- shared[match(map[shared], map[shared])]","element[shared] <- shared",'deviation-map'),
+ ('M2 years counted from the first step, not by year',D,"match(year[match(step, cfg$calendar$step)], unique(year))","(step + 2L) %/% 4L",'deviation-map'),
+ ('M3 fixed deviations stay in the density',D,"k <- which(element == seq_len(n) & (every | !fixed))","k <- which(element == seq_len(n))",'deviation-map'),
+ ('M4 legacy counts a shared deviation once',D,"count <- if (every) tabulate(element, n)[k] else rep(1L, length(k))","count <- rep(1L, length(k))",'deviation-map'),
+ ('M5 simulated SD without the count',D,"sigma_r / sqrt(.opal_drawn_lambda(lambda) * count)","sigma_r / sqrt(.opal_drawn_lambda(lambda))",'deviation-map'),
+ ('M6 shared elements not filled after a draw',D,"set(others, drawn$value[match(element[others], first)])","set(others, 0 * drawn$value[match(element[others], first)])",'deviation-map'),
+ ('M7 a step of a year is no name',"R/opal-sensitivity.R","which(vapply(strsplit(e$also, \"; \", fixed = TRUE), function(x) label %in% x, NA))[1L]","NA_integer_",'deviation-map'),
+ ('M8 init_from: years not put on steps',I,"  from[-k[of_year], ]\n}","  from\n}",'deviation-map'),
+ ('M9 different init accepted',"R/opal-setup.R","if (diff(range(value)) <= 1e-9 * max(1, abs(value))) next","next",'deviation-map'),
+ ('M10 lambda left out of the density',D,"lambda * -sum(terms$count","1 * -sum(terms$count",'deviation-map'),
+]
+two=[
+ ('B1 b does not follow the weight',D,"1 / (lambda * count[!fixed])","1 / count[!fixed]",'bias-adjustment-v7'),
+ ('B2 b ignores the legacy count',D,"1 / (lambda * count[!fixed])","1 / lambda",'bias-adjustment-v7'),
+ ('B3 random initial ages follow the recruitment mode',D,"integrated <- sampled || name %in% random","integrated <- sampled || length(random) > 0",'bias-adjustment-v7'),
+ ('B4 a deviation fixed at 0 keeps its b',D,"if (integrated || !legacy) b[fixed & dev$init %in% 0] <- 0","NULL",'bias-adjustment-v7'),
+ ('B5 a point of a profile uses its own map',B7,"if (is.null(x[[\"pinned\"]])) return(x$map)","return(x$map)",'bias-adjustment-v7'),
+ ('B6 draws keep the b of the fit',M,"x$engine_inputs <- .opal_inputs_for(x, sampled = TRUE)","x$engine_inputs <- .opal_inputs_for(x)",'bias-adjustment-v7'),
+ ('B7 draws stored with the b of the fit',M,"candidate$bias_adjustment <- bias %||%","candidate$bias_adjustment <- NULL %||%",'bias-adjustment-v7'),
+ ('B8 a bound gives b = 0',B7,"se <- .opal_bias_se(point, with = names(point$par) %in% blocks)","se <- NULL",'bias-adjustment-v7-fits'),
+ ('B9 formula from 1 whatever the variance',B,"pmin(pmax(variance - (se / sigma_r)^2, 0), variance)","pmin(pmax(1 - (se / sigma_r)^2, 0), 1)",'bias-adjustment-v7 bias-adjustment-v7-fits'),
+ ('B10 the adjusted rows are not written',B7,"x$config <- cfg\n  x$engine_inputs <- .opal_inputs_for(x)","old <- x$config\n  x$config <- cfg\n  x$engine_inputs <- .opal_inputs_for(x)\n  x$config <- old",'bias-adjustment-v7-fits'),
+ ('B11 tuning counts every copy',T,"weight = unlist(lapply(blocks, function(block) .opal_sigma_weight(x, block)),\n                             use.names = FALSE))[count & first, ]","weight = unlist(lapply(blocks, function(block) .opal_sigma_weight(x, block)),\n                             use.names = FALSE))[count, ]",'bias-adjustment-v7-fits'),
+ ('B12 ss3 without the weight on b',T,"sum(counted$weight * counted$b),\n                              sigma_r)","sum(counted$b),\n                              sigma_r)",'bias-adjustment-v7-fits'),
+ ('B13 tuned sigma_r stays estimated in the configuration',T,"p$estimate[k] <- FALSE\n  p$init[k] <- .opal_sigma_value(x)","p$init[k] <- .opal_sigma_value(x)",'bias-adjustment-v7-fits'),
+ ('B14 init_from takes b of a deviation held at 0',I,"known <- !is.na(from$bias) & !(to$estimate & is.na(from$position) & from$value %in% 0)","known <- !is.na(from$bias)",'bias-adjustment-v7'),
+ ('B15 no Jacobian on the standard scale',D,"list(parameters = parameters, log_jacobian = log_jacobian)","list(parameters = parameters, log_jacobian = 0)",'bias-adjustment-v7'),
+ ('B16 weight 0 sampled without a word',M,"  .opal_check_sampled_weight(x)\n",'','bias-adjustment-v7'),
+ ('B17 the ramp set aside is not said',B7,"random <- differs & dev$estimate","random <- differs & FALSE",'bias-adjustment-v7'),
+]
+todo=[m for i,m in enumerate({'one':one,'two':two}[part]) if i%workers==worker]
+d=f'/tmp/w/mut{part}{worker}'; lib=d+'/lib'; shutil.rmtree(d,ignore_errors=True); os.makedirs(lib)
+subprocess.run(['git','-C',src,'worktree','prune']); subprocess.run(['git','-C',src,'worktree','add','-q','--detach',d+'/src',sys.argv[4]],check=True)
+env=dict(os.environ,R_LIBS=lib,NOT_CRAN='true')
+for name,f,a,b,tests in todo:
+    p=f'{d}/src/{f}'; s=open(p).read()
+    if s.count(a)!=1: print(name,'| NOT APPLIED',s.count(a),flush=True); continue
+    open(p,'w').write(s.replace(a,b))
+    r=subprocess.run(f'R CMD INSTALL --no-docs --library={lib} {d}/src',shell=True,env=env,capture_output=True,text=True)
+    if r.returncode: print(name,'| no install',r.stderr[-300:],flush=True)
+    else:
+        for t in tests.split():
+            r=subprocess.run(['Rscript','--no-init-file','-e',f"suppressMessages({{library(testthat);library(opal)}}); r<-as.data.frame(test_file('{d}/src/tests/testthat/test-{t}.R',package='opal',load_package='installed',reporter='silent')); b<-r[r$failed>0|r$error,]; cat('RESULT',nrow(b),'of',nrow(r),'tests fail:',paste(substr(b$test,1,60),collapse=' / '),'\\n')"],env=env,capture_output=True,text=True)
+            print(name,'|',t,'|',next((l for l in r.stdout.splitlines() if l.startswith('RESULT')),'stopped '+r.stderr[-200:]),flush=True)
+    open(p,'w').write(s)
+print('done',flush=True)

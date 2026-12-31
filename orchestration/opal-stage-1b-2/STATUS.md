@@ -307,3 +307,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): **DECISION (user): the CV of length is held constant outside the reference ages, default preset only** (`prs/360-min-age/triage.md`).
 * 2026-12-31 (UTC): **DECISION (user): readable names by default, internal ones as an option, in `opal_profile()`, `opal_phases()` and `opal_jitter()`; and a table that maps them** (`prs/301-parameter-names/decisions.md`).
 * 2026-12-31 (UTC): **DECISION (user): two pre-releases, 0.2.9003 after #301 and 0.2.9005 after tables, plots and projections** (README).
+* 2026-12-31 (UTC): Gemini's reviews of C1, C2 and C3 in; rulings in the three triage files. Profiles, grid and MCMC become one pull request (from `tmp-301-mcmc`), fixes by the worker of C3.

@@ -34,3 +34,23 @@ All right but F1: `mcmc_one_bound`, which I had ruled, refuses models that sampl
 ## Check of the fixes at fe397bf9, review B (2026-12-31)
 
 All repaired; the merged whole (profiles, grid, #303, MCMC) holds in four orders and after save and read. W1, sampling empties the stored profiles and outputs of the fit: fix, keep the records of scope "fit". The matrix of draws gets a function of its own for #311.
+
+## Gemini's review of ea1e15b6 (2026-12-31, `gemini-review.md`)
+
+Run again by me: 1 and 2, as reported. The rest read.
+
+| Finding | Ruling |
+| --- | --- |
+| 1 deviations that are random but all fixed: the check says "not checked", `opal_posterior()` stops, Laplace gives an error of R; the first is worse than before on today's engine | **Fix, required** |
+| 2 a posterior quantity that is not finite in the first draw becomes NA without a word | **Fix, required:** only 0 / 0 of a partition that does not spawn is NA; anything else stops, at any draw |
+| 3 draws of a 0.2.0 fit are accepted by a model of the new engine | **Fix, required**, as proposed |
+| 4 `chains = 1` still starts processes | Fix: `cores` follows `chains` when it is not given; same draws |
+| 5 Laplace in three odd cases | Fix, as proposed |
+| 6 warning on weights before the checks | Fix |
+| 7, 8, 9 | Yes |
+| Design 1 a draw that passes on the tape just below the limit | Yes: judged again in plain numbers when it is within 1% of the limit |
+| Design 2 `.Rprofile` of renv | The message names the file already; add the case of a library that it changes |
+
+## One pull request for profiles, grid and MCMC (orchestrator, 2026-12-31)
+
+The three are merged and tested together on `tmp-301-mcmc`, and the project lead has many pull requests waiting. All fixes of the three reviews are made there, and it becomes **one** pull request, after the rename and #303. The text has a part for each.

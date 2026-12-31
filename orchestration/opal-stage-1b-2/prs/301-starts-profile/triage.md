@@ -31,3 +31,19 @@ Nothing to fix before the merge. Two nits: on a point the held name should say "
 ## Check of the fixes at def182a8, review A (2026-12-31)
 
 A1 to A5 fixed; values and units right against hand-written formulas (1e-9). F1, a value copied from the printed bound is refused: fix. Nits: yes, texts. Then one whole suite, and the head is frozen for Gemini.
+
+## Gemini's review of 36caeebe (2026-12-31, `gemini-review.md`)
+
+Run again by me: B1, S1 and S2 as reported (B2 with the grid's report). The rest read.
+
+| Finding | Ruling |
+| --- | --- |
+| B1 a value just beyond a bound is held at the bound but reported as given; two points can be the same | **Fix, required.** A value counts as the bound only when it equals the printed one (5 digits) or the bound itself; else refused. The table shows the value that is held; two values that end at one bound are an error |
+| B2 (and grid 1) `opal_estimates()` stops for a model with random effects and no fixed ones | Fix once |
+| S1 a stored point in `opal_compare(point)` and in functions that do not work yet | Fix |
+| S2 engine name together with `element` | Fix: the error gives the readable name. The option for internal names comes after this (`../301-parameter-names/`) |
+| S3 `?opal_setup` says what does not work yet, wrongly | Fix; as the text stands after all three parts |
+| S4, S5, S6, N1, N2, N3 | Fix |
+| Design 1 offsets of selectivity by partition | `OPEN-ITEMS.md`, stage 11a |
+| Design 2 outputs in the identity | Settled by #303: they are no part of the inputs |
+| Design 3 `point$config` is that of the fit | Intended (R35) |

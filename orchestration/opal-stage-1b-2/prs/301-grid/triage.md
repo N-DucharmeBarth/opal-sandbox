@@ -18,3 +18,21 @@ Both: nothing blocking. Scenarios are identical to the same configuration fitted
 ## Check of the fixes at e74f125d (2026-12-31)
 
 Clean. Two nits (cause lost when a good checkpoint cannot be read; `directory = NA`): with Gemini's findings. Head frozen for Gemini.
+
+## Gemini's review of e74f125d (2026-12-31, `gemini-review.md`)
+
+Run again by me: 1 to 5, all as reported.
+
+| Finding | Ruling |
+| --- | --- |
+| 1 `opal_estimates()` of a scenario with random effects only | Fix (same as B2 of the profiles) |
+| 2 `opal_compare(parameters = TRUE)` with a scenario without estimates | Fix |
+| 3 `resume` does not know a checkpoint when `x` was fitted in between | Fix: no control and the default control are one |
+| 4 `fit_args` not checked, and no warning on the bias adjustment, when nothing is estimated | Fix both; the names of `fit_args` are checked before the first scenario |
+| 5 `directory` that is no single text; a scenario named NA | Fix |
+| 6 object of another contract | Fix |
+| 7 two tests that hold with the check after the fits | Fix |
+| 8 old record of the set-up in a reused model; a second warning | Fix |
+| 9 to 12 | Yes |
+| Design 1 `opal_compare()` names a length rule in a model without length bins | Yes: not listed there |
+| Design 2 help on outputs | With #303, which is merged in |

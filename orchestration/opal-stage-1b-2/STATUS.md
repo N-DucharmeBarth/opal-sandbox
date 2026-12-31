@@ -347,3 +347,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): **DECISION (user): with random effects the new engine always compresses the Hessian (saves memory), with a setting to switch it off** (`prs/411-memory-setting/brief.md`).
 * 2026-12-31 (UTC): **DECISION (user): #411 on today's engine: it stays as it is, with only a clearer message.**
 * 2026-12-31 (UTC): user out for most of the day (Hawaii), no Gemini reviews until back; merges and opening pull requests work from the phone. Collect: Gemini on #301 import, then the names and #302 when frozen; #360's report is with the user. Few messages.
+* 2026-12-31 (UTC): #302: hyperstability relative to unfished built; same model as the other forms; fits from the default start can end in other optima. Tell the user in the evening.

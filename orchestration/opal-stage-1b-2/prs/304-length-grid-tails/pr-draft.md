@@ -21,7 +21,7 @@ A fish counted in an end bin has the weight, maturity and selectivity of the mid
 
 ### Decided, and when it takes effect
 
-You decided on 2026-12-30: the default preset uses `"accumulate"`, the legacy preset `"renormalise"`. The default preset changes with the pull request that makes the new engine the default, because the 0.2.0 engine cannot run `"accumulate"`. It is one word in `R/opal-config.R` (`.opal_preset_length_grid_tails`). The decision is in `dev/DESIGN.md` section 9; `dev/ENGINE-SPEC.md`, `dev/CONFIG-SPEC.md` and the help of `opal_config()` say when it comes. Still *(proposed)* are the details in ENGINE-SPEC 9.1 and the messages `setup_length_grid_tails` and `setup_fecundity_length_grid_tails`.
+Decided on 2026-12-30: the default preset uses `"accumulate"`, the legacy preset `"renormalise"`. The default preset changes with the pull request that makes the new engine the default, because the 0.2.0 engine cannot run `"accumulate"`. It is one word in `R/opal-config.R` (`.opal_preset_length_grid_tails`). The decision is in `dev/DESIGN.md` section 9; `dev/ENGINE-SPEC.md`, `dev/CONFIG-SPEC.md` and the help of `opal_config()` say when it comes. Still *(proposed)* are the details in ENGINE-SPEC 9.1 and the messages `setup_length_grid_tails` and `setup_fecundity_length_grid_tails`.
 
 This pull request changes no vignette. The later change moves the article `io-yft-new-interface` (by about 0.001%, judged from `io_yft`; not rerun) and no other vignette.
 

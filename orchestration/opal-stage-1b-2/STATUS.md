@@ -336,3 +336,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #302: review in, nothing blocking; rulings in triage.md. Hyperstability with the uncentred q: numbers for a decision of the user.
 * 2026-12-31 (UTC): #361/#373 built (both parts), last suites running.
 * 2026-12-31 (UTC): #302: numbers on hyperstability in; asked the user: V relative to its unfished level under `"uncentred"` (recommended). Stock Synthesis: V to the power without a reference (SS_expval.tpl, read by me).
+* 2026-12-31 (UTC): readable and internal names built: 189eafda on `tmp-301-parameter-names` (55,288 checks, 0 failures); review by the reviewer A of profiles.

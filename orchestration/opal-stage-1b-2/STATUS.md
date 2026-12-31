@@ -323,3 +323,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #302: study on the prior of the uncentred q in, numbers checked by me: SD 5 moves B0 by at most 0.36% (0.04 SE) with full data, SD 1.5 by up to 4%. Asked the user to confirm SD 5. Upper bound of 10 times the start for strongly depleted stocks: with the worker.
 * 2026-12-31 (UTC): #301 profiles, grid, MCMC as one: 8f3582cd on `tmp-301-mcmc` (55,104 checks, 0 failures); both reviewers look at the fixes since ea1e15b6; the other workers base on it. Readable and internal names started (new session).
 * 2026-12-31 (UTC): readable and internal names: design agreed (`names = c("readable", "internal")`, `opal_parameter_names()`; session_01DnfY2HY68tBcj9J14nytev).
+* 2026-12-31 (UTC): #301 profiles, grid, MCMC: review B's last look at 8f3582cd clean; waiting for A.

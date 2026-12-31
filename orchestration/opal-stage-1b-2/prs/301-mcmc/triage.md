@@ -54,3 +54,7 @@ Run again by me: 1 and 2, as reported. The rest read.
 ## One pull request for profiles, grid and MCMC (orchestrator, 2026-12-31)
 
 The three are merged and tested together on `tmp-301-mcmc`, and the project lead has many pull requests waiting. All fixes of the three reviews are made there, and it becomes **one** pull request, after the rename and #303. The text has a part for each.
+
+## Last look at 8f3582cd, review B (2026-12-31)
+
+Nothing to fix before the pull request; five nits: the reason for a failed check of the draws (divergences) in the warning, the draft says that older saved objects still read and on what it stands, a start of wrong length in `fit_args`, the member named in the error of a grid with former names. With what review A brings.

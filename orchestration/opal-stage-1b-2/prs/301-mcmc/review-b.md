@@ -143,3 +143,52 @@ Seen, and right as it is, but worth a line in the help: a multistart or a refit 
 ## Not checked this time
 
 The fixes for review A's findings other than A1. Parallel chains after the merge beyond the two failures above. A full-length posterior, IO yellowfin, Windows. W1's one-line repair.
+
+---
+
+# Last look before the pull request: the whole after the rename (8f3582cd, 2026-12-31)
+
+`tmp-301-mcmc` at 8f3582cd (profiles, grid, MCMC, #303 and the rename to `rdev_est` merged), installed into a library of its own. Beside it, each in its own library: ea1e15b6, 36caeebe and `dev` 925b6f48, to make what is read below.
+
+**Result: nothing blocking and nothing that should be fixed before the pull request. Five nits.**
+
+## Saved before the rename, read, used and saved again at 8f3582cd
+
+Made with each older version from one small model (B0, q, 5 deviations; the legacy preset for 0.2.0's engine) and saved with `opal_save()`: a fit, the fit with a profile, a point of it, the fit with draws, with a summary of the posterior, with outputs; the value of `opal_multistart()` and a grid with `saveRDS()`; the checkpoints of a grid.
+
+| Saved by | New engine | 0.2.0's engine |
+|---|---|---|
+| `dev` 925b6f48 (`rdev_y` on both engines; profiles, grid and MCMC still stopped on the new one) | the fit | fit, profile, point, draws, posterior, multistart, 2 checkpoints |
+| 36caeebe (`rdev_est`) | fit, profile, point, multistart | the same six |
+| ea1e15b6 (`rdev_est`) | fit, profile, point, draws, posterior, outputs, multistart, grid, 2 + 1 checkpoints | the same six |
+
+Every file reads. The fit of `dev` has `rdev_est` after `opal_read()`; those of 0.2.0's engine keep `rdev_y`. After reading, each object is valid with its results, and `opal_report()`, `opal_estimates()` and `opal_check()` work. Where they apply: the stored profile gives whole points (report, estimates, `opal_compare()` with the fit, `plot_opal_profile()`); the draws are of the object's target, pass `opal_check(scope = "mcmc")` again, give `opal_posterior()`, and attach to their own object; the stored posterior and outputs read. The fits were then profiled, sampled, refitted and given outputs. Saved again and read again, each object is identical to the one read, identity included. Objects of the new engine say once "The model implementation checksum differs from the saved object", which is true.
+
+* **Checkpoints.** Those of 0.2.0's engine written by `dev` are taken again (2 files before and after, no fit made). Those of the new engine written by ea1e15b6 are not: both scenarios are fitted again and 2 files are added. Right, since the engine's code is in the key, but nothing says that files in the directory were passed over (nit 4).
+* **Former names without `opal_read()`.** The fit of `dev`, written with `saveRDS()` and read with `readRDS()`, has `rdev_y`. `validate_opal_obj()`, report, fit, MCMC, profile, compare, estimates, `summary()` and `print()` all stop with `opal_engine_inputs_changed`, and the advice works as written: `opal_save()` takes it, `opal_read()` gives `rdev_est`, then report and profile work. Put into a grid as a member, `opal_grid_mcmc()` and `opal_compare()` stop with the same text, which does not name the member (nit 2).
+* **Could not be made:** an object of the new engine with `rdev_y` *and* stored points or draws. No version had both; `dev` stops profiles and MCMC there. The migration of `pinned` is covered by the worker's test only.
+
+## The four orders again
+
+A, B and C as before, on one fit: valid after every step, the target the same, the Hessian record current and another one exactly when the fit is. **W1 is repaired:** after `opal_mcmc()` the 30 rows of outputs with 28 standard errors are still read (A, C). Profile, outputs, then sampling twice: `derived` holds profile, outputs and posterior after the first, profile and outputs after the second, both read. A sampler that fails keeps them and the draws. On 0.2.0's engine a profile also stays through sampling, as the draft says.
+
+## Stored points, `fit_args`, `directory`, scenario names
+
+* A stored point: `opal_compare(point)`, with its fit, and of two points work. `opal_project()`, `opal_catchability()`, `plot_cpue()`, `opal_osa()`, `opal_msy()`, `get_par_table()`, `opal_bias_adjust()`, `plot_prior_posterior()` stop with the text of the gate, `opal_as_tmbfit()` with its own, `opal_grid(point, ...)` with `opal_grid_point` and a way out. `opal_multistart()`, `opal_profile()`, `opal_update(outputs = )` and `summary()` of a point work.
+* `fit_args`: an unknown name, no names, `x`, `check = FALSE` and a text in place of the list are errors before the first scenario. A `start` of the wrong length is the error of each row of the table, with no word at the end that every scenario failed (nit 3).
+* `directory`: `NA`, two paths, a number, "", `character()`, `TRUE` and the path of a file are `opal_grid_directory` before the first fit; a nested directory that does not exist is made, with 2 files.
+* Names of scenarios: `NA`, twice the same, "" and none are errors; "a/b" and ".." are fine, the files being named by the key.
+
+## The draft as a user reads it
+
+The example at the top runs as written on the small model (with 3 chains for my limit of processes): profile, grid, sampling, 24 rows of the posterior. Its last step then says only "The mcmc check failed; results are retained."; the cause was 35 divergences (Rhat 1.01, smallest ESS 245, no failing draw), and the warning gives a reason only for failing draws (nit 1). The lists match what I saw at each point above, 0.2.0's engine included. Two things a reader may miss: that objects saved by earlier versions read as they are (one sentence would do, with the warning on the checksum), and that the rename is another pull request that this one stands on.
+
+## Nits
+
+1. The warning of a failed MCMC check names no reason when it is convergence (divergences, Rhat, ESS).
+2. An object with former names inside a grid or a list: the error does not say which member.
+3. `fit_args = list(start = <wrong length>)`: all scenarios fail, seen only in the table.
+4. Checkpoints of the new engine from other code are fitted again without a word, and the old files stay.
+5. Older, from `dev`: the warning on penalised deviations advises `opal_bias_adjust()`, which stops on the new engine (#361).
+
+**Not checked:** IO yellowfin and Opakapaka at this head; parallel chains beyond the draft's example; order D and the grid sequence again; Windows.

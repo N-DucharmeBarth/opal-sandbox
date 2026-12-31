@@ -5,12 +5,12 @@
 The benchmarks measured the engine of opal 0.2.0 only. Now 17 cases run the new one (`opal_setup(cfg, engine = "event_walk")`) beside them, on the same models: set-up, build, objective, gradient, fit and report. No code of the package changes.
 
 * **`<model>_walk_<operation>`** is the case `<model>_<operation>` on the new engine. The models are Opakapaka, IO yellowfin and the bundled bigeye.
-* **`opaka_random_walk_*`** is Opakapaka with random recruitment deviations. No benchmark had random effects before. It guards the size of the tape and the memory, which is where such a model gets into trouble, and the time of the inner optimisation.
-* **On pull requests** four of them are timed: objective and gradient of Opakapaka, gradient of IO yellowfin, gradient with random deviations. The measuring step takes 14 to 23 minutes instead of 10 to 15; the whole job about 28% longer.
-* **Left out there:** the objective of IO yellowfin (its gradient contains it), the set-up of the new engine (the present set-up cases make its inputs too), builds, bigeye and fits. They run weekly, and the memory job has them all.
+* **`opaka_random_walk_*`** is Opakapaka with random recruitment deviations. No benchmark had random effects before. It guards the size of the tape and the memory, which is where such a model gets into trouble, and the time of its Hessian and gradient. A slower search for the random effects would hardly show, since each call starts next to the best ones.
+* **On pull requests** three of them are timed: the gradients of Opakapaka, of IO yellowfin and with random deviations. The measuring step takes 13 to 22 minutes instead of 10 to 15; the whole job 20 to 32% longer.
+* **Left out there:** the objectives (a gradient contains its objective), the set-up of the new engine (the present set-up cases make its inputs too), builds, bigeye and fits. They run weekly, and the memory job has them all.
 * **The daily instruction counts** have the objective and gradient of the new engine for Opakapaka and IO yellowfin.
 * A base version without the new engine skips these cases, and the summary says so.
-* **Baseline:** 120 new rows from a hosted run. The memory rows of the present cases are unchanged; the instruction counts of all cases are from the new run (the four present ones within 0.5%).
+* **Baseline:** 120 new rows from a hosted run. Of the memory rows of the present cases only that of `opaka_setup` is new (below); the instruction counts of all cases are from the new run (the four present ones within 0.5%).
 
 **Checked on hosted machines** ([run](https://github.com/N-DucharmeBarth/opal/actions/runs/53008333713)):
 
@@ -32,7 +32,18 @@ None: nothing changes for users.
 
 * The build of a model is still not timed on pull requests. IO yellowfin's on the new engine passed all six runs, but its interval reached 0.88 to 1.10.
 * The memory of a new case can differ between GitHub's machines by about 10%, as for the present ones; the limit against the baseline is 20%.
-* `opaka_setup` (an existing case) allocates 9.5% more than its baseline on the branch this is based on, and the limit is 10%. The next change of set-up may fail it.
+* **`opaka_setup` has a new baseline row.** Set-up of Opakapaka allocated 9.5% more than its row from ca85ff29, and the limit is 10%. It grew in small steps with checks that were wanted, and its time has not grown (0.24 s then, 0.23 s now):
+
+  | after pull request | against the old row |
+  |---|---|
+  | 419 likelihoods | 1.010 |
+  | 422 checks in set-up (#316) | 1.033 |
+  | 428 objects | 1.039 |
+  | 431 curves by partition | 1.057 |
+  | 436 gaps in set-up (#427) | 1.087 |
+  | this branch's base | 1.091 |
+
+  Merge this one before the pull request on the import, which adds 1.6%: against the old row it would be over the limit.
 
 No vignette changes.
 

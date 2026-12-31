@@ -24,15 +24,25 @@ Branch `301-starts-profile` from ec643924, on the fork as `tmp-301-starts-profil
 
 | | New engine, stored form | New engine, whole points | 0.2.0 |
 |---|---|---|---|
-| Object in memory after reading | 39 MB | 793 MB | (running) |
-| File | 6.8 MB, 0.4 s | 136 MB, 8.1 s | (running) |
-| Checksum of the record | 0.0 s | 4.9 s | |
-| Fit / profile | 64 s / 672 s | the same but for the checksums | 123 s / (running) |
+| Object in memory after reading | 39 MB | 793 MB | 223 MB |
+| File | 6.8 MB, 0.4 s | 136 MB, 8.1 s | 86 MB, 3.1 s |
+| Checksum of the record | 0.0 s | 4.9 s | 0.9 s |
+| Fit / profile | 64 s / 672 s | the same but for the checksums | 123 s / 2,003 s |
 
 One fit is 38 MB, 33 of them the configuration and 4 the engine's inputs; the rest of a point is below 0.1 MB.
 `opal_derived()` takes 0.1 s. In the session that makes the profile the points share the configuration in either form.
+At 17 of the 19 values that both fit, the objectives of the two engines are within 1.1e-4 (each fit has its own estimate, 5.8e-6 apart, so the
+values are too); at two they differ by 0.003 and 0.007, once each way: `nlminb()` without Newton steps, whose gradients
+there are above 1e-3. At the lowest value 0.2.0's engine stops at the start (the catches exceed the stock), the new one fits.
+Nearly all points fail their check on both engines: gradients above 1e-3, and `harvest_penalty` (tried at the third value on both).
 
 
 ## Mistakes made on purpose
 
 20 in the new code: 18 noticed at first, 2 after additions to the tests (the start of a point, and the order of its elements).
+
+## Checks on 81f33004 (base ec643924)
+
+Whole suite 202 files, 53,530 passed, 0 failed, 44 skipped; extended 10 files, 3,097 passed (4 fewer: a test in
+`test-values-v7.R` goes over the refused functions, now four fewer), reference 336 passed, 0 failed or skipped; `R CMD check`
+0 errors, 0 warnings, the 2 known notes; default engine identical to c8b95748.

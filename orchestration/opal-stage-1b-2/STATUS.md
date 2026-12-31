@@ -284,3 +284,14 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 C2: review A in too, nothing blocking; rulings in triage.md, with the worker.
 * 2026-12-31 (UTC): #301 C3: design agreed (session_01DnfY2HpcoiHBws3qZUnSRk): draws keep their bias adjustment, compression around each evaluation, parallel chains stop when the installed opal is another one, `laplace = TRUE` repaired on both engines.
 * 2026-12-31 (UTC): #303 after Gemini: a2588be9 (dev merged; 53,802 checks, 0 failures); reviewer's last look, then the pull request.
+* 2026-12-31 (UTC): #303: last look clean; a2588be9 pushed as `303-outputs`, key 303; draft corrected; open command to the user.
+* 2026-12-31 (UTC): #301 C1: 36caeebe frozen for Gemini (54,000 checks, 0 failures); prompt written; base for the diff on `tmp-301-c1-base` (throwaway). C2 fixes at e74f125d, suite running.
+* 2026-12-31 (UTC): #360 and #435 built: 538fe5f5 on `tmp-360-min-age` (53,874 checks, 0 failures); review started.
+* 2026-12-31 (UTC): #360/#435: review in, nothing blocking; rulings in triage.md, with the worker. For the user later, with numbers: hold the CV of length constant outside the reference ages, as Stock Synthesis does?
+* 2026-12-31 (UTC): #301 C2: fixes at e74f125d (53,722 checks, 0 failures); reviewer A checks them; Gemini prompt written.
+* 2026-12-31 (UTC): #360: effect of holding the CV of length measured, small; question to the user.
+* 2026-12-31 (UTC): #301 C2: check clean; e74f125d frozen for Gemini.
+* 2026-12-31 (UTC): #301 C3 (MCMC) built: 91f34d61 on `tmp-301-mcmc` (54,473 checks, 0 failures); two reviews started.
+* 2026-12-31 (UTC): #301 C3: review B in, nothing blocking; waiting for A.
+* 2026-12-31 (UTC): #360/#435: fixes at e78e57ae (53,931 checks, 0 failures); reviewer checks; Gemini after the user's answer on the CV of length.
+* 2026-12-31 (UTC): #301 C3: review A: the draws are right; rulings in triage.md, with the worker, who merges profiles, grid and #303 first.

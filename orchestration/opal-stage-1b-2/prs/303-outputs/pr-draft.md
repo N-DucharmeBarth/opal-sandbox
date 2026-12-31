@@ -53,9 +53,10 @@ the number of iterations of an Opakapaka fit and of a small fit with random devi
 
 ## What could go wrong
 
-- A fit saved with an earlier development version reads and can be updated, with the usual warning that
-  the code of the engine has changed. It has no stored Hessian, which is then made once: seconds with
-  fixed effects, longer with random ones.
+- A fit saved with the development version of 2026-12-31 (after #304) reads and can be updated, with the usual
+  warning that the code of the engine has changed. It has no stored Hessian, which is then made once: seconds
+  with fixed effects, longer with random ones. An older one of the new engine reads, but `opal_update()` stops
+  and asks for a new object, as it does without this change.
 - Saved fits grow by the Hessian: `io_yft` (310 parameters) from 0.37 to 1.06 MB, `opal_baseline` (294)
   from 6.2 to 6.8 MB.
 - `x$config$outputs` changed by hand stops with an error that names `opal_update()`.

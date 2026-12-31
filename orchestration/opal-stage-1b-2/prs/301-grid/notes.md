@@ -42,3 +42,21 @@ Whole suite 204 files, 53,678 passed, 0 failed, 44 skipped; extended 10 files, 3
 skipped; `R CMD check` 0 errors, 0 warnings, the 2 known notes. Default engine: outputs and messages as at c8b95748, except that
 the configurations that `init_from()` returns have the row `length_grid_tails` of #437 (compared element by element: nothing else).
 The last commit only adds the refusal of a point; run on it: `test-grid-v7.R`, `test-spec-301-grid.R` and the catalogue test, 0 failed.
+
+## The two reviews of 077c860d (head e74f125d)
+
+* Done, on both engines: `directory` is tried before the first fit; a fit is kept when its checkpoint cannot be written (warning); an invalid
+  checkpoint names the file and the two ways out; configurations for 0.2.0's engine and one configuration in place of the list are refused;
+  a print method. New engine: the line before each scenario, unknown names in `fit_args`, `settings$scenarios` is no longer stored.
+* **Without building:** `opal_obj()` has the same identity and bounds as `opal_build()` of it (tried on `opal_baseline`, and on small models with and
+  without random deviations), so the key needs the set-up only. On `opal_baseline` that saves about 7.5 s of 13 to 20 s for a scenario that is
+  reused; a model with no estimates is recognised without building too.
+* A checkpoint is compared with the target of the scenario's identity, besides key and checksum. What is reused gets the configuration (`origin`) and the
+  metadata of this run.
+* `.opal_say_once(every = TRUE)` serves the texts of the set-up; the handler of its own is gone.
+* A nit N6 (`opal_compare(parameters = TRUE)` with a model without estimates) is fixed in C1.
+* C3: `opal_grid_mcmc()` has no checkpoints; `settings$directory` is there to use (ruling: C3 decides).
+* 14 mistakes on purpose, 12 noticed at first, 2 after additions (the key of the file; every message held back in a fit).
+
+**Checks on e74f125d:** whole suite 204 files, 53,722 passed, 0 failed, 44 skipped; extended 10 files, 3,100 passed; reference 336 passed, 0 failed
+or skipped; `R CMD check` 0 errors, 0 warnings, the 2 known notes. Default engine as at c8b95748, but for the row `length_grid_tails` of #437.

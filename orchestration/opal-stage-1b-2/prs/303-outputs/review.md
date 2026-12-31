@@ -182,3 +182,41 @@ New nits:
 * **N7.** The default table without its row `numbers`, which is not reported, still counts as another table, so
   every fit calculates the four default series. Comparing the reported rows only would cover this and the order.
 * **N8.** R62 and `covariance_invalid` do not mention `max_distance`; the notes list it as a new decision.
+
+## Last look before the pull request (a2588be9, `dev` 925b6f48 merged), 2026-12-31
+
+**B1, B2 and all earlier points hold. 0 blocking, 1 line of the draft to correct, 1 new nit.**
+I missed B1 in my first review: I had seen that `format()` rounds to 7 digits and did not try it with
+`options(digits = )`, nor with ages that differ beyond them.
+
+| Point | Tried | Result |
+|---|---|---|
+| B1, names | 16 rows, ages 1e-9 apart, 1e-5, 1/3, open ranges, default rows out of order; penalised and random; 8 settings of `digits`, `scipen`, `OutDec`, `encoding` | each standard error equals that of its row asked for alone; no name twice |
+| B1, index names | `cpue, by partition`, a backtick, a quote, letters beyond ASCII, `numbers`, ` #1`, `c` | right |
+| B1, length | one too few, one too many, none, NULL, all NaN, an error | NA for all and a message; one NaN leaves only its row NA |
+| B2, moved Hessian | same estimates, other SDs, index values, catch, prior or weights; penalised and random | never accepted, made again right (10 of 10) |
+| B2, not stale | check, metadata, control, phases, another table, saved and read twice, new R session, fit continued | current each time |
+| S1 (check that ended in an error) | with `max_distance = Inf` too, and after a new check | none, with the reason; back after the new check |
+| S2, S3 | Hessian times 4; table changed by hand, alone and with a weight; table of another object | right; refused; stale |
+| `opal_estimates()` | small, random, at a bound, Opakapaka, on both engines: plain, with `cfg`, `max_distance`, a given `sdreport`, and its messages | identical to `dev` |
+| `opal_compare()`, `init_from()`, `opal_data_weights()` | the same eight fits | identical to `dev` but for the build times that `opal_compare()` shows (weights are refused for random effects, as on `dev`) |
+| Default fits | the same eight: estimates, objective, iterations, objective and gradient elsewhere, report, summary | identical to the last bit; nothing derived is stored |
+| `io_yft`, `opal_baseline` | inputs, objective, gradient and the operations of the tape | identical |
+| Fits saved by `dev` 925b6f48 | small, random, Opakapaka | read, updated, equal to the head's |
+
+**Breaks.** 8. Seven noticed: `format()` in the names, names not unique, no check of the length, key without the
+model, error of the check ignored, `skip.delta.method` out, table of another object. Not noticed: recruits by the step
+of the spawning instead of the settlement. The two are the same step in every model that runs today.
+
+**Tests.** The 42 files that touch this: 11,005 checks, no failure, each file the count of `study/suite-counts.csv`.
+The whole suite and `R CMD check` I did not run again.
+
+**Correct in the draft.** "A fit saved with an earlier development version reads and can be updated": not one from before
+#304. A file of a04317d4 reads, but `opal_update(outputs = )` stops ("this version makes other inputs of its
+configuration") and says how to make a new object. `dev` 925b6f48 does the same without this branch, so it is no fault here.
+Suggested: "A fit saved with `dev` since #304 ...; an older one has to be set up and fitted again, as on `dev`."
+NEWS and the rest of the draft are true.
+
+**N9 (nit).** The default table plus a row `numbers` with `by_partition = TRUE` is refused in a model with one partition,
+because "another row gives in total" the same. That row has `adreport = FALSE`, so it gives nothing. Compare only reported
+rows, or say "another row has in total". Setting `by_partition` in the row itself works.

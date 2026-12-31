@@ -1,0 +1,98 @@
+# #301 C3 (MCMC on the new engine): review B, design and breaking (2026-12-31)
+
+Fork branch `tmp-301-mcmc` at 91f34d61 against 4802247b. Report only: no code of opal changed, nothing pushed to its repositories.
+
+**Result: nothing blocking. Five points that should be fixed, four nits, three questions of design, three cuts.** The processes, the memory, TMB's settings and the check of draws held against everything tried.
+
+## How it was run
+
+R 4.6.2, SparseNUTS 1.0.2, StanEstimators 0.4.0, RTMB 2.0, callr 3.8.0, 4 cores, at most 3 processes side by side. The branch was installed into a library of its own; the main library has opal 0.2.0, so "another installed version" was the normal state. For `load_all()` the branch was loaded with `pkgload::load_all()` beside the installed 0.2.0. Every R process was started outside the repository root with `--no-init-file`. Models: the small ones of `helper-mcmc-v7.R` (`mcmc_config()`, `mcmc_models()`) and Opakapaka (`setup_legacy_config("opakapaka")`, 127 estimates) on both engines. For #303 the branch `tmp-303-outputs` (a2588be9) was merged into 91f34d61 in a scratch tree, the three conflicts resolved and the result installed into a third library.
+
+## 1. Processes and memory
+
+| Tried | Result |
+|---|---|
+| Installed branch, 2 chains in 2 processes | same means as in 1 process (7.0152, -0.0376) |
+| `load_all()`, 0.2.0 installed, `cores = 2`; also `chains = 1` with the default `cores` | `opal_mcmc_installed_opal`, before anything is sampled; the text is plain and its advice works |
+| `load_all()`, `cores = 1` | samples |
+| `.Rprofile` in the working folder that prints and sets options | same draws |
+| `.Rprofile` that sets `.libPaths()` to the library with 0.2.0 only | same draws: callr sets the library paths after the profile, so the profile cannot send a chain to another opal |
+| `.Rprofile` that stops | no draws; see S1 |
+| 400 MB vector in the calling function, then in the global environment | what each process is sent stays 9.3 MB; same draws |
+| One of 3 chain processes killed (`kill -9`, as the system does when memory runs out) | see S1 |
+| Interrupt (SIGINT) with 3 processes and with `cores = 1` | returns within 2.5 s; TMB's settings as before; no draws kept; see N2 |
+| `cores` above `chains` | `min(cores, chains)` processes |
+| `cores = NULL`, `NA`, `c(2, 2)` | see S3 |
+| TMB's settings changed by the user before (`trace.optimize = 1`, compression 0), with the user's own RTMB model with random effects in the session | identical after a fit, after Laplace sampling in the session, after a sampler that changes them and stops, and after an interrupt; the user's model gives the same value |
+| Laplace chains of Opakapaka with random recruitment deviations, 2 processes | largest process 506 MB (the worker: 517); parent 630 MB |
+
+Not caught, from reading only: opal installed again at the same path after it was loaded. The check compares paths, so the chains would run the newer code without a word. A stamp of the build compared in the process would close it; I did not try one.
+
+## Findings
+
+### Should fix
+
+**S1. When a chain's process fails, the user is told the wrong thing, late.** Both engines; the code that fails is in SparseNUTS and StanEstimators, but this change documents the parallel chains and can replace the text.
+* A `.Rprofile` that stops (`stop("boom in profile")` in the working folder, `opal_mcmc(fit, chains = 2, cores = 2)`): the warning is "MCMC failed; previous results retained: Failed to run parallel chains. Did you forget to specify all global objects needed to execute parallel chains? Inspect 'globals' or set cores=1". `opal_mcmc()` refuses `globals`, so the advice cannot be followed.
+* One of three processes killed after 10 s (3 chains of 60,000 iterations): the other two ran to their end, 4.5 minutes later, and then all draws were dropped with "MCMC failed; previous results retained: number of items to replace is not a multiple of replacement length". With #411 in mind this is the likely failure of a large model.
+* Proposed: when the sampler stops and `cores > 1`, opal's own warning with an id (say `mcmc_chains_failed`): a chain's R process did not start or ended early; the causes seen (memory, a `.Rprofile` in the working folder); that all draws of the run are lost; try `cores = 1`. Keeping the chains that finished needs a change upstream: an entry for `OPEN-ITEMS.md`.
+
+**S2. `opal_posterior()` on the new engine has no depletion, and its names and columns will not survive #303.** By default it gives `spawning_output` and `spawning_output_unfished`; 0.2.0's default has both depletions. A depletion cannot be worked out from the two summaries, and `opal_posterior(x, "static_depletion")` stops with "All requested quantities must be numeric model reports". After the merge with `tmp-303-outputs` there are two vocabularies (names of `opal_report()` here; `spawning_biomass`, `static_depletion`, `dynamic_depletion` in the `outputs` table) and two functions for the times: `.opal_report_times()` here gives `step`, `year`, `step_in_year`; `.opal_output_times()` of #303 gives `year`, `step`, `t`, the columns of R44.
+Prototype on the merged tree: `.opal_output_value(row, walk, inputs)` of #303 fed with the taped walk of this change gives the four default rows of `outputs` for 30 draws within 3.9e-16 of the plain walk. So the tape and the draw record need no change; only the interface does. Proposed: decide now whether the names of `opal_report()` stay an interface of `opal_posterior()`; if not, do not announce them in NEWS and the help, and at the merge take the rows of `outputs` (cut C1).
+
+**S3. `cores` is not checked on the new engine.** `opal_mcmc(fit, chains = 2, cores = NULL)`: "argument is of length zero"; `cores = NA`: "missing value where TRUE/FALSE needed"; `cores = c(2, 2)`: "the condition has length > 1". All from `.opal_check_installed()`. On 0.2.0's engine `cores = NULL` still means SparseNUTS's default. Three lines: one whole number of at least 1, or NULL read as `chains`.
+
+**S4. Counts written as `1e5` (both engines, there before this change).** `opal_mcmc(fit, num_samples = 1e5, ...)` fails after sampling with "Don't know how to transform an object of class 'numeric' to any supported draws format". `seed = 1e5` gives the same draws as `seed = 1`, without a word (compared with `identical()`). StanEstimators writes the number as "1e+05". `as.integer()` on `seed`, `num_samples`, `num_warmup`, `thin`, `chains` and `cores` in `.opal_sampler_args()` repairs both; the seed matters because it is silent.
+
+**S5. `opal_grid_mcmc()` does not say which scenario it is at.** A grid of two with the real sampler says twice "Starting MCMC sampling..." and twice "The mcmc check failed; results are retained.", never the name of a scenario. `opal_grid_draws()` then stops with "Every grid member requires a current passing posterior check." and names none either. Proposed: one message per member before it is sampled (name, k of n), and the name in the error.
+
+### Nits
+
+* **N1.** The help says that with `laplace = TRUE` the other metrics make SparseNUTS optimise first. With any finite bound SparseNUTS refuses them: `laplace = TRUE, metric = "diag"` and `"auto"` on `mcmc_config(random = TRUE)` both end in "Bounds are only allowed for 'unit' or 'stan' metrics". The paragraph describes a path that only a model without bounds can take (cut C2).
+* **N2.** After an interrupt the chains' processes are still running when `opal_mcmc()` has returned (3 seen); they end at the next garbage collection. One sentence in the help under "Parallel chains" would do.
+* **N3.** The error for an unknown quantity of `opal_posterior()` does not list the names that exist. A user of 0.2.0 who asks for `"spawning_biomass_y"` gets no hint.
+* **N4.** `.opal_draw_functions_v7()` says the tape gives "the same values but for rounding". Over 700 draws up to 2 SD units from the start (five models, Opakapaka among them) the largest relative difference of a reported value was 2.8e-6, no verdict of the check differed, and no NaN or Inf pattern differed. Good enough for the check; the comment could give the size.
+
+### Questions of design
+
+* **D1. Laplace draws always fail the check.** `opal_mcmc(laplace = TRUE, metric = "unit")` ends with "The mcmc check failed; results are retained. Biological posterior analysis requires complete joint draws", `summary()` says "failed", a grid has `mcmc_passes = FALSE`. The help says so, but "failed" for something that cannot be judged reads as an error of the user. A status of its own, or the convergence part of the check alone? For the project lead.
+* **D2. #406** (below): no repair in this change.
+* **D3.** The stamp for the installed opal (section 1), if a silent run with other code is thought worth closing.
+
+## 2. A user's way through
+
+Fit, sample (2 processes), check, `opal_posterior()`, `opal_derived()`, grid, draws of a grid were run on the small model and on Opakapaka. Plain and right: the error for another opal, the warning on bias adjustment (long, but its two lines can be copied), "Invalid report at retained draw 33: spawning_output", the refusal of draws of another model. Never-fitted objects sample from their start; `thin = 4` gives the right draw table. A draw that fails placed first does not make the check tape again for every draw (1 tape, 2 walks).
+What a beginner meets: S1, S2, S5, N3, D1. Nothing says how long the check or `opal_posterior()` will take, but at 12 ms a draw that is seconds. There is no plot of a posterior on the new engine yet (`plot_prior_posterior` #312, the others #311): the pull request text could say so. What is lost when it stops: every draw of the run, in each case tried (interrupt, a dead process, a failing profile); for a grid every member's, as the help says.
+
+## 3. What comes next: nothing has to be undone but S2
+
+* **#303.** The merge has the three conflicts of the notes and no other; each takes both sides (gate: `opal_posterior = "works"`; `opal_update()`: `.opal_update_check_v7(names(supplied), x)` and the line on `outputs`; ENGINE-SPEC: both paragraphs). On the merged tree `opal_update(x, outputs = )` keeps the draws (`identical()`), the target and the stored summary of the posterior, and `opal_attach_mcmc()` takes the draws again. Posterior of the rows of `outputs`: S2.
+* **#361.** The record holds b by settlement event and by initial age, not by estimate, so fewer estimates than steps change nothing in it. b by estimation mode needs `opal_mcmc()` to tape with the b of the mode and to store that; `.opal_draw_inputs()` already evaluates with the stored one. Draws without `bias_adjustment` cannot exist on the new engine before this change.
+* **#310, #311, #351.** `context$report(p, "numbers")` gives the state at the end for each draw, and `cap` and `largest_harvest_rate` come from the same walk; Laplace draws cannot be projected (D1). For R44 only the columns of S2 have to agree.
+* **#365, #406.** If opal later samples on its own unbounded scale, the stored draws stay on the engine's scale and `lp__` has the same Jacobian. Nothing stored changes.
+
+## 4. #406: how bad is the default call
+
+Opakapaka, 3 chains in 3 processes, 150 + 100 iterations, seed 11, one run each. All 127 estimates have two bounds, so every start is moved: log B0 from 8.41 to 21.995 (bounds 0 and 22), the q by up to a quarter of their range, the selectivity parameters likewise. The objective there is 27,142 against 1,832 at the fit, and finite with a finite gradient, on both engines.
+
+| | First iteration, log B0 | Tree depth 10, warm-up / sampling | Divergences | Largest Rhat | Smallest ESS | Mean, SD of log B0 | Time |
+|---|---|---|---|---|---|---|---|
+| new engine, as it is | 21.99, 22, 22 | 99 of 450 / 3 of 300 | 7 | 1.31 | 9 | 8.361, 0.068 | 79 s |
+| new engine, start given on the sampler's scale | 8.36, 8.43, 8.42 | 148 of 450 / 0 of 300 | 24 | 1.08 | 31 | 8.359, 0.069 | 78 s |
+| 0.2.0's engine, as it is | 21.99, 22, 22 | 42 of 450 / 0 of 300 | 28 | 1.12 | 21 | 8.381, 0.073 | 59 s |
+
+So on this model the chains are back within 150 iterations, the draws are the same, and the default 1,000 iterations of warm-up cover it on both engines. The long trajectories of the warm-up do not come from the start: they are as many with the start at the fit (scales, #365). It would be bad where the objective is not finite at the moved start (the sampler then refuses the start, and the user gets the text of S1), or where an estimate is above about 36 in size on the engine's scale, which puts the start on the bound to the last digit. I found no such model.
+
+A repair exists and is small: `init = qlogis((p - lower) / (upper - lower))`, which a user can already pass (the second row). I would **not** put it in now: it rests on how StanEstimators 0.4.0 reads starts, which looks like a fault there and would turn into a double transformation the day it is repaired; StanEstimators also tests the function at the values as given, so with the repair it is tested at the wrong point. If it is wanted later, then with a test that the first iteration is near the fit, so that a change upstream is noticed. The sentence in the help ("Use a long warm-up") is right.
+
+## 5. Simpler: three cuts
+
+* **C1.** `.opal_report_times()` (`R/opal-values-v7.R` 62 to 81) with its use in `R/opal-posterior.R` (97 to 102) and its test: #303 brings `.opal_output_times()` for the same job with the columns of R44. About 30 lines with the test; see S2.
+* **C2.** In `.opal_sampler_args()` the lines for Laplace sampling with other metrics (`R/opal-mcmc.R` 221 to 223), the paragraph of the help (114 to 116) and two expectations: unreachable with a bound (N1). In their place one error that names `metric = "unit"`, beside the one for "stan" that is already there.
+* **C3.** `opal_grid_mcmc()` has its own test for "nothing estimated" (`R/opal-sensitivity.R` 466 to 472, on `bounds` and `random`), and `opal_mcmc()` another (on the tape's `par`, `mcmc_nothing_estimated`). The grid could catch that class and say its message, so that there is one criterion.
+
+I looked for more in `.opal_laplace_run()` (the stand-in for `env`), `.opal_taped_values()` and `.opal_with_values()`, and the plain second pass of the check, and found nothing shorter that is as safe. The stand-in for `env` depends on which fields SparseNUTS 1.0.2 reads; the tests would notice a change there.
+
+## Not checked
+
+Windows. A full-length posterior. IO yellowfin. A project with renv (here no process starts, as the notes say). Another installed opal that has the new engine with other code, and a reinstall at the same path (reasoned from the path check only). The memory without the compression (the worker's number taken). Reviewer A's points (density, Jacobian, bias adjustment, same draws as `dev`), apart from tape against plain walk in N4. The numbers of section 4 are one seed each.

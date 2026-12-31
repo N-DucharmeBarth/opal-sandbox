@@ -113,3 +113,7 @@ All points of both reviewers are done:
 * For #361 (review B): `.opal_profile_estimate()` looks for names in `label` only; when one element stands for several years, look in
   `also` too.
 * 10 mistakes on purpose, all noticed.
+
+**Checks on 36caeebe:** whole suite 204 files, 54,000 passed, 0 failed, 44 skipped; extended 10 files, 3,097 passed; reference 336 passed, 0 failed
+or skipped; `R CMD check` 0 errors, 0 warnings, the 2 known notes. Default engine as at c8b95748, but for the row `length_grid_tails` of #437 in
+the configurations that `init_from()` returns.

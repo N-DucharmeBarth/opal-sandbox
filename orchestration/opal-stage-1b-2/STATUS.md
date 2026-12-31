@@ -331,3 +331,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): **merged: opal pull 439 (#303)**, `dev` = 0e9e676f, fork mirrored; opened: opal pull 440 (rename, 4baf5353), monitor watches; Gemini's review of #360/#435 started by the user (991d1649).
 * 2026-12-31 (UTC): **DECISION (user): the default prior on the uncentred catchability keeps SD 5, final** (`prs/302-catchability-unit/decisions.md`).
 * 2026-12-31 (UTC): study of the cost of the cap finished: the cause of the slower gradients with random effects; no cheaper exact form; stays.
+* 2026-12-31 (UTC): #302 built: 2e08abaf on `tmp-302-catchability-unit` (54,206 checks, 0 failures); review started.

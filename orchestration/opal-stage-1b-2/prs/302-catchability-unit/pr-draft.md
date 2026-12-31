@@ -9,7 +9,7 @@ opal 0.2.0 divides the predictions of an index by their mean before it multiplie
 
 With one estimated q for each index, the two give the same fit apart from the prior on q. They are different models when q is fixed, or shared by several indices: only the uncentred one then ties an index to the size of the stock.
 
-**Start values.** The uncentred q starts at the level of its index over the unfished vulnerable stock at the starting values, calculated by the new engine, with bounds of 0.001 to 10 times that. It is a number in `cfg$parameters`, like the start of B0. If B0, growth or selectivity is changed later, it stays; `opal_setup()` says when it is far off and gives the call that calculates it again.
+**Start values.** The uncentred q starts at the level of its index over the unfished vulnerable stock at the starting values, calculated by the new engine, with bounds of 0.001 to 1000 times that (the centred one has 10: too near for a stock that is down to a few percent of its unfished size, whose q is that much above the start). It is a number in `cfg$parameters`, like the start of B0. If B0, growth or selectivity is changed later, it stays; `opal_setup()` says when it is far off and gives the call that calculates it again.
 
 **Changing the unit.** `setting()` converts the rows: start, bounds and the centre of the prior, in both directions, with a message that shows old and new values. A value that you or a fit gave is converted so that the predictions at the starting values stay the same. A fixed q is refused, because the size of the stock at the starting values would decide it. A shared q is converted at the mean of its indices, and the message says that the model changes.
 
@@ -28,13 +28,14 @@ With one estimated q for each index, the two give the same fit apart from the pr
 
 ### Proposed, for the project lead
 
-1. The start uses the unfished stock, and is a number in the table (ENGINE-SPEC R38, CONFIG-SPEC 5.12).
-2. A configuration of format 2 always becomes `"centred"`. ENGINE-SPEC R41 would have converted those of the default preset, which moves their results through the prior.
+1. **A configuration of format 2 always becomes `"centred"`.** This differs from the text of the issue and of ENGINE-SPEC R41, which would have converted those of the default preset to `"uncentred"` at their starting values, and so have moved their results through the prior.
+2. The start uses the unfished stock, and is a number in the table (ENGINE-SPEC R38, CONFIG-SPEC 5.12); the upper bound is 1000 times the start.
 3. The default preset gets `"uncentred"` together with the new engine as the default engine, as `length_grid_tails`. It is one word (`.opal_preset_catchability_unit`).
 4. A fixed q is refused, and a shared one converted with a message.
-5. SD 5 for the default prior is final (decided 2026-12-22, subject to this test).
 
 This pull request changes no vignette. The later change of default moves the article `io-yft-new-interface`, which also explains the centred q in its text.
+
+Decided on 2026-12-31: the default prior on the uncentred q keeps its SD of 5.
 
 ### NEWS entry
 
@@ -53,22 +54,22 @@ This pull request changes no vignette. The later change of default moves the art
 - [x] No change to model output
 - [ ] Changes model output (described above)
 
-@@IDENTICAL@@
+On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, on both engines and under both presets, the objective, its gradient, all results and all messages are identical to the base to the last bit.
 
-@@PRIOR@@
+The default prior was tried on five models with 1 to 7 indices (penalised fits, no MCMC). With an SD of 5 it moves B0 by at most 0.36% (0.04 standard errors), also when the starting B0 is three times too high; with 1.5 by up to 4%. With the data of a swordfish model at 3% of their weight and such a start, SD 5 moves B0 by 1.7%, while SD 1.5 takes it to three times the estimate.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (@@CHECK@@)
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes and manual, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no output changed; one test of the format number is now 3)
 - [x] Backward compatibility considered, and any breaking change documented (format 2 is read, with a message)
 - [x] Roxygen documentation regenerated if signatures changed (no signature changed; help of `setting()`, `opal_config()`, `opal_config_parameters`, `form()`, `opal_catchability()`, `opal_estimates()` and `init_from()`)
 
 ## Tests
 
-@@SUITE@@
+Whole suite with `NOT_CRAN=true`: 54,206 checks in 205 files, 0 failures, 43 skipped. Extended tests of the 10 files concerned: 3,097 checks, 0 failures, 9 skipped (most need opal 0.2.1's own library, which is not installed here).
 
-`test-catchability-unit.R` compares starts, conversions, objectives and `opal_catchability()` with a small model worked out by hand in plain R. The advice in the messages is taken from their text and run. @@MUT@@
+`test-catchability-unit.R` compares starts, conversions, objectives and `opal_catchability()` with a small model worked out by hand in plain R. The advice in the messages is taken from their text and run. Of 55 mistakes made on purpose all are noticed; four were not at first, and the tests were extended for them.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

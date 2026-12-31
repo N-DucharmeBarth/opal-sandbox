@@ -353,3 +353,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): names frozen for Gemini at 93e6e44e (55,342 checks, 0 failures); prompt written.
 * 2026-12-31 (UTC): #411 built: eaeaf5bf on `tmp-411-memory-setting` (55,202 checks, 0 failures); review by the reviewer of the last part of #301.
 * 2026-12-31 (UTC): #361: review of part 1 in, nothing blocking; both parts become one pull request; part 2 in review.
+* 2026-12-31 (UTC): #361/#373: review of part 2 in, nothing blocking; rulings in triage.md, with the worker.

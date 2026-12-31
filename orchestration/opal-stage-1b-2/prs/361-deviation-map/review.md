@@ -67,7 +67,7 @@ The legacy differences do not depend on the weights, so they are not in the dens
 
 **Entry paths.** Verbs; direct edits (a wrong number of rows and a missing year are errors with good advice; a label shared by rows of which one is fixed too); legacy preset; `init_from()`; stored fits of the base (read, printed and named; fitting, profiles, MCMC and the report stop with advice that works when copied); the 0.2.0 engine (says which engine is needed). A `share` label on a recruitment and an initial deviation ties nothing, as CONFIG-SPEC says.
 
-**Mistakes on purpose**: 18, on copies of the head. Two were noticed by no test that I ran.
+**Mistakes on purpose**: 18, on copies of the head. Three were noticed by no test that I ran.
 
 | Mistake | Noticed by |
 |---|---|
@@ -76,11 +76,103 @@ The legacy differences do not depend on the weights, so they are not in the dens
 | `years =` gives steps; `step_in_year` accepted; step of a year held without a message; year named twice in `opal_compare()`; annual year not matched; 0.2.0 engine not named | `deviation-map`, 1 each |
 | rename not applied to `deviation_terms`; weight 0 simulated without a warning | `rdev-est`, 3; `engine-objective`, 1 |
 | **bound of a year: `years =` missing in the advice; "shared with" its own steps added** (`R/opal-estimates.R:523-532`) | **none** (`deviation-map`, `spec-301-estimates`, `spec-348-estimates`, `converged-at-bounds`); the text itself is right |
+| **`init_from()` from a year model to a year model: "not carried over" said of all its steps** (`R/init-from-names.R`, `.opal_years_for()`) | **none** (`deviation-map`) |
 
-The last mistake, `init_from()` naming a year's steps twice, was still running when this was sent.
 
 **Other branches.** With `tmp-360-min-age` one conflict in `R/opal-legacy.R`, two reasons side by side: keep both. With `tmp-302-catchability-unit` `R/init-from-names.R` (both functions have to run, one after the other) and `R/opal-gate.R`. Read, not run.
 
 **Numbers in the draft.** 11.427, the 0.32 for quarters (0.3206) and "None on the bundled models with the legacy preset" are right.
 
 **Not checked.** The whole suite and `R CMD check` (taken from `notes.md`); several settlements per step; real chains only once, short (600 iterations, 18 divergences on a model with little data), so not the posterior itself; plots, which the new engine does not have yet.
+
+# Part 2: bias adjustment, the three functions, `init_from()`
+
+**Verdict: the rule, the formula, MCMC with its own b, and both options of `init_from()` do what they say. No blocking finding, four should-fix, one of them that of part 1.**
+
+## Should fix
+
+**1. A weight above 0 and a prior on the deviations: b ignores the prior, without a word.** Verified.
+Random or sampled deviations, weight 1, `priors(cfg, "recruitment_deviation", prior = "normal", par1 = 0, par2 = 0.3)`, `sigma_r` 0.6. b is 1 (`.opal_deviation_bias_values()`; `opal_mcmc()` records 1).
+The variance of the two densities together is 0.072, so b has to be 0.2, and mean recruitment is 13% below the curve: the very number for which proposal 10 gives b = 0.25 at weight 0.
+R35 says "the rule is the same everywhere: `b sigma_r^2` is the variance that the density gives". It is not here. Three ways out: one formula for both, `b = 1 / (lambda count + (sigma_r / s)^2)`, which also covers weight 0; a message; or the refusal that penalised fits have.
+A prior mean other than 0 moves mean recruitment too (0.2: 22%), which may be what the user wants. It deserves a sentence in the help.
+
+**2. `init_from()` takes the b of a random fit into a penalised configuration.** Verified.
+A configuration adjusted by `opal_bias_adjust()` (B0 1,469) that starts from a Laplace fit loses its adjustment: b = 1 and B0 1,608 after the refit, 9% higher. From a Laplace fit with weight 0.25 it gets **b = 4** and B0 4,251, and `opal_setup()` says nothing, because its message asks for b = 1.
+"Values and adjustment belong together" holds when both estimate the deviations in the same way. b of a random fit is a rule of its mode, not a value that was worked out, so a penalised `cfg` should keep its own, with the message.
+Fix: take b only where the fit penalised the vector. A random `cfg` does not read the rows at all.
+*Question of design with it:* under `fixed = "keep"` a ramp that the user typed in is also replaced by the 1 of an unadjusted fit. The message says so ("mean 1, was 0.55"). I would leave a ramp alone when the fit has only 1s.
+
+**3. Weight 0 with a prior: `sigma_r` can stay estimated.** Verified.
+It then has no density to hold it: the fit runs to the lower bound (0.05), and b, worked out at 0.6, no longer fits. R35 says that `sigma_r` "should stay fixed"; nothing tells the user. A line in `.opal_setup_check_deviation_weight()`, or an error.
+Related: `simulate()` of such a model stops with "two densities do not say which one to draw from", but there is only one, the prior.
+
+**4. `opal_compare()`**: finding 1 of part 1 is the same here.
+
+## Nits
+
+6. Draft, "Penalised fits: none": a penalised deviation fixed at 0 that has b above 0 in the table (a direct edit, an imported ramp) has b = 0 now on the default preset. Setup says so; the draft should too.
+7. `opal_bias_adjust()` "gives 0" at weight 0 (proposal 6) is hardly ever reached: the last deviation has no data, so the Hessian is singular and the error only says "Check the fit". It could name the weight.
+8. Two printed calls cannot be copied: `priors(cfg, ..., prior = "none")` (the parameter is known: `"recruitment_deviation"`) and `parameter_values(cfg, "sigma_r", init = )`.
+9. `methot_taylor_ramp()$ramp$bias_years` is in step numbers beside tables in years (Opakapaka: -32.6 to 74.7 for 1949 on). At least say it in the help.
+10. Draft, table: 4,292 and 4,480 for Opakapaka are right (I get 4,292.4 and 4,480.5), but with the initial-age deviations random too. With random recruitment alone it is 4,378.7 and 4,494.1, +2.6%. NEWS says "with random deviations"; name both. `io_yft` was not run again.
+11. Setup prints "have a bias adjustment of 0" just before it refuses random deviations of weight 0.
+12. No test notices these: other parameters at a bound kept in the Hessian; the top of a ramp held at 1 when the variance is above 1; a deviation that a profile point holds at 0 adjusted as a fixed one; adjusted rows not marked as the user's (`origin`).
+
+## Checks, by the numbers of the brief
+
+**5. b.** *Linear case, my own code*, 20,000 data sets, three of twelve shared: mean multiplier 0.99 to 1.02 for weights 0.25, 1 and 4, counted once and three times. `1 - SE^2 / sigma_r^2` gives 0.85 to 1.74.
+*In a fit*: b is that of my own Hessian for own, yearly, weighted and legacy shared deviations (to 2e-4; 0.013 with the weight, a finite-difference Hessian).
+*Random and sampled*: 1; 1 / weight; 1/m under the legacy preset; 0 for one fixed at 0; its own for one fixed elsewhere. Simulated recruitment on the curve: means 0.94 to 1.04 per step, default preset.
+*Limit.* 58 data sets from my index-only model of five years, B0 estimated: estimated recruits 12% (1%) above the curve with the formula, 4% with b = 1. With B0 and catchability fixed at the truth: 1.000 (0.032). So it is not the code: B0 is hardly known there. R35 names 1 to 6%; a sentence that a short series with an unknown B0 can be worse would be fair.
+
+**6. MCMC.** The density that the sampler gets is that of my own model with the full b, to 1e-13 (legacy 1e-5); the chains start at the fit; `opal_posterior()` gives the median spawning output of my model with the full b, to 1e-13, also after save and read and after `opal_update(control = )`. `opal_grid_mcmc()` and a point of a profile sample and evaluate with b = 1. The object keeps the b of its fit.
+
+**7. The functions.** Opakapaka, both engines: B0 4,463.13271056 (values), 4,459.15347481 (ramp), 4,382.8343843953 with `sigma_r` 0.4634978943 (`"update"`). The `"ss3"` numbers of the draft I saw for one engine only.
+The configuration set up again gives identical engine inputs and the same B0 to 1e-7 or better in 4 adjusted and 2 tuned models (own, yearly, weighted, legacy shared deviations). For 3 more tuned ones (shared and initial deviations, `sigma_r` estimated before) I compared the inputs. `"update"` is that of the formula by hand; weight 4 gives twice the `sigma_r`.
+A deviation 0.1 below its free estimate at a bound: settled after 3 refits, b 0.822 (0.857 without the bound); 0.2.0's engine did not settle in 10.
+
+**8. `init_from()`.** Both options, both engines, fit and list: right values, message with both numbers and the other option. The examples of the help run and show 0.7 and 0.8. With `"replace"` the start has the objective of the fit. A year's b goes to its four steps. `fixed = "kep"`, `NULL` and `"rep"` are errors.
+Who relied on the old default: the article `dev/vignettes/io-yft-matches-0.2.0.qmd` and the recipe of `opal_tune_sigma_r()`, both changed. The recipe of `opal_bias_adjust()` does not need it. No script in `shared/`, `case-studies/` or `simulations/` calls it.
+
+**9. The *(proposed)* points.**
+
+| | |
+|---|---|
+| 1 Fixed deviation keeps its place | Yes. One value in one place; DESIGN 5.4 has to follow |
+| 2 Different `init` in one estimate: error | Yes. The message has a call that works |
+| 3 One table per block | Yes; `ramp` in years too (nit 9) |
+| 4 SE at a bound as if it were not there | Yes. It settles, and 0.2.0's rule does not |
+| 5 Legacy shared: `1/m - SE^2 / sigma_r^2` | Yes |
+| 6 Weight 0, penalised | Yes, with a better error (nit 7) |
+| 7 `init_from()` takes b from new fits | Only from a fit that penalised the deviations (finding 2) |
+| 8 Draws of another program keep the object's b | Yes, it is the density they come from |
+| 9 `"keep"` by default | Decided; built as decided |
+| 10 Weight 0 with a normal prior | Yes in itself, but then for every weight (finding 1), and with `sigma_r` fixed (finding 3) |
+
+**10. What users see.** NEWS and the setup message say that the ramp is not used. Neither the message nor the help of `opal_fit()` says what follows: B0 is higher than with the ramp. Half a sentence in the message would do.
+
+## Simpler: four cuts
+
+1. `.opal_deviation_weight()` and `.opal_bias_prior_variance()` (`R/bias-adjustment-v7.R:31-48`): the variance is what `.opal_object_bias(x, sampled = TRUE)` gives. Compared for estimated deviations, equal in 4 models (weights 1, 0.25, 0; legacy shared). `opal_tune_sigma_r()` needs its inverse. About 15 lines, and one rule in one place.
+2. With the formula of finding 1, `.opal_deviation_prior_sd()` serves every weight, and the branch `lambda != 0` in `.opal_deviation_bias_values()` goes.
+3. `r0`: 0 in every map (`R/engine-deviations.R:42`, `R/engine-walk.R:156, 160`). Out of the inputs until something fills it.
+4. The scale of #351 is more than a switch: some 60 lines (`R/engine-deviations.R:165-200`, `R/opal-mcmc.R:219-224, 275-279, 300-333`) that no user reaches. They are tested and right. They could wait in the branch of #351.
+
+## Mistakes on purpose: 16, 12 noticed
+
+| Mistake | Noticed by |
+|---|---|
+| weight of the prior left out of b; weight counts in b under the legacy preset; legacy penalised one fixed at 0 loses its ramp; weight 0 sampled without a check; b = 0 for a deviation with a prior | `bias-adjustment-v7`, 1, 1, 1, 1 and 5 tests |
+| count, or weight, left out of the formula; message on the legacy SD silent | `bias-adjustment-v7-fits`, 2, 1 and 1 |
+| a step without a deviation gets b = 1 | `engine-records`, 1 |
+| `"keep"` does nothing by name; default is `"replace"`; a fixed deviation takes the b of the fit | `compare-v7`, 2, 2 and 1 |
+| **the four of nit 12** | **none** of `bias-adjustment-v7`, `bias-adjustment-v7-fits` (and `profile-v7`, `profile-points-v7` for the profile point) |
+
+I ran the files named and a few others for each mistake, not the whole suite.
+
+## Other branches
+
+`tmp-301-parameter-names`: as in part 1. `tmp-360-min-age`: `R/opal-legacy.R` and the list of messages in `R/opal-setup.R`; keep the lists of this branch. `tmp-302-catchability-unit`: `R/init-from-names.R`, `R/opal-legacy.R`, `R/opal-setup.R`, `R/opal-gate.R`. There catchability is converted before the values are placed, and `"keep"` has to leave a fixed catchability alone while a converted one is compared with it: a test of the two together is needed. Read, not run.
+
+**Not checked.** The whole suite, `R CMD check` and the extended tests (from `notes.md`); `io_yft` as a Laplace fit; real chains with part 2; phases of random effects (#281); the sampling scale `"standard"` beyond its test.

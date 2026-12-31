@@ -209,7 +209,7 @@ only replaced there, naming the estimates of a 0.2.0 fit stops with "No paramete
 `upstream/dev` a04317d4 (#377, #427) is merged in; the merge had no conflicts. Everything below ran on the merge (a6efa46e),
 except where it says otherwise. efc3bc4b changes one thing after it, in `.opal_bins_v6()`, whose result only `opal_compare()` uses:
 a 0.2.0 data list without bin schemes (`io_yft`) pools predicted fish outside its range, which the table held as unknown, so a
-fit that cuts them off would have had a `delta` without a note. Run again on efc3bc4b: (still running; result follows)
+fit that cuts them off would have had a `delta` without a note. Run again on efc3bc4b: the 26 test files that use `opal_compare()` or `init_from()`, extended (7,247 passed, 0 failed, 0 skipped), and `R CMD check` (as below).
 
 * The four bundled models, one pass each at the starting values (no fit): legacy preset on both engines, `delta` without a
   note for all four. Against the default preset's setting `delta` is NA for the form of the constant, as before; besides that only the weight

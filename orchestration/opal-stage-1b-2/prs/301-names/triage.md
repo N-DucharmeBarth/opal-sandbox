@@ -84,3 +84,14 @@ Run again by me at 07e09f3d and as reported: B1 (both), B2, B3.1, B3.2 (`init_fr
 | Design 1 fraction of a step | Not now: another time within the step is not another observation, so it would need a note, not NA. `OPEN-ITEMS.md` |
 | Design 2 `label != engine_name` | Fix: `!is.na(parameter)` |
 | Design 3 several dispersions or `sigma_r` | `OPEN-ITEMS.md`, stage 11a |
+
+## Check after Gemini at efc3bc4b (2026-12-31 UTC)
+
+| Finding | Ruling |
+| --- | --- |
+| G1 `tails = "truncate"` and another grid of the model, or another length-weight: NA for the same data and rule | Fix as proposed: a difference only where the rules differ and one of the two fits cuts something off |
+| G2 `init_from_units` advises `opal_config()`, which has no such argument | Fix: `setting()`, and the call is run in a test |
+| B0 in biomass against B0 as spawning output compared without a word | Name it as left out, if it takes a line or two; else open items |
+| Units of length refused where everything is at age | Stays |
+| Cuts 2 to 5 (about 12 lines) | Yes. The first stays: the call has to be exact |
+| Draft: estimates in other units are left out | Add |

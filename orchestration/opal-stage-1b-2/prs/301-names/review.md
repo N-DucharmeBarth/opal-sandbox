@@ -169,3 +169,38 @@ Not checked: whole suite, extended tests, `R CMD check`, `wcpo_bet`; `opal_basel
 * **The note** is true and plain but for one gap: for `penalty` none of the listed kinds fits; add "rules" to "weights, sample sizes, SDs, priors, deviations or fixed inputs".
 * No false alarm in the checks of the last round (rows in another order, half years, data lists, both engines on Opakapaka, `opal_baseline`, `io_yft`). Swordfish between the engines has a note `prior`, rightly. `opal_compare()` on `io_yft` now 1.7 s (0.7 before), `opal_baseline` 5 s.
 * Tests: `compare-v7`, `names-v7`, `spec-379-init-from`, `object-v7`, `opal-compare`: 1,123 checks, 0 failures. Not run: whole suite, extended tests, `R CMD check`.
+
+# Check of the fixes after Gemini's review: efc3bc4b against 07e09f3d
+
+**Nothing blocking. Ready after G1 and G2 (both small).** Own inputs; what came from `dev` left out.
+
+## Should fix
+
+* **G1. False NA: two fits with the same data and the same `tails = "truncate"` have no `delta` when only the model decides whether fish are cut off.** `truncated` holds the outcome for this model, not the rule. (a) Same data and weights, model length bins to 100, 130 or 160 cm, all fitted: `delta` is NA for the second and third ("the observations, their distribution ... are not those of"), although all three use the likelihood of a fish in the sample's bins; 130 against 160 is compared. (b) Weight samples, default preset, another `length_weight` (a x 0.8): the heaviest fish no longer pass the last bin, so NA. Growth, length-weight and grid are what a comparison is for.
+  Proposal *(not tried)*: a difference only where the rules differ **and** one of the fits cuts something off. The rule is in `schemes[[ ]]$tails` and `lf_tails`/`wf_tails`; the legacy preset's finite weight grid is a rule of its own.
+* **G2. The advice of `init_from_units` cannot be followed.** "give `cfg` the units of the fit in opal_config()": `opal_config()` has no argument for units. `setting(cfg, "length_units", ...)` changes them. Same text in CONFIG-SPEC.
+
+## Nits
+
+* `opal_compare(parameters = TRUE)`: B0 in biomass (`t x 1000s`) against B0 as spawning output (no unit) is still compared and is then the "largest difference" (1.49), without a word. As ruled ("both have the unit"), but the same fault as B3.2; a unit in only one of the fits could count as another unit.
+* `init_from()` from age to length selectivity, both double normal: `a:peak` is named as "not carried over" and as "the fit has no value", without the quantity that would explain it.
+* `init_from()` stops for another `length_units` also where the model has no lengths (everything at age).
+* The draft does not say that `opal_compare(parameters = TRUE)` leaves out estimates in other units.
+
+## Cuts (counted, not tried)
+
+1. `.opal_init_bias_rows_text()`, 20 lines and its comment: the message by position (`.opal_init_kept_bias_message()`) says the same with one call, "add them first with parameter_values(cfg, "recruitment_deviation", estimate = FALSE)". With "and estimate them again" about 5 lines are enough: -15. The exact `index` is lost; it matters only where some deviations are fixed.
+2. `.opal_inform_objectives()`: two wordings, with and without `delta`. "The objective of 'b' cannot be compared with that of 'a'" and "a difference in the objective is not only a difference in fit" are true in both cases: -5.
+3. `.opal_init_inform_lost()`: the distribution of a fleet by one `match()` on type and fleet in both tables bound together, in place of `mapply()` over a list of tables: -4.
+4. Defaults of `named` and `to` in `.opal_init_by_name()` serve only the tests: -1, and one way less to call it.
+5. `.opal_print_rules()`: `gsub()` on the quantity in `.opal_form_label()` in place of `sub()` with `\r` and `strsplit()`: -2.
+
+## Confirmed
+
+* **Bins.** Length: 5 model grids (same, wider, finer, both, shifted), both rules, both presets, both engines: the same bins and the same `truncated`; `delta` within 1e-12 between the engines. Limits that cut nothing (10, 90, 0, 140) give none; a pooled end gives NA. Weight: bins of their own, the model's, uneven bins and bins off by 2e-7, both rules: the engines agree wherever 0.2.0 runs. Legacy against default is NA only where the legacy weight grid does cut fish off. Imports and data lists of Opakapaka, `opal_baseline` and `io_yft` (lists without schemes too): `delta` below 1e-10, no note.
+* **Units.** Imports, a data-list fit, an old stored 0.2.0 fit without units and a `cfg` without unit rows go in; mm, t and "n" are refused on both engines.
+* **B2** also with `n_cap`, `var_adjust` 1.3 and fractional counts; three fish moved is NA. **B4** quantity only where two quantities share the name (own table; the `richards` case itself read, not run). **B5** both engines. **B6** fleets reversed or only the second index left: 1.25 is carried; unnamed selectivity is said, and never for ordinary fits of four models. **S1** the printed calls run and restore what was estimated, also with two deviations fixed. **S2** only the fleet with an initial F of 0.012 is named, not those with 1e-8. **S3** eight combinations of weights 0 and 1. **S4, S5** as ruled.
+* **Unchanged:** 92 outputs (estimates with SEs, weights, start values by position and by name, comparisons) of ten models, both engines where they run, are identical to 07e09f3d to the last bit; 4 messages lost "See opal_compare(...)", as meant.
+* Draft and NEWS are true, except as above.
+
+Tests: `compare-v7`, `names-v7`, `spec-301-order`, `spec-379-init-from`: 905 checks, 0 failures. Not run: whole suite, extended tests, `R CMD check`, `wcpo_bet`.

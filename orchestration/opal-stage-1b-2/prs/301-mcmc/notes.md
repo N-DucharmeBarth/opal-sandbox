@@ -120,7 +120,8 @@ Merged: 36caeebe (was in already), e74f125d, a2588be9. Conflicts in the gate, `o
 | B S3, S4 | `.opal_snuts_counts()`, error `mcmc_argument`, both engines. A sampler of the user gets the numbers as given |
 | B S5 | `grid_mcmc_scenario`; the error of `opal_grid_draws()` names the member |
 | A2, B N1 | Error `mcmc_laplace_metric` before sampling. Without bounds and with `skip_optimization = FALSE` the other metrics work as before |
-| A1 | Error `mcmc_one_bound`, both engines. Not when `init` gives values: these are on the sampler's scale and work |
+| A1 and F1 of the second look | No refusal (the error `mcmc_one_bound` of fe397bf9 is gone): a parameter near 0 samples correctly. When a run fails and a sampled parameter has a bound on one side only, the warning names it and the way out, both engines. Starts given with `init` do not always help: StanEstimators also evaluates the model at these values as they are |
+| F1, grids | An error in a member is a warning (`grid_mcmc_failed`) once an earlier member was sampled, so its draws are kept; before that it stops, as for a wrong argument |
 | A3 | A test for each of the five |
 | A4 | Number of failing draws and the first reason in the warning |
 | A5 | 0.2.0's engine refuses draws of the new one; help of `opal_as_tmbfit()` |

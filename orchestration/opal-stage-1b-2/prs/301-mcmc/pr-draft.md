@@ -23,7 +23,7 @@ opal_derived(opal_posterior(x), "posterior")$reports
 
 * `opal_mcmc(x, laplace = TRUE, metric = "unit")`, the call in the help, kept no draws. It does now, without optimising first. Other metrics are refused before sampling, unless the model has no bounds and `skip_optimization = FALSE` is given.
 * No warning about weights (lambdas) for a prior on something that is not estimated (#410).
-* A bound on one side only is refused before sampling, with the names of the parameters. Before, the chains failed with an unclear text (#406 has the cause).
+* When a run fails and a sampled parameter has a bound on one side only, the warning names it and says what to do (#406 has the cause).
 * When the process of a chain fails, a warning says so, names the known causes and advises `cores = 1`.
 * `num_samples = 1e5` and `seed = 1e5` work. The first failed after sampling, and the second was read as 1.
 * A failed check says how many draws fail and why. Draws without random effects (`laplace = TRUE`) are checked for convergence only, and the text says so.
@@ -42,7 +42,6 @@ Go under `# opal 0.2.9002 (development version)`:
 > - MCMC works on models of the new engine (`opal_setup(engine = "event_walk")`): `opal_mcmc()`, `opal_attach_mcmc()`, `opal_check(scope = "mcmc")`, `opal_posterior()`, `opal_grid_mcmc()` and `opal_grid_draws()`. Tables of draws also have the names of `opal_estimates()`, and `opal_posterior()` summarises the rows of the table `outputs` (#301).
 > - `opal_mcmc(laplace = TRUE, metric = "unit")` keeps its draws. Before, it always failed with SparseNUTS 1.0.2 (#301).
 > - `opal_mcmc()` reads `seed = 1e5` and `num_samples = 1e5` as written. The seed was read as 1, without a message, so the draws of such a seed change; the number of samples made it fail (#301).
-> - `opal_mcmc()` stops before sampling, and says what to do, when a parameter has a bound on one side only. It failed before with an unclear message (#301).
 > - `opal_mcmc()` no longer warns about weights (lambdas) when only the prior of a parameter that is not estimated has one, such as the dispersion of a fleet without compositions (#410).
 
 ## Numerical impact
@@ -55,7 +54,6 @@ Go under `# opal 0.2.9002 (development version)`:
 * The check reads each draw from a tape. A draw that fails there is judged again in plain numbers, so a posterior with many failing draws is checked slowly.
 * With bounds the chains still start away from the fit and need a long warm-up (#406, not part of this).
 * `opal_posterior()` now has `quantities = NULL`. On 0.2.0's engine that means the same three quantities as before.
-* A bound on one side now stops `opal_mcmc()` with an error where it was a warning that sampling failed.
 * Plots of a posterior do not work on the new engine yet (#311, #312).
 * An interrupted `opal_grid_mcmc()` loses its draws. The help says so.
 

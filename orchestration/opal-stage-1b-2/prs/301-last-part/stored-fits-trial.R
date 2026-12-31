@@ -22,7 +22,7 @@ for (f in files) for (o in { l <- objects(readRDS(f)); Map(function(x, n) list(x
   text <- tryCatch({
     pars <- x$fit$parameters
     dt <- if (is.null(x$data$dt)) if (isTRUE(x$data$n_year > 130)) 0.25 else 1 else x$data$dt
-    cfg <- quiet(opal_from_legacy(x$data, list(first_year = 1900, dt = dt), pars, x$map,
+    cfg <- quiet(opal_from_legacy(x$data, list(first_year = 1900, dt = dt), pars, x$map, bounds = x$bounds,
                                   random = if (is.null(x$random)) character() else x$random))
     new <- quiet(opal_rtmb(opal_obj(opal_setup(cfg, engine = "event_walk"))))
     value <- as.numeric(new$fn(new$par)); stored <- x$fit$opt$objective

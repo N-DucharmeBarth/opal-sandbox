@@ -1,3 +1,5 @@
+> Replaced by `../301-profiles-grid-mcmc/pr-draft.md`: profiles, grid and MCMC are one pull request.
+
 # Profiles, jitter and several starts on the new engine (part of #301)
 
 ## What this changes

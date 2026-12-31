@@ -1,0 +1,22 @@
+# Profiles, grid and MCMC as one pull request: notes
+
+The three were built and reviewed apart (`../301-starts-profile/`, `../301-grid/`, `../301-mcmc/`, each with notes, reviews and rulings) and are merged on `tmp-301-mcmc`.
+
+## Gemini's reviews of the three (rulings at the end of each `triage.md`)
+
+All rulings are done, each with a test, but one part:
+
+* **MCMC 9, second half, not followed.** It proposes `labels$position` in `.opal_tempered_terms()`. That column numbers the estimates, `priors$position` the elements of the vector. With a fixed or shared deviation the warning would name another year. A test has that case now.
+
+Choices made where the ruling left room, all *(proposed)*:
+
+| Point | Choice |
+|---|---|
+| MCMC 4 | `cores` without a value: `chains`, at most 4, as many as before |
+| MCMC 5 | New error `mcmc_laplace_effects`, both engines. With the default metric a model without random effects ran before as if `laplace` were `FALSE`; it stops now |
+| MCMC design 1 | Within 1% of the two tolerances of the check |
+| Profile B1 | A value given as the printed bound appears in the results as the bound itself, for example 350.123456 for 350.12 |
+| Grid 3, 12 | In the key no control is the default control, and `verbose` is left out. Nothing else in the keys changes |
+| Grid 4 | Checked before the first scenario on the new engine only; on 0.2.0's a wrong argument is still the error of each row |
+
+New files of tests, to stay below 60 s each: `test-profile-points-v7.R`, `test-mcmc-laplace-v7.R`, `helper-profile-v7.R`.

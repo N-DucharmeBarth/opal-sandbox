@@ -1,3 +1,5 @@
+> Replaced by `../301-profiles-grid-mcmc/pr-draft.md`: profiles, grid and MCMC are one pull request.
+
 # `opal_grid()` on the new engine (part of #301)
 
 ## What this changes

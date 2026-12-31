@@ -70,8 +70,9 @@ Both are set up as penalised fits, so only a user who makes the deviations rando
 ## What could go wrong
 
 - A script that takes fixed values over with `init_from()` gets those of its configuration now. The message says so
-  and gives the call. No vignette and no script of the case studies uses `init_from()`. The recipe in the help of
-  `opal_tune_sigma_r()` has the new option.
+  and gives the call. The developer article `dev/vignettes/io-yft-matches-0.2.0.qmd` and the recipe in the help of
+  `opal_tune_sigma_r()` need the fixed values of the fit and have the new option. No other vignette and no script of the
+  case studies uses `init_from()`.
 - The formula takes the true deviations to be shared as in the fit. When four quarters share one deviation but are
   independent in truth, B0 comes out about 9% too high. The help says so.
 - A penalised fit and the MCMC run that starts from it are two models when the fit has a ramp. The message says so.

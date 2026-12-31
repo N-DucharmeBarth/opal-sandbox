@@ -43,7 +43,7 @@ None: nothing changes for users.
   | 436 gaps in set-up (#427) | 1.087 |
   | this branch's base | 1.091 |
 
-  Merge this one before the pull request on the import, which adds 0.8 points.
+  Merge this one before the pull request on the import, which adds 1.6%: against the old row it would be over the limit.
 
 No vignette changes.
 

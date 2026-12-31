@@ -160,3 +160,6 @@ Checks after the review, heads `301-benchmarks` d60d0906 and `301-import` d80676
   0 warnings, the same 2 notes.
 * 21 new mistakes on purpose (4 benchmarks, 17 import): 20 noticed at once, the last one after a test was added.
 * Hosted, equal code with the three cases: passes ([53028550196](https://github.com/N-DucharmeBarth/opal/actions/runs/53028550196)).
+* Hosted memory job on both merged, against the new rows: passes ([53031797249](https://github.com/N-DucharmeBarth/opal/actions/runs/53031797249)).
+  `opaka_setup` allocates 1.6% more with the import branch. Against the old row that is 1.11, over the limit of 1.10: the benchmarks
+  pull request has to be merged first.

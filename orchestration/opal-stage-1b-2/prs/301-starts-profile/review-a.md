@@ -122,3 +122,71 @@ Noticed: `pinned` not in the identity; one member of a shared element; wrong pla
 * Opakapaka with random deviations: the two fits agree (1878.667666; the new engine's ended with code 1, 0.2.0's with 0), the profile was stopped after 280 s without a result.
 * Growth, natural mortality and initial deviations as profiled parameters; more than one season; partitions.
 * The whole suite, `R CMD check` and the article pages. I ran `test-opal-gate.R` (406) and `test-object-v7.R` (278) without environment variables: no failure, nothing skipped.
+
+---
+
+# Check of the fixes: def182a8 (dev 925b6f48 merged; what came from dev is left out)
+
+**Result: A1 to A5 are fixed, the values held are the values given, 0.2.0's engine is unchanged. New: 1 should fix, 6 nits.** All verified by running, unless a line says otherwise.
+
+## Should fix
+
+**F1. An estimate at its bound, copied from the printed table, is refused, with a bound that contradicts itself.** `R/opal-sensitivity.R`, `.opal_profile_values()`.
+In a fit with `b:descending_width` at its lower bound, R prints 6.885138e-01 with its 7 digits. `opal_profile(f, "b:descending_width", 0.6885138)` stops:
+"the values of 'b:descending_width' must be from 0.68851 to 755.05 cm, its bounds; 0.6885138 is outside."
+The bound in the message is refused too: 0.68851 "is outside". For `b:plateau_fraction` 0.00091105 is refused in the same way. The tolerance is 1e-9 on the engine's scale, less than the rounding of anything printed.
+Fix: take a value as the bound when it equals the bound to about 5 significant digits in the unit. Or print bounds rounded inwards, so that what the message gives is accepted.
+
+## Nits
+
+* **F2.** A shared estimate is held under two names: after `opal_profile(g, "recruitment_deviation[2004]", 0.1)`, which shares with 2002, the axis says `[2004]` and `summary()` says "recruitment_deviation[2002] = 0.1". Say the name that was given, or that it is shared.
+* **F3.** Six readers of a stored point do not give the sentence on `opal_derived()`: `opal_compare()` ("`fit_2` is not an opal_obj"), `init_from()` ("invalid argument type"), `opal_data_weights()`, `check_estimability()`, `get_bounds()`, and `summary()`, which prints R's table of the list.
+* **F4.** In the list of rules of `opal_compare()` the separator between fits is also the one between held estimates: "recruitment_deviation[2004] = 0.1 (pt); recruitment_deviation[2004] = 0.1; B0 = 650 (q2)".
+* **F5.** An engine name of something that is fixed or random is not translated: `"log_h"` with steepness fixed, `"rdev_est"` with random deviations. The error lists other estimates; for the readable names it says what is wrong.
+* **F6.** `"recruitment_deviation"` without a year is answered by a list that starts with B0. The names that begin with what was typed would help more.
+* **F7.** `profile_below_fit` says "at 800" without the name and the unit.
+
+## The findings of the first review
+
+| Finding | Checked | One step beside it |
+|---|---|---|
+| A1 | stops before the first point, with the text for a fit | - |
+| A2 | names in the table, the record, print and plot; F2 | an element fixed before the profiled one, a shared one |
+| A3 | `opal_check()` passes, as the table says; `opal_compare(parameters = TRUE)` works with the point first, second or alone | the checked point saved and rebuilt |
+| A4 | points of a file with the former names are whole and give their objective (1e-15) | two profiles in one object; a profile of a point |
+| A5 | the draft is right | - |
+| N1 | print and sentence are there; F3 | 22 readers tried |
+| N2 to N5 | done | a point of a point: "B0" and the deviation held before are refused |
+
+`opal_attach_fit(point, point$fit$opt)` of a point with nothing free was possible at 81f33004 and is now the error "nothing to estimate". I see no use that needs it.
+
+## Names and units
+
+For each estimate the value held in the point was compared with a formula written by hand and with the value that the engine's inputs get when the same number is put in `cfg$parameters$init`. All agree to 1e-9, `pinned$at` and the table say the number given, and one estimate fewer is free.
+
+| Model | What it adds |
+|---|---|
+| Steps of half a year, cessation growth, double normal | `growth_k`, `growth_rmax`, `growth_k_cessation` per year, `growth_t50` in years, `growth_L0`, `growth_L2`, steepness, theta, peak, plateau, both widths |
+| Steps of a quarter | `growth_k`; deviations by step |
+| Partitions by sex and morph | `a_female:l50`, `base_male:growth_k`, `base_small:growth_cv_1`, `initial_f` per year; `b:a50` and `b:a95_minus_a50` in years |
+| Versions over time | `cpue_2003:catchability`, `a_2004:l50` |
+| Shared initial deviations (5 rows), shared recruitment deviations with the first fixed | all rows held |
+
+Partitions and versions were checked at the start values, with the stage checks of setup switched off, as the tests do.
+
+**Against 0.2.0's engine,** with values in units on the new one and engine values made by hand on the old: B0, steepness, a shared deviation, q, l50, width, peak, plateau and ascending width. The objectives differ by at most 8e-10. An `l50` held at 30 cm gives the objective of a fit in which the configuration fixes it at 30 (6e-14).
+
+**Refused before the first point, each with its own text:** 0, negative, infinite, NA, repeated, text, logical, outside the bounds; `element` by name and by place; NA, two names, a number as name. An integer works.
+
+## 0.2.0's engine
+
+The same script on ec643924 and on def182a8 (Opakapaka): `opal_profile()` for `log_B0` and an element of `par_sel`, tables, components, estimates of the points, axis, `opal_jitter()`, and the texts of six errors. `identical()` is TRUE.
+
+## Tests
+
+20 mistakes made on purpose, among them the five that were not noticed before: all noticed. They are in the conversion (`dt`, unit, value, clamp to the bound, tolerance), names, shared rows, the number of the estimate, A1, A3, A4, the stored `configuration`, `opal_multistart()` and `profile_below_fit`.
+Without a mistake all pass: `test-profile-v7.R` 352, `test-spec-301-phases-profile.R` 65, `test-spec-301-starts.R` 14, and eleven touched or related files (gate, object, names, compare, multistart, assessment-tools, opal-object, start and jitter, opal-compare, rdev-est, converged-at-bounds) with 2,428 expectations and one skip.
+
+## Not checked
+
+The whole suite, `R CMD check`, the large bundled models, a full profile with partitions or versions, the claim on `newton_steps = 5` for `opal_baseline`, and the paragraphs in CONFIG-SPEC and ENGINE-SPEC beyond the messages I saw.

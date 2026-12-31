@@ -58,7 +58,7 @@ No vignette changes.
 
 ## Tests
 
-(Counts of the last commit follow.)
+The whole suite with `NOT_CRAN=true`: 204 files, 53,722 expectations passed, none failed, 44 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of ten files that this change touches or affects, and the comparison with opal 0.2.1, were run too: none failed or skipped.
 
 New: `test-grid-v7.R` (about 20 s): a grid against 0.2.0's engine, settings and phases, refused and failing scenarios, models without estimates, checkpoints, messages, and a directory that takes no file. The specification tests on grids (`test-spec-301-grid.R`) are added and pass. Of 32 mistakes made on purpose, 29 were noticed at first and 3 after additions to the tests.
 

@@ -57,3 +57,6 @@ The last commit only adds the refusal of a point; run on it: `test-grid-v7.R`, `
 * A nit N6 (`opal_compare(parameters = TRUE)` with a model without estimates) is fixed in C1.
 * C3: `opal_grid_mcmc()` has no checkpoints; `settings$directory` is there to use (ruling: C3 decides).
 * 14 mistakes on purpose, 12 noticed at first, 2 after additions (the key of the file; every message held back in a fit).
+
+**Checks on e74f125d:** whole suite 204 files, 53,722 passed, 0 failed, 44 skipped; extended 10 files, 3,100 passed; reference 336 passed, 0 failed
+or skipped; `R CMD check` 0 errors, 0 warnings, the 2 known notes. Default engine as at c8b95748, but for the row `length_grid_tails` of #437.

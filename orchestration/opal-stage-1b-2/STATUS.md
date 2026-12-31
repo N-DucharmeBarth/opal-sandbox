@@ -301,3 +301,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 C3: review A's check: one ruling of mine was too strict (bound on one side), changed; waiting for B.
 * 2026-12-31 (UTC): #301 C3: review B's check: the merged whole holds; one fix (stored results of a fit lost after sampling); then last suite and Gemini.
 * 2026-12-31 (UTC): #301 C3 frozen for Gemini at ea1e15b6 (54,900 checks, 0 failures); last changes read by me; prompt written.
+* 2026-12-31 (UTC): Gemini's review of the rename in; rulings in triage.md, with the worker.

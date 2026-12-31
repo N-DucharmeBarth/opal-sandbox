@@ -133,3 +133,4 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * `_test-times.csv`, newest rows: opal pull 438's run 52913573961 (artifact 18310344897) and pull 437's run 52913167661 (18312590504); they replace the lists above.
 * #310, from Gemini's review of #303: the records of a walk over a part of the events leave earlier places NULL (`spawning_output`, `vulnerable`, `recruits`), where the matrices have NA. Settle when projections read them.
 * #306: article `assessment-tools` (`opal_profile(assessment, "log_B0", ...)`): readable names when it moves to the new engine (decided 2026-12-31).
+* `opal_baseline`: its own fit fails the check `harvest_penalty` (1e-4 to 3e-4 against 1e-10), on both engines, so nearly all points of a profile do too (#301 C1). Is the limit right for a model that touches the harvest cap a little? With #351 (scale of the penalty).

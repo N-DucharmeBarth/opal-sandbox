@@ -344,3 +344,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 last part: benchmarks ready (d60d0906), to be opened after profiles, grid and MCMC are merged; import: two small fixes, then Gemini.
 * 2026-12-31 (UTC): **DECISION (user): hyperstability relative to the unfished stock under `"uncentred"`, provided that the estimated results do not change** (`prs/302-catchability-unit/decisions.md`).
 * 2026-12-31 (UTC): #301 import frozen for Gemini at 67ff9d03, prompt written; benchmarks on `301-benchmarks` (d60d0906), key 301k, after 301c is merged. Asked the user: compression always on with a setting to switch it off (recommended).
+* 2026-12-31 (UTC): **DECISION (user): with random effects the new engine always compresses the Hessian (saves memory), with a setting to switch it off** (`prs/411-memory-setting/brief.md`).

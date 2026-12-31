@@ -70,9 +70,17 @@ No vignette changes.
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true`: 212 files, 54,874 expectations passed, none failed, 42 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of nine files that this change can affect were run too (2,434 expectations, none failed). One of them compares the posterior of Opakapaka with that of 0.2.0's engine: same means and SDs within Monte Carlo error.
+The whole suite with `NOT_CRAN=true`: 213 files, 54,900 expectations passed, none failed, 42 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of nine files that this change can affect were run too (2,440 expectations, none failed). One of them compares the posterior of Opakapaka with that of 0.2.0's engine: same means and SDs within Monte Carlo error.
 
-New: `test-mcmc-v7.R` (43 s): the objective and bounds that the sampler gets, a posterior cut by a bound against an integration, the same first iterations as 0.2.0's engine, Laplace sampling, weights, what is refused. `test-mcmc-draws-v7.R` (42 s): every draw of the check against the numeric pass, names, bias adjustment, draws of other models, grids, and summaries against the model by hand and the outputs of a fit. `test-mcmc-processes-v7.R` (30 s): chains in processes of their own. The specification tests with posteriors worked out by hand (`test-spec-301-mcmc.R`) are added and pass. Of 35 mistakes made on purpose, all are noticed; two of them, and five that a reviewer made, only after additions to the tests.
+New, with times beside other work:
+
+* `test-mcmc-v7.R` (48 s): the objective and bounds that the sampler gets, a posterior cut by a bound against an integration, the same first iterations as 0.2.0's engine, Laplace sampling, weights, bounds on one side, what is refused.
+* `test-mcmc-draws-v7.R` (21 s): every draw of the check against the numeric pass, names, bias adjustment, draws of other models, summaries against the model by hand and the outputs of a fit.
+* `test-mcmc-grid-v7.R` (56 to 64 s): grids, and draws beside a stored profile and outputs.
+* `test-mcmc-processes-v7.R` (24 s): chains in processes of their own.
+* `test-spec-301-mcmc.R` (47 s): the specification tests, with posteriors worked out by hand.
+
+Of 39 mistakes made on purpose all are noticed; some, among them five that a reviewer made, only after additions to the tests.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

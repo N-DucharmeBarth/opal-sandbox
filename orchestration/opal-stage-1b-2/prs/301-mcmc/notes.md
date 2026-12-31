@@ -140,3 +140,5 @@ Merged: 36caeebe (was in already), e74f125d, a2588be9. Conflicts in the gate, `o
 **Verified at fe397bf9:** whole suite 212 files, 54,874 passed, 0 failed, 42 skipped; extended tests of nine files (the eight above and `test-mcmc-v7.R`) 2,434 passed, 0 failed; `R CMD check` without vignettes and tests: the same 2 notes; 11 further mistakes on purpose, all noticed, among them review A's five.
 
 **After reviewer B's second look:** W1, sampling and attaching keep the records of `derived` whose scope is "fit", on both engines and in grids; `.opal_draw_outputs()` gives keys and the matrix of draws by values (for #311); SparseNUTS's text on `globals` is left out; the largest number is in the text of `mcmc_argument`.
+
+**Verified at ea1e15b6 (frozen for Gemini):** whole suite 213 files, 54,900 passed, 0 failed, 42 skipped; extended tests of nine files 2,440 passed, 0 failed; `R CMD check` without vignettes and tests: the same 2 notes; 4 further mistakes on purpose, all noticed (39 in all).

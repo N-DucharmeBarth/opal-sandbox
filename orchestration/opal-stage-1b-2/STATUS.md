@@ -283,3 +283,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 C2: review B in, nothing blocking. C3 (MCMC): trial done by the worker of C1 and C2, whose session is nearly full (87%); a new session builds it (`prs/301-mcmc/brief.md`). Found: `opal_mcmc(laplace = TRUE)` keeps no draws on today's engine either.
 * 2026-12-31 (UTC): #301 C2: review A in too, nothing blocking; rulings in triage.md, with the worker.
 * 2026-12-31 (UTC): #301 C3: design agreed (session_01DnfY2HpcoiHBws3qZUnSRk): draws keep their bias adjustment, compression around each evaluation, parallel chains stop when the installed opal is another one, `laplace = TRUE` repaired on both engines.
+* 2026-12-31 (UTC): #303 after Gemini: a2588be9 (dev merged; 53,802 checks, 0 failures); reviewer's last look, then the pull request.

@@ -35,8 +35,8 @@ the number of iterations of an Opakapaka fit and of a small fit with random devi
 ## Checklist
 
 - [ ] `devtools::check()` passes locally (run without tests and vignettes: no error or warning, 2 notes,
-      neither from this change; the test suite was run separately, file by file: 198 files, 52,672
-      checks, no failure, 40 skipped)
+      neither from this change; the test suite was run separately, file by file: 203 files, 53,802
+      checks, no failure, 43 skipped)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed
@@ -68,3 +68,7 @@ the number of iterations of an Opakapaka fit and of a small fit with random devi
 
 Vignettes: none shows the new engine yet. The one on uncertainty should show `opal_update(fit, outputs = )`
 when the new engine becomes the default.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2Jg6s1zext4JSbg9RQ

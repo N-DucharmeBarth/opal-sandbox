@@ -75,18 +75,43 @@ Whole suite once on d2559143 (`NOT_CRAN=true`, one process per file): 198 files,
 38 warnings; by file in `study/suite-counts.csv`. `R CMD check` without tests and vignettes on d2559143: the same 2 notes. These replace
 the counts above. The extended tests were not run again: the engine's files did not change after them.
 
+## After Gemini's review (2026-12-31)
+
+**The fault it found (B1).** Two rows of `outputs` with one name overwrote each other in `ADREPORT()`, and the standard
+errors of what followed landed on other rows. Names were made with `format()`, so ages that differ beyond 7 digits, or
+less with `options(digits = )`, were enough. Now names do not depend on options, no two rows share one, and a number of
+standard errors other than that of the rows gives none, with a message.
+
+The other rulings: the kept Hessian is keyed by the engine's code and the stored identity of model and fit (no second
+hash of the tables: the identity is there already); no standard errors after a check that ended in an error, and a message when
+all are NaN; total and by partition together refused with one partition, and `"all"` refused as the name of one of several;
+`opal_derived()` finds a table of another object; one message for a row of stage 3; a `data.table` is stored as a data frame;
+help on the unit; NA for depletion of a partition that does not spawn; recruits by the step in which they
+enter, 0 where none do; column `units`; `opal_estimates()` leaves out the reported quantities. `opal_update(outputs = )` checks
+only the new table: 0.04 s on `io_yft`, 0.9 s by the review before.
+
+`dev` 925b6f48 is merged. Messages name parameters by the configuration, `B0 (log_B0)`, and the text on the distance is one
+function for both. **Not cut:** `opal_estimates()` still calculates `held` and `distance` itself. The 0.2.0 engine and an
+`sdreport` that the user gives need that code, so reading the record too would add lines; it can go with #309.
+
+Twelve more mistakes on purpose. Eleven noticed at once; ages rounded in the names was not, because unique
+names already keep the values right, and got a test of its own.
+
+The whole suite on 4c9fc8d7 had 8 failures in `test-opal-setup.R` and `test-opal-setup-fuzz.R`: the rule on a partition named
+`"all"` also fired when the one default partition was listed twice. Fixed in the code; the tests are unchanged.
+
+Whole suite once on a2588be9 (`NOT_CRAN=true`, one process per file): 203 files, 53,802 checks, no failure, 43 skipped,
+45 warnings; by file in `study/suite-counts.csv`. Extended tests of the three engine files: no failure. `R CMD check` without tests and
+vignettes: the same 2 notes. These replace all counts above. The comparison with `dev` 925b6f48 (objective, gradient, inputs and two
+fits, the same to the last bit) was on 4c9fc8d7; since then only the rule on the name of a partition changed.
+
 ## For the merges
 
-* `304-length-grid-tails` conflicts in `dev/ENGINE-SPEC.md` and `test-opal-setup-catalogue.R` (both add
-  lines at one place). `tmp-301-names` merges without a conflict.
-* After `tmp-301-names`: `.opal_estimates_sdreport()` already uses the kept Hessian; test `opal_estimates()` on it. Messages
-  about bounds name the engine's parameters (`log_B0`); use the labels of that branch then.
-* `rdev_y` to `rdev_est`: only the tests name it here.
-* Part C: `opal_multistart()` and `opal_jitter()` call `opal_fit()`, which would calculate the outputs of
-  every start. They should not.
+* `tmp-301-rdev-est`: only the tests name `rdev_y` here (`helper-outputs-v7.R`, both test files).
+* `tmp-301-starts-profile`: multistart has to leave the outputs out; a stored profile point takes `outputs_id` from the fit.
 
 ## New decisions *(proposed)*
 
-R5, R6, R25, R44, R45 and R62 (new) in ENGINE-SPEC; `by_partition` in the key of `outputs`; that a caller of the covariance also stops beyond 0.01 standard errors unless it gives `max_distance`; 5.11 and nine messages in CONFIG-SPEC: columns of the results;
+R5, R6, R25, R44, R45 and R62 (new) in ENGINE-SPEC; `by_partition` in the key of `outputs`; that a caller of the covariance also stops beyond 0.01 standard errors unless it gives `max_distance`; 5.11 and nine messages in CONFIG-SPEC: columns of the results, `units`;
 when `opal_fit()` calculates them; depletion by partition; NA for a value that is 0 or that nothing
 moves; ages only for `numbers`; `vulnerable_biomass` in the unit of the index; a message above 1000 values.

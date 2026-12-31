@@ -126,7 +126,30 @@ tibble's warning about a missing column.
 Setup still refuses partitions and several versions over time on both engines, so the tests of those
 switch its stage checks off (`names_all_stages()`); the fit objects are otherwise made as by a user.
 
+## Gemini's review of 07e09f3d (triage.md, 2026-12-31)
+
+| Finding | What was done |
+|---|---|
+| B1 | Each composition bin has its lower and upper edge in the table of the samples, and whether the sample leaves out predicted fish (`truncated`: some bin of the model is not wholly in the sample's bins). Both are observations: `delta` is NA. A size range that cuts nothing off, and one model on both engines, give no difference |
+| B2 | The tolerance for whole fish goes by `rounding`, not by the sample size. Its column itself is no longer a difference |
+| B3.1 | Estimates are matched by quantity and label |
+| B3.2 | `init_from()` stops (`init_from_units`, new) where `length_units`, `mass_units` or `count_units` differ, on both engines; a bare list has no units. `opal_compare(parameters = TRUE)` leaves out estimates with another unit and names them |
+| B4 | Versions are counted by quantity; the group comes before the quantity. The test's own list of names follows CONFIG-SPEC 5.12a |
+| B5 | The unit of a slot comes from the settings, so no grid is needed |
+| B6.1 | One function, `.opal_of_every_index()`, for comparison and start values |
+| B6.2 | A message names the block that has no names; its rows are not in the message on missing values |
+| S1 | 1 and 0 where a row is missing. No verb adds the rows alone, so the message gives calls of `parameter_values()` that fix the deviations and estimate them again; a test runs them |
+| S2, S3, S4, S5 | As ruled |
+| S6 | Each of the four tests now fails with its code broken (swapped bounds, no limit or no message for a value beyond the range, one index only, a wrong slope). The checks on the bounds in `test-spec-301-order.R` are back beside the original expectations |
+| N1 | Rows and elements are made once, the terms once, `setdiff()`, the early return, `.opal_parameter_list_rows()` |
+| N3, design 2 | As ruled. Design 2 changes nothing today: no parameter that can be estimated has the engine's name |
+
+Not covered: bins of the same model in cm and in mm count as other bins (`delta` is NA), since nothing is converted.
+
 ## Mistakes made on purpose
+
+After Gemini's review: 34 in the new code. 31 were noticed at first, three after additions to the tests (whole fish in the
+first comparison, and the version and the place by name of one catchability for several indices).
 
 Each in a copy of the package, against the new test files.
 

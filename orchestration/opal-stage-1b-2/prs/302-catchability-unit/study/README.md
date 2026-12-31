@@ -46,7 +46,9 @@ moves here, but the objective is 7 to 253 too high); with 100, 1000 or none each
 number of iterations. **Proposed: 1000 times**, the mirror of the lower bound of 0.001: a start of B0 3 times too high and
 a stock at 1% of the unfished one need 300. The other idea, the level over the stock at the starting values, does not
 help with a start of B0 that is too high, because the stock is not depleted there. With an index of the last three years
-only, every fit goes to a flat optimum at a large B0, in either unit, from any start and with any bound.
+only, the model has a flat optimum at a large B0 too. From a start at the true B0 both units find the truth when q starts at the
+level over the stock there; from the default start of q, and from a B0 3% or more too high in either unit, the fit goes to
+the flat one, whatever the bound.
 
 The level over the stock *at the starting values* was tried first. It is nearer, but with a third of the default B0 the
 Opakapaka stock collapses at the start, and the fitted q of its second index was 2e-8 of that start.

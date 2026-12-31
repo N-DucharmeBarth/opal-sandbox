@@ -251,3 +251,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #304 final: 3d7396dc, 52,642 checks, 0 failures; open command given to the user.
 * 2026-12-31 (UTC): #301 B3: Gemini's findings fixed at efc3bc4b (dev a04317d4 merged; 53,201 checks, 0 failures); my runs of the findings give the right results; short check by the usual reviewer.
 * 2026-12-31 (UTC): #301 B3: check after Gemini: two small fixes with the worker, then the pull request.
+* 2026-12-31 (UTC): #303 built: 3e5097aa on `tmp-303-outputs`; review started.

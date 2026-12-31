@@ -124,3 +124,4 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
   And from opal pull 436 (run 52811916441, artifact 18269521209): test-opal-setup-gaps 28.91, test-opal-setup-fuzz 72.63 (stored 93.61, 709 checks; now 1,195).
 * #435, from #304: with `ss3_approximation` or multipliers of k, a direct edit of cfg$settings$length_grid_tails leaves the old default fecundity without a message.
 * From Gemini's review of #301 B3: (a) `opal_compare()` does not see values exchanged between two times within one step, nor another time within the step (should be a note); (b) stage 11a: `opal_data_weights()` and the tables of the objective read the first dispersion, distribution and `sigma_r` only.
+* Part C of #301: `opal_multistart()` and `opal_jitter()` must not calculate the outputs of every start (from #303).

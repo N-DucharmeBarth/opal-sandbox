@@ -18,9 +18,9 @@
 
 ### What could go wrong
 
-* **Scaling the default in the table does nothing.** `cfg$parameters$init[rows] * 2` is still `NA`, so fecundity stays the weight. `opal_setup()` now says so among the defaults in use ("Fecundity is the weight of the fish ..."). Values written there, or given with `parameter_values()`, are used. When only some elements have a value, `opal_setup()` lists the others.
+* **Scaling the default in the table does nothing.** `cfg$parameters$init[rows] * 2` is still `NA`, so fecundity stays the weight. `print()`, `summary()` and `opal_setup()` say so ("Fecundity is the weight of the fish ..."). Values written there, or given with `parameter_values()`, are used. When only some elements have a value, `opal_setup()` lists the others.
 * **Code that reads the default fecundity from `cfg$parameters`** now gets `NA`. The numbers are in the inputs that `opal_setup()` returns.
-* **A configuration saved earlier** keeps the fecundity numbers it has, so it gives the same results, and they still do not follow a later change. Building it again with `opal_config()` gives the new default.
+* **A configuration saved earlier** keeps the fecundity numbers it has, so it gives the same results, and they still do not follow a later change. `opal_setup()` says when they are no longer the weight, and gives the line that makes them follow. The same message comes when a user has edited these numbers in the table; it also gives the line that keeps them without the message.
 * **`min_age` edited by hand in `cfg$settings`** moved selectivity at age but not growth. It now moves both, and the engine of 0.2.0 refuses the model.
 * **The bundled Opakapaka example has the message on growth ages** each time it is imported. That is right: its fish are one year ahead in growth. #433 corrects the example.
 
@@ -45,22 +45,28 @@
 - [x] No change to model output
 - [ ] Changes model output (described above)
 
-IDENTICAL_PLACEHOLDER
+For existing models the inputs of both engines are identical to `dev` to the last bit: the four bundled models with their names and messages, also after a change by a verb, and 46 small models (annual, quarterly and monthly; the three forms of growth, both forms of variability, with as many length bins as ages and with more, both presets). Two things differ: the unit of B0 under the legacy preset, and one more setting in the tables of the imported Opakapaka example.
 
 A model whose growth or length-weight was changed after `opal_config()` does change: its spawning output is now mature biomass, which it was not before.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (CHECK_PLACEHOLDER)
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no output changed)
 - [x] Backward compatibility considered, and any breaking change documented (see "What could go wrong")
 - [x] Roxygen documentation regenerated if signatures changed (`opal_config()`, `biology()`, `setting()`, `opal_from_legacy()`)
 
 ## Tests
 
-TESTS_PLACEHOLDER
+Whole suite with `NOT_CRAN=true`: 53,874 checks in 203 files, 0 failures, 42 skipped. The extended tests of the files concerned (16 files) pass too. The comparison with stored values of opal 0.2.1 passes; the one with opal 0.2.1 itself needs its library and runs in CI.
 
-*(proposed)* in the specifications: the setting `growth_first_age`, the messages `config_min_age`, `legacy_growth_ages`, `setup_default_fecundity` and `setup_fecundity_part_default`, and the default fecundity without values. No vignette file changes. In the article `io-yft-new-interface`, whose first model uses the default fecundity, one message has a few more words; its numbers do not change.
+* `test-min-age.R` (40 s): a model with `min_age = 0` and one with every age shifted by hand have the same inputs, curves, objective, gradient and report, in years and quarters, for all forms of growth, with vectors and selectivity at age and K multipliers. Lengths, M, maturity, weight and selectivity of a model from age 0 are also worked out by hand.
+* `test-default-fecundity.R` (26 s): the default is compared with a weight at age calculated by hand after each kind of change.
+* 39 mistakes made on purpose are all noticed. Five were not at first, and the tests were extended for them.
+* Existing tests that set `min_age` by hand and expected growth from one step now expect the new rule; their old numbers are kept for an import. The three tests of the recalculation in `setting()` are replaced, because it is gone.
+* The swordfish model of the case studies, converted with shifted reference ages, equals the one with Stock Synthesis' own ages: identical inputs and curves.
+
+*(proposed)* in the specifications: the setting `growth_first_age`, the messages `config_min_age`, `legacy_growth_ages`, `setup_default_fecundity`, `setup_fecundity_part_default` and `setup_fecundity_not_weight`, and the default fecundity without values. No vignette file changes. In the article `io-yft-new-interface`, whose first model uses the default fecundity, one message has a few more words; its numbers do not change.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

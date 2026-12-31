@@ -47,6 +47,31 @@ Whole suite 202 files, 53,530 passed, 0 failed, 44 skipped; extended 10 files, 3
 `test-values-v7.R` goes over the refused functions, now four fewer), reference 336 passed, 0 failed or skipped; `R CMD check`
 0 errors, 0 warnings, the 2 known notes; default engine identical to c8b95748.
 
-**To add with the findings of the reviews:** the test author's two tests on starts (`test-spec-301-grid.R` in the design's
-folder), which I missed in C1. They are in `test-spec-301-starts.R` here, with `rdev_est` for `rdev_y` and `expect_within()`
-for `expect_equal(scale = 1)`; they pass on 81f33004 (14 expectations).
+## The two reviews of 81f33004 (triage.md, 2026-12-31)
+
+dev 925b6f48 is merged (no conflicts). All rows but A2 are done:
+
+* **A1:** `opal_profile()` checks the engine's inputs of the fit once, before the first point.
+* **A2, prepared:** `.opal_profile_element()` is the one function that turns name, element and values into vector, positions,
+  place among the estimates and engine values. `pinned$at` has the `label` of the estimate too; print, plot axis, comparison and
+  messages use it, with the value in the units of the tables.
+* **A3:** the check of a model without estimates is the one of C2 (the same lines), and so is `.opal_attach_start()`;
+  `opal_compare(parameters = TRUE)` takes such a point.
+* **A4, D1:** a migration makes each stored point whole with the object as it was stored, migrates it and stores it again. What a stored
+  point has from its fit is all that describes the configuration, with `configuration` (`outputs_id` of #303); ENGINE-SPEC R6 has the rule.
+* **S2, N1:** error `opal_stored_point` and a print method of two lines.
+* **D3:** `.opal_configured_model()` gives the inputs with the pin; the check after a change of the engine uses it, #310 and C3 can.
+  `init_from()` names what was held (`init_from_held`). `opal_grid()` of a point is in C2.
+* **Question on `opal_compare()`:** a line "held by a profile" among the rules, no note on `delta`.
+* **N3:** the errors of `opal_update()`, of a point changed by hand, of nothing to estimate and of changed inputs end with what is held and
+  "run opal_profile() again". **N4:** a shared estimate once. **N5:** `opal_multistart()` stops at once.
+* **B nits:** messages `profile_below_fit` (more than 1e-3 below the fit) and `profile_failed`, and a line in an empty plot. New engine only.
+* **`newton_steps = 5` on `opal_baseline`:** gradients of 1e-12 in place of 1e-3, but two of three points still fail
+  `harvest_penalty` (penalties of 1e-4 and 3e-4 against 1e-10), and so does the fit itself (2e-4). That is the model, not the
+  optimiser. The help says what the steps do, and not that every point then passes.
+* **Four cuts:** done.
+* The test author's two tests on starts, missed at first: `test-spec-301-starts.R`.
+
+The five mistakes that reviewer A found unnoticed are noticed now (one of them, the results of the fit in a point, changes nothing
+in the end, because attaching a fit clears them; tested on the point before its fit). 22 mistakes on purpose in this round: 20 noticed
+at first, 2 after additions to the tests. `test-profile-v7.R` takes 45 s with other processes.

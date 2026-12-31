@@ -104,6 +104,22 @@ build without / with compression, and how many times as long a gradient takes wi
 
 ## Trial on stored fits
 
-Stored 0.2.0 fits of the case studies and of opal, imported and evaluated on the new engine at their optimum. The nine
-different fits that import give the stored objective to 6e-15 (relative). Those that do not import have fixed
-selectivity at age (`sel_fa_external`), four seasons, or a selectivity `start` of 0 (all #308).
+Stored 0.2.0 fits of the case studies and of opal, imported and evaluated on the new engine at their optimum. The ten
+fits that import (five of IO yellowfin, one of EPO bigeye, four of North Pacific swordfish) give the stored objective
+to 5e-15 (relative). Not imported: fixed selectivity at age (`sel_fa_external`), four seasons, a selectivity `start` of
+0 (all #308). `opaka_quickstart_fit.rds` was not tried properly: my script does not read its layout. No albacore fit
+that imports was found among the stored ones.
+
+## Checks
+
+On both branches merged (301-benchmarks 31a78391 and 301-import 8db54c7c, base 8f3582cd; the benchmarks branch has had one
+change of CONTRIBUTING since):
+
+* Whole suite, `NOT_CRAN=true`, one process per file: 217 files, 55,212 checks, 0 failures, 42 skipped.
+* Extended tests of `test-engine-objective.R` and `test-spec-300-likelihoods.R`: 1,571 checks, 0 failures. The other
+  extended files were not run.
+* `R CMD check` without vignettes and tests: no error or warning, 2 notes (hidden files of the checkout; `head()` and
+  `tail()` without an import, an open line).
+* 32 mistakes on purpose (12 benchmarks, 20 import), before the last merge of the base: 31 noticed at once. A fit without
+  the bounds of its object was not; it has a test now.
+* Times of new test files: `test-messages-v7.R` 7 s, `test-benchmark-walk.R` 12 to 15 s.

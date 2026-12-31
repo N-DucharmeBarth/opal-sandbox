@@ -36,7 +36,7 @@ Go under `# opal 0.2.9002 (development version)`:
 - [x] No change to model output
 - [ ] Changes model output (described above)
 
-Nine stored 0.2.0 fits of the case studies and of opal were imported and evaluated on the new engine: the same objective to 6e-15.
+Ten stored 0.2.0 fits of the case studies and of opal were imported and evaluated on the new engine: the same objective to 5e-15.
 
 ## What could go wrong
 
@@ -47,7 +47,7 @@ No vignette changes.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (CHECK)
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented (above)
 - [x] Roxygen documentation regenerated if signatures changed

@@ -61,6 +61,20 @@ all six quantities (1,542 values); `opal_baseline` 5.5, 8.9 and 11.2 s (1,614 va
 
 `opal_check()` made this Hessian before too, so a checked fit pays nothing new for it. All measured at the starting values.
 
+## After the review (2026-12-31)
+
+All of the rulings in `triage.md`: `by_partition` is in the key of `outputs`; the kept Hessian has a hash of its content and
+the engine's checksum in its key; `opal_update(outputs = )` accepts an object whose table (and nothing else) was changed by
+hand; `sdreport()` as a way for users is left out of the texts; three tests for S5; N1 to N5; `max_distance` in
+`.opal_fixed_covariance()`; the empty table is the first rows of a full one; `objective` and `method` left out of the
+record (its comment says how the Hessian is made, for #314). Nine more mistakes on purpose, all noticed: the
+three of S5, the key, the content, the engine's checksum, the table changed by hand, the order of the rows, a bound under
+`max_distance = Inf`.
+
+Whole suite once on d2559143 (`NOT_CRAN=true`, one process per file): 198 files, 52,672 checks, no failure, 40 skipped,
+38 warnings; by file in `study/suite-counts.csv`. `R CMD check` without tests and vignettes on d2559143: the same 2 notes. These replace
+the counts above. The extended tests were not run again: the engine's files did not change after them.
+
 ## For the merges
 
 * `304-length-grid-tails` conflicts in `dev/ENGINE-SPEC.md` and `test-opal-setup-catalogue.R` (both add
@@ -73,6 +87,6 @@ all six quantities (1,542 values); `opal_baseline` 5.5, 8.9 and 11.2 s (1,614 va
 
 ## New decisions *(proposed)*
 
-R5, R6, R25, R44, R45 and R62 (new) in ENGINE-SPEC; 5.11 and nine messages in CONFIG-SPEC: columns of the results;
+R5, R6, R25, R44, R45 and R62 (new) in ENGINE-SPEC; `by_partition` in the key of `outputs`; that a caller of the covariance also stops beyond 0.01 standard errors unless it gives `max_distance`; 5.11 and nine messages in CONFIG-SPEC: columns of the results;
 when `opal_fit()` calculates them; depletion by partition; NA for a value that is 0 or that nothing
 moves; ages only for `numbers`; `vulnerable_biomass` in the unit of the index; a message above 1000 values.

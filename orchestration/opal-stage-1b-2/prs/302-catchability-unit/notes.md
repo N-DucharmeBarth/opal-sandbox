@@ -44,6 +44,9 @@ Decided by the project lead on 2026-12-31, after the study: SD 5 for the default
 * After the change of default, `vary()` by season copies the start of q; `form()` again gives each season its own.
 * Not done: the change of default itself, vignettes, MCMC with the prior.
 
+* Stock Synthesis has a power form too (option 3, `SS_expval.tpl` of nmfs-ost/ss3-source-code, read by the orchestrator):
+  `pow(vbio, 1.0 + Q_parm)`, without a reference, then times q. So its q is per V^(1 + p); the converter has to know that.
+
 ## Verified
 
 * Whole suite, `NOT_CRAN=true`, one process per file, on d35133ee: 205 files, 54,206 checks, 0 failures, 43 skipped. Since then

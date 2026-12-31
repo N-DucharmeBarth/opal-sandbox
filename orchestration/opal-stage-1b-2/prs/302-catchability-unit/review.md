@@ -1,6 +1,6 @@
 # #302, `catchability_unit`: review of 2e08abaf (base 4baf5353)
 
-**No blocking finding. Six to fix, three questions of design, seven nits.** The conversion itself is right: with code of my own
+**No blocking finding. Six to fix, three questions of design, eight nits.** The conversion itself is right: with code of my own
 both units give the same objective to rounding, also at moved parameters. The findings are about what goes along with
 q: its prior, its bounds, a `share` label, and an estimated hyperstability.
 
@@ -88,12 +88,14 @@ format 3 one, the import, objects saved by the base. All stay centred. After the
 3. Draft and help write `setting(cfg, "catchability_unit", "uncentred")`, then `opal_setup(cfg, engine = "event_walk")`:
    copied like that, the change is lost. Write `cfg <- setting(...)`. The messages have it right.
 4. ENGINE-SPEC R37's table still gives `"uncentred"` as the value of the default preset; 9.1 says "once the new engine is the default".
-5. The SE of log q grows about four- to nine-fold (`io_yft` 0.011 to 0.106, `opal_baseline` 0.023 to 0.090), because it now holds
+5. The SE of log q grows about four- to ten-fold (`io_yft` 0.011 to 0.106, `opal_baseline` 0.023 to 0.090), because it now holds
    that of the stock. A line in the help of `opal_catchability()` would save questions.
 6. `opal_grid(fit_args = list(start = ))` gives one start to scenarios of both units, without a word. Only a start; the
    fits were right.
 7. `opal_check()` says "passed (at bounds: cpue:catchability ...)" when q wants to go beyond a bound. For an uncentred q this
    means a wrong B0 more often than for the centred one; a word in the help is enough.
+8. The stored `study/summary.csv` lacks the six rows of `opal_baseline` with a start of B0 of a third (96 rows; `02-table.R` on
+   the stored results gives 102). The other 96 are identical, and the README is right.
 
 ## Tests
 
@@ -139,7 +141,7 @@ With 2 and 3 "there and back gives the first numbers" holds to rounding, not to 
   `opal_update()` refuses data and parameters on the new engine, with the way to go.
 * **0.2.0 engine:** `setup_new_engine_only` names the setting, and the call it gives works. Advice for fixed q, also for two versions, works when run.
 * **The upper bound of 1000 times:** no harm seen in jitter or MCMC. See S2 for where it is still too near.
-* **Study:** `02-table.R` on the stored results gives the README's table (compared by eye; the new `summary.csv` is not byte-identical to the stored one, and I did not look into why).
+* **Study:** `02-table.R` on the stored results gives the README's table (compared by eye); the stored `summary.csv` is six rows short (nit 8).
   The conclusion, SD 5 and not 1.5, is fair for models with omega fixed at 1. S1 makes it matter that 1.5 does not stay behind.
 * `test-catchability-unit.R`, `test-opal-gate.R`, `test-opal-structure.R`, `test-opal-setup-catalogue.R`: all pass (801 checks).
 * **Clear to an assessment scientist?** The help of `opal_config()` is. What is missing is when to switch: when q is known or shared,

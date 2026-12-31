@@ -1,7 +1,7 @@
 # #302, `catchability_unit`: notes of the worker
 
 Base: `upstream/dev` 925b6f48 with `301-rdev-est` 4baf5353 of the fork. Branch `302-catchability-unit`, pushed to the
-fork as `tmp-302-catchability-unit`, head @@HEAD@@. The prior: `study/README.md`.
+fork as `tmp-302-catchability-unit`, head 2e08abaf (`dev` 0e9e676f merged, no change of content). The prior: `study/README.md`.
 
 ## How it is built
 
@@ -35,7 +35,7 @@ Decided by the project lead on 2026-12-31, after the study: SD 5 for the default
   that a user or a fit gave does, to 1e-12.
 * The 0.2.0 engine refuses `"uncentred"` through `setup_new_engine_only`, as `length_grid_tails`.
 * There and back gives default starts and typed numbers (to 14 digits) exactly; one with all digits may differ in its last ones.
-* Time of `setting()`: @@TIME@@ (one setup and two passes of the model). `opal_setup()` does the two passes under
+* Time of `setting()`: 1.5 to 4 s on `io_yft`, 7 s on `opal_baseline` (one setup and two passes of the model). `opal_setup()` does the two passes under
   `"uncentred"` only.
 * A model that is not complete: `setting()` stops with the reason; `form()`, and `opal_config()` after the change of default, go on
   with q = 1 and a message.
@@ -48,10 +48,11 @@ Decided by the project lead on 2026-12-31, after the study: SD 5 for the default
 
 * Whole suite, `NOT_CRAN=true`, one process per file, on d35133ee: 205 files, 54,206 checks, 0 failures, 43 skipped. Since then
   one test was added (`test-catchability-unit.R`: 210 checks, all pass, about 40 s here with other work running).
-* Extended tests: @@EXT@@
+* Extended tests of the 10 files concerned: 3,097 checks, 0 failures, 9 skipped (most need opal 0.2.1's own library, which is not installed here).
 * `R CMD check` without tests, vignettes and manual, on d35133ee: 2 notes, neither from this change (`.git` and `.renvignore` of the
   worktree; `head`/`tail`).
-* `"centred"`: @@IDENT@@
+* `"centred"`: Opakapaka, `io_yft`, `wcpo_bet` and `opal_baseline`, on both engines under both presets, are identical to the base
+  4baf5353 to the last bit: objective and gradient at two points, report, inputs, parameters, bounds, parameter table and messages.
 * 55 mistakes on purpose in 12 files, each noticed by `test-catchability-unit.R`. Four were not at first; the test was extended.
   One more pointed to a condition that was not needed; it is gone. Most were tried before the upper bound changed.
 * `test-opal-structure.R` expects format 3 now, not 2; no other test was changed, but for the lists of messages and of functions.

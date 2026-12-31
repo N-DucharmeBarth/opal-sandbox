@@ -54,7 +54,7 @@ Decided on 2026-12-31: the default prior on the uncentred q keeps its SD of 5.
 - [x] No change to model output
 - [ ] Changes model output (described above)
 
-@@IDENTICAL@@
+On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, on both engines and under both presets, the objective, its gradient, all results and all messages are identical to the base to the last bit.
 
 The default prior was tried on five models with 1 to 7 indices (penalised fits, no MCMC). With an SD of 5 it moves B0 by at most 0.36% (0.04 standard errors), also when the starting B0 is three times too high; with 1.5 by up to 4%. With the data of a swordfish model at 3% of their weight and such a start, SD 5 moves B0 by 1.7%, while SD 1.5 takes it to three times the estimate.
 
@@ -67,7 +67,7 @@ The default prior was tried on five models with 1 to 7 indices (penalised fits, 
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 54,206 checks in 205 files, 0 failures, 43 skipped. @@EXT@@
+Whole suite with `NOT_CRAN=true`: 54,206 checks in 205 files, 0 failures, 43 skipped. Extended tests of the 10 files concerned: 3,097 checks, 0 failures, 9 skipped (most need opal 0.2.1's own library, which is not installed here).
 
 `test-catchability-unit.R` compares starts, conversions, objectives and `opal_catchability()` with a small model worked out by hand in plain R. The advice in the messages is taken from their text and run. Of 55 mistakes made on purpose all are noticed; four were not at first, and the tests were extended for them.
 

@@ -5,7 +5,7 @@ Both: nothing blocking; results equal the 0.2.0 engine's (5e-7) where that finds
 | Finding | Ruling |
 | --- | --- |
 | A1 a fit whose inputs changed: every point fails, with a text about points | Fix: the check once, before the loop |
-| A2, B-D2 elements by engine vector and position; not the number that `opal_estimates()` shows | **Project lead decides** the interface (asked 2026-12-31): names of `opal_estimates()` and values in its units on the new engine (recommended). In any case `pinned` stores the label too, and print, plot and `summary()` show it |
+| A2, B-D2 elements by engine vector and position; not the number that `opal_estimates()` shows | **Project lead, 2026-12-31: names of `opal_estimates()` and values in its units on the new engine** (below). In any case `pinned` stores the label too, and print, plot and `summary()` show it |
 | A3 a point with nothing free: `opal_check()`, `opal_compare(parameters = TRUE)` | Fix both |
 | A4 migration skips stored points | Fix: rename and renew the identity there too, with a made-up name in the test |
 | A5 draft: "the same objective at each value" | Correct; the new engine finds the optimum where 0.2.0 stops |
@@ -17,3 +17,9 @@ Both: nothing blocking; results equal the 0.2.0 engine's (5e-7) where that finds
 | A-question: `opal_compare(fit, point)` | `delta` without a note (one model is nested in the other), but the printed list says what is held |
 | A-N2, N3, N4, N5; B nits | N2 falls away with the names; N3: texts that keep what is held; N4: the shared element once; N5: say at once. A negative `delta` and an empty plot get a line; the help says that `fit_args = list(newton_steps = 5)` lets points pass the check, if that is so: try it on `opal_baseline` |
 | B, four cuts | Yes |
+
+## Decided by the project lead, 2026-12-31: names and units of `opal_profile()`
+
+On the new engine `opal_profile()` takes the names of `opal_estimates()` (`"B0"`, `"recruitment_deviation[2003]"`, `"a:l50"`) and values in its units. Table, plot, `summary()` and the record of what is held show the same. An engine name (`"log_B0"`, `"rdev_est"`) is an error that gives the readable one. Today's engine keeps its form.
+
+For the build: ENGINE-SPEC (R35, profiles) and CONFIG-SPEC say so, "decided 2026-12-31"; help and NEWS; the article `assessment-tools` changes when it moves to the new engine.

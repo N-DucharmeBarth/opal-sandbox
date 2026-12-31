@@ -6,8 +6,8 @@
 
 * A model with `min_age = 0` equals one with `min_age = dt` whose ages are all one step higher. One exception: `growth_plus_group = "ss3_approximation"` reads the age of the oldest class itself, as Stock Synthesis does, so there the length of the plus group differs.
 * `min_age = 0` needs the new engine. The engine of 0.2.0 counts the ages of growth from one step, so `opal_setup()` says that it cannot run the model and names `engine = "event_walk"`.
-* A model imported by `opal_from_legacy()` keeps its growth on both engines. When growth and the ages shown start at different ages, `opal_setup()` says so, with the mean length of the youngest class, and gives the calls that correct the reference ages if they were meant as ages. The message ends once the user has set both. A new setting, `growth_first_age`, holds this in the tables. Only the import writes it.
-* `opal_setup()` stops when a mean length at age, or its SD, is not above 0 at the starting values; under the legacy preset it warns. With growth variability `"cv"` the CV runs on in a straight line outside the reference ages, and a class of age 0 often lies below them. It also names classes that are shorter than the length bins.
+* A model imported by `opal_from_legacy()` keeps its growth on both engines. When growth and the ages shown start at different ages, `opal_setup()` says so, with the mean length of the youngest class, and gives the calls that correct the reference ages if they were meant as ages. The message ends once the user has given both with `parameter_values(init = )`. A new setting, `growth_first_age`, holds this in the tables. Only the import writes it.
+* `opal_setup()` stops when a mean length at age, or its SD, is not above 0 at the starting values; under the legacy preset it warns. The SD can fall below 0 under the legacy preset outside the reference ages, where the CV runs on in a straight line, and under both presets between them, when K multipliers make a fish there longer than L2. It also names classes that are shorter than the length bins.
 * `init_from()` says when the lengths `growth_L1` and `growth_L2` of the fit are at other ages than those of the configuration.
 
 **Default fecundity (#435).** Without `fecundity` or `spawning_potential`, fecundity is the weight, so spawning output is mature biomass. `opal_config()` used to write the numbers of that moment, and a later change of growth or length-weight left them behind without a word. Now the rows have no value (`init` is `NA`), and `opal_setup()` calculates the weight of the configuration as it then is.
@@ -18,7 +18,7 @@
 * `setting(cfg, "length_grid_tails", )` no longer rewrites fecundity, and the message `setup_fecundity_length_grid_tails` is gone: neither is needed.
 * B0 now has its unit (for example t) under the legacy preset too, when fecundity is opal's default.
 
-**CV of length outside the reference ages (decided 2026-12-31).** Under the default preset, fish younger than the first reference age now have its CV, and fish of the second and older that of the second, as in Stock Synthesis. Before, the CV ran on in a straight line, which could make the SD of the youngest fish too small, too large or negative; `min_age = 0` makes such classes common. The rule holds on both engines, for all forms of growth and for estimated CVs. The legacy preset, and so every imported model, keeps the straight line, with a warning where the SD is not above 0. `get_sd_at_age()` with `A1` and `A2` holds the CV under `"cv"`, as its help said; it held the SD.
+**CV of length outside the reference ages (decided 2026-12-31).** Under the default preset, fish younger than the first reference age now have its CV, and fish of the second and older that of the second, as in Stock Synthesis. Before, the CV ran on in a straight line, which could make the SD of the youngest fish too small, too large or negative; `min_age = 0` makes such classes common. The rule holds on both engines, for all forms of growth and for estimated CVs. The legacy preset, and so every imported model, keeps the straight line, with a warning where the SD is not above 0. The exported `get_sd_at_age()` with `A1` and `A2` now holds the CV under `"cv"`, as Stock Synthesis; it held the SD. `init_from()` says when the fit and the configuration go by different rules and it matters, and `opal_compare()` shows the rule, also for two fits of the 0.2.0 engine.
 
 ### What could go wrong
 
@@ -44,7 +44,10 @@
   length outside the reference ages is that of the nearest one, as in Stock
   Synthesis; it followed the straight line between them. Results change for
   models with ages outside the reference ages and two different CVs. The
-  legacy preset keeps the line. `init_from()` says when
+  legacy preset keeps the line.
+- `get_sd_at_age()` with `A1` and `A2` under `sd_model = "cv"` holds the CV
+  below `A1` and from `A2` on, as Stock Synthesis does. It held the SD, so such
+  a call gives other numbers (#360). `init_from()` says when
   the reference ages of growth differ between the fit and the configuration
   (#360).
 - The default fecundity, the weight of the fish, is calculated by
@@ -82,18 +85,18 @@ A model whose growth or length-weight was changed after `opal_config()` does cha
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 54,044 checks in 205 files, 0 failures, 42 skipped. The extended tests of the files concerned (16 files) pass too. The comparison with stored values of opal 0.2.1 passes; the one with opal 0.2.1 itself needs its library and runs in CI.
+Whole suite with `NOT_CRAN=true`: 54,078 checks in 205 files, 0 failures, 42 skipped. The extended tests of the files concerned (16 files) pass too. The comparison with stored values of opal 0.2.1 passes; the one with opal 0.2.1 itself needs its library and runs in CI.
 
 * `test-min-age.R` (39 s) and `test-min-age-imports.R` (14 s): a model with `min_age = 0` and one with every age shifted by hand have the same inputs, curves, objective, gradient and report, in years and quarters, for all forms of growth, with vectors and selectivity at age and K multipliers. Lengths, M, maturity, weight and selectivity of a model from age 0 are also worked out by hand.
 * `test-default-fecundity.R` (23 s): the default is compared with a weight at age calculated by hand after each kind of change.
 * `test-growth-cv-outside.R` (25 s): the 25 SDs at age that Stock Synthesis printed for North Pacific blue shark, within 1e-5; the rule by hand for each form of growth, in years and quarters, on both engines; estimated CVs against finite differences.
-* 74 mistakes made on purpose are all noticed. Seven were not at first, and the tests were extended for them. An independent review made 20 more; one that it found unnoticed has a test now.
+* 87 mistakes made on purpose are all noticed. Seven were not at first, and the tests were extended for them. An independent review made 20 more; one that it found unnoticed has a test now.
 * Existing tests that set `min_age` by hand and expected growth from one step now expect the new rule; their old numbers are kept for an import. The three tests of the recalculation in `setting()` are replaced, because it is gone.
 * The shared small test model has a class beyond the second reference age, so hand calculations of its SD follow the new rule. Two objectives stored from before #300 are compared with the old line put back.
 * Fits stored by opal 0.1.5 to 0.2.4 still read without a warning: `opal_model()` gives their objective, gradient and report to the last bit (six models compared).
 * The swordfish model of the case studies, converted with shifted reference ages, equals the one with Stock Synthesis' own ages: identical inputs and curves.
 
-*(proposed)* in the specifications: the setting `growth_first_age`, the messages `config_min_age`, `setup_growth_ages`, `setup_growth_length`, `setup_growth_sd`, `setup_bins_grid_start`, `init_from_reference_ages`, `setup_default_fecundity`, `setup_fecundity_part_default` and `setup_fecundity_not_weight`, and the default fecundity without values. No vignette file changes. In the article `io-yft-new-interface`, whose first model uses the default fecundity, one message has a few more words; its numbers do not change.
+*(proposed)* in the specifications: the setting `growth_first_age`, the messages `config_min_age`, `setup_growth_ages`, `setup_growth_length`, `setup_growth_sd`, `setup_bins_grid_start`, `init_from_reference_ages`, `init_from_cv_rule`, `setup_default_fecundity`, `setup_fecundity_part_default` and `setup_fecundity_not_weight`, and the default fecundity without values. No vignette file changes. In the article `io-yft-new-interface`, whose first model uses the default fecundity, one message has a few more words; its numbers do not change.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

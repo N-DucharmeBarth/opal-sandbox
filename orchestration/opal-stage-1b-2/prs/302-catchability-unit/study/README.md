@@ -64,6 +64,26 @@ the three forms (centred, unfished, mean) have the same objective, and each stay
 1e-14 in all three; Opakapaka and npo-swo end at different optima (1774.4 centred, 1719.4 the others; 2442.3 centred, 2458.5 and
 2459.3). They need several starts in any unit.
 
+## Which optimum a fit reaches, with hyperstability 1
+
+`06-optima.R` (`optima-*.csv`), `07-starts.R` (`starts-npo_swo.csv`): no prior or bounds on q, five Newton steps (three in
+`07-starts.R`). The two units are then one model, but the search goes another way. Made with this branch merged locally with `tmp-301-mcmc`, for
+`opal_multistart()`.
+
+| Model | From the default start: centred / uncentred | `opal_multistart()` from it, best: centred / uncentred |
+| --- | --- | --- |
+| Opakapaka | 1719.742 / 1719.742 | the same, 11 of 11 starts in both |
+| `io_yft` | 13792.699 / 13792.699 | the same, 7 of 7 in both |
+| `wcpo_bet` | 92359.404 / 92359.404 | the same, 11 of 11 in both |
+| `opal_baseline` | 4103.620 / 4103.620 | not run (over 2 minutes a fit) |
+| npo-swo | 2452.5 / **2518.7** | 2452.5 / 2485.8 (11 starts); 2438.4 / 2441.8 (62 starts) |
+
+* The four bundled models end at the same optimum. From the source's own values `opal_baseline` stops 0.027 higher uncentred, with B0
+  0.6% higher. The difference of 1.17 on Opakapaka that the review saw does not come up here, without prior and bounds.
+* npo-swo has many optima. From the same 62 jittered starts the uncentred fit ends higher in 47 and lower in 15 (medians about 30
+  higher). It is not the start of q: from the same predictions as the centred one it ends higher in 50 of 62. The likely reason is that the
+  uncentred q moves with B0, so the search has a longer and narrower valley; that was not tested.
+
 ## What to know
 
 * npo-swo: priors other than those of the table are removed, and three selectivity parameters that every fit
@@ -75,6 +95,6 @@ the three forms (centred, unfished, mean) have the same objective, and each stay
 ## Files
 
 `common.R` (models), `01-fit.R` (one model and start, six fits), `run-all.sh` (all of them; about an hour), `02-table.R`,
-`03-depleted.R`, `04-hyperstability.R`, `05-condition.R <model>`.
+`03-depleted.R`, `04-hyperstability.R`, `05-condition.R <model>`, `06-optima.R <model> [n]`, `07-starts.R`.
 Fits in `results/`, all changes in `summary.csv`. opal: `tmp-302-catchability-unit` at the commit
 "Default start of the uncentred catchability from the unfished stock".

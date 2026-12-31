@@ -26,3 +26,7 @@
 | A6 failing draws judged twice | Stays: the second judgement is the exact one |
 
 Before the fixes: merge `36caeebe` (profiles), `e74f125d` (grid) and `a2588be9` (#303, `303-outputs`), all frozen heads, so that `opal_posterior()` takes the names and columns of #303.
+
+## Check of the fixes at fe397bf9, review A (2026-12-31)
+
+All right but F1: `mcmc_one_bound`, which I had ruled, refuses models that sampled correctly before, on both engines. **Changed:** no refusal; the warning after a failed run names the parameter with one bound and the way out.

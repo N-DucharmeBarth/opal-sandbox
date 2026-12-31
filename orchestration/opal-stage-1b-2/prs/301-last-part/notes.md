@@ -6,7 +6,7 @@ Base `tmp-301-mcmc` ea1e15b6. Two pull requests: `tmp-301-benchmarks`, `tmp-301-
 
 * `<model>_walk_<operation>` is `<model>_<operation>` on the new engine, from the same inputs through
   `opal_from_legacy()`, reached as users do (`opal_rtmb(fresh = TRUE)`, `opal_report()`).
-* 17 new cases, 43 in all. `opaka_random_walk_*`: 119 random recruitment deviations (comment on #306).
+* 17 new cases, 43 in all. `opaka_random_walk_*`: 75 random recruitment deviations (comment on #306).
 * `obj$fn(obj$par)` before the measured calls, as an optimiser asks for it: without a first value the random
   effects start from the beginning at every call, and a gradient takes about 0.8 s instead of 0.3 s.
 * A BASE without the engine (its `opal_setup()` has no argument `engine`, read from the installed code) skips
@@ -47,6 +47,21 @@ machines, all four on each, one after the other:
   their derivatives, for the largest harvest rate at age that the cap reads. Not yet timed without the cap.
 * Same optimum to 1e-8. The last pass of the new engine ends with "false convergence (8)", 0.2.0's with "relative
   convergence". The objective near the optimum scatters by 9e-12 and 2e-12: rounding is a likely reason, not shown.
+
+**IO yellowfin**, 256 random and 54 fixed parameters (same run), 80 minutes at most for each of the four:
+
+| with compression | first machine (Xeon 8573C) | second (EPYC 9V45) |
+|---|---|---|
+| gradient, new / 0.2.0, s | 12.1 / 15.4 | 8.2 / 10.6 |
+| value, new / 0.2.0, s | 3.6 / 4.8 | 2.6 / 3.5 |
+| build, new / 0.2.0, s | 66 / 97 | 43 / 67 |
+| peak of the build, new / 0.2.0, MB | 1,397 / 1,548 | 1,396 / 1,469 |
+| `opal_fit()`, new | stopped at 80 min | 66 min, 2,656 MB, objective 14,428.239, converged |
+| `opal_fit()`, 0.2.0 | stopped at 80 min | stopped at 80 min |
+
+* Without compression: both machines (15 GB) went down 2 to 3 minutes into the build of the new engine, before any result. The
+  rule below gives 56 GB. So 0.2.0 without it was not tried there.
+* Here the new engine is the faster one, by a fifth to a quarter for each gradient. On Opakapaka it is the slower one.
 
 **Memory against size** ([53016022171](https://github.com/N-DucharmeBarth/opal/actions/runs/53016022171)), new engine, peak MB of the
 build without / with compression, and how many times as long a gradient takes with it:
@@ -123,3 +138,16 @@ change of CONTRIBUTING since):
 * 32 mistakes on purpose (12 benchmarks, 20 import), before the last merge of the base: 31 noticed at once. A fit without
   the bounds of its object was not; it has a test now.
 * Times of new test files: `test-messages-v7.R` 7 s, `test-benchmark-walk.R` 12 to 15 s.
+
+## After the review (`review.md`, `triage.md` of the orchestrator)
+
+| Finding | Done |
+|---|---|
+| 1 prior on random effects | only `recruitment_deviation` and `initial_deviation` whose own density has a weight; ENGINE-SPEC section 6, CONFIG-SPEC; tests: catchability as a random effect, and the density as a prior equals the usual model |
+| 2 row of `opaka_setup` | renewed from a hosted run on `301-benchmarks`; table in the pull request text |
+| 3 creep | sort by `ts` and `month`; test in one step of IO yellowfin |
+| 4 nine mistakes | a test each |
+| 5, 6 weight at age | names fleets, longer or shorter; only from 1% difference in mean length on, in classes that the fleet takes *(proposed)* |
+| 7 to 11 | done; the youngest class reads "over 99%"; the limit of the error stays 1e-12 |
+| Design 2 creep given after the import | said at set-up, for an import with unchanged index rows. A configuration that was never imported needs no message for rows in other steps: the adapter sorts those by step. Rows of one step and several months, out of order, still differ there without a message |
+| Cuts | `opaka_walk_fn` off pull requests; no unused argument; forms from the table of versions |

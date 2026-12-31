@@ -339,3 +339,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): readable and internal names built: 189eafda on `tmp-301-parameter-names` (55,288 checks, 0 failures); review by the reviewer A of profiles.
 * 2026-12-31 (UTC): #302: review worked in at 65ef635c (54,247 checks, 0 failures); waits for the user's answer on hyperstability, then the reviewer checks (also: a default prior is known by its lower bound; `.opal_same_number()` is relative now).
 * 2026-12-31 (UTC): names: review in, nothing blocking; rulings in triage.md, with the worker; then Gemini.
+* 2026-12-31 (UTC): random effects: runs of IO yellowfin in; question to the user next. #301 last part: fixes built (55,268 checks, 0 failures), last checks running.

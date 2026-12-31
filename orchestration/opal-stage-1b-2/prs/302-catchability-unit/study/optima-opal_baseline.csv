@@ -1,0 +1,5 @@
+"model","start","unit","objective","B0","gradient","starts_at_best"
+"opal_baseline","own","centred",4103.61961609177,1125750.40617308,6.80387754490232e-12,NA
+"opal_baseline","own","uncentred",4103.64690773876,1132301.27917763,6.4013989586879e-12,NA
+"opal_baseline","default","centred",4103.61961609177,1125750.40617308,8.7412839713185e-12,NA
+"opal_baseline","default","uncentred",4103.61961609177,1125750.40617308,1.03939081470283e-11,NA

@@ -270,3 +270,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 C1 (starts, profile) built: 81f33004 on `tmp-301-starts-profile` (53,530 checks, 0 failures; profile of opal_baseline 39 MB instead of 793); two reviews started; C2 (grid) started on ec643924.
 * 2026-12-31 (UTC): #301 C1: review B in, nothing blocking (review-b.md); waiting for A.
 * 2026-12-31 (UTC): **merged: opal pulls 437 (#304) and 438 (#301 B3)**; `dev` = 925b6f48, fork mirrored. Gemini's review of #303 in; rulings in triage.md, with the worker. #360 with #435 started.
+* 2026-12-31 (UTC): worker session of #304 archived with the user's agreement.

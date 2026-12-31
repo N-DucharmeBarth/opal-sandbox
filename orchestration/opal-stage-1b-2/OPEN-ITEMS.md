@@ -133,6 +133,7 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * `_test-times.csv`, newest rows: opal pull 438's run 52913573961 (artifact 18310344897) and pull 437's run 52913167661 (18312590504); they replace the lists above.
 * #310, from Gemini's review of #303: the records of a walk over a part of the events leave earlier places NULL (`spawning_output`, `vulnerable`, `recruits`), where the matrices have NA. Settle when projections read them.
 * #306: article `assessment-tools` (`opal_profile(assessment, "log_B0", ...)`): readable names when it moves to the new engine (decided 2026-12-31).
+* Names: pull request of its own after #301 C1 to C3 (`prs/301-parameter-names/decisions.md`).
 * `opal_baseline`: its own fit fails the check `harvest_penalty` (1e-4 to 3e-4 against 1e-10), on both engines, so nearly all points of a profile do too (#301 C1). Is the limit right for a model that touches the harvest cap a little? With #351 (scale of the penalty).
 * #361, from the review of C1: `.opal_profile_estimate()` matches the column `label` only; with one estimate for several years it must match `also` too, and `pinned` and "Held by a profile" name all of them. With a test.
 * #303, nit N9: with one partition, the default table plus a by-partition `numbers` row is refused although the total row has `adreport = FALSE`. With the next change of `R/opal-outputs.R`.
@@ -141,3 +142,6 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * #411 on today's engine, numbers for the user's decision (#301 C3): with the option 170 of 212 numbers of a small check differ in the last digits (at most 8e-15), building takes 1.4 s instead of 10.3, memory about a quarter.
 * #406: with bounds the chains start in the wrong place on both engines: Opakapaka at log B0 21.995 for 8.41 (objective 27,142 against 1,832); they are back within 150 warm-up iterations, with the same posterior (#301 C3, review B). The repair is one line but rests on a fault of StanEstimators 0.4.0: report it there first.
 * #406, from #301 C3: a finite bound on one side only makes sampling fail (the start is read on the unbounded scale); a trial that gives the transformed starts through `init` works on Opakapaka. The fault is in StanEstimators 0.4.0: a report to its authors can be drafted for the user.
+* #433: a corrected Opakapaka data list is still an import: its example needs the two `parameter_values()` calls after `opal_from_legacy()` to be without the message on growth ages (#360).
+* **Pre-releases (user, 2026-12-31): 0.2.9003 when #301 is finished, 0.2.9005 when tables, plots and projections work on the new engine** (README, "Waves"). DESIGN 8.3 (table of periods) and 9 (row on the versions, "if there is one") get it with the pull request of 0.2.9003.
+* Stage 11a, from Gemini on profiles: rows of selectivity by partition will be offsets, not natural values; `.opal_row_elements()` gives them the scale of the slot.

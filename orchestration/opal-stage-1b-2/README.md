@@ -18,6 +18,15 @@ Order and dates agreed with the user on 2026-12-30; per issue in `schedule/dates
 
 When the new engine becomes the default is the user's to say (parked).
 
+**Pre-releases from `dev` (user, 2026-12-31):**
+
+| Version | When | What a user can try | After it |
+|---|---|---|---|
+| 0.2.9003 | #301 finished, with what is merged by then (#303, #360 and #435, readable and internal names) | the new engine from setup to MCMC; `opal_tune_sigma_r()`; the setup checks | `dev` becomes 0.2.9004; then the handover |
+| 0.2.9005 | tables, plots and projections work on the new engine (#311, #310; step 3) | nearly everything of a normal assessment | `dev` becomes 0.2.9006 |
+
+Each needs: NEWS from the texts of the merged pull requests (they are not in `NEWS.md` yet), a sentence that fits of the new engine made with it may have to be made again and which results will still change, whole suite, extended tests and articles on the tip of `dev`, a pull request with the version, tag and publication by the user, then the small pull request with the next even number. Model: 0.2.9001 (opal pulls 413 and 416, `orchestration/opal-milestone-1/`).
+
 At most two workers. One of them is always on the critical line:
 **#300, 301 B1 and B2, #361, #311, #310, #312, #309, #306.**
 

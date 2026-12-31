@@ -5,6 +5,7 @@
 1. brings this file up to date from top to bottom (state, traps, branches; sections 4 to 6 are of the first session and go);
 2. goes through `OPEN-ITEMS.md` line by line and gives every line an issue or an owner;
 3. writes the brief for the new session: first tasks, what is running, which agents and sessions exist and which can be archived;
+0. publishes the pre-release 0.2.9003 with the lead (README, "Waves"), `dev` is 0.2.9004;
 4. brings the records to `main` by pull request, writes the devlog entry, and stays reachable for questions.
 
 > **Copy of the first 1b session's file, checked on 2026-12-25 by the second session.** Its

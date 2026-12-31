@@ -295,3 +295,17 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 C3: review B in, nothing blocking; waiting for A.
 * 2026-12-31 (UTC): #360/#435: fixes at e78e57ae (53,931 checks, 0 failures); reviewer checks; Gemini after the user's answer on the CV of length.
 * 2026-12-31 (UTC): #301 C3: review A: the draws are right; rulings in triage.md, with the worker, who merges profiles, grid and #303 first.
+* 2026-12-31 (UTC): #360/#435: check in, two small fixes; holds for the user's answer on the CV of length.
+* 2026-12-31 (UTC): #360/#435 at ba14b095, both points fixed; holds for the user's answer on the CV of length, then last suite and Gemini.
+* 2026-12-31 (UTC): #301 C3: fixes at fe397bf9 with profiles, grid and #303 merged in (54,874 checks, 0 failures on the whole); both reviewers check, B also the merged whole.
+* 2026-12-31 (UTC): #301 C3: review A's check: one ruling of mine was too strict (bound on one side), changed; waiting for B.
+* 2026-12-31 (UTC): #301 C3: review B's check: the merged whole holds; one fix (stored results of a fit lost after sampling); then last suite and Gemini.
+* 2026-12-31 (UTC): #301 C3 frozen for Gemini at ea1e15b6 (54,900 checks, 0 failures); last changes read by me; prompt written.
+* 2026-12-31 (UTC): Gemini's review of the rename in; rulings in triage.md, with the worker.
+* 2026-12-31 (UTC): #303 opened by the user as opal pull 439 (a2588be9); monitor watches it.
+* 2026-12-31 (UTC): Gemini's reviews of #301 C1 (36caeebe), C2 (e74f125d) and C3 (ea1e15b6) started by the user.
+* 2026-12-31 (UTC): **DECISION (user): the CV of length is held constant outside the reference ages, default preset only** (`prs/360-min-age/triage.md`).
+* 2026-12-31 (UTC): **DECISION (user): readable names by default, internal ones as an option, in `opal_profile()`, `opal_phases()` and `opal_jitter()`; and a table that maps them** (`prs/301-parameter-names/decisions.md`).
+* 2026-12-31 (UTC): **DECISION (user): two pre-releases, 0.2.9003 after #301 and 0.2.9005 after tables, plots and projections** (README).
+* 2026-12-31 (UTC): Gemini's reviews of C1, C2 and C3 in; rulings in the three triage files. Profiles, grid and MCMC become one pull request (from `tmp-301-mcmc`), fixes by the worker of C3.
+* 2026-12-31 (UTC): a worker session reports a warning on the seven-day usage limit (resets 2027-01-01 04:00 UTC): no new sessions until then but what is needed.

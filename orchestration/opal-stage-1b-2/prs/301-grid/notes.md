@@ -21,10 +21,11 @@ Branch `301-grid` from ec643924, on the fork as `tmp-301-grid`. Independent of C
 * **With dev merged** (925b6f48: #437, #438; no conflicts): `opal_compare()` names `length_grid_tails` among the rules, with
   "renormalise" for 0.2.0's engine.
 
+* **A point of a profile** as `x` is refused (error `opal_grid_point`; ruling on C1): the scenarios would be fitted without what it holds.
+
 ## For later
 
-* C1 lets a profile point with nothing estimated through `.opal_check_estimates_any()`; here `.opal_attach_fit()` has an argument for
-  it. After both are merged one way is enough: `.opal_attach_start()`.
+* C1 has the same lines for models without estimates (`.opal_attach_start()`, `opal_check()`), so the two merge there without a conflict.
 * A saved grid has each configuration twice, in the model and in `settings$scenarios` (as 0.2.0 has its arguments). For
   `opal_baseline` that is 33 MB for each scenario. Not changed.
 
@@ -32,3 +33,10 @@ Branch `301-grid` from ec643924, on the fork as `tmp-301-grid`. Independent of C
 
 The test author's three tests on grids pass (`test-spec-301-grid.R`); the two on starts belong to C1. New: `test-grid-v7.R` (17 s).
 18 mistakes on purpose: 17 noticed at first, one after an addition to the tests (the check's arguments in a model without estimates).
+
+## Checks on d5e100c6 (dev 925b6f48 merged)
+
+Whole suite 204 files, 53,678 passed, 0 failed, 44 skipped; extended 10 files, 3,100 passed, reference 336 passed, 0 failed or
+skipped; `R CMD check` 0 errors, 0 warnings, the 2 known notes. Default engine: outputs and messages as at c8b95748, except that
+the configurations that `init_from()` returns have the row `length_grid_tails` of #437 (compared element by element: nothing else).
+The last commit only adds the refusal of a point; run on it: `test-grid-v7.R`, `test-spec-301-grid.R` and the catalogue test, 0 failed.

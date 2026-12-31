@@ -16,6 +16,7 @@ grid <- opal_grid(x, scenarios = list(base = x$config, low = low))
 * A message of the set-up that several scenarios share is given once.
 * A scenario in which nothing is estimated is evaluated and checked, not fitted. `opal_check()` of such a model no longer fails with an error of RTMB on the new engine.
 * Checkpoints in `directory` work as before.
+* A point of a profile cannot be `x`, because the scenarios would not have what it holds.
 
 `opal_compare()` now also names a different `length_grid_tails` (what becomes of fish beyond the length grid) among the rules in which fits differ.
 
@@ -41,14 +42,14 @@ No vignette changes.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: result follows)
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (below)
 - [x] Backward compatibility considered, and any breaking change documented (above)
 - [x] Roxygen documentation regenerated if signatures changed
 
 ## Tests
 
-The whole suite is running; counts follow.
+The whole suite with `NOT_CRAN=true`: 204 files, 53,678 expectations passed, none failed, on the commit before the last one (the last only adds an error for a point of a profile), 44 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of ten files that this change touches or affects, and the comparison with opal 0.2.1, were run too: none failed or skipped.
 
 New: `test-grid-v7.R` (about 17 s): a grid against 0.2.0's engine, settings and phases, refused and failing scenarios, models without estimates, checkpoints and messages. The specification tests on grids (`test-spec-301-grid.R`) are added and pass. Of 18 mistakes made on purpose, 17 were noticed at first and one after an addition to the tests.
 

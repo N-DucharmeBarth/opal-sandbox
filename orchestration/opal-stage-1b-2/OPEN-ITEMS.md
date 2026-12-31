@@ -135,3 +135,4 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * #306: article `assessment-tools` (`opal_profile(assessment, "log_B0", ...)`): readable names when it moves to the new engine (decided 2026-12-31).
 * `opal_baseline`: its own fit fails the check `harvest_penalty` (1e-4 to 3e-4 against 1e-10), on both engines, so nearly all points of a profile do too (#301 C1). Is the limit right for a model that touches the harvest cap a little? With #351 (scale of the penalty).
 * #361, from the review of C1: `.opal_profile_estimate()` matches the column `label` only; with one estimate for several years it must match `also` too, and `pinned` and "Held by a profile" name all of them. With a test.
+* #303, nit N9: with one partition, the default table plus a by-partition `numbers` row is refused although the total row has `adreport = FALSE`. With the next change of `R/opal-outputs.R`.

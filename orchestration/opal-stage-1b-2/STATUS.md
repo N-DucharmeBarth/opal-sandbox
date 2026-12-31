@@ -266,3 +266,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): Gemini's review of #303 started by the user (d2559143).
 * 2026-12-31 (UTC): rename: review in, nothing blocking, two small fixes with the worker; then Gemini.
 * 2026-12-31 (UTC): rename frozen for Gemini at ec643924. Part C planned in three pull requests (starts and profile; grid; MCMC), rulings in `prs/301-profiles-mcmc/decisions.md`; C1 started.
+* 2026-12-31 (UTC): opal pulls 437 (52,507 checks on three R versions) and 438 (53,218) green, 0 failures; timing gates passed (numbers not readable from here); both merged together by me: no conflict, 8 test files with 1,951 checks, 0 failures. Merge commands given.

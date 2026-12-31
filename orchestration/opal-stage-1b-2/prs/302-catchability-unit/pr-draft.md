@@ -1,0 +1,75 @@
+# New setting `catchability_unit`: catchability relative to the stock itself (#302)
+
+## What this changes
+
+opal 0.2.0 divides the predictions of an index by their mean before it multiplies them by the catchability q. Such a "centred" q says how the index compares with its own mean prediction, not with the stock. The new setting `catchability_unit` offers both:
+
+* `"centred"`: the rule of 0.2.0. **Both presets have it for now, so no result changes with this pull request.**
+* `"uncentred"`: the usual catchability. The predicted index is q times the vulnerable stock, in biomass for an index in weight, else in numbers. New engine only: `setting(cfg, "catchability_unit", "uncentred")`, then `opal_setup(cfg, engine = "event_walk")`.
+
+With one estimated q for each index, the two give the same fit apart from the prior on q. They are different models when q is fixed, or shared by several indices: only the uncentred one then ties an index to the size of the stock.
+
+**Start values.** The uncentred q starts at the level of its index over the unfished vulnerable stock at the starting values, calculated by the new engine, with bounds of 0.001 to 10 times that. It is a number in `cfg$parameters`, like the start of B0. If B0, growth or selectivity is changed later, it stays; `opal_setup()` says when it is far off and gives the call that calculates it again.
+
+**Changing the unit.** `setting()` converts the rows: start, bounds and the centre of the prior, in both directions, with a message that shows old and new values. A value that you or a fit gave is converted so that the predictions at the starting values stay the same. A fixed q is refused, because the size of the stock at the starting values would decide it. A shared q is converted at the mean of its indices, and the message says that the model changes.
+
+**Prior.** The default prior on the uncentred q is lognormal with an SD of 5 (1.5 for the centred one), because it is also a prior on the size of the stock and every index adds one.
+
+**Older configurations.** The tables are now in format 3. `opal_setup()` reads a configuration of format 2 as `"centred"`, with a message; its model does not change.
+
+**Other functions.** `opal_catchability()` now works on fits of the new engine and gives both values of q in either unit. `init_from()` converts q between units at the estimates of the fit. `opal_estimates()` gives the uncentred q a unit ("per t", "per 1000s"). `opal_compare()` names the unit as a difference between models and does not compare the two q.
+
+### What could go wrong
+
+* **The unit edited in `cfg$settings` by hand.** The rows are then not converted, and a centred q is read as an uncentred one. `opal_setup()` says so, because the start is then far from the level of the index. It does not for a fixed q.
+* **A start that is out of date.** After a change of B0 by a factor of 10 or more `opal_setup()` gives a message. Below that the start is only a little worse.
+* **The prior on q with data that say little about stock size.** See the numbers below: SD 5 stays harmless there, SD 1.5 would not have been.
+* **A fixed uncentred q decides the size of the stock.** That is its purpose, but it is new for users of 0.2.0.
+
+### Proposed, for the project lead
+
+1. The start uses the unfished stock, and is a number in the table (ENGINE-SPEC R38, CONFIG-SPEC 5.12).
+2. A configuration of format 2 always becomes `"centred"`. ENGINE-SPEC R41 would have converted those of the default preset, which moves their results through the prior.
+3. The default preset gets `"uncentred"` together with the new engine as the default engine, as `length_grid_tails`. It is one word (`.opal_preset_catchability_unit`).
+4. A fixed q is refused, and a shared one converted with a message.
+5. SD 5 for the default prior is final (decided 2026-12-22, subject to this test).
+
+This pull request changes no vignette. The later change of default moves the article `io-yft-new-interface`, which also explains the centred q in its text.
+
+### NEWS entry
+
+```
+- New setting `catchability_unit`. `"centred"`, the present default, is the
+  catchability of opal 0.2.0, relative to the mean prediction of the index.
+  `"uncentred"` is the usual one: the index over the vulnerable stock. It needs
+  the new engine: `opal_setup(cfg, engine = "event_walk")`. `setting()` converts
+  the start, bounds and prior. `opal_catchability()` works on fits of the new
+  engine. Configurations written before are read as `"centred"`, with a
+  message, and give the same model (#302).
+```
+
+## Numerical impact
+
+- [x] No change to model output
+- [ ] Changes model output (described above)
+
+@@IDENTICAL@@
+
+@@PRIOR@@
+
+## Checklist
+
+- [x] `devtools::check()` passes locally (@@CHECK@@)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no output changed; one test of the format number is now 3)
+- [x] Backward compatibility considered, and any breaking change documented (format 2 is read, with a message)
+- [x] Roxygen documentation regenerated if signatures changed (no signature changed; help of `setting()`, `opal_config()`, `opal_config_parameters`, `form()`, `opal_catchability()`, `opal_estimates()` and `init_from()`)
+
+## Tests
+
+@@SUITE@@
+
+`test-catchability-unit.R` compares starts, conversions, objectives and `opal_catchability()` with a small model worked out by hand in plain R. The advice in the messages is taken from their text and run. @@MUT@@
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2H9fW7NCa9JeDH1MGu

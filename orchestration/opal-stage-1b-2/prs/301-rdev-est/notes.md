@@ -65,3 +65,21 @@ The default engine's results and messages are identical to c8b95748, as for B3. 
 **Checks on ec643924:** whole suite 201 files, 53,411 passed, 0 failed, 44 skipped; extended 10 files, 3,101 passed, and
 reference 336 passed, 0 failed or skipped; `R CMD check` 0 errors, 0 warnings, the 2 known notes. Default engine identical to
 c8b95748, new engine to e17dec35 (the six models and three fits above, made again); the three fits saved by e17dec35 read and work.
+
+## Gemini's review of ec643924 (head 978853a8, dev 925b6f48 merged)
+
+* **B1:** the check of the names is once in `validate_opal_obj()`, after the identity, so an object changed by hand is still told that; `opal_read()` migrates and
+  then validates. `opal_data_weights()` validates an object of the new engine first. `init_from()` checks the names only: it takes a fit whose values
+  were changed (`test-compare-v7.R` does), so the whole validation would have refused more than before.
+* **S1:** only `parameters`, `map`, `random`, `bounds`, `phases`, `build`, `fit`, and of the engine's inputs `priors` and `version_values` are renamed.
+* **S2, S3, N2:** one helper for both directions of the hint. `opal_from_legacy()` checks the names in `parameters`, `map`, `random` and `phases` (both forms); an
+  unnamed `map` is an error too. `init_from()` with a list gives the hint as well.
+* **S4:** the stored fit in the tests has another signature, a prior on a deviation and two phases; without the renaming of priors or phases the test fails.
+* Fits saved by e17dec35 itself (penalised with a prior and phases; random) were read with `rebuild = TRUE`: terms and estimates identical, the check is
+  still valid, and the object from `readRDS()` is refused by `opal_check()`.
+* 14 mistakes on purpose, 13 noticed at first, 1 after an addition (the names of the random effects in a comparison).
+* **When this is merged into C1, C2 and C3:** `.opal_check_present_names()` is no longer called in `.opal_check_engine_inputs()` or `.opal_names_context_v7()`.
+
+**Checks on 978853a8:** whole suite 202 files, 53,662 passed, 0 failed, 44 skipped; extended 10 files, 3,101 passed; reference 336 passed, 0 failed or
+skipped; `R CMD check` 0 errors, 0 warnings, the 2 known notes. Default engine as at c8b95748, but for the row `length_grid_tails` of #437 in
+the configurations that `init_from()` returns.

@@ -309,3 +309,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): **DECISION (user): two pre-releases, 0.2.9003 after #301 and 0.2.9005 after tables, plots and projections** (README).
 * 2026-12-31 (UTC): Gemini's reviews of C1, C2 and C3 in; rulings in the three triage files. Profiles, grid and MCMC become one pull request (from `tmp-301-mcmc`), fixes by the worker of C3.
 * 2026-12-31 (UTC): a worker session reports a warning on the seven-day usage limit (resets 2027-01-01 04:00 UTC): no new sessions until then but what is needed.
+* 2026-12-31 (UTC): rename final: 978853a8 with #303 merged in by me: 4baf5353 on `301-rdev-est`; key 301r; to be opened after opal pull 439 is merged.

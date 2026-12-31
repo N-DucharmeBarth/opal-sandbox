@@ -17,7 +17,7 @@ Orchestrator: opal stage 1b (session_01DnfY2KUwgJr7JGMH87kaQa). You work in a se
 * **`opal_mcmc(laplace = TRUE, metric = "unit")` keeps no draws today, on both engines** (`skip_optimization = TRUE`). Fix it on both, with a test and a NEWS entry of its own; check that the chains then start at the fit and how long the extra optimisation takes on a real model, or give SparseNUTS what it misses.
 * A point of a profile, a scenario of a grid, a model without random effects, with fixed or shared deviations, with several versions of a curve. A lambda (#410).
 * Names of draws are those of `opal_estimates()` where a user sees them; the stored vectors keep the engine's.
-* The tests written beforehand by the test author (`tests/testthat/test-spec-301-mcmc.R`, if it is not there: ask me) apply unchanged but for names.
+* The tests written beforehand by the test author (`../301-object-workflow/spec-tests/test-spec-301-mcmc.R`) apply unchanged but for names.
 * At least 15 mistakes on purpose, each noticed by a test. No test skipped or loosened; new test files under 60 s; sampling tests with a fixed seed and short chains, and one longer one among the extended tests.
 * Readable code, short functions; a new exported function only after asking me. Every message has an id, a row in CONFIG-SPEC and advice that works when copied.
 

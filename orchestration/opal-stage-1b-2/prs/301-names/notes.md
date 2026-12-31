@@ -144,6 +144,10 @@ switch its stage checks off (`names_all_stages()`); the fit objects are otherwis
 | N1 | Rows and elements are made once, the terms once, `setdiff()`, the early return, `.opal_parameter_list_rows()` |
 | N3, design 2 | As ruled. Design 2 changes nothing today: no parameter that can be estimated has the engine's name |
 
+`R/` grew by 163 lines in this round (286 added, 123 removed, without the merge of dev), mostly in
+`init-from-names.R` (+67), `objective-terms.R` (+41) and `opal-compare-engines.R` (+36): the units, the edges of the bins,
+the missing rows and the messages are new; the simplifications of N1 do not make up for them.
+
 Not covered: bins of the same model in cm and in mm count as other bins (`delta` is NA), since nothing is converted.
 
 ## Mistakes made on purpose

@@ -97,6 +97,9 @@ function for both. **Not cut:** `opal_estimates()` still calculates `held` and `
 Twelve more mistakes on purpose. Eleven noticed at once; ages rounded in the names was not, because unique
 names already keep the values right, and got a test of its own.
 
+The whole suite on 4c9fc8d7 had 8 failures in `test-opal-setup.R` and `test-opal-setup-fuzz.R`: the rule on a partition named
+`"all"` also fired when the one default partition was listed twice. Fixed in the code; the tests are unchanged.
+
 ## For the merges
 
 * `tmp-301-rdev-est`: only the tests name `rdev_y` here (`helper-outputs-v7.R`, both test files).

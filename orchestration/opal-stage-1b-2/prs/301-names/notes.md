@@ -219,18 +219,15 @@ fit of 0.2.0.
 only replaced there, naming the estimates of a 0.2.0 fit stops with "No parameter for 0.2.0 field
 'rdev_y'". The table needs both names, one per engine. That code is older than B3 and not changed here.
 
-## Checks on the last code (efc3bc4b)
+## Checks on the last code (e17dec35)
 
-`upstream/dev` a04317d4 (#377, #427) is merged in; the merge had no conflicts. Everything below ran on the merge (a6efa46e),
-except where it says otherwise. efc3bc4b changes one thing after it, in `.opal_bins_v6()`, whose result only `opal_compare()` uses:
-a 0.2.0 data list without bin schemes (`io_yft`) pools predicted fish outside its range, which the table held as unknown, so a
-fit that cuts them off would have had a `delta` without a note. Run again on efc3bc4b: the 26 test files that use `opal_compare()` or `init_from()`, extended (7,247 passed, 0 failed, 0 skipped), and `R CMD check` (as below).
+`upstream/dev` a04317d4 (#377, #427) is merged in; the merge had no conflicts. Everything below ran on e17dec35.
 
 * The four bundled models, one pass each at the starting values (no fit): legacy preset on both engines, `delta` without a
   note for all four. Against the default preset's setting `delta` is NA for the form of the constant, as before; besides that only the weight
   samples of `opal_baseline` differ, where the legacy preset does cut fish off. `wcpo_bet` has no compositions here.
-* Whole suite, `NOT_CRAN=true`, one process per file: 200 files, 53,201 passed, 0 failed, 44 skipped.
-* Extended, 8 files, 2,549 passed (one fewer than before: #427 changed two tests of `test-opal-setup.R`), 0 failed, 0 skipped: `test-names-models-v7.R` (four models, 9.3 min with other
+* Whole suite, `NOT_CRAN=true`, one process per file: 200 files, 53,274 passed, 0 failed, 44 skipped.
+* Extended, 8 files, 2,549 passed (one fewer than before: #427 changed two tests of `test-opal-setup.R`), 0 failed, 0 skipped: `test-names-models-v7.R` (four models, 7.8 min with other
   processes), `test-values-v7.R`, `test-opal-setup.R`, `test-opal-legacy.R`, `test-cleanup-338.R`,
   `test-plots-configured.R`, `test-io-yft-new-interface-part1.R`, `-refined.R`. Not run extended:
   `test-engine-equality.R`, `test-engine-objective.R`, `test-io-yft-matches-0.2.0.R`,
@@ -241,7 +238,7 @@ fit that cuts them off would have had a `delta` without a note. Run again on efc
   (`.renvignore`; `head`/`tail` not imported in the composition code), neither from this branch.
 * A fit made and stored with c8b95748 (`opakapaka`) is read with `rebuild = TRUE`; check, estimates, weights, comparison and
   start values work on it.
-* `test-compare-v7.R` takes about 70 s, also in the whole suite, over the 60 s the brief aims for.
+* `test-compare-v7.R` takes about 80 s (87 s in the whole suite), over the 60 s the brief aims for.
 * Size: the changes after the reviews add 298 lines net to `R/` (against c8b95748: +801 before, +1,099 now), although
   some code went. Most are the tables of year, step and series per term, start values by name, and `init_from_fixed`.
 * Gemini's findings add 163 lines more (above).

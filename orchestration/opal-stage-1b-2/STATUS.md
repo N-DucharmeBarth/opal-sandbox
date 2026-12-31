@@ -318,3 +318,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #360/#435 at 3913e371 with the CV rule (54,044 checks, 0 failures); reviewer's short look, then Gemini.
 * 2026-12-31 (UTC): opal pull 439 (#303) green (53,658 checks on three R versions, 0 failures); merge command to the user, then the rename (key 301r).
 * 2026-12-31 (UTC): random deviations: the slower gradients come from the compression of the Hessian, not from the new engine (Opakapaka, one run: 20 gradients 10 s with, 5.9 without, on both engines; build 3.5 against 12.7 s; memory 0.6 against 2 GB). Whole fits run on hosted machines (`tmp-301-laplace`).
+* 2026-12-31 (UTC): #360/#435: third look: four points, one of numbers (0.2.0 engine with K multipliers), with the worker.

@@ -236,3 +236,98 @@ first and names it, with the reference values as advice (a warning under the leg
 * **Merges:** still no conflict with a2588be9, 36caeebe and ec643924; the merged code was not run again.
 * **Mistakes on purpose:** 12 new ones, run against the two new test files; 10 noticed, the other two are the last nit.
 * **Not run:** the whole suite, extended tests, `R CMD check`.
+
+# Third look, 3913e371 (against e78e57ae): F1, F2 and the CV outside the reference ages
+
+**Result: F1 and F2 are right in the cases of the last check, and the rule is right on the new engine. Four points to fix, one of
+them in numbers (G1); 4 nits.** `init_from()` needs a message, see G3.
+
+## To fix
+
+### G1. With K multipliers the two engines give different SDs when `A2` is the oldest class
+
+`R/engine-inputs.R:133`, `.opal_growth_has_outside()`. It takes "no class outside" as "the rule makes no difference", because the length
+at `A2` is L2. With K multipliers it is not. The adapter then leaves out `growth_cv_hold`, so the 0.2.0 engine keeps the line, while
+the new engine holds the CV from `A2` on. L1 30, L2 80, k 0.3, `A1` 1, `A2` 8, 8 ages, CVs 0.05 and 0.3, multipliers 0.9, 1.1, 1.2:
+
+| Multipliers at index | Mean length at `A2` | SD, 0.2.0 engine | SD, new engine |
+| --- | --- | --- | --- |
+| 3 to 5 | 78.67 | 23.08 | 23.60 (= 0.3 x length) |
+| 2 to 4 | 78.99 | 23.30 | 23.70 |
+| 7 and 8 | 79.94 | 23.95 | 23.98 |
+
+`opal_compare()` names no rule there either, as it asks the same function. *Fix:* K multipliers count as a reason in that function, as
+the plus group's adjustment does; one test entry with `A = c(1, 9)` and multipliers.
+
+### G2. The growth ages message can end although nobody confirmed the ages
+
+`R/opal-setup.R`, `.opal_setup_message_growth_ages()`: it ends when both reference ages have origin `"user"`. Verbs that keep the
+values set that origin too. With the bundled Opakapaka example, whose youngest class stays at 19.2 cm:
+
+* `form(cfg, "growth", form = "richards")`: no message any more;
+* `parameter_values(cfg, "growth_ref_age_1", lower = 0)` and the same for age 2: no message any more;
+* `vary(cfg, "growth", by = by_blocks(1980))` also sets the origin to `"user"` (setup refuses that model until stage 8).
+
+*Fix:* `parameter_values()` with `init` is what confirms. For instance, `form()` and `vary()` keep the origin of rows whose value they
+do not change, or only a call with `init` sets it. If that is too much for this pull request, at least `form()`.
+
+### G3. `opal_compare()` does not show the rule for two fits of the 0.2.0 engine, so `init_from()` should speak
+
+`R/opal-compare.R:348` makes the rules only when a fit of the new engine is among them. An import and a default-preset model, both
+fitted on 0.2.0 with CVs 0.2 and 0.1 and four classes outside, are compared without a word on the CV; so are a fit saved by `dev` under the
+default preset and the same model fitted now (objective 17.4754 and 17.4768). With one or two fits of the new engine the line is there.
+
+**On the open point:** yes, a message in `init_from()`. It is where a user moves from an import to a model of their own, the
+comparison is silent on the engine that is still the default, and the values carried over then give another objective than the fit had. Only
+when the rules differ, the form is `"cv"`, a class lies outside and the two CVs differ. And `opal_compare()` should
+show this one rule for two 0.2.0 fits as well: it is the first that can differ between them.
+
+### G4. `get_sd_at_age()` changed for users, and NEWS does not say so
+
+| | `dev` | now |
+| --- | --- | --- |
+| Result with `A1`, `A2` under `"cv"` | the **SD** held at `L1 * CV1` and `L2 * CV2` | the **CV** held |
+| Help of `A1`, `A2` | "the SD ... is held" | the CV or the SD |
+| Help, details | Stock Synthesis holds the CV (or SD); give `A1` and `A2` "to do the same" | the same |
+
+The new result is the right one, and equals Stock Synthesis. But the function is exported and an old call gives other numbers. NEWS needs a line, and
+the draft's "as its help said" is half true: the help of the arguments said SD. Callers: `opal_model()`, the new engine and setup, all
+right; in this sandbox `ss3-biology.R` and the albacore scripts call it without `A1` and `A2` under `"cv"`, so nothing changes there.
+
+## Nits
+
+* `setup_growth_sd` can still come under the default preset, and that is right: between `A1` and `A2` the CV follows length, also in Stock
+  Synthesis, and K multipliers can make a fish there longer than L2. My case: L2 60 at age 9, multipliers 6 and 0.03, length 120 cm at age 3,
+  SD -65 cm. Its advice does not help there: with `form = "sd"` the SD is -14.5 cm and the same text comes again. Between the reference
+  ages the advice should be the K multipliers or the CVs.
+* A mean length or SD that is NaN passes `.opal_setup_check_length_at_age()` (`which(!(x > 0))` drops NA). Found with cessation growth, L1 30, L2 80,
+  k 0.3, `A1` 2, `A2` 5, 8 ages: the start that `opal_config()` finds has lengths of 1.7e-44 cm (as on `dev`), every SD is NaN, and
+  setup says nothing. The start itself is an older fault and belongs in an issue of its own.
+* In the draft, the bullet on `opal_setup()` (line 10) still says that the CV "runs on in a straight line outside the reference ages"; that is now
+  the legacy preset only.
+* No test notices a wrong checksum `lf_356` in `.opal_equivalent_signatures`. The value itself is right (below).
+
+## Checked and right
+
+* **F1:** 19.2 cm in the message; the two calls give 6.0 cm; run again, still 6.0 cm; the message ends. **F2:** the mean length is
+  named first and stops the default preset, also after `form = "sd"`; the legacy preset warns. Everything at age: no message on the grid.
+* **The rule by hand**, SD of the new engine and of setup within 1e-13: von Bertalanffy, Richards and cessation, each annual, quarterly and with
+  `min_age = 0`; reference ages between classes (1.6, 5.4); `A2` beyond the oldest class; K multipliers; plus group's adjustment. Two versions of
+  growth with other reference ages, and two of variability, each by its own ages.
+* **0.2.0 engine:** the field is written in every case where a class lies outside; the test with the weight at age compares its
+  numbers for the three forms and both steps. Estimated CVs: gradient equal to finite differences on both engines.
+* **Legacy preset and imports are identical to `dev`:** the 47 models are identical on both engines without the new option and the
+  new field, in all of them (`growth_cv_hold` in 6, default preset).
+* **Nothing gets the rule by accident.** The field comes only from the adapter under the default preset. A default-preset fit saved by
+  `dev` (0.2.0 engine) reads without a warning, keeps the line and gives its objective, also when it is fitted again. Data with the
+  field are refused by `opal_from_legacy()`; the field is kept by `opal_save()` and `opal_read()`. Objects of the new engine saved by `dev`
+  are refused with the call that makes them again, also under the legacy preset, as after any change of its inputs.
+* **Checksums:** calculated again from the text of `opal_model()` in both versions, LF and CRLF: all four values are right.
+* **Changed tests keep their claim.** The hand calculations follow the rule at the one class beyond `A2`; the two pinned objectives keep their number
+  with the line put back. `test-spec-299-m-grid.R` (f) is again as on `dev`, since its model has no negative SD any more. In
+  `test-engine-inputs.R` both rules are tried.
+* **Run at 3913e371, 0 failures:** `test-min-age`, `-default-fecundity`, `-growth`, `-engine-curves`, `-length-grid-tails`, `-spec-299-engine`,
+  `-spec-299-gemini`, `-spec-299-m-grid`, `-model-signature`, `-opal-setup-catalogue`.
+* **Mistakes on purpose:** 8 new ones; 7 noticed, the other is the last nit.
+* **Not run:** the whole suite, extended tests, `R CMD check`, and merges with the open branches. The blue shark and swordfish numbers of
+  the draft were not calculated again.

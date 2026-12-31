@@ -22,3 +22,7 @@ Bundled models, `io-yft`, `epo-bet`, `swpo-alb`, `wcpo-bet`: no change. Swordfis
 All done; F1 (advice that must be followed once only) and F2 (mean length of 0 or below named first): fix, with the one-line nits. Then the answer on the CV of length, whole suite, Gemini.
 
 **Decided by the project lead, 2026-12-31: the CV of length is held at the value of the nearest reference age outside `A1` and `A2`, under the default preset.** The legacy preset keeps the straight line, with the warning. Built in the pull request of #360, as a commit of its own, with "Changes model output" ticked and the measured numbers. ENGINE-SPEC 13.2 (row on the negative SD) and CONFIG-SPEC: "decided 2026-12-31".
+
+## Third look, at 3913e371 (2026-12-31)
+
+The rule is right. G1 (K multipliers and `growth_cv_hold`: the two engines differ), G2, G3, G4 and the nits: fix as proposed. I read that change myself, then Gemini.

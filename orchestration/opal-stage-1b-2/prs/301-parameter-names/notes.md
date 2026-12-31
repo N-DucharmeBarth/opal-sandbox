@@ -53,3 +53,23 @@ branch too). Whoever is second: `.opal_rows_named()` looks for a label in `label
 * `R CMD check` (898fa80, no manual, vignettes or tests; `--run-donttest`): 0 errors, 0 warnings, the 2 known notes.
 * The engine's signature is that of the base, so stored fits are not affected.
 * Mistakes on purpose: 24 on f28f99e and 3 in the print of phases, all noticed at first by `test-parameter-names.R`.
+
+## The rulings on the review of 189eafda
+
+f45de1b1 (`301-profiles-grid-mcmc`) is merged, without conflicts.
+
+| Finding | Done |
+|---|---|
+| A1 | The internal form of an older stored profile is made from its points; if one of its values was not fitted, the error `profile_no_internal` says to run it again |
+| A2 | "the larger, the less overdispersion" |
+| A3 | `parameter_twice` of `opal_phases()` gives the two calls of `parameter_values()` for the configuration; a test runs them. Not for an estimate that several elements share, where a call for one row would be wrong |
+| N1 | A year, age or number that the model does not have: the first and the last label |
+| N2 | `summary()` names the labels where only a part of a parameter is freed, by the function that `print()` of the list uses |
+| N3, cut 1 | One text for a name that is not readable, `.opal_no_readable_text()`; that of the profile is gone |
+| N4 to N7 | Units of slots, creep as a share of the first value, "about 95%", a sentence on what no engine estimates |
+| Cut 3 | The line on dimensions is gone |
+| Tests | The axis `rdev_est[4]`; 8 more mistakes on purpose, 6 noticed at first, 2 after additions to the tests |
+
+**Checks on 93e6e44e** (frozen for Gemini): whole suite with opal installed, one process per file, 216 files, 55,342 passed, 0 failed, 42 skipped;
+the chains in processes of their own ran. Extended `test-names-models-v7.R` 59 passed, 0 skipped. `R CMD check` (no manual, vignettes or tests;
+all examples) 0 errors, 0 warnings, the 2 known notes. The engine's signature is that of 8f3582cd.

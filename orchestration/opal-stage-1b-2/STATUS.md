@@ -315,3 +315,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301, last part: plan agreed; handlers of the 0.2.0 engine stay until #309. To clear up: 20 gradients with random deviations take 8.1 s on the new engine and 3.8 on 0.2.0 (one run; memory 0.61 against 1.89 GB).
 * 2026-12-31 (UTC): #361 + #373: design agreed, two pull requests (map and density; adjustment and the three functions). Asked the user: should `init_from()` leave fixed values of the configuration alone? (recommended: yes)
 * 2026-12-31 (UTC): **DECISION (user): `init_from()` keeps fixed values by default, an option replaces them; both well documented with minimal examples** (`prs/361-deviation-map/decisions.md`).
+* 2026-12-31 (UTC): #360/#435 at 3913e371 with the CV rule (54,044 checks, 0 failures); reviewer's short look, then Gemini.

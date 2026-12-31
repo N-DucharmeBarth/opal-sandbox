@@ -2,7 +2,9 @@
 
 ## What this changes
 
-For a model set up with `opal_setup(cfg, engine = "event_walk")` these functions now work: `opal_profile()`, `plot_opal_profile()`, `opal_jitter()`, `opal_multistart()`, `opal_grid()`, `opal_mcmc()`, `opal_attach_mcmc()`, `opal_check(scope = "mcmc")`, `opal_posterior()`, `opal_grid_mcmc()` and `opal_grid_draws()`. The default stays `engine = "0.2.0"`. What changes there is in one list below.
+For a model set up with `opal_setup(cfg, engine = "event_walk")` these functions now work: `opal_profile()`, `plot_opal_profile()`, `opal_jitter()`, `opal_multistart()`, `opal_grid()`, `opal_mcmc()`, `opal_attach_mcmc()`, `opal_check(scope = "mcmc")`, `opal_posterior()`, `opal_grid_mcmc()` and `opal_grid_draws()`. The default stays `engine = "0.2.0"`. What changes there is in one list below. This pull request stands on the rename of `rdev_y` to `rdev_est` on the new engine and on the reported quantities (#303), which are merged first.
+
+Objects saved by earlier versions read as they did, of both engines. One of the new engine says once that the checksum of the engine differs.
 
 ```r
 fit  <- opal_profile(fit, "B0", c(500, 600, 700))          # names and units of opal_estimates()
@@ -26,7 +28,8 @@ opal_derived(opal_posterior(fit), "posterior")$reports
 * A scenario is a whole configuration, because a model is changed in its configuration only. A list of `opal_update()` arguments, the form for 0.2.0's engine, is an error before anything is fitted. It says what to write instead.
 * Each scenario is fitted with the `control` of `x`, and with the phases and outputs of its own configuration. One line before each says which it is.
 * A scenario in which nothing is estimated is evaluated and checked, not fitted. `opal_estimates()` and `opal_compare()` read such models.
-* A checkpoint is found again without building the model, also when `x` was fitted in between.
+* A checkpoint is found again without building the model, also when `x` was fitted in between. One written by an earlier version of the new engine is fitted again, because the engine's code is in its key.
+* A `start` in `fit_args` that is for none of the scenarios is an error before the first fit.
 
 ### MCMC, new engine
 
@@ -40,21 +43,24 @@ opal_derived(opal_posterior(fit), "posterior")$reports
 
 ### What changes on today's engine (0.2.0)
 
-Fits, profiles and draws have the same numbers, except draws for a seed that R prints with an exponent.
+Fits, profiles and draws have the same numbers, except the draws of `opal_mcmc()` with a `seed` or `num_warmup` that R prints with an exponent, such as `1e5`.
 
 * **`opal_mcmc()`**
-  * `seed = 1e5` was read as 1, without a message. It is read as written now, so its draws change. `num_samples = 1e5` failed after sampling and works.
-  * `laplace = TRUE, metric = "unit"`, the call in the help, kept no draws. It does now, without optimising first.
+  * **`num_warmup = 1e5` was read as 1, without a message.** The draws were kept, with no warm-up to speak of. It is read as written now, so such a run should be repeated. `seed = 1e5` was read as 1 too, and its draws change. `num_samples = 1e5` failed after sampling and works.
+  * A seed or count that is no whole number, is negative or is text is an error. Some of these sampled before.
+  * `laplace = TRUE, metric = "unit"`, the call in the help, kept no draws. It does now, without optimising first. With `skip_optimization = FALSE` it did sample. That is an error now for a model with bounds, because the optimisation does not know them.
   * With `laplace = TRUE`, other metrics are an error before sampling, unless the model has no bounds and `skip_optimization = FALSE` is given. So is a model without an estimated random effect. With the default metric that ran as if `laplace` were `FALSE`.
-  * Without `cores` it follows `chains`, so one chain needs no process of its own. The draws are the same.
+  * Without `cores` it follows `chains`, up to 4, so one chain needs no process of its own. The draws are the same.
+  * A model whose random deviations are all fixed is checked and summarised after sampling. Before, the check ended in an error and `opal_posterior()` stopped.
   * No warning about weights (lambdas) for a prior on something that is not estimated (#410).
   * When a run fails, the warning names a parameter with a bound on one side only (#406 has the cause), or says that the process of a chain failed, with the known causes.
   * Sampling and attaching draws keep a stored profile. They dropped it before.
   * TMB's settings are as before after sampling.
-* **`opal_check(scope = "mcmc")`** says how many draws fail, and why. Draws without random effects are checked for convergence.
+* **`opal_check(scope = "mcmc")`** says why it failed: divergences, tree depth, R-hat or effective sample size, and how many draws fail and for what reason. Draws without random effects are checked for convergence.
 * **`opal_attach_mcmc()`** refuses draws of the new engine.
 * **`opal_grid()`** and **`opal_grid_mcmc()`**
   * A `directory` in which no file can be written is an error before the first fit. Before, every fit was lost. A checkpoint that cannot be written later is a warning, and the fit is kept.
+  * `verbose` in `fit_args` is no longer part of a checkpoint's key. A checkpoint that was written with it is fitted again once.
   * A damaged checkpoint is named, with the cause and what to do.
   * Configurations given as scenarios are refused, with the way to the new engine. So is an `x` made with another contract.
   * A grid prints a short table.
@@ -71,15 +77,16 @@ Go under `# opal 0.2.9002 (development version)`:
 > - `opal_grid()` works on models of the new engine. There every scenario is a configuration, for example `list(base = x$config, low = parameter_values(x$config, "steepness", init = 0.7))` (#301).
 > - `opal_grid()` stops before the first fit when no file can be written in `directory`, and keeps a fit whose checkpoint cannot be written. A grid prints a short table (#301).
 > - MCMC works on models of the new engine: `opal_mcmc()`, `opal_attach_mcmc()`, `opal_check(scope = "mcmc")`, `opal_posterior()`, `opal_grid_mcmc()` and `opal_grid_draws()`. Tables of draws also have the names of `opal_estimates()`, and `opal_posterior()` summarises the rows of the table `outputs` (#301).
-> - `opal_mcmc(laplace = TRUE, metric = "unit")` keeps its draws. Before, it always failed with SparseNUTS 1.0.2. `laplace = TRUE` is an error for a model without estimated random effects (#301).
+> - `opal_mcmc(laplace = TRUE, metric = "unit")` keeps its draws. Before, it failed with SparseNUTS 1.0.2 unless `skip_optimization = FALSE` was given, which is an error now for a model with bounds. `laplace = TRUE` is an error for a model without estimated random effects (#301).
 > - `opal_mcmc()` and `opal_attach_mcmc()` keep the stored analyses of the fit, such as a profile, which they dropped before (#301).
-> - `opal_mcmc()` reads `seed = 1e5` and `num_samples = 1e5` as written. The seed was read as 1, without a message, so the draws of such a seed change; the number of samples made it fail (#301).
+> - `opal_mcmc()` reads numbers such as `1e5` as written. `num_warmup = 1e5` was read as 1, without a message, and the draws were kept with one iteration of warm-up: sample such a model again. `seed = 1e5` was read as 1 too, so its draws change, and `num_samples = 1e5` made it fail (#301).
+> - A failed `opal_check(scope = "mcmc")` says why: divergences, tree depth, R-hat, effective sample size, or draws that fail the checks of biology (#301).
 > - `opal_mcmc()` no longer warns about weights (lambdas) when only the prior of a parameter that is not estimated has one, such as the dispersion of a fleet without compositions (#410).
 
 ## Numerical impact
 
 - [ ] No change to model output
-- [x] Changes model output (described above): only the draws of `opal_mcmc()` for a seed that R prints with an exponent, such as `1e5`. It was read as 1
+- [x] Changes model output (described above): only the draws of `opal_mcmc()` for a `seed` or `num_warmup` that R prints with an exponent, such as `1e5`. Both were read as 1
 
 ## What could go wrong
 
@@ -103,7 +110,7 @@ No vignette changes.
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true`: 215 files, 55,104 expectations passed, none failed, 42 tests skipped (extended tests, or no library of opal 0.2.1). After it one test was added and two were moved to another file, and these files were run again. The extended tests of ten files that this change can affect were run too (3,367 expectations, none failed). One of them compares the posterior of Opakapaka with that of 0.2.0's engine: same means and SDs within Monte Carlo error.
+The whole suite with `NOT_CRAN=true`: 215 files, 55,104 expectations passed, none failed, 42 tests skipped (extended tests, or no library of opal 0.2.1). The last commits after it (texts of failed checks and of a `start` in a grid, and tests) were checked with the 56 files that they can affect: 6,390 expectations passed, none failed. The extended tests of ten files that this change can affect were run too (3,367 expectations, none failed). One of them compares the posterior of Opakapaka with that of 0.2.0's engine: same means and SDs within Monte Carlo error.
 
 New:
 

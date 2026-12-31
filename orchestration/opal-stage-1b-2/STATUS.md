@@ -254,3 +254,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #303 built: 3e5097aa on `tmp-303-outputs`; review started.
 * 2026-12-31 (UTC): #303's count of checks holds (sum of its csv); equal to #304's by chance (185 net new against 187).
 * 2026-12-31 (UTC): #361 study, question 4 (weights on deviations) in; I checked the tables and Stock Synthesis' source (penalty times lambda, b does not follow). Asked the user: follow the weight (recommended, default preset) or warn.
+* 2026-12-31 (UTC): #303: review clean of blocking points; 5 should-fix, rulings in triage.md, with the worker.

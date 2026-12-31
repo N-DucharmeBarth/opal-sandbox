@@ -33,14 +33,14 @@ No vignette changes.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: result follows)
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (below)
 - [x] Backward compatibility considered, and any breaking change documented (above)
 - [x] Roxygen documentation regenerated if signatures changed
 
 ## Tests
 
-The whole suite is running; counts follow.
+The whole suite with `NOT_CRAN=true`: 201 files, 53,402 expectations passed, none failed, 44 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of ten files that this change touches or affects, and the comparison with opal 0.2.1, were run too: none failed or skipped.
 
 New: `test-rdev-est.R` (about 12 s): the name of each engine in every place, the import, the errors, a stored fit, and the messages that read the deviations on both engines. In the existing tests, also the specification tests of the new engine, only the name changes; no expected value does. Of 22 mistakes made on purpose, 17 were noticed at first and 4 after additions to the tests; one changed nothing, and that code was removed.
 

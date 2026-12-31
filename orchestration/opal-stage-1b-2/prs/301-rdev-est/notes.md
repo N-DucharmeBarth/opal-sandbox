@@ -45,3 +45,8 @@ gives the new engine's name of a vector. Two comparisons went over the names tha
 left out the deviations without a word: `walk_both()` and the gradients in `test-engine-objective.R`; both now have them.
 New: `test-rdev-est.R` (12 s). 22 mistakes on purpose: 17 noticed at first, 4 after additions to the tests, and one
 changed nothing, so that code went.
+
+**Checks on a8839b36** (`upstream/dev` at a04317d4): whole suite 201 files, 53,402 passed, 0 failed, 44 skipped; extended
+10 files, 3,101 passed, 0 failed or skipped (`test-names-models-v7.R`, `test-engine-equality.R` and
+`test-engine-objective.R` among them); reference 0.2.1, 336 passed; `R CMD check` 0 errors, 0 warnings, the 2 known notes.
+The default engine's results and messages are identical to c8b95748, as for B3. A fit stored with c8b95748 reads and works.

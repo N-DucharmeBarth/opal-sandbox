@@ -95,3 +95,15 @@ until the review of part 2 is done.
   as `scale-under-mcmc-351.patch` (apply with `git apply`).
 * `bias_years` of the ramp are in model years on the new engine.
 * Tests for the four mistakes that none noticed.
+
+## Runs after both reviews
+
+* Whole suite at 96c1ed60 (`NOT_CRAN=true`): 218 files, 67,805 checks, 42 skipped. Two files had one problem each, fixed in
+  1aa0ad08, and pass: `compare-v7` (its adjustment of 0.9 is one that a user set, which `init_from()` spares now) and
+  `spec-300-likelihoods` (drawing deviations stopped without a table of priors).
+* After 96c1ed60: DESIGN 5.4, that guard of one line, and tests.
+* Extended tests at 96c1ed60: 14 files, no failure. `R CMD check` without tests and vignettes: 2 notes, as before.
+* Bundled models, both presets, objective and gradient at two points: to the last bit those of the earlier head e12cd39d;
+  against the base only `io_yft` under the default preset differs, by the constant.
+* 21 more mistakes on purpose (R1 to R5, S1 to S11, N1 to N5). N1, another parameter at its bound in the Hessian, was
+  noticed only after a test by hand: in the small model of the tests such a bound changes no standard error.

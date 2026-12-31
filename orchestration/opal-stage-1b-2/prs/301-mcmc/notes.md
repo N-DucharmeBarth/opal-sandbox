@@ -108,3 +108,32 @@ The first run of the suite found one error of mine: `test-lambdas.R` calls `.opa
 **Merging with `tmp-303-outputs`** conflicts in `R/opal-gate.R`, `R/opal-lifecycle.R` and `dev/ENGINE-SPEC.md`. In the gate `opal_posterior` stays "works". `opal_posterior()` can then also take the rows of the `outputs` table.
 
 **For `OPEN-ITEMS.md`:** checkpoints for `opal_grid_mcmc()`; #411 for today's engine (project lead); the starts of the chains, #406.
+
+# After the two reviews (worker of C3, 2026-12-31)
+
+Merged: 36caeebe (was in already), e74f125d, a2588be9. Conflicts in the gate, `opal_update()`, both specifications: both sides kept.
+
+| Finding | Done |
+|---|---|
+| B S1, chain process that fails | Warning `mcmc_chains_failed`, both engines. SparseNUTS returns nothing of the other chains, so all draws are lost and the text says so |
+| B S2, `opal_posterior()` | Rows of the table `outputs` through `.opal_output_table()` and `.opal_output_value()`; `.opal_report_times()` is gone. Rows with `adreport = FALSE` can be named |
+| B S3, S4 | `.opal_snuts_counts()`, error `mcmc_argument`, both engines. A sampler of the user gets the numbers as given |
+| B S5 | `grid_mcmc_scenario`; the error of `opal_grid_draws()` names the member |
+| A2, B N1 | Error `mcmc_laplace_metric` before sampling. Without bounds and with `skip_optimization = FALSE` the other metrics work as before |
+| A1 | Error `mcmc_one_bound`, both engines. Not when `init` gives values: these are on the sampler's scale and work |
+| A3 | A test for each of the five |
+| A4 | Number of failing draws and the first reason in the warning |
+| A5 | 0.2.0's engine refuses draws of the new one; help of `opal_as_tmbfit()` |
+| B D1 | Biology of Laplace draws: `scope = "not checked"`, convergence is checked, on both engines. The check as a whole stays "failed", because `summary()` knows only passed and failed |
+| B C3 | The grid catches the class `mcmc_nothing_estimated` |
+
+**Found with the merge of #303**
+
+* The runtime of #303 puts the reported quantities on every later tape of the objective. The processes of the chains tape it again, so `opal_mcmc()` switches them off for its own runtime (`object$env$opal_report_outputs(FALSE)`).
+* `opal_multistart()`: outputs for the returned fit only. A point of a profile takes `outputs_id` from the fit already, with `configuration`. A test each.
+* A model in which nothing is estimated got texts about its Hessian. It now says that nothing is estimated, and a grid calculates its outputs.
+* Tests of #303 and of the grid that used `rdev_y`, or an `outputs_id` changed by hand, are adapted: the grid test now has a real other table.
+
+**Starts, #406, from review A:** starts given on the sampler's scale (`qlogis((x - l) / (u - l))`, `log(x - l)`, `log(u - x)`) put Opakapaka's chain at log B0 = 8.41 instead of 21.995. Review B: chains are back within 150 warm-up iterations and the posterior is the same; the repair would rest on how StanEstimators 0.4.0 reads starts.
+
+**Verified at fe397bf9:** whole suite 212 files, 54,874 passed, 0 failed, 42 skipped; extended tests of nine files (the eight above and `test-mcmc-v7.R`) 2,434 passed, 0 failed; `R CMD check` without vignettes and tests: the same 2 notes; 11 further mistakes on purpose, all noticed, among them review A's five.

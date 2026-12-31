@@ -17,36 +17,46 @@ opal_derived(opal_posterior(x), "posterior")$reports
 * Draws that opal stored for another model are refused. A plain matrix has only names, so there opal cannot tell.
 * The check evaluates every draw on one tape of the population model: 12 ms a draw on IO yellowfin instead of 180.
 * Parallel chains run the installed opal. If another one is loaded, as after `devtools::load_all()`, an error says so before anything is sampled.
-* `opal_posterior()` takes the names of `opal_report()` and gives the step and year of each value.
+* `opal_posterior()` summarises the rows of the table `outputs` (spawning biomass, the unfished one and both depletions by default), with the same columns as `opal_derived(x, "outputs")` has for a fit.
 
 **On both engines**
 
-* `opal_mcmc(x, laplace = TRUE, metric = "unit")`, the call in the help, kept no draws. It does now, without optimising first. The other metrics optimise first, because they need the covariance.
+* `opal_mcmc(x, laplace = TRUE, metric = "unit")`, the call in the help, kept no draws. It does now, without optimising first. Other metrics are refused before sampling, unless the model has no bounds and `skip_optimization = FALSE` is given.
 * No warning about weights (lambdas) for a prior on something that is not estimated (#410).
+* A bound on one side only is refused before sampling, with the names of the parameters. Before, the chains failed with an unclear text (#406 has the cause).
+* When the process of a chain fails, a warning says so, names the known causes and advises `cores = 1`.
+* `num_samples = 1e5` and `seed = 1e5` work. The first failed after sampling, and the second was read as 1.
+* A failed check says how many draws fail and why. Draws without random effects (`laplace = TRUE`) are checked for convergence only, and the text says so.
 * TMB's settings are as before after sampling.
+
+**With the reported quantities of #303:** `opal_multistart()` calculates them for the fit that it returns, not for every start.
 
 **Memory (#411).** On the new engine the processes of Laplace chains use TMB's compression of the Hessian: 0.5 GB each on Opakapaka instead of 1.9. The engine of 0.2.0 is not changed: with the option its results differ in the last digits (at most 8e-15).
 
-`dev/CONFIG-SPEC.md` has the five new messages and `dev/ENGINE-SPEC.md` the record of the draws, marked *(proposed)*.
+`dev/CONFIG-SPEC.md` has the new messages and `dev/ENGINE-SPEC.md` the record of the draws, marked *(proposed)*.
 
 ### NEWS entries
 
 Go under `# opal 0.2.9002 (development version)`:
 
-> - MCMC works on models of the new engine (`opal_setup(engine = "event_walk")`): `opal_mcmc()`, `opal_attach_mcmc()`, `opal_check(scope = "mcmc")`, `opal_posterior()`, `opal_grid_mcmc()` and `opal_grid_draws()`. Tables of draws also have the names of `opal_estimates()` (#301).
+> - MCMC works on models of the new engine (`opal_setup(engine = "event_walk")`): `opal_mcmc()`, `opal_attach_mcmc()`, `opal_check(scope = "mcmc")`, `opal_posterior()`, `opal_grid_mcmc()` and `opal_grid_draws()`. Tables of draws also have the names of `opal_estimates()`, and `opal_posterior()` summarises the rows of the table `outputs` (#301).
 > - `opal_mcmc(laplace = TRUE, metric = "unit")` keeps its draws. Before, it always failed with SparseNUTS 1.0.2 (#301).
+> - `opal_mcmc()` reads `seed = 1e5` and `num_samples = 1e5` as written. The seed was read as 1, without a message, so the draws of such a seed change; the number of samples made it fail (#301).
+> - `opal_mcmc()` stops before sampling, and says what to do, when a parameter has a bound on one side only. It failed before with an unclear message (#301).
 > - `opal_mcmc()` no longer warns about weights (lambdas) when only the prior of a parameter that is not estimated has one, such as the dispersion of a fleet without compositions (#410).
 
 ## Numerical impact
 
-- [x] No change to model output
-- [ ] Changes model output (described above)
+- [ ] No change to model output
+- [x] Changes model output (described above): only the draws of `opal_mcmc()` for a seed that R prints with an exponent, such as `1e5`. It was read as 1
 
 ## What could go wrong
 
 * The check reads each draw from a tape. A draw that fails there is judged again in plain numbers, so a posterior with many failing draws is checked slowly.
 * With bounds the chains still start away from the fit and need a long warm-up (#406, not part of this).
 * `opal_posterior()` now has `quantities = NULL`. On 0.2.0's engine that means the same three quantities as before.
+* A bound on one side now stops `opal_mcmc()` with an error where it was a warning that sampling failed.
+* Plots of a posterior do not work on the new engine yet (#311, #312).
 * An interrupted `opal_grid_mcmc()` loses its draws. The help says so.
 
 No vignette changes.
@@ -60,9 +70,9 @@ No vignette changes.
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true`: 209 files, 54,473 expectations passed, none failed, 43 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of eight files that this change can affect were run too (2,267 expectations, none failed), and a longer comparison with 0.2.0's engine on Opakapaka: same means and SDs within Monte Carlo error.
+The whole suite with `NOT_CRAN=true`: 212 files, 54,874 expectations passed, none failed, 42 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of nine files that this change can affect were run too (2,434 expectations, none failed). One of them compares the posterior of Opakapaka with that of 0.2.0's engine: same means and SDs within Monte Carlo error.
 
-New: `test-mcmc-v7.R` (45 s) and `test-mcmc-draws-v7.R` (25 s): the objective and bounds that the sampler gets, a posterior cut by a bound against an integration, the same first iterations as 0.2.0's engine, Laplace sampling, parallel processes, weights; every draw of the check against the numeric pass, names, bias adjustment, draws of other models, grids and summaries. The specification tests with posteriors worked out by hand (`test-spec-301-mcmc.R`) are added and pass. Of 24 mistakes made on purpose, 22 were noticed at first and two after additions to the tests.
+New: `test-mcmc-v7.R` (43 s): the objective and bounds that the sampler gets, a posterior cut by a bound against an integration, the same first iterations as 0.2.0's engine, Laplace sampling, weights, what is refused. `test-mcmc-draws-v7.R` (42 s): every draw of the check against the numeric pass, names, bias adjustment, draws of other models, grids, and summaries against the model by hand and the outputs of a fit. `test-mcmc-processes-v7.R` (30 s): chains in processes of their own. The specification tests with posteriors worked out by hand (`test-spec-301-mcmc.R`) are added and pass. Of 35 mistakes made on purpose, all are noticed; two of them, and five that a reviewer made, only after additions to the tests.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

@@ -297,3 +297,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 C3: review A: the draws are right; rulings in triage.md, with the worker, who merges profiles, grid and #303 first.
 * 2026-12-31 (UTC): #360/#435: check in, two small fixes; holds for the user's answer on the CV of length.
 * 2026-12-31 (UTC): #360/#435 at ba14b095, both points fixed; holds for the user's answer on the CV of length, then last suite and Gemini.
+* 2026-12-31 (UTC): #301 C3: fixes at fe397bf9 with profiles, grid and #303 merged in (54,874 checks, 0 failures on the whole); both reviewers check, B also the merged whole.

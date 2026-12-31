@@ -58,3 +58,7 @@ The three are merged and tested together on `tmp-301-mcmc`, and the project lead
 ## Last look at 8f3582cd, review B (2026-12-31)
 
 Nothing to fix before the pull request; five nits: the reason for a failed check of the draws (divergences) in the warning, the draft says that older saved objects still read and on what it stands, a start of wrong length in `fit_args`, the member named in the error of a grid with former names. With what review A brings.
+
+## Last look at 8f3582cd, review A (2026-12-31)
+
+The code is right. The list of what changes on the 0.2.0 engine in the draft was not complete: corrected by the worker.

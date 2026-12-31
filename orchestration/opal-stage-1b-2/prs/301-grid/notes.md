@@ -18,13 +18,15 @@ Branch `301-grid` from ec643924, on the fork as `tmp-301-grid`. Independent of C
   `opal_fit()` and `opal_attach_fit()` still stop there, as before.
 * `opal_grid_mcmc()` and `opal_grid_draws()` stay refused (C3).
 
+* **With dev merged** (925b6f48: #437, #438; no conflicts): `opal_compare()` names `length_grid_tails` among the rules, with
+  "renormalise" for 0.2.0's engine.
+
 ## For later
 
 * C1 lets a profile point with nothing estimated through `.opal_check_estimates_any()`; here `.opal_attach_fit()` has an argument for
   it. After both are merged one way is enough: `.opal_attach_start()`.
 * A saved grid has each configuration twice, in the model and in `settings$scenarios` (as 0.2.0 has its arguments). For
   `opal_baseline` that is 33 MB for each scenario. Not changed.
-* `length_grid_tails` in the list of rules of `opal_compare()`: waits for opal pulls 437 and 438.
 
 ## Tests
 

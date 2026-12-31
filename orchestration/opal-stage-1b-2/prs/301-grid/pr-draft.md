@@ -17,6 +17,8 @@ grid <- opal_grid(x, scenarios = list(base = x$config, low = low))
 * A scenario in which nothing is estimated is evaluated and checked, not fitted. `opal_check()` of such a model no longer fails with an error of RTMB on the new engine.
 * Checkpoints in `directory` work as before.
 
+`opal_compare()` now also names a different `length_grid_tails` (what becomes of fish beyond the length grid) among the rules in which fits differ.
+
 `dev/CONFIG-SPEC.md` has the new error, marked *(proposed)*.
 
 ### NEWS entry

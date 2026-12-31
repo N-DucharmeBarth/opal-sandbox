@@ -46,3 +46,7 @@ Nearly all points fail their check on both engines: gradients above 1e-3, and `h
 Whole suite 202 files, 53,530 passed, 0 failed, 44 skipped; extended 10 files, 3,097 passed (4 fewer: a test in
 `test-values-v7.R` goes over the refused functions, now four fewer), reference 336 passed, 0 failed or skipped; `R CMD check`
 0 errors, 0 warnings, the 2 known notes; default engine identical to c8b95748.
+
+**To add with the findings of the reviews:** the test author's two tests on starts (`test-spec-301-grid.R` in the design's
+folder), which I missed in C1. They are in `test-spec-301-starts.R` here, with `rdev_est` for `rdev_y` and `expect_within()`
+for `expect_equal(scale = 1)`; they pass on 81f33004 (14 expectations).

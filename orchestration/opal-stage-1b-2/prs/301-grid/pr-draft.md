@@ -1,0 +1,55 @@
+# `opal_grid()` on the new engine (part of #301)
+
+## What this changes
+
+Second step of part C of #301. `opal_grid()` works for a model set up with `opal_setup(cfg, engine = "event_walk")`. The default stays `engine = "0.2.0"`, and grids are the same as before there.
+
+On the new engine a scenario is a whole configuration, because a model is changed in its configuration only:
+
+```r
+low <- parameter_values(x$config, "steepness", init = 0.7)
+grid <- opal_grid(x, scenarios = list(base = x$config, low = low))
+```
+
+* Each scenario is set up with `opal_setup()` and fitted with the `control` of `x`. Its phases are those of its own configuration.
+* A list of `opal_update()` arguments, the form for 0.2.0's engine, is an error before anything is fitted. It says what to write instead.
+* A message of the set-up that several scenarios share is given once.
+* A scenario in which nothing is estimated is evaluated and checked, not fitted. `opal_check()` of such a model no longer fails with an error of RTMB on the new engine.
+* Checkpoints in `directory` work as before.
+
+`dev/CONFIG-SPEC.md` has the new error, marked *(proposed)*.
+
+### NEWS entry
+
+Goes under `# opal 0.2.9002 (development version)`:
+
+> - `opal_grid()` works on models of the new engine (`opal_setup(engine = "event_walk")`). There every scenario is a configuration, for example `list(base = x$config, low = parameter_values(x$config, "steepness", init = 0.7))` (#301).
+
+## Numerical impact
+
+- [x] No change to model output
+- [ ] Changes model output (described above)
+
+## What could go wrong
+
+* A script with scenarios for 0.2.0's engine stops on the new one, with the way out in the message.
+* Phases that were given to `x` with `opal_update()` are not used for the scenarios. They have to be in the configurations.
+
+No vignette changes.
+
+## Checklist
+
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: result follows)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (below)
+- [x] Backward compatibility considered, and any breaking change documented (above)
+- [x] Roxygen documentation regenerated if signatures changed
+
+## Tests
+
+The whole suite is running; counts follow.
+
+New: `test-grid-v7.R` (about 17 s): a grid against 0.2.0's engine, settings and phases, refused and failing scenarios, models without estimates, checkpoints and messages. The specification tests on grids (`test-spec-301-grid.R`) are added and pass. Of 18 mistakes made on purpose, 17 were noticed at first and one after an addition to the tests.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2Gqj1Egw1SmvZ8DR8H

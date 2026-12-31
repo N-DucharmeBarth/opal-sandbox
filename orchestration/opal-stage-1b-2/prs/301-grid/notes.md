@@ -1,0 +1,32 @@
+# Part C2 of #301: `opal_grid()` (worker, 2026-12-31)
+
+Branch `301-grid` from ec643924, on the fork as `tmp-301-grid`. Independent of C1. `R/` +60 lines net, 15 of them help.
+
+## What was done
+
+* **Scenarios are configurations** (decision 3). Anything else is the error `opal_grid_scenarios`, before the first fit, with an
+  example that runs. Each is set up with `opal_setup()` and gets `control`, `makeadfun_args` and the metadata of `x`. Its phases are
+  its own: `phases` that `opal_update()` gave `x` are not used, because they name the elements of another model; the help says so.
+* A scenario that cannot be set up is a row with its error, and the others go on.
+* **Messages.** A message or warning of the set-up is given for the first scenario that has it. Those that a scenario has alone are
+  always given. The texts at the start of a fit were already given once (`.opal_say_once()`).
+* **Checkpoints.** The key has the identity (configuration, inputs, signature of the engine), control, fit arguments and phases as
+  before, and on the new engine the id of the outputs, which is outside the identity: with #303 a grid with other outputs must not
+  reuse a fit without them. A different `origin` of a row reuses the checkpoint; the model then has the stored configuration.
+* **Nothing estimated** (decision 5): evaluated, stored as a fit with no parameters, and checked. `opal_check()` failed on such a model with
+  an error of RTMB ("Wrong range component"); now the checks without a gradient or a Hessian decide. On the new engine only.
+  `opal_fit()` and `opal_attach_fit()` still stop there, as before.
+* `opal_grid_mcmc()` and `opal_grid_draws()` stay refused (C3).
+
+## For later
+
+* C1 lets a profile point with nothing estimated through `.opal_check_estimates_any()`; here `.opal_attach_fit()` has an argument for
+  it. After both are merged one way is enough: `.opal_attach_start()`.
+* A saved grid has each configuration twice, in the model and in `settings$scenarios` (as 0.2.0 has its arguments). For
+  `opal_baseline` that is 33 MB for each scenario. Not changed.
+* `length_grid_tails` in the list of rules of `opal_compare()`: waits for opal pulls 437 and 438.
+
+## Tests
+
+The test author's three tests on grids pass (`test-spec-301-grid.R`); the two on starts belong to C1. New: `test-grid-v7.R` (17 s).
+18 mistakes on purpose: 17 noticed at first, one after an addition to the tests (the check's arguments in a model without estimates).

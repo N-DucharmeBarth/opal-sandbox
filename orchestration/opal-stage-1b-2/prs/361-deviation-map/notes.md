@@ -41,10 +41,8 @@ Base: `tmp-301-mcmc` ea1e15b6. Two branches in the fork, the second on top of th
    `cfg` keeps its own.
 8. Draws of another program from the runtime of an object keep the b of the object, not 1, because that is the density
    they were sampled from.
-9. **Open, for the project lead: should `init_from()` leave fixed values of `cfg` alone?** I would. Example: a
-   sensitivity has steepness fixed at 0.7 and is started from the base fit, which has 0.8. Today it becomes 0.8, so the
-   sensitivity is the base model again; a message says so. Left alone, the message would name the values that differ
-   and the call that takes them. Not changed here.
+9. Decided by the project lead on 2026-12-31 and built in part 2: `init_from(fixed = "keep")` by default, `"replace"` as
+   the option (`decisions.md`). A fixed deviation that keeps its value keeps its bias adjustment.
 
 ## For later
 

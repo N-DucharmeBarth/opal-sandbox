@@ -15,7 +15,10 @@ Closes #361 and #373. For models set up with `opal_setup(cfg, engine = "event_wa
   block with the names of the deviations.
 * **A deviation at its bound** has the standard error that it would have without the bound. With an adjustment of 0,
   as on the engine of 0.2.0, refits can go to and fro for ever: in 240 simulated fits 180 settled, and all 240 now.
-* **`init_from()`** takes the bias adjustment that a fit of the new engine used, and says so.
+* **`init_from()` keeps fixed values.** Values that the configuration holds fixed now stay, on both engines;
+  `fixed = "replace"` takes those of the fit, as before. A message names those that differ, with both numbers and the
+  other option. The help has an example of each. It also takes the bias adjustment that a fit of the new engine used
+  for the estimated deviations, and says so.
 * The scale on which MCMC draws the deviations is one switch in one place, for the test in #351. It is not changed.
 
 The formula for shared and weighted deviations is Methot and Taylor's (2011, doi:10.1139/f2011-092) with the variance
@@ -24,6 +27,8 @@ models, and mean recruitment within 0.5% of the curve in simulations of an annua
 `dev/ENGINE-SPEC.md` R35 has the assumptions and the size of the error where they do not hold.
 
 ## Numerical impact
+
+`init_from()` gives other starting tables when the fixed values of the configuration and of the fit differ (above).
 
 Penalised fits: none. `opal_bias_adjust()` and `opal_tune_sigma_r()` give the same Opakapaka fits on both engines, to
 10 digits.
@@ -57,9 +62,14 @@ Both are set up as penalised fits, so only a user who makes the deviations rando
 - `opal_bias_adjust()`, `methot_taylor_ramp()` and `opal_tune_sigma_r()` work on the new engine, also when several
   steps or ages share a deviation, and write their result into the configuration of the fit. `init_from()` takes the
   bias adjustment of such a fit (#361, #373).
+- `init_from()` now keeps the values that the configuration holds fixed. A script that relied on taking those of the
+  fit, for example a `sigma_r` found by `opal_tune_sigma_r()`, needs `init_from(cfg, fit, fixed = "replace")` (#373).
 
 ## What could go wrong
 
+- A script that takes fixed values over with `init_from()` gets those of its configuration now. The message says so
+  and gives the call. No vignette and no script of the case studies uses `init_from()`. The recipe in the help of
+  `opal_tune_sigma_r()` has the new option.
 - The formula takes the true deviations to be shared as in the fit. When four quarters share one deviation but are
   independent in truth, B0 comes out about 9% too high. The help says so.
 - A penalised fit and the MCMC run that starts from it are two models when the fit has a ramp. The message says so.

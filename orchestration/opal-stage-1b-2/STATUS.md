@@ -272,3 +272,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): **merged: opal pulls 437 (#304) and 438 (#301 B3)**; `dev` = 925b6f48, fork mirrored. Gemini's review of #303 in; rulings in triage.md, with the worker. #360 with #435 started.
 * 2026-12-31 (UTC): worker session of #304 archived with the user's agreement.
 * 2026-12-31 (UTC): #301 C1: review A in; both without blocking points; rulings in triage.md. Asked the user: names and units of `opal_profile()` on the new engine.
+* 2026-12-31 (UTC): #360/#435: worker's choices agreed: min_age = 0 only on the new engine (as `accumulate`); growth starts at the model's first age, imports keep one step; default fecundity calculated at setup (NA in the table), so the recalculation of #304 goes *(proposed)*.

@@ -71,6 +71,10 @@ record (its comment says how the Hessian is made, for #314). Nine more mistakes 
 three of S5, the key, the content, the engine's checksum, the table changed by hand, the order of the rows, a bound under
 `max_distance = Inf`.
 
+Whole suite once on d2559143 (`NOT_CRAN=true`, one process per file): 198 files, 52,672 checks, no failure, 40 skipped,
+38 warnings; by file in `study/suite-counts.csv`. `R CMD check` without tests and vignettes on d2559143: the same 2 notes. These replace
+the counts above. The extended tests were not run again: the engine's files did not change after them.
+
 ## For the merges
 
 * `304-length-grid-tails` conflicts in `dev/ENGINE-SPEC.md` and `test-opal-setup-catalogue.R` (both add

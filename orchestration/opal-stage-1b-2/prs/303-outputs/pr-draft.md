@@ -35,7 +35,7 @@ the number of iterations of an Opakapaka fit and of a small fit with random devi
 ## Checklist
 
 - [ ] `devtools::check()` passes locally (run without tests and vignettes: no error or warning, 2 notes,
-      neither from this change; the test suite was run separately, file by file: 197 files, 52,642
+      neither from this change; the test suite was run separately, file by file: 198 files, 52,672
       checks, no failure, 40 skipped)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented

@@ -1,8 +1,6 @@
 # issue	start	target	step	status	note
 301	2026-12-25	2027-01-15	1	In Progress	estimates, comparisons, profiles, MCMC, import
 304	2026-12-29	2027-01-08	1	In Progress	-
-377	2026-12-28	2027-01-08	1	In Progress	-
-427	2026-12-29	2027-01-08	1	In Progress	-
 410	2027-01-04	2027-01-15	1	-	with the MCMC part of 301
 411	2027-01-04	2027-01-15	1	-	with the MCMC part of 301
 361	2026-12-31	2027-01-22	2	In Progress	groundwork started early (user, 2026-12-31)

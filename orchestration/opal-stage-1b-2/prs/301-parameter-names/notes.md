@@ -69,3 +69,7 @@ f45de1b1 (`301-profiles-grid-mcmc`) is merged, without conflicts.
 | N4 to N7 | Units of slots, creep as a share of the first value, "about 95%", a sentence on what no engine estimates |
 | Cut 3 | The line on dimensions is gone |
 | Tests | The axis `rdev_est[4]`; 8 more mistakes on purpose, 6 noticed at first, 2 after additions to the tests |
+
+**Checks on 93e6e44e** (frozen for Gemini): whole suite with opal installed, one process per file, 216 files, 55,342 passed, 0 failed, 42 skipped;
+the chains in processes of their own ran. Extended `test-names-models-v7.R` 59 passed, 0 skipped. `R CMD check` (no manual, vignettes or tests;
+all examples) 0 errors, 0 warnings, the 2 known notes. The engine's signature is that of 8f3582cd.

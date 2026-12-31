@@ -311,3 +311,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): a worker session reports a warning on the seven-day usage limit (resets 2027-01-01 04:00 UTC): no new sessions until then but what is needed.
 * 2026-12-31 (UTC): rename final: 978853a8 with #303 merged in by me: 4baf5353 on `301-rdev-est`; key 301r; to be opened after opal pull 439 is merged.
 * 2026-12-31 (UTC): **user: do not hold back new work because of the usage limit.** Started: build of #361 with #373 (the study's session), #302 (new session), last part of #301: benchmarks, import, clean-up (new session). The names follow the fixes of C1 to C3.
+* 2026-12-31 (UTC): #302: design agreed: numbers in the table, start from the model's own level of the index, a stored configuration always stays centred (differs from R41 and the issue: for the user, with the pull request).

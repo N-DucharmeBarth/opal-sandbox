@@ -137,3 +137,6 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * #361, from the review of C1: `.opal_profile_estimate()` matches the column `label` only; with one estimate for several years it must match `also` too, and `pinned` and "Held by a profile" name all of them. With a test.
 * #303, nit N9: with one partition, the default table plus a by-partition `numbers` row is refused although the total row has `adreport = FALSE`. With the next change of `R/opal-outputs.R`.
 * Case study `npo-bsh`: the stored opal fit O2, which fails its check, is not at its best optimum: another start gives an objective 0.47 lower, B0 466,101 instead of 545,880 and depletion 0.697 instead of 0.747 (worker of #360, not checked by me). To redo when the case studies move to the new engine (#306).
+* Checkpoints for `opal_grid_mcmc()`: none; an interrupted run loses what it has (#301 C3). With #365 or later.
+* #411 on today's engine, numbers for the user's decision (#301 C3): with the option 170 of 212 numbers of a small check differ in the last digits (at most 8e-15), building takes 1.4 s instead of 10.3, memory about a quarter.
+* #406: the chain of Opakapaka starts at log B0 = 21.99, the fit is near 9 (#301 C3): with bounds the chains start in the wrong place on both engines.

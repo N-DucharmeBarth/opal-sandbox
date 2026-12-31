@@ -68,3 +68,7 @@ the number of iterations of an Opakapaka fit and of a small fit with random devi
 
 Vignettes: none shows the new engine yet. The one on uncertainty should show `opal_update(fit, outputs = )`
 when the new engine becomes the default.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2Jg6s1zext4JSbg9RQ

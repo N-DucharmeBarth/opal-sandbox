@@ -249,3 +249,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * Sessions: #303 worker session_01DnfY2Jg6s1zext4JSbg9RQ; #361 study session_01DnfY2Fa87rBtKGY4VUdVru.
 * 2026-12-31 (UTC): #303: design in and agreed (outputs only in the configuration, rows made with the tape; one stored Hessian with its validity, 0.73 MB on IO yellowfin; no cost when nothing extra is asked for).
 * 2026-12-31 (UTC): #304 final: 3d7396dc, 52,642 checks, 0 failures; open command given to the user.
+* 2026-12-31 (UTC): #301 B3: Gemini's findings fixed at efc3bc4b (dev a04317d4 merged; 53,201 checks, 0 failures); my runs of the findings give the right results; short check by the usual reviewer.

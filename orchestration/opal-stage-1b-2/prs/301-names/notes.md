@@ -126,7 +126,34 @@ tibble's warning about a missing column.
 Setup still refuses partitions and several versions over time on both engines, so the tests of those
 switch its stage checks off (`names_all_stages()`); the fit objects are otherwise made as by a user.
 
+## Gemini's review of 07e09f3d (triage.md, 2026-12-31)
+
+| Finding | What was done |
+|---|---|
+| B1 | Each composition bin has its lower and upper edge in the table of the samples, and whether the sample leaves out predicted fish (`truncated`: some bin of the model is not wholly in the sample's bins). Both are observations: `delta` is NA. A size range that cuts nothing off, and one model on both engines, give no difference |
+| B2 | The tolerance for whole fish goes by `rounding`, not by the sample size. Its column itself is no longer a difference |
+| B3.1 | Estimates are matched by quantity and label |
+| B3.2 | `init_from()` stops (`init_from_units`, new) where `length_units`, `mass_units` or `count_units` differ, on both engines; a bare list has no units. `opal_compare(parameters = TRUE)` leaves out estimates with another unit and names them |
+| B4 | Versions are counted by quantity; the group comes before the quantity. The test's own list of names follows CONFIG-SPEC 5.12a |
+| B5 | The unit of a slot comes from the settings, so no grid is needed |
+| B6.1 | One function, `.opal_of_every_index()`, for comparison and start values |
+| B6.2 | A message names the block that has no names; its rows are not in the message on missing values |
+| S1 | 1 and 0 where a row is missing. No verb adds the rows alone, so the message gives calls of `parameter_values()` that fix the deviations and estimate them again; a test runs them |
+| S2, S3, S4, S5 | As ruled |
+| S6 | Each of the four tests now fails with its code broken (swapped bounds, no limit or no message for a value beyond the range, one index only, a wrong slope). The checks on the bounds in `test-spec-301-order.R` are back beside the original expectations |
+| N1 | Rows and elements are made once, the terms once, `setdiff()`, the early return, `.opal_parameter_list_rows()` |
+| N3, design 2 | As ruled. Design 2 changes nothing today: no parameter that can be estimated has the engine's name |
+
+`R/` grew by 163 lines in this round (286 added, 123 removed, without the merge of dev), mostly in
+`init-from-names.R` (+67), `objective-terms.R` (+41) and `opal-compare-engines.R` (+36): the units, the edges of the bins,
+the missing rows and the messages are new; the simplifications of N1 do not make up for them.
+
+Not covered: bins of the same model in cm and in mm count as other bins (`delta` is NA), since nothing is converted.
+
 ## Mistakes made on purpose
+
+After Gemini's review: 34 in the new code. 31 were noticed at first, three after additions to the tests (whole fish in the
+first comparison, and the version and the place by name of one catchability for several indices).
 
 Each in a copy of the package, against the new test files.
 
@@ -177,15 +204,18 @@ fit of 0.2.0.
 only replaced there, naming the estimates of a 0.2.0 fit stops with "No parameter for 0.2.0 field
 'rdev_y'". The table needs both names, one per engine. That code is older than B3 and not changed here.
 
-## Checks on the last code (07e09f3d)
+## Checks on the last code (efc3bc4b)
 
-07e09f3d changes only the text of the message of `opal_compare()` after ae689056: the note says where the rounding to whole
-fish may hide other observations, and its list has "rules" (for `penalty`). Run on it: `test-compare-v7.R` (465 passed),
-`test-names-v7.R` (201) and `test-opal-compare.R` (126), none failed; 3 more mistakes on purpose, all noticed.
-Not repeated on it: everything below, which ran on ae689056.
+`upstream/dev` a04317d4 (#377, #427) is merged in; the merge had no conflicts. Everything below ran on the merge (a6efa46e),
+except where it says otherwise. efc3bc4b changes one thing after it, in `.opal_bins_v6()`, whose result only `opal_compare()` uses:
+a 0.2.0 data list without bin schemes (`io_yft`) pools predicted fish outside its range, which the table held as unknown, so a
+fit that cuts them off would have had a `delta` without a note. Run again on efc3bc4b: the 26 test files that use `opal_compare()` or `init_from()`, extended (7,247 passed, 0 failed, 0 skipped), and `R CMD check` (as below).
 
-* Whole suite, `NOT_CRAN=true`, one process per file: 193 files, 51,722 passed, 0 failed, 44 skipped.
-* Extended, 8 files, 2,550 passed, 0 failed, 0 skipped: `test-names-models-v7.R` (four models, 11.3 min with other
+* The four bundled models, one pass each at the starting values (no fit): legacy preset on both engines, `delta` without a
+  note for all four. Against the default preset's setting `delta` is NA for the form of the constant, as before; besides that only the weight
+  samples of `opal_baseline` differ, where the legacy preset does cut fish off. `wcpo_bet` has no compositions here.
+* Whole suite, `NOT_CRAN=true`, one process per file: 200 files, 53,201 passed, 0 failed, 44 skipped.
+* Extended, 8 files, 2,549 passed (one fewer than before: #427 changed two tests of `test-opal-setup.R`), 0 failed, 0 skipped: `test-names-models-v7.R` (four models, 9.3 min with other
   processes), `test-values-v7.R`, `test-opal-setup.R`, `test-opal-legacy.R`, `test-cleanup-338.R`,
   `test-plots-configured.R`, `test-io-yft-new-interface-part1.R`, `-refined.R`. Not run extended:
   `test-engine-equality.R`, `test-engine-objective.R`, `test-io-yft-matches-0.2.0.R`,
@@ -196,7 +226,7 @@ Not repeated on it: everything below, which ran on ae689056.
   (`.renvignore`; `head`/`tail` not imported in the composition code), neither from this branch.
 * A fit made and stored with c8b95748 (`opakapaka`) is read with `rebuild = TRUE`; check, estimates, weights, comparison and
   start values work on it.
-* `test-compare-v7.R` takes 84 s alone and 114 s in the whole suite, over the 60 s the brief aims for.
+* `test-compare-v7.R` takes about 70 s, also in the whole suite, over the 60 s the brief aims for.
 * Size: the changes after the reviews add 298 lines net to `R/` (against c8b95748: +801 before, +1,099 now), although
   some code went. Most are the tables of year, step and series per term, start values by name, and `init_from_fixed`.
-* `upstream/dev` was still at c8b95748 at the end.
+* Gemini's findings add 163 lines more (above).

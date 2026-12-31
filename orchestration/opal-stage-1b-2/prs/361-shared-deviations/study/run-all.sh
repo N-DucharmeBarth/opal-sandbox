@@ -9,4 +9,4 @@ r io_yft 30 year_ind
 r io_yft 90 year,year_leg
 for c in id tied tied20 pairs leg; do OUT=$OUTM/tune Rscript --no-init-file tune.R $c 1 100 $w 3; done
 f=$((w * 10 + 1)); OUT=${OUTB:-/tmp} Rscript --no-init-file bounds.R $f $((f + 9))
-# Then: summarise.R, summarise-mcmc.R, summarise-tune.R, summarise-bounds.R; tables.py fills placeholders of the report.
+# Then: summarise.R, summarise-mcmc.R, summarise-tune.R, summarise-bounds.R. The tables of the report are rows of their output.

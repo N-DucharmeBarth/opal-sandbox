@@ -36,7 +36,8 @@ change where a model estimates it and holds deviations fixed: it is no longer pu
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally (@CHECK1@)
+- [ ] `devtools::check()` passes locally (run without tests and vignettes: no error or warning, 2 notes, neither
+      from this change; the test suite was run separately, file by file: 216 files, 55,124 checks, no failure, 42 skipped)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (golden values unchanged;
       four tests of the new engine that said "until #361" have the new penalty, worked out by hand)
 - [x] Backward compatibility considered, and any breaking change documented

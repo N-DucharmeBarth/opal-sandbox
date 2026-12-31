@@ -49,7 +49,8 @@ Both are set up as penalised fits, so only a user who makes the deviations rando
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally (@CHECK2@)
+- [ ] `devtools::check()` passes locally (run without tests and vignettes: no error or warning, 2 notes, neither
+      from this change; the test suite was run separately, file by file: 218 files, 55,295 checks, no failure, 42 skipped)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (golden values unchanged)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed

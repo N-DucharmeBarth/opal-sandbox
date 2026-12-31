@@ -1,6 +1,6 @@
 # #361 with #373: notes of the build
 
-Base: `tmp-301-mcmc` ea1e15b6. Two branches in the fork, the second on top of the first:
+Base: `301-profiles-grid-mcmc` f45de1b1. Two branches in the fork, the second on top of the first:
 
 * `tmp-361-deviation-map`: map and density (`pr-draft.md`);
 * `tmp-361-bias-adjustment`: bias adjustment, the three functions, `init_from()` (`pr-draft-part2.md`).
@@ -20,7 +20,7 @@ Base: `tmp-301-mcmc` ea1e15b6. Two branches in the fork, the second on top of th
 
 ## Checks
 
-* Objective and gradient of the four bundled models, both presets, start and moved point: identical to the base to the
+* Objective and gradient of the four bundled models, both presets, start and moved point, against f45de1b1: identical to the
   last bit (`checks/bits.R`), but for the constant of the fixed deviations of `io_yft` under the default preset.
 * Both engines give the same adjusted Opakapaka fit (B0 4,463.13271056; form "ramp" 4,459.15347481) and the same
   tuned ones ("update" 0.4634978943, "ss3" 0.4610802293 with standard error 0.1234351422): `checks/both-engines.R`.
@@ -57,3 +57,10 @@ Base: `tmp-301-mcmc` ea1e15b6. Two branches in the fork, the second on top of th
   deviations are taken at the starting `sigma_r`.
 * A model ported from a fit without bias adjustment (#320): `opal_setup()` already says that b = 1 overstates B0 in a
   penalised fit; the porting help has no sentence yet.
+
+## Runs on the final code
+
+* Whole suite, `NOT_CRAN=true`, one process per file: part 1 at 7cc164fc 216 files, 55,124 checks; part 2 at e85614ec
+  218 files, 55,295 checks; no failure, 42 skipped in each. After e85614ec only an example in the help changed.
+* `R CMD check` without tests and vignettes: no error or warning, 2 notes that the base has too (hidden files of the
+  worktree; `head` and `tail` without an import).

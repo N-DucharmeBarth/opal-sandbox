@@ -1,4 +1,6 @@
    case   rule count data_sets settled  mean      se     sd
+     id    ss3  once       100      99 0.566 0.00574 0.0571
+     id update  once       100      99 0.582 0.00615 0.0612
     leg    ss3  once       100     100 0.590 0.00816 0.0816
     leg update  once       100     100 0.596 0.00832 0.0832
     leg    ss3 steps       100     100 0.592 0.00821 0.0821

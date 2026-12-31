@@ -1,7 +1,7 @@
 # Part C3 of #301: MCMC on the new engine, trial (worker, 2026-12-31)
 
 Local branch `301-mcmc` at 4802247b: C2 (077c860d) with C1 (36caeebe) merged; both lists of rows kept in the gate's table, the catalogue and
-`test-opal-gate.R`. Not pushed yet, and nothing built. SparseNUTS 1.0.2, which runs parallel chains through StanEstimators and callr.
+`test-opal-gate.R`. Pushed as `tmp-301-mcmc`; nothing built. SparseNUTS 1.0.2, which runs parallel chains through StanEstimators and callr.
 
 ## 1. Do the chains' processes find the engine?
 
@@ -36,3 +36,14 @@ the test suite running beside them.
 `opal_mcmc(x, laplace = TRUE, metric = "unit")`, the call that the help gives, keeps no draws. `opal_mcmc()` passes `skip_optimization = TRUE`;
 SparseNUTS 1.0.2 then has no estimates to name ("is.character(x) is not TRUE"). With `skip_optimization = FALSE` it samples. SparseNUTS then
 optimises again from the start of the object. Tried on 0.2.0's engine through `opal_mcmc()`, and on the new one through `sample_snuts()`.
+
+## For the session that builds C3
+
+* The test author's tests: `orchestration/opal-stage-1b-2/prs/301-object-workflow/spec-tests/test-spec-301-mcmc.R` on `claude/opal-1b-orchestrator-2`.
+  The deviations are `rdev_est` now where it says `rdev_y` of the new engine, and `expect_equal(scale = 1)` is `expect_within()` in opal.
+* Plan and rulings: `../301-profiles-mcmc/plan.md`, `decisions.md` (the latter on the orchestrator's branch).
+* Where to begin: `R/opal-mcmc.R`; `.opal_check_draws()` in `R/opal-validation.R` (reads the data list; on the new engine through
+  `.opal_model_diagnosis()`), and `.opal_check_engine_inputs()` before it; `.opal_make_tape_v7()` for the function that is taped.
+* A point of a profile holds elements through `x$map`, so the tape for the joint density has to take that map (review B, D3); test it.
+* The two on grids: `opal_grid_mcmc()`, `opal_grid_draws()`; the example of a refused function in the tests of the gate is `plot_cpue()`.
+* Run trials outside this repository's root: a chain's process reads the `.Rprofile` of the working folder.

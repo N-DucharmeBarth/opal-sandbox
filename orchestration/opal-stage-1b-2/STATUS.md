@@ -281,3 +281,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 C1: review A's check in: one small fix, then suite and Gemini.
 * 2026-12-31 (UTC): #301 C2 (grid) built: 077c860d on `tmp-301-grid` (53,678 checks, 0 failures); both reviewers of C1 look at it. C1 at 36caeebe, suite running.
 * 2026-12-31 (UTC): #301 C2: review B in, nothing blocking. C3 (MCMC): trial done by the worker of C1 and C2, whose session is nearly full (87%); a new session builds it (`prs/301-mcmc/brief.md`). Found: `opal_mcmc(laplace = TRUE)` keeps no draws on today's engine either.
+* 2026-12-31 (UTC): #301 C2: review A in too, nothing blocking; rulings in triage.md, with the worker.

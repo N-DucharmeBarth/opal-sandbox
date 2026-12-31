@@ -96,8 +96,8 @@ not immediate.
 2. `.opal_attach_start(candidate, check_args = fit_args$check_args %||% list())` (line 204) reads one
    element of `fit_args` by hand, and other elements (`n_passes`, `newton_steps`) are silently unused for a
    model without estimates: right, but a comment would say so in one line.
-3. `.opal_grid_object()`: the handlers for messages and warnings are the same but for the restart; C1's
-   `.opal_say_once()` is a second mechanism for the same aim in the same loop. One of the two could serve
+3. `.opal_grid_object()`: the handlers for messages and warnings are the same but for the restart;
+   `.opal_say_once()`, already in this loop, is a second mechanism for the same aim in the same loop. One of the two could serve
    both (the texts of the set-up and those of the fit).
 4. `if (v7) key$outputs <- ...` (line 193) can be part of the `list()` of the key two lines above with
    `outputs = if (v7) ...`, as `phases` is not, because of old checkpoints; a comment says why for phases

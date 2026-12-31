@@ -332,3 +332,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): **DECISION (user): the default prior on the uncentred catchability keeps SD 5, final** (`prs/302-catchability-unit/decisions.md`).
 * 2026-12-31 (UTC): study of the cost of the cap finished: the cause of the slower gradients with random effects; no cheaper exact form; stays.
 * 2026-12-31 (UTC): #302 built: 2e08abaf on `tmp-302-catchability-unit` (54,206 checks, 0 failures); review started.
+* 2026-12-31 (UTC): #301 last part: review in: one blocking point (an error that stops right models), rulings in triage.md, with the worker.

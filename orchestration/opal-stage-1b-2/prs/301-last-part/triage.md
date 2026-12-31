@@ -1,0 +1,15 @@
+# Rulings on the review of the last part of #301 (8db54c7c, 8085efe7), 2026-12-31
+
+| Finding | Ruling |
+| --- | --- |
+| 1 (blocking) `setup_prior_random` stops models that are right: random effects that are no deviations, and deviations whose own term has weight 0 | Fix as tried: only recruitment and initial deviations whose own weight is not 0; ENGINE-SPEC section 6 with the same condition; both cases as tests |
+| 2 `opaka_setup` near the limit of the memory job | Renew the row in the benchmarks pull request, with the table of where it comes from in the text (checks that were wanted, no time lost); that one is merged first |
+| 3 advice of `legacy_creep_order` | Fix: by `ts` and `month` |
+| 4 nine mistakes no test notices | A test each |
+| 5 message for a curve that takes everything | Only when the selected fish of an age differ in mean length from all of it (a simple limit) |
+| 6 text of `setup_weight_of_selected` | The reviewer's proposal, with fleets |
+| 7 to 11 | Yes |
+| Design 1 random deviations with weight 0 and no prior | #361: refused there (decided 2026-12-31); with a prior they are right, as finding 1 says |
+| Design 2 own configuration with creep and unsorted rows | The same message at setup, until #309, if it is a line or two |
+| Design 3 `wcpo_bet` has a catch of -1 | Stays; the message is true |
+| Three cuts | Yes |

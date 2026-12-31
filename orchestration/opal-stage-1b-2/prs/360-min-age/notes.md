@@ -93,6 +93,16 @@ A commit of its own, 3913e371. ENGINE-SPEC 9.5; the row of 13.2 went to 13.1 and
 * **The checksum of `opal_model()` changed.** Fits stored by 0.1.5 to 0.2.4 read without a warning as before: objective, gradient and report of six models (Opakapaka, io_yft, opal_baseline, blue shark, epo-bet, swpo-alb) are identical to the last bit, so the old checksum counts as equivalent (`.opal_equivalent_signatures`). `wcpo_bet` was not in this comparison.
 * **Tests that changed:** the shared small model has a class beyond `A2`, so hand calculations of its SD follow the rule (`test-default-fecundity`, `-length-grid-tails`, `-engine-curves`, `test-spec-299-engine`, `-gemini`). Two pinned objectives from before #300 are compared with the line put back (`test-engine-objective`, `test-spec-300-likelihoods`).
 * **Independent check:** the 25 SDs at age that Stock Synthesis printed for blue shark, within 1e-5.
-* **Not covered:** `init_from()` from an import into a default-preset model moves between the two rules without a message. The article `io-yft-new-interface` has equal CVs, so its results do not change.
+* The article `io-yft-new-interface` has equal CVs, so its results do not change.
 
 **Verified** at 3913e371, the final head: whole suite 54,044 checks in 205 files, 0 failures, 42 skipped; extended tests of 16 files, 0 failures, 4 skipped (opal 0.2.1 itself is not installed here); `R CMD check` without tests and vignettes, 2 notes as `dev`. Compared with `dev`: 47 small models identical but for the unit of B0 (12), the new option, and `growth_cv_hold` (6 whose classes go beyond `A2`; their CVs are equal, so nothing else moves); the 4 bundled models identical but for the new option and Opakapaka's settings row and message. 13 more mistakes on purpose, all noticed, one after a test was added.
+
+## Third look of the review (3913e371): G1 to G4 and nits, in 991d1649
+
+* **G1:** with K multipliers the length at `A2` is not L2, so the rule matters also when `A2` is the oldest class; the adapter now writes `growth_cv_hold` there. Tested on both engines with the reviewer's model.
+* **G2:** only `parameter_values(init = )` gives the reference ages origin `"user"`; `form()`, `vary()`, `priors()` and bounds leave it.
+* **G3:** `init_from()` has a message (`init_from_cv_rule`) when the rules differ, matter in both and the CVs differ. `opal_compare()` shows this one rule for fits of the 0.2.0 engine; its output is otherwise as before.
+* **G4:** `get_sd_at_age()` is in the NEWS entry and its help names the change.
+* **Nits:** the advice of `setup_growth_sd` goes by the cause (outside the reference ages, K multipliers, NaN); NaN is an error; the checksums of 0.2.4 are stated in a test. Not done here: the start that `opal_config()` finds for cessation growth can be useless (lengths near 0), an older fault for an issue of its own. Setup now stops on it, where every SD is NaN.
+
+**Verified** at 991d1649, the final head: whole suite 54,078 checks in 205 files, 0 failures, 42 skipped; extended tests of 16 files, 0 failures, 4 skipped; `R CMD check` without tests and vignettes, 2 notes as `dev`; comparison with `dev` as at 3913e371 (47 small and 4 bundled models). 13 more mistakes on purpose, all noticed.

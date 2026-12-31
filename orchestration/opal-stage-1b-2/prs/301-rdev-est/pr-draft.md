@@ -41,9 +41,9 @@ No vignette changes.
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true`: 201 files, 53,402 expectations passed, none failed, 44 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of ten files that this change touches or affects, and the comparison with opal 0.2.1, were run too: none failed or skipped.
+The whole suite with `NOT_CRAN=true`: 201 files, 53,411 expectations passed, none failed, 44 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of ten files that this change touches or affects, and the comparison with opal 0.2.1, were run too: none failed or skipped.
 
-New: `test-rdev-est.R` (about 12 s): the name of each engine in every place, the import, the errors, a stored fit, and the messages that read the deviations on both engines. In the existing tests, also the specification tests of the new engine, only the name changes; no expected value does. Of 22 mistakes made on purpose, 17 were noticed at first and 4 after additions to the tests; one changed nothing, and that code was removed.
+New: `test-rdev-est.R` (about 14 s): the name of each engine in every place, the import, the errors, a stored fit, and the messages that read the deviations on both engines. In the existing tests, also the specification tests of the new engine, only the name changes; no expected value does. Of 26 mistakes made on purpose, 21 were noticed at first and 4 after additions to the tests; one changed nothing, and that code was removed.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

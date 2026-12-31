@@ -61,3 +61,7 @@ The default engine's results and messages are identical to c8b95748, as for B3. 
 * Cut: the hint in errors of arguments that are refused anyway, `.opal_stored_names()`, and the second of the two helpers
   (`.opal_vector_name(name, engine)` is both). `R/` is now +72 lines against e17dec35.
 * The parts above on calls (4), on `readRDS()` and on the two helpers (1) are replaced by this. 4 more mistakes on purpose, all noticed.
+
+**Checks on ec643924:** whole suite 201 files, 53,411 passed, 0 failed, 44 skipped; extended 10 files, 3,101 passed, and
+reference 336 passed, 0 failed or skipped; `R CMD check` 0 errors, 0 warnings, the 2 known notes. Default engine identical to
+c8b95748, new engine to e17dec35 (the six models and three fits above, made again); the three fits saved by e17dec35 read and work.

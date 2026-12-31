@@ -149,3 +149,44 @@ By reading, not tried: the error also ends `opal_grid_mcmc()`, which catches `mc
 | 0.2.0's engine | The 13 calls again, against 4802247b: every one that worked there gives identical draws, check and summary. None of the 13 has a bound on one side only: see F1 |
 
 Not checked: S1 (a chain process that dies), the grid, `opal_multistart()` and standard errors of #303, the whole suite, `io_yft`, `vulnerable_biomass` by partition.
+
+# Last look before the pull request, 8f3582cd (profiles, grid, MCMC)
+
+**The code is right in everything asked; nothing to change there. The list for today's engine in the draft is not complete.** `dev` is 925b6f48, both versions installed, the same script on each.
+
+## L1. Missing in the list "What changes on today's engine", should fix (text only)
+
+| Call on 0.2.0's engine | `dev` | 8f3582cd |
+|---|---|---|
+| `num_warmup = 1e5` | read as **1** without a message: 1 warm-up iteration, and draws that are kept (21 rows with `num_samples = 20`) | 100,000 |
+| `laplace = TRUE, metric = "unit", skip_optimization = FALSE`, a model with bounds | samples | error `mcmc_laplace_metric` |
+| `seed = -1`, `seed = 1.5`, `num_warmup = 30.5`, counts as text (`"20"`) | samples | error `mcmc_argument` |
+| `opal_grid(directory = , fit_args = list(verbose = ))`, a checkpoint written by `dev` | found | not found, so fitted again |
+| Deviations that are random but all fixed, sampled jointly | the check ends in an error, `opal_posterior()` stops | both work |
+
+* The first is the one that matters. It contradicts two sentences: "the same numbers, except draws for a seed that R prints with an exponent", and under "Numerical impact" "only the draws ... for a seed". NEWS names `seed` and `num_samples` only; a user with `num_warmup = 1e5` has had draws with no warm-up to speak of and should read it there.
+* The second was the only way to sample the marginal on `dev`, so whoever found it gets an error now. The refusal is right (the optimisation ignores the bounds), but the list says "other metrics" only, and NEWS "always failed" is true only without `skip_optimization = FALSE`.
+* Nit: "Without `cores` it follows `chains`": at most 4.
+
+What the list has and I tried is true: seeds, Laplace, one chain, #410, one-sided bounds, stored profile kept, configurations as scenarios, NA as a name.
+Identical on both, to the last bit: fit, estimates, three profiles, jitter, table of multistart, a grid of two, draws for an ordinary seed, with one and two chains without `cores`, with a one-sided bound, and with fixed random deviations. Checkpoints of `dev` without `verbose` are found.
+
+## What was asked
+
+| | Result |
+|---|---|
+| MCMC 1, random but all fixed | The draws are those of the model with `random = FALSE`, to the last bit; all 40 draws checked; the same summary. Laplace: a clear error, also with only random effects |
+| MCMC 2, a draw that is not finite | Draw 1 and draw 3, both depletions and spawning biomass: an error that names the draw |
+| MCMC 3, draws of a 0.2.0 fit | Refused by the new engine, as are those of a 0.2.0 object; still taken by 0.2.0's |
+| MCMC 4, `cores` | Same draws with none, 1 and 4 for one chain, and with none and 2 for two; the record says 1 and 2 |
+| MCMC 5 | As proposed; the warning on weights no longer comes before "nothing is estimated" |
+| Within 1% of a tolerance | 229 values of B0 round the limit, 10 of them passing within 1%: none judged otherwise than in plain numbers |
+| F1 | Catchability with one bound samples again on both engines; for B0 the warning names it and says what to do. In a grid the members before and after keep their draws |
+| Profile B1 | Bounds 350, 350.123456 and 2000.4567. The bound, or it as printed (350.12, 2000.5), is held, shown and recorded as the bound; 349.99, 350.1234, 2000.46 and 2001 are refused; 350.12 with 350.123456 is refused as one bound twice |
+| Profile, numbers | Objective at three values of B0 against my own fit of the hand-written model: 2e-15 |
+| `opal_estimates()`, `opal_compare()` | Work with only random effects, with nothing estimated, in any order, and for a point. Estimates and SEs of five random deviations against the hand-written model: 6e-17. A stored point gives the text on `opal_derived()` |
+| `resume` with a fitted `x` | Found, also with `verbose`; not with another `control` or `newton_steps`. The reused model is that of its own fit |
+| Sampled density and draws | Identical to 91f34d61 to the last bit (seven models; joint and Laplace; one and two processes), after the rename and #303. `opal_posterior()` against my own calculation as before |
+| Tests | 11 files on profiles, starts, grids and MCMC: 1,125 passed, none failed, 1 skipped (extended) |
+
+Not checked: the numbers of the whole suite and of the mistakes on purpose in the draft; that `num_samples = 1e5` fails on `dev`; `io_yft`, `opal_baseline` (times and sizes in the draft); reading fits stored before the rename; Windows.

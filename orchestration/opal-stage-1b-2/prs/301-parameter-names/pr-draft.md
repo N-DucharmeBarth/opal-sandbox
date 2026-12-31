@@ -20,7 +20,7 @@ opal_parameter_names(fit)    # every element of this model
 * **`scale` of `opal_jitter()`** and the starts stay on the engine's scale in both forms. The help says so.
 * **`opal_parameter_names()`** gives readable name, meaning, unit, scale and the internal name on both engines. With a configuration, a setup or an object it gives every element of the model: label, year or age, estimated, random, fixed or held, shared with what, and its place in the vector. The help page shows the first table, made from the same code.
 * **A wrong name** is answered with the nearest right one, in the form that was asked for, and with how to use the other form.
-* `summary()` of an object of the new engine lists its phases by readable name.
+* What `opal_phases()` returns prints with readable names, and so do the phases in `summary()` of an object of the new engine. The list itself keeps the internal names, because it has a value for each element of a vector.
 
 `dev/CONFIG-SPEC.md` and `dev/ENGINE-SPEC.md` have the decision and the new messages, with details marked *(proposed)*.
 
@@ -41,6 +41,7 @@ Go under `# opal 0.2.9002 (development version)`:
 * A script for the new engine that calls `opal_phases()` or `opal_jitter()` with internal names (`rdev_est = 2`) stops. The error gives the readable name and `names = "internal"`.
 * `opal_profile()` has the arguments `name` (of the stored result) and `names`. A mix-up ends in an error, not in a wrong profile.
 * An internal name with `element` left out means the first element, as on 0.2.0's engine.
+* With readable names the list of `opal_phases()` has the class `opal_phases` for its print, so it is not `identical()` to a plain list. An object stores the plain one.
 * One estimate named twice with different numbers is an error; a label does not override its parameter.
 
 No vignette changes: those that use these functions run on the engine of 0.2.0.

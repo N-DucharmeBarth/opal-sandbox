@@ -12,8 +12,9 @@ orchestrator first; `decisions.md` is the task.
 * **Profile.** Stored by readable name with an element `internal` (vector, place, members, values on the engine's scale) and
   the form that was asked for. `.opal_profile_shown()` turns it into either; `opal_derived(names = )` and `plot_opal_profile(names = )`
   use it, by default with the form that was asked for. In the internal form the result has `element` and `mapped_elements`, as on 0.2.0's engine.
-* **Phases.** A parameter, a quantity (`selectivity_length`, `selectivity_age`) or a label. What is returned and stored has internal
-  names. `summary(x)` of an object of the new engine lists its phases by readable name.
+* **Phases.** A parameter, a quantity (`selectivity_length`, `selectivity_age`) or a label. The list that is returned and stored has
+  internal names; it prints with readable ones (class `opal_phases`, 25 lines; `opal_update()` stores the plain list), and `summary(x)` lists phases so.
+  With `names = "internal"` it is a plain list as before.
 * **Jitter.** The same search. `scale` and the starts stay internal in both forms.
 * **`opal_parameter_names()`**: without `x` 59 rows from `.opal_parameter_spec` and the slots of the form registry; with a model
   one row for each element. The help page has the first table, made when the documentation is made; a test compares both.

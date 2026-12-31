@@ -79,3 +79,7 @@ c8b95748, new engine to e17dec35 (the six models and three fits above, made agai
   still valid, and the object from `readRDS()` is refused by `opal_check()`.
 * 14 mistakes on purpose, 13 noticed at first, 1 after an addition (the names of the random effects in a comparison).
 * **When this is merged into C1, C2 and C3:** `.opal_check_present_names()` is no longer called in `.opal_check_engine_inputs()` or `.opal_names_context_v7()`.
+
+**Checks on 978853a8:** whole suite 202 files, 53,662 passed, 0 failed, 44 skipped; extended 10 files, 3,101 passed; reference 336 passed, 0 failed or
+skipped; `R CMD check` 0 errors, 0 warnings, the 2 known notes. Default engine as at c8b95748, but for the row `length_grid_tails` of #437 in
+the configurations that `init_from()` returns.

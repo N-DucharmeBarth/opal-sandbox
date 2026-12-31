@@ -21,7 +21,7 @@ A fish counted in an end bin has the weight, maturity and selectivity of the mid
 
 ### Decided, and when it takes effect
 
-You decided on 2026-12-30: the default preset uses `"accumulate"`, the legacy preset `"renormalise"`. The default preset changes with the pull request that makes the new engine the default, because the 0.2.0 engine cannot run `"accumulate"`. It is one word in `R/opal-config.R` (`.opal_preset_length_grid_tails`). The decision is in `dev/DESIGN.md` section 9; `dev/ENGINE-SPEC.md`, `dev/CONFIG-SPEC.md` and the help of `opal_config()` say when it comes. Still *(proposed)* are the details in ENGINE-SPEC 9.1 and the messages `setup_length_grid_tails` and `setup_fecundity_length_grid_tails`.
+Decided on 2026-12-30: the default preset uses `"accumulate"`, the legacy preset `"renormalise"`. The default preset changes with the pull request that makes the new engine the default, because the 0.2.0 engine cannot run `"accumulate"`. It is one word in `R/opal-config.R` (`.opal_preset_length_grid_tails`). The decision is in `dev/DESIGN.md` section 9; `dev/ENGINE-SPEC.md`, `dev/CONFIG-SPEC.md` and the help of `opal_config()` say when it comes. Still *(proposed)* are the details in ENGINE-SPEC 9.1 and the messages `setup_length_grid_tails` and `setup_fecundity_length_grid_tails`.
 
 This pull request changes no vignette. The later change moves the article `io-yft-new-interface` (by about 0.001%, judged from `io_yft`; not rerun) and no other vignette.
 
@@ -51,7 +51,7 @@ On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, on the new engine under 
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 51,672 checks in 196 files, 0 failures, 39 skipped. The extended tests of the files concerned pass too. The comparison with stored values of opal 0.2.1 passes; the one with opal 0.2.1 itself needs its library and runs in CI.
+Whole suite with `NOT_CRAN=true`: 52,642 checks in 197 files, 0 failures, 39 skipped. The extended tests of the files concerned pass too. The comparison with stored values of opal 0.2.1 passes; the one with opal 0.2.1 itself needs its library and runs in CI.
 
 `test-length-grid-tails.R` (about 6 s) compares the shares with those that Stock Synthesis printed for North Pacific blue shark and swordfish. A separate calculation with the approximation of the normal curve that Stock Synthesis uses gives all 6 printed digits; opal, with the exact curve, is within 1e-6. Whole models on bins that are too short at both ends are compared with a count of every class of fish by plain loops. Of 47 mistakes made on purpose all are noticed; three were not at first, and the tests were extended for them. An independent review found no wrong number under `"renormalise"` and a second calculation of its own agrees with `"accumulate"`; its points are in, as are those of a second review by another tool.
 

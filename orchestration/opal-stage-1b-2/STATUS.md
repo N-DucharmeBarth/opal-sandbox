@@ -248,3 +248,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): **user: start both**: #303 (outputs with standard errors, `prs/303-outputs/`) and the groundwork for #361 (bias adjustment of shared and weighted deviations, a study, `prs/361-shared-deviations/`), ahead of the dates. Next: #360 with #435 once #304 is merged.
 * Sessions: #303 worker session_01DnfY2Jg6s1zext4JSbg9RQ; #361 study session_01DnfY2Fa87rBtKGY4VUdVru.
 * 2026-12-31 (UTC): #303: design in and agreed (outputs only in the configuration, rows made with the tape; one stored Hessian with its validity, 0.73 MB on IO yellowfin; no cost when nothing extra is asked for).
+* 2026-12-31 (UTC): #304 final: 3d7396dc, 52,642 checks, 0 failures; open command given to the user.

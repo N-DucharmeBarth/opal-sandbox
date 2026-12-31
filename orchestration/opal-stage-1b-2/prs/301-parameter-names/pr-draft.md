@@ -48,14 +48,18 @@ No vignette changes: those that use these functions run on the engine of 0.2.0.
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, with all examples, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented (above)
 - [x] Roxygen documentation regenerated if signatures changed
 
 ## Tests
 
-TODO
+The whole suite with `NOT_CRAN=true`: 216 files, 55,288 expectations passed, none failed, 46 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of three files that this change can affect were run too (617 expectations, none failed).
+
+New: `test-parameter-names.R` (about 30 s): the table by hand, against the conversions and against the help page; the elements of a model against `opal_estimates()`, on both engines; profiles, phases and starts by either name against each other; wrong names, names given twice, random effects, points of a profile.
+
+Older tests that call `opal_phases()` or `opal_jitter()` on the new engine by internal name now give `names = "internal"` or the readable name. Their expectations stay, but for one, which now asks for the error of a former name (`rdev_y`) to give the readable one. All 27 mistakes made on purpose are noticed.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

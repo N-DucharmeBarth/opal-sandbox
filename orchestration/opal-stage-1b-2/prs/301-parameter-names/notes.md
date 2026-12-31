@@ -42,3 +42,14 @@ engine `place` and `engine_name` say all that it does, so #311 can leave it out 
 A merge conflicts in `R/opal-sensitivity.R` (`.opal_profile_estimate()`) and `dev/CONFIG-SPEC.md` (which conflicts without this
 branch too). Whoever is second: `.opal_rows_named()` looks for a label in `label` only and needs `also` too (their
 `.opal_named_element()`), and `.opal_shared_labels()` replaces `also` where several rows share an estimate.
+
+## Checks (head 189eafd, base 8f3582cd)
+
+* Whole suite, one process per file: 216 files, 55,288 passed, 0 failed, 46 skipped. It ran on 898fa80 and found two older tests that did not know
+  the new function and argument: `test-spec-301-gate.R` (list of exports) and `test-profile-points-v7.R` (a mock without `names`, a made-up
+  result without `labels`). Both are adapted in 189eafd, which changes nothing else, and were run on it. No expectation was changed there.
+* Extended: `test-names-models-v7.R` 59, `test-values-v7.R` 320, `test-plots-configured.R` 238 passed, 0 failed or skipped. The first
+  ran on f28f99e, before the print of phases and the wording of the table; not repeated.
+* `R CMD check` (898fa80, no manual, vignettes or tests; `--run-donttest`): 0 errors, 0 warnings, the 2 known notes.
+* The engine's signature is that of the base, so stored fits are not affected.
+* Mistakes on purpose: 24 on f28f99e and 3 in the print of phases, all noticed at first by `test-parameter-names.R`.

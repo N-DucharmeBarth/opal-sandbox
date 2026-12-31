@@ -1,0 +1,152 @@
+# #302, `catchability_unit`: review of 2e08abaf (base 4baf5353)
+
+**No blocking finding. Six to fix, three questions of design, seven nits.** The conversion itself is right: with code of my own
+both units give the same objective to rounding, also at moved parameters. The findings are about what goes along with
+q: its prior, its bounds, a `share` label, and an estimated hyperstability.
+
+`s301_*`, `cu_*` below are helpers of the branch's tests ("the small model").
+
+## Should fix
+
+**S1. A configuration that came from a fit keeps the SD of 1.5 under `"uncentred"`, and nothing says so.**
+A prior counts as the default one only when its centre equals `init` (`.opal_has_default_prior()`). `init_from()` moves
+`init` and not the centre, so after *fit, `init_from()`, `setting(cfg, "catchability_unit", "uncentred")`* the
+prior stays at 1.5: the value rejected on 2026-12-31. The upper bound stays at 10 times as well. The message only says
+that bounds and centres are converted. Small model, index of years 3 to 5, start of B0 3 times too high:
+
+| | B0 | SE of log(B0) |
+|---|---|---|
+| no prior on q | 611.6 | 0.451 |
+| uncentred, default prior (SD 5) | 625.7 | 0.496 |
+| uncentred after `init_from()` (SD 1.5 kept) | 612.2 | 0.407 |
+| uncentred after `init` was edited in the table by 5% (SD 1.5 kept) | **1110.6** | 1.514 |
+
+(`parameter_values(init = )` moves a default prior, so that route is right.)
+*Suggestion:* the message names each version whose lognormal prior keeps its SD, with the `priors()` call for 5. Or a prior
+with SD 1.5, centred on the default start of the old unit, also counts as the default one.
+
+**S2. An estimated hyperstability is biased by the default prior and bounds of the uncentred q; nothing says so.**
+q is the index over V^omega, so the q that fits moves with omega by log(V) for each unit of omega. Small model with numbers
+of about 200,000, true B0 fixed, index without error (SD 0.05), default rows:
+
+| True omega | centred | uncentred | fitted q over its start |
+|---|---|---|---|
+| 1 | 1.000 | 1.002 | 1.4 |
+| 0.7 | 0.700 | 0.726 | 40 |
+| 0.4 | 0.400 | **0.462** | 1000, at the bound; "Fit check: passed (at bounds)" |
+| 1.6 | 1.600 | 1.555 | 0.0016 |
+
+Without the prior and the bound both units agree. With data that say less, omega also depends on the unit of numbers:
+0.865 centred; uncentred 0.877 with a stock of hundreds and 0.906 with the same stock times 1000. So "With one
+estimated value for each index, both give the same fit but for the prior on it" (help of `opal_config()`, draft) is
+true only with bounds that are not active, and the prior is not harmless here. The study has no such model.
+*At least:* say it in the help, the specification and a setup message (`index_hyperstability` estimated and
+`"uncentred"`). For a real solution see D1.
+
+**S3. A shared q with a part without observations: `setting()` writes a configuration that no longer sets up.**
+Versions `cpue_2001` and `cpue_2004` with the `share` label "one", index in 2001 to 2003 only. Before: sets up. After
+`setting(cfg, "catchability_unit", "uncentred")`: 0.00398 and 1, "Not converted, because no observation uses it", then
+`opal_setup()`: "Parameter 'catchability' elements sharing 'one' differ in bounds" (`setup_share_conflict`). The
+unobserved row has to take the shift of its label (`.opal_version_centres()` knows only versions with records).
+
+**S4. The advice of `setup_catchability_start` can change the model.** `form(cfg, "catchability", index, "estimated")`
+resets the rows. Two blocks tied by `share = "one"`: after the call `share` is NA, and there are two q. A user's prior and bounds
+go too. "Calculate all three again" does not say so. Name it in the message, or keep `share`.
+
+**S5. The draft leaves out an acceptance point that is not met.** The issue asks for a start within a factor of 3 of the
+fitted q on the bundled models, "or the PR states the factor reached and why". `wcpo_bet` has 4.4. The study says so;
+the pull request does not. (npo-swo, not bundled, reaches 3.9.)
+
+**S6. The study says that with an index of the last three years "every fit goes to a flat optimum at a large B0, in either unit,
+from any start and with any bound". That is not so.** From a start at the true B0 (660) the centred model finds 660
+(objective -2.8), and so does the uncentred one with q converted at the starting stock. With the *default* uncentred start
+it goes to 70,181 (objective 53.9). From 3% above the truth all fail, so the default start loses little, but the sentence
+should go. At 41 to 69% of the unfished stock both units find 660 from every start up to 3 times too high.
+
+## Questions of design
+
+**D1. V^omega with an uncentred q.** With V over a fixed reference (the unfished V, say) to the power omega, q would
+hardly move with omega, and prior and bounds would mean the same for every omega and unit of numbers. It is another
+definition of q where omega is not 1, so a decision for the project lead. The alternative is a message (S2).
+
+**D2. One q for an index in weight and one in numbers.** `"uncentred"` accepts it, and `opal_estimates()` gives the unit
+"per 1000s or t". Under `"centred"` that was harmless; now it ties two different quantities to one number. I would stop in
+`setting()` and `opal_setup()`, or at least say it.
+
+**D3. A stored configuration always stays `"centred"` (proposed; R41 said otherwise). I agree:** nothing moves without the
+user. With the constant changed to `"uncentred"` I tried: a format 2 configuration in both engines, after `form()`, a
+format 3 one, the import, objects saved by the base. All stay centred. After the change of default each of them says at every setup
+"the default preset has "uncentred""; is that wanted for every old model?
+
+## Nits
+
+1. `.opal_same_number()` compares with an *absolute* 1e-12 for numbers below 1: `.opal_same_number(2e-13, 1e-13)` is TRUE.
+   For a q that small (a large stock, or omega above 1) a user's prior is taken for the default one. A relative one is needed now that q can be small.
+2. Default start, then B0 doubled, then back to `"centred"`: q 1.81 instead of 1.006, and an upper bound of 1000 times it. It is not
+   "by rule" any more. The help says that a start that opal calculated becomes that of the new unit; add "unless B0 or
+   another start was changed since".
+3. Draft and help write `setting(cfg, "catchability_unit", "uncentred")`, then `opal_setup(cfg, engine = "event_walk")`:
+   copied like that, the change is lost. Write `cfg <- setting(...)`. The messages have it right.
+4. ENGINE-SPEC R37's table still gives `"uncentred"` as the value of the default preset; 9.1 says "once the new engine is the default".
+5. The SE of log q grows about four- to nine-fold (`io_yft` 0.011 to 0.106, `opal_baseline` 0.023 to 0.090), because it now holds
+   that of the stock. A line in the help of `opal_catchability()` would save questions.
+6. `opal_grid(fit_args = list(start = ))` gives one start to scenarios of both units, without a word. Only a start; the
+   fits were right.
+7. `opal_check()` says "passed (at bounds: cpue:catchability ...)" when q wants to go beyond a bound. For an uncentred q this
+   means a wrong B0 more often than for the centred one; a word in the help is enough.
+
+## Tests
+
+22 breaks, each in a copy, with `test-catchability-unit.R`: 20 noticed. Not noticed:
+* `left < 0.01` made `0.0001` in `.opal_refuse_collapsed()`: the limit of 1% has no test near it.
+* `low` without `pmax()` in `.opal_setup_message_catchability_start()`: no test has a starting stock above the unfished one
+  (positive recruitment deviations).
+
+No test covers S1 to S4.
+
+## Simpler: three cuts
+
+1. `.opal_place_setting()` (14 lines): `.opal_set_settings()` and then `order(match(setting, names(.opal_settings_spec)))`, as
+   `.opal_legacy_settings()` does. About 10 lines.
+2. `.opal_shorter_number()` (9 lines with its comment) only makes typed numbers come back to the last digit. Without it they
+   come back to about 1e-15 of their value.
+3. The argument `start` of `.opal_shift_catchability()`, with `known` in both functions (about 7 lines), is for the same
+   exactness of default starts.
+
+With 2 and 3 "there and back gives the first numbers" holds to rounding, not to the bit. That is a choice; I would make it.
+
+## What I ran and found right
+
+* **Conversion.** Objective at the start and after `setting()`: equal to 1e-11 on Opakapaka, `io_yft`, `opal_baseline`, `wcpo_bet` and
+  a half-year model; at moved parameters with q converted by hand equal to 2e-12 (`wcpo_bet`, half-year). Small model:
+  one observation, creep with hyperstability, extra SD, two indices, blocks, shared q. After refits without prior and
+  bounds the objectives agree to 1e-7 or better, standard errors of the others to 2e-4 (`opal_baseline`).
+  * `io_yft`: estimates differ by up to 0.02 and SEs by 4%, in a flat direction: the Hessian is not positive definite in either unit.
+  * Opakapaka: from its start the two units stop at different optima (1.17 apart; one selectivity parameter cannot be
+    estimated). Started from the other's estimates, the centred one stays there, with the same objective.
+  * Extra SD at its lower limit (0) and hyperstability at its limit: same predictions, estimates on a flat tail.
+* **There and back:** identical on `io_yft`; equal to 1e-13 on Opakapaka and `opal_baseline`.
+* **`opal_catchability()`**: the two units and both engines agree (two indices of the small model, `io_yft`, Opakapaka).
+* **Nothing changes:** Opakapaka and `io_yft`, both engines, both presets, against a build of the base: objective and gradient at two
+  points and bounds are identical. Objects saved by the base read, evaluate, refit and compare the same.
+* **`config_format` 3:** the base stops with "written by a newer version of opal ... Update opal". Its verbs still edit such a
+  configuration; the stop comes at `opal_setup()`.
+* **`init_from()`** from the 0.2.0 engine, from the new one, both ways, two indices, a shared q: the start has the fit's objective.
+* **With `tmp-301-mcmc` (f45de1b1) merged:** conflicts in `R/opal-gate.R` (one line: both parts are wanted) and `dev/CONFIG-SPEC.md` (a table row
+  each). Grid with scenarios of both units, jitter (also a scale of 10), multistart, a profile of q in both units and a short
+  MCMC run (2 chains; largest R-hat 1.004, one divergence) work. A profile of q is another question in each unit: at 0.6 times the estimate the
+  uncentred one costs 1.0, the centred one 33, because B0 can follow the uncentred q. Worth a line in the help of `opal_profile()`.
+  `opal_update()` refuses data and parameters on the new engine, with the way to go.
+* **0.2.0 engine:** `setup_new_engine_only` names the setting, and the call it gives works. Advice for fixed q, also for two versions, works when run.
+* **The upper bound of 1000 times:** no harm seen in jitter or MCMC. See S2 for where it is still too near.
+* **Study:** `02-table.R` on the stored results gives the README's table (compared by eye; the new `summary.csv` is not byte-identical to the stored one, and I did not look into why).
+  The conclusion, SD 5 and not 1.5, is fair for models with omega fixed at 1. S1 makes it matter that 1.5 does not stay behind.
+* `test-catchability-unit.R`, `test-opal-gate.R`, `test-opal-structure.R`, `test-opal-setup-catalogue.R`: all pass (801 checks).
+* **Clear to an assessment scientist?** The help of `opal_config()` is. What is missing is when to switch: when q is known or shared,
+  or a prior on it is meant; else the fit is the same.
+
+## Not checked
+
+The whole suite, extended tests and `R CMD check`; the fits of the study (not run again); `opal_baseline` and `wcpo_bet` against the base; a model
+with partitions (`opal_setup()` refuses those of the tests until stage 11a); random effects; MCMC on a real model; the rule of thumb
+of the study; a merge with `tmp-360-min-age` or `tmp-361-*`.

@@ -261,3 +261,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #361 study finished; report read by me. Waits for the user's decision on weights and for the rename.
 * 2026-12-31 (UTC): #304 opened as opal pull 437 (head 3d7396dc); monitor asked. 301-names not opened yet.
 * 2026-12-31 (UTC): #301 B3 opened as opal pull 438 (head e17dec35); monitor watches it.
+* 2026-12-31 (UTC): **DECISION (user): the bias adjustment follows a weight on the deviations; no extra option** (`prs/361-shared-deviations/decisions.md`).

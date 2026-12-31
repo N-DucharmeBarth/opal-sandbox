@@ -328,3 +328,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 profiles, grid, MCMC final: f45de1b1 on `301-profiles-grid-mcmc`, last diff read by me; key 301c; to open after 439 and the rename are merged. Their merge closes #410; #411 stays open for today's engine.
 * 2026-12-31 (UTC): #301 last part: both pull requests built (import 8db54c7c, benchmarks 8085efe7; 55,212 checks, 0 failures); review started; the worker studies the cost of the cap.
 * 2026-12-31 (UTC): #360/#435 frozen for Gemini at 991d1649 (54,078 checks, 0 failures); last change read by me; command to the user.
+* 2026-12-31 (UTC): **merged: opal pull 439 (#303)**, `dev` = 0e9e676f, fork mirrored; opened: opal pull 440 (rename, 4baf5353), monitor watches; Gemini's review of #360/#435 started by the user (991d1649).

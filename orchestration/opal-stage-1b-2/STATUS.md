@@ -255,3 +255,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #303's count of checks holds (sum of its csv); equal to #304's by chance (185 net new against 187).
 * 2026-12-31 (UTC): #361 study, question 4 (weights on deviations) in; I checked the tables and Stock Synthesis' source (penalty times lambda, b does not follow). Asked the user: follow the weight (recommended, default preset) or warn.
 * 2026-12-31 (UTC): #303: review clean of blocking points; 5 should-fix, rulings in triage.md, with the worker.
+* 2026-12-31 (UTC): #301 B3 final: e17dec35 on `301-names` (53,274 checks, 0 failures), last diff read by me; key 301n; open command given to the user. Rename started on top of it (`prs/301-rdev-est/brief.md`).

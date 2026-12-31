@@ -290,3 +290,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #360/#435: review in, nothing blocking; rulings in triage.md, with the worker. For the user later, with numbers: hold the CV of length constant outside the reference ages, as Stock Synthesis does?
 * 2026-12-31 (UTC): #301 C2: fixes at e74f125d (53,722 checks, 0 failures); reviewer A checks them; Gemini prompt written.
 * 2026-12-31 (UTC): #360: effect of holding the CV of length measured, small; question to the user.
+* 2026-12-31 (UTC): #301 C2: check clean; e74f125d frozen for Gemini.

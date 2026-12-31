@@ -77,3 +77,47 @@ Without a mistake all pass: `test-grid-v7.R` 66, `test-spec-301-grid.R` 19, and 
 ## Not checked
 
 The large bundled models, memory and disk (reviewer B), partitions and several versions (setup refuses them at this stage), tables of outputs (#303), a hard kill of R while a file is written, the whole suite and `R CMD check`.
+
+---
+
+# Check of the fixes: e74f125d against 077c860d
+
+**Result: A1, A2 and the nits are fixed, the new key is right, old checkpoints are found on both engines. No blocking and no should fix; 2 nits.**
+
+## Nits
+
+* **G1** (read in the code, not run). `.opal_grid_read()` turns every error into "Invalid grid checkpoint ... Delete the file". A good file that cannot be read at that moment, for lack of memory or of permission, gets the same advice, and the cause is lost. Add the message of the error to the text.
+* **G2.** `directory = NA`, `""`, a number or two paths stop with R's "invalid 'path' argument". As before; no fit is lost.
+
+## The findings
+
+| Finding | Checked |
+|---|---|
+| A1 | a file as `directory`, a path below a file and one below `/proc` are refused before the first fit; the file is refused for 0.2.0's engine too. A checkpoint lost later: a warning, and the fit is kept (test file, both engines) |
+| A2, S2b | configurations for 0.2.0's engine, also mixed with other scenarios: one sentence that names `engine = "event_walk"` |
+| S2a | one configuration in place of the list, on both engines: "is one configuration. Give a named list" |
+| S1 | "opal_grid(): scenario 'low' (2 of 3)" comes before what the scenario says, also when it is reused |
+| N1 | the file and both ways out are named; `resume = FALSE` writes it again |
+| N2, N3 | the target is compared; a reused model has the metadata and `origin` of this run and is still valid when saved and read |
+| N4, N5, N7 | an unknown name in `fit_args` stops at once; `opal_compare()` names `opal_grid()`; print is a short table |
+| N6 | fixed in C1, not in this branch |
+
+The example in the help runs, with its loop and `do.call(opal_compare, grid$models)`.
+
+## The key without building
+
+* **The identity is the same before and after `opal_build()`,** and so are phases and bounds, for twelve different scenarios: a phase, bounds, a fixed, a shared and random deviations, weights, a double normal, the default preset, a model at age, one without estimates; with `makeadfun_args`.
+* **Two scenarios that differ get two keys.** I changed one value at a time in every column of every table of a configuration (up to three rows each): 234 changes, of which setup refused 167. Of the other 67 none had the key of the base while anything that the fit reads was another (inputs, start, map, random set, bounds, phases, outputs, control). The same key came only with the same inputs: `origin`, and bounds or a phase of a row that is not estimated.
+* **The same scenario under other settings:** another control, `makeadfun_args`, `fit_args`, arguments of the check, engine signature or version of the checks gives another key. Another id of the outputs does too (test file). Metadata, and phases given to `x`, do not, and should not.
+* **0.2.0's engine** still builds before the key, and the key is the same.
+
+**Old checkpoints:** those of a grid of 0.2.0's engine made at ec643924 are all reused, with the same objectives. So are the twelve of the new engine made at 077c860d.
+
+## Tests
+
+13 mistakes made on purpose, among them the three that were not noticed: all noticed, 12 by `test-grid-v7.R`, one (0.2.0's engine without the build before the key) by `test-assessment-tools.R`.
+Without a mistake all pass: `test-grid-v7.R` 109, `test-spec-301-grid.R` 19, and seven related files with 958 expectations.
+
+## Not checked
+
+The large bundled models and the time saved there, a full disk, a directory without write permission (the session runs as root), the whole suite, `R CMD check`.

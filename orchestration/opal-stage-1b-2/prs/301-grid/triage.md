@@ -14,3 +14,7 @@ Both: nothing blocking. Scenarios are identical to the same configuration fitted
 | B-D4 no checkpoints for `opal_grid_mcmc()` | C3 decides, tell its worker |
 | A nits, B's three small cuts | Yes |
 | Three mistakes not noticed | A test each |
+
+## Check of the fixes at e74f125d (2026-12-31)
+
+Clean. Two nits (cause lost when a good checkpoint cannot be read; `directory = NA`): with Gemini's findings. Head frozen for Gemini.

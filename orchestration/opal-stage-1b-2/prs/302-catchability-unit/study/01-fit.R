@@ -1,11 +1,17 @@
 # Fits of one model with priors on the uncentred catchability: none, SD 5 and SD 1.5, each centred
 # on the start; without a prior on B0 and with the default one (SD 1); and the start of B0, on which
 # the centres of both depend, at that of opal_config()'s rule, or 3 times higher or lower.
-# Rscript 01-fit.R <model> <times the rule's B0>
+# With a third argument the likelihoods of the indices and compositions get that weight: a stock of
+# which the data say little.
+# Rscript 01-fit.R <model> <times the rule's B0> [<weight of the data>]
 source("common.R")
 a <- commandArgs(TRUE)
 times <- as.numeric(a[2])
 base <- study_config(a[1])
+if (length(a) > 2L) {
+  data <- base$likelihood$component %in% c("index", "length_composition", "weight_composition")
+  base$likelihood$lambda[data] <- as.numeric(a[3]) * base$likelihood$lambda[data]
+}
 base$outputs$adreport <- base$outputs$quantity == "static_depletion"
 rows <- function(cfg, name) cfg$parameters$parameter == name
 set_prior <- function(cfg, name, sd) {
@@ -42,7 +48,8 @@ fit_one <- function(sd_q, sd_B0, start) {
   at <- which(names(p) == "log_B0")
   q <- quiet(opal_catchability(x))$q
   list(par = p, table = data.frame(
-    model = a[1], times = times, sd_q = sd_q, sd_B0 = sd_B0, n_index = length(q),
+    model = a[1], times = times,
+    weight = if (length(a) > 2L) as.numeric(a[3]) else 1, sd_q = sd_q, sd_B0 = sd_B0, n_index = length(q),
     objective = x$fit$opt$objective, gradient = gradient, positive = sd$pdHess,
     check = sub(" *[|].*", "", sub("Fit check: ", "", grep("^Fit check", capture.output(
       print(quiet(opal_check(x)))), value = TRUE)[1])),
@@ -59,5 +66,5 @@ for (sd_B0 in c(NA, 1)) for (sd_q in c(NA, 5, 1.5)) {
 }
 dir.create("results", FALSE)
 out <- do.call(rbind, out)
-write.csv(out, sprintf("results/%s-%s.csv", a[1], a[2]), row.names = FALSE)
+write.csv(out, sprintf("results/%s.csv", paste(a, collapse = "-")), row.names = FALSE)
 print(out)

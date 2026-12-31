@@ -314,3 +314,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #302: design agreed: numbers in the table, start from the model's own level of the index, a stored configuration always stays centred (differs from R41 and the issue: for the user, with the pull request).
 * 2026-12-31 (UTC): #301, last part: plan agreed; handlers of the 0.2.0 engine stay until #309. To clear up: 20 gradients with random deviations take 8.1 s on the new engine and 3.8 on 0.2.0 (one run; memory 0.61 against 1.89 GB).
 * 2026-12-31 (UTC): #361 + #373: design agreed, two pull requests (map and density; adjustment and the three functions). Asked the user: should `init_from()` leave fixed values of the configuration alone? (recommended: yes)
+* 2026-12-31 (UTC): **DECISION (user): `init_from()` keeps fixed values by default, an option replaces them; both well documented with minimal examples** (`prs/361-deviation-map/decisions.md`).

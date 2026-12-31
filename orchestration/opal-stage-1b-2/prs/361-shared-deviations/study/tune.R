@@ -5,9 +5,9 @@
 #   ss3:    slope = sum_k (1 - w_k SE_k^2 / sigma^2) - sum_k w_k z_k^2 / sigma^2 + slope of the rest
 # "steps": the same with every step counted (sums over steps), for comparison.
 source("lib.R"); a <- commandArgs(TRUE); reps <- as.integer(a[2]):as.integer(a[3]); reps <- reps[reps %% as.integer(a[5]) == as.integer(a[4]) %% as.integer(a[5])]
-cs <- list(tied = list(k = "tied", cp = "once"), tied6 = list(k = "tied6", cp = "once"), pairs = list(k = "pairs", cp = "once"), leg = list(k = "pairs", cp = "steps"), id = list(k = "id", cp = "once"))[[a[1]]]
+cs <- list(tied = list(k = "tied", cp = "once"), tied20 = list(k = "tied20", cp = "once"), pairs = list(k = "pairs", cp = "once"), leg = list(k = "pairs", cp = "steps"), id = list(k = "id", cp = "once"))[[a[1]]]
 m <- load_model("opaka"); s0 <- 0.6; true <- 0.6; n <- m$n; na <- m$ni
-mp <- switch(cs$k, id = list(1:n, 1:na), tied = list(tie_end(n, 3), tie_end(na, 3)), tied6 = list(tie_end(n, 20), tie_end(na, 20)), pairs = list(per_year(n, 2), per_year(na, 2)))
+mp <- switch(cs$k, id = list(1:n, 1:na), tied = list(tie_end(n, 3), tie_end(na, 3)), tied20 = list(tie_end(n, 20), tie_end(na, 20)), pairs = list(per_year(n, 2), per_year(na, 2)))
 d <- list(col = mp[[1]], coli = mp[[2]], copies = cs$cp)
 sim <- make_tape(m, list(col = 1:n, coli = 1:na, copies = "once"), sigma = s0); k <- 1:n
 steps <- c(tabulate(d$col), tabulate(d$coli))

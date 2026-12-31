@@ -9,7 +9,7 @@ Branch `303-outputs`, on the fork as `tmp-303-outputs`; base `upstream/dev` a043
 | `R/engine-outputs.R` | the table as the engine reads it, the values, `ADREPORT()` |
 | `R/opal-outputs.R` | checks of the table, the kept Hessian and its mark, the table of results, `opal_update(outputs = )` |
 | `R/engine-walk.R` | `keep_outputs`: numbers by step, and recruits, spawning output and index quantity by partition |
-| `tests/testthat/test-outputs-v7.R`, `helper-outputs-v7.R` | tests; expected values from a walk in plain R that calls no engine function |
+| `tests/testthat/test-outputs-v7.R`, `test-outputs-v7-fits.R`, `helper-outputs-v7.R` | tests; expected values from a walk in plain R that calls no engine function |
 
 ## Correction of my design message
 
@@ -30,6 +30,21 @@ holds it.
   against a tape of 0.2.0's own numbers at age: values within 1e-9, standard errors within 1e-6.
 * **After a fit or from the start**: the same, penalised and random.
 * **Bits**: see the pull request draft.
+* **Whole suite** (`NOT_CRAN=true`, one process per file): 197 files, 52,642 checks, no failure, 40 skipped, 38
+  warnings, which `dev` gives too. Most files ran on d76855c2; those started on an earlier commit were run
+  again on it. The only commit after it splits the new test file in two (34 and 41 s) and moves a line in the
+  catalogue test; these were run again. One error on the way: a test replaces `.opal_engine()` with a function
+  of two arguments; the code now needs no third one.
+* **Extended tests** of `test-engine-equality.R`, `test-engine-objective.R`, `test-values-v7.R`: 756 checks, no failure.
+* **`R CMD check`** without tests and vignettes on d76855c2: 2 notes, `.renvignore` and `head`/`tail` in
+  older functions. The example of `opal_update()` in `\donttest` was run by hand.
+* **26 mistakes on purpose**, each noticed by the new tests: age limit; depletion by partition over the total B0;
+  cache without the outputs; a parameter at a bound; distance from the optimum; dynamic depletion; recruits
+  a step late; the 1e-6 of the index; order of partitions; Hessian 1% off; draws dropped; changed objective
+  accepted; every fit calculating outputs; ages in steps; standard error of a known value; no check in
+  `opal_update()`; year label; unit; Hessian on 0.2.0's engine; unfished equilibrium 0.1% off; outputs on the
+  objective's tape (twice, for two versions); a runtime that never reports; outputs that reach the objective; a Hessian of
+  another fit, in the reader and in `opal_estimates()`. 23 ran on 6c2af688, 3 on the code of d76855c2.
 * **Fits saved by `dev`** (Opakapaka; small model with random deviations): read, updated, equal to a new fit.
 
 ## Costs (one run each; first two columns before other work was running)
@@ -41,8 +56,10 @@ holds it.
 | `opal_baseline` | 294 | 8.0 s, 1,076 values | 4.9 s | 23 s | 6.2, 6.8 MB |
 | `wcpo_bet` | 270 | not run | | | Hessian 0.56 MB in memory |
 
-`opal_check()` made this Hessian before too, so a checked fit pays nothing new for it. Measured at the starting
-values with the first version, whose reported tape is the same.
+Timed again on the final code: `io_yft` 2.8 s without a reported value, 5.3 s with the default rows, 6.5 s with
+all six quantities (1,542 values); `opal_baseline` 5.5, 8.9 and 11.2 s (1,614 values).
+
+`opal_check()` made this Hessian before too, so a checked fit pays nothing new for it. All measured at the starting values.
 
 ## For the merges
 
@@ -56,6 +73,6 @@ values with the first version, whose reported tape is the same.
 
 ## New decisions *(proposed)*
 
-R5, R6, R25, R44, R45 and R62 (new) in ENGINE-SPEC; 5.11 and nine messages in CONFIG-SPEC: columns of the results;
+R5, R6, R25, R44, R45 and R62 (new) in ENGINE-SPEC; 5.11 and ten messages in CONFIG-SPEC: columns of the results;
 when `opal_fit()` calculates them; depletion by partition; NA for a value that is 0 or that nothing
 moves; ages only for `numbers`; `vulnerable_biomass` in the unit of the index; a message above 1000 values.

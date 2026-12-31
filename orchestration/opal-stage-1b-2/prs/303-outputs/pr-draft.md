@@ -34,7 +34,9 @@ the number of iterations of an Opakapaka fit and of a small fit with random devi
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally (see `CHECKLIST_NUMBERS`)
+- [ ] `devtools::check()` passes locally (run without tests and vignettes: no error or warning, 2 notes,
+      neither from this change; the test suite was run separately, file by file: 197 files, 52,642
+      checks, no failure, 40 skipped)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed
@@ -56,8 +58,8 @@ the number of iterations of an Opakapaka fit and of a small fit with random devi
 - Saved fits grow by the Hessian: `io_yft` (310 parameters) from 0.37 to 1.06 MB, `opal_baseline` (294)
   from 6.2 to 6.8 MB.
 - `x$config$outputs` changed by hand stops with an error that names `opal_update()`.
-- A table with other rows makes `opal_fit()` take longer, by one more tape and about 2 to 3 ms per value on
-  the larger bundled models; `check = FALSE` leaves it out. `opal_multistart()` and `opal_jitter()`, once
+- A table with other rows makes `opal_fit()` take longer, by one more tape (3 s on `io_yft`, 6 s on
+  `opal_baseline`) and about 2 to 3 ms per value; `check = FALSE` leaves it out. `opal_multistart()` and `opal_jitter()`, once
   they work on this engine, would do it for each start.
 - The standard errors are on the natural scale. For values close to 0 an interval of two of them can go
   below 0.

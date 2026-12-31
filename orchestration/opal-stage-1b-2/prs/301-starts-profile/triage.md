@@ -23,3 +23,7 @@ Both: nothing blocking; results equal the 0.2.0 engine's (5e-7) where that finds
 On the new engine `opal_profile()` takes the names of `opal_estimates()` (`"B0"`, `"recruitment_deviation[2003]"`, `"a:l50"`) and values in its units. Table, plot, `summary()` and the record of what is held show the same. An engine name (`"log_B0"`, `"rdev_est"`) is an error that gives the readable one. Today's engine keeps its form.
 
 For the build: ENGINE-SPEC (R35, profiles) and CONFIG-SPEC say so, "decided 2026-12-31"; help and NEWS; the article `assessment-tools` changes when it moves to the new engine.
+
+## Check of the fixes at def182a8, review B (2026-12-31)
+
+Nothing to fix before the merge. Two nits: on a point the held name should say "held by this point"; `"rdev_est[1]"` in the hint should name the first element of the vector, and say that it is fixed when it is, not the first estimated one: both small, with what review A brings.

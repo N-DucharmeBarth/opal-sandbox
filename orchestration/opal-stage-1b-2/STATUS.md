@@ -277,3 +277,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): Gemini's review of the rename started by the user (ec643924).
 * 2026-12-31 (UTC): #301 C1: fixes in at cad0cb56 (dev merged); names and units (decided) next, then the whole suite. C2 built at d5e100c6, suite running.
 * 2026-12-31 (UTC): #301 C1: names and units built, def182a8; both reviewers check. Proposed next small pull request: the same names in opal_jitter() and opal_phases().
+* 2026-12-31 (UTC): #301 C1: review B's check clean at def182a8; waiting for A.

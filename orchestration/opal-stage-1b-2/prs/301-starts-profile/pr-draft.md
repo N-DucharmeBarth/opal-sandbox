@@ -45,7 +45,7 @@ No vignette changes.
 
 (Counts of the commit before the reviews; new ones follow.) The whole suite with `NOT_CRAN=true`: 202 files, 53,530 expectations passed, none failed, 44 tests skipped (extended tests, or no library of opal 0.2.1). The extended tests of ten files that this change touches or affects, and the comparison with opal 0.2.1, were run too: none failed or skipped.
 
-New: `test-profile-v7.R` (about 50 s): profiles, starts and their fits against 0.2.0's engine, also with shared, fixed and random deviations; stored points; a changed engine; points that fail or have nothing to estimate. The specification's tests on profiles and starts (`test-spec-301-phases-profile.R`, `test-spec-301-starts.R`) are added and pass. In `test-opal-gate.R` and `test-object-v7.R` the example of a refused function is now `plot_cpue()`, with the same expectations. Of 59 mistakes made on purpose, 53 were noticed at first and 6 after additions to the tests.
+New: `test-profile-v7.R` (about 50 s): profiles, starts and their fits against 0.2.0's engine, also with shared, fixed and random deviations; stored points; a changed engine; points that fail or have nothing to estimate. The specification's tests on profiles and starts (`test-spec-301-phases-profile.R`, `test-spec-301-starts.R`) are added and pass. In `test-opal-gate.R` and `test-object-v7.R` the example of a refused function is now `plot_cpue()`, with the same expectations. Of 69 mistakes made on purpose, 63 were noticed at first and 6 after additions to the tests.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

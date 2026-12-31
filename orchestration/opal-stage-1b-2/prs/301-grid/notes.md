@@ -26,6 +26,8 @@ Branch `301-grid` from ec643924, on the fork as `tmp-301-grid`. Independent of C
 ## For later
 
 * C1 has the same lines for models without estimates (`.opal_attach_start()`, `opal_check()`), so the two merge there without a conflict.
+  Both add rows at the same place in three lists, which conflict and keep both: the gate's table (`R/opal-gate.R`), the catalogue in
+  CONFIG-SPEC and the list of calls in `test-opal-gate.R`.
 * A saved grid has each configuration twice, in the model and in `settings$scenarios` (as 0.2.0 has its arguments). For
   `opal_baseline` that is 33 MB for each scenario. Not changed.
 

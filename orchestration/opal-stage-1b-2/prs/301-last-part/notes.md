@@ -6,7 +6,7 @@ Base `tmp-301-mcmc` ea1e15b6. Two pull requests: `tmp-301-benchmarks`, `tmp-301-
 
 * `<model>_walk_<operation>` is `<model>_<operation>` on the new engine, from the same inputs through
   `opal_from_legacy()`, reached as users do (`opal_rtmb(fresh = TRUE)`, `opal_report()`).
-* 17 new cases, 43 in all. `opaka_random_walk_*`: 119 random recruitment deviations (comment on #306).
+* 17 new cases, 43 in all. `opaka_random_walk_*`: 75 random recruitment deviations (comment on #306).
 * `obj$fn(obj$par)` before the measured calls, as an optimiser asks for it: without a first value the random
   effects start from the beginning at every call, and a gradient takes about 0.8 s instead of 0.3 s.
 * A BASE without the engine (its `opal_setup()` has no argument `engine`, read from the installed code) skips
@@ -123,3 +123,16 @@ change of CONTRIBUTING since):
 * 32 mistakes on purpose (12 benchmarks, 20 import), before the last merge of the base: 31 noticed at once. A fit without
   the bounds of its object was not; it has a test now.
 * Times of new test files: `test-messages-v7.R` 7 s, `test-benchmark-walk.R` 12 to 15 s.
+
+## After the review (`review.md`, `triage.md` of the orchestrator)
+
+| Finding | Done |
+|---|---|
+| 1 prior on random effects | only `recruitment_deviation` and `initial_deviation` whose own density has a weight; ENGINE-SPEC section 6, CONFIG-SPEC; tests: catchability as a random effect, and the density as a prior equals the usual model |
+| 2 row of `opaka_setup` | renewed from a hosted run on `301-benchmarks`; table in the pull request text |
+| 3 creep | sort by `ts` and `month`; test in one step of IO yellowfin |
+| 4 nine mistakes | a test each |
+| 5, 6 weight at age | names fleets, longer or shorter; only from 1% difference in mean length on, in classes that the fleet takes *(proposed)* |
+| 7 to 11 | done; the youngest class reads "over 99%"; the limit of the error stays 1e-12 |
+| Design 2 creep given after the import | said at set-up, for an import with unchanged index rows. A configuration that was never imported needs no message for rows in other steps: the adapter sorts those by step. Rows of one step and several months, out of order, still differ there without a message |
+| Cuts | `opaka_walk_fn` off pull requests; no unused argument; forms from the table of versions |

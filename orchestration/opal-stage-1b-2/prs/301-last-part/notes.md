@@ -13,6 +13,12 @@ Base `tmp-301-mcmc` ea1e15b6. Two pull requests: `tmp-301-benchmarks`, `tmp-301-
   the cases.
 * No `sdreport`, trajectory or full IO yellowfin fit on the new engine.
 
+## What the case with random deviations is good for
+
+Its time is that of the Hessian of the random effects. Work added to the objective alone does not move it (1.000
+times, noticed by the size of the tape); the same work on the deviations does (1.21 times, noticed by time, tape
+size and memory; [53015814074](https://github.com/N-DucharmeBarth/opal/actions/runs/53015814074)).
+
 ## Found
 
 * **The compression of the Hessian (#411) makes gradients slower.** Opakapaka with random deviations, one machine,
@@ -26,6 +32,34 @@ Base `tmp-301-mcmc` ea1e15b6. Two pull requests: `tmp-301-benchmarks`, `tmp-301-
 | 0.2.0, without (as today) | 12.2 | 5.9 | 3.2 | 1,887 |
 
   It is needed for memory (IO yellowfin stopped at 15 GB without it). For the user's decision on #411.
+
+**Quiet hosted machines** ([53010505757](https://github.com/N-DucharmeBarth/opal/actions/runs/53010505757)), Opakapaka, two
+machines, all four on each, one after the other:
+
+| | gradient, s | whole `opal_fit()`, s | peak in the fit, MB |
+|---|---|---|---|
+| new, with | 0.298 / 0.868 | 87 / 269 | 764 |
+| 0.2.0, with | 0.252 / 0.677 | 60 / 161 | 753 |
+| new, without | 0.143 / 0.323 | 93 / 175 | 4,359 |
+| 0.2.0, without | 0.135 / 0.290 | 78 / 130 | 4,177 |
+
+* At one setting the new engine is slower: its gradient tape is 16% larger. New kinds of operation: 3,225 `max()` and
+  their derivatives, for the largest harvest rate at age that the cap reads. Not yet timed without the cap.
+* Same optimum to 1e-8. The last pass of the new engine ends with "false convergence (8)", 0.2.0's with "relative
+  convergence". The objective near the optimum scatters by 9e-12 and 2e-12: rounding is a likely reason, not shown.
+
+**Memory against size** ([53016022171](https://github.com/N-DucharmeBarth/opal/actions/runs/53016022171)), new engine, peak MB of the
+build without / with compression, and how many times as long a gradient takes with it:
+
+| random | 5 | 10 | 20 | 40 | 75 | 256 |
+|---|---|---|---|---|---|---|
+| Opakapaka (74,000 operations) | 668 / 616, 1.9 | 780 / 616, 2.2 | 959 / 616, 2.4 | 1,334 / 616, 2.6 | 2,035 / 617, 2.8 | |
+| IO yellowfin (871,000) | 1,860 / 1,387, 1.5 | 2,891 / 1,416, 1.6 | 4,880 / 1,424, 2.0 | 8,852 / 1,414, 2.1 | fails at 14.5 GB / 1,408 | fails / 1,410 |
+
+* With compression the memory does not depend on the number of random effects. Without it, it grows by about 250 bytes
+  for each operation of the objective's tape and random effect (239 and 282 from the slopes of the two models).
+  Both numbers are known before the Hessian is taped, so "compress above 1 GB, say" could be a rule. A fit holds
+  about twice the memory of a build (4.4 against 2.0 GB on Opakapaka).
 
 ## Hosted runs of the benchmarks
 

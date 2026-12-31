@@ -243,3 +243,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): **#427 merged** (opal pull 436); `dev` = a04317d4, fork's dev mirrored. #304's and #301 B3's workers merge it. #360 with #435 can start once #304 is merged (same code for the default fecundity).
 * 2026-12-31 (UTC): worker session of #427 archived with the user's agreement.
 * 2026-12-31 (UTC): the user asked for comments on the issues that the plan check changes: 14 drafts in `prs/plan-check-comments/` (281, 302, 303, 306, 308 to 311, 314, 360 to 362, 373, 398; live texts read), posted by the user with `post-comments.sh`.
+* 2026-12-31 (UTC): the user posted the 14 comments of the plan check.

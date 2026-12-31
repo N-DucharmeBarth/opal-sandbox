@@ -57,3 +57,30 @@ The last group and the assignment of sample sizes, SDs, number of deviations and
 ## Last look at ae689056 (2026-12-30)
 
 Clean. T1, the tolerance for whole fish hides a few moved fish when the sample size differs too: the note then says that the observations may differ within that rounding (a tighter factor does not help; never silent). "Rules" is added to the kinds the note lists. Then frozen for Gemini.
+
+## Gemini's review of 07e09f3d (2026-12-31 UTC, `gemini-review.md`)
+
+Run again by me at 07e09f3d and as reported: B1 (both), B2, B3.1, B3.2 (`init_from()`), B5, B6.1, S1 (no message without rows), S2.1, S3, S4, S5.1. By reading only: B4, B6.2, S2.2, S5.2, S6, N1 to N3.
+
+| Finding | Ruling |
+| --- | --- |
+| B1 other bin edges, or `tails` "accumulate" against "truncate", give a number without a note | **Fix, required.** Lower and upper edge of each bin in the table of the samples, so other edges are other observations: NA. Truncating is another likelihood (given that a fish is in the range): counts as another distribution, NA; only where it matters (bins of the model are cut off). No false NA for the same model on both engines, or where `min_size`/`max_size` cut nothing |
+| B2 whole and unrounded samples with the same `n`: NA for the same data | Fix as proposed (`rounding` equal, not `n`) |
+| B3.1 `parameters = TRUE` matches length and age selectivity by label | Fix: quantity and label; what has no partner is named as now |
+| B3.2 other units of length, mass or numbers | **No conversion.** `init_from()` stops when both have the unit and it differs, and names the units (new error, both engines, only fits with a configuration). `opal_compare(parameters = TRUE)`: not compared, named in the message. A conversion would also have to do length-weight, catchability and spreads; nobody needs it yet |
+| B4 version missing in the label of a form's own parameter; quantity added where the group is enough | Fix both; the test's own list of names is made from the rule in CONFIG-SPEC, not from the code |
+| B5 error of R without a grid | Fix as proposed |
+| B6.1 one q for several indices goes to the first only when placed by name, with an untrue message | Fix |
+| B6.2 selectivity of a fit without trusted versions lost | Fix: say that the fit's selectivity has no names and is not carried over, instead of "the fit has no value". No values by guess |
+| S1 bias adjustment: no message without rows | Fix: 1 for recruitment and 0 for the initial deviations where there is no row; the call must work then |
+| S2 false "not carried over" | Fix: the tolerances of `.opal_init_lost()`, and the distribution by fleet |
+| S3 a 0.2.0 fit without names and a weight of 0 | Fix |
+| S4 message on `delta` where there is none | Fix: `what = "diagnostics"` has no columns and no message of the objective (the check of stored inputs stays); with "objective" alone the note does not speak of `delta` or point at the same call |
+| S5 "(none)" for an unknown curve; `_` in names | Fix: "(unknown)"; names stay as they are |
+| S6 four tests that hold with broken code | Fix all four; show each fails with the code broken |
+| N1 | Those that make the code shorter: rows and elements once, `setdiff()`, the early return, the name of the helper |
+| N2 unused slots | Not followed: a constant of the objective at the start, no value of the model |
+| N3 estimated or not as setup sees it | Fix, one line |
+| Design 1 fraction of a step | Not now: another time within the step is not another observation, so it would need a note, not NA. `OPEN-ITEMS.md` |
+| Design 2 `label != engine_name` | Fix: `!is.na(parameter)` |
+| Design 3 several dispersions or `sigma_r` | `OPEN-ITEMS.md`, stage 11a |

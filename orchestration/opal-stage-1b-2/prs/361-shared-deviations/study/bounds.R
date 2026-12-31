@@ -22,6 +22,6 @@ for (r in a[1]:a[2]) { set.seed(361000 + r); dat <- simulate_data(m, sim, rnorm(
     j <- if (side == "upper") which.max(z) else which.min(z)
     for (how in c("zero", "full", "H")) { f <- fit_iterate(o, t2, pmin(pmax(o$par, t2$lo), t2$up), 1, sg, rule = rule_fn(o, t2, how))
       out <- rbind(out, data.frame(rep = r, side = side, gap = gap, rule = how, ok = f$ok, settled = f$settled, refits = f$refits, change = f$change,
-        n_held = sum(f$held[t2$z]), b_free = free$b$b[j], b = f$b$b[j], B0_vs_free = 100 * (quant(o, f$par)[["B0"]] / B - 1))) } } }
-write.csv(out, sprintf("/tmp/bounds-%d.csv", a[1]), row.names = FALSE)
+        n_held = sum(f$held[t2$z]), b_free = free$b$b[j], b = f$b$b[j], B0_vs_free = 100 * (quant(o, f$par)[["B0"]] / B - 1))) } }
+  write.csv(out, sprintf("%s/bounds-%d.csv", Sys.getenv("OUT", "/tmp"), a[1]), row.names = FALSE) }
 s <- aggregate(cbind(settled, refits, abs(B0_vs_free), b, b_free, n_held) ~ rule + gap + side, out, mean); print(s, digits = 3)

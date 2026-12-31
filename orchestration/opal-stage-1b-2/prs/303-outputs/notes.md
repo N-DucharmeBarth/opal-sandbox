@@ -100,6 +100,11 @@ names already keep the values right, and got a test of its own.
 The whole suite on 4c9fc8d7 had 8 failures in `test-opal-setup.R` and `test-opal-setup-fuzz.R`: the rule on a partition named
 `"all"` also fired when the one default partition was listed twice. Fixed in the code; the tests are unchanged.
 
+Whole suite once on a2588be9 (`NOT_CRAN=true`, one process per file): 203 files, 53,802 checks, no failure, 43 skipped,
+45 warnings; by file in `study/suite-counts.csv`. Extended tests of the three engine files: no failure. `R CMD check` without tests and
+vignettes: the same 2 notes. These replace all counts above. The comparison with `dev` 925b6f48 (objective, gradient, inputs and two
+fits, the same to the last bit) was on 4c9fc8d7; since then only the rule on the name of a partition changed.
+
 ## For the merges
 
 * `tmp-301-rdev-est`: only the tests name `rdev_y` here (`helper-outputs-v7.R`, both test files).

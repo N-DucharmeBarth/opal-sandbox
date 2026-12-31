@@ -1,0 +1,79 @@
+# #411, memory with random effects: review
+
+Head `tmp-411-memory-setting` eaeaf5bf, against its merge b41a5590 (f45de1b1 with dev 0e9e676f). R 4.6.2; every number is from my own runs
+unless it says otherwise. **No blocking finding, 2 should fix, 3 nits, 1 question of design.** The code does what was decided. What is
+not right yet is the advice on when to switch the compression off, and the estimate for more than one fit.
+
+## Should fix
+
+**1. "Worth it for a small model and a long run, such as many starts" is not what the example shows** (help of `opal_fit()`, draft, NEWS).
+Opakapaka with 75 random deviations, both ways side by side on one machine:
+
+| | compressed | not compressed |
+|---|---|---|
+| build | 2.5 s | 11 s |
+| gradient | 0.45 s | 0.20 s |
+| whole `opal_fit()` | **102 s, 0.8 GB** | **99 s, 4.5 GB** |
+| `opal_multistart()` of 2 starts | **197 s, 0.9 GB** | **189 s, 6.3 GB** |
+
+A fit tapes the Hessian three times (on a small model), and each taping costs some 9 s more. That uses up most of what the faster gradients
+save. The hosted runs in `../301-last-part/notes.md` say the same: 87 against 93 s on one machine, 269 against 175 s on the other. So the user pays
+five to seven times the memory for a fit that takes 4% less time here. The draft shows the gradient alone, and NEWS promises "gradients 1.5 to 3
+times as fast". One start is one more fit, so many starts do not change the ratio.
+
+It should pay where one build is followed by very many gradients: chains with `laplace = TRUE` (one taping in each process), or one's own sampler on
+`opal_rtmb()`. By these numbers a taping is paid back after about 35 gradients (8.5 s against 0.25 s each). I did not time long chains.
+*Proposal for the help:* "Leave it on for fits: a fit of the Opakapaka example takes about as long either way, because the model is built
+several times. Switching it off can pay for long chains with `laplace = TRUE`, if the memory below is there for each chain." The
+row with the whole fit belongs in the table of the draft, and the time of a fit in NEWS.
+
+**2. The estimate is that of one fit; a multistart, profile or grid takes more** (`.opal_message_memory()`). The message for this model would
+be 4.3 GB. One fit held 4.5, which is good. Two starts held 6.3. The session also keeps up to four built models
+(`opal.runtime_cache_size`), here 0.6 GB each: 1.2, 1.9, 2.5 and 3.1 GB after 1 to 4 models, and 0.6 after `opal_clear_cache()`. A model
+estimated at 7 GB gives no message and can need 10 GB in a multistart. Least change: say in the help and in the message "more for several
+starts, profiles and grids, since the session keeps up to four models", and lower the limit, say to 4 GB.
+
+## Nits
+
+3. `opal_fit()`: TMB's "own option has no effect here and keeps its value". True for the compression. But `opal_estimates()` leaves TMB's
+   `trace.atomic`, `trace.optimize` and `trace.parallel` at 0 when they were 1 (from `RTMB::sdreport()`; the same before this branch).
+4. A wrong value of the option also stops models without random effects, which do not use it.
+5. The help is long for something that is seldom worth it. With finding 1 it can be half as long.
+
+## Question of design
+
+* Is the setting still wanted, given finding 1? It costs little code, and chains may need it. The decision stands unless the project lead,
+  seeing the times of whole fits, prefers to leave it out. That is for the lead, not for this review.
+
+## Simpler (two)
+
+1. The key of the runtime can hold the value itself (`save_memory = `) for every model with random effects, instead of only when it is off.
+   No stored object has this key.
+2. `.opal_cache_state$memory_said`: the message could come at each build that is above the limit. A message once per model and session needs
+   its own state for something this rare.
+
+## Checked and found right
+
+* **On and off while taping.** I logged TMB's setting each time TMB makes the tape of the Hessian, with the option on and off and TMB's own at 0 and 1:
+  build, fit, phases, diagnosis, multistart, profile, grid, `opal_read(rebuild = TRUE)`, check, MCMC with both kinds. Always the option's
+  value, never TMB's. Estimates and report tape nothing.
+* **Processes of chains:** the wrapper of the sampler's functions gives 1 and 0 in a clean process that does not have the option. A real run with two
+  chains in two processes works both ways, and the draws agree to 4e-7 (relative).
+* **A change within a session** makes a new runtime, and the old one is found again when it is changed back.
+* **TMB's settings** are the same after each of these calls, after an error, after a wrong option (but see nit 3). A model of the user's own with random
+  effects, made before opal's, keeps its own setting.
+* **Same numbers:** Opakapaka: objective equal, gradient within 3e-17 of its largest element, optimum within 1e-11, parameters within 2e-7. Identity
+  the same. A fit made with the compression is read and checked without it.
+* **Today's engine to the last bit:** `identical()` against b41a5590 for objective, gradient, Hessian, report, a fit and its estimates, the
+  stored object and its identity, with and without random effects, a multistart (all but the times) and 50 draws.
+* **A real shortage:** Opakapaka with the address space limited to 1.9 GB. Both engines stop with `opal_hessian_taping` and their own advice, and
+  with the advice followed both run under the same limit, with the same objective (67414.98787901). Before this branch the error had no advice.
+* **Odd values:** 1, "FALSE", "yes", NA and `logical(0)` give the error; NULL is the default; a named FALSE works.
+* **Mistakes on purpose:** 18, of which 17 noticed. The other one (the key for "on" in place of "off") changes nothing that a user could see.
+* **Tests:** 5 files, 408 checks, 0 failures.
+
+## Not checked
+
+IO yellowfin (its numbers are from the hosted runs, which I did not read), the whole suite, extended tests, `R CMD check`, Windows and macOS,
+an interruption by the user during taping, the time of long chains. My times come from a machine with other runs beside them: the two ways ran at the
+same time, so the comparison is fair, but the seconds are not those of a quiet machine.

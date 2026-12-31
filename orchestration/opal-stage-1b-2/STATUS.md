@@ -240,3 +240,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: #304 with dev 4310f807 merged: ad202c61, 51,672 checks, 0 failures. Opened after #427 (opal pull 436) is merged: both change the same lines of CONFIG-SPEC.
 * 2026-12-30: opal pull 436 (#427): every check green at eeb3c4e0 (51,942 checks on three R versions, 0 failures; 336 of 336 against 0.2.1; timing within bounds), no conflict with dev 4310f807. Merge command given. After it: #304 merges dev (CONFIG-SPEC rows), then opened.
 * 2026-12-31 (UTC): #301 B3: Gemini's review in, most points confirmed (6 blocking by its rank, all in comparing and starting values, none in the model's calculation); rulings in triage.md, with the worker; then a check by the usual reviewer.
+* 2026-12-31 (UTC): **#427 merged** (opal pull 436); `dev` = a04317d4, fork's dev mirrored. #304's and #301 B3's workers merge it. #360 with #435 can start once #304 is merged (same code for the default fecundity).

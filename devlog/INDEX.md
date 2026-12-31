@@ -8,6 +8,7 @@ Read `README.md` for the protocol.
 - 2026-12-31 · nico · [Readable names of parameters by default, internal ones as an option](nico/2026-12-31-readable-and-internal-names.md) · new-engine, interface, documentation · #301, #311, #398
 - 2026-12-31 · nico · [opal_profile() takes readable names and units on the new engine](nico/2026-12-31-profile-names-and-units.md) · new-engine, profiles, interface · #301
 - 2026-12-31 · nico · [With random effects the new engine always saves memory](nico/2026-12-31-memory-saving-always-on.md) · random-effects, memory, speed · #411, #301
+- 2026-12-31 · nico · [Today's engine does not save memory by itself, it only says how](nico/2026-12-31-memory-on-todays-engine.md) · random-effects, memory · #411, #309
 - 2026-12-31 · nico · [Fish beyond the length grid, and estimates and comparisons on the new engine, are merged](nico/2026-12-31-length-grid-and-comparisons-merged.md) · new-engine, length-grid, comparisons · #304, #301, #303, #360, #435, PR #437, PR #438
 - 2026-12-31 · nico · [init_from() keeps the values that a configuration fixes](nico/2026-12-31-init-from-keeps-fixed-values.md) · interface, starting-values · #361, #373, #302, #301
 - 2026-12-31 · nico · [Hyperstability is relative to the unfished stock with the uncentred catchability](nico/2026-12-31-hyperstability-relative-to-unfished.md) · catchability, hyperstability, random-effects · #302, #411

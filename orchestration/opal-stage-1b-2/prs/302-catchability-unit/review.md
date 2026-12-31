@@ -152,3 +152,72 @@ With 2 and 3 "there and back gives the first numbers" holds to rounding, not to 
 The whole suite, extended tests and `R CMD check`; the fits of the study (not run again); `opal_baseline` and `wcpo_bet` against the base; a model
 with partitions (`opal_setup()` refuses those of the tests until stage 11a); random effects; MCMC on a real model; the rule of thumb
 of the study; a merge with `tmp-360-min-age` or `tmp-361-*`.
+
+# Check of the fixes and of the unfished reference: ddce3b13
+
+**No blocking finding. Hyperstability relative to the unfished stock is right, and the condition holds. S3, S5, S6 are fixed. S1, S4
+and D2 are fixed on my inputs, but each has a case one step beside it that is not: F1 to F3 below. Three texts to correct.**
+
+## Should fix
+
+**F1 (S1). A default prior is still not recognised when the lower bound was changed and `init` has moved.** It is known by the lower
+bound, 0.001 times its start. Default rows, `parameter_values(cfg, "catchability", lower = 1e-5)`, then `init` moved by 5% (or
+`init_from()` first): SD 1.5 stays, without a word. The same with `lower = 0, upper = Inf`, which users of MCMC and of the study have.
+*Suggestion:* also compare `prior_par1` with the start by the rule, as `is_start` does already for the bounds
+(`.opal_start_by_rule(cfg, p$prior_par1, centres)`), and let the message name a lognormal prior that keeps 1.5.
+
+**F2 (D2). The advice of `setup_catchability_mixed` does not work.** "Give each its own with vary()": `vary(cfg, "catchability",
+"late", by_blocks(2005))` stops with "'late' uses version 'early', shared with 'early' (edit `version_map` directly ...)", because
+vary() refuses a shared version, which is what one has here. `form()` changes both. Say what works, or point to `version_map`.
+
+**F3 (S4). The calls of `setup_catchability_start` can give a configuration that does not set up.** Two blocks tied by
+`share = "one"`, one far from its level and the other not (index 1.3, 1.1, 0.9, 0.1, 0.1; start 3 times too high): the message has a call for
+`cpue_2004` only. After it the two rows have other starts and bounds, and `opal_setup()` stops: `setup_share_conflict`. Before the
+advice it set up. The calls have to take in every row with the label. (With both far it works.)
+
+## Text
+
+* `setup_catchability_start` says "A default prior moves with it". After `init_from()` it does not: q goes to 0.00012, the centre of the
+  default prior stays at 0.0036 (SD 5, so it matters little).
+* NEWS does not mention hyperstability. A user of `"uncentred"` with an exponent has another q than V^omega gives, and another than
+  Stock Synthesis; one sentence.
+* `init_from()` with a 0.2.0 fit and an exponent: "the fit has no value for ... late:catchability" is not the reason, and there is a way
+  that is exact: `init_from()` into the `"centred"` configuration, then `setting()` (I ran it: the fit's objective to 3e-8). Say so.
+
+## The questions
+
+* **Can a user's prior be taken for the default one?** Yes, where it says the same: SD 1.5, weight 1, and the centre at `init` or at
+  1000 times the lower bound. Example: centre 1, SD 1.5, bounds 0.001 to 10, `init` 0.8, all typed: becomes SD 5 and 1000. The
+  message says "The default prior has an SD of 5", so it can be seen. Acceptable; no column says who wrote a prior. A weight of 0.5 or another SD stays.
+* **`.opal_same_number()`** is used for default priors only (three places), of every parameter. Default centres are copies of `init`,
+  so they stay equal; I found none that changes. 0 against 0 is equal; 0 against 1e-17 no longer is.
+
+## The unfished reference
+
+* **By hand:** predictions of the small model with creep 0.07 and omega 0.55 in numbers, and omega 1.6 in weight: within 5e-9 (the engine's
+  1e-6 on the stock). V0 is 280 in every year, also with deviations, initial fishing and an index from year 3 on.
+* **Partitions:** the model of four partitions of the tests, on the engine's inputs: V0 is what the index sees without fishing (1100.753),
+  and both units give the same predictions for omega 1 and 0.6. (V0 itself I compared with the engine's own walk, not by hand.)
+* **Omega estimated:** my table of S2 again: 1.000, 0.700, 0.400 and 1.600 uncentred with the default prior, as centred; q within 1.8 times its
+  start; the same for both units of numbers (0.8647 and 0.8647; centred 0.8650, the prior).
+* **Omega fixed, two indices with 1 and 1.4:** the same objective before and after `setting()`, for the fits of both units and of the 0.2.0 engine,
+  and after `init_from()` both ways.
+* **Omega 1, to the last bit:** Opakapaka and `io_yft` uncentred, against a build of 2e08abaf: objective and gradient at two points
+  identical. `"centred"` too, on both engines.
+* **Helper of #300:** a reference of 1 adds `(1 - omega) * log(1)`, exactly 0; no expected number was changed. The engine stops when the reference is missing
+  and an index has an exponent, so a caller that forgets it cannot go unnoticed. All callers in `R/` pass it.
+* One thing to know: V0 is that of the first record *in use*. Without the first year of an index whose selectivity changes, a fixed or
+  shared q with omega other than 1 means something else. The specification says "first record"; the help could.
+
+## Tests, study, draft
+
+* The two breaks are noticed now, and so are four new ones (V0 of the last record, V0 without weight, the mean instead of V0, the default prior known by `init` only).
+  F1 to F3 have no test.
+* `test-catchability-unit.R` (283 checks) and `test-engine-objective.R` (208, 1 skipped) pass; `test-spec-300-likelihoods.R` passes too (1076, 3 skipped).
+* Study: 47 of 62 and 50 of 62, and the best objectives, follow from `starts-npo_swo.csv`; the tables on hyperstability and the condition agree
+  with their files and with my own runs. That swordfish ends higher in 47 of 62 starts is said plainly. It belongs in the decision on the default.
+* **Does an assessment scientist understand q now?** Yes: "the index per tonne (or per 1000 fish) when the stock is unfished" is
+  the best sentence of the help, and "change it when catchability is known, when indices share it or when a prior on it is meant" says when.
+  In the draft the paragraph on searches is long; it could go to "What could go wrong", which has it already.
+
+Not checked: the whole suite, extended tests, `R CMD check`, the fits of the study, blocks of selectivity with fits of my own.

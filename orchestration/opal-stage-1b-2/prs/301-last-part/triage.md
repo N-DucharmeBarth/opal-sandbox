@@ -13,3 +13,7 @@
 | Design 2 own configuration with creep and unsorted rows | The same message at setup, until #309, if it is a line or two |
 | Design 3 `wcpo_bet` has a catch of -1 | Stays; the message is true |
 | Three cuts | Yes |
+
+## Check of the fixes at d806760d and d60d0906 (2026-12-31)
+
+Benchmarks ready. Import: A (internal error for a curve that is 0 on all bins), B (the side "longer/shorter" is often wrong: left out) and C (two tests): fix, then Gemini.

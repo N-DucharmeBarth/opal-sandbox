@@ -341,3 +341,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): names: review in, nothing blocking; rulings in triage.md, with the worker; then Gemini.
 * 2026-12-31 (UTC): random effects: runs of IO yellowfin in; question to the user next. #301 last part: fixes built (55,268 checks, 0 failures), last checks running.
 * 2026-12-31 (UTC): #301 last part: fixes at d60d0906 (benchmarks, to be merged first) and d806760d (import); 55,268 checks, 0 failures; reviewer checks.
+* 2026-12-31 (UTC): #301 last part: benchmarks ready (d60d0906), to be opened after profiles, grid and MCMC are merged; import: two small fixes, then Gemini.

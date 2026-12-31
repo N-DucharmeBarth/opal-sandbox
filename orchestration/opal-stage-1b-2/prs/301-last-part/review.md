@@ -45,7 +45,7 @@ is gone and both give 15239.1987. Say "by `ts` and `month`" (text, CONFIG-SPEC r
 | a random deviation that is held (`estimate = FALSE`) counts for `setup_prior_random` | one held element |
 | `setup_weight_of_selected` also for a weight by length | a version with basis "length" (the code is right) |
 | legacy mortality message compares with the bin at the wrong end | the message itself, not only `.opal_format_apart()` |
-| `use` of the weight samples ignored; or one unused fleet frees all | two fleets, one used (the code is right; a later stage may give the same error) |
+| one unused fleet with weight samples frees all | two fleets, one used (the code is right) |
 | 20 instead of 5 evaluations of the case with random effects | the number of evaluations; it sets the time of the check |
 | `bet_walk_fit` without its limit of 40 iterations | which fit function it takes |
 
@@ -122,10 +122,65 @@ columns alone.
 * **Stored fits:** ten, relative difference at most 4.7e-15, as claimed.
 * **"Done before", five tried, all true:** conflicting priors on a shared value (new engine only), `length_grid_tails` in `opal_compare()`,
   inputs checked in `opal_check(scope = "mcmc")`, `opal_tune_sigma_r()` and `opal_bias_adjust()` refuse, catch not taken is found.
-* **Mistakes on purpose, import:** 22, of which 15 noticed.
+* **Mistakes on purpose, import:** 22, of which 16 noticed (corrected, see the check of the fixes).
 * **Tests run:** 12 files, 2,925 checks, 0 failures, 2 skipped.
 
 ## Not checked
 
 Whole suite, extended tests, `R CMD check`, Windows and macOS, hosted runs and their logs, the new messages with several partitions, a
 fit under the slowed engine, the numbers in the help of `weights()`, and the text of the issues behind the gate labels.
+
+# Check of the fixes
+
+Heads: `tmp-301-import` d806760d, `tmp-301-benchmarks` d60d0906, against dev 0e9e676f. **Findings 1 to 4 and 7 to 11 are fixed; 5 and 6 brought
+two new points that should be fixed (A, B) and one nit (C).** The benchmarks are ready.
+
+**Correction of the first review.** The mistake "`use` ignored" of finding 4 had changed another line with the same text. Placed
+rightly, the first tests notice it too: 6 of 22 mistakes were unnoticed, not 7. "One unused fleet frees all" was real.
+
+## New
+
+**A, should fix. Set-up stops with an internal error for a curve that is 0 on all length bins** (`.opal_selected_longer()`). Two fleets,
+weight at age, bins 20 to 145 cm, logistic with l50 = 400 and a width of 1: "values must be length 1, but FUN(X[[1]]) result is length 0".
+The base sets the model up, says that l50 lies outside the bins, and gives a finite start. All of `taken` is 0, so every change is NaN
+and `which.max()` has no result. Such a start is poor, but the user no longer sees why. Skip the curve when `max(taken)` is 0, with a test.
+
+**B, should fix. "Longer" or "shorter" is often the wrong way round.** The side comes from the one class with the largest change, mostly a young
+one of which few fish are caught. I took the bundled models' own curves, growth and mortality, unfished numbers and a weight of
+length^3, as if weight were given at age. Of 46 selectivities of catches, all 46 are named, and 12 with the side opposite to the
+error in weight per fish (where that is over 1%; 6 over 5%):
+
+| fleet | message | weight per selected fish against the mean at age |
+|---|---|---|
+| `opal_baseline` fleet_12 | longer: too many fish removed | -19.9%: too few |
+| `io_yft` fleet_02, fleet_03 | longer | -8.1%, -7.9% |
+| `io_yft` fleet_06, fleet_10 | longer | -5.8%, -5.6% |
+| `opal_baseline` fleet_04 | longer | -5.7% |
+
+A dome takes the longer fish of young classes and the shorter ones of old classes, so one word per fleet cannot be right. This
+goes back to my own proposal of a text, which had one direction. *Simplest fix:* leave the side out, which also shortens the code:
+"{fleets} select by length within an age class, but the catch or index is weighed with the mean weight of the class, so too many
+or too few fish are removed for a catch in weight. Give biology() ...".
+
+*The two limits.* They keep a curve quiet that takes everything (l50 = 1, 30 and 40 cm: no message), which is their purpose. Among real
+fleets they separate nothing: 13 of the 46 have an error below 1% and are named as well. Acceptable for a message; no finer rule is worth it.
+On the bundled models and the case studies as they are the message cannot come: they have the legacy preset.
+
+**C, nit. Three mistakes no test notices:** `initial_deviation` left out of `setup_prior_random`; its weight read from `recruitment`; creep
+said at set-up for a configuration that was never imported. The code is right in all three.
+
+## Checked
+
+* **1:** "prior only" equals the usual model again (start -1.506216, optimum -2.029175, log B0 7.430131). With random recruitment and initial
+  deviations and a prior on both: weights 1/1 names both, 0/1 the initial ones only, 1/0 the recruitment ones only, 0/0 passes. A prior on just
+  the one whose weight is 0 passes. Legacy preset passes. Two that share a value count as elements (5); held ones do not (3).
+* **2:** only the row of `opaka_setup` changed in the baseline. Against it, here: benchmarks 0.996, import 1.010. The order of merging
+  in the draft is right.
+* **3:** sorted by `ts` and `month` the message is gone and the engines agree (15239.1987). Set-up says it for creep given after the import.
+* **4:** all seven other unnoticed mistakes are noticed now. Of 18 mistakes in the import 15 are noticed (C), of 5 in the benchmarks all.
+* **The case that went** is `opaka_walk_fn`. The gate is still good for models with random effects: `opaka_random_walk_gr` stays, and the
+  memory job has its build and value. Local A/B with 15% more operations on the deviations: both Opakapaka cases fail, on tape size;
+  time (1.14 for the random case) stays within its interval on my busy machine. What it cannot see, a slower inner search, now stands in CONTRIBUTING.
+* **Drafts and NEWS:** true, but for "names the fleets that take the longer or shorter fish" (B); NEWS then needs "takes the longer fish"
+  changed as well.
+* **Tests:** 10 files, 2,892 checks, 0 failures, 1 skipped. Not run: whole suite, extended tests, `R CMD check`; hosted runs not read.

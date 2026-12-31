@@ -1,4 +1,4 @@
-# Open one reviewed opal pull request from the fork: bash open-pr.sh all   (or 409, 301a, 316, 417, 301b, 301p, 301f, 427, 377, 304, 301n, 303, 301r, 301c, newest-dev, newest-main)
+# Open one reviewed opal pull request from the fork: bash open-pr.sh all   (or 409, 301a, 316, 417, 301b, 301p, 301f, 427, 377, 304, 301n, 303, 301r, 301c, 301k, newest-dev, newest-main)
 # Run as N-DucharmeBarth-NOAA. Safe to rerun.
 set -eu
 R=N-DucharmeBarth-NOAA/opal; O=N-DucharmeBarth-NOAA; REF=claude/opal-1b-orchestrator-2; base=dev
@@ -17,10 +17,11 @@ case "${1:-}" in
   303) b=303-outputs; sha=a2588be9;;
   301r) b=301-rdev-est; sha=4baf535385bc;;
   301c) b=301-profiles-grid-mcmc; sha=f45de1b1fa72;;
+  301k) b=301-benchmarks; sha=d60d0906;;
   newest-dev) b=newest-packages; sha=5cb8a0515a11;;
   newest-main) b=newest-packages; sha=5cb8a0515a11; base=main;;
   all) for k in 409 301a 316; do bash "$0" "$k"; done; exit 0;;
-  *) echo "say which: 409, 301a, 316, 417, 301b, 301p, 301f, 427, 377, 304, 301n, 303, 301r, 301c, newest-dev, newest-main or all"; exit 1;;
+  *) echo "say which: 409, 301a, 316, 417, 301b, 301p, 301f, 427, 377, 304, 301n, 303, 301r, 301c, 301k, newest-dev, newest-main or all"; exit 1;;
 esac
 who=$(gh api user --jq .login | tr -d '\r')
 [ "$who" = "$O" ] || { echo "logged in as $who; run: gh auth switch --user $O"; exit 1; }

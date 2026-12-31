@@ -163,3 +163,6 @@ Checks after the review, heads `301-benchmarks` d60d0906 and `301-import` d80676
 * Hosted memory job on both merged, against the new rows: passes ([53031797249](https://github.com/N-DucharmeBarth/opal/actions/runs/53031797249)).
   `opaka_setup` allocates 1.6% more with the import branch. Against the old row that is 1.11, over the limit of 1.10: the benchmarks
   pull request has to be merged first.
+
+**Second check of the reviewer** (A to C): a curve that is 0 on all bins is skipped, with a test; the message names no side any more (text,
+CONFIG-SPEC, draft, NEWS); tests for initial deviations, their weight, and creep at set-up. Seven more mistakes on purpose, all noticed.

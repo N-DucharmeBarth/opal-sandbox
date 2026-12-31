@@ -12,7 +12,7 @@ The last messages of the design of #301. The default stays `engine = "0.2.0"`, a
 **`opal_setup(cfg, engine = "event_walk")`**
 
 * A prior on recruitment or initial deviations that are random effects is an error (`setup_prior_random`): they have their density already, with `sigma_r`. Not where that density has the weight 0, nor for another random effect, such as catchability: there the prior is the only one. Only under the default preset; imported models keep their fit.
-* With weight at age only and selectivity at length, a message names the fleets that take the longer or shorter fish of an age, whose catch is then weighed with the mean weight of the age, and says what to give (`setup_weight_of_selected`). It comes where the selected fish of an age differ in mean length by 1% or more.
+* With weight at age only and selectivity at length, a message names the fleets that select by length within an age class, whose catch is weighed with the mean weight of the class all the same, and says what to give (`setup_weight_of_selected`). It comes where the selected fish of an age differ in mean length by 1% or more.
 * The message on spawning output of the youngest age class was written with #299 and never given. Now it is, and set-up stops when no other class spawns.
 * Weight samples that are not used need no length-weight relationship.
 
@@ -29,7 +29,7 @@ The last messages of the design of #301. The default stays `engine = "0.2.0"`, a
 Go under `# opal 0.2.9002 (development version)`:
 
 > - `opal_from_legacy()` names catches below 0, which it leaves out, and says when the creep of an index would follow the order of its rows and not time (#301).
-> - `opal_setup(engine = "event_walk")` refuses a prior on recruitment or initial deviations that are random effects and have their own density, and says when weight at age hides that a fleet takes the longer fish of an age, and how much spawning output of the youngest age class is left out. `summary()` names the forms of growth and selectivity (#301).
+> - `opal_setup(engine = "event_walk")` refuses a prior on recruitment or initial deviations that are random effects and have their own density, and says when the catch of a fleet that selects by length within an age class is weighed with the mean weight of the class, and how much spawning output of the youngest age class is left out. `summary()` names the forms of growth and selectivity (#301).
 
 ## Numerical impact
 

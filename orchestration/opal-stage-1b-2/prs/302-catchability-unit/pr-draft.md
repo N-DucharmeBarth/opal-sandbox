@@ -9,7 +9,7 @@ opal 0.2.0 divides the predictions of an index by their mean before it multiplie
 
 With one estimated q for each index, the two give the same fit apart from the prior on q. They are different models when q is fixed, or shared by several indices: only the uncentred one then ties an index to the size of the stock.
 
-**Start values.** The uncentred q starts at the level of its index over the unfished vulnerable stock at the starting values, calculated by the new engine, with bounds of 0.001 to 10 times that. It is a number in `cfg$parameters`, like the start of B0. If B0, growth or selectivity is changed later, it stays; `opal_setup()` says when it is far off and gives the call that calculates it again.
+**Start values.** The uncentred q starts at the level of its index over the unfished vulnerable stock at the starting values, calculated by the new engine, with bounds of 0.001 to 1000 times that (the centred one has 10: too near for a stock that is down to a few percent of its unfished size, whose q is that much above the start). It is a number in `cfg$parameters`, like the start of B0. If B0, growth or selectivity is changed later, it stays; `opal_setup()` says when it is far off and gives the call that calculates it again.
 
 **Changing the unit.** `setting()` converts the rows: start, bounds and the centre of the prior, in both directions, with a message that shows old and new values. A value that you or a fit gave is converted so that the predictions at the starting values stay the same. A fixed q is refused, because the size of the stock at the starting values would decide it. A shared q is converted at the mean of its indices, and the message says that the model changes.
 
@@ -28,8 +28,8 @@ With one estimated q for each index, the two give the same fit apart from the pr
 
 ### Proposed, for the project lead
 
-1. The start uses the unfished stock, and is a number in the table (ENGINE-SPEC R38, CONFIG-SPEC 5.12).
-2. A configuration of format 2 always becomes `"centred"`. ENGINE-SPEC R41 would have converted those of the default preset, which moves their results through the prior.
+1. **A configuration of format 2 always becomes `"centred"`.** This differs from the text of the issue and of ENGINE-SPEC R41, which would have converted those of the default preset to `"uncentred"` at their starting values, and so have moved their results through the prior.
+2. The start uses the unfished stock, and is a number in the table (ENGINE-SPEC R38, CONFIG-SPEC 5.12); the upper bound is 1000 times the start.
 3. The default preset gets `"uncentred"` together with the new engine as the default engine, as `length_grid_tails`. It is one word (`.opal_preset_catchability_unit`).
 4. A fixed q is refused, and a shared one converted with a message.
 5. SD 5 for the default prior is final (decided 2026-12-22, subject to this test).

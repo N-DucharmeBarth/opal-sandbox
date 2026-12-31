@@ -37,7 +37,16 @@ in standard errors of log(B0). No prior on B0; with the default one (SD 1) the c
 The fitted q over its default start: Opakapaka 1.7 and 1.3, `io_yft` 2.5 to 2.6, `opal_baseline` 2.3,
 `wcpo_bet` 4.4, npo-swo 2.3 to 3.9. The issue asked for a factor of 3 on the bundled models: `wcpo_bet` misses it.
 The start is that of an unfished stock, so it is too low by about the mean depletion, and that stock is much depleted.
-The bounds (0.001 to 10 times the start) hold the fitted value with a margin of at least a factor of 2.2.
+
+**The upper bound** (`03-depleted.R`, `depleted.csv`; raised by the orchestrator). The centred q has 10 times its start.
+For the uncentred one that is too near: `wcpo_bet` already uses 4.4 of it. In the small model of the tests a stock falls to
+1.5% of the unfished one, with an index of all five years and no error. The fitted q is 12, 17 and 35 times the
+start for a start of B0 of 1.06, 1.5 and 3 times the truth. With a bound of 10 every fit has q at the bound (B0 hardly
+moves here, but the objective is 7 to 253 too high); with 100, 1000 or none each gives the true B0 and q, with the same
+number of iterations. **Proposed: 1000 times**, the mirror of the lower bound of 0.001: a start of B0 3 times too high and
+a stock at 1% of the unfished one need 300. The other idea, the level over the stock at the starting values, does not
+help with a start of B0 that is too high, because the stock is not depleted there. With an index of the last three years
+only, every fit goes to a flat optimum at a large B0, in either unit, from any start and with any bound.
 
 The level over the stock *at the starting values* was tried first. It is nearer, but with a third of the default B0 the
 Opakapaka stock collapses at the start, and the fitted q of its second index was 2e-8 of that start.

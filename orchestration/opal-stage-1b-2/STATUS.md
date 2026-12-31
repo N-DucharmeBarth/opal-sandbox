@@ -329,3 +329,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 last part: both pull requests built (import 8db54c7c, benchmarks 8085efe7; 55,212 checks, 0 failures); review started; the worker studies the cost of the cap.
 * 2026-12-31 (UTC): #360/#435 frozen for Gemini at 991d1649 (54,078 checks, 0 failures); last change read by me; command to the user.
 * 2026-12-31 (UTC): **merged: opal pull 439 (#303)**, `dev` = 0e9e676f, fork mirrored; opened: opal pull 440 (rename, 4baf5353), monitor watches; Gemini's review of #360/#435 started by the user (991d1649).
+* 2026-12-31 (UTC): **DECISION (user): the default prior on the uncentred catchability keeps SD 5, final** (`prs/302-catchability-unit/decisions.md`).

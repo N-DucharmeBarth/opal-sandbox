@@ -151,3 +151,12 @@ change of CONTRIBUTING since):
 | 7 to 11 | done; the youngest class reads "over 99%"; the limit of the error stays 1e-12 |
 | Design 2 creep given after the import | said at set-up, for an import with unchanged index rows. A configuration that was never imported needs no message for rows in other steps: the adapter sorts those by step. Rows of one step and several months, out of order, still differ there without a message |
 | Cuts | `opaka_walk_fn` off pull requests; no unused argument; forms from the table of versions |
+
+Checks after the review, heads `301-benchmarks` d60d0906 and `301-import` d806760d on f45de1b1 with dev 0e9e676f:
+
+* Whole suite on both merged (8fe429bf): 217 files, 55,268 checks, 0 failures, 42 skipped. Since then one test and the row of
+  `opaka_setup` were added; their files were run again on the heads.
+* Extended tests of the two likelihood files: 1,571 checks, 0 failures. `R CMD check` without vignettes and tests: 0 errors,
+  0 warnings, the same 2 notes.
+* 21 new mistakes on purpose (4 benchmarks, 17 import): 20 noticed at once, the last one after a test was added.
+* Hosted, equal code with the three cases: passes ([53028550196](https://github.com/N-DucharmeBarth/opal/actions/runs/53028550196)).

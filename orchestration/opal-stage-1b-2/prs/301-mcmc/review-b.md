@@ -96,3 +96,50 @@ I looked for more in `.opal_laplace_run()` (the stand-in for `env`), `.opal_tape
 ## Not checked
 
 Windows. A full-length posterior. IO yellowfin. A project with renv (here no process starts, as the notes say). Another installed opal that has the new engine with other code, and a reinstall at the same path (reasoned from the path check only). The memory without the compression (the worker's number taken). Reviewer A's points (density, Jacobian, bias adjustment, same draws as `dev`), apart from tape against plain walk in N4. The numbers of section 4 are one seed each.
+
+---
+
+# Check of the fixes and of the merged whole (fe397bf9, 2026-12-31)
+
+`tmp-301-mcmc` at fe397bf9, with profiles (36caeebe), grid (e74f125d) and #303 (a2588be9) merged, installed into a library of its own; set-up as above.
+
+**Result: every finding of mine is repaired. The merged whole holds together in every order tried, but for one thing that should be fixed: sampling throws away the stored outputs and the stored profile (W1).**
+
+## The fixes
+
+| Finding | Seen at fe397bf9 |
+|---|---|
+| S1 | A stopping `.Rprofile`, and one of 3 processes killed: warning `opal_mcmc_chains_failed`, with the working folder, the causes and `cores = 1`. With a killed process the others still run to their end first (127 s here) and all draws are lost, which the text says. SparseNUTS's own text, with its "Inspect 'globals'", is still appended in brackets: a nit |
+| S2 | `opal_posterior()` gives the rows of `outputs`: by default spawning biomass, the unfished one and both depletions, 6 times each, with `year`, `step`, `t`, `partition`, `sex`, `area`, `morph`, `quantity`, `target`, `age_lower`, `age_upper`, `units`, then mean, SD and quantiles. `c("numbers", "recruitment")`, rows with `adreport = FALSE`, work. `.opal_report_times()` is gone |
+| S3 | `cores = NULL` is read as `chains`; `NA`, `c(2, 2)`, 0, 1.5, "2": `opal_mcmc_argument` |
+| S4 | `num_samples = 1e5` with `thin = 1e4` keeps 11 draws; `seed = 1e5` differs from `seed = 1` and is identical to `100000L`; `seed = 2^31` and `thin = 0` are refused. The text for the seed says "from 0 up" and not the largest: a nit |
+| S5 | "opal_grid_mcmc(): scenario 'base' (1 of 2)"; the error of `opal_grid_draws()` ends "'base' has none" |
+| N1, C2 | `laplace = TRUE, metric = "diag"`: `opal_mcmc_laplace_metric` before sampling |
+| N3 | The error lists the six names of the table and names the wrong one |
+| D1 | Laplace draws: the warning says why the biology was not checked; its `scope` is "not checked"; the whole stays "failed" |
+| Review A's A1 | One bound only: `opal_mcmc_one_bound` names 'B0' and the way out |
+
+## The merged whole
+
+One fit of `mcmc_config()` (and once with random deviations), then the steps in four orders; after each step: `validate_opal_obj(results = TRUE)`, both identities, the Hessian record and whether it is current, `opal_derived()` of outputs, profile and posterior, the draws with their target, fit and check. `outputs` is `opal_update(x, outputs = )` with `numbers` reported too; `mcmc` is 2 chains of 150 + 150.
+
+* A: profile, multistart, outputs, mcmc, posterior, save and read, check
+* B: mcmc, posterior, outputs, profile, multistart, save and read, posterior
+* C: outputs, save and read, mcmc, multistart, profile, posterior, refit
+* D: multistart, mcmc, profile, save and read, posterior, outputs, save and read (also with random deviations)
+* Grid: outputs, mcmc, outputs, profile, then `opal_grid()` of two scenarios from that fit, `opal_grid_mcmc()`, and on a member posterior, save and read, profile, outputs
+
+Held everywhere: the object is valid after every step; the target never changes; the Hessian record is current after every step, after save and read too, and is another one exactly when the fit is another one (multistart); the draws stay through outputs, profile, multistart, refit and save and read, and are marked as of the same target; `opal_update(outputs = )` keeps draws, profile and the stored posterior; save and read changes nothing. A stored point after all of D is a whole object (valid, report, estimates, check, save and read, sampled and summarised); it refuses the draws of its fit and has no outputs until asked, with the right advice. A grid leaves its fit as it was; its base member has the fit's target and fit, without the fit's draws or profile.
+
+**W1, should fix. `opal_mcmc()` and `opal_attach_mcmc()` empty `x$derived` (`R/opal-mcmc.R` 51), so the outputs with their standard errors and a profile are gone after sampling.** Orders A and C: 30 rows of outputs with 28 standard errors before `mcmc`, after it `opal_derived(x, "outputs")` stops with "The reported quantities of this fit were not calculated: a fit does it only with check = TRUE and a table `outputs` that is not the default one", which is not what happened. Order A without the multistart: the 2 points of the profile are gone after `mcmc` ("No stored analysis named 'profile'"). `opal_grid_mcmc()` does the same to the outputs of every member. The line is older than this change and fitted 0.2.0, but a profile is hours of fits, and with #303 the outputs go too; neither depends on the draws. The records say what they depend on (`scope`: "fit" for outputs, profile and residuals, "mcmc" for a posterior), so one line keeps those of the fit: `x$derived <- Filter(function(r) identical(r$scope, "fit"), x$derived)`. Not tried in opal.
+
+Seen, and right as it is, but worth a line in the help: a multistart or a refit that ends at the same estimates still drops the profile and the stored posterior (the draws stay); the stored posterior made before `opal_update(outputs = )` keeps its old rows (24) until `opal_posterior()` is run again (30).
+
+## The form of `opal_posterior()` for #311 and #310
+
+* **#311** (tables with `draw`, R44): the keys are now those of the table of a fit, so a table by draw is the same keys with `draw` and `value`. `.opal_posterior_v7()` already makes that matrix (draws by rows) and keeps only its summary. Splitting it into one function that gives keys and values and one that summarises would give #311 its table without a second loop over the draws. Nothing to undo. Two rows of one quantity (say `numbers` of ages 2 to 5 and of all ages) can only be asked for together, by name; #311 may want a choice by row.
+* **#310** (projections): needs numbers at age by partition at the end of each draw. The `numbers` row of `outputs` is a sum over age classes, so projections read the walk of the draw (`context$walk()`), not `opal_posterior()`. That is there. Laplace draws cannot be projected, as before.
+
+## Not checked this time
+
+The fixes for review A's findings other than A1. Parallel chains after the merge beyond the two failures above. A full-length posterior, IO yellowfin, Windows. W1's one-line repair.

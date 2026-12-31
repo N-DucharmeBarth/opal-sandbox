@@ -260,3 +260,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #303: fixes checked, clean; d2559143 frozen for Gemini, command given to the user.
 * 2026-12-31 (UTC): #361 study finished; report read by me. Waits for the user's decision on weights and for the rename.
 * 2026-12-31 (UTC): #304 opened as opal pull 437 (head 3d7396dc); monitor asked. 301-names not opened yet.
+* 2026-12-31 (UTC): #301 B3 opened as opal pull 438 (head e17dec35); monitor watches it.

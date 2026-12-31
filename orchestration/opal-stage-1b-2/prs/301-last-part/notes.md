@@ -48,6 +48,21 @@ machines, all four on each, one after the other:
 * Same optimum to 1e-8. The last pass of the new engine ends with "false convergence (8)", 0.2.0's with "relative
   convergence". The objective near the optimum scatters by 9e-12 and 2e-12: rounding is a likely reason, not shown.
 
+**IO yellowfin**, 256 random and 54 fixed parameters (same run), 80 minutes at most for each of the four:
+
+| with compression | first machine (Xeon 8573C) | second (EPYC 9V45) |
+|---|---|---|
+| gradient, new / 0.2.0, s | 12.1 / 15.4 | 8.2 / 10.6 |
+| value, new / 0.2.0, s | 3.6 / 4.8 | 2.6 / 3.5 |
+| build, new / 0.2.0, s | 66 / 97 | 43 / 67 |
+| peak of the build, new / 0.2.0, MB | 1,397 / 1,548 | 1,396 / 1,469 |
+| `opal_fit()`, new | stopped at 80 min | 66 min, 2,656 MB, objective 14,428.239, converged |
+| `opal_fit()`, 0.2.0 | stopped at 80 min | stopped at 80 min |
+
+* Without compression: both machines (15 GB) went down 2 to 3 minutes into the build of the new engine, before any result. The
+  rule below gives 56 GB. So 0.2.0 without it was not tried there.
+* Here the new engine is the faster one, by a fifth to a quarter for each gradient. On Opakapaka it is the slower one.
+
 **Memory against size** ([53016022171](https://github.com/N-DucharmeBarth/opal/actions/runs/53016022171)), new engine, peak MB of the
 build without / with compression, and how many times as long a gradient takes with it:
 

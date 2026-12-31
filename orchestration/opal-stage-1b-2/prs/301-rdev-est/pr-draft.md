@@ -5,8 +5,8 @@
 On the new engine (`opal_setup(cfg, engine = "event_walk")`) the vector of recruitment deviations is now called `rdev_est`, as decided by the project lead on 2026-12-30: in the parameter list, the map, the random effects, the phases, the bounds and the estimates. The engine of opal 0.2.0, which stays the default, keeps `rdev_y` and is unchanged.
 
 * A fit of the new engine that was saved before this change gets the new name from `opal_read()`. Its report, estimates, comparison and start values are the same as before.
-* `rdev_y` in a call on the new engine (`opal_phases()`, or `phases`, `map`, `random`, `bounds` or `parameters` of `opal_update()`) is an error that says: "On the new engine `rdev_y` is `rdev_est`."
-* `opal_from_legacy(random = "rdev_y")` works as before, and the model has `rdev_est` on the new engine.
+* `rdev_y` in phases on the new engine (`opal_phases()` or `opal_update(phases = )`) is an error that says: "On the new engine `rdev_y` is `rdev_est`."
+* `opal_from_legacy(random = "rdev_y")` works as before, and the model has `rdev_est` on the new engine. A name in `random` that is no parameter of opal 0.2.0 is now an error. Before, it was left out without a message, and the model had fixed deviations.
 * Names from the configuration (`recruitment_deviation[2003]`) do not change.
 
 `dev/ENGINE-SPEC.md` R33 has the name as decided, and `dev/CONFIG-SPEC.md` names both.
@@ -16,6 +16,7 @@ On the new engine (`opal_setup(cfg, engine = "event_walk")`) the vector of recru
 Goes under `# opal 0.2.9002 (development version)`:
 
 > - On the new engine (`opal_setup(engine = "event_walk")`) the recruitment deviations are `rdev_est` in the parameter list, the map, the phases and the estimates. On the default engine they stay `rdev_y`. Saved fits of the new engine get the new name from `opal_read()` (#301).
+> - `opal_from_legacy()` stops at a name in `random` that is no parameter. Before, it left the name out without a message, so the model had no such random effects (#301).
 
 ## Numerical impact
 
@@ -26,8 +27,8 @@ Objective and gradient at the starting values of six models, and the estimates, 
 
 ## What could go wrong
 
-* A script for the new engine that uses `rdev_y` as a name in a call stops, and the message names `rdev_est`. A script that reads `fit$fit$parameters$rdev_y` of such a fit gets `NULL` without a message.
-* A saved fit has to be read with `opal_read()`. An object taken from the file with `readRDS()` cannot be reported or rebuilt; saving it with `opal_save()` and reading it with `opal_read()` mends that.
+* A script for the new engine that uses `rdev_y` in phases stops, and the message names `rdev_est`. A script that reads `fit$fit$parameters$rdev_y` of such a fit gets `NULL` without a message.
+* A saved fit has to be read with `opal_read()`. An object taken from a file with `readRDS()` stops in most functions; the message says that saving it with `opal_save()` and reading it with `opal_read()` mends that.
 
 No vignette changes.
 

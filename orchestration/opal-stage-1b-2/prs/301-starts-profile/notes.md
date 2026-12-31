@@ -99,3 +99,17 @@ at first, 2 after additions to the tests. `test-profile-v7.R` takes 45 s with ot
 | `random = ` | no argument on the new engine: the column `random` of the configuration has it, by name | nothing. `opal_from_legacy(random = )` describes a model of 0.2.0 and keeps its names |
 
 One small pull request after C1 (about 50 lines of `R/`), with the lookup of names that `opal_profile()` has now.
+
+## The second look at def182a8 (head 36caeebe)
+
+All points of both reviewers are done:
+
+* **F1:** a value that is beyond a bound but agrees with it in 5 digits is the bound, so what a table or the message prints is accepted.
+* **F2:** a shared estimate is held under the name that was given, in all texts. **F3:** every reader of a stored point names
+  `opal_derived()`; `summary()` prints as `print()`. **F4:** a comma between held estimates.
+* **F5, B2:** a name of an engine with a number is the element of the vector, as in a script for 0.2.0's engine, and the text says when it is
+  fixed or random. Where the number of the estimate (`engine_name`) is another one, that is said too. **F6:** names that begin with
+  what was given come first. **F7:** name and unit in `profile_below_fit`. **B1:** a name that a point holds says so.
+* For #361 (review B): `.opal_profile_estimate()` looks for names in `label` only; when one element stands for several years, look in
+  `also` too.
+* 10 mistakes on purpose, all noticed.

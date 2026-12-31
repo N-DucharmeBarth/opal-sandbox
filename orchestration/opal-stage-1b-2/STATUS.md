@@ -279,3 +279,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 C1: names and units built, def182a8; both reviewers check. Proposed next small pull request: the same names in opal_jitter() and opal_phases().
 * 2026-12-31 (UTC): #301 C1: review B's check clean at def182a8; waiting for A.
 * 2026-12-31 (UTC): #301 C1: review A's check in: one small fix, then suite and Gemini.
+* 2026-12-31 (UTC): #301 C2 (grid) built: 077c860d on `tmp-301-grid` (53,678 checks, 0 failures); both reviewers of C1 look at it. C1 at 36caeebe, suite running.

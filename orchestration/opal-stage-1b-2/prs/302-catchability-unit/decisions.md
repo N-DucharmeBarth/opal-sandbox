@@ -5,3 +5,9 @@
 ENGINE-SPEC section 8 ("#302 tests SD 5 on real models ... before it is final") and CONFIG-SPEC 5.12 get "final, 2026-12-31" with the pull request.
 
 To be told to the user with the pull request, *(proposed)*: a stored configuration always stays `"centred"` (R41 would have converted some); the start comes from the unfished stock; the upper bound for strongly depleted stocks.
+
+**User, 2026-12-31: under `"uncentred"` hyperstability works relative to the unfished stock, on the condition that it does not change the estimated results.**
+
+`log pred = log q + log(V0) + omega * log(V / V0)`, with one constant V0 for each index: the unfished equilibrium with the selectivity and weight of its first record in use.
+
+The condition, to be shown in the pull request with numbers: with one estimated q for each index, the fit relative to unfished, relative to the average and centred gives the same stock, omega and predictions (apart from the prior on q), also with blocks of selectivity; with omega 1 nothing changes to the last bit. Where the choice does matter: a q that is fixed, or shared by several indices, with omega other than 1. If the condition does not hold somewhere else, tell the user before the pull request.

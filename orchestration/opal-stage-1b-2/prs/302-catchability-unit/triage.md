@@ -12,3 +12,7 @@ No blocking finding; the conversion is right on four real models.
 | D2 one q for an index in weight and one in numbers under `"uncentred"` | An error in `setting()` and `opal_setup()` |
 | D3 stored configurations stay centred | Agreed; the message at every setup as for `length_grid_tails` |
 | Two breaks no test notices; nits; cuts | Yes |
+
+## Check of the fixes at ddce3b13 (2026-12-31)
+
+The unfished reference is right, the condition of the project lead holds. F1 to F3 and the texts: fix, then frozen for Gemini.

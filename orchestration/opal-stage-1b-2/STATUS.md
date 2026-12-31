@@ -356,3 +356,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #361/#373: review of part 2 in, nothing blocking; rulings in triage.md, with the worker.
 * 2026-12-31 (UTC): #302: final head ddce3b13 with hyperstability relative to unfished (54,281 checks, 0 failures); reviewer checks, then Gemini.
 * 2026-12-31 (UTC): #411: review in: code right, but the setting gains nothing in a fit; ask the user with a timing of a Laplace chain.
+* 2026-12-31 (UTC): #302: check in: three small points, then Gemini.

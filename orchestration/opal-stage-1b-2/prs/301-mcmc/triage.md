@@ -13,3 +13,16 @@
 | Nit: unknown quantity | List the names |
 | Laplace draws always "failed" | A text that says why the deviations cannot be checked; status "not checked" for that part, not "failed", if the structure of the checks has it |
 | #406 | Not here. Chains are back within 150 warm-up iterations and the posterior is the same; the repair rests on a fault of StanEstimators 0.4.0. Numbers to `OPEN-ITEMS.md` |
+
+## Review A (are the draws right?): yes, nothing blocking
+
+| Finding | Ruling |
+| --- | --- |
+| A1 a finite bound on one side only: sampling fails with an unclear text, both engines, older; cause as #406 | A clear error before sampling, on both engines, that names the parameters and the way out (both bounds, or none with a proper prior). No change of the starts here: that is #406, with the result of A's trial in the notes |
+| A2 help and draft on Laplace with other metrics | With B's nit: refused before sampling when a bound is finite |
+| A3 five breaks no test notices | A test each |
+| A4 failed check without number and reason | Say how many draws, and the first reason |
+| A5 owner and b lost through `opal_as_tmbfit()`; draws of the new engine accepted by the 0.2.0 engine | Refuse draws of the other engine; what `opal_as_tmbfit()` drops is said in its help (it goes with #309) |
+| A6 failing draws judged twice | Stays: the second judgement is the exact one |
+
+Before the fixes: merge `36caeebe` (profiles), `e74f125d` (grid) and `a2588be9` (#303, `303-outputs`), all frozen heads, so that `opal_posterior()` takes the names and columns of #303.

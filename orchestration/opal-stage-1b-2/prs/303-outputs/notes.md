@@ -1,0 +1,61 @@
+# #303: notes of the worker
+
+Branch `303-outputs`, on the fork as `tmp-303-outputs`; base `upstream/dev` a04317d4.
+
+## Where things are
+
+| File | What |
+|---|---|
+| `R/engine-outputs.R` | the table as the engine reads it, the values, `ADREPORT()` |
+| `R/opal-outputs.R` | checks of the table, the kept Hessian and its mark, the table of results, `opal_update(outputs = )` |
+| `R/engine-walk.R` | `keep_outputs`: numbers by step, and recruits, spawning output and index quantity by partition |
+| `tests/testthat/test-outputs-v7.R`, `helper-outputs-v7.R` | tests; expected values from a walk in plain R that calls no engine function |
+
+## Correction of my design message
+
+I wrote that `ADREPORT()` on the objective's tape changes nothing to the last bit. That is wrong. I had
+compared only at the starting values. RTMB leaves some unused operations on the tape (about 90 of
+915,000 on `io_yft` with the default rows), and a gradient at another point changed by 3e-16 of itself. So the
+reported quantities are now left out until the runtime is made (`.opal_objective_for_reports()`); only
+the tape of `RTMB::sdreport()` has them. The tape's operations are now those of `dev`, and a test on `io_yft`
+holds it.
+
+## Checked
+
+* **Standard errors, own calculation** (finite-difference Jacobian and the covariance; with random effects
+  the joint Hessian too). Small model, 47 values, penalised and random deviations: within 1e-10.
+  Opakapaka with 119 random deviations, 531 values: within 7e-10. Four partitions that differ, all
+  rows: test tolerance 1e-6.
+* **0.2.0 engine**, Opakapaka, legacy preset: default rows, recruitment, numbers, ages 2 to 5 and an index
+  against a tape of 0.2.0's own numbers at age: values within 1e-9, standard errors within 1e-6.
+* **After a fit or from the start**: the same, penalised and random.
+* **Bits**: see the pull request draft.
+* **Fits saved by `dev`** (Opakapaka; small model with random deviations): read, updated, equal to a new fit.
+
+## Costs (one run each; first two columns before other work was running)
+
+| Model | Parameters | `sdreport()`, default rows, Hessian given | of it fixed | Hessian | File before, after |
+|---|---|---|---|---|---|
+| Opakapaka | 127 | 0.39 s | 0.37 s | 0.2 s | 0.08, 0.19 MB |
+| `io_yft` | 310 | 4.6 s, 1,028 values | 2.6 s | 6 s | 0.37, 1.06 MB |
+| `opal_baseline` | 294 | 8.0 s, 1,076 values | 4.9 s | 23 s | 6.2, 6.8 MB |
+| `wcpo_bet` | 270 | not run | | | Hessian 0.56 MB in memory |
+
+`opal_check()` made this Hessian before too, so a checked fit pays nothing new for it. Measured at the starting
+values with the first version, whose reported tape is the same.
+
+## For the merges
+
+* `304-length-grid-tails` conflicts in `dev/ENGINE-SPEC.md` and `test-opal-setup-catalogue.R` (both add
+  lines at one place). `tmp-301-names` merges without a conflict.
+* After `tmp-301-names`: `.opal_estimates_sdreport()` already uses the kept Hessian; test `opal_estimates()` on it. Messages
+  about bounds name the engine's parameters (`log_B0`); use the labels of that branch then.
+* `rdev_y` to `rdev_est`: only the tests name it here.
+* Part C: `opal_multistart()` and `opal_jitter()` call `opal_fit()`, which would calculate the outputs of
+  every start. They should not.
+
+## New decisions *(proposed)*
+
+R5, R6, R25, R44, R45 and R62 (new) in ENGINE-SPEC; 5.11 and nine messages in CONFIG-SPEC: columns of the results;
+when `opal_fit()` calculates them; depletion by partition; NA for a value that is 0 or that nothing
+moves; ages only for `numbers`; `vulnerable_biomass` in the unit of the index; a message above 1000 values.

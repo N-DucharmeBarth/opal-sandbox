@@ -166,3 +166,65 @@ Equality with 0.2.0's engine beyond these values, R9, the tests and mistakes on 
 help and NEWS text (all reviewer A's). The whole test suite and `R CMD check`. The run with 20 values
 (3, extrapolated). Memory inside the session that makes the profile. The plot by eye. Windows. Files of
 earlier versions. #361 and #310 only by reading, with no prototype: neither has code to build against.
+
+---
+
+# Second round: the fixes at def182a8 (2026-12-31)
+
+`tmp-301-starts-profile` def182a8 (dev 925b6f48 merged in; only the changes of cad0cb56 and def182a8
+looked at). `test-profile-v7.R` passes here. **Nothing blocking, nothing to fix before the merge; one
+point for #361 and three nits.**
+
+## The earlier findings
+
+| Finding | At def182a8 |
+|---|---|
+| S1 `outputs_id` | A stored point is without `configuration` too and takes it from the fit; after `opal_update(x, control, metadata)` the point validates. With #303 by reading only: the merge with d2559143 now conflicts in `R/opal-lifecycle.R` (the call of `.opal_update_check_v7()`, and `opal_check()` near the Hessian record), `test-opal-setup-catalogue.R` and the specification, which I did not resolve. |
+| S2 stored point | `print()` is two lines with what is held; `opal_report`, `opal_fit`, `opal_save`, `opal_estimates`, `opal_profile` all give the sentence that names `opal_derived()`. |
+| D1 migration | `.opal_obj_migrate()` makes each stored point whole with the object as it was, migrates it and stores it again; the test with a former name is there and passes. The rule is in the comment of `.opal_point_shared`. |
+| D1 stored form with the label | `pinned$at` has `estimate`, `label`, `value`, `unit`, `parameter`, `position`, `engine_value`, all inside the identity. The check after a change of the engine uses `parameter` and `position` only, so a label that changes its text later does not make a point stale: right. |
+| D3 | `.opal_configured_model()` is the one place; `init_from(cfg, point)` says what was held and how to keep it. Grid: C2. |
+| D4, four cuts | All done. |
+
+## The new names
+
+Fits of `profile_config()` and of a model with estimated selectivity (`a50`) for fleets named `a`, `b[1]`,
+`x:y`, `a:a50`, `B0`.
+
+| Input | Result |
+|---|---|
+| `"B0"`, `"cpue:catchability"`, `"b[1]:a50"`, `"x:y:a50"`, `"a:a50:a50"`, `"B0:a50"` in their units | profiled, delta 0 at the estimate; no label is double in any of the models; table, `pinned$at`, `print()` (`a:a50 = 1.7057 yr`) and the plot's axis (`a:a50 (yr)`) agree |
+| `"log_B0"`, `"par_sel"`, `"rdev_est[9]"`, `"rdev_y"` | error with the readable names |
+| `"B"`, `"recruitment_deviation"`, `"b0"`, `" B0 "`, `"B0.*"`, `""`, `"a50"`, a fleet alone | `no estimate has the name ...`, with the list: no partial or pattern matching |
+| `NA`, `NA_character_`, two names, a number | `must be one name of opal_estimates(x)` |
+| `element = 1`, `element = NULL` | refused, with an example |
+| a fixed deviation; a label of another model (`"a:a50"` where selectivity is fixed) | `is not estimated in this fit` |
+| a year outside the model | `no estimate has the name` |
+| B0 = 6.8 (the engine's scale), 349, -5, 0 | bounds in the unit (`from 350 to 1e+06`), or `has no place on the scale`; 350 exactly fits |
+| a point by name: another estimate, shared | works; `pinned$at` has both, `estimate` 1 and 2; says which share |
+| a point: the name it holds, or the other member of a shared one | `is not estimated in this fit` |
+
+Nits:
+
+1. On a point, the name that is held gives "is not estimated in this fit"; "is held by this point" would be the cause.
+2. `"rdev_est[1]"` is answered with `'recruitment_deviation[2002]' or '...[2004]'`: the first *estimate*, as
+   in `opal_rtmb(x)$par`. A script for 0.2.0 that had `parameter = "rdev_y", element = 1` meant the first
+   *element*, here the fixed 2001. The message could say "the first estimate of `rdev_est`".
+3. `summary()` of a stored point is R's summary of a list (no error, not useful); harmless.
+
+## #361: one estimate for several years
+
+The design holds: an estimate is found by label, held by `parameter` and `position`, and a vector of
+another length after #361 makes an old point fail the check with the advice to fit again. One thing to
+carry into #361: `.opal_profile_estimate()` looks only in the column `label` of the table of elements
+(`match(label, e$label)`), which has one row for each element of the vector, and takes the members as the
+rows' places in the block. Today every year has its own row, so `"recruitment_deviation[2004]"` is found
+although it shares an estimate. When one element stands for several years, the other years are no row
+(they would be in `also`): their names would give "no estimate has the name", and `pinned$at` and "Held by
+a profile" would name the first year only. #361 should look in `also` as well and say which years the
+value holds; a test with such a vector belongs there.
+
+## Not checked in this round
+
+The whole suite; the merge with #303 run (conflicts); results against 0.2.0's engine in the new units
+(reviewer A); `opal_baseline` with `newton_steps = 5`; the help pages.

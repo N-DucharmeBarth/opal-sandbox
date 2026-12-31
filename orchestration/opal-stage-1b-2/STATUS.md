@@ -349,3 +349,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): user out for most of the day (Hawaii), no Gemini reviews until back; merges and opening pull requests work from the phone. Collect: Gemini on #301 import, then the names and #302 when frozen; #360's report is with the user. Few messages.
 * 2026-12-31 (UTC): #302: hyperstability relative to unfished built; same model as the other forms; fits from the default start can end in other optima. Tell the user in the evening.
 * 2026-12-31 (UTC): opal pull 440 (rename) green (53,859 checks on three R versions, 0 failures); merge command to the user, then 301c. dev 0e9e676f: 4 of 5 runs green, coverage still running.
+* 2026-12-31 (UTC): #361/#373 built in two stacked branches: 7cc164fc (map and density) and e12cd39d (bias adjustment, tuning, init_from); 55,295 checks, 0 failures; review started.

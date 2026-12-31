@@ -1,0 +1,71 @@
+# #361 with #373: notes of the build
+
+Base: `301-profiles-grid-mcmc` f45de1b1. Two branches in the fork, the second on top of the first:
+
+* `tmp-361-deviation-map`: map and density (`pr-draft.md`);
+* `tmp-361-bias-adjustment`: bias adjustment, the three functions, `init_from()` (`pr-draft-part2.md`).
+
+## How it is built
+
+* `R/engine-deviations.R` has all of the engine's part: which element an event reads, M, the table
+  `deviation_terms` (what the density counts, how often), the density and the draws of `simulate()`, the bias
+  adjustment for a way of estimating (`.opal_deviation_bias_values()`), and the scale under MCMC.
+* `R/bias-adjustment-v7.R` has what differs on the new engine for the three functions; the rest is shared with 0.2.0
+  in `R/bias-adjustment.R` and `R/tune-sigma-r.R`. The refit writes the rows of the configuration and makes the tables
+  that follow from them again. A test asks that the result is identical to what `opal_setup()` makes of `x$config`.
+* **Another choice than ENGINE-SPEC R33:** a fixed deviation keeps an entry of M and its value in the parameter list,
+  instead of a zero row and `r0`. With `r0` the value would stand in two places, and a tape built at other fixed values
+  would not see them (the tests against 0.2.0 move fixed values too). The density leaves it out by `deviation_terms`.
+* The 0.2.0 engine keeps its rules: refusal of shared deviations, b = 0 at a bound, its warnings.
+
+## Checks
+
+* Objective and gradient of the four bundled models, both presets, start and moved point, against f45de1b1: identical to the
+  last bit (`checks/bits.R`), but for the constant of the fixed deviations of `io_yft` under the default preset.
+* Both engines give the same adjusted Opakapaka fit (B0 4,463.13271056; form "ramp" 4,459.15347481) and the same
+  tuned ones ("update" 0.4634978943, "ss3" 0.4610802293 with standard error 0.1234351422): `checks/both-engines.R`.
+* A stored fit of the base is read, and stops with advice that works when it is fitted further.
+* Real sampler with one deviation per year: runs; on the scale of `sigma_r` it gives the same posterior within the
+  error of short chains.
+* Mistakes on purpose: `mistakes.md`.
+
+## Decisions to confirm *(proposed)*
+
+1. A fixed deviation keeps its place in the parameter vector (above).
+2. Rows that share an estimate but have different `init`: an error on the new engine. RTMB takes their mean.
+3. `methot_taylor_ramp()` returns one table per block for the new engine.
+4. The SE of a deviation at a bound is that without the bound. On the new engine only.
+5. Legacy preset: shared deviations are accepted with `1/m - SE^2 / sigma_r^2` and a message; weights stay refused.
+6. A penalised fit with lambda 0 keeps the values of its configuration; `opal_bias_adjust()` gives 0.
+7. `init_from()` takes b from fits of the new engine only. Where the fit held a deviation at 0 and `cfg` estimates it,
+   `cfg` keeps its own.
+8. Draws of another program from the runtime of an object keep the b of the object, not 1, because that is the density
+   they were sampled from.
+9. Decided by the project lead on 2026-12-31 and built in part 2: `init_from(fixed = "keep")` by default, `"replace"` as
+   the option (`decisions.md`). A fixed deviation that keeps its value keeps its bias adjustment.
+
+10. A weight of 0 on random or sampled deviations is accepted with a normal prior of their own, and b follows the SD of
+    that prior, `(SD / sigma_r)^2`: b `sigma_r^2` is then the variance of their density, as everywhere else. With b = 1 a
+    prior SD of 0.3 at `sigma_r` 0.6 would put mean recruitment 13% below the curve. Other priors stay refused: a Student
+    prior has no finite mean of exp(deviation).
+
+## For later
+
+* #281: phased random effects call `.opal_inputs_for(x, random = )` for each phase.
+* #310: projections take b from `.opal_draw_inputs()` for draws and `.opal_inputs_for()` for a fit.
+* #351: `.opal_sampled_deviation_scale()` returns "natural" or "standard". With "standard", the bounds of the
+  deviations are taken at the starting `sigma_r`.
+* A model ported from a fit without bias adjustment (#320): `opal_setup()` already says that b = 1 overstates B0 in a
+  penalised fit; the porting help has no sentence yet.
+
+## Runs on the final code
+
+* Whole suite, `NOT_CRAN=true`, one process per file: part 1 at 7cc164fc 216 files, 55,124 checks; part 2 at e85614ec
+  218 files, 55,295 checks; no failure, 42 skipped in each. What changed after e85614ec is below.
+* `R CMD check` without tests and vignettes: no error or warning, 2 notes that the base has too (hidden files of the
+  worktree; `head` and `tail` without an import).
+* Extended tests (`OPAL_EXTENDED_TESTS=true`), the 14 files that have some, with part 2: 12 passed at once. Two needed the
+  new rules and pass since: the article `dev/vignettes/io-yft-matches-0.2.0.qmd` takes the fixed values of its fit
+  (`fixed = "replace"`), and the comparison of MCMC on both engines gives 0.2.0's the full adjustment.
+* Final heads: part 1 7cc164fc, part 2 e12cd39d. Since the full suite of part 2 (e85614ec): one help example, the
+  article and one extended test. Part 1 alone had no extended run; part 2 contains it.

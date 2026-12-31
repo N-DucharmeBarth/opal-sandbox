@@ -69,4 +69,11 @@ Decided by the project lead on 2026-12-31, after the study: SD 5 for the default
   (`setup_catchability_mixed`). The two missing tests, the nits and the three cuts: there and back is now right to rounding, not to
   the last digit, and the tests of that say 1e-14.
 * 18 more mistakes on purpose, all noticed.
-* S2, D1 open: `study/04-hyperstability.R`; the form is not in the branch.
+* S2, D1: decided on 2026-12-31, relative to the unfished stock, if the estimated results do not change. Built:
+  `.opal_vulnerable_unfished()` in the walk, one number for each index, and `(1 - omega) log(V0)` in the prediction, exactly 0 at
+  omega 1. The condition: `study/05-condition.R`, `condition-*.csv`, and two tests. 8 more mistakes on purpose, all noticed.
+  * Two real models have several optima when omega is estimated, and the search from the model's start ends at another one in
+    another unit; at the same estimates the objectives are the same number.
+  * The tests of #300 that give the engine a vulnerable stock by hand now give it a reference of 1, which leaves their numbers as they
+    were.
+  * `init_from()` does not carry over the q of a 0.2.0 fit with omega other than 1 to `"uncentred"`.

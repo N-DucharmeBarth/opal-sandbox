@@ -1,31 +1,28 @@
 # An estimated hyperstability omega under four forms of the prediction of an index (review S2, D1):
 #   centred          log q + omega log V - centre                (0.2.0)
-#   power            log q + omega log V                         ("uncentred" as in Stock Synthesis)
+#   power            log q + omega log V                         ("uncentred" before the decision)
 #   mean             log q + log Vm + omega log(V / Vm), Vm the mean of V over the rows of the index
-#   unfished         the same with the unfished equilibrium V instead of Vm
-# The last two are only here: the engine's function is replaced in this session. The small model of
+#   unfished         the same with the unfished equilibrium V instead of Vm (opal, decided 2026-12-31)
+# "power" and "mean" are only here: the engine's function is replaced in this session. The small model of
 # helper-spec-301.R, its stock times `scale`, an index of every year, default start, bounds and
 # prior of q. Rscript 04-hyperstability.R
 source("common.R")
 h <- helpers
 original <- ns$.opal_index_expected
-reference <- function(form) function(vulnerable, parameters, inputs) {
+reference <- function(form) function(vulnerable, parameters, inputs, unfished = NULL) {
   "[<-" <- RTMB::ADoverload("[<-")
   r <- inputs$index_records
   omega <- exp(parameters$log_cpue_omega[r$hyperstability])
+  v <- 0 * vulnerable + 1
   if (form == "mean") {
-    v <- 0 * vulnerable
     for (i in unique(r$index)) v[r$index == i] <- mean(vulnerable[r$index == i])
-  } else {
-    # Of this model: 280 fish for a B0 of 660.
-    v <- 280 / 660 * exp(parameters$log_B0)
   }
   list(mean = log(1 + parameters$cpue_creep[r$creep] * r$creep_step) + log(v) +
          omega * log(vulnerable / v) + parameters$log_cpue_q[1], sd = r$sd_log)
 }
 use <- function(form) {
   assignInNamespace(".opal_index_expected",
-                    if (form %in% c("centred", "power")) original else reference(form), "opal")
+                    if (form %in% c("centred", "unfished")) original else reference(form), "opal")
 }
 catch <- c(80, 100, 90, 60, 20)
 fit <- function(form, omega, scale, sd = 0.05, error = rep(0, 5), estimate = NULL) {

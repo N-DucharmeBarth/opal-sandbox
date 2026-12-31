@@ -9,6 +9,16 @@ opal 0.2.0 divides the predictions of an index by their mean before it multiplie
 
 With one estimated q for each index, the two give the same fit apart from the prior on q and bounds that are reached. They are different models when q is fixed, or shared by several indices: only the uncentred one then ties an index to the size of the stock.
 
+**Hyperstability** (decided on 2026-12-31). Under `"uncentred"` the exponent acts on the stock relative to the unfished one, so q is the index per tonne (or per 1000 fish) when the stock is unfished. Before, q took up the exponent, and its prior and bounds pulled an estimated one. The condition of the decision, that the estimated results do not change, holds: with one estimated q for each index and no prior on it, stock, exponent and predictions are the same as centred and as relative to the average stock.
+
+| Exponent estimated for every index | Largest difference in stock, exponent and predictions | Objective |
+| --- | --- | --- |
+| `io_yft` (4 indices), from the model's own start | 1e-14 | 4e-12 |
+| Opakapaka (2), North Pacific swordfish (7), from the same estimates | 1e-14 | 1e-12 |
+| Small model, also with blocks of selectivity (test) | 1e-6 | 1e-9 |
+
+With an exponent of 1 the objective and gradient are the same to the last bit (test). It is the model that is the same, not every search: from their own starts Opakapaka and swordfish end at different optima in the two units (objective 1774.4 centred and 1719.4 uncentred; 2442.3 and 2458.5). Such models need several starts in either unit. Where the choice does matter: a fixed q, or one shared by several indices, with an exponent other than 1.
+
 **Start values.** The uncentred q starts at the level of its index over the unfished vulnerable stock at the starting values, calculated by the new engine, with bounds of 0.001 to 1000 times that (the centred one has 10: too near for a stock that is down to a few percent of its unfished size, whose q is that much above the start). It is a number in `cfg$parameters`, like the start of B0. If B0, growth or selectivity is changed later, it stays; `opal_setup()` says when it is far off and gives the call that calculates it again. On the bundled models the fitted q is 1.3 to 4.4 times this start. The issue asked for a factor of 3; `wcpo_bet` misses it, because its stock is far below the unfished one, for which the start stands.
 
 **Changing the unit.** `setting()` converts the rows: start, bounds and the centre of the prior, in both directions, with a message that shows old and new values. A value that you or a fit gave is converted so that the predictions at the starting values stay the same. A fixed q is refused, because the size of the stock at the starting values would decide it. A shared q is converted at the mean of its indices, and the message says that the model changes; one for an index in weight and one in numbers is an error. Default bounds and a default prior become those of the new unit.
@@ -35,7 +45,7 @@ With one estimated q for each index, the two give the same fit apart from the pr
 
 This pull request changes no vignette. The later change of default moves the article `io-yft-new-interface`, which also explains the centred q in its text.
 
-Decided on 2026-12-31: the default prior on the uncentred q keeps its SD of 5.
+Decided on 2026-12-31: the default prior on the uncentred q keeps its SD of 5, and hyperstability is relative to the unfished stock.
 
 ### NEWS entry
 

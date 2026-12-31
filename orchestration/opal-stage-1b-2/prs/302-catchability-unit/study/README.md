@@ -53,6 +53,17 @@ the flat one, whatever the bound.
 The level over the stock *at the starting values* was tried first. It is nearer, but with a third of the default B0 the
 Opakapaka stock collapses at the start, and the fitted q of its second index was 2e-8 of that start.
 
+## Estimated hyperstability
+
+`04-hyperstability.R` (`hyperstability.csv`): with `V^omega` alone the default prior and bounds of the uncentred q pull an estimated omega,
+and more so the larger the stock in numbers: a true 0.4 becomes 0.405 for 280 fish and 0.465 for 280,000. Relative to the unfished
+stock, or to the mean of the series, it is 0.400 for both, as centred. Decided on 2026-12-31: relative to the unfished stock.
+
+`05-condition.R` (`condition-*.csv`): real models with omega estimated for each index, no prior or bounds on q. At the same estimates
+the three forms (centred, unfished, mean) have the same objective, and each stays there. From the model's own start `io_yft` gives the same fit to
+1e-14 in all three; Opakapaka and npo-swo end at different optima (1774.4 centred, 1719.4 the others; 2442.3 centred, 2458.5 and
+2459.3). They need several starts in any unit.
+
 ## What to know
 
 * npo-swo: priors other than those of the table are removed, and three selectivity parameters that every fit
@@ -63,6 +74,7 @@ Opakapaka stock collapses at the start, and the fitted q of its second index was
 
 ## Files
 
-`common.R` (models), `01-fit.R` (one model and start, six fits), `run-all.sh` (all of them; about an hour), `02-table.R`.
+`common.R` (models), `01-fit.R` (one model and start, six fits), `run-all.sh` (all of them; about an hour), `02-table.R`,
+`03-depleted.R`, `04-hyperstability.R`, `05-condition.R <model>`.
 Fits in `results/`, all changes in `summary.csv`. opal: `tmp-302-catchability-unit` at the commit
 "Default start of the uncentred catchability from the unfished stock".

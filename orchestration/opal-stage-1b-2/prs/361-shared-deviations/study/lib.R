@@ -7,6 +7,7 @@
 # steps that use it is the legacy preset. The implied prior variance of z_k is therefore
 #   v_k = sigma^2 / (lambda * copies_k).
 suppressMessages({library(opal); library(RTMB)}); options(warn = 1)
+TMB::config(tmbad.sparse_hessian_compress = 1, DLL = "RTMB") # as opal does for its new engine
 quiet <- function(x) suppressWarnings(suppressMessages(x))
 `%||%` <- function(a, b) if (is.null(a)) b else a
 eng <- asNamespace("opal")
@@ -115,7 +116,8 @@ fit_pen <- function(o, ti, x, b, bi, lambda, max_newton = 12) {
     p <- q
   }
   se <- rep(NA_real_, length(x)); if (!is.null(R)) se[a[k]] <- sqrt(diag(chol2inv(R)))
-  list(par = full(p), se = se, ok = ok, grad = max(abs(gr(p)[k])))
+  V <- matrix(0, length(p), length(p)); if (!is.null(R)) V[k, k] <- chol2inv(R)
+  list(par = full(p), se = se, ok = ok, grad = max(abs(gr(p)[k])), V = V, names = ti$nm[a], H = H, held = replace(logical(length(x)), a[-k], length(k) < length(a)))
 }
 # b = [implied prior variance - posterior variance] / sigma^2 (the formula under test),
 # per step and age. `v0` overrides the prior variance (1: the formula with diag(M M')).
@@ -124,12 +126,16 @@ b_formula <- function(o, ti, f, lambda, sigma, v0 = o$V0 / lambda) {
   b <- pmin(pmax(v0 - s, 0), v0); b[is.na(b)] <- 0
   list(b = b[seq_along(o$col)], bi = b[-seq_along(o$col)], s = s)
 }
+# The start of a refit with another b: the deviations move so that every recruitment stays.
+keep_recruits <- function(o, ti, x, b, bi, sigma) {
+  up <- function(j, k, at, new) if (length(j) && any(ti$nm == at)) x[j] <<- pmin(pmax(x[j] + ((rep_len(new, length(k)) - x[ti$nm == at]) * sigma^2 / 2)[match(seq_along(j), k)], ti$lo[j]), ti$up[j])
+  up(ti$z, o$col, "b", b); up(ti$zi, o$coli, "bi", bi); x }
 fit_iterate <- function(o, ti, x, lambda, sigma, v0 = o$V0 / lambda, rule = NULL, tol = 1e-3, max_refits = 15) {
   rule <- rule %||% function(f) b_formula(o, ti, f, lambda, sigma, v0)
   n <- length(o$col); v0 <- rep_len(v0, n + length(o$coli))
-  f <- fit_pen(o, ti, x, pmin(v0[1:n], 1), pmin(v0[-(1:n)], 1), lambda); b <- rule(f); ch <- NA
+  b0 <- pmin(v0, 1); f <- fit_pen(o, ti, keep_recruits(o, ti, x, b0[1:n], b0[-(1:n)], sigma), b0[1:n], b0[-(1:n)], lambda); b <- rule(f); ch <- NA
   for (k in seq_len(max_refits)) {
-    f <- fit_pen(o, ti, f$par, b$b, b$bi, lambda); if (!f$ok) break
+    f <- fit_pen(o, ti, keep_recruits(o, ti, f$par, b$b, b$bi, sigma), b$b, b$bi, lambda); if (!f$ok) break
     n1 <- rule(f); ch <- max(abs(unlist(n1[1:2]) - unlist(b[1:2]))); if (ch <= tol) break
     # As in opal_tune_sigma_r(): half steps once a b goes to and fro.
     b <- if (k < 6) n1 else Map(function(p, q) (p + q) / 2, n1[1:2], b[1:2])
@@ -137,7 +143,8 @@ fit_iterate <- function(o, ti, x, lambda, sigma, v0 = o$V0 / lambda, rule = NULL
   c(f, list(b = b, change = ch, settled = isTRUE(ch <= tol), refits = k))
 }
 quant <- function(o, x) { r <- o$report(x)
-  c(B0 = r$B0, depl = tail(r$ssb, 1) / tail(r$ssb0, 1), mult = mean(r$mult), pen = r$pen) }
+  c(B0 = r$B0, dyn = tail(r$ssb, 1) / tail(r$ssb0, 1), depl = tail(r$ssb, 1) / r$B0, mult = mean(r$mult),
+    mult_end = tail(r$mult, 1), multi = mean(r$multi), multi_end = tail(r$multi, 1), pen = r$pen) }
 
 # Simulation: deviations with the SD given, exp(dev - b_true sd^2 / 2) so that the mean of the
 # true recruitment is on the curve; data drawn by the engine's own likelihoods. `sim` is a tape
@@ -151,17 +158,23 @@ simulate_data <- function(m, sim, dev, devi, sigma, off, offi, scale_n = 1) {
   list(x = x, r = r, index_obs = s$index_obs, comp_obs = s$comp_obs)
 }
 
-fit_laplace <- function(m, d, dat, b, bi, lambda, sigma, start) {
+fit_laplace <- function(m, d, dat, b, bi, lambda, sigma, start_fit) {
+  start <- start_fit$par
   o <- make_tape(m, d, dat$index_obs, dat$comp_obs, random = if (m$init_free) c("z", "zi") else "z",
                  b = b, bi = bi, lambda = lambda, sigma = sigma)
   x <- o$par; for (k in unique(names(x))) x[names(x) == k] <- start[names(start) == k]
   zs <- c(start[names(start) == "z"], if (m$init_free) start[names(start) == "zi"])
   o$env$last.par[o$env$random] <- zs; o$env$last.par.best <- o$env$last.par
+  # Search in units of the penalised fit's covariance of these parameters, without bounds; a fit
+  # that ends outside its bounds does not count.
   key <- sub("\\[.*", "", names(m$bounds$lower)); lo <- rep(-Inf, length(x)); up <- -lo
   for (k in unique(names(x))) if (sum(key == k) == sum(names(x) == k)) { lo[names(x) == k] <- m$bounds$lower[key == k]; up[names(x) == k] <- m$bounds$upper[key == k] }
-  op <- nlminb(x, o$fn, o$gr, lower = lo, upper = up, control = list(eval.max = 500, iter.max = 500))
-  g <- as.vector(o$gr(op$par)); free <- op$par > lo + 1e-6 & op$par < up - 1e-6
-  list(ok = max(abs(g[free])) < 1e-2, grad = max(abs(g[free])), par = o$env$last.par.best, o = o)
+  i <- which(!start_fit$names %in% c("z", "zi")); L <- t(chol(start_fit$V[i, i])); full <- function(u) x + as.vector(L %*% u)
+  op <- nlminb(rep(0, length(x)), function(u) { v <- o$fn(full(u)); if (is.finite(v)) v else 1e10 },
+               function(u) { g <- as.vector(t(L) %*% as.vector(o$gr(full(u)))); g[!is.finite(g)] <- 0; g }, control = list(rel.tol = 1e-9, eval.max = 25, iter.max = 15))
+  th <- full(op$par); g <- as.vector(t(L) %*% as.vector(o$gr(th))); o$fn(th)
+  # The gradient is in units of standard errors: 0.01 is a hundredth of one.
+  list(ok = max(abs(g)) < 1e-2 && all(th >= lo & th <= up), grad = max(abs(g)), par = o$env$last.par.best, o = o, evals = op$evaluations)
 }
 # Fewer or more composition data: sample sizes times `scale`.
 scale_info <- function(m, scale) { n <- m$inputs$composition_records$n

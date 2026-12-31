@@ -41,6 +41,7 @@ chk <- mapply(function(m, s) { p <- (1 / s - 1) / sigma^2 / m; M <- matrix(1, m)
 print(tab, row.names = FALSE)
 
 cat("\n3. Not linear: the data are the log of (recruits + others), SD tau. One deviation, known curve.\n")
+cat("(others = 0 is linear: its mean is below 1 by exp(-s (1 - s) sigma^2 / 2), because the truth sits at b = 1 and the known\ncurve cannot take up the difference; with an estimated R0 it goes there: part 4.)\n")
 cat("Mean over truth and data, by integration, of recruits estimated with b = 1 - SE^2/sigma^2 (SE from the Hessian)\n")
 one <- function(sigma, tau, others, m = 1) {
   g <- function(n) { e <- eigen(local({ i <- 1:(n - 1); J <- matrix(0, n, n); J[cbind(i, i + 1)] <- J[cbind(i + 1, i)] <- sqrt(i); J })); list(x = e$values, w = e$vectors[1, ]^2) }

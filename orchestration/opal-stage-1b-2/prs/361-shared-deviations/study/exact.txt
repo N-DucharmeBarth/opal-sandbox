@@ -47,6 +47,8 @@ s = SE^2/sigma^2 of the shared value; every step equally informed. Mean of the m
  4 0.95      0.05  0.04813       0.9997
 
 3. Not linear: the data are the log of (recruits + others), SD tau. One deviation, known curve.
+(others = 0 is linear: its mean is below 1 by exp(-s (1 - s) sigma^2 / 2), because the truth sits at b = 1 and the known
+curve cannot take up the difference; with an estimated R0 it goes there: part 4.)
 Mean over truth and data, by integration, of recruits estimated with b = 1 - SE^2/sigma^2 (SE from the Hessian)
  sigma tau others mean_formula truth
    0.3 0.1      0       0.9960     1

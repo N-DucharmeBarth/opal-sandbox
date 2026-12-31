@@ -300,3 +300,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 C3: fixes at fe397bf9 with profiles, grid and #303 merged in (54,874 checks, 0 failures on the whole); both reviewers check, B also the merged whole.
 * 2026-12-31 (UTC): #301 C3: review A's check: one ruling of mine was too strict (bound on one side), changed; waiting for B.
 * 2026-12-31 (UTC): #301 C3: review B's check: the merged whole holds; one fix (stored results of a fit lost after sampling); then last suite and Gemini.
+* 2026-12-31 (UTC): #301 C3 frozen for Gemini at ea1e15b6 (54,900 checks, 0 failures); last changes read by me; prompt written.

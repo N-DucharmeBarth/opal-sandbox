@@ -1,0 +1,57 @@
+# The default prior on the uncentred catchability: SD 5, 1.5 or none (#302)
+
+A prior on the uncentred q (`catchability_unit = "uncentred"`) is also one on the size of the stock, and every
+index adds one. Decided on 2026-12-22: lognormal, SD 5, to be tried on real models before it is final.
+
+All fits: new engine, default preset's rules, no bounds on q, three Newton steps, the same start for the fits of
+a model. The priors are centred on the default starts: B0 by `opal_config()`'s rule (20 times the
+largest catch), q at the level of its index over the unfished stock at that B0. "B0 start x 3": B0's
+start, and with it the centres of the priors on q, are 3 times that.
+
+Change of B0 and of the last year's depletion (spawning output over B0) from the fit without a prior on q; in brackets
+in standard errors of log(B0). No prior on B0; with the default one (SD 1) the changes are nearly the same (`summary.csv`).
+
+| Model (indices) | B0: SE of log | Depletion (SE) | SD 5 | SD 1.5 | SD 5, B0 start x 3 | SD 1.5, B0 start x 3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Opakapaka (2) | 0.068 | 0.694 (0.051) | +0.00% (0.00), +0.0000 | +0.05% (0.01), +0.0004 | +0.02% (0.00), +0.0002 | +0.2% (0.03), +0.0017 |
+| `io_yft` (4) | 0.076 | 0.332 (0.036) | +0.06% (0.01), +0.0001 | +0.7% (0.09), +0.0008 | +0.13% (0.02), +0.0001 | +1.5% (0.19), +0.0018 |
+| `opal_baseline` (4) | 0.094 | 0.232 (0.025) | +0.15% (0.02), +0.0003 | +1.7% (0.18), +0.0034 | +0.36% (0.04), +0.0007 | +4.0% (0.42), +0.0082 |
+| `wcpo_bet` (1) | 0.085 | 0.210 (0.027) | +0.06% (0.01), +0.0001 | +0.6% (0.08), +0.0017 | +0.10% (0.01), +0.0003 | +1.1% (0.13), +0.0029 |
+| npo-swo (7) | 0.074 | 0.318 (0.037) | +0.03% (0.00), +0.0002 | +0.3% (0.04), +0.0022 | +0.06% (0.01), +0.0004 | +0.7% (0.09), +0.0045 |
+| npo-swo (7), data at 3% of their weight | 0.128 | 0.313 (0.129) | +0.5% (0.04), +0.006 | **+9.5% (0.7), +0.08** | +1.7% (0.13), +0.019 | **+220% (9), +0.47** |
+
+* **SD 5 is harmless in every case.** With the full data it moves B0 by at most 0.36% (0.04 SE) and depletion
+  by at most 0.0007, and changes no standard error by more than 0.3%. The start of B0 at a third of the
+  default moves less.
+* **SD 1.5 is not, where the data say little.** With the full data it moves B0 by up to 4% (0.4 SE). With the data of
+  the swordfish model at 3% of their weight and a start of B0 that is 3 times too high, it takes B0 to 3 times
+  the estimate and depletion from 0.31 to 0.78; there one selectivity parameter is at its bound too.
+* The move is upwards where the default start of q is below the fitted one, as in all models with the default start.
+* As a rule of thumb, for small changes: log(B0) moves by about n x d x SE(log B0)^2 / SD^2, for n indices whose fitted
+  q is exp(d) times the centre of its prior (a rough guide: 0.8 to 6 times the changes above). So SD 5 matters when SE(log B0) is near 1.
+
+**Recommendation: keep SD 5.** It is still a proper prior, as MCMC without bounds needs (#365; MCMC was not run here).
+
+## The start of q
+
+The fitted q over its default start: Opakapaka 1.7 and 1.3, `io_yft` 2.5 to 2.6, `opal_baseline` 2.3,
+`wcpo_bet` 4.4, npo-swo 2.3 to 3.9. The issue asked for a factor of 3 on the bundled models: `wcpo_bet` misses it.
+The start is that of an unfished stock, so it is too low by about the mean depletion, and that stock is much depleted.
+The bounds (0.001 to 10 times the start) hold the fitted value with a margin of at least a factor of 2.2.
+
+The level over the stock *at the starting values* was tried first. It is nearer, but with a third of the default B0 the
+Opakapaka stock collapses at the start, and the fitted q of its second index was 2e-8 of that start.
+
+## What to know
+
+* npo-swo: priors other than those of the table are removed, and three selectivity parameters that every fit
+  takes to a bound are held at the stored fit. Some other selectivity parameters hardly change the objective, so
+  the Hessian is not positive definite; the standard errors there are approximate. Gradients are below 1e-7, but in
+  the fits at 3% of the weight with SD 1.5 and the start x 3 (0.02 to 0.04). Four of its 36 fits do not pass the fit check (one with SD 5, three with SD 1.5).
+* No model was made with `opal_config()` itself. They are imports with the default preset's rules, as in the study of #304.
+
+## Files
+
+`common.R` (models), `01-fit.R` (one model and start, six fits), `run-all.sh` (all of them; about an hour), `02-table.R`.
+Fits in `results/`, all changes in `summary.csv`. opal: `tmp-302-catchability-unit` at the commit
+"Default start of the uncentred catchability from the unfished stock".

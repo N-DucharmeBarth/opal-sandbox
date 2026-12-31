@@ -1,0 +1,131 @@
+# #301, last part: review of the import and of the benchmarks
+
+Heads: `tmp-301-import` 8db54c7c, `tmp-301-benchmarks` 8085efe7, both against 8f3582cd. R 4.6.2, installed libraries, every number
+below from my own runs unless it says otherwise. **1 blocking, 3 should fix, 7 nits, 3 questions of design.**
+
+## Blocking
+
+**1. `setup_prior_random` stops models that ran and were right** (`R/opal-setup.R:262`). It takes every parameter with `random = TRUE`
+and a prior, without asking whether the parameter has another density. Two cases, both `opal_setup(cfg, engine = "event_walk")`,
+default preset:
+
+* *A random effect that is no deviation.* Catchability with `random = TRUE` and a lognormal prior (1, 0.5). The base fits it: objective
+  0.4010, converged. Now: "'catchability' has 1 elements that are random effects and have a prior as well: two densities for one
+  deviation. Remove the prior". There is one density, the prior. After the advice the model runs with none (objective 0.1673): the
+  integral is over a flat q. The same with `B0`, `steepness` and `sigma_r`. ENGINE-SPEC section 6 speaks of deviations only.
+* *Deviations whose own term has weight 0* (`weights(cfg, "recruitment", lambda = 0)`) and a normal prior (0, 0.6), sigma_r 0.6. On
+  the base this is the same model as the usual one, to every digit shown: start -1.506216, optimum -2.029175, log B0 7.430131. Now it
+  stops, and after the advice the start fails: "Newton failed to find minimum". Here the code follows the letter of section 6; its
+  reason ("the deviations have their distribution already") does not hold.
+
+*Fix, tried:* count only `recruitment_deviation` with the weight of `recruitment` other than 0, and `initial_deviation` with that of
+`initial_recruitment`. The double density is still refused, the cases above pass. The sentence in section 6 needs the same condition.
+No test has either case.
+
+## Should fix
+
+**2. The import branch uses up the limit of the memory job.** `opaka_setup`, `mem_alloc_bytes`, through the harness, identical in three
+fresh processes: base 13,757,088 (1.0908 of the baseline), import 13,854,376 (**1.0986, limit 1.10**). My machine gives 0.9998 for the
+baseline's own commit. The hosted value in the notes is 0.004 higher than mine for about the same base (1.095); with that the import
+would be at 1.103 and fail. Renew the row in the benchmarks pull request and merge that one first. See "`opaka_setup`" below.
+
+**3. The advice of `legacy_creep_order` does not always work** (`R/opal-legacy.R:232`). It looks at year and month, but says "sort
+`data$cpue_data` by `ts`". `io_yft`, creep 0.01, a second value of index 1 in step 85, month 1, written below that of month 2: the
+message comes; after `order(ts)` it comes again and the engines still differ (15239.1301 and 15239.1987). With `order(ts, month)` it
+is gone and both give 15239.1987. Say "by `ts` and `month`" (text, CONFIG-SPEC row, test).
+
+**4. Mistakes that no test notices.** Run against `test-messages-v7.R`, `test-opal-setup-catalogue.R`, `test-engine-walk.R` and
+`test-make-tape.R` (import; the ids of the new messages stand in no other test file) and `test-benchmark-walk.R` and
+`test-performance-gates.R` (benchmarks):
+
+| Mistake | What is missing |
+|---|---|
+| creep that is estimated from 0 gives no message | a case with `estimate = TRUE`, `init = 0` |
+| order of creep by year only | the case of finding 3 |
+| a random deviation that is held (`estimate = FALSE`) counts for `setup_prior_random` | one held element |
+| `setup_weight_of_selected` also for a weight by length | a version with basis "length" (the code is right) |
+| legacy mortality message compares with the bin at the wrong end | the message itself, not only `.opal_format_apart()` |
+| `use` of the weight samples ignored; or one unused fleet frees all | two fleets, one used (the code is right; a later stage may give the same error) |
+| 20 instead of 5 evaluations of the case with random effects | the number of evaluations; it sets the time of the check |
+| `bet_walk_fit` without its limit of 40 iterations | which fit function it takes |
+
+## Nits
+
+5. `setup_weight_of_selected` also comes for a curve that takes everything (logistic with l50 = 1 cm), where nothing is wrong.
+6. Its text is right but leaves out what follows. Proposal: "Weight is given at age only. {fleets} take the longer (or shorter) fish of an
+   age class, but their catch is weighed with the mean weight of the class. If they take the longer fish, too many fish are removed for
+   a catch in tonnes. Give biology() `length_weight` as well as `weight`." It also names versions, not fleets.
+7. "has 1 elements" in `setup_prior_random`.
+8. A stock whose other classes have 4e-10 of the spawning output (fecundity 1, 1e-9, 0) passes, with "the youngest age class, 100% of
+   the unfished spawning output". The limit of the error is 1e-12.
+9. `notes.md`: "119 random recruitment deviations"; the case has 75.
+10. CONTRIBUTING, "each value or gradient optimises them": the measured calls start at the optimum of a point 1e-10 away (2 joint
+    gradients, 3 Hessians); after a move of 0.01, 5 and 5. A slower inner search would hardly show. Say so.
+11. CONFIG-SPEC, row `setup_spawning_youngest`: "R23). with" needs a capital.
+
+## Questions of design
+
+* Random deviations with the weight of recruitment 0 and *no* prior pass set-up and fail at the start. Should set-up refuse those?
+* A configuration of one's own with unsorted index rows and creep differs between the engines too (67885.95 and 67885.92 when creep is
+  given after the import), and nothing says so. Worth a message until #309?
+* `wcpo_bet` ships with a catch of -1, so every import of it now gives `legacy_catch_negative`. True, but is the datum to be corrected?
+
+## `opaka_setup`: where the 9% come from
+
+Harness, bytes allocated against the baseline of ca85ff29 (cumulative at each merge):
+
+| after pull request | ratio | step |
+|---|---|---|
+| 419 (likelihoods) | 1.010 | +1.0 points |
+| 422 (#316, hardening) | 1.033 | +2.2 |
+| 428 (objects) | 1.039 | +0.6 |
+| 431 (curves by partition) | 1.057 | +1.9 |
+| 434 | 1.058 | 0 |
+| 436 (#427, gaps) | 1.087 | +2.9 |
+| 437, 438 | 1.085 | -0.2 |
+| base of these branches | 1.091 | +0.5 |
+| import | 1.099 | +0.8 |
+
+By function (warm call, kB): tables of the new engine for the diagnostics +387, marking names as UTF-8 +231, parameter table +164, structure +132,
+composition bins +89. It is spread over checks that were wanted, about 1 MB in all, and the time has not grown (0.24 s then, 0.23 s
+now). **Renew the baseline row**; leaner code is not worth a change. If something is to go, `.opal_mark_utf8()` could leave plain ASCII
+columns alone.
+
+## Benchmarks
+
+* **Same model:** Opakapaka, IO yellowfin and bigeye give the same objective (13 digits) and gradient (within 2e-11) on both engines.
+  The tape is new at each build; the parameters change at each call; the first value is asked for.
+* **The gate:** local A/B with five rounds and an engine slowed heavily on purpose: all four timed cases fail on time (2.54, 2.09, 1.91,
+  2.02 times) and tape size; `opaka_gr` (0.2.0) passes. I did not try a small slow-down; the 1.21 to 1.40 in the draft are from hosted
+  runs whose logs I could not read.
+* **Time:** acceptable. The step grows by some 40 to 50%, the job by 28% as the draft says, within the third allowed. The slowest
+  machine has 7 of 30 minutes left, so nothing more fits.
+* Ten mistakes on purpose, eight noticed.
+
+## Simpler (three)
+
+1. Take `opaka_walk_fn` off pull requests: the gradient contains it, the reason already given for IO yellowfin. The saving is not measured.
+2. `.opal_setup_check_prior_random(cfg, inputs, issue)` does not use `inputs`.
+3. `.opal_forms_text()` splits labels at " of " that `.opal_form_label()` has just pasted; both could read the table of versions.
+
+## Checked and found right
+
+* **Messages on sound models:** none of the six ids on Opakapaka, `opal_baseline`, `io_yft` (both engines) or the ten stored fits that
+  import; `wcpo_bet` has the catch of -1 only. The other stored fits of the case studies do not import (#308).
+* **`random = NULL`, base against import, all `identical()`:** objective, gradient, Hessian, report (Opakapaka and `opal_baseline`, as lists
+  and configurations); with random effects; with `makeadfun_args`; the stored object without its provenance; a fit and its
+  estimates; the table of a multistart from three starts; what MCMC gives the sampler; 50 draws with one seed.
+* **Catch below 0:** the 0.2.0 engine gives the same objective for -1 and 0, as the message says; NA, whole numbers and a fleet with
+  nothing else work. **Creep:** no message for sorted, interleaved or incomplete series, and the engines agree there.
+* **Spawning:** only the youngest class, or none, stops. **Weight samples:** used, weight 0, no row, `use` NA or one of two fleets used
+  all stop without `length_weight`; out of use they pass, and report and fit run.
+* **Stored fits:** ten, relative difference at most 4.7e-15, as claimed.
+* **"Done before", five tried, all true:** conflicting priors on a shared value (new engine only), `length_grid_tails` in `opal_compare()`,
+  inputs checked in `opal_check(scope = "mcmc")`, `opal_tune_sigma_r()` and `opal_bias_adjust()` refuse, catch not taken is found.
+* **Mistakes on purpose, import:** 22, of which 15 noticed.
+* **Tests run:** 12 files, 2,925 checks, 0 failures, 2 skipped.
+
+## Not checked
+
+Whole suite, extended tests, `R CMD check`, Windows and macOS, hosted runs and their logs, the new messages with several partitions, a
+fit under the slowed engine, the numbers in the help of `weights()`, and the text of the issues behind the gate labels.

@@ -165,3 +165,74 @@ the limit of the 0.2.0 engine; `adjusted` left out; imports counted as default; 
   `opal_report()` gives there have no age in them. On the 0.2.0 engine `plot_natural_mortality()` stops for configured models ("argument of length 0"), in `dev` too.
 * MCMC, random effects, projections, monthly steps beyond the comparison of inputs, weight compositions.
 * `test-opal-verbs.R`, whose one changed line I only read.
+
+# Check of the fixes, e78e57ae (one commit on 538fe5f5)
+
+**Result: S1 to S4, D2, D3, the nits (N5 left, agreed) and the cuts are done. Two new points to fix, both in the advice of
+new messages; 5 nits.** Nothing blocking.
+
+## To fix
+
+### F1. Following the advice of `setup_growth_ages` twice breaks the model
+
+The message comes whenever labels and growth differ, as ruled. Its advice changes the reference ages, not that difference, so the
+same message and the same advice come again after it was followed. With the bundled Opakapaka example:
+
+| Advice followed | Mean length of the youngest class | Message |
+| --- | --- | --- |
+| never | 19.22 cm | yes |
+| once (right) | 6.00 cm | yes |
+| twice | -10.84 cm | yes |
+
+The corrected example of #433 will show it at every setup. *Fix:* the message says what a user can check ("the
+youngest class, shown as age 0, has a mean length of 19.2 cm") and that the lines are run once, because the message stays.
+
+### F2. `setup_growth_sd` hides a mean length below 0, and its advice lets it through
+
+```r
+cfg <- opal_config(..., min_age = 0)            # L1 30, L2 80, k 0.3, A1 1, A2 5, CVs 0.1 and 0.12
+cfg <- parameter_values(cfg, "growth_L1", init = 20)
+opal_setup(cfg, engine = "event_walk")          # "The SD ... age 0 years (SD -0.903) ... form = \"sd\""
+cfg <- form(cfg, "growth_variability", form = "sd")
+opal_setup(cfg, engine = "event_walk")          # no message; mean length at age 0 is -10.04 cm
+```
+
+`biology()` refuses such a mean, setup does not (`dev` neither). The blue shark case study is the same case (mean -3.97 cm, SD
+-1.23): its warning speaks of the CV, but the mean is the cause. *Fix:* the same check looks at the mean length
+first and names it, with the reference values as advice (a warning under the legacy preset).
+
+## Nits
+
+* `setup_bins_grid_start` also comes when weight, fecundity and selectivity are all given at age. "Start the grid lower" is then needless:
+  weight at age 0 was 1 and selectivity 0.019.
+* A CV that falls below 0 *during* a fit still says nothing: with estimated CVs (start 0.09 and 0.17) and `growth_cv_2` at 0.35 the
+  objective and gradient are finite. D1 would remove this for classes outside the reference ages.
+* `parameter_values(cfg, "fecundity", init = rep(NA, 6))` is refused with "one, or one per matched row: 6"; only a single `NA` works.
+  A single `NaN` restores the default too.
+* `init_from()` can advise a negative reference age (`init = -1`, from the bundled Opakapaka fit into a model of one's own from age 0).
+  It is right and it runs, but `biology()` asks for `A1 >= 0`.
+* Two conditions have no test in the two new files: `on_bins$length < start` in the message on the start of the grid (without it a class
+  above the grid is named too), and `is.null(cfg$legacy)` in `.opal_setup_check_first_ages()` (without it an import saved before there was
+  `growth_first_age`, with another `min_age`, is refused).
+
+## Checked and right
+
+* **S1:** the case of the review is an error, a warning under the legacy preset, and the advice works. **No sound model is refused:**
+  the four bundled models as imports and the three configurations of the IO yellowfin article, on both engines, have no message on the
+  SD. From the stored inputs of the case studies the smallest SD is above 0 in epo-bet, io-yft, npo-swo and swpo-alb; only blue shark is
+  below, and as an import it gets the warning. wcpo-bet has no stored inputs here; its bundled model was run.
+* **S2:** the message comes for an import edited from 1 to 0 (both engines), imported with 0 or 3, and stored without the setting; not
+  for an import with one step, one edited from 0 to 1, or models of one's own. `min_age` -1, text, or no row are errors.
+* **S3:** draft, NEWS and CONFIG-SPEC say what the code does, but for F1: "gives the lines that correct the reference ages" needs "once".
+* **S4:** the mistake is noticed now.
+* **D2:** no message for a fit into its own configuration: annual, quarterly and monthly, both engines, cessation, and the
+  Opakapaka import. It comes for shifted ages and from the old to the corrected Opakapaka, with the right ages.
+* **D3:** `parameter_values()` is the only verb that writes `init` of fecundity. Restored values equal the weight at age (ratio 1), under
+  a spawning potential nothing breaks, and imports and other parameters refuse `NA`.
+* **The three changed tests keep their claim.** `test-spec-298-tables.R` reads the engine inputs without setup, since setup refuses first
+  ages like 5/12. `test-spec-299-m-grid.R` (f) keeps the grid of (a) and shows that only the SD stops the old CVs. `test-engine-inputs.R`
+  keeps the numbers and expects the stop for one of its CVs.
+* **Run at e78e57ae, 0 failures:** these three, `test-opal-setup-catalogue.R` and `test-opal-legacy.R`.
+* **Merges:** still no conflict with a2588be9, 36caeebe and ec643924; the merged code was not run again.
+* **Mistakes on purpose:** 12 new ones, run against the two new test files; 10 noticed, the other two are the last nit.
+* **Not run:** the whole suite, extended tests, `R CMD check`.

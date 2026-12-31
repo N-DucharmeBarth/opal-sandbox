@@ -16,3 +16,7 @@ Nothing blocking. The numbers agree with Stock Synthesis (Opakapaka 6.0 cm and 1
 ## D1, measured by the worker (2026-12-31)
 
 Bundled models, `io-yft`, `epo-bet`, `swpo-alb`, `wcpo-bet`: no change. Swordfish O2b: B0 and depletion change by less than 0.002%. Blue shark O2 (CV 0.278 and 0.101, 5 classes outside): B0 -0.15%, depletion the same. Asked the project lead: hold the CV outside the reference ages under the default preset (recommended), legacy preset as it is.
+
+## Check of the fixes at e78e57ae (2026-12-31)
+
+All done; F1 (advice that must be followed once only) and F2 (mean length of 0 or below named first): fix, with the one-line nits. Then the answer on the CV of length, whole suite, Gemini.

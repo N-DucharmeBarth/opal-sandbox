@@ -1,0 +1,4 @@
+v<-commandArgs(TRUE)[1]; .libPaths(c(paste0("cap/",v,"/lib"),.libPaths())); suppressMessages(library(opal)); options(digits=15); Sys.setenv(OPAL_BENCHMARK_ROOT="/home/user/opal"); source("/home/user/opal/tests/testthat/helper-benchmark.R")
+o<-suppressWarnings(suppressMessages(opal_rtmb(benchmark_walk_object("opaka_random_walk"))))
+for(at in c("base","nocap")){p<-readRDS(paste0("cv-",at,"/fit-event_walk.rds"))$fit$opt$par; o$fn(p); o$fn(p); for(r in 1:2){x<-sapply(1:12,function(k) as.numeric(o$fn(p+(k-6)*1e-9*sin(seq_along(p))))); cat("engine",v,"at the end of",at,"value",sprintf("%.14g",as.numeric(o$fn(p))),"scatter sd",signif(sd(x),3),"max gr",signif(max(abs(o$gr(p))),4),"\n")}}
+o$fn(o$par); r<-opal_report(benchmark_walk_object("opaka_random_walk")); cat("start: largest rate",max(r$largest_harvest_rate),"min cap",min(r$cap),"\n")

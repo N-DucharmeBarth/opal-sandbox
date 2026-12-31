@@ -1,0 +1,5 @@
+v<-commandArgs(TRUE)[1]; .libPaths(c(if(v=="old") "lib" else paste0("cap/",v,"/lib"),.libPaths())); suppressMessages(library(opal)); Sys.setenv(OPAL_BENCHMARK_ROOT="/home/user/opal"); source("/home/user/opal/tests/testthat/helper-benchmark.R"); q<-function(x) suppressMessages(suppressWarnings(x))
+if(v=="old"){i<-benchmark_inputs("opaka"); x<-q(opal_obj(q(opal_setup(q(opal_from_legacy(i$data,list(first_year=1949,dt=1),i$parameters,i$map,random="rdev_y"))))))} else x<-benchmark_walk_object("opaka_random_walk")
+n<-names(x$bounds$lower); base<-NULL
+for(s in 1:6){o<-q(opal_rtmb(x,fresh=TRUE)); g<-sub("\\[.*","",names(o$par)); g[g=="rdev_y"]<-"rdev_est"; set.seed(s); by<-order(g); j<-numeric(length(g)); j[by]<-runif(length(g),-.1,.1)
+p<-pmin(pmax(o$par+j,x$bounds$lower),x$bounds$upper); for(k in 1:2){t<-system.time(r<-q(nlminb(p,o$fn,o$gr,lower=x$bounds$lower,upper=x$bounds$upper,control=list(eval.max=1e4,iter.max=1e4))))[[3]]; cat("START",v,s,"pass",k,sprintf("%.10f",r$objective),r$message,r$evaluations,round(t,1),"\n"); p<-r$par}}

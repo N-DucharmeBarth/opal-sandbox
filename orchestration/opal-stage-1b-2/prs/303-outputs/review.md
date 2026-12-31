@@ -148,3 +148,37 @@ The two halves of the objective (`.opal_objective_for_reports()`) look odd but a
 `R CMD check`, extended tests, the worker's times and file sizes on `io_yft` and `opal_baseline`, `wcpo_bet` and
 `opal_baseline` with outputs, several partitions by a calculation of my own (I read the test, whose reference is
 plain R), a merge with `304-length-grid-tails` and `tmp-301-names`, MCMC (still closed on this engine).
+
+## Check of the fixes (d2559143, one commit on 3e5097aa), 2026-12-31
+
+**All fixed: S1 to S5, N1 to N5, D1. Nothing blocking or to fix is left; 2 new nits.**
+
+| Point | Tried | Result |
+|---|---|---|
+| S1 | `numbers` and `spawning_biomass` in total and by partition in one table; one of these rows twice | runs; the double row is refused and the message names `by_partition` |
+| S2 | Hessian times 4 in a saved file | made again, standard errors right |
+| S2, older files | saved by `dev` and by 3e5097aa (small, random, Opakapaka) | read; Hessian made again once, then current; the check stays valid |
+| S2, no needless work | after a fit, after `opal_check()`, after new metadata, saved and read, read in a new R session | current each time |
+| S3 | the advice with the table changed by hand | works |
+| S3, one step beside | also a row less in `likelihood`, `parameters` or `version_map`; changed `engine_inputs`; changed estimates | each still stops |
+| S4 | draft, help, CONFIG-SPEC 5.11 | the route is gone; the message for the 0.2.0 engine keeps it, rightly |
+| S5 | the three breaks again | all noticed |
+| N1, N2, N4 | texts read against the code | right |
+| N3 | Hessian that fails, in `opal_update()` and in `opal_fit()` | 47 values, NA, one message |
+| N5 | default rows in reverse order, and as a tibble in another order | not calculated at a fit |
+| D1 | `max_distance` 0.01, 1, Inf, NA at a distance of 0.75 | error, matrix, matrix, error; a bound stops it with Inf too (their test) |
+
+**Breaks.** 11, each a fix taken out or weakened: all noticed.
+
+**Tests.** The 19 files that name `outputs` or the structure check (without `test-engine-records.R` and
+`test-spec-300-likelihoods.R`): 10,747 checks, no failure. Only the two new files changed their count, by 8 and
+22. That fits the 52,672 of the notes (52,642 + 30); I did not run the whole suite again, nor `R CMD check`.
+
+**Nothing else changed.** The commit touches the checks, the record, the texts and the tests, no file of the engine.
+Draft and NEWS are true.
+
+New nits:
+
+* **N7.** The default table without its row `numbers`, which is not reported, still counts as another table, so
+  every fit calculates the four default series. Comparing the reported rows only would cover this and the order.
+* **N8.** R62 and `covariance_invalid` do not mention `max_distance`; the notes list it as a new decision.

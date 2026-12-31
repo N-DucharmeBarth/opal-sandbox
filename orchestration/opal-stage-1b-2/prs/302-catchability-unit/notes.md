@@ -26,7 +26,8 @@ fork as `tmp-302-catchability-unit`, head @@HEAD@@. The prior: `study/README.md`
 6. `init_from()` converts at the estimates of the fit, also a shared q, at the mean (the design said an error: it is only a
    start); a bare list is refused under `"uncentred"`.
 7. The default preset gets `"uncentred"` with the new engine as the default (`.opal_preset_catchability_unit`).
-8. SD 5: the study supports it.
+
+Decided by the project lead on 2026-12-31, after the study: SD 5 for the default prior is final.
 
 ## Points of the brief
 

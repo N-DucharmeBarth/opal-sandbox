@@ -32,9 +32,10 @@ With one estimated q for each index, the two give the same fit apart from the pr
 2. The start uses the unfished stock, and is a number in the table (ENGINE-SPEC R38, CONFIG-SPEC 5.12); the upper bound is 1000 times the start.
 3. The default preset gets `"uncentred"` together with the new engine as the default engine, as `length_grid_tails`. It is one word (`.opal_preset_catchability_unit`).
 4. A fixed q is refused, and a shared one converted with a message.
-5. SD 5 for the default prior is final (decided 2026-12-22, subject to this test).
 
 This pull request changes no vignette. The later change of default moves the article `io-yft-new-interface`, which also explains the centred q in its text.
+
+Decided on 2026-12-31: the default prior on the uncentred q keeps its SD of 5.
 
 ### NEWS entry
 

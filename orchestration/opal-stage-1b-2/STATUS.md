@@ -263,3 +263,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 B3 opened as opal pull 438 (head e17dec35); monitor watches it.
 * 2026-12-31 (UTC): **DECISION (user): the bias adjustment follows a weight on the deviations; no extra option** (`prs/361-shared-deviations/decisions.md`).
 * 2026-12-31 (UTC): rename to rdev_est built: a8839b36 on `tmp-301-rdev-est` (53,402 checks, 0 failures, results identical); review by the reviewer who had tried it, then Gemini.
+* 2026-12-31 (UTC): Gemini's review of #303 started by the user (d2559143).

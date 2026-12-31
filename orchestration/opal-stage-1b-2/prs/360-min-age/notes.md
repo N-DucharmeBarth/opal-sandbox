@@ -58,3 +58,24 @@ Branch `360-min-age` on `upstream/dev` 925b6f48, pushed as `tmp-360-min-age`: on
 **Verified** at 538fe5f5 (two commits, 88aada51 for #360 and 538fe5f5 for #435): whole suite 53,874 checks in 203 files, 0 failures, 42 skipped; extended tests of 16 files, 0 failures, 4 skipped (opal 0.2.1 itself is not installed here; its stored values agree); `R CMD check` without vignettes and tests: 2 notes that `dev` has too; `study/compare-inputs-with-dev.R`: 47 models, identical but for the unit of B0 (legacy preset) and the new row in Opakapaka's settings. Of the first commit alone, six test files were run. No article was rendered. No conflict with `tmp-303-outputs`, `tmp-301-rdev-est` or `tmp-301-starts-profile` (`git merge-tree`); the merged code was not tested.
 
 **Seen, not caused here:** two runs of the new engine on the same swordfish inputs differ in the last bits (outside the tape), so its output is compared with a tolerance.
+
+## D1 of the review: hold the CV of length at age outside `A1` and `A2` (measured, not built)
+
+Script `study/hold-cv-outside-ages.R`; `opal_model()` changed in a copy.
+
+| Model | Classes outside | CV at `A1`, `A2` | Effect |
+| --- | --- | --- | --- |
+| io_yft, opal_baseline, wcpo_bet, io-yft case study | none | 0.10, 0.10; 0.16, 0.11; 0.16, 0.11; 0.10, 0.10 | none |
+| Opakapaka as bundled (corrected: none) | 1 above | 0.085, 0.085 | none, the CVs are equal |
+| epo-bet, swpo-alb | none | form `"sd"` | none, that form holds the SD already |
+| npo-swo, O2b | 1 below | 0.1000, 0.0998 | SD 8.08 to 8.07; objective +0.09; after a refit B0 and depletion change by less than 0.002% |
+| npo-bsh, O2 | 1 below, 4 above | 0.278, 0.101 | SD of the oldest class 24.3 to 25.3 cm; objective +0.16 at the same parameters (depletion 0.7467 to 0.7468); after a refit from the same start objective +0.15, B0 -0.15% (466,101 to 465,379), depletion 0.697 in both |
+
+* **The stored blue shark fit O2 is not at its best optimum.** Started from the estimates of the changed model, the *unchanged* model ends 0.47 lower (1444.128 against 1444.596), with B0 466,101 instead of 545,880 (15% less) and depletion 0.697 instead of 0.747. A comparison from the stored fit alone would have put this down to the CV.
+* Blue shark's youngest class has a mean length of -4.0 cm on opal's curve and an SD of -1.23 (held: -1.10), so holding the CV does not mend that one: the mean length is the problem. Its import gets the new warning.
+
+## Review of 538fe5f5: what was done
+
+S1 to S4, D2, D3, N1 to N4, N6, N7 and the five cuts are in, as one commit on top. Not done: N5 (bounds of a fecundity without a value are not checked; nothing uses them). The import has no message of its own any more; `setup_growth_ages` at setup covers it, an edited import and a stored one. N1 is an error, not a message, for a `min_age` other than 0 or one step in a model of one's own.
+
+**Verified after the review**, at e78e57ae (one commit on 538fe5f5). Whole suite at 782c7664: 203 files, 0 failures and one error, in `test-spec-299-m-grid.R` (f), whose model has a negative SD at two ages and now stops for that. e78e57ae changes that test only, and the file passes (20 checks): together 53,931 checks, 42 skipped. Extended tests (16 files, 4 skipped), `R CMD check` (2 notes, as `dev`) and the comparison with `dev` as before: 47 small and 4 bundled models with identical inputs, except for the unit of B0 and Opakapaka's settings row and message. 15 more mistakes on purpose, all noticed.

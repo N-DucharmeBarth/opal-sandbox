@@ -293,3 +293,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #301 C2: check clean; e74f125d frozen for Gemini.
 * 2026-12-31 (UTC): #301 C3 (MCMC) built: 91f34d61 on `tmp-301-mcmc` (54,473 checks, 0 failures); two reviews started.
 * 2026-12-31 (UTC): #301 C3: review B in, nothing blocking; waiting for A.
+* 2026-12-31 (UTC): #360/#435: fixes at e78e57ae (53,931 checks, 0 failures); reviewer checks; Gemini after the user's answer on the CV of length.

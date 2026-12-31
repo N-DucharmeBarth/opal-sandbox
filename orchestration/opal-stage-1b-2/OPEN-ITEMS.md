@@ -131,3 +131,4 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * #361: `fit_sigma_r_estimated` (a penalised fit that estimates `sigma_r`) says nothing on the new engine: goes with the port of `opal_tune_sigma_r()`.
 * `opal_compare()`: the printed list of rules that differ should have `length_grid_tails` (found on the two merged branches of pulls 437 and 438): one entry in `.opal_rules_v6` (`"renormalise"`) and in the rules of the new engine, with a test. Goes with C1 of #301 after both are merged.
 * `_test-times.csv`, newest rows: opal pull 438's run 52913573961 (artifact 18310344897) and pull 437's run 52913167661 (18312590504); they replace the lists above.
+* #310, from Gemini's review of #303: the records of a walk over a part of the events leave earlier places NULL (`spawning_output`, `vulnerable`, `recruits`), where the matrices have NA. Settle when projections read them.

@@ -20,3 +20,10 @@ Choices made where the ruling left room, all *(proposed)*:
 | Grid 4 | Checked before the first scenario on the new engine only; on 0.2.0's a wrong argument is still the error of each row |
 
 New files of tests, to stay below 60 s each: `test-profile-points-v7.R`, `test-mcmc-laplace-v7.R`, `helper-profile-v7.R`.
+
+## The rename (4baf5353) merged
+
+One conflict, in a test. The migration of former names now covers a fixed list of elements, and that branch did not know `pinned`: a stored point kept `rdev_y` there and read as another model. Its engine names are renamed too, its labels not (`.opal_obj_migrate()`).
+
+**Verified at 7fedaf73:** whole suite 215 files, 55,104 passed, 0 failed, 42 skipped; extended tests of ten files 3,367 passed, 0 failed; `R CMD check` without vignettes and tests: the same 2 notes. Later commits only add a test and move two; those files were run again.
+**Mistakes on purpose on the last fixes:** 20, all noticed, one after an addition (the results of a profile show the bound that is held).

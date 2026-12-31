@@ -96,14 +96,23 @@ No vignette changes.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (@@CHECK@@)
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented (above)
 - [x] Roxygen documentation regenerated if signatures changed
 
 ## Tests
 
-@@TESTS@@
+The whole suite with `NOT_CRAN=true`: 215 files, 55,104 expectations passed, none failed, 42 tests skipped (extended tests, or no library of opal 0.2.1). After it one test was added and two were moved to another file, and these files were run again. The extended tests of ten files that this change can affect were run too (3,367 expectations, none failed). One of them compares the posterior of Opakapaka with that of 0.2.0's engine: same means and SDs within Monte Carlo error.
+
+New:
+
+* `test-profile-v7.R`, `test-profile-points-v7.R`: profiles, starts and their fits against 0.2.0's engine, also with shared, fixed and random deviations; stored points; names, units and bounds.
+* `test-grid-v7.R`: a grid against 0.2.0's engine, settings and phases, refused and failing scenarios, models without estimates, checkpoints and messages.
+* `test-mcmc-v7.R`, `test-mcmc-laplace-v7.R`, `test-mcmc-draws-v7.R`, `test-mcmc-grid-v7.R`, `test-mcmc-processes-v7.R`: the objective and bounds that the sampler gets, a posterior cut by a bound against an integration, the same first iterations as 0.2.0's engine, Laplace sampling, every draw of the check against the numeric pass, bias adjustment, summaries against the model by hand, chains in processes of their own.
+* The specification tests on profiles, starts, grids and MCMC (`test-spec-301-*.R`), with posteriors worked out by hand.
+
+Each file takes less than a minute, but those of the extended tests. Mistakes made on purpose: 69 for the profiles, 18 for the grid, 39 for MCMC and 20 for the last fixes. All are noticed, some only after additions to the tests.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

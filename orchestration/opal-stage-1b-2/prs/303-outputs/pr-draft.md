@@ -13,11 +13,11 @@ the configuration decides which quantities get a standard error:
 * `opal_derived(fit, "outputs")` gives the values and standard errors as a table by time and partition.
 
 `opal_fit()` calculates the table only when it is not the default one, so that default fits take no
-longer. For the default rows use `opal_update(fit, outputs = fit$config$outputs)` or, as before,
-`RTMB::sdreport(opal_rtmb(fit))`.
+longer. For the default rows use `opal_update(fit, outputs = fit$config$outputs)`.
 
 A fit now keeps the Hessian of its fixed effects (`x$fit$hessian`), with a mark that says whether
-standard errors can be taken from it, by the rule of #388, and a key of what it was made for. #310,
+standard errors can be taken from it, by the rule of #388, a hash of its content and a key of what it was
+made for; one that does not match is made again. #310,
 #314, #397 and #398 will read it.
 
 Still refused: `fishing_mortality_*` (stage 3), `vulnerable_biomass` of a fleet (it has no single
@@ -48,7 +48,8 @@ the number of iterations of an Opakapaka fit and of a small fit with random devi
   recruitment, numbers over a range of ages, and what an index sees, each also by partition.
   `opal_update(fit, outputs = )` adds quantities to a fitted model without fitting it again, and
   `opal_derived(fit, "outputs")` gives the values and standard errors by time. No standard error is
-  given where it would not be valid, and a message says why (#303).
+  given for a fit whose standard errors would not be valid, and a message says why; nor for a value
+  that is 0 or that no estimate moves (#303).
 
 ## What could go wrong
 

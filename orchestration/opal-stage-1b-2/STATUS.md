@@ -259,3 +259,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #303 after the review: d2559143 (52,672 checks, 0 failures), reviewer checks the fixes; Gemini prompt written for that head.
 * 2026-12-31 (UTC): #303: fixes checked, clean; d2559143 frozen for Gemini, command given to the user.
 * 2026-12-31 (UTC): #361 study finished; report read by me. Waits for the user's decision on weights and for the rename.
+* 2026-12-31 (UTC): #304 opened as opal pull 437 (head 3d7396dc); monitor asked. 301-names not opened yet.

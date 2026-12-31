@@ -1,0 +1,14 @@
+# #411: notes
+
+Branch `411-memory-setting` (fork: `tmp-411-memory-setting`) eaeaf5bf, on f45de1b1 with dev 0e9e676f.
+
+* **Place of the setting:** an R option. `control` is replaced as a whole by `opal_fit(control = )`, goes to `nlminb()` and is in the key of the
+  grid's checkpoints; `makeadfun_args` is part of the identity.
+* **Value for chains:** taken when the functions for the sampler are made and carried with them; tested in a process of its own.
+* **Key of the runtimes kept in the session:** has the option when it is off and there are random effects. A start is then checked once more.
+* **Limit of the message** *(proposed)*: 8 GB for a fit = 3 x 250 bytes x operations x random effects. The operations are counted on the
+  objective's tape (0.05 s on IO yellowfin), 5% more than the operation stack that the measurements used.
+* **0.2.0's engine:** only the text and class of the error when the Hessian cannot be taped (decided 2026-12-31). When the system ends R there is no
+  message. Tried in a real shortage, IO yellowfin with 256 random deviations and 5 GB: both engines give their text.
+* **Checks:** whole suite 216 files, 55,202 checks, 0 failures, 42 skipped; `R CMD check` without vignettes and tests, 0 errors, 0 warnings, 2
+  known notes. 18 mistakes on purpose, all noticed. Extended tests not run. `test-save-memory.R` takes 17 s.

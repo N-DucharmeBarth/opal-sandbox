@@ -27,7 +27,7 @@ options(opal.save_memory = FALSE)   # default TRUE
 
 Go under `# opal 0.2.9002 (development version)`:
 
-> - `options(opal.save_memory = FALSE)` makes gradients of models with random effects two to three times as fast on the new engine (`opal_setup(engine = "event_walk")`) and takes far more memory. The default saves memory, as before (#411).
+> - `options(opal.save_memory = FALSE)` makes gradients of models with random effects 1.5 to 3 times as fast on the new engine (`opal_setup(engine = "event_walk")`) and takes far more memory. The default saves memory, as before (#411).
 > - When a model with random effects needs more memory than there is, the error says which setting saves most of it (#411).
 
 ## Numerical impact

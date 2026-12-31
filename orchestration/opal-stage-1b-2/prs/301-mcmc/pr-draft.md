@@ -1,0 +1,67 @@
+# MCMC on the new engine (last step of part C of #301; closes #410)
+
+## What this changes
+
+`opal_mcmc()`, `opal_attach_mcmc()`, `opal_check(scope = "mcmc")`, `opal_posterior()`, `opal_grid_mcmc()` and `opal_grid_draws()` work for a model set up with `opal_setup(cfg, engine = "event_walk")`. The default stays `engine = "0.2.0"`.
+
+```r
+x <- opal_mcmc(fit, seed = 42, chains = 4, cores = 4)
+x$validation$mcmc$metrics$parameters   # with the names of opal_estimates()
+opal_derived(opal_posterior(x), "posterior")$reports
+```
+
+**On the new engine**
+
+* The sampler gets the joint density of the model, with the bounds of the fixed effects and none for random deviations, as before.
+* The draws keep the bias adjustment they were sampled with, and are evaluated with it. #361 needs that.
+* Draws that opal stored for another model are refused. A plain matrix has only names, so there opal cannot tell.
+* The check evaluates every draw on one tape of the population model: 12 ms a draw on IO yellowfin instead of 180.
+* Parallel chains run the installed opal. If another one is loaded, as after `devtools::load_all()`, an error says so before anything is sampled.
+* `opal_posterior()` takes the names of `opal_report()` and gives the step and year of each value.
+
+**On both engines**
+
+* `opal_mcmc(x, laplace = TRUE, metric = "unit")`, the call in the help, kept no draws. It does now, without optimising first. The other metrics optimise first, because they need the covariance.
+* No warning about weights (lambdas) for a prior on something that is not estimated (#410).
+* TMB's settings are as before after sampling.
+
+**Memory (#411).** On the new engine the processes of Laplace chains use TMB's compression of the Hessian: 0.5 GB each on Opakapaka instead of 1.9. The engine of 0.2.0 is not changed: with the option its results differ in the last digits (at most 8e-15).
+
+`dev/CONFIG-SPEC.md` has the five new messages and `dev/ENGINE-SPEC.md` the record of the draws, marked *(proposed)*.
+
+### NEWS entries
+
+Go under `# opal 0.2.9002 (development version)`:
+
+> - MCMC works on models of the new engine (`opal_setup(engine = "event_walk")`): `opal_mcmc()`, `opal_attach_mcmc()`, `opal_check(scope = "mcmc")`, `opal_posterior()`, `opal_grid_mcmc()` and `opal_grid_draws()`. Tables of draws also have the names of `opal_estimates()` (#301).
+> - `opal_mcmc(laplace = TRUE, metric = "unit")` keeps its draws. Before, it always failed with SparseNUTS 1.0.2 (#301).
+> - `opal_mcmc()` no longer warns about weights (lambdas) when only the prior of a parameter that is not estimated has one, such as the dispersion of a fleet without compositions (#410).
+
+## Numerical impact
+
+- [x] No change to model output
+- [ ] Changes model output (described above)
+
+## What could go wrong
+
+* The check reads each draw from a tape. A draw that fails there is judged again in plain numbers, so a posterior with many failing draws is checked slowly.
+* With bounds the chains still start away from the fit and need a long warm-up (#406, not part of this).
+* `opal_posterior()` now has `quantities = NULL`. On 0.2.0's engine that means the same three quantities as before.
+* An interrupted `opal_grid_mcmc()` loses its draws. The help says so.
+
+No vignette changes.
+
+## Checklist
+
+- [x] `devtools::check()` passes locally (@@CHECK@@)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
+- [x] Backward compatibility considered, and any breaking change documented (above)
+- [x] Roxygen documentation regenerated if signatures changed
+
+## Tests
+
+@@TESTS@@
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2HpcoiHBws3qZUnSRk

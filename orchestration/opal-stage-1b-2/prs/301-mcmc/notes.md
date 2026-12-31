@@ -47,3 +47,46 @@ optimises again from the start of the object. Tried on 0.2.0's engine through `o
 * A point of a profile holds elements through `x$map`, so the tape for the joint density has to take that map (review B, D3); test it.
 * The two on grids: `opal_grid_mcmc()`, `opal_grid_draws()`; the example of a refused function in the tests of the gate is `plot_cpue()`.
 * Run trials outside this repository's root: a chain's process reads the `.Rprofile` of the working folder.
+
+# Part C3: what was built (worker of C3, 2026-12-31)
+
+Branch `tmp-301-mcmc`, from 4802247b. Everything here is *(proposed)* unless a decision is named.
+
+## Where things are
+
+| File | Content |
+|---|---|
+| `R/opal-mcmc.R` | `opal_mcmc()`, `opal_attach_mcmc()`; `.opal_sampler_args()` (defaults), `.opal_laplace_run()` (what SparseNUTS gets with `laplace = TRUE`), `.opal_compressed()` (#411), `.opal_check_installed()`; for draws on the new engine: `.opal_draw_inputs()`, `.opal_draw_layout()`, `.opal_draw_parameters()`, `.opal_taped_walk()`, `.opal_draw_labels()`, `.opal_check_draws_owner()` |
+| `R/opal-validation.R` | `.opal_posterior_context()` gives `report()` and `diagnose()` of a draw for both engines; `.opal_check_draws()` |
+| `R/lambdas.R` | `.opal_warn_tempered()` for both engines (#410) |
+| `R/engine-walk.R` | `.opal_walk_history()` also works on the tape. No value changes |
+
+## Measured
+
+| | |
+|---|---|
+| Check of one draw, `io_yft` | 12 ms; in plain numbers 180 ms. The tape takes 1.3 s to make |
+| Largest process of 2 Laplace chains, Opakapaka | 517 MB (1,865 MB without the option, worker's trial); 6 + 6 iterations at tree depth 3 took 121 s in all |
+| `TMB::config()` read, set and put back | 0.09 ms |
+| 0.2.0's engine with the option, Opakapaka, objective and gradient at 4 points | 170 of 212 numbers differ in the last digits, at most 8e-15 relative; build 1.4 s instead of 10.3 s |
+
+**So today's engine does not get the option:** the brief asks for the same numbers to the last bit. The project lead decides.
+
+## Why not as in the trial (#411)
+
+The trial set the option inside the taped function. RTMB runs that function at each `report()` and `simulate()` too, and would leave the option on in the user's session. Here it is set and put back around each value and gradient, also after an error.
+
+## `laplace = TRUE, metric = "unit"`
+
+SparseNUTS gets the marginal objective as a model without random effects. For such a model its metrics "unit" and "stan" are one: the same functions, and Stan adapts the same diagonal metric. "stan" asks for no optimisation and no standard errors. Its own optimisation (`skip_optimization = FALSE`) uses `nlminb()` without the bounds, so with bounds it can end outside them.
+The draws have no recruitment deviations, as on 0.2.0's engine. The biological part of the check then fails and `opal_posterior()` stops; the help says so.
+
+## The starts of the chains (#406), not touched
+
+With finite bounds StanEstimators reads the starts on the logit scale. Opakapaka: the fit has log B0 = 8.4 to 9.0, the chain begins at 21.99, and 54 of 120 short iterations reached tree depth 10. A way out without a change in those packages, not tried: opal gives the sampler the objective on the unbounded scale, with the Jacobian, and transforms the draws back.
+
+## Found on the way
+
+* SparseNUTS leaves TMB's trace settings changed. `opal_mcmc()` puts them back, on both engines.
+* 0.2.0's engine: a vector in which some elements have a prior and an *estimated* one has none still gives the warning of #410. In the data list that looks like a weight of 0 set by the user. The new engine tells them apart.
+* `opal_grid_mcmc()` has no checkpoints; the help says what an interrupted run loses.

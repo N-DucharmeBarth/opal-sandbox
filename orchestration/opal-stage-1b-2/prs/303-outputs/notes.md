@@ -73,6 +73,6 @@ all six quantities (1,542 values); `opal_baseline` 5.5, 8.9 and 11.2 s (1,614 va
 
 ## New decisions *(proposed)*
 
-R5, R6, R25, R44, R45 and R62 (new) in ENGINE-SPEC; 5.11 and ten messages in CONFIG-SPEC: columns of the results;
+R5, R6, R25, R44, R45 and R62 (new) in ENGINE-SPEC; 5.11 and nine messages in CONFIG-SPEC: columns of the results;
 when `opal_fit()` calculates them; depletion by partition; NA for a value that is 0 or that nothing
 moves; ages only for `numbers`; `vulnerable_biomass` in the unit of the index; a message above 1000 values.

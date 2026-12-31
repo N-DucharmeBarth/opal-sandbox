@@ -135,3 +135,5 @@ Merged: 36caeebe (was in already), e74f125d, a2588be9. Conflicts in the gate, `o
 * Tests of #303 and of the grid that used `rdev_y`, or an `outputs_id` changed by hand, are adapted: the grid test now has a real other table.
 
 **Starts, #406, from review A:** starts given on the sampler's scale (`qlogis((x - l) / (u - l))`, `log(x - l)`, `log(u - x)`) put Opakapaka's chain at log B0 = 8.41 instead of 21.995. Review B: chains are back within 150 warm-up iterations and the posterior is the same; the repair would rest on how StanEstimators 0.4.0 reads starts.
+
+**Verified at fe397bf9:** whole suite 212 files, 54,874 passed, 0 failed, 42 skipped; extended tests of nine files (the eight above and `test-mcmc-v7.R`) 2,434 passed, 0 failed; `R CMD check` without vignettes and tests: the same 2 notes; 11 further mistakes on purpose, all noticed, among them review A's five.

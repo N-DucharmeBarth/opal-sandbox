@@ -150,6 +150,21 @@ the missing rows and the messages are new; the simplifications of N1 do not make
 
 Not covered: bins of the same model in cm and in mm count as other bins (`delta` is NA), since nothing is converted.
 
+## Check of efc3bc4b (review.md and triage.md, 2026-12-31)
+
+| Point | What was done |
+|---|---|
+| G1 | Each sample has its rule, `tails`: "accumulate", "truncate" or "weight_bins" (accumulated within the weight bins of the legacy preset, which leave out heavier fish). `truncated` is no longer a difference by itself: another rule is one only where one of the two models has fish that it leaves out. Tests with other length grids and another length-weight, both directions, both presets, and both engines for the legacy one |
+| G2 | The message gives the calls of `setting()` for the units of the fit, and says that the values of `cfg` have to be in these units. A test runs the calls |
+| B0 | Left out and named where only one of the fits has a unit for it |
+| Cuts 2 to 5 | Done. For 2 the message speaks of "the objective" in all cases. Cut 3 is a `match()` on both tables |
+| Draft | Estimates in other units |
+
+`R/` grew by 38 lines (78 added, 40 removed): the rule of a sample needs 25 of them, because the engine's inputs do not say
+whether a weight sample is on the model's own weight bins. One case is not told apart: legacy preset, a size range, and
+sample bins that are a part of the model's weight bins.
+10 more mistakes on purpose, all noticed.
+
 ## Mistakes made on purpose
 
 After Gemini's review: 34 in the new code. 31 were noticed at first, three after additions to the tests (whole fish in the

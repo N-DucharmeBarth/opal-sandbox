@@ -6,7 +6,7 @@ The benchmarks measured the engine of opal 0.2.0 only. Now 17 cases run the new 
 
 * **`<model>_walk_<operation>`** is the case `<model>_<operation>` on the new engine. The models are Opakapaka, IO yellowfin and the bundled bigeye.
 * **`opaka_random_walk_*`** is Opakapaka with random recruitment deviations. No benchmark had random effects before. It guards the size of the tape and the memory, which is where such a model gets into trouble, and the time of its Hessian and gradient. A slower search for the random effects would hardly show, since each call starts next to the best ones.
-* **On pull requests** three of them are timed: the gradients of Opakapaka, of IO yellowfin and with random deviations. The measuring step takes 13 to 22 minutes instead of 10 to 15; the whole job about TIMEPCT longer.
+* **On pull requests** three of them are timed: the gradients of Opakapaka, of IO yellowfin and with random deviations. The measuring step takes 13 to 22 minutes instead of 10 to 15; the whole job 20 to 32% longer.
 * **Left out there:** the objectives (a gradient contains its objective), the set-up of the new engine (the present set-up cases make its inputs too), builds, bigeye and fits. They run weekly, and the memory job has them all.
 * **The daily instruction counts** have the objective and gradient of the new engine for Opakapaka and IO yellowfin.
 * A base version without the new engine skips these cases, and the summary says so.
@@ -32,7 +32,7 @@ None: nothing changes for users.
 
 * The build of a model is still not timed on pull requests. IO yellowfin's on the new engine passed all six runs, but its interval reached 0.88 to 1.10.
 * The memory of a new case can differ between GitHub's machines by about 10%, as for the present ones; the limit against the baseline is 20%.
-* **`opaka_setup` has a new baseline row.** Set-up of Opakapaka allocated ALLOCPCT more than its row from ca85ff29 allowed for, with a limit of 10%. It grew in small steps with checks that were wanted, and its time has not grown (0.24 s then, 0.23 s now):
+* **`opaka_setup` has a new baseline row.** Set-up of Opakapaka allocated 9.5% more than its row from ca85ff29, and the limit is 10%. It grew in small steps with checks that were wanted, and its time has not grown (0.24 s then, 0.23 s now):
 
   | after pull request | against the old row |
   |---|---|

@@ -10,6 +10,7 @@ Three things should be fixed: one failure that is older than this branch, one se
 
 ### Should fix
 
+*(Corrected at the check of the fixes, F1: this holds for B0, not for every parameter.)*
 **A1. With a bound on one side only, sampling fails, and the message does not say why (both engines, older than this branch; #406).**
 `parameter_values(cfg, "B0", lower = 4500, upper = Inf)`, or no lower bound, then `opal_mcmc(x)`:
 "MCMC failed; previous results retained: Failed to run chains in serial. Investigate model correctness outside of this function."
@@ -113,3 +114,38 @@ Unbroken code passes; the test with chains in processes of their own ran.
 ## Not checked
 
 `io_yft` sampled or timed; a long posterior of Opakapaka; memory (#411); more than two processes; the whole suite and the extended tests; draws stored by another version of opal; Windows.
+
+# Check of the fixes, fe397bf9
+
+**One fix has to change (F1). All the rest is right.**
+
+**F1, should fix: `mcmc_one_bound` refuses models that sampled correctly before, on both engines.** The mistake began with my A1: I had tried B0 only and wrote that sampling fails with a bound on one side.
+It fails where the misread start is impossible (log B0 of 7 becomes `lower + exp(7)`). With a parameter near 0 the start is only shifted, and the chain works.
+Seven parameters, legacy preset, one chain of 50 + 20:
+
+| One bound missing | 91f34d61, both engines | fe397bf9, both engines |
+|---|---|---|
+| B0, no upper bound | fails | refused |
+| catchability, no upper or no lower bound | samples | refused |
+| recruitment deviations, no upper or no lower bound | samples | refused |
+
+And the draws were right: log q with a lower bound only, 0.2.0's engine at 4802247b, standardised quantiles 5, 50, 95%: -0.208, 0.512, 1.859 against -0.220, 0.499, 1.868 exactly (error of the mean 0.022).
+At fe397bf9 the same call stops. So the rule "same draws for every call that worked before" is broken here.
+*Proposed:* do not refuse. Let it run, and when the sampler fails and some parameter has one bound, put this advice into the warning "MCMC failed", with the names. The help then says "can fail to start".
+By reading, not tried: the error also ends `opal_grid_mcmc()`, which catches `mcmc_nothing_estimated` only, so the draws of the members before it are lost. A failure inside the sampler is a warning and the grid goes on.
+
+| Asked | Result |
+|---|---|
+| A2 | Refused before sampling with a clear text, both engines; without bounds and with `skip_optimization = FALSE` "dense" gives the draws of `dev` |
+| A3 | My five breaks are all noticed now |
+| A4 | "1 of 60 draws fail ...; the first is draw 7: ...", also with 60 of 60, both engines. Laplace draws: "not checked", with the convergence table |
+| A5 | Draws of the new engine are refused by 0.2.0's; its own still go between its objects; the help names `opal_as_tmbfit()` |
+| Density | Seven kinds of model, 6 points each: value, gradient and bounds identical to the last bit to 91f34d61. Draws too: joint and Laplace, in one process and in two, and also when the table `outputs` asks for numbers and recruitment |
+| `opal_posterior()`, small model with random deviations and b = 1, 0.5, 0, 1, 0.7 | All seven quantities against the walk by hand in plain R, draws 5, 2, 6 in that order: means, SDs and quantiles to 2e-16. Draw 4 of two chains of three is chain 2, iteration 1. The hand-written walk has no recruits after the last step: that row was not compared |
+| By partition (4 partitions, two biologies) | Spawning output, unfished output and both depletions, static against the equilibrium of the same partition, from the numbers at age of a single draw: 1e-13. Parts add to the total; numbers of ages 2 to 4 and recruitment too |
+| Columns and times | Those of R44, summary in place of value and se. Quarterly: 2001.00 to 2003.00, nine values for eight steps |
+| Other table after sampling | `opal_update(y, outputs = )` keeps the draws unchanged |
+| Counts and seeds | `seed = 1e5` equals `100000L` and not `1`; 42 as before; `num_samples = 1e5` with `thin = 100` stores 1,000; 0, 1.5, -1 and "10" are refused by name, both engines |
+| 0.2.0's engine | The 13 calls again, against 4802247b: every one that worked there gives identical draws, check and summary. None of the 13 has a bound on one side only: see F1 |
+
+Not checked: S1 (a chain process that dies), the grid, `opal_multistart()` and standard errors of #303, the whole suite, `io_yft`, `vulnerable_biomass` by partition.

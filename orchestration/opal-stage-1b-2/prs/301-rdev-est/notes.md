@@ -50,3 +50,18 @@ changed nothing, so that code went.
 10 files, 3,101 passed, 0 failed or skipped (`test-names-models-v7.R`, `test-engine-equality.R` and
 `test-engine-objective.R` among them); reference 0.2.1, 336 passed; `R CMD check` 0 errors, 0 warnings, the 2 known notes.
 The default engine's results and messages are identical to c8b95748, as for B3. A fit stored with c8b95748 reads and works.
+
+# After the review of a8839b36 (triage.md, 2026-12-31)
+
+* `opal_from_legacy()` stops at a name in `random` that is no vector of 0.2.0; for `rdev_est` it names `rdev_y`. A vector
+  of 0.2.0 that the model does not have is still no error.
+* An object of the new engine with a former name, from `readRDS()`, stops wherever its runtime or its names are needed, and
+  the message gives `opal_save()` and `opal_read()` in place of a new fit (class `opal_engine_inputs_changed`, as before).
+  Estimates and start values used to work on such an object; now it is the same answer everywhere.
+* Cut: the hint in errors of arguments that are refused anyway, `.opal_stored_names()`, and the second of the two helpers
+  (`.opal_vector_name(name, engine)` is both). `R/` is now +72 lines against e17dec35.
+* The parts above on calls (4), on `readRDS()` and on the two helpers (1) are replaced by this. 4 more mistakes on purpose, all noticed.
+
+**Checks on ec643924:** whole suite 201 files, 53,411 passed, 0 failed, 44 skipped; extended 10 files, 3,101 passed, and
+reference 336 passed, 0 failed or skipped; `R CMD check` 0 errors, 0 warnings, the 2 known notes. Default engine identical to
+c8b95748, new engine to e17dec35 (the six models and three fits above, made again); the three fits saved by e17dec35 read and work.

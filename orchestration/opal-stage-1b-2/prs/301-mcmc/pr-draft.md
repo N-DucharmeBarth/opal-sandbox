@@ -27,6 +27,7 @@ opal_derived(opal_posterior(x), "posterior")$reports
 * When the process of a chain fails, a warning says so, names the known causes and advises `cores = 1`.
 * `num_samples = 1e5` and `seed = 1e5` work. The first failed after sampling, and the second was read as 1.
 * A failed check says how many draws fail and why. Draws without random effects (`laplace = TRUE`) are checked for convergence only, and the text says so.
+* Sampling keeps what was made from the fit: a stored profile and, on the new engine, the reported quantities. Before, it dropped them. A posterior summary of older draws still goes.
 * TMB's settings are as before after sampling.
 
 **With the reported quantities of #303:** `opal_multistart()` calculates them for the fit that it returns, not for every start.
@@ -41,6 +42,7 @@ Go under `# opal 0.2.9002 (development version)`:
 
 > - MCMC works on models of the new engine (`opal_setup(engine = "event_walk")`): `opal_mcmc()`, `opal_attach_mcmc()`, `opal_check(scope = "mcmc")`, `opal_posterior()`, `opal_grid_mcmc()` and `opal_grid_draws()`. Tables of draws also have the names of `opal_estimates()`, and `opal_posterior()` summarises the rows of the table `outputs` (#301).
 > - `opal_mcmc(laplace = TRUE, metric = "unit")` keeps its draws. Before, it always failed with SparseNUTS 1.0.2 (#301).
+> - `opal_mcmc()` and `opal_attach_mcmc()` keep the stored analyses of the fit, such as a profile, which they dropped before (#301).
 > - `opal_mcmc()` reads `seed = 1e5` and `num_samples = 1e5` as written. The seed was read as 1, without a message, so the draws of such a seed change; the number of samples made it fail (#301).
 > - `opal_mcmc()` no longer warns about weights (lambdas) when only the prior of a parameter that is not estimated has one, such as the dispersion of a fleet without compositions (#410).
 

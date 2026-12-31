@@ -1,0 +1,57 @@
+# #302, `catchability_unit`: notes of the worker
+
+Base: `upstream/dev` 925b6f48 with `301-rdev-est` 4baf5353 of the fork. Branch `302-catchability-unit`, pushed to the
+fork as `tmp-302-catchability-unit`, head @@HEAD@@. The prior: `study/README.md`.
+
+## How it is built
+
+`R/config-catchability.R` has the unit, the start, the conversion, the messages and the migration.
+* One calculation of the centre, `.opal_catchability_centres()`, from the engine's own prediction of the index, for the
+  start, the conversion, `opal_catchability()` and `init_from()`.
+* The unfished stock is the walk itself without catch, initial fishing and deviations: no second set of rules.
+* The engine reads `options$catchability_unit`, as before; a missing or unknown one stops.
+
+## *(proposed)*, for the project lead
+
+1. **A configuration of format 2 always becomes `"centred"`**, with a message, also under the default preset and after the
+   change of default. The issue and R41 would have converted those of the default preset at their starting values, and so
+   moved their results through the prior.
+2. The default start is a number in the table, over the unfished stock. Not NA and calculated at setup, as the default
+   fecundity of #435: the bounds and the prior go with the start, so a refit after `init_from()` would be another model.
+3. Upper bound of a default row 1000 times the start (10 for the centred unit).
+4. `setting()`: a default start becomes that of the other unit; any other value is converted at the starting
+   values; a fixed one is refused; a shared one is converted at the mean over its rows, with a message; it stops where
+   the catches leave less than 1% of the stock.
+5. `setup_catchability_start` at more than 10 times beyond the level, or bounds that leave it out.
+6. `init_from()` converts at the estimates of the fit, also a shared q, at the mean (the design said an error: it is only a
+   start); a bare list is refused under `"uncentred"`.
+7. The default preset gets `"uncentred"` with the new engine as the default (`.opal_preset_catchability_unit`).
+8. SD 5: the study supports it.
+
+## Points of the brief
+
+* A default configuration changed to `"uncentred"` does not have the same objective at the start: its q is a new start. A value
+  that a user or a fit gave does, to 1e-12.
+* The 0.2.0 engine refuses `"uncentred"` through `setup_new_engine_only`, as `length_grid_tails`.
+* There and back gives default starts and typed numbers (to 14 digits) exactly; one with all digits may differ in its last ones.
+* Time of `setting()`: @@TIME@@ (one setup and two passes of the model). `opal_setup()` does the two passes under
+  `"uncentred"` only.
+* A model that is not complete: `setting()` stops with the reason; `form()`, and `opal_config()` after the change of default, go on
+  with q = 1 and a message.
+* `.opal_engine_options()` had a local function `setting`, the name of a verb. The signature of the engine follows names, so
+  it took in all of `opal_setup()` once the verb called it. It is `set_to` now; `tmp-360-min-age` changes a line beside it.
+* After the change of default, `vary()` by season copies the start of q; `form()` again gives each season its own.
+* Not done: the change of default itself, vignettes, MCMC with the prior.
+
+## Verified
+
+* Whole suite, `NOT_CRAN=true`, one process per file, on d35133ee: 205 files, 54,206 checks, 0 failures, 43 skipped. Since then
+  one test was added (`test-catchability-unit.R`: 210 checks, all pass, about 40 s here with other work running).
+* Extended tests: @@EXT@@
+* `R CMD check` without tests, vignettes and manual, on d35133ee: 2 notes, neither from this change (`.git` and `.renvignore` of the
+  worktree; `head`/`tail`).
+* `"centred"`: @@IDENT@@
+* 55 mistakes on purpose in 12 files, each noticed by `test-catchability-unit.R`. Four were not at first; the test was extended.
+  One more pointed to a condition that was not needed; it is gone. Most were tried before the upper bound changed.
+* `test-opal-structure.R` expects format 3 now, not 2; no other test was changed, but for the lists of messages and of functions.
+* The first push was followed by a commit of the fork's `document.yaml` (help of `opal_catchability()`, not yet made then).

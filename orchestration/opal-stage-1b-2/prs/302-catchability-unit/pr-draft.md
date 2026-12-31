@@ -55,20 +55,20 @@ This pull request changes no vignette. The later change of default moves the art
 
 @@IDENTICAL@@
 
-@@PRIOR@@
+The default prior was tried on five models with 1 to 7 indices (penalised fits, no MCMC). With an SD of 5 it moves B0 by at most 0.36% (0.04 standard errors), also when the starting B0 is three times too high; with 1.5 by up to 4%. With the data of a swordfish model at 3% of their weight and such a start, SD 5 moves B0 by 1.7%, while SD 1.5 takes it to three times the estimate.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (@@CHECK@@)
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes and manual, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no output changed; one test of the format number is now 3)
 - [x] Backward compatibility considered, and any breaking change documented (format 2 is read, with a message)
 - [x] Roxygen documentation regenerated if signatures changed (no signature changed; help of `setting()`, `opal_config()`, `opal_config_parameters`, `form()`, `opal_catchability()`, `opal_estimates()` and `init_from()`)
 
 ## Tests
 
-@@SUITE@@
+Whole suite with `NOT_CRAN=true`: 54,206 checks in 205 files, 0 failures, 43 skipped. @@EXT@@
 
-`test-catchability-unit.R` compares starts, conversions, objectives and `opal_catchability()` with a small model worked out by hand in plain R. The advice in the messages is taken from their text and run. @@MUT@@
+`test-catchability-unit.R` compares starts, conversions, objectives and `opal_catchability()` with a small model worked out by hand in plain R. The advice in the messages is taken from their text and run. Of 55 mistakes made on purpose all are noticed; four were not at first, and the tests were extended for them.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

@@ -12,3 +12,7 @@ Nothing blocking. The numbers agree with Stock Synthesis (Opakapaka 6.0 cm and 1
 | D2 `init_from()` does not compare reference ages | A message in `init_from()`, with a configuration on both sides, when growth values go between other reference ages. Small; part of this pull request because #433 needs it |
 | D3 no verb restores the default fecundity | `parameter_values(cfg, "fecundity", init = NA)` restores it, if it is a few lines; else the table edit stays in the help |
 | Nits and cuts | Yes, where nothing is lost |
+
+## D1, measured by the worker (2026-12-31)
+
+Bundled models, `io-yft`, `epo-bet`, `swpo-alb`, `wcpo-bet`: no change. Swordfish O2b: B0 and depletion change by less than 0.002%. Blue shark O2 (CV 0.278 and 0.101, 5 classes outside): B0 -0.15%, depletion the same. Asked the project lead: hold the CV outside the reference ages under the default preset (recommended), legacy preset as it is.

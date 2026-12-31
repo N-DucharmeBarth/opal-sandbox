@@ -305,3 +305,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #303 opened by the user as opal pull 439 (a2588be9); monitor watches it.
 * 2026-12-31 (UTC): Gemini's reviews of #301 C1 (36caeebe), C2 (e74f125d) and C3 (ea1e15b6) started by the user.
 * 2026-12-31 (UTC): **DECISION (user): the CV of length is held constant outside the reference ages, default preset only** (`prs/360-min-age/triage.md`).
+* 2026-12-31 (UTC): **DECISION (user): readable names by default, internal ones as an option, in `opal_profile()`, `opal_phases()` and `opal_jitter()`; and a table that maps them** (`prs/301-parameter-names/decisions.md`).

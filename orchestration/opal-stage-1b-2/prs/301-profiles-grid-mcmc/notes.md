@@ -27,3 +27,13 @@ One conflict, in a test. The migration of former names now covers a fixed list o
 
 **Verified at 7fedaf73:** whole suite 215 files, 55,104 passed, 0 failed, 42 skipped; extended tests of ten files 3,367 passed, 0 failed; `R CMD check` without vignettes and tests: the same 2 notes. Later commits only add a test and move two; those files were run again.
 **Mistakes on purpose on the last fixes:** 20, all noticed, one after an addition (the results of a profile show the bound that is held).
+
+## Last points of the two reviewers (f45de1b1, the head of the pull request)
+
+* The warning of a failed check of draws names the chains' reasons (`.opal_mcmc_failed_text()`), on both engines.
+* `start` in `fit_args`: error `grid_start` when it is for no scenario, a message when it is not for all, before the first fit.
+* An object with former names in a grid or in `opal_compare()` is named by its member (`.opal_name_member()`).
+* Draft: the list for today's engine completed from review A's table.
+* Not done, review B's nits 4 and 5: nothing says that checkpoints of another version of the engine's code were passed over (the draft does), and the warning on penalised deviations still advises `opal_bias_adjust()`, which waits for #361.
+
+**Verified at f45de1b1:** the 56 files that can be affected, 6,390 passed, 0 failed; `R CMD check` without vignettes and tests: the same 2 notes. The last whole suite and the extended tests are those of 7fedaf73.

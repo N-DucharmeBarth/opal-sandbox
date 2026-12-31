@@ -110,7 +110,7 @@ No vignette changes.
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true`: 215 files, 55,104 expectations passed, none failed, 42 tests skipped (extended tests, or no library of opal 0.2.1). After it one test was added and two were moved to another file, and these files were run again. The extended tests of ten files that this change can affect were run too (3,367 expectations, none failed). One of them compares the posterior of Opakapaka with that of 0.2.0's engine: same means and SDs within Monte Carlo error.
+The whole suite with `NOT_CRAN=true`: 215 files, 55,104 expectations passed, none failed, 42 tests skipped (extended tests, or no library of opal 0.2.1). The last commits after it (texts of failed checks and of a `start` in a grid, and tests) were checked with the 56 files that they can affect: 6,390 expectations passed, none failed. The extended tests of ten files that this change can affect were run too (3,367 expectations, none failed). One of them compares the posterior of Opakapaka with that of 0.2.0's engine: same means and SDs within Monte Carlo error.
 
 New:
 

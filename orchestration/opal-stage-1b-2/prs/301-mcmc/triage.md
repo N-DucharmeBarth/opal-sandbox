@@ -30,3 +30,7 @@ Before the fixes: merge `36caeebe` (profiles), `e74f125d` (grid) and `a2588be9` 
 ## Check of the fixes at fe397bf9, review A (2026-12-31)
 
 All right but F1: `mcmc_one_bound`, which I had ruled, refuses models that sampled correctly before, on both engines. **Changed:** no refusal; the warning after a failed run names the parameter with one bound and the way out.
+
+## Check of the fixes at fe397bf9, review B (2026-12-31)
+
+All repaired; the merged whole (profiles, grid, #303, MCMC) holds in four orders and after save and read. W1, sampling empties the stored profiles and outputs of the fit: fix, keep the records of scope "fit". The matrix of draws gets a function of its own for #311.

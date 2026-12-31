@@ -299,3 +299,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #360/#435 at ba14b095, both points fixed; holds for the user's answer on the CV of length, then last suite and Gemini.
 * 2026-12-31 (UTC): #301 C3: fixes at fe397bf9 with profiles, grid and #303 merged in (54,874 checks, 0 failures on the whole); both reviewers check, B also the merged whole.
 * 2026-12-31 (UTC): #301 C3: review A's check: one ruling of mine was too strict (bound on one side), changed; waiting for B.
+* 2026-12-31 (UTC): #301 C3: review B's check: the merged whole holds; one fix (stored results of a fit lost after sampling); then last suite and Gemini.

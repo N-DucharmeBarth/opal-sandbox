@@ -19,7 +19,7 @@ two=[
  ('B2 b ignores the legacy count',D,"1 / (lambda * count[!fixed])","1 / lambda",'bias-adjustment-v7'),
  ('B3 random initial ages follow the recruitment mode',D,"integrated <- sampled || name %in% random","integrated <- sampled || length(random) > 0",'bias-adjustment-v7'),
  ('B4 a deviation fixed at 0 keeps its b',D,"if (integrated || !legacy) b[fixed & dev$init %in% 0] <- 0","NULL",'bias-adjustment-v7'),
- ('B5 a point of a profile uses its own map',B7,"if (is.null(x[[\"pinned\"]])) return(x$map)","return(x$map)",'bias-adjustment-v7'),
+ ('B5 a point of a profile uses its own map',B7,"if (is.null(x[[\"pinned\"]])) return(x$map)","return(x$map)","bias-adjustment-v7-fits"),
  ('B6 draws keep the b of the fit',M,"x$engine_inputs <- .opal_inputs_for(x, sampled = TRUE)","x$engine_inputs <- .opal_inputs_for(x)",'bias-adjustment-v7'),
  ('B7 draws stored with the b of the fit',M,"candidate$bias_adjustment <- bias %||%","candidate$bias_adjustment <- NULL %||%",'bias-adjustment-v7'),
  ('B8 a bound gives b = 0',B7,"se <- .opal_bias_se(point, with = names(point$par) %in% blocks)","se <- NULL",'bias-adjustment-v7-fits'),
@@ -33,6 +33,7 @@ two=[
  ('B16 weight 0 sampled without a word',M,"  .opal_check_sampled_weight(x)\n",'','bias-adjustment-v7'),
  ('B17 the ramp set aside is not said',B7,"random <- differs & dev$estimate","random <- differs & FALSE",'bias-adjustment-v7'),
 ]
+if len(sys.argv)>5: one=[m for m in one if m[0].split()[0] in sys.argv[5].split(',')]; two=[m for m in two if m[0].split()[0] in sys.argv[5].split(',')]
 todo=[m for i,m in enumerate({'one':one,'two':two}[part]) if i%workers==worker]
 d=f'/tmp/w/mut{part}{worker}'; lib=d+'/lib'; shutil.rmtree(d,ignore_errors=True); os.makedirs(lib)
 subprocess.run(['git','-C',src,'worktree','prune']); subprocess.run(['git','-C',src,'worktree','add','-q','--detach',d+'/src',sys.argv[4]],check=True)

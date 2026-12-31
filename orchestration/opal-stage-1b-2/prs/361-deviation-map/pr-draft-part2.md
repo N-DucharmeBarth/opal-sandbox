@@ -8,7 +8,8 @@ Closes #361 and #373. For models set up with `opal_setup(cfg, engine = "event_wa
   A ramp is used by penalised fits only, and setup says when it is set aside. `opal_mcmc()` on a penalised fit samples
   with 1 and says that the fit is then only the start of the chains.
 * **A weight (lambda) on the deviations** is the same as another `sigma_r`, and the adjustment follows it. A message
-  names the `sigma_r` that it means. A weight of 0 is refused for random and sampled deviations.
+  names the `sigma_r` that it means. A weight of 0 is refused for random and sampled deviations, unless they have a
+  normal prior of their own: that is then their density, and the adjustment follows its standard deviation.
 * **`opal_bias_adjust()`, `methot_taylor_ramp()` and `opal_tune_sigma_r()` work on the new engine**, also with shared
   deviations, one deviation per year and weights. They write their values into the configuration of the result, so
   `opal_setup(x$config, engine = "event_walk")` builds the adjusted model. `methot_taylor_ramp()` returns a table per
@@ -38,7 +39,7 @@ Fits with random deviations and MCMC of models with a ramp change, as decided. B
 | Model | Mean of the ramp | B0, Laplace fit with the ramp | B0, Laplace fit now | Change |
 |---|---|---|---|---|
 | Opakapaka | 0.77 | 4,292 | 4,480 | +4.4% |
-| `io_yft` | 0.51 | @YFT@ |
+| `io_yft` | 0.51 | 3,844,391 | 4,144,865 | +7.8% |
 
 Both are set up as penalised fits, so only a user who makes the deviations random, or samples them, sees this.
 `opal_baseline` and `wcpo_bet` have an adjustment of 1 and do not change.
@@ -57,7 +58,7 @@ Both are set up as penalised fits, so only a user who makes the deviations rando
 
 - With the new engine (`opal_setup(cfg, engine = "event_walk")`) recruitment deviations that are random effects or
   sampled by MCMC always have the full bias adjustment; a ramp is for penalised fits only. Laplace fits and MCMC of
-  models with a ramp change (Opakapaka with random deviations: B0 +4.4%). With a weight (lambda) on the deviations
+  models with a ramp change (with random deviations B0 is 4.4% higher on Opakapaka and 7.8% on `io_yft`). With a weight (lambda) on the deviations
   the adjustment follows the weight (#361).
 - `opal_bias_adjust()`, `methot_taylor_ramp()` and `opal_tune_sigma_r()` work on the new engine, also when several
   steps or ages share a deviation, and write their result into the configuration of the fit. `init_from()` takes the

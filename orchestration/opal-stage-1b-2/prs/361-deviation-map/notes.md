@@ -44,6 +44,11 @@ Base: `tmp-301-mcmc` ea1e15b6. Two branches in the fork, the second on top of th
 9. Decided by the project lead on 2026-12-31 and built in part 2: `init_from(fixed = "keep")` by default, `"replace"` as
    the option (`decisions.md`). A fixed deviation that keeps its value keeps its bias adjustment.
 
+10. A weight of 0 on random or sampled deviations is accepted with a normal prior of their own, and b follows the SD of
+    that prior, `(SD / sigma_r)^2`: b `sigma_r^2` is then the variance of their density, as everywhere else. With b = 1 a
+    prior SD of 0.3 at `sigma_r` 0.6 would put mean recruitment 13% below the curve. Other priors stay refused: a Student
+    prior has no finite mean of exp(deviation).
+
 ## For later
 
 * #281: phased random effects call `.opal_inputs_for(x, random = )` for each phase.

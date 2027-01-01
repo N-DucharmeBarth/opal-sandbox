@@ -7,7 +7,10 @@ opal 0.2.0 divides the predictions of an index by their mean before it multiplie
 * `"centred"`: the rule of 0.2.0. **Both presets have it for now, so no result changes with this pull request.**
 * `"uncentred"`: the usual catchability. The predicted index is q times the vulnerable stock, in biomass for an index in weight, else in numbers. New engine only: `cfg <- setting(cfg, "catchability_unit", "uncentred")`, then `opal_setup(cfg, engine = "event_walk")`.
 
-With one estimated q for each index, the two give the same fit apart from the prior on q and bounds that are reached. They are different models when q is fixed, or shared by several indices: only the uncentred one then ties an index to the size of the stock.
+With one estimated q for each index, the two give the same penalised fit apart from the prior on q and bounds that are reached. **They are different models**
+
+* **with random effects** (Laplace), because the mean of the predictions depends on the effects that are integrated out. On Opakapaka B0 differs by 0.05% and the last depletion by 0.1 standard errors; on North Pacific swordfish by 1.3% and 0.6. In simulations of a small model the centred unit had the smaller errors of B0 (RMSE of log B0 0.304 against 0.313 with a long index, 0.327 against 0.461 with a short one), nearly those of a fit that integrates q too. MCMC without a prior on q gives one posterior in both;
+* when q is fixed, or shared by several indices: only the uncentred one then ties an index to the size of the stock.
 
 **Hyperstability** (decided on 2026-12-31). Under `"uncentred"` the exponent acts on the stock relative to the unfished one, so q is the index per tonne (or per 1000 fish) when the stock is unfished. Before, q took up the exponent, and its prior and bounds pulled an estimated one. The condition of the decision, that the estimated results do not change, holds: with one estimated q for each index and no prior on it, stock, exponent and predictions are the same as centred and as relative to the average stock.
 
@@ -29,7 +32,7 @@ Where the choice does matter: a fixed q, or one shared by several indices, with 
 
 **Older configurations.** The tables are now in format 3. `opal_setup()` reads a configuration of format 2 as `"centred"`, with a message; its model does not change.
 
-**Other functions.** `opal_catchability()` now works on fits of the new engine and gives both values of q in either unit. `init_from()` converts q between units at the estimates of the fit. `opal_estimates()` gives the uncentred q a unit ("per t", "per 1000s"). `opal_compare()` names the unit as a difference between models and does not compare the two q.
+**Other functions.** `form()` starts the q of a block or season from its own years, no longer from the whole series. `opal_catchability()` now works on fits of the new engine and gives both values of q in either unit. `init_from()` converts q between units, also that of a parameter list and of a 0.2.0 fit with hyperstability. `opal_estimates()` gives the uncentred q a unit ("per t", "per 1000s"). `opal_compare()` names the unit as a difference between models and does not compare the two q.
 
 ### What could go wrong
 
@@ -59,7 +62,8 @@ Decided on 2026-12-31: the default prior on the uncentred q keeps its SD of 5, a
   the new engine: `opal_setup(cfg, engine = "event_walk")`. `setting()` converts
   the start, bounds and prior. `opal_catchability()` works on fits of the new
   engine. Configurations written before are read as `"centred"`, with a
-  message, and give the same model. With `"uncentred"`, `index_hyperstability`
+  message, and give the same model. With random effects the two units are
+  different models and give other estimates. With `"uncentred"`, `index_hyperstability`
   is relative to the unfished stock, so with an exponent other than 1 the
   catchability is not that of a model with the stock to a power, as in opal 0.2.0
   or Stock Synthesis (#302).

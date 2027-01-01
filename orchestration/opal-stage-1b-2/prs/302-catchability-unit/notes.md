@@ -88,3 +88,11 @@ exponent: the message gives the reason and the exact way. Not found: a default p
 another lower bound and another `init`; the message names it.
 7 mistakes on purpose, all noticed (88 in all). The 25 test files concerned pass: 7,482 checks, 4 skipped; `test-catchability-unit.R` has 308.
 The whole suite, extended tests, `R CMD check` and the comparison to the last bit were not run again. Head 9c4168d6 is frozen for Gemini.
+
+## Gemini's review of 9c4168d6 (2027-01-01), as ruled
+
+* 1, 4 to 17 done as ruled, with the refactoring of 16 (`.opal_catchability_value()`, `.opal_version_centres()`). 2: `init_from()` places the
+  other values first and converts the centred q in `cfg`; no advice is needed. 3: help, ENGINE-SPEC R41, draft and NEWS; numbers in the study.
+  Question 1 (a message, or q integrated with the random effects) is with the project lead: no message yet.
+* One thing that changes beyond `"uncentred"`: `form()` starts the q of a block or season from its own years in the centred unit too.
+* 16 more mistakes on purpose, all noticed (104 in all).

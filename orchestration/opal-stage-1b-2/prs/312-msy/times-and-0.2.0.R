@@ -1,6 +1,0 @@
-suppressMessages(devtools::load_all("/home/user/opalmsy",quiet=TRUE))
-for(m in c("opal_baseline","io_yft")){ x<-s301_attach(setup_legacy_config(m)); i<-.opal_object_inputs(x); p<-x$fit$parameters; w<-.opal_object_pass(x)
- t0<-system.time(s<-.opal_equilibrium_setup(p,i))[[3]]; k<-as.integer(rownames(s$removals)); h<-w$harvest_rate[k]; t1<-system.time(for(j in 1:20) .opal_equilibrium_at(s,h))[[3]]/20; t2<-system.time(a<-.opal_equilibrium_maximum(s,h))[[3]]; cat(m,"setup s",t0,"one",t1,"maximum",t2,"factor",a$factor,"limit",a$limit,"MSY",sum(a$yield),"SB",a$spawning,"B0",w$B0,"\n")
- # 0.2.0's own, same fleet weights
- o<-s301_attach(s301_quiet(opal_obj(opal_setup(setup_legacy_config(m),engine="0.2.0")))); f<-o$data$n_fishery; fl<-x$config$data$fleets$fleet; wt<-setNames(rep(0,f),fl); wt[s$removals$fleet[s$removals$event==max(s$removals$event)]]<-seq_len(sum(s$removals$event==max(s$removals$event))); r<-tryCatch(opal_derived(s301_quiet(opal_msy(o,unname(wt))),"msy")$draws,error=function(e){cat("0.2.0:",conditionMessage(e),"\n");list()})
- b<-.opal_equilibrium_maximum(s,unname((wt/sum(wt))[s$removals$fleet])); if(length(r)) cat("0.2.0",r$msy,r$b_msy,r$u_msy,"new per step",sum(b$yield)/s$n_step,b$spawning[length(b$spawning)],b$factor,"\n")}

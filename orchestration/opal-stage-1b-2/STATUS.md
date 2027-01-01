@@ -427,3 +427,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): #444 frozen for Gemini at 10afa7fa (55,726 checks, 0 failures), prompt written. Gemini queue: MCMC check, profile plots, #444.
 * 2027-01-01 (UTC): 301-followups at 91d7a850 (names merged in; 55,618 checks, 0 failures); opens after 447.
 * 2027-01-01 (UTC): **445 green on 803263a8 (55,093 checks), 447 green on 0464cfb6**; 446 (d3b08846) has only test-coverage left.
+* 2027-01-01 (UTC): **446 green on d3b08846 (55,203 checks).** Morning message: merge 447, 445, 446 (close #411); open 301i, 302, 301u; Gemini: MCMC check, profile plots, #444. Then: 442 (merge dev, suite), 361.

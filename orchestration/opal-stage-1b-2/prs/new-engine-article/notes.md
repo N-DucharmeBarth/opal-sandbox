@@ -79,3 +79,10 @@ All rulings done. What differs from the review's wording:
 * `setting(cfg, "preset", "default")` refuses to turn an imported model into one with the new rules, so the second article uses the first one's model again.
 
 Checked at 2db85da5: both pages looked at, 1200 pixels and partly 390; links between the articles followed. The script of the cache ran from start to end and gave identical draws; it runs once more, because names of chunks changed. All older articles rendered with the first wording of their note but `io-yft-new-interface`, still running (longest: `assessment-tools`, 407 s while four other jobs ran). Tests that read articles, extended: `test-io-yft-new-interface-part1.R` 26 passed, 0 failed; the other three running. `pkgdown::check_pkgdown()` cannot run without the package `quarto`; every article is in the index of `_pkgdown.yml`, compared by hand.
+
+## After the reviewer's check (`review-check.md`)
+
+All five points done: the code that fills the tables, the summary of the configuration and the code of the status figure and table are folded (3,390 words, 13,450 pixels; before 3,860 and 15,000); the fold of the index figure says that later steps need it; "How to move" starts from `imported$data`; the two wordings; no visible code line over 80 characters.
+
+* The script of the cache ran from start to end in its final form (9 minutes): the same file, byte for byte.
+* All eight older articles render. `io-yft-new-interface` took 21 minutes beside four other jobs; its time alone was not measured.

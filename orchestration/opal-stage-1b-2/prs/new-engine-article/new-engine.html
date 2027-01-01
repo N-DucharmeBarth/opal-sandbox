@@ -2284,8 +2284,10 @@ vertical-align: -.125em;
 <section id="data-as-plain-tables" class="level2">
 <h2 class="anchored" data-anchor-id="data-as-plain-tables">Data as plain tables</h2>
 <p>The stock is ’opakapaka (<em>Pristipomoides filamentosus</em>), a Hawaiian snapper. It is small and bundled with opal. Two fisheries take catch, a commercial one with an abundance index and length samples, and a non-commercial one with catch only. A research survey has an index and length samples for the last years.</p>
-<p><code>opal_data()</code> takes three tables. With your own stock you would read them from files; the first rows of each are shown below. The code that fills them here only takes the bundled values apart.</p>
+<p><code>opal_data()</code> takes three tables. With your own stock you would read them from files; the first rows of each are shown below.</p>
 <div class="cell">
+<details class="code-fold">
+<summary>How the tables are filled from the bundled data</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>fleet <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;commercial&quot;</span>, <span class="st">&quot;noncommercial&quot;</span>, <span class="st">&quot;research&quot;</span>)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>years <span class="ot">&lt;-</span> <span class="dv">1949</span><span class="sc">:</span><span class="dv">2023</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -2298,6 +2300,7 @@ vertical-align: -.125em;
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>lengths <span class="ot">&lt;-</span> <span class="fu">with</span>(opaka_lf, <span class="fu">data.frame</span>(</span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">fleet =</span> fleet[fishery], <span class="at">type =</span> <span class="st">&quot;length&quot;</span>, <span class="at">year =</span> year, <span class="at">month =</span> month,</span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">bin_lower =</span> bin, <span class="at">bin_upper =</span> bin <span class="sc">+</span> <span class="dv">5</span>, <span class="at">count =</span> value))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(catch, <span class="dv">3</span>)</span>
@@ -2362,7 +2365,11 @@ Figure 1: The data of the model.
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Defaults derived from the data: catchability cpue 0.9631 and survey 0.9951 (the geometric mean of the index; bounds 0.001 to 10 times it); selectivity of &#39;commercial&#39; and &#39;research&#39; from their compositions (50% at the lengths where the pooled composition is half its mode, full at the mode); selectivity of &#39;noncommercial&#39;, without compositions of its own, from the compositions of all fleets; B0 4842 (the spawning output of an unfished population of 20 times the largest annual catch, 257.9 t in 1980, a multiple calibrated on the bundled models).</span></span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Default priors (opal 0.2.0&#39;s prior types and SDs, centred on the starting values, on each parameter&#39;s estimation scale): B0 lognormal SD 1 (of the log), catchability lognormal SD 1.5 (of the log), selectivity normal SD 2 grid SDs (locations), lognormal SD 2 of the log (widths, shapes; 1 for the double normal&#39;s widths), logitnormal SD 2 on the logit (probabilities), growth_L1 lognormal SD 0.1 (of the log), growth_L2 lognormal SD 0.2 (of the log), growth_k lognormal SD 0.3 (of the log), growth_cv_1 lognormal SD 0.3 (of the log), growth_cv_2 lognormal SD 0.3 (of the log), length_comp_theta lognormal SD 2 (of the log). Change them with priors().</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><code>dt = 1</code> is a time step of one year. The configuration is a set of tables that you can read and edit. <code>summary()</code> shows what they mean. The <a href="io-yft-new-interface.html">article on Indian Ocean yellowfin</a> explains the tables and the functions that change them.</p>
+<p><code>dt = 1</code> is a time step of one year. The configuration is a set of tables that you can read and edit, and <code>summary(cfg)</code> shows what they mean. The <a href="io-yft-new-interface.html">article on Indian Ocean yellowfin</a> explains the tables and the functions that change them.</p>
+<details>
+<summary>
+The summary of this configuration
+</summary>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(cfg)</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; &lt;opal_config&gt; summary</span></span>
@@ -2392,6 +2399,7 @@ Figure 1: The data of the model.
 <span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Estimated parameters: 86 fixed effects, 0 random effects</span></span>
 <span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Settings changed from the defaults: none</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+</details>
 <!-- USABILITY-FIXES (branch tmp-usability-fixes): opal_fit() on the new engine takes its last
 Newton steps by itself and records them. When it does, in this file:
 1. drop `newton_steps` at every mark below;
@@ -2498,7 +2506,7 @@ Newton steps by itself and records them. When it does, in this file:
 <p>“Passed” means that the optimiser converged, the gradient is near zero, the Hessian is positive definite (so this is a minimum, at least a local one), and the population makes biological sense, for example that the catch was there to be taken. It does not mean that the model describes the data. That needs a look at the fits.</p>
 <div class="cell">
 <details class="code-fold">
-<summary>How this figure is made until plot_cpue() works on the new engine</summary>
+<summary>How this figure is made until plot_cpue() works on the new engine (run it: later steps need its outputs)</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ask the fit for the biomass that each index sees. It is not fitted again.</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>seen <span class="ot">&lt;-</span> fit<span class="sc">$</span>config<span class="sc">$</span>outputs[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>), ]</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>seen<span class="sc">$</span>quantity <span class="ot">&lt;-</span> <span class="st">&quot;vulnerable_biomass&quot;</span></span>
@@ -2513,14 +2521,15 @@ Newton steps by itself and records them. When it does, in this file:
 <span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Catchability is relative to the mean of the biomass that the index sees.</span></span>
 <span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">subset</span>(<span class="fu">opal_estimates</span>(fit), parameter <span class="sc">==</span> <span class="st">&quot;catchability&quot;</span>)</span>
 <span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>index_fit<span class="sc">$</span>expected <span class="ot">&lt;-</span> <span class="fu">with</span>(</span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  index_fit, <span class="fu">setNames</span>(q<span class="sc">$</span>estimate, q<span class="sc">$</span>version)[index] <span class="sc">*</span> biomass <span class="sc">/</span> <span class="fu">ave</span>(biomass, index))</span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(index_fit, <span class="fu">aes</span>(year)) <span class="sc">+</span></span>
-<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> value), <span class="at">colour =</span> <span class="st">&quot;grey50&quot;</span>, <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> expected), <span class="at">colour =</span> <span class="st">&quot;#0181C3&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>index, <span class="at">scales =</span> <span class="st">&quot;free_x&quot;</span>) <span class="sc">+</span></span>
-<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expand_limits</span>(<span class="at">y =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
-<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Index&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  index_fit,</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">setNames</span>(q<span class="sc">$</span>estimate, q<span class="sc">$</span>version)[index] <span class="sc">*</span> biomass <span class="sc">/</span> <span class="fu">ave</span>(biomass, index))</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(index_fit, <span class="fu">aes</span>(year)) <span class="sc">+</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> value), <span class="at">colour =</span> <span class="st">&quot;grey50&quot;</span>, <span class="at">size =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> expected), <span class="at">colour =</span> <span class="st">&quot;#0181C3&quot;</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>index, <span class="at">scales =</span> <span class="st">&quot;free_x&quot;</span>) <span class="sc">+</span></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expand_limits</span>(<span class="at">y =</span> <span class="dv">0</span>) <span class="sc">+</span></span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">&quot;Index&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-index" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -2539,8 +2548,9 @@ Figure 2: Observed (grey points) and expected (line) indices. The indices are s
 <p>How much each part contributes to the objective (<code>nll</code>), and the median effective size of the length samples:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">opal_data_weights</span>(fit) <span class="sc">|&gt;</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset</span>(nll <span class="sc">!=</span> <span class="dv">0</span>, <span class="fu">c</span>(<span class="st">&quot;component&quot;</span>, <span class="st">&quot;target&quot;</span>, <span class="st">&quot;n_obs&quot;</span>, <span class="st">&quot;nll&quot;</span>, <span class="st">&quot;share&quot;</span>, <span class="st">&quot;effective_n&quot;</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">0</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">subset</span>(nll <span class="sc">!=</span> <span class="dv">0</span>, <span class="fu">c</span>(<span class="st">&quot;component&quot;</span>, <span class="st">&quot;target&quot;</span>, <span class="st">&quot;n_obs&quot;</span>, <span class="st">&quot;nll&quot;</span>, <span class="st">&quot;share&quot;</span>,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>                     <span class="st">&quot;effective_n&quot;</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">0</span>), <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -2760,7 +2770,8 @@ Figure 4: The same profile by fleet, index and prior. Each panel has its own ax
 <span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
 <span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  grid_table[<span class="fu">c</span>(<span class="st">&quot;fit&quot;</span>, <span class="st">&quot;objective&quot;</span>, <span class="st">&quot;delta&quot;</span>, <span class="st">&quot;check_passed&quot;</span>, <span class="st">&quot;B0&quot;</span>)],</span>
 <span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Scenario&quot;</span>, <span class="st">&quot;Objective&quot;</span>, <span class="st">&quot;Above the best&quot;</span>, <span class="st">&quot;Check passed&quot;</span>, <span class="st">&quot;B0 (t)&quot;</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Scenario&quot;</span>, <span class="st">&quot;Objective&quot;</span>, <span class="st">&quot;Above the best&quot;</span>, <span class="st">&quot;Check passed&quot;</span>,</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>                <span class="st">&quot;B0 (t)&quot;</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -2865,7 +2876,7 @@ Figure 4: The same profile by fleet, index and prior. Each panel has its own ax
 </tr>
 <tr class="odd">
 <td>Divergences</td>
-<td>Smaller steps, <code>adapt_delta = 0.95</code>. If they stay, look at the named parameter: a weakly determined one needs a prior, or a fixed value</td>
+<td>Smaller steps, <code>control = list(adapt_delta = 0.95)</code>. If they stay, look at the named parameter: a weakly determined one needs a prior, or a fixed value</td>
 </tr>
 <tr class="even">
 <td>The same parameter again and again</td>
@@ -2882,32 +2893,36 @@ Figure 4: The same profile by fleet, index and prior. Each panel has its own ax
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>sampled <span class="ot">&lt;-</span> <span class="fu">opal_posterior</span>(sampled, <span class="at">draws =</span> <span class="fu">seq</span>(<span class="dv">1</span>, <span class="dv">2000</span>, <span class="at">by =</span> <span class="dv">4</span>))</span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>posterior <span class="ot">&lt;-</span> <span class="fu">opal_derived</span>(sampled, <span class="st">&quot;posterior&quot;</span>)<span class="sc">$</span>reports</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The fit puts B0 at 4559 t, with a standard error of 222. The posterior has a median of 4532 t and a standard deviation of 228. The two differ by 0.6%, so here the missing adjustment of the recruitment deviations matters little. The sampler uses the model as it is, which is right for MCMC.</p>
+<p>The fit puts B0 at 4559 t, with a standard error of 222. The posterior has a median of 4532 t and a standard deviation of 228. The two differ by 0.6%, so here the missing adjustment of the recruitment deviations matters little. The sampler needs no such step: it averages over the deviations, for which the model as it is has the right adjustment.</p>
 </section>
 </section>
 <section id="stock-status" class="level1">
 <h1>Stock status</h1>
 <p>Only now, with fits, profile and sampler checked, do we look at the stock. Depletion is spawning biomass as a fraction of B0.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>panels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">spawning_biomass =</span> <span class="st">&quot;Spawning biomass (t)&quot;</span>, <span class="at">static_depletion =</span> <span class="st">&quot;Depletion&quot;</span>)</span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>status <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> x[x<span class="sc">$</span>quantity <span class="sc">%in%</span> <span class="fu">names</span>(panels), ]</span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  x<span class="sc">$</span>panel <span class="ot">&lt;-</span> <span class="fu">factor</span>(panels[x<span class="sc">$</span>quantity], <span class="at">levels =</span> panels)</span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  x</span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>at_fit <span class="ot">&lt;-</span> <span class="fu">status</span>(<span class="fu">opal_derived</span>(fit, <span class="st">&quot;outputs&quot;</span>))</span>
-<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>at_fit<span class="sc">$</span>se[<span class="fu">is.na</span>(at_fit<span class="sc">$</span>se)] <span class="ot">&lt;-</span> <span class="dv">0</span>   <span class="co"># depletion is 1 before any catch</span></span>
-<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">status</span>(posterior), <span class="fu">aes</span>(year)) <span class="sc">+</span></span>
-<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> q0<span class="fl">.025</span>, <span class="at">ymax =</span> q0<span class="fl">.975</span>, <span class="at">fill =</span> <span class="st">&quot;MCMC&quot;</span>), <span class="at">alpha =</span> <span class="fl">0.25</span>) <span class="sc">+</span></span>
-<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> q0<span class="fl">.500</span>, <span class="at">colour =</span> <span class="st">&quot;MCMC&quot;</span>), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
-<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> value, <span class="at">colour =</span> <span class="st">&quot;Fit&quot;</span>), at_fit) <span class="sc">+</span></span>
-<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> value <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> se, <span class="at">colour =</span> <span class="st">&quot;Fit&quot;</span>), at_fit, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> value <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> se, <span class="at">colour =</span> <span class="st">&quot;Fit&quot;</span>), at_fit, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>panel, <span class="at">scales =</span> <span class="st">&quot;free_y&quot;</span>) <span class="sc">+</span></span>
-<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="cn">NULL</span>, <span class="at">values =</span> <span class="fu">c</span>(<span class="at">MCMC =</span> <span class="st">&quot;#0181C3&quot;</span>, <span class="at">Fit =</span> <span class="st">&quot;#D92208&quot;</span>)) <span class="sc">+</span></span>
-<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">MCMC =</span> <span class="st">&quot;#0181C3&quot;</span>), <span class="at">guide =</span> <span class="st">&quot;none&quot;</span>) <span class="sc">+</span></span>
-<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expand_limits</span>(<span class="at">y =</span> <span class="dv">0</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold">
+<summary>The code of the figure</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>panels <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">spawning_biomass =</span> <span class="st">&quot;Spawning biomass (t)&quot;</span>,</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>            <span class="at">static_depletion =</span> <span class="st">&quot;Depletion&quot;</span>)</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>status <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> x[x<span class="sc">$</span>quantity <span class="sc">%in%</span> <span class="fu">names</span>(panels), ]</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  x<span class="sc">$</span>panel <span class="ot">&lt;-</span> <span class="fu">factor</span>(panels[x<span class="sc">$</span>quantity], <span class="at">levels =</span> panels)</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  x</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>at_fit <span class="ot">&lt;-</span> <span class="fu">status</span>(<span class="fu">opal_derived</span>(fit, <span class="st">&quot;outputs&quot;</span>))</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>at_fit<span class="sc">$</span>se[<span class="fu">is.na</span>(at_fit<span class="sc">$</span>se)] <span class="ot">&lt;-</span> <span class="dv">0</span>   <span class="co"># depletion is 1 before any catch</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="fu">status</span>(posterior), <span class="fu">aes</span>(year)) <span class="sc">+</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> q0<span class="fl">.025</span>, <span class="at">ymax =</span> q0<span class="fl">.975</span>, <span class="at">fill =</span> <span class="st">&quot;MCMC&quot;</span>), <span class="at">alpha =</span> <span class="fl">0.25</span>) <span class="sc">+</span></span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> q0<span class="fl">.500</span>, <span class="at">colour =</span> <span class="st">&quot;MCMC&quot;</span>), <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> value, <span class="at">colour =</span> <span class="st">&quot;Fit&quot;</span>), at_fit) <span class="sc">+</span></span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> value <span class="sc">-</span> <span class="dv">2</span> <span class="sc">*</span> se, <span class="at">colour =</span> <span class="st">&quot;Fit&quot;</span>), at_fit, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> value <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> se, <span class="at">colour =</span> <span class="st">&quot;Fit&quot;</span>), at_fit, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>panel, <span class="at">scales =</span> <span class="st">&quot;free_y&quot;</span>) <span class="sc">+</span></span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="cn">NULL</span>, <span class="at">values =</span> <span class="fu">c</span>(<span class="at">MCMC =</span> <span class="st">&quot;#0181C3&quot;</span>, <span class="at">Fit =</span> <span class="st">&quot;#D92208&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb27-19"><a href="#cb27-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">MCMC =</span> <span class="st">&quot;#0181C3&quot;</span>), <span class="at">guide =</span> <span class="st">&quot;none&quot;</span>) <span class="sc">+</span></span>
+<span id="cb27-20"><a href="#cb27-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expand_limits</span>(<span class="at">y =</span> <span class="dv">0</span>) <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div id="fig-status" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -2923,6 +2938,8 @@ Figure 5: Spawning biomass and depletion at the start of each year, and at the 
 </div>
 <!-- USABILITY-FIXES: opal_derived(x, "outputs") calculates them; drop opal_update(). -->
 <div class="cell">
+<details class="code-fold">
+<summary>The code of the table</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>last <span class="ot">&lt;-</span> <span class="cf">function</span>(x) x[x<span class="sc">$</span>quantity <span class="sc">==</span> <span class="st">&quot;static_depletion&quot;</span> <span class="sc">&amp;</span> x<span class="sc">$</span>year <span class="sc">==</span> <span class="dv">2024</span>, ]</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>by_h <span class="ot">&lt;-</span> <span class="fu">sapply</span>(grid<span class="sc">$</span>models, <span class="cf">function</span>(x) {</span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">opal_update</span>(x, <span class="at">outputs =</span> x<span class="sc">$</span>config<span class="sc">$</span>outputs)  <span class="co"># calculates the outputs</span></span>
@@ -2938,6 +2955,7 @@ Figure 5: Spawning biomass and depletion at the start of each year, and at the 
 <span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">upper =</span> <span class="fu">c</span>(of_fit<span class="sc">$</span>value <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> of_fit<span class="sc">$</span>se, of_mcmc<span class="sc">$</span>q0<span class="fl">.975</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>)),</span>
 <span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
 <span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Depletion at the end of 2023&quot;</span>, <span class="st">&quot;Estimate&quot;</span>, <span class="st">&quot;Lower&quot;</span>, <span class="st">&quot;Upper&quot;</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <thead>

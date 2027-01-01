@@ -8,7 +8,8 @@ None now. Coming, when their checks are read and their comments are answered: me
 
 ## 2. Gemini reviews to start
 
-None ready yet.
+* #311, first part (fit to the data): `prs/311-tables-plots/gemini-review-prompt.md`, frozen at fd8fcae3.
+* Coming: #312 (residuals), #311 part 2 with the recruitment trend.
 
 ## 3. Decisions
 

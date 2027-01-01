@@ -1,8 +1,18 @@
 # Article on the new engine: notes
 
-Branch `tmp-new-engine-article` on the fork: two commits on a merge of `dev` 09672bb7, `301-import` 1d217a07, `tmp-mcmc-check-standards` a9cd67b6 and `tmp-profile-plot-components` dcfa1df7. The merge had one conflict, in the message table of `dev/CONFIG-SPEC.md` (`mcmc_chains_failed` and `mcmc_draws_chosen`; both kept).
+Branch `tmp-new-engine-article` on the fork: the articles on a merge of `dev` 09672bb7 with `301-import` d74459b3, `tmp-usability-fixes` c109e983, `profile-plot-components` d8937e57 and `mcmc-check-standards` ebfb6da6.
 
-After the three are merged, move the two commits of the article alone onto `dev`: `git rebase --onto upstream/dev tmp-new-engine-article~2 tmp-new-engine-article`.
+Conflicts in the merge: `R/opal-object.R` and its help (the print of an object: the line of the forms from the import and the gradient and Newton lines from the usability fixes, all kept) and three rows of `dev/CONFIG-SPEC.md`. **`301-import` and `tmp-usability-fixes` will conflict there when they are merged into `dev` too.**
+
+The branch has merge commits, so do not rebase it. When all are merged, start from `dev` and take the files of the articles:
+
+```
+git checkout -b new-engine-articles upstream/dev
+git checkout origin/tmp-new-engine-article -- _pkgdown.yml vignettes data-raw/generate-new-engine-cache.R inst/extdata/new_engine_cache.rds
+git diff --cached --stat
+```
+
+Look at the last line first: another pull request may have changed a vignette meanwhile (`assessment-tools.qmd` has changes of the profile plots).
 
 ## What depends on what
 
@@ -86,3 +96,9 @@ All five points done: the code that fills the tables, the summary of the configu
 
 * The script of the cache ran from start to end in its final form (9 minutes): the same file, byte for byte.
 * All eight older articles render. `io-yft-new-interface` took 21 minutes beside four other jobs; its time alone was not measured.
+
+## On the usability fixes
+
+All marks are resolved. opal takes the last Newton steps itself; `newton_steps = 5` is left in the second article, for the imported model on both engines, which is compared to the last digit, and for the engine of 0.2.0. `opal_derived(x, "outputs")` calculates what is missing, B0 of the posterior comes from its table `parameters`, random deviations have their call, and `adapt_delta` is a direct argument again (tested: it changes the step size now).
+
+Rendered alone on four cores: 59 s and 25 s. The cache was made again with this code (under 5 minutes): smallest effective sample size 723, largest R-hat 1.008, no divergence. Not run yet: `R CMD check` and the test suite on this merge.

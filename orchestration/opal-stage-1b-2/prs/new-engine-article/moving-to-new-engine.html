@@ -2249,7 +2249,7 @@ vertical-align: -.125em;
 </div>
 <section id="the-same-model-gives-the-same-results" class="level1">
 <h1>The same model gives the same results</h1>
-<p><code>opal_from_legacy()</code> imports a model of opal 0.2.0 with all its rules. Here it is the model of the <a href="quickstart.html">quickstart</a>. <code>opal_setup()</code> chooses the engine.</p>
+<p><code>opal_from_legacy()</code> imports a model of opal 0.2.0 with all its rules. Here it is the model of the <a href="quickstart.html">quickstart</a>. <code>opal_setup()</code> chooses the engine. The Newton steps bring both fits as close to the minimum as they can get, so that they can be compared to the last digit.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>old <span class="ot">&lt;-</span> <span class="fu">opaka_quickstart_inputs</span>()</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>imported <span class="ot">&lt;-</span> <span class="fu">opal_from_legacy</span>(</span>
@@ -2262,7 +2262,6 @@ vertical-align: -.125em;
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">opal_obj</span>() <span class="sc">|&gt;</span></span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">opal_fit</span>(<span class="at">newton_steps =</span> <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<!-- USABILITY-FIXES: drop newton_steps on the new engine only. -->
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>b0_of <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">subset</span>(<span class="fu">opal_estimates</span>(x), label <span class="sc">==</span> <span class="st">&quot;B0&quot;</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>same <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
@@ -2353,9 +2352,8 @@ Figure 1: Length compositions of the survey in the quickstart model: observed (
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">opal_fit</span>(<span class="at">newton_steps =</span> <span class="dv">5</span>)</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>default_new <span class="ot">&lt;-</span> <span class="fu">opal_setup</span>(cfg, <span class="at">engine =</span> <span class="st">&quot;event_walk&quot;</span>) <span class="sc">|&gt;</span></span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">opal_obj</span>() <span class="sc">|&gt;</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">opal_fit</span>(<span class="at">newton_steps =</span> <span class="dv">5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">opal_fit</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<!-- USABILITY-FIXES: drop newton_steps on the new engine only. -->
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">

@@ -1,0 +1,20 @@
+# Notes: a likelihood for each fleet
+
+Branch `likelihood-per-fleet` (fork: `tmp-likelihood-per-fleet`), on `usability-fixes` e12fc932. Head b9128926. Brief: `brief.md` on the orchestrator's branch.
+
+* **What refused:** `.opal_setup_check_likelihood_values()`, now for 0.2.0's engine only. The two places in `R/opal-legacy.R` belong to the adapter to 0.2.0's data,
+  so they stay, with the same new text.
+* **What assumed one value:** `init_from()` read one distribution for all thetas of a fit, and the texts on a missing theta and on one at its bound.
+* **What did not:** records, constants, terms, residuals, simulation, `opal_data_weights()` and `opal_compare()` work by sample; the identity has the configuration.
+* **Test of the sum** (`test-likelihood-per-fleet-v7.R`), default and legacy preset, each of the four options and each distribution: the terms of a fleet are
+  identical to those of the model in which all fleets have its option. Objective and gradient are those of the plain model with the term of this fleet exchanged
+  (1e-10 and 1e-8).
+* **Weight compositions** have the same code, but no test of a mixed model of their own.
+* **Not changed:** the distribution is for a fleet and a component, not for a year or a sex.
+
+## Checks
+
+* **Whole suite** of 188ec099 (usability fixes at 984f5dd0): 225 files, 56,941 checks, 0 failures, 42 skipped; the library was the same as the head's code. After the merge of
+  e12fc932, head b9128926, nine files concerned: 0 failures. `R CMD check` of b9128926 without vignettes and tests: 0 errors, 0 warnings, 2 known notes. Extended tests and articles not run.
+* **Mistakes on purpose:** 10, 9 noticed. The other one takes the check of 0.2.0's engine out of `opal_setup()`; its adapter then refuses with the same text, so a user sees no difference.
+* **Test changed:** `test-opal-setup-gaps.R` (the advice on a missing theta is for that fleet only on the new engine) and a text in `test-opal-setup.R`.

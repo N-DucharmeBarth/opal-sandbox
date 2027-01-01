@@ -1,0 +1,187 @@
+"scale","case","start","objective"
+0.1,"centred","start",2452.51732447272
+0.1,"centred","jitter_1",2502.17895043982
+0.1,"centred","jitter_2",2502.17895043982
+0.1,"centred","jitter_3",2458.01362398764
+0.1,"centred","jitter_4",2461.55522218618
+0.1,"centred","jitter_5",2462.28274122312
+0.1,"centred","jitter_6",2494.33512573901
+0.1,"centred","jitter_7",2503.39969676149
+0.1,"centred","jitter_8",2474.06139594698
+0.1,"centred","jitter_9",2503.28213777289
+0.1,"centred","jitter_10",2478.08126045867
+0.1,"centred","jitter_11",2506.31919497507
+0.1,"centred","jitter_12",2474.241105439
+0.1,"centred","jitter_13",2473.55950232812
+0.1,"centred","jitter_14",2448.6799416074
+0.1,"centred","jitter_15",2478.17583644575
+0.1,"centred","jitter_16",2503.15252836661
+0.1,"centred","jitter_17",2509.93375484604
+0.1,"centred","jitter_18",2474.95634663818
+0.1,"centred","jitter_19",2472.45217954796
+0.1,"centred","jitter_20",2453.81661298224
+0.1,"centred","jitter_21",2489.7114163969
+0.1,"centred","jitter_22",2487.21821920168
+0.1,"centred","jitter_23",2487.61015642057
+0.1,"centred","jitter_24",2474.241105439
+0.1,"centred","jitter_25",2505.85064138096
+0.1,"centred","jitter_26",2453.81661298224
+0.1,"centred","jitter_27",2486.95564658505
+0.1,"centred","jitter_28",2468.09079754713
+0.1,"centred","jitter_29",2473.1284673192
+0.1,"centred","jitter_30",2502.71706075044
+0.1,"uncentred, default","start",2518.70114879491
+0.1,"uncentred, default","jitter_1",2537.14563709738
+0.1,"uncentred, default","jitter_2",2535.53093284373
+0.1,"uncentred, default","jitter_3",2520.65194837652
+0.1,"uncentred, default","jitter_4",2480.62031915169
+0.1,"uncentred, default","jitter_5",2507.44041600975
+0.1,"uncentred, default","jitter_6",2535.40823248015
+0.1,"uncentred, default","jitter_7",2486.95564658505
+0.1,"uncentred, default","jitter_8",2517.1157041625
+0.1,"uncentred, default","jitter_9",2526.09842935517
+0.1,"uncentred, default","jitter_10",2501.31547619776
+0.1,"uncentred, default","jitter_11",2475.15573212079
+0.1,"uncentred, default","jitter_12",2485.6404271578
+0.1,"uncentred, default","jitter_13",2502.17895043982
+0.1,"uncentred, default","jitter_14",2536.17137399737
+0.1,"uncentred, default","jitter_15",2468.05656485174
+0.1,"uncentred, default","jitter_16",2486.21425820962
+0.1,"uncentred, default","jitter_17",2497.89991214136
+0.1,"uncentred, default","jitter_18",2489.71141639691
+0.1,"uncentred, default","jitter_19",2502.7649796608
+0.1,"uncentred, default","jitter_20",2538.00549512558
+0.1,"uncentred, default","jitter_21",2557.32343676937
+0.1,"uncentred, default","jitter_22",2486.37678222723
+0.1,"uncentred, default","jitter_23",2473.67643989096
+0.1,"uncentred, default","jitter_24",2517.90969108454
+0.1,"uncentred, default","jitter_25",2521.08173312237
+0.1,"uncentred, default","jitter_26",2474.42557104772
+0.1,"uncentred, default","jitter_27",2521.08173312237
+0.1,"uncentred, default","jitter_28",2485.40589147724
+0.1,"uncentred, default","jitter_29",2542.67481851026
+0.1,"uncentred, default","jitter_30",2535.53093284373
+0.1,"uncentred, same start","start",2474.06139594698
+0.1,"uncentred, same start","jitter_1",2534.95440654912
+0.1,"uncentred, same start","jitter_2",2535.93412800892
+0.1,"uncentred, same start","jitter_3",2474.241105439
+0.1,"uncentred, same start","jitter_4",2524.21843859549
+0.1,"uncentred, same start","jitter_5",2489.71141639691
+0.1,"uncentred, same start","jitter_6",2528.50548889946
+0.1,"uncentred, same start","jitter_7",2537.54720189984
+0.1,"uncentred, same start","jitter_8",2520.65194837652
+0.1,"uncentred, same start","jitter_9",2526.85207487182
+0.1,"uncentred, same start","jitter_10",2503.28213777289
+0.1,"uncentred, same start","jitter_11",2488.56731487068
+0.1,"uncentred, same start","jitter_12",2488.33749610152
+0.1,"uncentred, same start","jitter_13",2489.28167377219
+0.1,"uncentred, same start","jitter_14",2536.61247650112
+0.1,"uncentred, same start","jitter_15",2502.80266793459
+0.1,"uncentred, same start","jitter_16",2505.93272639614
+0.1,"uncentred, same start","jitter_17",2535.40823248015
+0.1,"uncentred, same start","jitter_18",2486.21425820962
+0.1,"uncentred, same start","jitter_19",2502.17895043982
+0.1,"uncentred, same start","jitter_20",2519.82947481503
+0.1,"uncentred, same start","jitter_21",2519.82947481503
+0.1,"uncentred, same start","jitter_22",2486.95564658505
+0.1,"uncentred, same start","jitter_23",2490.28129390756
+0.1,"uncentred, same start","jitter_24",2477.58926508651
+0.1,"uncentred, same start","jitter_25",2487.7475989589
+0.1,"uncentred, same start","jitter_26",2490.37633862601
+0.1,"uncentred, same start","jitter_27",2474.91283779836
+0.1,"uncentred, same start","jitter_28",2473.67643989096
+0.1,"uncentred, same start","jitter_29",2506.2896463277
+0.1,"uncentred, same start","jitter_30",2558.86077463493
+0.5,"centred","start",2452.51732447272
+0.5,"centred","jitter_1",2486.20483393011
+0.5,"centred","jitter_2",2461.95438506837
+0.5,"centred","jitter_3",2485.48459643568
+0.5,"centred","jitter_4",2537.54720189984
+0.5,"centred","jitter_5",2463.21818825688
+0.5,"centred","jitter_6",2462.28274122312
+0.5,"centred","jitter_7",2476.31908155562
+0.5,"centred","jitter_8",2592.67856244033
+0.5,"centred","jitter_9",2501.78762544155
+0.5,"centred","jitter_10",2445.02151875405
+0.5,"centred","jitter_11",2535.93412800893
+0.5,"centred","jitter_12",2460.42242857646
+0.5,"centred","jitter_13",2438.38747893271
+0.5,"centred","jitter_14",2640.25331640607
+0.5,"centred","jitter_15",2472.99937955446
+0.5,"centred","jitter_16",2473.1284673192
+0.5,"centred","jitter_17",2609.77400907003
+0.5,"centred","jitter_18",2454.04486907583
+0.5,"centred","jitter_19",2467.98830735006
+0.5,"centred","jitter_20",2503.61856530489
+0.5,"centred","jitter_21",2524.98273531787
+0.5,"centred","jitter_22",2499.36484664402
+0.5,"centred","jitter_23",2447.34247032134
+0.5,"centred","jitter_24",2453.81661298224
+0.5,"centred","jitter_25",2487.61015642057
+0.5,"centred","jitter_26",2473.49937490912
+0.5,"centred","jitter_27",2485.83456577619
+0.5,"centred","jitter_28",2493.41668554895
+0.5,"centred","jitter_29",2489.71141639691
+0.5,"centred","jitter_30",2504.05901207939
+0.5,"uncentred, default","start",2518.70114879491
+0.5,"uncentred, default","jitter_1",2535.53093284373
+0.5,"uncentred, default","jitter_2",2485.09903589556
+0.5,"uncentred, default","jitter_3",2524.21843859549
+0.5,"uncentred, default","jitter_4",2481.89971936521
+0.5,"uncentred, default","jitter_5",2569.08772867102
+0.5,"uncentred, default","jitter_6",2502.80266793459
+0.5,"uncentred, default","jitter_7",2535.93412800893
+0.5,"uncentred, default","jitter_8",2592.31943075961
+0.5,"uncentred, default","jitter_9",2582.33695422494
+0.5,"uncentred, default","jitter_10",2441.80428178579
+0.5,"uncentred, default","jitter_11",2552.08488960539
+0.5,"uncentred, default","jitter_12",2521.08173312237
+0.5,"uncentred, default","jitter_13",2490.80773811136
+0.5,"uncentred, default","jitter_14",2587.1036365616
+0.5,"uncentred, default","jitter_15",2537.14563709738
+0.5,"uncentred, default","jitter_16",2512.07073357715
+0.5,"uncentred, default","jitter_17",2630.71340408737
+0.5,"uncentred, default","jitter_18",2452.70421052626
+0.5,"uncentred, default","jitter_19",2512.96418697377
+0.5,"uncentred, default","jitter_20",2610.67251276139
+0.5,"uncentred, default","jitter_21",2502.17895043982
+0.5,"uncentred, default","jitter_22",2456.68788839357
+0.5,"uncentred, default","jitter_23",2475.77146912299
+0.5,"uncentred, default","jitter_24",2466.07084411618
+0.5,"uncentred, default","jitter_25",2527.284554052
+0.5,"uncentred, default","jitter_26",2485.83456577619
+0.5,"uncentred, default","jitter_27",2518.03731028141
+0.5,"uncentred, default","jitter_28",2473.49937490912
+0.5,"uncentred, default","jitter_29",2556.3388592262
+0.5,"uncentred, default","jitter_30",2524.58358949772
+0.5,"uncentred, same start","start",2474.06139594698
+0.5,"uncentred, same start","jitter_1",2508.31873095315
+0.5,"uncentred, same start","jitter_2",2533.51430897252
+0.5,"uncentred, same start","jitter_3",2515.11541881876
+0.5,"uncentred, same start","jitter_4",2535.53093284373
+0.5,"uncentred, same start","jitter_5",2519.45543441863
+0.5,"uncentred, same start","jitter_6",2478.27150016798
+0.5,"uncentred, same start","jitter_7",2504.25230895152
+0.5,"uncentred, same start","jitter_8",2475.21411797365
+0.5,"uncentred, same start","jitter_9",2465.89823264284
+0.5,"uncentred, same start","jitter_10",2486.21163460412
+0.5,"uncentred, same start","jitter_11",2588.0573769456
+0.5,"uncentred, same start","jitter_12",2475.39526420384
+0.5,"uncentred, same start","jitter_13",2458.14867139414
+0.5,"uncentred, same start","jitter_14",2493.62301830472
+0.5,"uncentred, same start","jitter_15",2506.2896463277
+0.5,"uncentred, same start","jitter_16",2451.90989875482
+0.5,"uncentred, same start","jitter_17",2666.06904111722
+0.5,"uncentred, same start","jitter_18",2486.95564658505
+0.5,"uncentred, same start","jitter_19",2505.64632357906
+0.5,"uncentred, same start","jitter_20",2474.60539777671
+0.5,"uncentred, same start","jitter_21",2534.4217255075
+0.5,"uncentred, same start","jitter_22",2474.42557104772
+0.5,"uncentred, same start","jitter_23",2453.06658577632
+0.5,"uncentred, same start","jitter_24",2465.46152171199
+0.5,"uncentred, same start","jitter_25",2519.18122734319
+0.5,"uncentred, same start","jitter_26",2478.08126045867
+0.5,"uncentred, same start","jitter_27",2534.82549486434
+0.5,"uncentred, same start","jitter_28",2474.21577016676
+0.5,"uncentred, same start","jitter_29",2519.23852775518
+0.5,"uncentred, same start","jitter_30",2519.45543441863

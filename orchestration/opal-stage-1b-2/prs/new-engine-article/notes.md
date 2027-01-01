@@ -1,0 +1,45 @@
+# Article on the new engine: notes
+
+Branch `tmp-new-engine-article` on the fork: one commit on a merge of `dev` 09672bb7, `301-import` 1d217a07, `tmp-mcmc-check-standards` a9cd67b6 and `tmp-profile-plot-components` dcfa1df7. The merge had one conflict, in the message table of `dev/CONFIG-SPEC.md` (`mcmc_chains_failed` and `mcmc_draws_chosen`; both kept).
+
+After the three are merged, move the article's commit alone onto `dev`: `git rebase --onto upstream/dev tmp-new-engine-article~1 tmp-new-engine-article`.
+
+## What depends on what
+
+| Part | Needs |
+|---|---|
+| Profile by component and by fleet | `profile-plot-components` |
+| Limit of 400, check of spawning biomass and depletion, the three numbers in the print | `mcmc-check-standards` |
+| Import of the quickstart model | `opal_from_legacy()` of `dev`; nothing that only 448 adds |
+
+Text to edit by hand when they merge: #361 (`opal_bias_adjust()`: the paragraph after the first fit, "Does the sampler agree", and the table), #302 (`opal_catchability()`, the table and the index plot), #311 (index and length plots). The sentence on defaults "before 0.3.0" says "when the new engine becomes the default", without a date.
+
+## Checked
+
+* Rendered with Quarto against the merge: 82 s on four cores, before that up to 110 s. The site's computer may be slower; the longest chunks are the profile (17 s), the check of the draws (15 s) and the fits on both engines (12 s).
+* The six figures looked at, and the page at 1200 and 390 pixels. At 390 the long lines of code and some tables scroll inside their own box; the labels of the profile plots are small.
+* `quickstart.qmd` and `projections.qmd` rendered with their note. The other six were not rendered; the same five lines were added to each.
+* Not run: `R CMD check`, the test suite, the whole pkgdown site. The article has no test file of its own; it stops when its statements no longer hold.
+* MCMC: 4 chains, 1000 + 500: smallest effective sample size 723, largest R-hat 1.008, no divergence, 220 s. R-hat is close to its limit of 1.01, so another computer may need a longer warm-up when the cache is made again.
+* The line with `RENV_CONFIG_AUTOLOADER_ENABLED` was added to the script after the sampling run, and the value for the average selectivity was added to the cache with the script's code, without sampling again. The script as it stands has not been run from start to end.
+
+`new-engine.html` here has smaller figures (72 dpi) than the site will have.
+
+## B0 on the two engines
+
+`b0-rules.R` (with `b0-model.R`) switches one rule at a time and refits. Its model has 44 age classes and SS3's maturity vector, the article's has 35 and a logistic maturity; B0 is the same to the tonne. All fits: gradient below 2e-11, nothing at a bound, Hessian positive definite.
+
+| Model | B0 (t) | Objective |
+|---|---|---|
+| New engine | 4558.70 | 1676.44 |
+| only: average selectivity within an age | 4217.14 | 1762.42 |
+| only: prior of the mirrored curve counted again | 4558.14 | 1686.36 |
+| only: constant added to numbers | 4527.24 | 1682.87 |
+| only: lengths weighted by catch | 4558.70 | 1676.44 |
+| only: all classes spawn | 4558.70 | 1676.44 |
+| only: penalty reads the sum of rates | 4558.70 | 1676.44 |
+| only: length-grid tails accumulated | 4558.67 | 1676.36 |
+| all but the tails | 4217.67 | 1779.29 |
+| Engine of 0.2.0 | 4217.67 | 1779.29 |
+
+With all switched the objectives agree to 4e-6 at both optima, so no other rule differs. Nine starts on each engine (jitter 0.3) end at the same optimum.

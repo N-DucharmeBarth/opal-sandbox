@@ -1,0 +1,228 @@
+commit 42b53324f5d2cda0e0f5e394d93e26226204e29d
+Author: Claude <noreply@anthropic.com>
+Date:   Thu Dec 31 22:03:12 2026 +0000
+
+    Take the sampling scale of deviations out until #351 needs it (#361)
+    
+    Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01DnfY2Fa87rBtKGY4VUdVru
+
+diff --git b/R/engine-deviations.R a/R/engine-deviations.R
+index b1c2c9b9..88e0eecf 100644
+--- b/R/engine-deviations.R
++++ a/R/engine-deviations.R
+@@ -163,6 +163,42 @@
+                   .opal_deviation_bias_values(cfg, inputs, rows, map, random, sampled))
+ }
+ 
++# Scale under MCMC (#351) ----------------------------------------------------------------
++
++# The scale on which opal_mcmc() samples the estimated deviations: "natural", as in a fit, or
++# "standard", in units of sigma_r. This is the one switch; the draws are stored on the natural
++# scale either way, so nothing else depends on it.
++.opal_sampled_deviation_scale <- function() "natural"
++
++# The `parameters` of a tape with the deviations on their natural scale, and the log of the
++# Jacobian that the change of scale adds to the log density.
++.opal_natural_deviations <- function(parameters, inputs) {
++  same <- list(parameters = parameters, log_jacobian = 0)
++  if (!identical(inputs$options$deviation_scale, "standard")) return(same)
++  log_jacobian <- 0
++  for (name in names(.opal_deviation_vectors)) {
++    n <- length(parameters[[name]])
++    if (!n) next
++    map <- inputs$map[[name]] %||% factor(seq_len(n))
++    # A fixed deviation keeps its value.
++    sampled <- as.numeric(!is.na(map))
++    parameters[[name]] <- parameters[[name]] *
++      (1 - sampled + sampled * exp(parameters$log_sigma_r))
++    log_jacobian <- log_jacobian + nlevels(droplevels(map)) * parameters$log_sigma_r
++  }
++  list(parameters = parameters, log_jacobian = log_jacobian)
++}
++
++# `par`, the named vector of a tape, with the deviations from the natural scale to that of the
++# option (`to` "standard") or back; `log_sigma_r` is its value where it is fixed.
++.opal_rescale_deviations <- function(par, log_sigma_r, to) {
++  name <- sub("\\[[0-9]+\\]$", "", names(par))
++  if (any(name == "log_sigma_r")) log_sigma_r <- par[[which(name == "log_sigma_r")]]
++  k <- name %in% names(.opal_deviation_vectors)
++  par[k] <- par[k] * exp(if (to == "standard") -log_sigma_r else log_sigma_r)
++  par
++}
++
+ # Density ------------------------------------------------------------------------------
+ 
+ # The weighted term of the deviations `x`, `name` in the parameter list: independent normal
+diff --git b/R/engine-objective.R a/R/engine-objective.R
+index d5df7985..3e9adc19 100644
+--- b/R/engine-objective.R
++++ a/R/engine-objective.R
+@@ -183,7 +183,8 @@
+ }
+ 
+ .opal_engine_objective <- function(parameters, inputs) {
+-  objective_terms <- .opal_engine_terms(parameters, inputs)
++  natural <- .opal_natural_deviations(parameters, inputs)
++  objective_terms <- .opal_engine_terms(natural$parameters, inputs)
+   REPORT(objective_terms)
+-  Reduce(`+`, objective_terms)
++  Reduce(`+`, objective_terms) - natural$log_jacobian
+ }
+diff --git b/R/opal-mcmc.R a/R/opal-mcmc.R
+index 3519a0dc..8d4df294 100644
+--- b/R/opal-mcmc.R
++++ a/R/opal-mcmc.R
+@@ -174,7 +174,9 @@ opal_mcmc <- function(x, sampler = "snuts", init = "auto", check = TRUE,
+   } else stop("Unknown sampler; supply 'snuts' or a function.", call. = FALSE)
+   target <- .opal_sampled_model(x)
+   object <- opal_rtmb(x, fresh = TRUE)
+-  if (!is.null(target$other)) object <- .opal_same_state(target$x, object)
++  if (!is.null(target$other) || isTRUE(target$standard)) {
++    object <- .opal_same_state(target$x, object, target$standard)
++  }
+   args <- utils::modifyList(list(
+     init = init, metric = "stan", skip_optimization = TRUE, laplace = FALSE,
+     num_samples = 500L, num_warmup = 1000L, chains = 4L, cores = 4L), supplied)
+@@ -214,6 +216,12 @@ opal_mcmc <- function(x, sampler = "snuts", init = "auto", check = TRUE,
+   }
+   if (snuts) .opal_check_laplace_metric(bounds, args)
+   if (.opal_is_v7(x)) object$env$opal_report_outputs(FALSE)
++  if (isTRUE(target$standard)) {
++    # At the starting sigma_r: bounds do not move with it.
++    k <- sub("\\[[0-9]+\\]$", "", names(bounds$lower)) %in% names(.opal_deviation_vectors)
++    sigma_r <- .opal_sigma_value(if (is.null(x$fit$parameters)) list(fit = x) else x)
++    bounds <- lapply(bounds, function(b) replace(b, k, b[k] / sigma_r))
++  }
+   if (any(is.finite(c(bounds$lower, bounds$upper)))) {
+     args$lower <- unname(bounds$lower)
+     args$upper <- unname(bounds$upper)
+@@ -264,6 +272,11 @@ opal_mcmc <- function(x, sampler = "snuts", init = "auto", check = TRUE,
+     return(.opal_obj_seal(x))
+   }
+   bias <- if (.opal_is_v7(x)) .opal_bias_in_inputs(target$x[["engine_inputs"]])
++  if (isTRUE(target$standard)) {
++    # A plain list: draws of the class of stored ones have to name their model.
++    result <- unclass(.opal_portable_mcmc(result))
++    result$samples <- .opal_natural_draws(result$samples, x$parameters$log_sigma_r[1L])
++  }
+   .opal_muffle_init_note(.opal_attach_draws(x, result, settings, check, check_args, bias), warned)
+ }
+ 
+@@ -274,19 +287,46 @@ opal_mcmc <- function(x, sampler = "snuts", init = "auto", check = TRUE,
+   if (!.opal_is_v7(x)) return(list(x = x, other = NULL))
+   before <- .opal_bias_in_inputs(x[["engine_inputs"]])
+   x$engine_inputs <- .opal_inputs_for(x, sampled = TRUE)
++  scale <- .opal_sampled_deviation_scale()
++  if (scale != "natural") x$engine_inputs$options$deviation_scale <- scale
+   after <- .opal_bias_in_inputs(x[["engine_inputs"]])
+   differ <- vapply(names(before), function(name) {
+     any(abs(before[[name]] - after[[name]]) > 1e-8)
+   }, NA)
+-  list(x = x, other = if (any(differ)) names(before)[differ])
++  list(x = x, other = if (any(differ)) names(before)[differ],
++       standard = scale == "standard" && !is.null(x$parameters$rdev_est))
++}
++
++# The parameter list `parameters` on the scale of the deviations that is sampled, and the draws of
++# the array `samples` back on the natural one.
++.opal_standard_parameters <- function(parameters, map) {
++  for (name in names(.opal_deviation_vectors)) {
++    free <- if (is.null(map[[name]])) TRUE else !is.na(map[[name]])
++    parameters[[name]][free] <- parameters[[name]][free] / exp(parameters$log_sigma_r[1L])
++  }
++  parameters
++}
++.opal_natural_draws <- function(samples, log_sigma_r) {
++  name <- dimnames(samples)[[3L]]
++  for (i in seq_len(dim(samples)[1L])) for (j in seq_len(dim(samples)[2L])) {
++    samples[i, j, ] <- .opal_rescale_deviations(stats::setNames(samples[i, j, ], name),
++                                                log_sigma_r, "natural")
++  }
++  samples
+ }
+ 
+ # The tape of `x` in the state of `object`, that of the same parameters with other constants.
+-.opal_same_state <- function(x, object) {
++# With `standard` the deviations are in units of sigma_r on it.
++.opal_same_state <- function(x, object, standard = FALSE) {
+   parameters <- .opal_fit_or(x$fit$parameters, x$parameters)
++  log_sigma_r <- parameters$log_sigma_r[1L]
++  scaled <- function(par) {
++    if (standard) .opal_rescale_deviations(par, log_sigma_r, "standard") else par
++  }
++  if (standard) parameters <- .opal_standard_parameters(parameters, x$map)
+   tape <- .opal_make_tape(x, parameters, x$map, x$random, silent = TRUE)
+-  tape$par <- object$par
+-  tape$env$last.par.best <- object$env$last.par.best
++  tape$par <- scaled(object$par)
++  tape$env$last.par.best <- scaled(object$env$last.par.best)
+   tape
+ }
+ 
+diff --git b/dev/ENGINE-SPEC.md a/dev/ENGINE-SPEC.md
+index c07a0087..609b0da6 100644
+--- b/dev/ENGINE-SPEC.md
++++ a/dev/ENGINE-SPEC.md
+@@ -1487,6 +1487,9 @@ The rules one by one:
+   whatever mode the fit had, and says so when the fit had another b
+   (`mcmc_bias_adjustment`) *(proposed, #361)*. Draws that another program made from
+   the runtime of the object keep the b of the object, with which they were sampled.
++* **Scale under MCMC** (#351). `.opal_sampled_deviation_scale()` is the one switch:
++  the deviations are sampled as they are, or in units of `sigma_r` with the
++  Jacobian added. The draws are stored as deviations either way.
+ * Initial-age deviations follow the same rules with `initial_bias_adjustment`.
+   The mode is decided per parameter vector: recruitment deviations can be
+   random while the initial-age deviations are penalised *(proposed, #361)*.
+diff --git b/tests/testthat/test-bias-adjustment-v7.R a/tests/testthat/test-bias-adjustment-v7.R
+index 6ccc776f..18030343 100644
+--- b/tests/testthat/test-bias-adjustment-v7.R
++++ a/tests/testthat/test-bias-adjustment-v7.R
+@@ -253,6 +253,47 @@ test_that("deviations with a weight of 0 are not sampled", {
+   expect_equal(y$mcmc$bias_adjustment$recruitment, rep(0.25, 5))
+ })
+ 
++test_that("the deviations can be sampled in units of sigma_r: the same density and draws (#351)", {
++  skip_on_cran()
++  cfg <- s301_config(estimate = c("catchability", "recruitment_deviation"), rec_lambda = 1)
++  cfg <- s301_free(cfg, "sigma_r")
++  cfg <- engine_quiet(parameter_values(cfg, "recruitment_deviation", index = 2, init = 0.4,
++                                       estimate = FALSE))
++  x <- s301_attach(cfg, shift = 0.1)
++  run <- function() {
++    seen <- NULL
++    y <- s301_quiet(opal_mcmc(x, seed = 1, sampler = function(obj, ...) {
++      par <- obj$env$last.par.best
++      other <- par
++      other[names(par) == "log_sigma_r"] <- log(0.3)
++      seen <<- c(obj$fn(par), obj$fn(other))
++      out <- rbind(par, other)
++      colnames(out) <- .opal_expand_parameter_names(names(par))
++      out
++    }))
++    list(seen = seen, draws = y$mcmc$samples[, 1, ], x = y)
++  }
++  natural <- run()
++  local_mocked_bindings(.opal_sampled_deviation_scale = function() "standard")
++  standard <- run()
++  expect_equal(standard$draws[1, ], natural$draws[1, ], tolerance = 1e-12)
++  # The second draw has the same z at another sigma_r, so other deviations.
++  dev <- grep("^rdev_est", colnames(natural$draws))
++  sigma <- exp(natural$draws[1, "log_sigma_r"])
++  expect_equal(standard$draws[2, dev], natural$draws[2, dev] * 0.3 / unname(sigma),
++               tolerance = 1e-12)
++  # The density of z is that of the deviations times d(rdev) / dz = sigma_r for each of the four.
++  value <- function(draw) {
++    obj <- .opal_make_tape(.opal_sampled_model(x)$x, x$fit$parameters, x$map, NULL, silent = TRUE)
++    as.numeric(obj$fn(unname(draw[setdiff(names(draw), "lp__")])))
++  }
++  local_mocked_bindings(.opal_sampled_deviation_scale = function() "natural")
++  expect_equal(standard$seen[1], value(standard$draws[1, ]) - 4 * log(unname(sigma)),
++               tolerance = 1e-10)
++  expect_equal(standard$seen[2], value(standard$draws[2, ]) - 4 * log(0.3), tolerance = 1e-10)
++  expect_identical(standard$x$mcmc$bias_adjustment, natural$x$mcmc$bias_adjustment)
++})
++
+ # init_from() --------------------------------------------------------------------------------------
+ 
+ test_that("init_from() takes the adjustment that a fit used, and says so (#373)", {

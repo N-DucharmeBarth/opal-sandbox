@@ -353,3 +353,138 @@ Not repeated: whole suite, `R CMD check`, comparison of base and branch, merge.
   estimated from 1 ..." that the legacy preset prints for mixed weights.
 - One case with weight compositions of weight 0 in the gap tests would catch the
   mistake above.
+
+## Fourth look: the fixes after Gemini (946fb70c..a8783979)
+
+**Verdict: no blocking finding; four small should-fix points before the pull request.**
+Three of them come from the fixes themselves (F1, F2, F4: findings 6 and 1). All is
+reproduced at a8783979; "dev" is e0d3c1b2.
+
+### Gemini's findings
+
+| | State |
+| --- | --- |
+| 1 names and encodings | Fixed for one mark throughout; new fault F2 |
+| 2 weight 0, 3 orphan theta rows, 4 tolerance | Fixed; 3 has an effect to state (F3) |
+| 5 reported twice | Fixed |
+| 6 pooled bins | Fixed for the new engine; wrong on 0.2.0 (F1), false at open ends (nit), an extra report (F4) |
+| 7a, 9, 10, 11, 12, design 3 | Fixed |
+| 8, 7b, design 1 and 2 | Not done, as ruled |
+
+### Should fix
+
+**F1. 0.2.0, default preset: narrow bins that are fitted now go unsaid.**
+`R/opal-setup.R`, `.opal_setup_bins_are_narrow()`, last argument of
+`.opal_engine_scheme()`. 0.2.0 ignores `min_size` and `max_size` for samples that are
+not on the model's own bins, under every preset; the new code assumes that only for the
+legacy preset. Input: bins 0-5-10-20-...-60 on a 10 cm grid, `min_size = 10`,
+`engine = "0.2.0"`: nothing is said, but the engine's data keep 7 bins, 0-5 and
+5-10 among them, and the objective is the same with and without `min_size`
+(294.08195). 0.2.0's own warning is given and muffled; `dev` passed it on. The new
+engine does pool (291.30 against 108.24). The gap test "bins are narrow as the
+model fits them" asserts the wrong result for 0.2.0.
+Fix: pass the engine to the check and use the legacy rule when it is "0.2.0" or the
+preset is legacy; in the test, expect TRUE on 0.2.0 for those cases.
+
+**F2. "C" locale: a sound configuration whose names are marked Latin-1 in one table
+and UTF-8 in another is newly refused.** `R/opal-structure.R`, `.opal_mark_utf8()`,
+`if (.opal_session_ascii_only()) return(x)`. Input: `engine_config()`, fleet 'a' renamed
+"café", UTF-8 everywhere but Latin-1 in one table, `Sys.setlocale("LC_ALL", "C")`:
+Latin-1 in `parameters`: `setup_reference`, "row (..., caf<e9>, ...) refers to ..."; in `timing` or `data`:
+`setup_timing_missing`; in `likelihood`: a plain R error, "missing value where
+TRUE/FALSE needed". `dev` and 946fb70c run all four on both engines, since the marking
+made them one. One mark throughout still works, as does everything in a UTF-8 session.
+Not run on Windows, where the same code is used.
+Fix: in such a session leave only the *unmarked* text alone, and convert text marked
+Latin-1 as before. Add the mixed case to the test.
+
+**F3. `weights(cfg, <component>, distribution = "multinomial")` on an import now
+changes the objective; the PR text says no output changes.** `R/opal-verbs.R`,
+the removal of orphan rows. Under the legacy preset the prior of each theta row counts, fixed
+or not, so each removed row takes its constant with it: io_yft 14886.447 on `dev`,
+14875.073 now (5 rows); opakapaka 67660.923, now 67658.648 (1 row). Estimates cannot
+move, but the objective no longer compares with an earlier run. The change is right
+(the fitted fleets' rows already went the same way). Fix: say it in NEWS and under
+"Numerical impact".
+
+**F4. A `max_size` at or beyond the end of the grid is reported twice, the second time as
+an unclear error.** Input: `max_size = 100` or 1e6 on the grid 10-100; also weights
+with weight-bin settings. After the right `setup_likelihood` comes "A later check of this
+phase could not run (NA/NaN argument); fix the problems above first." `dev` gives
+only the first. Same cause as the crash with `tails = NA`: the check runs on options
+already found invalid. Fix: skip the narrow-bin check when the options check of this phase
+found a problem; the filter on `tails` is then not needed either.
+
+### Nits
+
+- `tails = "accumulate"` (the default): an end bin that does not reach the end of the
+  grid is called narrow although the engine extends it: last bin 50-55 on a grid to 100
+  is fitted as 50-100, first bin 25-30 as 0-30. `lower[1L] <- min(lower[1L], model[1L])`, and
+  the same at the top. (3 of 70 random models; the other 67 agree with the engine's own
+  bins. `dev`'s warning on 0.2.0 did the same.)
+- An extra `timing` row that names an unknown fleet or index ('zz', or "") beside
+  sound rows is still accepted without a word, as on `dev`; the NA row is now refused.
+- `fuzz_max_problems`: the comment on fecundity and maturity above `narrow_bins = 1L` is out of date.
+- Text marked "bytes" or invalid in an option column (`timing$origin`,
+  a sex group) still ends in a plain R error, as on `dev`.
+
+### Can the new code be simpler?
+
+Yes, in four places; none changes a result:
+- `.opal_check_names_text()`: base R's `validEnc()` covers unmarked and UTF-8 text, so
+  `bad` is `enc == "bytes" | !validEnc(x) | (enc == "unknown" & wide & ascii_only)`,
+  without `iconv()` (whose result differs by platform) and `unread`. Same names
+  found for eight kinds of text in the "C" locale and in UTF-8.
+- `.opal_setup_bins_are_narrow()` calls `.opal_engine_scheme()` for `first`, `last` and
+  `none` only, and builds a rebinning matrix that it throws away. Those lines of the
+  engine function as one small function of their own, used by both, would read better.
+- `.opal_row_key()`: `[seq_along(extra)]` does nothing.
+- `weights()`: `.opal_likelihood_components[[component]]$parameters` gives the parameter
+  that is put together there with `paste0(sub(...))`.
+
+### Tests with the fixes reverted
+
+22 changes, one at a time (mostly one fix undone each), run with the gap tests; the
+three that passed also with `test-informing-checks.R` and `test-opal-structure.R`.
+Noticed, 19. The guard against `tails = NA` is noticed by the fuzz file.
+Not noticed, 2 (the fuzz file was not run on them):
+- the early return for a sample with no bin in the size range under
+  `"truncate"` (`isTRUE(kept$none)`), without which the check cannot run;
+- orphan theta rows removed whatever their `group`.
+
+No test was loosened. The fuzz file is stricter: ids by model and edit, and it still
+checks that every edit applies to some model. One test expects the wrong thing (F1).
+
+### What was run
+
+- 666 configurations on `dev` and here, both engines (seasons, imports, saved and
+  read, data frames, `init_from()`, random verbs and shuffled tables). No sound one is newly
+  refused; the one refused with another id is a catch pulse written twice, as ruled. All data
+  equal except after `weights(..., distribution = "multinomial")` for a whole component
+  (F3; 16 runs). New messages: only `setup_bins_narrow`.
+- 23 values of `min_size`, `max_size`, `tails` for lengths (both presets) and weights (with
+  and without the weight-bin settings), and wrong grid settings, against `dev`.
+- 70 random bins, limits and tails: message against the engine's own scheme.
+- Names: seven marks, as fleet, index, pool and version, on two- and three-fleet
+  models, in UTF-8 and in "C", against `dev` and (in "C") 946fb70c. No Windows.
+- The printed theta calls again: 80 runs of the third look, and those of the first
+  round; all set up, build and simulate.
+- Cost of the new checks: 0.15 s of 7.7 s of setup for opal_baseline, 0.03 s of 1.3 s for io_yft.
+- `test-opal-setup-fuzz.R`, `-gaps`, `test-informing-checks.R`, `test-opal-structure.R`: pass.
+- Not repeated: whole suite, `R CMD check`.
+
+## Fifth look (69b6ead4..eeb3c4e0)
+
+**Verdict: ready; no finding.** Only this difference was checked, on Linux.
+
+- **F1** 0.2.0 now names the narrow bins that it fits in spite of `min_size` (both
+  presets); the new engine, which pools them under the default preset, says nothing there.
+- **F2** The four Latin-1/UTF-8 mixtures set up and build in "C" on both engines, with
+  the objectives of a UTF-8 session. **F4** One report, and all option values of the fourth look and
+  the wrong grid settings answer as on `dev`.
+- **Narrow bins** 70 random models, both engines and presets (280 setups): the message
+  agrees with the engine's own rebinning matrix each time (208 narrow, 72 not), end bins
+  included. The same comparison finds disagreements at a8783979.
+- **`.opal_engine_scheme()`** 20,000 random inputs: identical results before and after.
+- **`validEnc()`** 20,000 random names with four marks: the same reports in UTF-8 and "C".
+- `test-opal-setup-gaps.R` passes (476 checks). No other test file was run.

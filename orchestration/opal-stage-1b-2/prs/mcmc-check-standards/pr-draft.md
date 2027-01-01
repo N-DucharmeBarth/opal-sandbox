@@ -1,0 +1,71 @@
+# Check MCMC draws by the recommended limits, also for spawning biomass and depletion
+
+Stands on pull request 441. Both engines.
+
+## What this changes
+
+* **The limit on the effective sample size is 400 by default, before 100.** It applies to the bulk and the tail. This is what Vehtari et al. (2021) and Monnahan (2024) recommend for results that are reported. A smaller one is still possible while you explore a model: `opal_check(x, "mcmc", min_ess = 100)`, or `check_args = list(min_ess = 100)` in `opal_mcmc()`.
+* **R-hat and effective sample size are judged for quantities of interest too:** spawning biomass and both depletions, at every time step, by the limits for the parameters. They can mix worse than every parameter. The numbers are in `x$validation$mcmc$metrics$quantities`. The warning of a failed check names the worst one, parameter or quantity.
+* **`summary()` and the print of a sampled model show how well the chains sampled,** also when the check passed:
+
+```
+Smallest effective sample size: 1703 ('dynamic_depletion[2004]'), limit 400
+Largest R-hat: 1.004 ('recruitment_deviation[2004]'), limit 1.01
+Divergences: 0; iterations at the largest tree depth: 0
+```
+
+* **Earlier draws stay in place of a failed run only if they pass its limits too.** Before, a short run that had passed loose limits kept out every later run that failed the default ones, also a better one, and nothing said so. When a run fails or is not checked, a warning now says which draws the object has, and that the others are in `mcmc_history`.
+* A parameter that never moves is named as "the same in every draw", in place of "R-hat up to NA".
+
+No value of spawning biomass or depletion is shown by the check, its warning or its print. That is a decision of the project lead, added to `dev/DESIGN.md`: models are judged on their statistical performance first. The value of a parameter at its bound is still shown, also when that is B0: it is a diagnostic of the estimate.
+
+### Rules for the quantities *(proposed)*
+
+* They are always the same three, whatever the table `outputs` asks for. Otherwise the outcome of a check would change with what is reported.
+* A series that is the same in every draw is left out, such as static depletion before any fishing. It was not sampled. One that is constant within the chains and differs between them fails the check.
+* A series that is not finite in some draw fails the check.
+* Draws of `laplace = TRUE` lack the random effects, so the quantities are not judged. Such a check fails already, as before. The print says that its numbers are of the parameters only.
+
+## Numerical impact
+
+- [ ] No change to model output
+- [x] Changes model output (described above): no draw and no estimate changes. The outcome of `opal_check(scope = "mcmc")` can: a run with an effective sample size from 100 to 399, or with a poorly sampled quantity, passed before and fails now
+
+## What could go wrong
+
+* After a failed run an object can have the new draws where it kept the earlier ones before: when these passed only with looser limits, such as the former 100. They are in `mcmc_history`, and the warning says so.
+* To find out, draws whose stored check has no quantities, or other tolerances, are checked again after a failed run. That takes as long as a check.
+* `opal_grid_mcmc()` uses the new limit too. `opal_grid_draws()` takes only members whose check passed. Give `check_args` while you explore.
+* A check that is stored keeps the limits it was made with, and its print shows them. It is not made again when the object is read.
+* The check takes longer, because of the R-hat of many series. With 4,000 draws: IO yellowfin (771 series) 92 s, before 87; Opakapaka (228 series) 20 s, before 18. The values come from the evaluation of the draws that the check makes anyway.
+
+The bundled `assessment_example.rds` passes with the new limits: its smallest effective sample size is 2,585. The two older sets of draws, `mcmc_fit.rds` and `opaka_mcmc_fit.rds`, have divergences and would fail with either limit.
+
+### NEWS entry
+
+Go under `# opal 0.2.9002 (development version)`:
+
+> - `opal_check(scope = "mcmc")` asks for an effective sample size of 400 by default, before 100, and judges R-hat and effective sample size also for spawning biomass and both depletions. A run that passed before can fail now; `min_ess = 100` is still possible while you explore a model. `summary()` of a sampled model shows the smallest effective sample size, the largest R-hat and the divergences.
+> - After a run of `opal_mcmc()` that fails its check or is not checked, earlier draws that passed theirs stay in the object only if they also pass the limits of the new run, and a warning says which draws the object has.
+
+## Checklist
+
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that this branch does not cause)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
+- [x] Backward compatibility considered, and any breaking change documented (above)
+- [x] Roxygen documentation regenerated if signatures changed
+
+## Tests
+
+The whole suite with `NOT_CRAN=true`: 217 files, 55,309 expectations passed, 42 skipped, and 2 failed, which expected the text "1 iterations". They are corrected, and their file was run again: none failed.
+
+New:
+
+* `test-mcmc-check.R` (58 s) compares the table with R-hat and effective sample sizes worked out from the model's report of every draw on 0.2.0's engine, and the new engine with that. It also has the limits, what is left out, and `summary()`.
+* `test-mcmc-draws-chosen.R` (16 s): which draws an object has after a failed or unchecked run, and the warning.
+
+Changed: a test with 150 iterations gives the limit of 100 itself, two expect the new warning, one expects "1 iteration", and one compares the diagnosis of a draw without the new element `pass`. 29 mistakes made on purpose are all noticed, four of them after additions to the tests. A reviewer made 16 more; the one that was not noticed has a test now.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2HpcoiHBws3qZUnSRk

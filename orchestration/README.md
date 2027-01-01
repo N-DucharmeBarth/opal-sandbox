@@ -1,6 +1,6 @@
 # Orchestrated jobs
 
-| Folder | What | State (2026-12-30) |
+| Folder | What | State (2027-01-01) |
 | --- | --- | --- |
 | `opal-stage-1b-2/` | Stage 1b from #301 on; the top-level `STATUS.md`, `HANDOVER.md` and the one `OPEN-ITEMS.md` | running; the live copy is on `claude/opal-1b-orchestrator-2` |
 | `opal-engine-design-check/` | Check of the new engine against the design, with prototypes | done |

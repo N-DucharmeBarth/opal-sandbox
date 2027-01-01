@@ -1,0 +1,7 @@
+# opal's own bounds (+-5), small model, sigma_r simulated at `sd`: how often does the function stop, why, and does its advice work (bounds of +-15)?
+suppressMessages(library(opal)); for (h in list.files("g52/tests/testthat", "^helper", full.names = TRUE)) try(source(h), silent = TRUE); q <- function(e) suppressWarnings(suppressMessages(e)); a <- commandArgs(TRUE); sd <- as.numeric(a[1])
+for (seed in seq_len(as.integer(a[2]))) { f <- tryCatch(q(tune_fit(tune_data(sd = sd, seed = seed))), error = identity); if (inherits(f, "error")) { cat(sd, seed, "fit:", substr(conditionMessage(f), 1, 80), "\n"); next }
+  k <- grep("rdev", names(f$fit$opt$par)); w <- f$bounds; w$lower[k] <- -15; w$upper[k] <- 15
+  run <- function(x) tryCatch(q(opal_tune_sigma_r(x, "ss3", check = FALSE)), error = identity); say <- function(z) if (inherits(z, "error")) paste(sub("opal_tune_sigma_r_", "", class(z)[1]), if (grepl("Widen", conditionMessage(z))) "[widen]" else "[no word on bounds]") else sprintf("%.4f (%.3f)", tuning(z)$sigma_r, tuning(z)$approximate_se)
+  z <- run(f); v <- if (inherits(z, "error")) { y <- tryCatch(q(opal_fit(opal_update(f, bounds = w), newton_steps = 5L, check = FALSE)), error = identity); if (inherits(y, "error")) conditionMessage(y) else say(run(y)) } else ""
+  cat(sd, seed, "largest", sprintf("%.2f", max(abs(f$fit$opt$par[k]))), say(z), if (nzchar(v)) paste("| wider bounds:", v), "\n"); flush(stdout()) }

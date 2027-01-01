@@ -1,0 +1,3 @@
+"model","bins","ages","most_in_first_bin","most_in_last_bin","values","equal_6_digits_with_cumd_norm","accumulate","renormalise","accumulate_against_loops"
+"npo-swo",51,14,1.33326e-17,0.0606127,474,474,5.56053729700023e-07,0.0373273746791472,0
+"npo-bsh",60,20,0.00221646,0.0118034,927,927,5.86624429227411e-07,0.00678572636106392,0

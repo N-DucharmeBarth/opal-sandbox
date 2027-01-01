@@ -1,0 +1,26 @@
+       B0       dyn      depl      mult  mult_end     multi multi_end       pen 
+ 4499.067     0.759     0.856     1.008     0.629     1.158     2.012     0.000 
+lambda 1      b F  ok TRUE settled TRUE  B0      4765  SE log B0   0.08  depletion 0.856  dynamic 0.768  mean multiplier 0.993  largest b 1  smallest eigenvalue 2.6e+00
+lambda 1      b S  ok TRUE settled TRUE  B0      4765  SE log B0   0.08  depletion 0.856  dynamic 0.768  mean multiplier 0.993  largest b 1  smallest eigenvalue 2.6e+00
+lambda 1      b 1  ok TRUE settled NA  B0      5127  SE log B0   0.08  depletion 0.795  dynamic 0.765  mean multiplier 0.929  largest b 1  smallest eigenvalue 2.3e+00
+lambda 1      b 0  ok TRUE settled NA  B0      4208  SE log B0   0.08  depletion 0.968  dynamic 0.771  mean multiplier 1.105  largest b 0  smallest eigenvalue 2.3e+00
+lambda 0.25   b F  ok TRUE settled TRUE  B0      7332  SE log B0   0.14  depletion 0.562  dynamic 0.753  mean multiplier 0.691  largest b 4  smallest eigenvalue 6.9e-01
+lambda 0.25   b S  ok TRUE settled TRUE  B0      4493  SE log B0   0.14  depletion 0.916  dynamic 0.771  mean multiplier 1.043  largest b 1  smallest eigenvalue 5.4e-01
+lambda 0.25   b 1  ok TRUE settled NA  B0      4980  SE log B0   0.14  depletion 0.826  dynamic 0.768  mean multiplier 0.951  largest b 1  smallest eigenvalue 4.6e-01
+lambda 0.25   b 0  ok TRUE settled NA  B0      4102  SE log B0   0.14  depletion 1.003  dynamic 0.773  mean multiplier 1.129  largest b 0  smallest eigenvalue 4.5e-01
+lambda 0.05   b F  ok TRUE settled TRUE  B0     64159  SE log B0   0.31  depletion 0.064  dynamic 0.504  mean multiplier 0.197  largest b 20  smallest eigenvalue 1.4e-01
+lambda 0.05   b S  ok TRUE settled TRUE  B0      4360  SE log B0   0.29  depletion 0.946  dynamic 0.772  mean multiplier 1.068  largest b 1  smallest eigenvalue 8.4e-02
+lambda 0.05   b 1  ok TRUE settled NA  B0      4915  SE log B0   0.29  depletion 0.839  dynamic 0.768  mean multiplier 0.960  largest b 1  smallest eigenvalue 7.1e-02
+lambda 0.05   b 0  ok TRUE settled NA  B0      4100  SE log B0   0.29  depletion 1.006  dynamic 0.774  mean multiplier 1.127  largest b 0  smallest eigenvalue 7.0e-02
+lambda 0.01   b F  ok TRUE settled FALSE  B0    353279  SE log B0   0.53  depletion 0.012  dynamic 0.221  mean multiplier 0.144  largest b 100  smallest eigenvalue 2.4e-02
+lambda 0.01   b S  ok TRUE settled TRUE  B0      4716  SE log B0   0.56  depletion 0.874  dynamic 0.770  mean multiplier 0.996  largest b 0  smallest eigenvalue 1.4e-02
+lambda 0.01   b 1  ok TRUE settled NA  B0      5363  SE log B0   0.56  depletion 0.769  dynamic 0.766  mean multiplier 0.890  largest b 1  smallest eigenvalue 1.3e-02
+lambda 0.01   b 0  ok TRUE settled NA  B0      4667  SE log B0   0.56  depletion 0.884  dynamic 0.770  mean multiplier 1.005  largest b 0  smallest eigenvalue 1.4e-02
+lambda 0.001  b F  ok FALSE settled FALSE  B0    436568  SE log B0     NA  depletion 0.010  dynamic 0.197  mean multiplier 0.142  largest b 999  smallest eigenvalue -1.2e+00
+lambda 0.001  b S  ok TRUE settled TRUE  B0      6903  SE log B0   0.91  depletion 0.597  dynamic 0.756  mean multiplier 0.722  largest b 0  smallest eigenvalue 2.8e-03
+lambda 0.001  b 1  ok TRUE settled NA  B0      7172  SE log B0   0.91  depletion 0.574  dynamic 0.754  mean multiplier 0.698  largest b 1  smallest eigenvalue 2.8e-03
+lambda 0.001  b 0  ok TRUE settled NA  B0      6903  SE log B0   0.91  depletion 0.597  dynamic 0.756  mean multiplier 0.722  largest b 0  smallest eigenvalue 2.8e-03
+lambda 0.0001 b F  ok FALSE settled FALSE  B0    130362  SE log B0     NA  depletion 0.030  dynamic 0.336  mean multiplier 0.165  largest b 9998  smallest eigenvalue -8.6e-01
+lambda 0.0001 b S  ok FALSE settled FALSE  B0      7930  SE log B0   0.99  depletion 0.519  dynamic 0.749  mean multiplier 0.646  largest b 0  smallest eigenvalue 1.6e-04
+lambda 0.0001 b 1  ok FALSE settled NA  B0      7965  SE log B0   0.99  depletion 0.517  dynamic 0.749  mean multiplier 0.641  largest b 1  smallest eigenvalue 2.8e-04
+lambda 0.0001 b 0  ok TRUE settled NA  B0      7930  SE log B0   0.99  depletion 0.519  dynamic 0.749  mean multiplier 0.646  largest b 0  smallest eigenvalue 4.6e-05

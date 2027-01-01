@@ -179,3 +179,267 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-30: the user said to start **#304** (tails of the length grid): brief in `prs/304-length-grid-tails/`, worker session of its own. Default of the default preset is open until the numbers are in. Merge commands for 429 and 430 and the Gemini prompt of #377 given again.
   #304 worker: session_01DnfY2EqU55x8KrSZkyhjLS.
 * 2026-12-30: the user merged **429 and 430** (weekly check with the newest packages): `dev` e0d3c1b2, `main` 2e944426; fork `dev` follows; 432 merges without conflict. Gemini on #377 (981898ac) started. The user asked for a pull request that brings the records to sandbox `main` now.
+* 2026-12-30: sandbox pull request 41 opened as the user asked (records of this stage to `main`, `CLAUDE.md` points to the current open items; branch `claude/hopeful-tesla-5fjqj7`, 0f67e683). This branch stays the live copy.
+* 2026-12-30: the user asked where this session ends. *(proposed, not decided)*: hand over when #301 is finished and #377, #427, #304 are merged; the next session takes the functions around a fit (#302, #303, #361 on) to #309 and #306.
+* 2026-12-30: **DECISION (home: `HANDOVER.md`, top; devlog): hand over to a new orchestrator when #301 is finished**, with notes on how we work together (`WORKING-TOGETHER.md`, written today).
+* 2026-12-30: #304: numbers in (worker, d4d95d04, no suite yet): `study/README.md` on `claude/opal-304-length-grid-tails`. I read the code and fit again before the question goes to the user.
+* 2026-12-30: #304: my own fits of five models give the worker's numbers (Opakapaka and io_yft whole and cut; npo-swo shows its two minima as described) and its key equals a plain calculation to 1e-12. **Asked the user: `accumulate` as the default preset's value, from the day the new engine is the default?** Devlog entry of the handover decision pushed; pull request 41 green.
+* 2026-12-30: **DECISION (home: DESIGN sections 9 and 11, ENGINE-SPEC 9.1, CONFIG-SPEC, with the pull request of #304; devlog): `length_grid_tails` is `"accumulate"` in the default preset, `"renormalise"` in the legacy one.** The value changes together with the default engine, because the 0.2.0 engine cannot run it.
+* 2026-12-30: sandbox pull request 41 merged (a2ca754e); `main` merged into this branch, this folder unchanged by it. The user now has both logins of `gh` in the shell `cosyrauser` too (gh 2.106).
+* 2026-12-30: Gemini's review of #427 is in: 12 findings, 3 questions; none changes a sound model; rulings in `prs/427-setup-gaps/triage.md`, with the worker.
+* 2026-12-30: DECISION (user): new order and dates of the 33 open issues (`schedule/`, `README.md`); the user has the command for the board.
+* 2026-12-30: Gemini's review of #377 is in: 11 findings, 2 questions, several confirmed here; rulings in `prs/377-tune-sigma-r/triage.md`, with the worker. The six choices go to the user one at a time meanwhile.
+* 2026-12-30: DECISION (user), #377 choice 1: no reliable value is an error, as built; choice 2: the limit of the standard error stays at 0.5; choice 3: `"ss3"` gives its value without a warning, the difference to Stock Synthesis is documented (no option to hold the adjustment for now); choice 4: `"ss3"` counts deviations fixed at other values than 0; choice 5: range 0.05 to 3 and start as built; choice 6: both messages stay. All six decided, listed in `prs/377-tune-sigma-r/triage.md`.
+* 2026-12-30: #304 built (fork `tmp-304-length-grid-tails` b86dcda9), Claude review started. Ruling: no message for a grid that starts too high (the fits show little effect there).
+* 2026-12-30: **432: every check passed on 9992dbe1** (three R versions 50,972 checks, 0 failures; coverage 94.68%; reference 336; timing all 48 rows; memory), report read to the end. Memory table: seconds of `opaka_setup` +11% and `io_yft_gr` +10% are recorded there and not gated, against an older baseline; side by side with `dev` they are +0.8% and -0.7%. `test-object-v7.R` is not slower than on its base (90 s, 92 s here). Walk-through and merge command given to the user. Board dates set by the user.
+* 2026-12-30: **432 merged** (08:13Z, `dev` c8b95748, checked in git; fork `dev` moved along; #301 stays open). Part B3 starts in a session of its own (`prs/301-names/brief.md`); part C when one of the running workers is done.
+* 2026-12-30: user confirms the second reviewer (design, and trying to break it) for part B3 of #301 too, beside the usual review and before Gemini.
+* 2026-12-30: the user asked for a review of the remaining 1b issues against the design plan and the new engine, by the stronger model: `prs/plan-check/brief.md`; runs in a session on upstream (read only), so that it can read the live issues.
+* 2026-12-30: review of #304 in: nothing blocking, 3 to fix, 4 small; rulings in `prs/304-length-grid-tails/triage.md`, with the worker.
+* 2026-12-30: plan check in (`prs/plan-check/`): nothing blocks, no cycle; findings checked and placed. Three choices for the user, one at a time: name `rdev_y` (first, before #301 C), #360, two function names of #311.
+* 2026-12-30: **user: `rdev_y` becomes `rdev_est` on the new engine**, as a step of its own after B3 and before part C (few users yet; the exact name keeps scripts from reading shared or yearly deviations as one per step). I had first recommended keeping it.
+* 2026-12-30: #360 taken up with the user; found that the bundled Opakapaka example grows one year ahead (`prs/360-min-age/notes.md`).
+* 2026-12-30: **user: build #360** (first age class 0 or one step, default stays one step). Next question: correct the bundled Opakapaka example.
+* 2026-12-30: **user: correct the bundled Opakapaka example right after #360**, own pull request; issue text drafted.
+* 2026-12-30: #433 posted by the user (Opakapaka example); dates 27 to 30 January, after #360.
+* 2026-12-30: **user: the tables of #311 take the names `get_recruitment()` and `get_selectivity()`**; the old two become internal with #311. All choices of the plan check are answered.
+* 2026-12-30: board dates written by the user, #433 included ("all done").
+* 2026-12-30: archived with the user's agreement: the RTMB 3.0 trial (session_01DnfY2HU53PpW8emMJWcYvz; results on `claude/opal-rtmb-3-trial`) and the plan check (session_01DnfY2HVCW31P7RhJdZFJg8; `prs/plan-check/report.md`). For a live read of an upstream issue now: the CI monitor.
+* 2026-12-30: #304 fixes at 1c8fdd0a (dev c8b95748 in; 51,260 checks, 0 failed); the reviewer checks them. More than ruled: `setting()` recalculates the default fecundity at age, new message `setup_fecundity_length_grid_tails`.
+* 2026-12-30: #427 fixes at a878397 (51,401 checks, 0 failed; 7,008 configurations as before); the reviewer checks them, the worker merges `dev` c8b95748. Then the user's Windows test on the merged head.
+* 2026-12-30: #304 fixes checked: clean but for texts and two tests, with the worker; an older gap in the default fecundity gets an issue of its own.
+* 2026-12-30: #304 frozen at fda19068 for Gemini's review (texts and two tests since the checked head).
+* 2026-12-30: #427 fixes checked: nothing blocking, four small points and nits, with the worker (triage.md).
+* 2026-12-30: #301 B3 built, frozen at 8bee2ff3 (`tmp-301-names`; 51,435 checks, 0 failed; four models equal on both engines). Both reviews started (`prs/301-names/review-brief.md`). Proposals a to c accepted unless a review speaks against them.
+* 2026-12-30: #301 B3: design and breaking review in: one fault to fix before merging (start values from a bare parameter list of the new engine land in wrong rows, no message), four more should-fix, one for a ruling. Triage when the usual review is in.
+* 2026-12-30: #301 B3: usual review in, nothing blocking; rulings in `prs/301-names/triage.md`, with the worker. Open for the user: number or blank in `opal_compare()` when catches, fixed sigma_r or bias adjustment differ. Notes for the rename: `prs/301-rdev-est/notes.md`.
+* 2026-12-30: #377 fixes at 917536f1 (dev c8b95748 in; 120 + 2 + 1 studies rerun: "update" as before, "ss3" within 0.22%); the reviewer checks them, the worker repeats the whole suite.
+* 2026-12-30: #377 fixes checked: one wrong value left in a rare case (deviation at its bound) and three small points, with the worker; a short check after that, then the pull request.
+* 2026-12-30: #427 frozen at eeb3c4e0 (52,077 checks, 0 failed); last short look by the reviewer; the user's Windows test asked; then `open-pr.sh` key 427.
+* 2026-12-30: #427: last look clean; branch `427-setup-gaps` pushed at eeb3c4e0, `open-pr.sh 427` ready, walk-through written. Waits for the user's Windows test.
+* 2026-12-30: #377 at 52eeb08e: last points fixed, whole suite clean (52,185 checks, 0 failures); a short last look by the reviewer, then the pull request.
+* 2026-12-30: #301 B3 fixes in, frozen at b9482067 (51,620 checks, 0 failed); both reviewers check them. Lines grew by 237 net: reviewers look for cuts.
+* 2026-12-30: #301 B3 check, first of two reports: one fault of the fixes (stored new-engine fits refused), ruled in triage.md; sent to the worker with the second report.
+* 2026-12-30: #377: last look clean but for one message text (N5), with the worker; then `open-pr.sh` key 377 and walk-through.
+* 2026-12-30: #301 B3 check complete: nothing blocking; F1 to F3 and A with the worker; then Gemini.
+* 2026-12-30: #377 frozen at 8b441afb, branch `377-tune-sigma-r` pushed, `open-pr.sh 377` ready, walk-through written. After the pull request: rows of the test times from its CI.
+* 2026-12-30: **#377 opened as opal pull 434** (8b441afb), CI monitor asked. **#435 posted** (default fecundity, with #360). Gemini's review of #304 started by the user.
+* 2026-12-30: **User's decision on `opal_compare()`**: number with a note, also when priors or weights differ; NA only for other observations, distribution or random effects (`prs/301-names/triage.md`); sent to the B3 worker.
+* 2026-12-30: #427: the user's Windows computer has no R where the command looks. The test runs on GitHub's Windows machine instead: throwaway branch `tmp-427-windows`, run 52795254542 on the fork.
+* 2026-12-30: #427 on Windows (run 52795254542): 476 + 355 + 1,195 + 790 checks, 0 failures. Ready for the user to open (`open-pr.sh 427`). `tmp-427-windows` can be deleted.
+* 2026-12-30: #301 B3 at ae689056 (51,722 checks, 0 failed), decision on `delta` built; a short last look by the usual reviewer, then Gemini (prompt written).
+* 2026-12-30: #427 opened as opal pull 436 (eeb3c4e0), CI monitor asked. Board dates written by the user, #435 included.
+* 2026-12-30: Gemini's review of #304 in: nothing wrong with the calculation but NaN at an SD of 0; one false message with imports (required); rulings in triage.md, with the worker. No question for the user.
+* 2026-12-30: #301 B3: last look clean, two texts with the worker, then Gemini.
+* 2026-12-30: opal pull 434 (#377): every check green at 8b441afb (51,350 checks on three R versions, 0 failures; timing within bounds; 0.2.1 comparison 336 of 336). Merge command given to the user.
+* 2026-12-30: #301 B3 frozen for Gemini at 07e09f3d; prompt given to the user.
+* 2026-12-30: #304 fixes after Gemini in at 0fc571fe (51,294 checks, 0 failures); short last look by the reviewer; then merge dev (ENGINE-SPEC conflicts with #377) and open.
+* 2026-12-30: **#377 merged** (opal pull 434), issue closed; `dev` = 4310f807. Gemini's review of #301 B3 started by the user. #304's worker merges dev.
+* 2026-12-30: worker and reviewer sessions of #377 archived with the user's agreement; their study and review files are now in `prs/377-tune-sigma-r/`.
+* 2026-12-30: #304: reviewer's last look at 0fc571fe clean (`check-gemini.md`); waiting for the worker's merge of dev, then PR branch, key 304, walk-through.
+* 2026-12-30: #304 with dev 4310f807 merged: ad202c61, 51,672 checks, 0 failures. Opened after #427 (opal pull 436) is merged: both change the same lines of CONFIG-SPEC.
+* 2026-12-30: opal pull 436 (#427): every check green at eeb3c4e0 (51,942 checks on three R versions, 0 failures; 336 of 336 against 0.2.1; timing within bounds), no conflict with dev 4310f807. Merge command given. After it: #304 merges dev (CONFIG-SPEC rows), then opened.
+* 2026-12-31 (UTC): #301 B3: Gemini's review in, most points confirmed (6 blocking by its rank, all in comparing and starting values, none in the model's calculation); rulings in triage.md, with the worker; then a check by the usual reviewer.
+* 2026-12-31 (UTC): **#427 merged** (opal pull 436); `dev` = a04317d4, fork's dev mirrored. #304's and #301 B3's workers merge it. #360 with #435 can start once #304 is merged (same code for the default fecundity).
+* 2026-12-31 (UTC): worker session of #427 archived with the user's agreement.
+* 2026-12-31 (UTC): the user asked for comments on the issues that the plan check changes: 14 drafts in `prs/plan-check-comments/` (281, 302, 303, 306, 308 to 311, 314, 360 to 362, 373, 398; live texts read), posted by the user with `post-comments.sh`.
+* 2026-12-31 (UTC): the user posted the 14 comments of the plan check.
+* 2026-12-31 (UTC): #304 merged with dev a04317d4: 3d7396dc on `304-length-grid-tails`, merge read by me; key 304 in open-pr.sh; waits for the worker's suite.
+* 2026-12-31 (UTC): **user: start both**: #303 (outputs with standard errors, `prs/303-outputs/`) and the groundwork for #361 (bias adjustment of shared and weighted deviations, a study, `prs/361-shared-deviations/`), ahead of the dates. Next: #360 with #435 once #304 is merged.
+* Sessions: #303 worker session_01DnfY2Jg6s1zext4JSbg9RQ; #361 study session_01DnfY2Fa87rBtKGY4VUdVru.
+* 2026-12-31 (UTC): #303: design in and agreed (outputs only in the configuration, rows made with the tape; one stored Hessian with its validity, 0.73 MB on IO yellowfin; no cost when nothing extra is asked for).
+* 2026-12-31 (UTC): #304 final: 3d7396dc, 52,642 checks, 0 failures; open command given to the user.
+* 2026-12-31 (UTC): #301 B3: Gemini's findings fixed at efc3bc4b (dev a04317d4 merged; 53,201 checks, 0 failures); my runs of the findings give the right results; short check by the usual reviewer.
+* 2026-12-31 (UTC): #301 B3: check after Gemini: two small fixes with the worker, then the pull request.
+* 2026-12-31 (UTC): #303 built: 3e5097aa on `tmp-303-outputs`; review started.
+* 2026-12-31 (UTC): #303's count of checks holds (sum of its csv); equal to #304's by chance (185 net new against 187).
+* 2026-12-31 (UTC): #361 study, question 4 (weights on deviations) in; I checked the tables and Stock Synthesis' source (penalty times lambda, b does not follow). Asked the user: follow the weight (recommended, default preset) or warn.
+* 2026-12-31 (UTC): #303: review clean of blocking points; 5 should-fix, rulings in triage.md, with the worker.
+* 2026-12-31 (UTC): #301 B3 final: e17dec35 on `301-names` (53,274 checks, 0 failures), last diff read by me; key 301n; open command given to the user. Rename started on top of it (`prs/301-rdev-est/brief.md`).
+* 2026-12-31 (UTC): #303 after the review: d2559143 (52,672 checks, 0 failures), reviewer checks the fixes; Gemini prompt written for that head.
+* 2026-12-31 (UTC): #303: fixes checked, clean; d2559143 frozen for Gemini, command given to the user.
+* 2026-12-31 (UTC): #361 study finished; report read by me. Waits for the user's decision on weights and for the rename.
+* 2026-12-31 (UTC): #304 opened as opal pull 437 (head 3d7396dc); monitor asked. 301-names not opened yet.
+* 2026-12-31 (UTC): #301 B3 opened as opal pull 438 (head e17dec35); monitor watches it.
+* 2026-12-31 (UTC): **DECISION (user): the bias adjustment follows a weight on the deviations; no extra option** (`prs/361-shared-deviations/decisions.md`).
+* 2026-12-31 (UTC): rename to rdev_est built: a8839b36 on `tmp-301-rdev-est` (53,402 checks, 0 failures, results identical); review by the reviewer who had tried it, then Gemini.
+* 2026-12-31 (UTC): Gemini's review of #303 started by the user (d2559143).
+* 2026-12-31 (UTC): rename: review in, nothing blocking, two small fixes with the worker; then Gemini.
+* 2026-12-31 (UTC): rename frozen for Gemini at ec643924. Part C planned in three pull requests (starts and profile; grid; MCMC), rulings in `prs/301-profiles-mcmc/decisions.md`; C1 started.
+* 2026-12-31 (UTC): opal pulls 437 (52,507 checks on three R versions) and 438 (53,218) green, 0 failures; timing gates passed (numbers not readable from here); both merged together by me: no conflict, 8 test files with 1,951 checks, 0 failures. Merge commands given.
+* 2026-12-31 (UTC): #301 C1 (starts, profile) built: 81f33004 on `tmp-301-starts-profile` (53,530 checks, 0 failures; profile of opal_baseline 39 MB instead of 793); two reviews started; C2 (grid) started on ec643924.
+* 2026-12-31 (UTC): #301 C1: review B in, nothing blocking (review-b.md); waiting for A.
+* 2026-12-31 (UTC): **merged: opal pulls 437 (#304) and 438 (#301 B3)**; `dev` = 925b6f48, fork mirrored. Gemini's review of #303 in; rulings in triage.md, with the worker. #360 with #435 started.
+* 2026-12-31 (UTC): worker session of #304 archived with the user's agreement.
+* 2026-12-31 (UTC): #301 C1: review A in; both without blocking points; rulings in triage.md. Asked the user: names and units of `opal_profile()` on the new engine.
+* 2026-12-31 (UTC): #360/#435: worker's choices agreed: min_age = 0 only on the new engine (as `accumulate`); growth starts at the model's first age, imports keep one step; default fecundity calculated at setup (NA in the table), so the recalculation of #304 goes *(proposed)*.
+* 2026-12-31 (UTC): **DECISION (user): `opal_profile()` on the new engine takes the names and units of `opal_estimates()`** (`prs/301-starts-profile/triage.md`).
+* 2026-12-31 (UTC): Gemini's review of the rename started by the user (ec643924).
+* 2026-12-31 (UTC): #301 C1: fixes in at cad0cb56 (dev merged); names and units (decided) next, then the whole suite. C2 built at d5e100c6, suite running.
+* 2026-12-31 (UTC): #301 C1: names and units built, def182a8; both reviewers check. Proposed next small pull request: the same names in opal_jitter() and opal_phases().
+* 2026-12-31 (UTC): #301 C1: review B's check clean at def182a8; waiting for A.
+* 2026-12-31 (UTC): #301 C1: review A's check in: one small fix, then suite and Gemini.
+* 2026-12-31 (UTC): #301 C2 (grid) built: 077c860d on `tmp-301-grid` (53,678 checks, 0 failures); both reviewers of C1 look at it. C1 at 36caeebe, suite running.
+* 2026-12-31 (UTC): #301 C2: review B in, nothing blocking. C3 (MCMC): trial done by the worker of C1 and C2, whose session is nearly full (87%); a new session builds it (`prs/301-mcmc/brief.md`). Found: `opal_mcmc(laplace = TRUE)` keeps no draws on today's engine either.
+* 2026-12-31 (UTC): #301 C2: review A in too, nothing blocking; rulings in triage.md, with the worker.
+* 2026-12-31 (UTC): #301 C3: design agreed (session_01DnfY2HpcoiHBws3qZUnSRk): draws keep their bias adjustment, compression around each evaluation, parallel chains stop when the installed opal is another one, `laplace = TRUE` repaired on both engines.
+* 2026-12-31 (UTC): #303 after Gemini: a2588be9 (dev merged; 53,802 checks, 0 failures); reviewer's last look, then the pull request.
+* 2026-12-31 (UTC): #303: last look clean; a2588be9 pushed as `303-outputs`, key 303; draft corrected; open command to the user.
+* 2026-12-31 (UTC): #301 C1: 36caeebe frozen for Gemini (54,000 checks, 0 failures); prompt written; base for the diff on `tmp-301-c1-base` (throwaway). C2 fixes at e74f125d, suite running.
+* 2026-12-31 (UTC): #360 and #435 built: 538fe5f5 on `tmp-360-min-age` (53,874 checks, 0 failures); review started.
+* 2026-12-31 (UTC): #360/#435: review in, nothing blocking; rulings in triage.md, with the worker. For the user later, with numbers: hold the CV of length constant outside the reference ages, as Stock Synthesis does?
+* 2026-12-31 (UTC): #301 C2: fixes at e74f125d (53,722 checks, 0 failures); reviewer A checks them; Gemini prompt written.
+* 2026-12-31 (UTC): #360: effect of holding the CV of length measured, small; question to the user.
+* 2026-12-31 (UTC): #301 C2: check clean; e74f125d frozen for Gemini.
+* 2026-12-31 (UTC): #301 C3 (MCMC) built: 91f34d61 on `tmp-301-mcmc` (54,473 checks, 0 failures); two reviews started.
+* 2026-12-31 (UTC): #301 C3: review B in, nothing blocking; waiting for A.
+* 2026-12-31 (UTC): #360/#435: fixes at e78e57ae (53,931 checks, 0 failures); reviewer checks; Gemini after the user's answer on the CV of length.
+* 2026-12-31 (UTC): #301 C3: review A: the draws are right; rulings in triage.md, with the worker, who merges profiles, grid and #303 first.
+* 2026-12-31 (UTC): #360/#435: check in, two small fixes; holds for the user's answer on the CV of length.
+* 2026-12-31 (UTC): #360/#435 at ba14b095, both points fixed; holds for the user's answer on the CV of length, then last suite and Gemini.
+* 2026-12-31 (UTC): #301 C3: fixes at fe397bf9 with profiles, grid and #303 merged in (54,874 checks, 0 failures on the whole); both reviewers check, B also the merged whole.
+* 2026-12-31 (UTC): #301 C3: review A's check: one ruling of mine was too strict (bound on one side), changed; waiting for B.
+* 2026-12-31 (UTC): #301 C3: review B's check: the merged whole holds; one fix (stored results of a fit lost after sampling); then last suite and Gemini.
+* 2026-12-31 (UTC): #301 C3 frozen for Gemini at ea1e15b6 (54,900 checks, 0 failures); last changes read by me; prompt written.
+* 2026-12-31 (UTC): Gemini's review of the rename in; rulings in triage.md, with the worker.
+* 2026-12-31 (UTC): #303 opened by the user as opal pull 439 (a2588be9); monitor watches it.
+* 2026-12-31 (UTC): Gemini's reviews of #301 C1 (36caeebe), C2 (e74f125d) and C3 (ea1e15b6) started by the user.
+* 2026-12-31 (UTC): **DECISION (user): the CV of length is held constant outside the reference ages, default preset only** (`prs/360-min-age/triage.md`).
+* 2026-12-31 (UTC): **DECISION (user): readable names by default, internal ones as an option, in `opal_profile()`, `opal_phases()` and `opal_jitter()`; and a table that maps them** (`prs/301-parameter-names/decisions.md`).
+* 2026-12-31 (UTC): **DECISION (user): two pre-releases, 0.2.9003 after #301 and 0.2.9005 after tables, plots and projections** (README).
+* 2026-12-31 (UTC): Gemini's reviews of C1, C2 and C3 in; rulings in the three triage files. Profiles, grid and MCMC become one pull request (from `tmp-301-mcmc`), fixes by the worker of C3.
+* 2026-12-31 (UTC): a worker session reports a warning on the seven-day usage limit (resets 2027-01-01 04:00 UTC): no new sessions until then but what is needed.
+* 2026-12-31 (UTC): rename final: 978853a8 with #303 merged in by me: 4baf5353 on `301-rdev-est`; key 301r; to be opened after opal pull 439 is merged.
+* 2026-12-31 (UTC): **user: do not hold back new work because of the usage limit.** Started: build of #361 with #373 (the study's session), #302 (new session), last part of #301: benchmarks, import, clean-up (new session). The names follow the fixes of C1 to C3.
+* 2026-12-31 (UTC): #302: design agreed: numbers in the table, start from the model's own level of the index, a stored configuration always stays centred (differs from R41 and the issue: for the user, with the pull request).
+* 2026-12-31 (UTC): #301, last part: plan agreed; handlers of the 0.2.0 engine stay until #309. To clear up: 20 gradients with random deviations take 8.1 s on the new engine and 3.8 on 0.2.0 (one run; memory 0.61 against 1.89 GB).
+* 2026-12-31 (UTC): #361 + #373: design agreed, two pull requests (map and density; adjustment and the three functions). Asked the user: should `init_from()` leave fixed values of the configuration alone? (recommended: yes)
+* 2026-12-31 (UTC): **DECISION (user): `init_from()` keeps fixed values by default, an option replaces them; both well documented with minimal examples** (`prs/361-deviation-map/decisions.md`).
+* 2026-12-31 (UTC): #360/#435 at 3913e371 with the CV rule (54,044 checks, 0 failures); reviewer's short look, then Gemini.
+* 2026-12-31 (UTC): opal pull 439 (#303) green (53,658 checks on three R versions, 0 failures); merge command to the user, then the rename (key 301r).
+* 2026-12-31 (UTC): random deviations: the slower gradients come from the compression of the Hessian, not from the new engine (Opakapaka, one run: 20 gradients 10 s with, 5.9 without, on both engines; build 3.5 against 12.7 s; memory 0.6 against 2 GB). Whole fits run on hosted machines (`tmp-301-laplace`).
+* 2026-12-31 (UTC): #360/#435: third look: four points, one of numbers (0.2.0 engine with K multipliers), with the worker.
+* 2026-12-31 (UTC): #301 last part: benchmarks: equal code passes 6 of 6 hosted runs, a slow-down on purpose fails the gate; four new cases. Random deviations: table in OPEN-ITEMS; my statement to the user that both engines take the same time was from a busy machine and is corrected.
+* 2026-12-31 (UTC): #302: study on the prior of the uncentred q in, numbers checked by me: SD 5 moves B0 by at most 0.36% (0.04 SE) with full data, SD 1.5 by up to 4%. Asked the user to confirm SD 5. Upper bound of 10 times the start for strongly depleted stocks: with the worker.
+* 2026-12-31 (UTC): #301 profiles, grid, MCMC as one: 8f3582cd on `tmp-301-mcmc` (55,104 checks, 0 failures); both reviewers look at the fixes since ea1e15b6; the other workers base on it. Readable and internal names started (new session).
+* 2026-12-31 (UTC): readable and internal names: design agreed (`names = c("readable", "internal")`, `opal_parameter_names()`; session_01DnfY2HY68tBcj9J14nytev).
+* 2026-12-31 (UTC): #301 profiles, grid, MCMC: review B's last look at 8f3582cd clean; waiting for A.
+* 2026-12-31 (UTC): #301 profiles, grid, MCMC: review A's last look: code right, draft to complete; then branch `301-profiles-grid-mcmc`, key 301c, after the rename is merged.
+* 2026-12-31 (UTC): #301 profiles, grid, MCMC final: f45de1b1 on `301-profiles-grid-mcmc`, last diff read by me; key 301c; to open after 439 and the rename are merged. Their merge closes #410; #411 stays open for today's engine.
+* 2026-12-31 (UTC): #301 last part: both pull requests built (import 8db54c7c, benchmarks 8085efe7; 55,212 checks, 0 failures); review started; the worker studies the cost of the cap.
+* 2026-12-31 (UTC): #360/#435 frozen for Gemini at 991d1649 (54,078 checks, 0 failures); last change read by me; command to the user.
+* 2026-12-31 (UTC): **merged: opal pull 439 (#303)**, `dev` = 0e9e676f, fork mirrored; opened: opal pull 440 (rename, 4baf5353), monitor watches; Gemini's review of #360/#435 started by the user (991d1649).
+* 2026-12-31 (UTC): **DECISION (user): the default prior on the uncentred catchability keeps SD 5, final** (`prs/302-catchability-unit/decisions.md`).
+* 2026-12-31 (UTC): study of the cost of the cap finished: the cause of the slower gradients with random effects; no cheaper exact form; stays.
+* 2026-12-31 (UTC): #302 built: 2e08abaf on `tmp-302-catchability-unit` (54,206 checks, 0 failures); review started.
+* 2026-12-31 (UTC): #301 last part: review in: one blocking point (an error that stops right models), rulings in triage.md, with the worker.
+* 2026-12-31 (UTC): #302: review in, nothing blocking; rulings in triage.md. Hyperstability with the uncentred q: numbers for a decision of the user.
+* 2026-12-31 (UTC): #361/#373 built (both parts), last suites running.
+* 2026-12-31 (UTC): #302: numbers on hyperstability in; asked the user: V relative to its unfished level under `"uncentred"` (recommended). Stock Synthesis: V to the power without a reference (SS_expval.tpl, read by me).
+* 2026-12-31 (UTC): readable and internal names built: 189eafda on `tmp-301-parameter-names` (55,288 checks, 0 failures); review by the reviewer A of profiles.
+* 2026-12-31 (UTC): #302: review worked in at 65ef635c (54,247 checks, 0 failures); waits for the user's answer on hyperstability, then the reviewer checks (also: a default prior is known by its lower bound; `.opal_same_number()` is relative now).
+* 2026-12-31 (UTC): names: review in, nothing blocking; rulings in triage.md, with the worker; then Gemini.
+* 2026-12-31 (UTC): random effects: runs of IO yellowfin in; question to the user next. #301 last part: fixes built (55,268 checks, 0 failures), last checks running.
+* 2026-12-31 (UTC): #301 last part: fixes at d60d0906 (benchmarks, to be merged first) and d806760d (import); 55,268 checks, 0 failures; reviewer checks.
+* 2026-12-31 (UTC): #301 last part: benchmarks ready (d60d0906), to be opened after profiles, grid and MCMC are merged; import: two small fixes, then Gemini.
+* 2026-12-31 (UTC): **DECISION (user): hyperstability relative to the unfished stock under `"uncentred"`, provided that the estimated results do not change** (`prs/302-catchability-unit/decisions.md`).
+* 2026-12-31 (UTC): #301 import frozen for Gemini at 67ff9d03, prompt written; benchmarks on `301-benchmarks` (d60d0906), key 301k, after 301c is merged. Asked the user: compression always on with a setting to switch it off (recommended).
+* 2026-12-31 (UTC): **DECISION (user): with random effects the new engine always compresses the Hessian (saves memory), with a setting to switch it off** (`prs/411-memory-setting/brief.md`).
+* 2026-12-31 (UTC): **DECISION (user): #411 on today's engine: it stays as it is, with only a clearer message.**
+* 2026-12-31 (UTC): user out for most of the day (Hawaii), no Gemini reviews until back; merges and opening pull requests work from the phone. Collect: Gemini on #301 import, then the names and #302 when frozen; #360's report is with the user. Few messages.
+* 2026-12-31 (UTC): #302: hyperstability relative to unfished built; same model as the other forms; fits from the default start can end in other optima. Tell the user in the evening.
+* 2026-12-31 (UTC): opal pull 440 (rename) green (53,859 checks on three R versions, 0 failures); merge command to the user, then 301c. dev 0e9e676f: 4 of 5 runs green, coverage still running.
+* 2026-12-31 (UTC): #361/#373 built in two stacked branches: 7cc164fc (map and density) and e12cd39d (bias adjustment, tuning, init_from); 55,295 checks, 0 failures; review started.
+* 2026-12-31 (UTC): names frozen for Gemini at 93e6e44e (55,342 checks, 0 failures); prompt written.
+* 2026-12-31 (UTC): #411 built: eaeaf5bf on `tmp-411-memory-setting` (55,202 checks, 0 failures); review by the reviewer of the last part of #301.
+* 2026-12-31 (UTC): #361: review of part 1 in, nothing blocking; both parts become one pull request; part 2 in review.
+* 2026-12-31 (UTC): #361/#373: review of part 2 in, nothing blocking; rulings in triage.md, with the worker.
+* 2026-12-31 (UTC): #302: final head ddce3b13 with hyperstability relative to unfished (54,281 checks, 0 failures); reviewer checks, then Gemini.
+* 2026-12-31 (UTC): #411: review in: code right, but the setting gains nothing in a fit; ask the user with a timing of a Laplace chain.
+* 2026-12-31 (UTC): #302: check in: three small points, then Gemini.
+* 2026-12-31 (UTC): #302 frozen for Gemini at 9c4168d6; prompt written.
+* 2027-01-01 (UTC): #361/#373 in one branch, ceb56a25 (67,805 checks, 0 open failures); reviewer's second look, then Gemini.
+* 2027-01-01 (UTC): #411: timings in (chain 19% faster without saving, 5 times the memory); the user is asked whether the setting stays.
+* 2027-01-01 (UTC): #361: second look: one should-fix (typed ramps come out mixed), count of checks to be corrected (55,161, not 67,805); then Gemini.
+* 2027-01-01 (UTC): user merged opal pull 440 (rename) and opened 441 (profiles, grids, MCMC; head f45de1b1; its merge closes #410). Next: read its checks to the end, walk-through, merge; then 301k (benchmarks).
+* 2027-01-01 (UTC): #361/#373 frozen for Gemini at f7174240 (55,192 checks, 0 failures; 67,805 was a double count of printed lines); last diff read; prompt written. Gemini queue: import, names, #302, then #361.
+* 2027-01-01 (UTC): **DECISION (user): #411: the setting to switch memory saving off stays, as an option**, after the timings (one fit mostly the same, a long chain 19% faster with 5 times the memory).
+* 2027-01-01 (UTC): user: five Gemini reviews are fine: #411 gets one too (prompt for 7cde8563). Queue: import, names, #302, #361, #411; commands given.
+* 2027-01-01 (UTC): #411: check of 7cde8563: one should-fix (message too often), two nits; worked in after Gemini.
+* 2027-01-01 (UTC): #411: user: do the fix now; worker on it, then the Gemini prompt gets the new head.
+* 2027-01-01 (UTC): #411 fixed: e86f91af, frozen; Gemini prompt points to it; whole suite running on it.
+* 2027-01-01 (UTC): #411: e86f91af: whole suite 55,222 checks, 0 failures, 42 skipped; R CMD check clean (2 known notes).
+* 2027-01-01 (UTC): Gemini on #360 in; five findings run again and true; triage with the worker. 441: R CMD check failed on R release, one test of MCMC in processes (both chains "initialization failed"), 54,974 other checks pass; C3 worker looks for the cause, also Copilot's four comments.
+* 2027-01-01 (UTC): 441: cause found: the R package future, which parallel chains need, was nowhere asked for (StanEstimators only suggests it); fix 681d39b7 on `tmp-301-c-fixes` (diff read by me; reviewer checks); three of four Copilot comments true and fixed. ASKED the user: callr and future in Imports (recommended) or Suggests.
+* 2027-01-01 (UTC): 441: reviewer: fix right, nothing blocking; five tests to add; waits for the user's choice (Imports or Suggests).
+* 2027-01-01 (UTC): #360: Gemini's ten points fixed, b6127ebe (54,416 checks, 0 failures; merges with dev 23ffc0f1); reviewer's last check, then pull request.
+* 2027-01-01 (UTC): 441: all four legs failed in the same test (future missing); dev 23ffc0f1 green. Pushed the fix to the branch of 441: c2c22bf1, with Suggests, so that CI shows that the lockfile restores; the user's choice on Imports may add a commit.
+* 2027-01-01 (UTC): #360: last check in: two small rulings; then merged with dev, suite, pull request (branch 360-min-age).
+* 2027-01-01 (UTC): #360/#435 ready: 360-min-age at 349fe0c7 (dev 23ffc0f1 merged; 54,881 checks, 0 failures); last diff read by me; key 360; command to the user.
+* 2027-01-01 (UTC): 441 at c2c22bf1: lockfile restores, chains run in CI, 55,021 pass; one test fails on all legs (the new check comes before the one of the loaded opal, and the test hides the library): C3 worker reorders and reproduces CI's library layout. #360 not opened yet; Gemini's five reports and the Imports choice open.
+* 2027-01-01 (UTC): 441: 0d78cec3 pushed (order of the two checks; a test that kept the libraries emptied), reproduced with CI's library layout (whole suite 55,174 passed there). Imports commit f99c3326 waits, local at the C3 worker.
+* 2027-01-01 (UTC): user opened #360/#435 as opal pull 442 (349fe0c7); its merge closes #360 and #435; then #433 and #308 can start.
+* 2027-01-01 (UTC): **DECISION (user): callr and future stay optional for now (option B, as 441 is at 0d78cec3)**; parallel running across opal's functions becomes an issue for after stage 1b (first noted 2026-12-24); draft 06, key parallel in post-issue.sh.
+* 2027-01-01 (UTC): user posted the issue on parallel runs: N-DucharmeBarth-NOAA/opal#443 (after stage 1b, no milestone).
+* 2027-01-01 (UTC): Gemini on #411 in: one finding that matters (MCMC with the setting off), the rest small; triage with the worker. Four reports to come.
+* 2027-01-01 (UTC): Gemini's five reports in and triaged (names 93e6e44e, import 67ff9d03, #361 f7174240, #302 9c4168d6, #411 e86f91af). Most important: centred and uncentred q are different models in Laplace fits (B0 1% apart on a small model): measured on real models, then a question to the user.
+* 2027-01-01 (UTC): #302: numbers on q with random effects in; reviewer checks them on their own; then the question to the user (a, b, c in decisions.md).
+* 2027-01-01 (UTC): #302: numbers on q checked and confirmed; question to the user in the morning.
+* 2027-01-01 (UTC): **DECISION (user): with random effects opal averages over uncentred catchability by default, with a setting**; both forms stay options; issue draft 07, key average-q.
+* 2027-01-01 (UTC): user posted N-DucharmeBarth-NOAA/opal#444 (average over uncentred q; milestone stage 1b; no dates on the board yet: after #302, before #306).
+* 2027-01-01 (UTC): #411: c04c5c1b after Gemini (55,325 checks, 0 failures; 441's head merged in); reviewer's last check; pull request after 441.
+* 2027-01-01 (UTC): names: 3cfe2db9 after Gemini (55,471 checks, 0 failures; 441's head merged in); reviewer's last check.
+* 2027-01-01 (UTC): #411 checked: 411-memory-setting at c04c5c1b, key 411; to open when 441 is merged.
+* 2027-01-01 (UTC): names: last check of 3cfe2db9: ready, three nits; worker does them and pushes 301-parameter-names; to open after 441.
+* 2027-01-01 (UTC): names: 301-parameter-names at 0464cfb6, key 301m; no conflicts with 411, 360; to open after 441.
+* 2027-01-01 (UTC): import: 9ee34a05 after Gemini (55,291 checks, one old expectation updated on purpose: order of index rows with creep within a step on 0.2.0's engine; to name to the user in the walk-through); reviewer's last check.
+* 2027-01-01 (UTC): #302: b5ec33b9 after Gemini (54,343 checks, 0 failures); reviewer's last check. #444: brief written, started by the same worker.
+* 2027-01-01 (UTC): #302: last check: code right; draft, NEWS and help have to name that form() by block or season gives other centred starts (B0 561.9 to 558.4 on a small model); then branch 302-catchability-unit. TELL THE USER in the walk-through.
+* 2027-01-01 (UTC): import: last check: ready but for nits; branch 301-import to come; opens after 301k (benchmarks) is merged.
+* 2027-01-01 (UTC): 442: memory job failed on 349fe0c7: opaka_setup 13.92 MB, +10.4% of its baseline, limit 10%. Foreseen for the import, overlooked for 442: the baseline row renewed in 301-benchmarks cures it. ORDER NOW: 441, then 301k (benchmarks), then 442 (merge dev into it, checks again), import, 302. 411 and names touch set-up little: their memory job to be looked at.
+* 2027-01-01 (UTC): import ready: 301-import at 1d217a07, key 301i; opens after 301k; conflicts with 442 in three files (second one merges).
+* 2027-01-01 (UTC): **441 green on 0d78cec3: 55,025 checks on each of three R versions, 0 failures, timing, memory, coverage, reference.** Commands to the user: text, merge (close #410), then open 301k, 411, 301m. 442: tests green (54,737), only the memory row; Copilot's three points with the worker.
+* 2027-01-01 (UTC): #361/#373: 3fd2de2e after Gemini (55,333 checks, 0 open failures); reviewer's last check; then the names merged in, pull request after the import.
+* 2027-01-01 (UTC): 442: Copilot's points done on tmp-360-min-age 1aeef23e (one true, one partly, one answered); waits for 441 and 301k, then merge of dev, suite, push.
+* 2027-01-01 (UTC): #361: last check in, one small fix; then names and import merged in, suite, branch 361-bias-adjustment.
+* 2027-01-01 (UTC): user: Copilot's comments have to be resolved (441 not merged yet; 445 benchmarks and 446 memory setting are open). resolve-copilot.sh answers and resolves them, answers in copilot/<number>.tsv: 441 and 442 ready (442 after its push). **From now on: read Copilot's comments on every pull request, prepare answers, and give the command before the merge.**
+* 2027-01-01 (UTC): user holds the merge of 441 and wants to go over it in more detail first; command for Copilot's comments given alone.
+* 2027-01-01 (UTC): 441: Copilot's four comments answered and resolved by the user.
+* 2027-01-01 (UTC): user asked to reconcile opal's MCMC checks with Monnahan's good-practice paper (R-hat < 1.01, ESS > 400 for all parameters and quantities of interest, no divergences; report them; prior and posterior predictive checks; PSIS-LOO). opal: ESS 100, parameters only, tree depth stricter. Asked: a small follow-up (ESS 400, outputs checked too, one-line report).
+* 2027-01-01 (UTC): **DECISION (user): follow-up on the MCMC check: ESS 400 by default, R-hat and ESS also for spawning biomass and depletion, and the three diagnostics in summary(); no range of depletion or any other management quantity: "Models should principally be judged on their statistical performance first".** Brief `prs/mcmc-check-standards/brief.md`; C3 worker. 441 on hold while the user goes over it: parts 4 and the check done, profiles next.
+* 2027-01-01 (UTC): **DECISION (user): plot_opal_profile() gets lines by component, and by fishery within a component, like r4ss's PinerPlot**; small pull request after 441 and the names; brief `prs/profile-plot-components/brief.md`; worker of the names.
+* 2027-01-01 (UTC): user: grids are fine for now; **to note for later: combining structural and estimation uncertainty across models, possibly with unequal weights, from MCMC draws** (OPEN-ITEMS; no issue yet). All parts of 441 gone over; waiting for the word on the merge.
+* 2027-01-01 (UTC): **opal pull 441 merged by the user, #410 closed.** dev mirrored to the fork. Next: 445 (benchmarks), then 442 (merge dev, suite), import 301i; 446, 447 in any order.
+* 2027-01-01 (UTC): user: profile plots: option to connect the points with a line (with the worker).
+* 2027-01-01 (UTC): #302 ready: 302-catchability-unit at 1c0b6fcf (55,511 checks, 0 failures), key 302; opens after 445; conflicts with 442.
+* 2027-01-01 (UTC): MCMC check: built, tmp-mcmc-check-standards 0a705ffd (55,274 checks, 0 failures); review started.
+* 2027-01-01 (UTC): #361/#373 ready: 361-bias-adjustment at 6ca2df7c (55,875 checks, 0 failures; names and import merged in), key 361; opens after 447 and the import; conflicts with 302 and 442.
+* 2027-01-01 (UTC): MCMC check: reviewed, nothing blocking; two rulings; then Gemini.
+* 2027-01-01 (UTC): profile plots built: tmp-profile-plot-components 2da0cf2e (55,642 checks; pictures looked at); review started.
+* 2027-01-01 (UTC): profile plots reviewed: nothing blocking; fixes, then Gemini.
+* 2027-01-01 (UTC): MCMC check frozen for Gemini at a9cd67b6 (55,309 checks, 0 open failures); prompt written.
+* 2027-01-01 (UTC): #444 built: tmp-444-average-catchability 8a8f9d67 (55,698 checks, 0 failures); review started.
+* 2027-01-01 (UTC): CI: dev 864ed2ce green. **447 (names) green on 0464cfb6, 55,431 checks, no Copilot comment: ready to merge.** 446 (memory setting) green on c04c5c1b, 55,179 checks, nine Copilot comments: 4, 5, 9 with its worker (new head to come), 1, 2, 3, 6, 7 concern code of 440/441 already in dev: follow-up `tmp-301-followups` (C3 worker), 8 answered by the merge of 441. 445 (benchmarks) failed only because its head was made before the fix of 441 (package future): dev merged in, new head 803263a8, checks run again; two Copilot comments to answer.
+* 2027-01-01 (UTC): profile plots frozen for Gemini at 98267f20 (55,685 checks, 0 failures), prompt written. #444 reviewed: averaging right; joint MCMC keeps the bounds of q (ruling); fixes, then Gemini.
+* 2027-01-01 (UTC): 446: d3b08846 (Copilot 4, 5, 9 fixed; 55,349 checks, 0 failures), checks run again; nine answers ready.
+* 2027-01-01 (UTC): follow-ups after 441: tmp-301-followups c1c0c861 (five points of Copilot; 55,212 checks, 0 failures); review started.
+* 2027-01-01 (UTC): follow-ups reviewed, nothing to change: 301-followups at c1c0c861, key 301u; small, no Gemini.
+* 2027-01-01 (UTC): #444 frozen for Gemini at 10afa7fa (55,726 checks, 0 failures), prompt written. Gemini queue: MCMC check, profile plots, #444.
+* 2027-01-01 (UTC): 301-followups at 91d7a850 (names merged in; 55,618 checks, 0 failures); opens after 447.
+* 2027-01-01 (UTC): **445 green on 803263a8 (55,093 checks), 447 green on 0464cfb6**; 446 (d3b08846) has only test-coverage left.
+* 2027-01-01 (UTC): **446 green on d3b08846 (55,203 checks).** Morning message: merge 447, 445, 446 (close #411); open 301i, 302, 301u; Gemini: MCMC check, profile plots, #444. Then: 442 (merge dev, suite), 361.
+* 2027-01-01: **opal pulls 447, 445, 446 merged by the user, #411 closed** (dev 09672bb7). Opened: **448** (import, 1d217a07), **449** (#302, 1c0b6fcf), **450** (follow-ups, 91d7a850). 442: its worker merges dev now. Gemini on #444 in and triaged; the MCMC check and the profile plots are with the user.
+* 2027-01-01: Gemini on the profile plots in and triaged; with the worker.
+* 2027-01-01: user asks whether the pre-release 0.2.9003 brings a new vignette or refreshed ones, so that the dev site stays useful. Nothing was planned before #306 (articles move to the new engine there). Proposed: one article "A first assessment on the new engine" (Opakapaka: configuration, setup, fit, diagnostics, profile by component, grid, MCMC check, what does not work yet), a short note with a link at the top of the existing ones, NEWS filled in at the pre-release; the rest with #306. Waiting for the answer.
+* 2027-01-01: **DECISION (user): yes, one new article on the new engine for 0.2.9003, with a note and link in the existing ones**; brief `prs/new-engine-article/brief.md`. Add to the list before the pre-release: 448, 449, 450, 442, #361, MCMC check, profile plots, article.
+* 2027-01-01: user: a Fable reviewer for the article: (a) usability of the new functionality with fixes of the code, (b) flow and readability. Started with (a), before they see the article; (b) when it is ready. Brief `prs/new-engine-article/review-brief.md`.
+* 2027-01-01: article: outline good; worker finds B0 8% apart between the engines under the default preset (4,559 and 4,218 t) for Opakapaka from plain tables, and a default fit at a bound (theta of the commercial lengths): asked for what the 8% is made of.
+* 2027-01-01: usability review (Fable) in: all steps work, 15 findings; small fixes before 0.2.9003 (`prs/usability-fixes/brief.md`). #6 comes with #361, `init_from()` keeping fixed values too. Checked by me: Opakapaka without Newton steps ends at gradient 0.0014 (new engine) and 0.0058 (0.2.0), limit 0.001, B0 4,499.06 against 4,499.07; one step cures both. IO yellowfin (310 parameters): 6 to 8 s a step, 140 MB. **Question to the user:** Newton steps by default on the new engine, without random effects, only when the gradient is above the limit (recommended).
+* 2027-01-01: the 8% in B0 in the article's model (4,559 against 4,218 t) is the rule for selectivity at length within an age (#417): switching only that gives 4,217; with all rules switched both engines agree to 4e-6 (worker; nine starts each).
+* 2027-01-01: **DECISION (user): on the new engine `opal_fit()` takes the last Newton steps by itself when the gradient is above the limit, and records that it did;** details in `prs/usability-fixes/brief.md`, its pull request brings it into spec and help.
+* 2027-01-01: user asks what #311 and #312 wait on. Answer: #301 is done as far as they need it; #311 needs the first age of #360 (442) and the catchability of #302 (449), both nearly in; #312 takes its tables and plots from #311, but `opal_osa()` itself can start (calculations are in since #300). Planned for 20 and 29 January for room, not for need. Proposed: start #311 now, plots of the fit first (plot_cpue, plot_composition), `opal_osa()` beside it. Waiting for the answer.
+* 2027-01-01: **DECISION (user): start #311 and the residuals of #312 now** (planned for 20 and 29 January). Briefs `prs/311-tables-plots/brief.md` (first the fit to the data, then `get_*()` and plots, then #398) and `prs/312-osa/brief.md` (`opal_osa()` only). The pre-release 0.2.9003 does not wait for them.
+* 2027-01-01: user thinks the comment on #312 is posted (about 17:40 UTC); monitor asked to look. Check of the records at the user's question: every decision since 2026-12-29 is in STATUS and has a devlog entry; the branch is 400+ commits ahead of `main`, whose copy of this folder is of 2026-12-30. Offered: a records pull request now, and archiving five finished sessions (301 B3 worker, 301 C1 reviewer B, 303 worker and reviewer, 301 C3 reviewer B; their files are all on this branch).
+* 2027-01-01: article ready in a first version (fork `tmp-new-engine-article` 3e70977a, 82 s); read by me; part (b) of the Fable review started. Small fixes from it added to `prs/usability-fixes/brief.md`. Not run yet: suite, package check, whole site.
+* 2027-01-01: user: archive and open the records pull request. Five sessions archived (301 B3 worker, 301 C1 and C3 reviewers B, 303 worker and reviewer). HANDOVER rewritten to today's state.
+* 2027-01-01: Gemini on the MCMC check in and triaged; with the worker. All Gemini reports are in.

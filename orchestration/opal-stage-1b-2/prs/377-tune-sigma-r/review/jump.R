@@ -1,0 +1,8 @@
+# high2 of own.R with ss3: what the bounds of the deviations (+-5) do to the answer and to its standard error.
+suppressMessages(library(opal)); for (h in list.files("g917/tests/testthat", "^helper", full.names = TRUE)) try(source(h), silent = TRUE); q <- function(e) suppressWarnings(suppressMessages(e)); ns <- asNamespace("opal")
+sd_seed <- function(v) { for (k in 1:5000) { set.seed(k); a <- c(rnorm(30, 0, v), rnorm(5, 0, v)); if (max(abs(a)) < 4.9 && sd(a) > .95 * v) return(k) }; 1 }
+i <- tune_data(sd = 2.9, cv = .05, seed = sd_seed(2.9)); f <- q(tune_fit(i)); b <- f$bounds; cat("bounds of rdev", unique(c(b$lower[grep("rdev", names(f$fit$opt$par))], b$upper[grep("rdev", names(f$fit$opt$par))])), "\n")
+z <- q(opal_tune_sigma_r(f, "ss3", start = .6, check = FALSE)); r <- tuning(z); print(tail(r$path, 8), digits = 6); print(r$probe, digits = 6); cat("answer", r$sigma_r, "SE", r$approximate_se, "held", r$se_log_sigma_r, "n", r$n_deviations, "\n")
+est <- ns$.opal_bias_check_fit(f, "x"); args <- ns$.opal_bias_refit_args(f, "x"); args$check <- FALSE
+for (s in c(2.45, 2.55, 2.6, 2.65, 2.68, r$sigma_r, 2.7, 2.72, 2.75, 2.8, 2.9)) { st <- list(x = z, vectors = list(bias_adj_y = r$bias_adj_y, init_bias_adj_a = r$init_bias_adj_a)); for (k in 1:12) { e <- q(ns$.opal_sigma_refit(log(s), st, 1, "ss3", est, args, "x")); if (!is.null(e$failed) || e$b_change < 1e-5) break; st <- e$state }
+  if (is.null(e$failed)) cat(sprintf("sigma %.4f change %.5f b change %.1e n %d at bound y %s a %s\n", s, e$change, e$b_change, e$n, paste(e$state$mt$at_bound$rdev_y, collapse = ","), paste(e$state$mt$at_bound$init_rdev_a, collapse = ","))) else cat(s, e$failed, "\n") }

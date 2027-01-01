@@ -1,0 +1,5 @@
+opaka identity: opal 2427.71973977, wrapper 2427.71973977, difference 0.0e+00
+opaka shared: opal 2398.42531069, wrapper 2398.42531069, difference 4.5e-13
+opaka shared, legacy count: difference 0.0e+00
+io_yft identity: opal 15339.63155313, wrapper 15339.63155313, difference -1.8e-12
+io_yft shared: opal 15443.45082283, wrapper 15443.45082283, difference -1.8e-12

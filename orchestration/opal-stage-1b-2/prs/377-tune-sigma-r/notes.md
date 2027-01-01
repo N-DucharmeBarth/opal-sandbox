@@ -1,8 +1,47 @@
 # `opal_tune_sigma_r()` (#377): notes
 
-Branch `377-tune-sigma-r`, pushed to the fork as `tmp-377-tune-sigma-r`; base `upstream/dev` 2085bf64, with #428 (merged in on 2026-12-29). Design: `design.md`. Scripts and tables: `study/`. The review and its rulings: `review.md`, `triage.md` (orchestrator's branch).
+Branch `377-tune-sigma-r`, pushed to the fork as `tmp-377-tune-sigma-r`; `upstream/dev` c8b95748 merged in on 2026-12-30. Design: `design.md`. Scripts and tables: `study/`. The review and its rulings: `review.md`, `triage.md` (orchestrator's branch).
 
-## After the review
+## After the independent review
+
+`gemini-review.md` and the rulings in `triage.md` (orchestrator's branch). `study/gemini-inputs.R` has the input of each finding; at 981898ac all behaved as reported.
+
+1. Strong prior refused by `"ss3"`: step `sigma_r * exp(-g / (2 n))`. Four deviations and a prior of 0.6 (0.02): 0.5996, standard error 0.020, as with b held.
+2. `opal_update()` reset the value: the map and `origins` are now set also when `sigma_r` was fixed already.
+3. Answer off by more than the tolerance: the change at the value itself, divided by the slope between the two test refits, decides. The review's curved relation now ends 0.0009 from its zero (tolerance 0.001). A held answer needs the change at the value to lie between those of the test. **Differs from the ruling's aim, agreed with the orchestrator:** a maximum with minima within 3% of it on both sides is still accepted; the help says that structure within 5% is not seen.
+4. Tolerance passed on; deviations at a bound that do not count are left out of the standard error.
+5. A block of weight 0 does not count; another weight than 1 with fixed values other than 0 is refused before the first refit.
+6. The test starts with full steps of b. The invented relation gives a standard error of 1.0 (before: 0.75 and 0.51).
+7. `opal_fit()` names `opal_tune_sigma_r()` only where it accepts the fit.
+8. Wrong arguments in `...` stop before the first refit, also in `opal_bias_adjust()`.
+9. A phase plan keeps its phases when `sigma_r` leaves it.
+10. The two weak tests are replaced. 11. Two texts fixed; the third (a fit from `opal_profile()` lost its prior) is for part C of #301.
+
+**Answers before and after** (same data sets and start; `study/*-2.csv`, `study/bigeye-2.csv`):
+
+| | Answers: largest change | Refits of the search before → after |
+| --- | --- | --- |
+| Opakapaka, 120 data sets, `"update"` | identical | mean 8.3 → 8.3, largest 20 → 20 |
+| Opakapaka, 120 data sets, `"ss3"` | 0.22% (median 0.06%) | mean 7.8 → 8.0, largest 16 → 16 |
+| Yellowfin, 2 data sets, `"update"` | identical | 6 and 7 → 6 and 7 |
+| Yellowfin, 2 data sets, `"ss3"` | 0.09% | 6 and 5 → 6 and 5 |
+| Bigeye, `"update"` | 0.7859 → 0.7860 | 11 + 7 → 11 + 8 |
+| Bigeye, `"ss3"` | 0.7846 → 0.7841 | 15 + 7 → 11 + 7 |
+
+One opakapaka data set (0.3, a tenth, no 6) is refused by both methods, as before; no other outcome changed. The test of the answer takes 2 to 10 refits more on opakapaka. Bigeye took 49 and 53 minutes with three runs at once.
+
+## After the check of 917536f1
+
+"Check after Gemini" in `review.md` (reviewer's scripts on the branch `claude/opal-377-review`).
+
+* **N1**, a deviation at its bound in a test refit: `.opal_sigma_settle_b()` stops early only while b moves by at most 0.1, and a test refit whose b still moves more after 10 refits is a failure, with the advice on bounds. `jump.R`: 2.692 before, 2.737 now (the reviewer's own value 2.737). `jumpfuzz.R`, 3,000 invented relations: 127 wrong values before, none now. The price: of the 1,097 relations with the bound within 5% above the answer, 1,091 now give an error, most of which gave a right value before. In those the adjustment jumps for ever; in the small opal models tried (`jump.R`, and bounds a little above the largest deviation) it settled.
+* **N2**: only `parameters` and `map` are marked as supplied, so default bounds are made again for another map or random effects.
+* **N3**: the change itself is handed on; priors with a standard deviation down to 0.0001 give an answer.
+* **N5** (last look, 8b441afb): the advice names a deviation that met its bound in any refit of the search or the test, not only in the last two. The reviewer's `opbound.R` on opakapaka, 8 bounds and both methods: all 13 stops now say to widen the bounds; the outcomes are as before. Run after it: the tune, bias adjustment, message and catalogue test files (42), no failure; not the whole suite or `R CMD check` again.
+* **N4** and the nits: two tests, the text of a collapse, DESIGN.
+* **Answers:** the 12 opakapaka data sets closest to a limit (standard error, number of refits), both methods, and bigeye: same outcomes and refits, values equal to 1e-11 (the change no longer goes through `exp()` and `log()`).
+
+## After the first review (at 981898ac)
 
 All points of `triage.md` are done.
 
@@ -40,20 +79,11 @@ Same seeds as the study, through the exported function: 20 data sets of each of 
 * One data set of the first run crept towards its answer and did not settle in 60 refits: a line spoiled by a bias adjustment that still moved. Fixed (a step without a line is at least 0.05), with a test.
 * One opakapaka data set (0.3, a tenth, no 2) has two optima of the model itself (objective 783.17 and 783.57), with `sigma_r` 0.3754 and 0.3777.
 
-## Proposed, for the project lead
+## Decided by the project lead (2026-12-30)
 
-1. No estimate is an error, not an object. The condition holds the refits and the last fit, marked as no estimate.
-2. An answer is tested by refits about 5% below and above it, with b settled: they have to point back to it.
-3. "Uninformed": no answer when the approximate standard error of `log(sigma_r)` is above 0.5 (1 before the review).
-4. When a refit on the way pointed away from the answer, a warning says that there may be a second one. The function does not search for it.
-5. Limits 0.05 to 3; first value 0.6 when the fit estimated `sigma_r`, else the fit's own.
-6. A prior on `sigma_r` counts for `"ss3"` only; `"update"` says that it is not used.
-7. A deviation fixed at a value other than 0 keeps its b, so its recruitment moves with `sigma_r`. `"ss3"` counts it, as Stock Synthesis does; `"update"` does not.
-8. The new message also comes when only one of the two blocks of deviations is penalised.
-9. The value of `"ss3"` comes with a warning, and without a standard error with b held, where the objective has no minimum with b held.
-10. Averaging of b when it goes round (B2): decided on 2026-12-29, it stays.
-11. A message with the value and its approximate standard error, once per call.
-12. An error before the first refit when fewer than two deviations are estimated.
+The six choices are in `pr-draft.md`. One changed: `"ss3"` returns its value without the warning `opal_tune_sigma_r_no_minimum` (point B1 below); the record says why there is no standard error (`se_note`). No option to keep the bias adjustment fixed. Averaging of b (B2) was decided on 2026-12-29.
+
+Smaller choices, still *(proposed)*: the test by refits about 5% below and above; the warning when a refit on the way pointed away; a prior on `sigma_r` counts for `"ss3"` only; the message of `opal_fit()` also when only one block is penalised; an error before the first refit with fewer than two estimated deviations.
 
 ## Differs from the brief
 
@@ -64,12 +94,12 @@ Same seeds as the study, through the exported function: 20 data sets of each of 
 
 ## Checks
 
-Run again after the review's fixes (head 8c2407db; 981898ac adds help and `dev/` texts only, with the bias adjustment test files and `R CMD check` repeated; the comparison with `dev` in the last but one point and 75 of the mistakes at 5009f5d4, after which only tests and one message text changed); the study results above are from before them.
+At 52eeb08e, with `upstream/dev` c8b95748 merged in, unless said otherwise. The study's 120 data sets and yellowfin ran before the merge; after it, one opakapaka data set of each case (917536f1), and 12 more and bigeye at 52eeb08e.
 
-* Tests: six files, 47 tests, 304 expectations, none skipped, 8 to 54 s per file alone on this machine.
-* 80 mistakes on purpose (`study/mut.R`), each noticed.
-* Whole suite with the extended tests (`OPAL_EXTENDED_TESTS=true`, `NOT_CRAN=true`), one process per file: 189 files, 2813 tests, 50,179 expectations, no failure. 13 skipped by their own conditions: 9 that compare with a library of opal 0.2.1 (the `reference` job of CI does), 2 self-tests, 1 benchmark, 1 that waits for #303.
+* Tests: six files, 55 tests, 370 expectations, none skipped, 2 to 43 s per file.
+* 108 mistakes on purpose (`study/mut.R`), each noticed (the last three, for N5, with one of the others after it).
+* Whole suite with the extended tests (`OPAL_EXTENDED_TESTS=true`, `NOT_CRAN=true`), one process per file: 195 files, 2937 tests, 52,185 expectations, no failure. 13 skipped by their own conditions: 9 that compare with a library of opal 0.2.1 (the `reference` job of CI does), 2 self-tests, 1 benchmark, 1 that waits for #303.
 * `test-spec-301-gate.R` lists every export by hand, so the function has its line there: the only existing test file changed.
 * `R CMD check` with CI's arguments and without the tests (run above): no error or warning, 2 notes, neither from this branch.
-* Fits that do not call the function (`study/unchanged.R`, against `upstream/dev` 2085bf64): a refit, `opal_bias_adjust()` and a fit that estimates `sigma_r` are bit for bit the same: parameters, objective, gradient, report, standard errors.
+* Fits that do not call the function (`study/unchanged.R`, against `upstream/dev` c8b95748): a refit, `opal_bias_adjust()` and a fit that estimates `sigma_r` are bit for bit the same: parameters, objective, gradient, report, standard errors.
 * `_test-times.csv` has no rows for the new files yet; they come from the pull request's `test-times` artifact.

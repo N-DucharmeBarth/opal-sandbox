@@ -1,0 +1,8 @@
+# Invented relations with one deviation that reaches its bound above a certain sigma_r: there its b flips between 0 and 1 for ever. True slope and zero known.
+# How often is a value further than the tolerance from the zero returned as settled, and how wrong is the standard error?
+`%||%` <- function(a, b) if (is.null(a)) b else a; suppressMessages(library(opal)); s <- opal:::.opal_sigma_search; set.seed(3); out <- list()
+for (i in 1:3000) { n <- sample(c(30, 60, 120), 1); sl <- -exp(runif(1, log(.1), log(2))); z <- runif(1, log(.2), log(1.5)); at <- z + runif(1, -.02, .12); size <- exp(runif(1, log(.02), log(3)))
+  ev <- function(v, state, share) { u <- state$used + share * (state$asked - state$used); asked <- if (v > at && u > .5) 0 else 1; ch <- sl * (v - z) - if (v > at && u <= .5) size else 0; list(change = ch, b_change = abs(asked - u), n = n, state = list(used = u, asked = asked)) }
+  r <- s(ev, log(.6), list(used = 1, asked = 1), log(c(.05, 3)), 1e-3, 40); out[[i]] <- data.frame(o = r$outcome, err = abs(r$value - z), above = at > z, size, near = at - z, ratio = (r$probe_se %||% NA) * sqrt(-2 * n * sl)) }
+`%||%` <- function(a, b) if (is.null(a)) b else a
+d <- do.call(rbind, out); print(table(d$o, cut(d$near, c(-1, 0, .05, 1), labels = c("bound below the zero", "within 5% above", "further")))); w <- d[d$o == "settled", ]; cat("settled", nrow(w), "error above .0015:", sum(w$err > .0015), "above .005:", sum(w$err > .005), "largest", max(w$err), "\nSE too small by more than 30%:", sum(w$ratio < .7, na.rm = TRUE), "\n"); print(tapply(w$err > .0015, cut(w$size, c(0, .05, .1, .3, 1, 3)), mean))

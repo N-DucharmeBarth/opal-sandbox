@@ -6,29 +6,41 @@ Dates are my planning, not commitments.
 
 ## Waves
 
-| Wave | When | Side by side | Done when |
+Order and dates agreed with the user on 2026-12-30; per issue in `schedule/dates.tsv`.
+
+| Step | When | Issues | Done when |
 |---|---|---|---|
-| 0 | now to 3 Jan | design and hand-worked tests of #301; **301 A** (one place builds a tape); small ones: #409, #316, #360 if the user agrees | #300 merged |
-| 1 | 4 to 17 Jan | **301 B1** (object), **B2** (fits), then B3 (names), C (profiles, MCMC) and D (messages) beside each other | a configuration goes from setup to MCMC on the new engine |
-| 2 | 13 to 29 Jan | **#361 + #373**, then #377; beside it #302, #304, #308 (one worker, one after the other) | all numerical changes but #362 are in |
-| 3 | 25 Jan to 7 Feb | #311 (+ #389, #398), then #310 (+ #397); beside it #303, #281, #362, MCMC test of #351 | tables, plots, projections on the new engine |
-| 4 | 5 to 14 Feb | rest of #312 (+ #390, `opal_osa()`, mean size), #363 (+ #403), #314; then the new engine is the default | no function is refused on a new object |
-| 5 | 12 to 26 Feb | #340 B, recovery studies (#380, #377), then **#309**, then #306 | 0.2.0's engine is gone, validation written |
+| 1 | to 15 Jan | **#301** (left: estimates and comparisons, profiles and MCMC with #410 and #411, import); #304, #377, #427 | a configuration goes from setup to MCMC on the new engine; then the handover |
+| 2 | 11 to 26 Jan | **#361 + #373**; beside it #302, #303, #308; #360 (first age 0, decided 2026-12-30) | all numerical changes but #362 are in |
+| 3 | 20 Jan to 4 Feb | **#311** (+ #389, #398), then **#310** (+ #397); beside it #281, #362, MCMC test of #351; #433 (Opakapaka example) after #360 | tables, plots, projections on the new engine |
+| 4 | 29 Jan to 10 Feb | **rest of #312** (+ #390, #415, `opal_osa()`, mean size), then #363 (+ #403); #314 | no function is refused on a new object |
+| 5 | 3 to 19 Feb | #340 B, recovery study of #380, then **#309** (closes #352, #364, #412), then **#306** | 0.2.0's engine is gone, validation written |
+
+When the new engine becomes the default is the user's to say (parked).
+
+**Pre-releases from `dev` (user, 2026-12-31):**
+
+| Version | When | What a user can try | After it |
+|---|---|---|---|
+| 0.2.9003 | #301 finished, with what is merged by then (#303, #360 and #435, readable and internal names) | the new engine from setup to MCMC; `opal_tune_sigma_r()`; the setup checks | `dev` becomes 0.2.9004; then the handover |
+| 0.2.9005 | tables, plots and projections work on the new engine (#311, #310; step 3) | nearly everything of a normal assessment | `dev` becomes 0.2.9006 |
+
+Each needs: NEWS from the texts of the merged pull requests (they are not in `NEWS.md` yet), a sentence that fits of the new engine made with it may have to be made again and which results will still change, whole suite, extended tests and articles on the tip of `dev`, a pull request with the version, tag and publication by the user, then the small pull request with the next even number. Model: 0.2.9001 (opal pulls 413 and 416, `orchestration/opal-milestone-1/`).
 
 At most two workers. One of them is always on the critical line:
 **#300, 301 B1 and B2, #361, #311, #310, #312, #309, #306.**
 
 ## Against 26 February
 
-It fits, with about a week in hand, if three things hold: #300 is merged in the first week of
-January, the user can review about four pull requests a week, and #309 finds no surprise in
+The last issue ends on 19 February, a week in hand as a reserve for #309, if two things hold:
+the user can review about four pull requests a week, and #309 finds no surprise in
 old fits. What is most at risk:
 
 1. **#301** is large: six pull requests, each reviewed and tested on its own (`prs/301-object-workflow/design.md`, section 8).
 2. **#309**: every stored fit must be rebuilt or explained. A trial on the stored fits of the
-   package runs as soon as 301 B2 exists (wave 2), not in February.
+   package runs as soon as 301 B2 exists (step 2), not in February.
 3. **Memory and time with random effects**: see `prs/301-object-workflow/design.md`, section 2.
-4. **Studies that need many fits** (#351, #377, #380): designs are written in wave 2 and they run
+4. **Studies that need many fits** (#351, #377, #380): designs are written in step 2 and they run
    in the background on hosted runners.
 
 If time gets short I ask to postpone #362 and #314, in that order. Never #340 or #309.

@@ -369,3 +369,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): #411: user: do the fix now; worker on it, then the Gemini prompt gets the new head.
 * 2027-01-01 (UTC): #411 fixed: e86f91af, frozen; Gemini prompt points to it; whole suite running on it.
 * 2027-01-01 (UTC): #411: e86f91af: whole suite 55,222 checks, 0 failures, 42 skipped; R CMD check clean (2 known notes).
+* 2027-01-01 (UTC): Gemini on #360 in; five findings run again and true; triage with the worker. 441: R CMD check failed on R release, one test of MCMC in processes (both chains "initialization failed"), 54,974 other checks pass; C3 worker looks for the cause, also Copilot's four comments.

@@ -26,3 +26,24 @@ All done; F1 (advice that must be followed once only) and F2 (mean length of 0 o
 ## Third look, at 3913e371 (2026-12-31)
 
 The rule is right. G1 (K multipliers and `growth_cv_hold`: the two engines differ), G2, G3, G4 and the nits: fix as proposed. I read that change myself, then Gemini.
+
+## Gemini's review of 991d1649 (`gemini-review.md`), 2027-01-01 (UTC)
+
+Run again by the orchestrator: 1, 2, 4, 5, 8 as reported, and the refusal at the end of 3. The rest read in the code.
+
+| Finding | Ruling |
+| --- | --- |
+| 1 imports with K multipliers and `min_age` other than 1: multiplier ages counted from `min_age`, 0.2.0 counts from 1 | Fix here, though `dev` has it too: a valid 0.2.0 model (min_age 0, multipliers 2, 4, 6 of 6) is refused on both engines, and others get the wrong labels. `index` is the age class; convert with the first age of growth. The helper of the tests no longer shifts `k_mult_ages`. Not "blocking" for existing imports: none of the bundled models and case studies has it (check and say so) |
+| 2 `age / dt` without `.opal_whole_steps()`: default fecundity of the oldest class 45% too low on a monthly model | **Fix, blocking**; also in `.opal_init_cv_rule()`; only rows in use. Look for every other raw `/ dt` in the diff and the package |
+| 3 message of `init_from()` on reference ages | Fix all three: 15 digits in the calls; only for the forms that use them; no call that `opal_setup()` refuses |
+| 4 `A1 > A2` passes | Fix: an error of `opal_setup()`, and `get_sd_at_age()` wants both or none, `A1 < A2`. Today's results for valid input stay the same to the last bit |
+| 5 `NaN` outside the reference ages when `L1 == L2` | Fix, if values and gradients of other models stay the same to the last bit |
+| 6 rule for the CV not paired by version | Fix |
+| 7 message on the start of the grid reads the first row only | Fix |
+| 8 `init = c(0, NA, ...)` for fecundity refused | Fix |
+| 9 `.opal_rows_in_use()` with no row in `version_map` | Fix |
+| 10 simplifications, monthly tests, unshifted import | Yes; the monthly tests are what was missing |
+| Question 1: the age-based double normal shifts slightly with the first age | One sentence in ENGINE-SPEC R43: Stock Synthesis's formula |
+| Question 2: `growth_first_age` after the advice is followed | OPEN-ITEMS for #309 |
+
+Not followed: nothing.

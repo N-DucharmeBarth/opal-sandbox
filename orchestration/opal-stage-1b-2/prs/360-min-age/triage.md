@@ -47,3 +47,7 @@ Run again by the orchestrator: 1, 2, 4, 5, 8 as reported, and the refusal at the
 | Question 2: `growth_first_age` after the advice is followed | OPEN-ITEMS for #309 |
 
 Not followed: nothing.
+
+## Last check at b6127ebe (2027-01-01, UTC)
+
+All ten of Gemini's points are fixed. H1 (an import saved by `dev` with `min_age` other than 1 and K multipliers would change its growth silently): stop and ask for a new import. `A1` after `A2` in an import: allowed as before; an error for other configurations. Draft, NEWS, nits: yes. Then merged with `dev`, whole suite, pull request.

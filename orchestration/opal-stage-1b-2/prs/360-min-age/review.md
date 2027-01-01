@@ -331,3 +331,65 @@ right; in this sandbox `ss3-biology.R` and the albacore scripts call it without 
 * **Mistakes on purpose:** 8 new ones; 7 noticed, the other is the last nit.
 * **Not run:** the whole suite, extended tests, `R CMD check`, and merges with the open branches. The blue shark and swordfish numbers of
   the draft were not calculated again.
+
+# Last check, b6127ebe (Gemini's ten points, against 991d1649)
+
+**Result: all ten are fixed, on Gemini's inputs and beside them. One new point should be fixed or decided before the pull request (H1);
+4 nits.** Valid models keep value and gradient to the last bit.
+
+## H1. An import saved by `dev` with `min_age` other than 1 and K multipliers changes its growth without a message
+
+Point 1 gives `index` of a K multiplier a new meaning: the age class, where it was `k_mult_ages - min_age + 1`. Rows saved earlier have the old
+numbers and are now read by the new meaning. Import saved by `dev` (925b6f48), `min_age` 0, multipliers at 2 to 4, saved `index` 3 to 5:
+
+| | Mean length at class 3 | `k_mult_ages` |
+| --- | --- | --- |
+| `dev`, either engine | 54.32 | 2 3 4 |
+| b6127ebe, 0.2.0 engine, import not edited | 54.32 (from the record) | 2 3 4 |
+| b6127ebe, new engine | **55.64** | |
+| b6127ebe, 0.2.0 engine, after any edit of a value | **55.64** | **3 4 5** |
+
+`dev` was right for such a model, where it did not refuse it. No bundled model or case study is one, so few users can have it. *Fix:* such imports can
+be told apart: they have the record of the import, a `min_age` other than one step, and no row `growth_first_age`. Setup can shift
+their `index` by `min_age - 1`, or stop and ask for a new import. At the least, one line in "What could go wrong".
+
+## Nits
+
+* `opal_setup()` now refuses an import with `A1` after `A2`, which 0.2.0 and `dev` run. With L1 and L2 exchanged as well it is the same curve to the last
+  digit shown (20, 42.25, ..., 86.70), so it was a valid model. Under the legacy preset with `"cv"` nothing needs the order.
+  Acceptable, but then the draft should say that it holds for imports too.
+* One condition has no test: `.opal_config_sd_at_age()` reads the rows in use (`R/config-defaults.R:563`). With all rows in its place the
+  two new test files, `test-engine-inputs.R` and `test-config-biology.R` pass.
+* When the fit's first reference age lies between two classes of `cfg` (0.5 in an annual model with K multipliers), "Build `cfg` with the first age
+  class of the fit" does not help; the second half of the sentence does.
+* Draft and NEWS: the draft says "One exception" for `min_age = 0` against one step; ENGINE-SPEC has two now (age-based double normal). The help of
+  `opal_config()` names one too. In NEWS the sentences on `init_from()` and on the order of the reference ages stand in the entry of
+  `get_sd_at_age()`, with `(#360)` twice. In the checklist "(no output changed)" contradicts the ticked "Changes model output".
+
+## The ten points
+
+1. **Imports with K multipliers:** `min_age` 0, 1 and 3, multipliers at 2 3 4, 2 4 6, 1 3 5 and 6 alone, each with the record and from the tables
+   alone: value and gradient of the 0.2.0 engine identical to those of the data without opal's tables; the new engine has the same curve; `index` is the
+   class and the ages shown are `min_age + class - 1`. The draft names the old fault, plainly and rightly.
+2. **Default fecundity and CV rule:** 150 models: `dt` 1/12, 1/6, 1/4, 1/3; 7 and 10 classes; `A2` at every class from the second, written as `k / 12` and as
+   `k * (1 / 12)`; with and without the plus group's adjustment. Fecundity equals weight at age within 1e-9, and `.opal_init_cv_rule()` and `growth_cv_hold`
+   are right in all. **No other raw division by `dt` decides a class.** I read all of them: what is left is rounded, has a tolerance, or is
+   a value (rates, `growth_age_offset`).
+3. **`init_from()`:** by 1/12, 1/6, 1/4 and 1/3 the calls end the message, also against a fit of the 0.2.0 engine; none for cessation on
+   either side; one for Richards; no call that setup refuses.
+4. and 5. **Order of the ages, equal lengths:** the error comes, the function wants both ages. `.hold_outside()` is identical to the old formula on
+   2,000 random cases. Value and gradient are identical to the last bit for the four bundled models against `dev` on both engines, and for 20 small
+   models against 3913e371 (both forms, both engines; growth only, variability only, all or nothing estimated).
+6. **Rule by version:** the test of the commit has Gemini's input; a count over all versions is noticed.
+7. **Start of the grid:** the second growth is named, and once when two rows share it.
+8. **`init` with `NA` in part:** numbers and `NA` mixed, in whole numbers, by `index`, over values of the user: values and origins right.
+   `NaN`, text, wrong lengths are refused.
+9. **Rows in use:** same rows as before for every parameter of seven configurations, imports among them.
+10. Done. `init_from()` into incomplete configurations (no biology, a missing row, a missing value, several growths) still runs, though it now builds
+    tables of the engine.
+
+* **Mistakes on purpose:** 10 new ones; 9 noticed, the other is the second nit.
+* **Run at b6127ebe, 0 failures:** `test-min-age`, `-min-age-imports`, `-growth-cv-outside`, `-default-fecundity`, `-engine-curves`, `-engine-inputs`,
+  `-opal-legacy`.
+* **Merges:** no conflict with the fork's `dev` (23ffc0f1), a2588be9, 36caeebe or 978853a8; the merged code was not run.
+* **Not run:** the whole suite, extended tests, `R CMD check`.

@@ -496,3 +496,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: **DECISION (user): two articles, the second is fine; both are finalised only when #311 and #312 are done.** Two changes to the first (`prs/new-engine-article/triage.md`). Question: does the pre-release 0.2.9003 wait for them? 442's timing check passed in the user's rerun; cause of the first failure still looked for.
 * 2027-01-01: #311 part 1 frozen for Gemini at fd8fcae3 (57,573 checks, 0 failures), prompt written, reviewer checks the fixes; part 2 and the recruitment trend are built.
 * 2027-01-01: #444 at a4efceec (init_from() with a shared q fixed); trial merge with #361 ebaf8259; waits for #361 in dev.
+* 2027-01-01: #311 part 1: check of the fixes good, two small points go on top with Gemini's.

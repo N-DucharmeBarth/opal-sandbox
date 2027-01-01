@@ -49,3 +49,21 @@ failure was the test in `test-opal-gate.R` that looks for readers of `$engine`: 
 statement, same result); `test-opal-gate.R` (377) and `test-profile-plots.R` (153) pass on it, so 55,643 in all. Extended `test-names-models-v7.R` 59 passed.
 `R CMD check` on 566fb743 (no manual, vignettes or tests; all examples) 0 errors, 0 warnings, the 2 known notes. `assessment-tools.qmd` rendered, its new figure looked at.
 15 mistakes on purpose, all noticed at first.
+
+## The review of 2da0cf2e
+
+| Finding | Done |
+|---|---|
+| A1 | One fitted value: each plot has its points, and the caption of the new ones says that nothing changes. Sums are no longer dropped with their fleets |
+| A2 | Tests for the vertical line of a deviation, the fraction by panel and the thick line |
+| N1 | The caption names only what changes and is left out; the help says so |
+| N2 | With `min_fraction = 0` nothing that changes is left out, so the sentence is not there |
+| N3 | A fleet or index labelled "Sum" becomes "Sum (<fleet>)" |
+| N4 | From four lines on they differ in colour, line type (4) and point (5), which come back together after 20 lines only. In `io_yft` fleets 01 and 07, and 05 and 14, differ in both. Crosses for failed checks are explained in the caption in place of a legend |
+| N5 | No messages of ggplot2 with one value or a gap |
+| N6 | The panel stays, with its sum |
+
+9 more mistakes on purpose: 8 noticed at first, one (a flat sum of fleets that cancel each other) after an addition to the tests.
+
+**Checks on 98267f20** (frozen for Gemini): whole suite with opal installed, counted from testthat's results: 217 files, 55,685 passed, 0 failed, 42 skipped.
+Extended `test-names-models-v7.R` 59 passed. `R CMD check` (no manual, vignettes or tests; all examples) 0 errors, 0 warnings, the 2 known notes. `assessment-tools.qmd` renders.

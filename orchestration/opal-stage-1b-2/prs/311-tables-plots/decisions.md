@@ -7,3 +7,5 @@
 * *(proposed)* An option shows the spread of the sizes too: quantiles (10, 50, 90%) of the observed composition and of the expected one, to see a misfit of the width that the mean hides.
 * The numbers come from a table with a row per sample (fleet, when, observed and expected mean, SD of the mean, standardised residual, quantiles), which the mean size part of #312 then uses.
 * Length from the middles of the sample's own bins; pooled end bins as in the likelihood; seasons and partitions in separate panels; samples of weight 0 are open points.
+
+**Project lead, 2027-01-01: the tables are called `get_composition_fit()` and `get_index_fit()`.**

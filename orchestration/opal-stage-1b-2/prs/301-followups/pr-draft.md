@@ -1,6 +1,6 @@
 # Stored draws, summaries and checkpoints: five fixes after #441 (part of #301)
 
-An automatic review of `dev` found these. Each was reproduced first and has a test.
+An automatic review of `dev` found these. Each was reproduced first and has a test. Stands on pull request 447 (readable names of parameters), which is merged first.
 
 ## What this changes
 
@@ -39,7 +39,7 @@ The other three concern only the new engine, which is not released.
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true`: 216 files, 55,212 expectations passed, none failed, 42 skipped. New: `test-followups-v7.R` (9 s). Two tests that imitate stored draws by editing them now give these the checksum of stored draws. 14 mistakes were made on purpose. 13 are noticed, one of them after an addition to the tests. The other leaves out a check for a folder that does not exist, and the next one gives the same error.
+The whole suite with `NOT_CRAN=true`: 217 files, 55,618 expectations passed, none failed, 42 skipped. New: `test-followups-v7.R` (9 s). Two tests that imitate stored draws by editing them now give these the checksum of stored draws. 14 mistakes were made on purpose. 13 are noticed, one of them after an addition to the tests. The other leaves out a check for a folder that does not exist, and the next one gives the same error.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

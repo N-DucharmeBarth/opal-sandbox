@@ -15,3 +15,7 @@ Branch `tmp-301-followups` on the fork, from `dev` 864ed2ce. Points 1, 2, 3, 6 a
 * The branch merges with `tmp-mcmc-check-standards` without a conflict (tried with `git merge-tree`); the tests were not run on the two together.
 
 **Verified at c1c0c861:** whole suite in CI's library layout, 216 files, 55,212 passed, 0 failed, 42 skipped; `R CMD check` without vignettes and tests: the 2 known notes.
+
+**Review** (`review.md`, c5ac15f on `claude/opal-301-c3-review-a`): nothing has to change. Its N1 is done: the error also says "or does not say for which". It tried point 7 in a folder that is really read-only.
+
+**0464cfb6 merged (pull request 447), head 91d7a850:** one conflict, in `opal_derived()`; both changes kept. Whole suite in CI's library layout, 217 files, 55,618 passed, 0 failed, 42 skipped; `R CMD check` without vignettes and tests: the 2 known notes.

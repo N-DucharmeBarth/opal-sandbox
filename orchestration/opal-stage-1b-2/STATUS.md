@@ -516,3 +516,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 23:11 UTC: opened by the user: 452 (#361, 127db977), 453 (usability fixes, e12fc932), 454 (profile plots, 4cf2b606).
 * 2027-01-01: **DECISION (user): the pre-release 0.2.9003 waits** for the plots of the fit, the residuals, the recruitment trend and the two articles (README, Waves). 454 is open too.
 * 2027-01-01: **DECISION (user): MSY is based on an average of years given by the user, default the last year** (`prs/312-osa/decisions.md`).
+* 2027-01-01: **DECISION (user): MSY over time periods given by the user, not only years, for the mix of fleets, selectivity and biology; the biology's period can be given apart; opal says when something changes within it.**

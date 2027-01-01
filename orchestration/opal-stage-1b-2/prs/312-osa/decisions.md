@@ -26,5 +26,6 @@ Example (Opakapaka, penalised): catchability constant: -0.02 per 10 years, p = 0
 ## MSY on the new engine
 
 **Project lead, 2027-01-01: MSY is based on an average of years that the user gives; the default is the last year.** Weights given by hand stay possible. The result says which years and which mix were used.
-* Asked: does `years =` also average selectivity, growth, M and maturity where they change over time *(recommended)*, or only the mix of the fleets?
-* *(proposed)*: a fleet without catch in the chosen years has the share 0, and a message names it; the average is of harvest rates, not of catches.
+* **Project lead, 2027-01-01: time periods that the user gives, rather than only years; they apply to everything: the mix of fleets, selectivity and biology.** With two additions: the period for the biology can be given apart, and opal says when something changes within the chosen period.
+* *(my reading, told to the project lead)*: a period is any stretch of model time in calendar terms, from one step to several years, and several stretches can be given (`period = c(2015, 2022)`; quarters as in the rest of opal). In a model with seasons each season is averaged over its own steps in the period, because the yearly cycle of the equilibrium needs all of them; a season without a step in the period is an error that names it. The default is the last model year, all its steps.
+* *(proposed)*: a fleet without catch in the period has the share 0, and a message names it; the average is of harvest rates, not of catches; the names of the arguments (`period`, `biology_period`).

@@ -453,3 +453,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: **DECISION (user): `plot_cpue()` gives each index its own y-axis, seasons of one index share one.** All three questions of #311's design are answered. Article revised (opal `tmp-new-engine-article` 2db85da5, two pages), reviewer checks it.
 * 2027-01-01 18:48 UTC: user: 448 has failed checks; away for a few hours: collect decisions, commands and Gemini reviews for their return (`FOR-YOU.md`). #361 at d59695dd (dev and 450 merged in, 56,164 checks, 0 failures). Comment on #312 is posted (monitor).
 * 2027-01-01: #311: first pictures of the mean size over time sent to the user. They show samples of IO yellowfin compared with a flat composition (steps without catch?): worker settles what it is.
+* 2027-01-01: articles checked by the reviewer, nothing in the way of the pre-release; last small points with the worker.

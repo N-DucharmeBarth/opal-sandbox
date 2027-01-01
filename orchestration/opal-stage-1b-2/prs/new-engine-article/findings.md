@@ -31,3 +31,5 @@
 ## The data
 
 The Opakapaka indices have no observation error (they equal SS3's expectation to 0.01%; residual SD 0.018 against the 0.1 assumed). So the article cannot show what an ordinary good index fit looks like, and it says so. Indices with simulated error would make a better example.
+
+`opaka_truth$em_no_platoon` is an empty list, although its help describes two tables and `dev/vignettes/opakapaka.qmd` names it as the best comparison for opal.

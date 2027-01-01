@@ -1,21 +1,20 @@
-# Article: a first assessment on the new engine
+# Articles: a first assessment on the new engine, and moving a model to it
 
 ## What this changes
 
-A new article, `vignettes/new-engine.qmd`, right after the quickstart under "Assessment workflow". It takes the Opakapaka data from plain tables to a checked posterior on the engine `"event_walk"`, for a reader who knows Stock Synthesis or MULTIFAN-CL.
+Two new articles under "Assessment workflow", after the quickstart.
 
-* **The model** comes from `opal_data()`, `biology()` and `opal_config()`. The first fit uses the defaults and stops at a bound. The article explains the message and then makes three changes, each with its reason.
-* **Diagnostics first:** index fit, data weights, estimates, a profile over B0 by component and by fleet, a grid over steepness, MCMC and its check. Stock status comes after them.
-* **The two engines:** the quickstart model gives the same results on both. The article's own model does not under the default rules: B0 is 8% higher on the new engine, because of selectivity at length within an age (#417). The article shows this and says why.
-* **What does not work yet** is a table with the issues. Its column "runs" or "stops" is made by calling the functions when the page is built.
+**"A first assessment on the new engine"** takes the Opakapaka data from plain tables to a checked posterior on the engine `"event_walk"`, for a reader who knows stock assessment and a little R. The first fit uses the defaults and stops at a bound; the article explains the message and makes three changes, each with its reason. Index fit, data weights, a profile over B0 by component and by fleet, a grid over steepness, and MCMC with its check come before stock status. It ends with what does not work yet, as a table with the issues, and where to go next. The column "stops" of that table is made by calling the functions when the page is built.
 
-Each of the eight other articles has a note of two sentences at its top: it uses the engine of 0.2.0, the present default, with a link to the new article. Nothing else in them changes.
+**"Moving a model of opal 0.2.0 to the new engine"** is short. An imported model gives the same results on both engines. A model built with the new default rules does not: B0 is 8% higher here, because of selectivity at length within an age (#417). It shows spawning biomass beside the SS3 models of these data and draws no conclusion from it: the engine of 0.2.0 is nearer in level, for one simulated data set and models that differ in more than this rule.
 
-MCMC draws come from `inst/extdata/new_engine_cache.rds` (0.7 MB), made by `data-raw/generate-new-engine-cache.R` from the article's own chunks.
+Each of the eight other articles has a short note at its top: it uses the present engine, which is still the default, with a link to the new article. Nothing else in them changes.
+
+MCMC draws and the B0 with one rule changed come from `inst/extdata/new_engine_cache.rds` (0.7 MB), made by `data-raw/generate-new-engine-cache.R` from the article's own chunks.
 
 ### NEWS entry
 
-> - New article "A first assessment on the new engine": a model from plain tables on `opal_setup(engine = "event_walk")`, its fit, profile, grid and MCMC, and what does not work on that engine yet.
+> - New articles "A first assessment on the new engine", with a model from plain tables, its fit, profile, grid and MCMC, and what does not work on that engine yet, and "Moving a model of opal 0.2.0 to the new engine".
 
 ## Numerical impact
 
@@ -24,9 +23,9 @@ MCMC draws come from `inst/extdata/new_engine_cache.rds` (0.7 MB), made by `data
 
 ## What could go wrong
 
-* The article stops the site build when its text is no longer true: the engines differ on the quickstart model, a profile point or the MCMC check fails, or the model is no longer the one that was sampled. Then run the script of the cache again.
+* The articles stop the site build when their text is no longer true: the engines differ on the quickstart model, a profile point or the MCMC check fails, or the model is no longer the one that was sampled. Then run the script of the cache again.
 * When a function starts to work on the new engine, the table says "runs", but the sentences around it need an edit by hand.
-* It adds about 80 seconds to the site build, measured on four cores.
+* They add about two minutes to the site build, measured on four cores.
 
 ## Checklist
 

@@ -1,8 +1,8 @@
 # Article on the new engine: notes
 
-Branch `tmp-new-engine-article` on the fork: one commit on a merge of `dev` 09672bb7, `301-import` 1d217a07, `tmp-mcmc-check-standards` a9cd67b6 and `tmp-profile-plot-components` dcfa1df7. The merge had one conflict, in the message table of `dev/CONFIG-SPEC.md` (`mcmc_chains_failed` and `mcmc_draws_chosen`; both kept).
+Branch `tmp-new-engine-article` on the fork: two commits on a merge of `dev` 09672bb7, `301-import` 1d217a07, `tmp-mcmc-check-standards` a9cd67b6 and `tmp-profile-plot-components` dcfa1df7. The merge had one conflict, in the message table of `dev/CONFIG-SPEC.md` (`mcmc_chains_failed` and `mcmc_draws_chosen`; both kept).
 
-After the three are merged, move the article's commit alone onto `dev`: `git rebase --onto upstream/dev tmp-new-engine-article~1 tmp-new-engine-article`.
+After the three are merged, move the two commits of the article alone onto `dev`: `git rebase --onto upstream/dev tmp-new-engine-article~2 tmp-new-engine-article`.
 
 ## What depends on what
 
@@ -16,7 +16,7 @@ Text to edit by hand when they merge: #361 (`opal_bias_adjust()`: the paragraph 
 
 ## Checked
 
-* Rendered with Quarto against the merge: 82 s on four cores, before that up to 110 s. The site's computer may be slower; the longest chunks are the profile (17 s), the check of the draws (15 s) and the fits on both engines (12 s).
+* Rendered with Quarto against the merge: 82 to 98 s on four cores, before trimming up to 110 s. The site's computer may be slower; the longest chunks are the profile (17 s), the check of the draws (15 s) and the fits on both engines (12 s).
 * The six figures looked at, and the page at 1200 and 390 pixels. At 390 the long lines of code and some tables scroll inside their own box; the labels of the profile plots are small.
 * `quickstart.qmd` and `projections.qmd` rendered with their note. The other six were not rendered; the same five lines were added to each.
 * Not run: `R CMD check`, the test suite, the whole pkgdown site. The article has no test file of its own; it stops when its statements no longer hold.
@@ -43,3 +43,39 @@ Text to edit by hand when they merge: #361 (`opal_bias_adjust()`: the paragraph 
 | Engine of 0.2.0 | 4217.67 | 1779.29 |
 
 With all switched the objectives agree to 4e-6 at both optima, so no other rule differs. Nine starts on each engine (jitter 0.3) end at the same optimum.
+
+## Spawning biomass against SS3's (`opaka_truth`), 1949-2023
+
+`ssb-against-ss3.R`. Ratio: mean of opal's spawning biomass over SS3's. Trend: root mean square of the log difference, each series relative to 1950.
+
+| Model | Ratio, operating model | Trend | Ratio, estimation model | Trend |
+|---|---|---|---|---|
+| Article's model, new rule (new engine) | 1.06 | 0.030 | 1.15 | 0.032 |
+| Article's model, average selectivity (0.2.0) | 0.98 | 0.032 | 1.06 | 0.033 |
+| Quickstart model, new rule | 1.05 | 0.028 | 1.14 | 0.029 |
+| Quickstart model, average selectivity | 0.97 | 0.030 | 1.05 | 0.031 |
+
+The new rule is **not closer in level**, and hardly differs in trend. It fits the data better (objective 97 lower in the quickstart model, 86 in the article's), but these data do not show that it gives a better biomass:
+
+* It is one simulated data set. The standard error of spawning biomass is 4 to 6%, as large as the distance; the operating model is within two standard errors of the new engine's fit in 74 of 75 years.
+* `dev/vignettes/opakapaka.qmd` says that SS3's estimation model has growth platoons, which opal has not, and that the model without platoons is the one to compare with. That element, `opaka_truth$em_no_platoon`, is an empty list in the package, although its help describes two tables. The same article says that opal (an earlier version, with the average selectivity) lies 10 to 20% below that model; the new rule raises biomass by about 8%, so it would be closer. Not checked: the series is missing.
+* Whether SS3's spawning biomass has the same definition (sex, fecundity) was not checked; its files are not in the package.
+
+So the article shows no comparison and gives no such reason. "Like SS3" is out of its paragraph on the rule.
+
+## After `tmp-usability-fixes`
+
+The branch did not exist on 2027-01-01. `new-engine.qmd` has comments `USABILITY-FIXES` at every place to change, with the text to put in. Until then the calls keep `newton_steps`, without which the profile fails its checks. `opal_derived(fit, "outputs")` needs no change, because the article adds rows to `outputs` before the fit; random deviations are not in the article.
+
+## After the readability review (`triage.md`)
+
+All rulings done. What differs from the review's wording:
+
+* "For MCMC the model as it is, without such an adjustment, is the right one" would be wrong: the model has an adjustment of 1, the full one. The text says that the sampler uses the model as it is, which is right for MCMC.
+* Wrapping is done by a line of CSS in the article, so that it works on the pkgdown page too, whatever that does with Quarto's `code-overflow`. Not seen on a pkgdown page: the R package `quarto` is not installed here.
+* The note at the top of the other articles does not say "what it shows stays valid": numbers under the default preset will change.
+* "Fifteen minutes of reading" is left out: nobody has measured it.
+* The first length rows shown are ones with fish; the very first have counts of 1e-169.
+* `setting(cfg, "preset", "default")` refuses to turn an imported model into one with the new rules, so the second article uses the first one's model again.
+
+Checked at 2db85da5: both pages looked at, 1200 pixels and partly 390; links between the articles followed. The script of the cache ran from start to end and gave identical draws; it runs once more, because names of chunks changed. All older articles rendered with the first wording of their note but `io-yft-new-interface`, still running (longest: `assessment-tools`, 407 s while four other jobs ran). Tests that read articles, extended: `test-io-yft-new-interface-part1.R` 26 passed, 0 failed; the other three running. `pkgdown::check_pkgdown()` cannot run without the package `quarto`; every article is in the index of `_pkgdown.yml`, compared by hand.

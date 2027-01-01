@@ -383,3 +383,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): user posted the issue on parallel runs: N-DucharmeBarth-NOAA/opal#443 (after stage 1b, no milestone).
 * 2027-01-01 (UTC): Gemini on #411 in: one finding that matters (MCMC with the setting off), the rest small; triage with the worker. Four reports to come.
 * 2027-01-01 (UTC): Gemini's five reports in and triaged (names 93e6e44e, import 67ff9d03, #361 f7174240, #302 9c4168d6, #411 e86f91af). Most important: centred and uncentred q are different models in Laplace fits (B0 1% apart on a small model): measured on real models, then a question to the user.
+* 2027-01-01 (UTC): #302: numbers on q with random effects in; reviewer checks them on their own; then the question to the user (a, b, c in decisions.md).

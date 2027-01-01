@@ -23,3 +23,17 @@ without a conflict, and the line that #302 needs in `.opal_index_fit()`.
 * By hand: a model with 3 ages and 5 steps; fishing mortality of two fleets with two pulses in a quarter where the cap acts;
   annual summaries of a quarterly model; partitions; draws against a walk in plain numbers.
 * 12 deliberate errors, each noticed. One, selectivity at length by partition, was missed at first and has a test now.
+
+## Heads and the whole suite
+
+Part 2: `tmp-311-stock-tables` f75f24de, on part 1 (fd8fcae3). Trend plot: `tmp-311-recruitment-trend` 2eb7eb88, on part 2.
+
+One whole suite for both, on 2f0b42f8 (the trend plot before its last label): 231 files, 57,759 checks, 7 failures and 1 error.
+* **7 failures in `test-model-signature.R`, a real finding:** the new name of `get_selectivity()` stands in the text of `opal_model()`, so
+  its checksum changed, and stored fits of earlier versions would have given a warning when read. With the old name put back the text
+  has exactly the old checksum, so nothing else differs. The new checksum is recorded and the old one kept as equivalent
+  (f75f24de), with a test of just that.
+* The error in `test-mcmc-processes-v7.R` needs an installed opal; against one it passes.
+
+After the fix the files concerned were run again, not the whole suite. R CMD check on 2eb7eb88 without tests and vignettes: no error or
+warning, the 2 older notes. `io-yft-ss3-comparison` rendered before the merges.

@@ -38,12 +38,13 @@ Go under `# opal 0.2.9002 (development version)`:
 
 * Code that calls the old `get_recruitment(sbio, rdev, ...)` or `get_selectivity(data, par_sel, ...)` stops with an error.
 * Recruitment by year leaves out a last year of which only some quarters are in the model.
+* The checksum of `opal_model()` changes with the name of a function that it calls. The old one is recorded as equivalent, so stored fits read without a warning.
 * The band is lognormal. It has no width where a value is known, as a depletion that starts at 1.
 * Tables by age have many rows for each draw: choose some with `draws`.
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally
+- [x] `devtools::check()` passes locally (`R CMD check` without tests and vignettes: no error or warning, 2 notes that this branch does not cause; tests run apart)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed

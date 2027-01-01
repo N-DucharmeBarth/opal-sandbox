@@ -184,3 +184,41 @@ said at set-up for a configuration that was never imported. The code is right in
 * **Drafts and NEWS:** true, but for "names the fleets that take the longer or shorter fish" (B); NEWS then needs "takes the longer fish"
   changed as well.
 * **Tests:** 10 files, 2,892 checks, 0 failures, 1 skipped. Not run: whole suite, extended tests, `R CMD check`; hosted runs not read.
+
+# Last check of the import before the pull request
+
+Head 9ee34a05: the commits a322c96c and 9ee34a05, compared with their merge bb2d9cb0 (67ff9d03 with 0d78cec3). **Nothing found that stops the
+pull request; three nits.**
+
+## Point 3, the order of index rows with creep
+
+* **Fuzz:** 282 random imports of Opakapaka: rows sorted, shuffled, reversed within a step or with two neighbours exchanged; 0 to 4 further values in a
+  step, in other months; model years from January, April and October; creep in none, one or both indices; one index switched off in about a third, all
+  indices in a tenth. In **every** case the message at set-up came exactly when the engines differed (98 with, 184 without), the import said the same, and
+  the 0.2.0 engine gave the objective of the source list **to the last bit** (compared where no index was switched off).
+* **The change of results is right.** An own configuration (legacy and default preset) with values of August and March in one step, in this order, and creep 0.1:
+  before 0.9940 on the 0.2.0 engine and 0.4842 on the new one; now 0.4842 on both, which is also the value of the sorted table, before and now.
+* **Every other model is identical.** What the 0.2.0 engine gets, `identical()` before and after: the four bundled models as they are, with rows reversed, with creep,
+  with both, with an edited SD, and with a row left out (with and without creep and reversal); five stored fits of the case studies (EPO bigeye, North Pacific swordfish); own
+  configurations with sorted rows. For rows out of order in a step *without* creep the rows now stand in order of time, and the objective is the same to the last bit.
+
+## The other points
+
+* **2:** samples outside the calendar need no `length_weight`, and the model gives a finite start; one inside, or of another fleet, does; weight 0 does; the
+  0.2.0 engine asks as before.
+* **4:** a fleet that takes everything is not named beside one that selects; the pairs work on made-up inputs with two partitions (the test).
+* **5, 6, 10:** no spawning output at all stops both engines; only the youngest class stops the new one alone; 0.995 reads "over 99%", 0.9949 "99%"; a mortality
+  of 0 gives its own error only. **8:** the help names the three messages.
+* **Question 1:** random effects that are all held give the new engine none, and the same value as a model without them.
+* **`opaka_setup`** allocates 1.034 of the new baseline row (1.009 before these commits; limit 1.10): the curves of point 5. No action needed.
+* **Draft and NEWS** name the change of results and where it applies. Both true.
+
+## Nits
+
+1. Two of 18 mistakes on purpose are not noticed: biology paired with every curve, and fleets named by their curve alone. They matter only for a biology that changes with
+   time, which set-up refuses for now. A test belongs with that stage.
+2. `.opal_legacy_cpue_keys()` and `cpue_keys` in the record of an import have no reader any more. They can go with #309.
+3. An import whose rows are out of order, with creep, changes to order of time as soon as an index row is added or removed. The results of the 0.2.0 engine then change
+   without a word. This was so before; the message at import is the only sign.
+
+**Tests:** 10 files, 17,433 checks, 0 failures, 2 skipped. Not run: whole suite, extended tests, `R CMD check`. Point 1 is for #361 and was not looked at.

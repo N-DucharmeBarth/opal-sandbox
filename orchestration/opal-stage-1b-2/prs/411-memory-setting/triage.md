@@ -19,3 +19,20 @@ To ask: keep the setting, for long chains, with these numbers in the help; or le
 ## Check of 7cde8563 (2027-01-01, UTC)
 
 A (message 4 to 35 times), B ("on most machines tried", not "only long chains gain"), C ("up to Inf built models"): fix all three now, before Gemini (user: "You can do the fix now"); the prompt then gets the new head. The message comes once for each model and session, as in eaeaf5bf, with its test.
+
+## Gemini's review of e86f91af (`gemini-review.md`), 2027-01-01 (UTC)
+
+1 to 3 read in the code by the orchestrator: as described. Only with the setting switched off; the default way is clean.
+
+| Finding | Ruling |
+| --- | --- |
+| 1 `opal_mcmc()` tapes Hessians without the compression that it does not use, and keeps two | **Fix.** `opal_build()` inside `opal_mcmc()` always saves memory, and so does the evaluation object of joint sampling, which has no use for the Hessian. Only the object that `laplace = TRUE` samples follows the setting: one copy in the session, one in each process |
+| 2 random vectors whose elements are all fixed | Fix with `.opal_obj_has_random()` |
+| 3 when the message comes | Other than proposed: by model, a grid of 20 members would say it 20 times. Once in a session, and again only when a later model needs clearly more (10%) than was said. Recorded after the limit of the cache is read. The cost of counting the operations is small beside the taping: stays |
+| 4 a wrong value of the option fails the check of a good fit | Fix: checked before, like the engine's inputs |
+| 5 tests that can pass for nothing | Fix all four |
+| 6 a user's own sampler with `laplace = TRUE` | Fix, if it is the same wrapper in one place; rename it |
+| 7, 8 wording of advice and help | Fix |
+| 9 residual helpers outside the tape settings | Not reachable by users before #312: OPEN-ITEMS |
+| Question 1: name the setting when chains fail while it is off | Yes, one clause |
+| Question 2: the message speaks of a fit also in MCMC | Stays: one text, and the number is that of a fit |

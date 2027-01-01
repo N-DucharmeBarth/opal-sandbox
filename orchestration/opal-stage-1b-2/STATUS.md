@@ -381,3 +381,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): user opened #360/#435 as opal pull 442 (349fe0c7); its merge closes #360 and #435; then #433 and #308 can start.
 * 2027-01-01 (UTC): **DECISION (user): callr and future stay optional for now (option B, as 441 is at 0d78cec3)**; parallel running across opal's functions becomes an issue for after stage 1b (first noted 2026-12-24); draft 06, key parallel in post-issue.sh.
 * 2027-01-01 (UTC): user posted the issue on parallel runs: N-DucharmeBarth-NOAA/opal#443 (after stage 1b, no milestone).
+* 2027-01-01 (UTC): Gemini on #411 in: one finding that matters (MCMC with the setting off), the rest small; triage with the worker. Four reports to come.

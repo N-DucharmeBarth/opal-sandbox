@@ -6,6 +6,7 @@ Read `README.md` for the protocol.
 - 2027-01-01 · nico · [Uncertainty across the models of a grid, to come back to](nico/2027-01-01-uncertainty-across-models-later.md) · grids, ensembles, mcmc, uncertainty · #301, PR #441
 - 2027-01-01 · nico · [Tables, plots and residuals on the new engine start early](nico/2027-01-01-start-tables-plots-residuals.md) · plots, residuals, plan · #311, #312, #389, #398, #415
 - 2027-01-01 · nico · [Profile plots by component and by fishery](nico/2027-01-01-profile-plots-by-component.md) · profiles, plots, diagnostics · #301, #311, PR #441
+- 2027-01-01 · nico · [First view of the compositions, and mean size over time](nico/2027-01-01-plots-of-compositions.md) · plots, compositions, likelihood · #311, #312, #389
 - 2027-01-01 · nico · [The MCMC check follows good practice, and models are judged on their statistics first](nico/2027-01-01-mcmc-check-good-practice.md) · mcmc, diagnostics, design · #301, #366, PR #441
 - 2027-01-01 · nico · [The last step of a fit is taken automatically; usability review](nico/2027-01-01-last-step-of-a-fit.md) · fitting, usability, selectivity · #301, #311, #312, #417
 - 2027-01-01 · nico · [One article on the new engine for the pre-release](nico/2027-01-01-article-on-the-new-engine.md) · documentation, vignettes, pre-release · #301, #306, PR #445, PR #446, PR #447, PR #448, PR #449, PR #450

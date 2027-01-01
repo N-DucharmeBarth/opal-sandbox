@@ -13,3 +13,5 @@ Branch `tmp-301-followups` on the fork, from `dev` 864ed2ce. Points 1, 2, 3, 6 a
 * Draws of 0.2.0's class `opal_fit` have no checksum and are taken as before. On the new engine stored draws without one are refused.
 * For #361, which samples with other bias adjustments: these have to be set before the checksum is made, not in `x$mcmc` afterwards.
 * The branch merges with `tmp-mcmc-check-standards` without a conflict (tried with `git merge-tree`); the tests were not run on the two together.
+
+**Verified at c1c0c861:** whole suite in CI's library layout, 216 files, 55,212 passed, 0 failed, 42 skipped; `R CMD check` without vignettes and tests: the 2 known notes.

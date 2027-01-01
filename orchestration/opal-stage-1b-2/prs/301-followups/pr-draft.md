@@ -32,14 +32,14 @@ The other three concern only the new engine, which is not released.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (*result to come, running*)
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented (above)
 - [x] Roxygen documentation regenerated if signatures changed
 
 ## Tests
 
-*(Result of the whole suite to come, running.)* New: `test-followups-v7.R` (9 s). Two tests that imitate stored draws by editing them now give these the checksum of stored draws. 14 mistakes were made on purpose. 13 are noticed, one of them after an addition to the tests. The other leaves out a check for a folder that does not exist, and the next one gives the same error.
+The whole suite with `NOT_CRAN=true`: 216 files, 55,212 expectations passed, none failed, 42 skipped. New: `test-followups-v7.R` (9 s). Two tests that imitate stored draws by editing them now give these the checksum of stored draws. 14 mistakes were made on purpose. 13 are noticed, one of them after an addition to the tests. The other leaves out a check for a folder that does not exist, and the next one gives the same error.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

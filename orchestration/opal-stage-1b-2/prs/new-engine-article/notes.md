@@ -66,3 +66,16 @@ So the article shows no comparison and gives no such reason. "Like SS3" is out o
 ## After `tmp-usability-fixes`
 
 The branch did not exist on 2027-01-01. `new-engine.qmd` has comments `USABILITY-FIXES` at every place to change, with the text to put in. Until then the calls keep `newton_steps`, without which the profile fails its checks. `opal_derived(fit, "outputs")` needs no change, because the article adds rows to `outputs` before the fit; random deviations are not in the article.
+
+## After the readability review (`triage.md`)
+
+All rulings done. What differs from the review's wording:
+
+* "For MCMC the model as it is, without such an adjustment, is the right one" would be wrong: the model has an adjustment of 1, the full one. The text says that the sampler uses the model as it is, which is right for MCMC.
+* Wrapping is done by a line of CSS in the article, so that it works on the pkgdown page too, whatever that does with Quarto's `code-overflow`. Not seen on a pkgdown page: the R package `quarto` is not installed here.
+* The note at the top of the other articles does not say "what it shows stays valid": numbers under the default preset will change.
+* "Fifteen minutes of reading" is left out: nobody has measured it.
+* The first length rows shown are ones with fish; the very first have counts of 1e-169.
+* `setting(cfg, "preset", "default")` refuses to turn an imported model into one with the new rules, so the second article uses the first one's model again.
+
+Checked at 2db85da5: both pages looked at, 1200 pixels and partly 390; links between the articles followed. The script of the cache ran from start to end and gave identical draws; it runs once more, because names of chunks changed. All older articles rendered with the first wording of their note but `io-yft-new-interface`, still running (longest: `assessment-tools`, 407 s while four other jobs ran). Tests that read articles, extended: `test-io-yft-new-interface-part1.R` 26 passed, 0 failed; the other three running. `pkgdown::check_pkgdown()` cannot run without the package `quarto`; every article is in the index of `_pkgdown.yml`, compared by hand.

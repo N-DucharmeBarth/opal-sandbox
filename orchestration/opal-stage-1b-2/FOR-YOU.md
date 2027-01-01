@@ -4,12 +4,11 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 
 ## 1. Commands
 
-None now. Merges of 451, 442, 452, 453, 454 follow when their checks are read.
+* Merge 451 (MCMC check): green; command given 2027-01-01, 13:20 Hawaii.
 
 ## 2. Gemini reviews to start
 
-* #311, first part (fit to the data): `prs/311-tables-plots/gemini-review-prompt.md`, frozen at fd8fcae3.
-* #312, residuals: `prs/312-osa/gemini-review-prompt.md`, frozen at 494a7946.
+* #311 part 1 and #312: started by you on 2027-01-01.
 * Coming: #311 part 2 with the recruitment trend.
 
 ## 3. Decisions

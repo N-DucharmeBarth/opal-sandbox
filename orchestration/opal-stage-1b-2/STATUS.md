@@ -518,3 +518,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: **DECISION (user): MSY is based on an average of years given by the user, default the last year** (`prs/312-osa/decisions.md`).
 * 2027-01-01: **DECISION (user): MSY over time periods given by the user, not only years, for the mix of fleets, selectivity and biology; the biology's period can be given apart; opal says when something changes within it.**
 * 2027-01-01: **DECISION (user): MSY covers two sexes and seasons right away.** All questions on MSY answered.
+* 2027-01-01 23:16 UTC: **451 all green** (02b8ec9a), merge command given; 442: timing and memory passed, four checks left; dev green but coverage running. Gemini on #311 part 1 and #312 started by the user. The monitor's send_message needs an approval each time (since 22:28): it writes its reports as final text now.

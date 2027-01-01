@@ -59,7 +59,7 @@ Conflicts: 449 with 442 (7 files; the #360 worker makes the merge once, `tmp-360
 
 | Session | Work |
 |---|---|
-| session_01DnfY2KB9boEqVvwdadVyGp | CI monitor, reads upstream; never interrupt |
+| session_01DnfY2KB9boEqVvwdadVyGp | CI monitor, reads upstream; never interrupt. Its reports are the final text of its turns (`list_events`, kind result): its messages need the lead's approval each time |
 | session_01DnfY2KTmyX1Y4STRsU4tFS, reviewer session_01DnfY2FdT2nX7GwBsxmfJVH | #360 |
 | session_01DnfY2H9fW7NCa9JeDH1MGu, reviewer session_01DnfY2HgH1YANBiHaajKxt9 | #302, #444 |
 | session_01DnfY2Fa87rBtKGY4VUdVru, reviewer session_01DnfY2Hbtpimaky2VVErjgT | #361 |

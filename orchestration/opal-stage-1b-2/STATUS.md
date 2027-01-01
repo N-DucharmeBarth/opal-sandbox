@@ -376,3 +376,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): 441: all four legs failed in the same test (future missing); dev 23ffc0f1 green. Pushed the fix to the branch of 441: c2c22bf1, with Suggests, so that CI shows that the lockfile restores; the user's choice on Imports may add a commit.
 * 2027-01-01 (UTC): #360: last check in: two small rulings; then merged with dev, suite, pull request (branch 360-min-age).
 * 2027-01-01 (UTC): #360/#435 ready: 360-min-age at 349fe0c7 (dev 23ffc0f1 merged; 54,881 checks, 0 failures); last diff read by me; key 360; command to the user.
+* 2027-01-01 (UTC): 441 at c2c22bf1: lockfile restores, chains run in CI, 55,021 pass; one test fails on all legs (the new check comes before the one of the loaded opal, and the test hides the library): C3 worker reorders and reproduces CI's library layout. #360 not opened yet; Gemini's five reports and the Imports choice open.

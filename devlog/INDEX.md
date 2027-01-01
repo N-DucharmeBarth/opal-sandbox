@@ -9,6 +9,7 @@ Read `README.md` for the protocol.
 - 2027-01-01 · nico · [A diagnostic plot of the trend in recruitment deviations](nico/2027-01-01-recruitment-trend-plot.md) · diagnostics, recruitment, plots · #311, #312
 - 2027-01-01 · nico · [Profile plots by component and by fishery](nico/2027-01-01-profile-plots-by-component.md) · profiles, plots, diagnostics · #301, #311, PR #441
 - 2027-01-01 · nico · [First view of the compositions, and mean size over time](nico/2027-01-01-plots-of-compositions.md) · plots, compositions, likelihood · #311, #312, #389
+- 2027-01-01 · nico · [Mean size over time, plot and names](nico/2027-01-01-mean-size-plot.md) · plots, compositions · #311
 - 2027-01-01 · nico · [The MCMC check follows good practice, and models are judged on their statistics first](nico/2027-01-01-mcmc-check-good-practice.md) · mcmc, diagnostics, design · #301, #366, PR #441
 - 2027-01-01 · nico · [A composition likelihood per fleet, and two table names](nico/2027-01-01-likelihood-per-fleet.md) · compositions, likelihood, plots · #300, #311
 - 2027-01-01 · nico · [The last step of a fit is taken automatically; usability review](nico/2027-01-01-last-step-of-a-fit.md) · fitting, usability, selectivity · #301, #311, #312, #417

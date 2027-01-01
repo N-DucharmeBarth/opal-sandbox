@@ -18,7 +18,20 @@
 
 ## How it was checked
 
-CHECKS
+* **By hand:** with the stock known and catchability averaged, the residuals of an index are those of a normal distribution whose mean is the weighted mean of the values before; also with a prior, and with two catchabilities of which the second starts later.
+* **Against the 0.2.0 engine:** index residuals and predicted proportions of Opakapaka at the same estimates (1e-8); with random recruitment index and composition residuals of a small model (test: 1e-4; the largest index difference was 5e-6).
+* **On simulated data where the model is true** (8 years, one index, two fleets, random recruitment, averaged catchability; true fixed effects), 245 data sets:
+
+| Residuals | Number | Mean | SD | Beyond 1.96 |
+|---|---|---|---|---|
+| Index, catchability averaged | 1,715 | 0.03 | 1.01 | 5.7% |
+| Index, catchability known | 1,960 | 0.01 | 1.01 | 4.9% |
+| Multinomial, 20 fish | 23,680 | 0.01 | 1.00 | 4.9% |
+| Dirichlet-multinomial, 20 fish | 7,675 | 0.01 | 0.99 | 4.6% |
+
+  A standard normal has 0, 1 and 5.0%.
+* **Several recruitment deviations** (two or three, against exact integration, with strong outliers and weak year classes): none of about 5,800 composition residuals was off by more than 0.14. Starting the calculation from other values, tried as a check, does not find wrong residuals, so there is no such check; the help says what is known.
+* Whole suite: 217 files, 55,526 checks, 0 failures, plus the 48 of `test-mcmc-processes-v7.R` with this version installed. The three tests added after that run pass. `R CMD check` (without the tests): 2 NOTEs, neither about this code. 14 deliberate mistakes: 3 were not noticed at first and have a test now.
 
 ## Not in this pull request
 

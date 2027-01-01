@@ -79,3 +79,12 @@ tests: 0 errors, 0 warnings, 2 known notes.
   refused. #302 wants that (flat prior on the logarithm, later the default with random effects), so 984f5dd0 exempts catchability, with its own message and help. That file and four others
   run again: 0 failures. The suite was not run again for this change.
 * **`R CMD check`** of 99e065fd: 0 errors, 0 warnings, 2 known notes. The extended tests and the articles were run on d61ea71f, before the review's fixes and this merge.
+
+## After the last check
+
+* **Sizes on half a fish (A):** the reviewer's tolerance in `.opal_integerize_composition()`. Test: Opakapaka with odd numbers of fish halved by `lf_var_adjust`, constant 1e-3,
+  Dirichlet-multinomial: counts and objective of the list, from the full and the restored list.
+* **Bundled models as shipped:** records and observations `identical()` before and after, on both engines (`wcpo_bet` on the new one).
+* **One limit:** Indian Ocean yellowfin stores some sizes as 4.4999999999999991, which its own list rounds to 4 and the new engine to 5. If one switches this model to the
+  Dirichlet-multinomial, the new engine has 8,949 fish against 8,933 of the list (8,948 before this fix). As shipped it has the multinomial, where nothing is rounded.
+* **Nits:** sums of `obs_flat` that are not the sample sizes stop the import; with the weight of all priors at 0 the message gives the call for the weight.

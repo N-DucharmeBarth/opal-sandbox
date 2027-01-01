@@ -29,3 +29,9 @@ All done as ruled. N2 is as it was.
 * **Question 1:** `opal_grid_draws()` stops with the call to run *(proposed: `grid_draws_check`)*. Checking inside costs 17 s for each Opakapaka model with 2,000 draws on the new engine and 71 s on 0.2.0's, so 68 s and 4.7 min for a grid of four, at every call, and the result would be lost.
 * A grid whose members were checked with an explicit, smaller `min_ess` by this version is accepted.
 * **Merged:** `dev` 09672bb7 and `301-followups` 91d7a850; one conflict, two rows of CONFIG-SPEC.
+
+## Settings without effect (found by the article's worker)
+
+* SparseNUTS 1.0.2 has `...` and never reads it, and of `control` it reads six elements. A test compares that list with the code of SparseNUTS, so that an update of the package is noticed.
+* **The bundled `assessment_example.rds` was made with the default `adapt_delta` of 0.8,** although its script and the article assessment-tools gave 0.95. Both calls leave it out now, so that they are the call that made the stored draws. Writing it as `control = list(adapt_delta = 0.95)` would give other draws than the stored ones.
+* `iter` still works, with SparseNUTS's own warning that it is deprecated.

@@ -5,9 +5,10 @@
 `opal_osa()`, `plot_osa_residuals()` and `plot_osa_sdnr()` work on fits of models set up with `engine = "event_walk"`. The calculations came with #300; this is the function for users, with its table, messages, expected time and help. Residuals of the 0.2.0 engine do not change, and no fit changes.
 
 * **Table.** A row for every index value and composition bin of the data, also those that the fit does not use, with the reason where there is no residual.
-* **Choice.** `fleets` and `years` calculate a part. Each residual is still given all observations before it, so the numbers are the same.
-* **Time.** For a model with random effects opal says how long it will take before it starts, and then once a minute how far it is. *(proposed)* Above `max_hours`, 24 by default, it stops before the calculation.
-* **Averaged catchability (#415, #444).** The first value of a catchability that is a random effect without an informative prior only informs that catchability. It is left out with this reason and given to all the others. Before, it took 40,000 steps and was called an extreme outlier, and values of other indices before it could not be calculated. *(proposed)* opal's own wide default prior counts as none here; a prior of the user gives the value a residual.
+* **Fast residuals, the default with random effects** (decided 2027-01-01). The random effects are drawn once from what all data together say about them, and the residuals are taken at this draw: 14 s for Opakapaka, minutes for IO yellowfin, about 25 minutes for WCPO bigeye. If the model is true they are independent and standard normal, as the exact ones. They can hide a slow change that recruitment takes up, above all in an index; the message of each call and the help say so and recommend the exact ones as a last step: `method = "one_step"`. Table and plots name the kind of residual.
+* **Choice.** `types`, `fleets` and `years` calculate a part. Each residual is still given all observations before it, so the numbers are the same.
+* **Time.** For exact residuals with random effects opal calculates a few of them first, says how long all will take, and then once a minute how far it is. Hours for Opakapaka; about two days (IO yellowfin) and two weeks (WCPO bigeye) for the indices alone, more for the compositions. *(proposed)* Above `max_hours`, 24 by default, it stops before the calculation.
+* **Averaged catchability (#415, #444).** In exact residuals the first value of a catchability that is a random effect without an informative prior only informs that catchability. It is left out with this reason and given to all the others. Before, it took 40,000 steps and was called an extreme outlier, and values of other indices before it could not be calculated. *(proposed)* opal's own wide default prior counts as none here; a prior of the user gives the value a residual. Any other random effect without a prior, such as B0, stops the exact residuals with a message.
 * **Memory (#411).** Every tape made for residuals uses opal's memory saving and leaves the settings of TMB as they were.
 
 ## What is different from the 0.2.0 engine
@@ -31,7 +32,19 @@
 
   A standard normal has 0, 1 and 5.0%.
 * **Several recruitment deviations** (two or three, against exact integration, with strong outliers and weak year classes): none of about 5,800 composition residuals was off by more than 0.14. Starting the calculation from other values, tried as a check, does not find wrong residuals, so there is no such check; the help says what is known.
-* Whole suite: 217 files, 55,526 checks, 0 failures, plus the 48 of `test-mcmc-processes-v7.R` with this version installed. The three tests added after that run pass. `R CMD check` (without the tests): 2 NOTEs, neither about this code. 14 deliberate mistakes: 3 were not noticed at first and have a test now.
+* **Fast against exact residuals**, 12 years, one index, one fleet, true fixed effects; share of data sets (%) in which a 5% test finds something:
+
+| True data | SDNR of the index, fast / exact | SDNR of the compositions, fast / exact | Sets |
+|---|---|---|---|
+| the model is true | 7.0 / 5.5 | 6.0 / 5.0 | 200 |
+| index error twice as large | 83 / 91 | 7 / 1 | 100 |
+| overdispersed compositions | 5 / 3 | 82 / 84 | 100 |
+| catchability grows 6% a year | **14 / 65** | 5 / 6 | 100 |
+
+* **The draw:** mean and SD of an averaged catchability are those worked out by hand; the index SDNR of Opakapaka over 140 draws is 0.335, with 15,000 draws weighted by the model 0.32.
+* **Summary:** the mean of the residuals with the limit that chance allows, for an index also of its last 20 years. In simulations with catchability that grows by 2% a year over 40 years, the mean of the exact residuals of the last 20 years showed it in all of 51 data sets, the SDNR in 55%, the mean of the fast ones in 24%.
+* Whole suite at 3149516a: 217 files, 55,586 checks, 0 failures; `test-mcmc-processes-v7.R` needs this version installed and then passes its 48 checks. One of 14 runs of it had one failure that could not be reproduced. The 12 files that the later commits touch were run again. `R CMD check` (without the tests) on the final code: 2 NOTEs, neither about this code.
+* Mistakes on purpose: 14 in the exact part, the reviewer's 12, 7 in the fast one. Nine were not noticed at first. Eight have a test now; the ninth, a wrong scale for the sampler, changes its speed and not the result.
 
 ## Not in this pull request
 
@@ -39,4 +52,4 @@ Mean size, `opal_msy()`, `plot_prior_posterior()` and the selectivity messages (
 
 ## NEWS
 
-* `opal_osa()`, `plot_osa_residuals()` and `plot_osa_sdnr()` work on models set up with `engine = "event_walk"`. The table of residuals has a row for every observation in the data, with the reason where there is no residual. New arguments `fleets` and `years` calculate a part, and for models with random effects the expected time is shown first; above `max_hours` nothing is started (#312, #415).
+* `opal_osa()`, `plot_osa_residuals()` and `plot_osa_sdnr()` work on models set up with `engine = "event_walk"`. The table of residuals has a row for every observation in the data, with the reason where there is no residual. Models with random effects get fast residuals at one draw of the random effects; `method = "one_step"` gives the exact ones, which are the recommended last step because the fast ones can hide a slow change in an index. `types`, `fleets` and `years` calculate a part, and nothing is started that is expected to take longer than `max_hours` (#312, #415).

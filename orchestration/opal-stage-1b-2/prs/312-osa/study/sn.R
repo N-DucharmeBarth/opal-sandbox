@@ -1,0 +1,6 @@
+source("common.R"); m<-commandArgs(TRUE)[1]; x<-mk(m,TRUE); if(m=="opakapaka"){x<-readRDS("fit-re-opakapaka.rds"); p<-x$fit$parameters}else{x0<-readRDS(paste0(S,"fit-",m,".rds")); o<-opal_rtmb(x0); p<-o$env$parList(o$env$last.par.best)}
+inp<-.opal_object_inputs(x); .opal_with_tape_settings({ob<-.opal_engine_object(inp,.opal_engine_objective,p,silent=TRUE); ob$fn(ob$par); r<-ob$env$random; best<-ob$env$last.par; Q<-Matrix::Matrix(as.matrix(ob$env$spHess(best,random=TRUE)),sparse=TRUE)})
+# the same model as a function of the random effects alone
+map<-inp$map; for(n in setdiff(names(p),inp$random)) map[[n]]<-factor(rep(NA,length(p[[n]]))); at<-ob$env$parList(par=best)
+ob2<-.opal_engine_object(inp,.opal_engine_objective,at,map=map,random=NULL,silent=TRUE); cat("objective",ob2$fn(ob2$par),ob$env$f(best),"\n")
+t0<-proc.time()[3]; f<-suppressMessages(SparseNUTS::sample_snuts(ob2,num_samples=150,num_warmup=150,chains=2,cores=1,seed=1,Q=Q,skip_optimization=TRUE,metric="auto",print=FALSE,refresh=0)); cat("s",proc.time()[3]-t0,"\n"); mon<-f$monitor; print(summary(mon$rhat)); print(summary(mon$ess_bulk)); str(f$samples); print(table(unlist(lapply(f$sampler_params,function(z) z[-(1:150),"n_leapfrog__"]))))

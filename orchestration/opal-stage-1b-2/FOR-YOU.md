@@ -4,12 +4,13 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 
 ## 1. Commands
 
-None now. Coming, when their checks are read and their comments are answered: merge of 451 (MCMC check); 442 (ages from 0) with a new head; to open: profile plots (key `plots`), #361 (key `361`), usability fixes, the articles.
+* Open the profile plots and the usability fixes: `open-pr.sh plots`, `open-pr.sh use`.
 
 ## 2. Gemini reviews to start
 
 * #311, first part (fit to the data): `prs/311-tables-plots/gemini-review-prompt.md`, frozen at fd8fcae3.
-* Coming: #312 (residuals), #311 part 2 with the recruitment trend.
+* #312, residuals: `prs/312-osa/gemini-review-prompt.md`, frozen at 494a7946.
+* Coming: #311 part 2 with the recruitment trend.
 
 ## 3. Decisions
 

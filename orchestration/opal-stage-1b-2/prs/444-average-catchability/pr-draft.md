@@ -86,18 +86,18 @@ This pull request changes no vignette.
 - [ ] No change to model output
 - [x] Changes model output (described above): models with random effects and `catchability_unit = "uncentred"` only
 
-@IDENT@
+On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, on both engines and under both presets, the objective, its gradient, all results and all messages are identical to the base to the last bit. So are the objective and gradient of Opakapaka with random recruitment and centred q, and without random effects and uncentred q.
 
 ## Checklist
 
-- [x] `devtools::check()` passes locally (@CHECK@)
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes and manual, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented (stored configurations do not average)
 - [x] Roxygen documentation regenerated if signatures changed (no signature changed; help of `opal_config()`, `setting()`, `opal_phases()` and `opal_rtmb()`)
 
 ## Tests
 
-@SUITE@
+Whole suite with `NOT_CRAN=true`: 55,698 checks in 217 files, 0 failures, 44 skipped (`test-mcmc-processes-v7.R` with this version installed, which it needs). Extended tests of 12 files: 5,402 checks, 0 failures, 9 skipped (they need opal 0.2.1's own library, which is not installed here).
 
 `test-average-catchability.R` compares the fit with the same integral of a small model written by hand in plain R, and the two units with each other. The advice in the messages is taken from their text and run. Of 35 mistakes made on purpose all are noticed; three were not at first, and the tests were extended for them.
 

@@ -22,3 +22,10 @@ Branch `tmp-444-average-catchability` (fork), on `b5ec33b9` (#302) with `0d78cec
 * A test that a q that the user made random is drawn from its prior, and one that an averaged q is not, with a prior (the second is here already). Today `simulate()` stops for a random q with a prior of the user.
 * Both branches change `.opal_engine_terms()`; the line of this one (`.opal_keep_averaged()`) has to stay before the priors.
 
+## Verified (8a8f9d67, which has #302 at 1c0b6fcf merged in)
+
+* Whole suite 217 files, 55,698 checks, 0 failures, 44 skipped. From source `test-mcmc-processes-v7.R` has one error, because it needs the loaded version installed; installed, its 48 checks pass, and the count has those. Extended 5,402 checks, 0 failures, 9 skipped. `R CMD check`: 2 NOTEs not of this branch.
+* The four bundled models identical to 4baf5353 to the last bit; Laplace centred and penalised uncentred Opakapaka identical to 98fd6590 (one BLAS thread; with several the gradient moves by 4e-12 from run to run).
+* 35 deliberate mistakes, all noticed. Three were not at first: the limit of the 0.2.0 engine when q is the only random effect, the start of the phases from `opal_fit(start = )`, the value of the setting in the message.
+* Simulations and Opakapaka: `study/`, tables in the draft. With `sigma_r` estimated too, q outside the integral has slightly smaller errors of B0 (RMSE 0.319 against 0.328, 174 sets); help, ENGINE-SPEC and DESIGN say that there is little difference.
+* `npo_swo` was not run with averaging, nor `wcpo_bet` and the others with random effects. `opal_parameter_names()` of the brief does not exist on this base.

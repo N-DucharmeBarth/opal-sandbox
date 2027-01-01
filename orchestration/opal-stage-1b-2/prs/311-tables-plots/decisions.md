@@ -15,3 +15,5 @@
 **Project lead, 2027-01-01: `plot_cpue()` shows 95% intervals, and tells the SD that was given from the estimated extra SD.** Build: a thick inner bar for the SD of the data, a thin outer one with the extra SD, only for an index that has one, named in the caption; both SDs are columns of `get_index_fit()` already.
 
 **Project lead asks whether the plots and tables go into the new articles:** yes. `new-engine` takes `plot_composition()`, `plot_mean_size()`, `plot_cpue()` in place of the index by hand and the sentence on what is missing, in the pull request of whichever is merged second.
+
+**Project lead, 2027-01-01: the plot of the mean size over time is right, and so are the names `plot_mean_size()` and `get_mean_size_fit()`.**

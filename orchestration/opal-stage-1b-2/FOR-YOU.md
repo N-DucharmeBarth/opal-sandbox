@@ -21,7 +21,6 @@ None ready yet.
 
 ## 3. Decisions
 
-Answered on 2027-01-01: fast residuals as the default with random effects; 95% bars in `plot_cpue()`, with the extra SD told apart; recruitment trend plot with both panels.
+Answered on 2027-01-01: fast residuals as the default with random effects; 95% bars in `plot_cpue()`, with the extra SD told apart; recruitment trend plot with both panels; `plot_mean_size()` and `get_mean_size_fit()`.
 
-1. **Mean size over time** (pictures sent): is it what you meant? Names proposed: `plot_mean_size()` and the table `get_mean_size_fit()`.
-2. **The two articles** on the new engine (`prs/new-engine-article/`): tone, length, and two articles instead of one?
+1. **The two articles** on the new engine (`prs/new-engine-article/`): tone, length, and two articles instead of one?

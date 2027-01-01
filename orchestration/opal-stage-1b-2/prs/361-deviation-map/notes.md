@@ -165,3 +165,19 @@ Bundled models: to the last bit as at e12cd39d. 5 more mistakes on purpose, all 
 Runs, all at the head d59695dd: whole suite, `NOT_CRAN=true`, 224 files, 56,164 checks (sum of `nb`), no failure, 42 skipped.
 Extended tests, 15 files: no failure. `R CMD check` without tests and vignettes: 2 notes, as before. Not run again on this head:
 the bundled models to the last bit, and the mistakes on purpose.
+
+## Merge of dev ad188e19 (#448, #449, #450)
+
+* Conflicts with the catchability unit (#302) in `R/init-from-names.R`, `R/opal-legacy.R`, `R/opal-setup.R` and ENGINE-SPEC: resolved
+  as in 04503490 (`tmp-444-on-361`), the four files are the same. Two differences elsewhere: the line in `R/config-catchability.R`
+  that set `deviation_map$r0`, a field that is gone, is removed (no effect); `test-catchability-unit.R` has one more test and one
+  extended (start of catchability with fixed and shared deviations; `init_from()` with the unit and the bias adjustment).
+* Order in `init_from()`: q of a 0.2.0 fit is converted before the bias adjustment of a fit is taken by name. No harm: such fits have
+  no adjustment by name, so `cfg` keeps its own.
+* Test f5a7e038 of #444's session taken (127db977); it fails when joint sampling uses the configured adjustment.
+
+Runs. Whole suite, `NOT_CRAN=true`, at 08a59d48: 225 files, 56,510 checks (sum of `nb`), no failure, 42 skipped; the head 127db977
+adds one test with 3 checks, and its file passes there. Extended tests, 15 files: no failure. `R CMD check` without tests and
+vignettes: 2 notes, as before. Bundled models: to the last bit as at 6ca2df7c, and as at dev except io_yft with the default preset
+(the constant -11.427). Benchmarks: A/B of `opaka_setup` and `io_yft_setup` against dev, 5 rounds, passes, peak memory 0.999 to 1.003
+times that of dev; against the committed baseline `opaka_setup` allocates 1.057 times as much (dev 1.033; limit 1.10).

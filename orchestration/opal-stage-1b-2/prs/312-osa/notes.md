@@ -36,3 +36,7 @@ Same columns as its tables where the content is the same, with one exception: `y
 * Head 494a7946. Merges without conflict with `origin/dev` and `tmp-444-average-catchability` (a4efceec); with the latter `test-osa-v7.R` (132 checks), its own tests and the gate's pass.
 * `test-mcmc-processes-v7.R` with the version installed: one failure in one of 14 runs, while the test folder was being edited; its text was not kept. Nine runs under heavy load passed.
 * The exact residuals of all of Opakapaka were never run to the end: that run was stopped after 2.6 hours on the overloaded machine. One fleet, 101 residuals, took 500 s, so about 1.8 h for all; 45 composition bins alone, on a free core, took 2.8 s each.
+
+## After the freeze of 494a7946
+
+* `tmp-312-fixes`, on it: the message above `max_hours` gives the whole call with `max_hours = Inf`; the message on a draw says what the recommended exact residuals take at least (63 evaluations for each index value, one of them timed beside the fit) and adds `max_hours = Inf` where that comes near the limit. To be joined with the fixes of the review. `test-osa-v7.R`: 136 checks pass; the whole suite not yet.

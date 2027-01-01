@@ -152,3 +152,6 @@ Draw the bars first and the points on them, the open ones filled white.
 * The nine errors that went unnoticed are all noticed now. The three test files pass (405 checks).
 
 Not checked: the merge with #302 beyond the call that now has its fourth argument; the whole suite.
+
+**5ce44179 (`tmp-311-data-fit-fixes`): A and B are fixed.** `io_yft` with `fleet_12` at weight 0: the two engines mark the same flat samples and are equal. Open
+points lie on their bars and can be seen. Flat samples drawn alone are named in the caption. I ran these cases, not the test files.

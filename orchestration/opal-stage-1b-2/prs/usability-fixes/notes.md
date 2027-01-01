@@ -39,3 +39,17 @@ Branch `usability-fixes` (fork: `tmp-usability-fixes`), on `dev` 09672bb7 with 9
   of a grid's checkpoints), and the message of `opal_derived(fit, "outputs")` is tested in `test-outputs-v7-fits.R`.
 * **Time of the suite**, sum over files: 5,897 s before the last steps, 4,980 s after. Not a fair comparison: other runs used the machine during the
   first one. It shows no large cost.
+
+## After the user's second pass and the code review
+
+Commits d61ea71f, b8f7534f (merge of `301-import` d74459b3 and of the README that the fork's check had built), 15d2a3f9, 0999d0e9. All rulings of `triage.md`.
+
+* **Steps as asked:** the line in `print()` is for the new engine only, as the record of 0.2.0's fits stays as it was.
+* **Random effects that are no deviations:** `verb_random_prior` and `setup_random_density` *(proposed)*. The refusal is in `opal_setup()`, because the prior can be given
+  after the verb. Catchability, `B0` and the others with a default prior are allowed, with the message. Not under the legacy preset.
+* **Limit of iterations or evaluations:** found by the text of `nlminb()`, "limit reached". A profile whose fits stop there says so too.
+* **Finding 5:** a wrong `gradient_tolerance` is now an error before the fit, also with `check = FALSE`.
+* **Time in the message** of a fit only; that of a profile, a grid or several starts has none.
+* **Extended tests** of d61ea71f: the 19 files with such tests, 0 failures. **Articles** rendered with d61ea71f and `tmp-new-engine-article` 2c109aa7: `new-engine`,
+  `moving-to-new-engine`, `quickstart`, `phased-estimation`, `opakapaka-fit-review`, `assessment-tools`, all without an error. That branch and this one meet in the
+  help of `summary()` (`R/opal-object.R`): take the text of this branch.

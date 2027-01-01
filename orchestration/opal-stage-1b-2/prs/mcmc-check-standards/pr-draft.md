@@ -64,7 +64,7 @@ Go under `# opal 0.2.9002 (development version)`:
 
 ## Tests
 
-*(Result of the whole suite to come, running.)*
+The whole suite with `NOT_CRAN=true`: 222 files, 56,079 expectations passed, none failed, 42 skipped.
 
 New:
 

@@ -35,3 +35,5 @@ All done as ruled. N2 is as it was.
 * SparseNUTS 1.0.2 has `...` and never reads it, and of `control` it reads six elements. A test compares that list with the code of SparseNUTS, so that an update of the package is noticed.
 * **The bundled `assessment_example.rds` was made with the default `adapt_delta` of 0.8,** although its script and the article assessment-tools gave 0.95. Both calls leave it out now, so that they are the call that made the stored draws. Writing it as `control = list(adapt_delta = 0.95)` would give other draws than the stored ones.
 * `iter` still works, with SparseNUTS's own warning that it is deprecated.
+
+**Verified at ebfb6da6:** whole suite in CI's library layout, 222 files, 56,079 passed, 0 failed, 42 skipped; `R CMD check` without vignettes and tests: the 2 known notes.

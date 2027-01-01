@@ -54,14 +54,14 @@ Averaging over a centred q gives the B0 of "averaged" to 2e-5 in every data set.
 
 ### What could go wrong
 
-* **A model that relied on bounds of q in the fit.** They have no effect there when opal averages. Only bounds that are not the default ones are reported. opal knows the default ones as at a change of the unit: by their ratio, and by the start, the prior or the rule that gave the start. After `init_from()` without a prior on q it can take default bounds for yours, and then the message comes without need.
+* **A model that relied on bounds of q in the fit.** They have no effect there when opal averages. Only bounds that are not the default ones are reported. opal knows the default ones as at a change of the unit: by their ratio, and by the start, the prior or the rule that gave the start. After `init_from()` without a prior on q it can take default bounds for yours, so the message says that those need nothing.
 * **Objectives of fits with and without averaging** differ by more than the fit. `opal_compare()` warns; a comparison by hand does not.
 * **Fit and joint MCMC can disagree on q**, when the bounds leave out the fitted value: the posterior is cut there and the fit is not. `opal_mcmc()` says so.
 * **Only q left to estimate outside the random effects:** `opal_fit()` stops and names `"no"`.
 
 ### Also fixed: phased refits from a given start
 
-`opal_fit(fit, start = )` and `opal_multistart()` on a fitted object with phases held the random effects at the values of the old fit in the phases before the last, not at the starting values of the object, as a fit without phases does. So the same start gave another path from a fitted object than from a new one. This is older than averaging: the recruitment deviations had it too. It is fixed for the new engine, with and without averaging; the 0.2.0 engine stays as it is, and a refit without `start` still goes on from the fit.
+`opal_fit(fit, start = )` and `opal_multistart()` on a fitted object with phases held the random effects at the values of the old fit in the phases before the last, not at the starting values of the object, as a fit without phases does. So the same start gave another path from a fitted object than from a new one. This is older than this branch: in models with centred catchability, and no averaging, the recruitment deviations were held at those of the old fit too. It is fixed for the new engine, with and without averaging; the 0.2.0 engine stays as it is, and a refit without `start` still goes on from the fit.
 
 ### Proposed, for the project lead
 

@@ -20,7 +20,7 @@ Branch `tmp-444-average-catchability` (fork), on `b5ec33b9` (#302) with `0d78cec
 ## Gemini's review of 10afa7fa: what was done
 
 1. A held q: `.opal_phases_of_map()` (R/opal-phases.R) makes the phases again for the new map, in both forms: NA for what is held, no phase that it leaves empty or equal to the one before, numbers from 1.
-2. Bounds of the user: `.opal_default_averaged()` asks `.opal_default_catchability()`. The level of the index (two walks) is calculated only where the start and the prior do not explain the bounds. Known gap: after `init_from()` into a configuration without a prior on an uncentred q, the rule for the start has another B0, so default bounds are taken for the user's and the message comes without need (tried on the small model; with the default prior it does not come).
+2. Bounds of the user: `.opal_default_averaged()` asks `.opal_default_catchability()`. The level of the index (two walks) is calculated only where the start and the prior do not explain the bounds. Known gap: after `init_from()` into a configuration without a prior on an uncentred q, the rule for the start has another B0, so default bounds are taken for the user's and the message comes (C1 of the check; the text now says that those that `init_from()` kept from opal's defaults need nothing, with a test, 3f30c1b4) (tried on the small model; with the default prior it does not come).
 3. Phased refit with a start: the phases before the last begin from the object without its fit, on the new engine. Older than this branch, the deviations had it too; named in the draft and in NEWS. Without `start`, and on the 0.2.0 engine, as before.
 4. Waits for #361.
 5. Advice: `.opal_fix_calls()` for a held value; one call of `priors()` for all versions that share a value; `weights()` where priors have no weight, with the warning that this is for all of them.
@@ -32,7 +32,7 @@ Questions 1 and 2: done; the rule in `opal_compare()` is `average_catchability`,
 
 The tests are now in two files with a helper file, because one took 61 s.
 
-## The merge with #361: `tmp-444-on-361` (45a94701)
+## The merge with #361: `tmp-444-on-361` (11842971)
 
 Made on a throwaway branch of the fork, to be repeated when #361 is in `dev`. It has `dev` 09672bb7, `361-bias-adjustment` d59695dd, #302 (1c0b6fcf) and this branch (b6490c87), in two merges, so that the first one is what #302 and #361 need whoever is merged second.
 

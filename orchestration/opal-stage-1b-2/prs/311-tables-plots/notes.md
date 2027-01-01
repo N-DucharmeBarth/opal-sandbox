@@ -1,0 +1,58 @@
+# #311, part 1: notes
+
+Code: `tmp-311-data-fit` in the fork, on `tmp-360-min-age` 39ce5696 (which has `dev` 09672bb7). The same commits on
+`tmp-302-catchability-unit` 1c0b6fcf, with one more: `tmp-311-on-302`.
+
+## What is where
+
+* `R/data-fit.R`: `get_composition_fit()`, `get_index_fit()`, the SDs, the times and partitions of observations.
+* `R/mean-size.R`: `get_mean_size_fit()`, `plot_mean_size()`.
+* `R/opal-posterior.R`: `plot_composition()`. Both engines give one frame (`.opal_plot_samples_of()`), which one function
+  draws.
+* `R/plots.R`: `plot_cpue()`, `.opal_plot_cpue_input()` for either engine.
+* ENGINE-SPEC R63, CONFIG-SPEC (4 messages), two articles (`by = "sample"`), gate and its tests.
+
+## For the merge with #302
+
+`.opal_index_expected()` gets a fourth argument there. In `.opal_index_fit()` the call has to become
+`.opal_index_expected(pass$vulnerable, parameters, inputs, pass$vulnerable_unfished)`. Without it a model with
+hyperstability and an uncentred catchability stops with an internal error. The last commit of `tmp-311-on-302` has it, with a
+test by hand. My commits add no conflict to the 7 files in which #302 and #360 conflict.
+
+## Checked
+
+* **Against 0.2.0's engine**, same parameters, legacy preset, every value (`.opal_composition_fit()` and `.opal_index_fit()`
+  against `opal_report()` of the other engine):
+
+| Model | Index rows | Length cells | Weight cells | Largest difference |
+|---|---|---|---|---|
+| Opakapaka | 82 | 1,394 | - | 2e-15 relative (index), 1e-16 (proportions) |
+| `io_yft` | 176 | 43,446 | - | 0, 3e-16 |
+| `opal_baseline` | 268 | yes | 238,800 | 9e-15, 1e-16 |
+
+  `wcpo_bet` fits no compositions and its start is not finite on 0.2.0's engine, so it was not compared.
+* **By hand:** expected proportions and mean sizes of a model with 3 ages and 5 steps, pooled and dropped tails, the index with
+  extra SD, the SDs of all three likelihoods, and these SDs against 40,000 simulated samples. The rows of the tables give the
+  terms of the objective back, for each likelihood and with a weight of 0.7.
+* **Deliberate errors**, one at a time, each noticed by the three new test files: variance factor of the Dirichlet-multinomial and
+  of the Dirichlet; end bins not widened; units of bins ignored; time without the fraction of the step; SD without the extra SD;
+  samples added without weights; samples of weight 0 in the sum; mean from widened bins (each engine); variance of the
+  observed in place of the expected; line that never breaks; seasons without a shared scale; one `theta` for all samples;
+  partition always "all". The one of 0.2.0's engine was missed at first and has a test now.
+* **Looked at:** 1, 2, 3, 15 and 25 fleets, narrow and wide.
+
+## Samples in steps without catch
+
+The legacy preset compares them with equal proportions in all bins, on both engines (0.2.0's rule). `opal_setup()` warns
+(`composition_no_catch`). `io_yft`: 69 of 1,114 samples (fleets 10, 12, 13: 24, 29, 16), 8.0% of the sample size. Opakapaka and
+`opal_baseline`: none. `wcpo_bet`: none; fleet 15, whose 242 weight samples have no catch beside them, never has catch, and the
+rule is for fleets with some. These samples do not inform the fit. `io_yft` refitted on the new engine with
+them as snapshots: B0 4,043,706 for 4,095,640 (-1.3%), final depletion 0.323 for 0.329, objective 13,866.3 for 14,406.6. The
+default preset compares them with the numbers at age times selectivity (small model, same expected values as with catch).
+
+## Open
+
+* Names `plot_mean_size()` and `get_mean_size_fit()` *(proposed)*.
+* The likelihood per fleet needs no change here: `distribution`, `n`, `theta` and `lambda` are read by record (test "each sample is
+  judged by its own likelihood").
+* #312 can take `residual` of `get_mean_size_fit()` for the mean size part.

@@ -1,11 +1,11 @@
 # #311 (with #389, #398): tables and plots on the new engine: design
 
 2027-01-01. Reads with ENGINE-SPEC R25, R44, R45, R61 and DESIGN 5.7, 7. *(proposed)* marks what the
-project lead has not decided; part 1 goes on with the recommendation unless it says otherwise.
+project lead has not decided.
 
 ## 1. The fit to the data: two tables (part 1)
 
-`get_composition_fit(x)` and `get_index_fit(x)` *(names proposed)* give a data frame from one numeric pass
+`get_composition_fit(x)` and `get_index_fit(x)` give a data frame from one numeric pass
 (R25), at the fit or, without one, at the starting values, as `opal_report()` does. Observed and expected are the numbers that the
 likelihood compares: they come from the functions of the objective (`.opal_composition_expected()`,
 `.opal_index_expected()`), not from a copy of them.
@@ -33,7 +33,8 @@ likelihood compares: they come from the functions of the objective (`.opal_compo
 
 | Plot | Reads (new engine) | Shows | Against 0.2.0 |
 |---|---|---|---|
-| `plot_composition()` | `get_composition_fit()` | a panel per sample, or per fleet with the samples summed (`by`); `years` | same, and both new arguments on both engines |
+| `plot_composition()` | `get_composition_fit()` | a panel per fleet with the samples summed, or per sample (`by`); `years` | both new arguments on both engines |
+| `plot_mean_size()` | `get_mean_size_fit()` | mean of each sample with its 95% interval, expected line; or quantiles | new, on both engines |
 | `plot_cpue()` | `get_index_fit()` | a panel per index and season; observed, 1 SD of the log with the extra SD, expected | points at the time of the observation, not the start of the step |
 | `plot_biomass_spawning()` | `outputs` of the fit, else `get_ssb()` | line with a 95% interval where there are valid standard errors; quantiles from draws | interval is new |
 | `plot_recruitment()` | `get_recruitment()` | recruits when they enter, with R0 | first point is the initial state, as today |
@@ -50,18 +51,16 @@ function draws it. Models of both engines can be in one `plot_cpue()` if both ha
 * **`min_age` 0:** no ages in part 1. In part 2 ages are in years from the engine's `first_age`; classes group
   to years of age by R44.
 
-## 3. Decisions for the project lead
+## 3. Decided by the project lead, 2027-01-01
 
-1. **Names.** (a) `get_composition_fit()` and `get_index_fit()`, beside `get_ssb()` and the others; (b) one
-   function with `type =`, whose columns then depend on the argument; (c) methods of `fitted()`, which R users
-   expect to return a vector. *Recommended: (a).*
-2. **First look at compositions.** (a) One panel per sample, as today: 169 panels for a quarterly
-   fleet, unreadable; (b) samples of a fleet summed, `by = "sample"` for each. Summing hides a misfit that changes
-   over time, so the help says to look at both. *Recommended: (b).* Until there is an answer the default stays (a), with a message
-   above 40 panels that names `by = "fleet"` and `years`.
-3. **Scale of `plot_cpue()`.** (a) One y scale for all, as today: a small index is a flat line; (b) each panel
-   its own; (c) own scales when there are several indices, one scale for the seasons of one index. `scales =` sets it in
-   every case. *Recommended and built: (c), on both engines.*
+1. **Names:** `get_composition_fit()` and `get_index_fit()`. (Not taken: one function with `type =`; methods of
+   `fitted()`.)
+2. **First look at compositions:** the samples of a fleet summed; `by = "sample"` for each. A line under the plot says
+   that a misfit over time does not show in a sum.
+3. **Scale of `plot_cpue()`:** one for each index, which its seasons share. `scales =` sets another.
+4. **New: the mean length or weight over time,** observed against expected, with bars; quantiles as an option
+   (`decisions.md` on the orchestrator's branch). Built as `plot_mean_size()` and the table `get_mean_size_fit()`
+   *(names proposed)*.
 
 Summed samples are weighted by `n`, the weight that they have in the fit. Only samples with the same bins are summed;
 a fleet with two sets of bins has two panels.

@@ -14,4 +14,4 @@ None ready yet.
 
 Answered on 2027-01-01: fast residuals as the default with random effects; 95% bars in `plot_cpue()`, with the extra SD told apart; recruitment trend plot with both panels; `plot_mean_size()` and `get_mean_size_fit()`.
 
-1. **The two articles** on the new engine (`prs/new-engine-article/`): tone, length, and two articles instead of one?
+1. **Pre-release 0.2.9003:** wait for #311, #312 and the two articles, or go out without them?

@@ -11,3 +11,16 @@
 | 7 "Where next" | Yes, with saving and reading |
 | 8 | Yes, all; `runs()` must fail on any other error |
 | Wordings | Take them unless a sentence becomes wrong |
+
+## The project lead's reading, 2027-01-01
+
+* **Both articles stay two; the second is fine.** *(decided)*
+* **Both are finished only when #311 and #312 are done** *(decided)*, with their plots and residuals in them.
+* First article: the sentence "Only now, with fits, profile and sampler checked, do we look at the stock" goes: awkward and not needed. The order of the sections says it.
+* First article: better words to tell opal's penalised fit from the MCMC. *(proposed)*, for both articles and the legends:
+  * **penalised MLE**: the one set of values with the best objective (likelihood, priors and penalties), with standard errors from a normal approximation; "opal_fit()" gives it;
+  * **MCMC posterior**: many sets of values in proportion to their probability; "draws" for the sets, "posterior median" and "95% interval" for the summary; "opal_mcmc()" gives it;
+  * both are estimates of the **same model**: said once, in two sentences, where MCMC begins;
+  * not any more: "the fit" alone where both are around, "the sampler" for a result, "MCMC" as the name of an estimate. Heading "Does the sampler agree with the fit?" becomes "Do the penalised MLE and the posterior agree?". Legend and table: "Penalised MLE", "MCMC posterior".
+  * With recruitment deviations as random effects it is a maximum likelihood fit (Laplace), not a penalised one: one sentence in "Where next".
+* The same words in help pages and messages: with #306, one list of terms.

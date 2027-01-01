@@ -167,3 +167,4 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * **#361, when it is merged second to the usability fixes:** `opal_bias_adjust()` has its own `newton_steps = 5L` (`R/bias-adjustment.R`), then for 0.2.0's engine only (rule R63).
 * From the article's findings, not done: a fishery without compositions gets a selectivity estimated from its prior alone and nothing says so (8); storing draws without the warm-up (10); long message lines (12).
 * **Exact residuals of large models with random effects (#312):** days for the indices alone. Ways: several cores (2.6 times on 3), the kept Hessian (`prs/312-osa/kept-hessian.md`, 3.3 times on Opakapaka). With #443 or after stage 1b.
+* **Words for the estimates (user, 2027-01-01):** "penalised MLE" and "MCMC posterior" *(proposed)*, told apart everywhere; first in the two new articles, then in help, messages and plots with #306.

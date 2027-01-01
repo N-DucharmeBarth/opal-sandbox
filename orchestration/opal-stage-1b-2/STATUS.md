@@ -493,3 +493,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: MCMC check opened by the user as opal pull 451 (146b3512).
 * 2027-01-01: 451: GitHub finds a conflict with dev (two common ancestors) where git finds none; dev merged into it (02b8ec9a), tests running, then pushed. The user asks for the two articles again.
 * 2027-01-01 21:40 UTC: 451 at 02b8ec9a (dev merged in, 1,364 checks of the files concerned, 0 failures).
+* 2027-01-01: **DECISION (user): two articles, the second is fine; both are finalised only when #311 and #312 are done.** Two changes to the first (`prs/new-engine-article/triage.md`). Question: does the pre-release 0.2.9003 wait for them? 442's timing check passed in the user's rerun; cause of the first failure still looked for.

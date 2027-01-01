@@ -36,3 +36,7 @@ without vignettes and tests, 0 errors, 0 warnings, 2 known notes. Extended tests
   sampler of the user, named `.opal_in_tape_settings()`; 7, 8 and question 1: texts.
 * 9: to OPEN-ITEMS (#312): residual helpers make tapes outside the tape settings.
 * Memory of a chain measured again: 2.7 GB without saving (was 3.2), 0.7 with. The times, 58 and 72 min, are those of 7cde8563's engine code.
+
+**Checks of c04c5c1b** (with 0d78cec3 merged): whole suite 216 files, 55,325 checks, 0 failures, 42 skipped (from the results); `R CMD check` without vignettes
+and tests, 0 errors, 0 warnings, 2 known notes; the library was the same as the head before and after. 14 mistakes on purpose, 13 noticed; the other one
+(the message counts the operations of a model with 0 random effects) changes nothing that a user could see. Extended tests not run.

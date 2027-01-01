@@ -393,3 +393,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): names: last check of 3cfe2db9: ready, three nits; worker does them and pushes 301-parameter-names; to open after 441.
 * 2027-01-01 (UTC): names: 301-parameter-names at 0464cfb6, key 301m; no conflicts with 411, 360; to open after 441.
 * 2027-01-01 (UTC): import: 9ee34a05 after Gemini (55,291 checks, one old expectation updated on purpose: order of index rows with creep within a step on 0.2.0's engine; to name to the user in the walk-through); reviewer's last check.
+* 2027-01-01 (UTC): #302: b5ec33b9 after Gemini (54,343 checks, 0 failures); reviewer's last check. #444: brief written, started by the same worker.

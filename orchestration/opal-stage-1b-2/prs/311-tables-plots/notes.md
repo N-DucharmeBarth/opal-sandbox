@@ -75,3 +75,7 @@ New head of `tmp-311-data-fit`: 4c7bb857, on `tmp-360-302` 44e78fd6 (merged with
 | 5 | 95% bars in both plots, both engines. `lambda` is in the SD of an index and the multinomial, as `simulate()` draws them; 0 counts as 1; the Dirichlet kinds have no SD with another weight, no bar, and the caption says so. Sent to the session of #312 as the shared function |
 | 6 | The nine errors and ten for the new rules, one at a time: all noticed |
 | Nits | One bin: its middle and no residual. No message for single samples. Sentences on `add_to_comp`, a small or estimated `theta`, and the year of `years`. The function's own name in its error. Not done: a break in the line of `plot_cpue()` over missing years |
+
+**Decided 2027-01-01 after the review, built in a3c770f9:** `plot_cpue()` has a thick inner bar for the SD given with the data and a
+thin one with the extra SD, only for an index that has one. Pictures: `index-with-and-without-extra-sd.png` (made data) and
+`index-opakapaka.png`, where the data's own SD is 0.0001, so that the thick bar is hidden behind the points.

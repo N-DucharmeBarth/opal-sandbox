@@ -31,7 +31,7 @@ Go under `# opal 0.2.9002 (development version)`:
 > - `get_composition_fit()` and `get_index_fit()` give the observed and expected compositions and indices of a model of the new engine, with their standard deviation and weight in the likelihood. `plot_composition()` and `plot_cpue()` work on the new engine (#311).
 > - New `plot_mean_size()` and `get_mean_size_fit()`: the mean length or weight of each composition sample over time, observed against expected, after Francis (2011) (#311).
 > - `plot_composition()` adds the samples of each fleet by default. Use `by = "sample"` for a panel for each sample; `years` chooses samples (#389).
-> - `plot_cpue()` gives each index its own y scale; `scales` changes that (#389). Its bars are 95% intervals (they were one standard deviation), and an index with a weight of 0 has open points.
+> - `plot_cpue()` gives each index its own y scale; `scales` changes that (#389). Its bars are 95% intervals (they were one standard deviation), an index with an extra standard deviation has a thick inner bar for the one given with the data, and an index with a weight of 0 has open points.
 
 ## Numerical impact
 

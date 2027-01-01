@@ -129,3 +129,9 @@ The check of setup on K multipliers outside the ages of growth is gone: an `inde
 * Nits, draft, help and NEWS as ruled; a test for the rows in use.
 
 **Verified:** `upstream/dev` 23ffc0f1 is merged in (e46cb8b6). Whole suite there: 54,881 checks in 208 files, counted from the results, 41 skipped, one failure: `test-opal-gate.R` lists the functions that may read an element called `data`, and the new check reads the import's record. It is in the list now (349fe0c7, the head; only this line of a test changed, and that file passes). Extended tests of 16 files: 5,623 checks, 0 failures, 4 skipped. `R CMD check` without tests and vignettes: 2 notes as `dev`. Against `dev` 23ffc0f1: inputs, names and messages of the 4 bundled models identical but for the new option and Opakapaka's row and message; objective, gradient and report of six models identical to the last bit. 6 more mistakes on purpose, all noticed.
+
+## Copilot on opal pull 442 (349fe0c7), fixed on `tmp-360-min-age`
+
+1. True: `init_from()` stopped ("missing value where TRUE/FALSE needed") for a configuration without a mapped version of `growth_variability`, or of `growth`. Fixed, tested for both.
+2. No new scientific version: see the draft, "No new model version". Checked: the field and the option change the identity of an object.
+3. Partly true: `get_pla()` divides by share + 1e-12, so what a class gets from values at length is 99.9% of the right value at 6 SDs below the bins, 56% at 7, 3% at 7.5 and 0.07% at 8; 0 only further off. The message says "too low, down to 0" now.

@@ -80,6 +80,8 @@
 
 These models are imports, so they keep their results; the table shows what the rule would do to them.
 
+**No new model version.** `.opal_model_scientific_version` stays at v6, and the golden test passes with its stored reference: `opal_model()` gives the same objective, gradient and report for the same data. The new rule comes with a new field of the data, `growth_cv_hold`, which `opal_setup()` writes under the default preset. A stored fit has no such field, so it keeps its rule and its value, and stays valid. The field is part of the hash that says which model an object is, as is the option of the new engine, so a fit of one rule is never taken for one of the other (tested).
+
 **Does not change:** the inputs of both engines are identical to `dev` to the last bit for the four bundled models, which are imports, with their names and messages, also after a change by a verb, and for 46 small models (annual, quarterly and monthly; the three forms of growth, both forms of variability, with as many length bins as ages and with more, both presets). Four things differ: the new option of the CV rule, and the field `growth_cv_hold` where a class lies outside the reference ages; the unit of B0 under the legacy preset, and for the imported Opakapaka example one more setting in its tables and the message on growth ages.
 
 A model whose growth or length-weight was changed after `opal_config()` does change: its spawning output is now mature biomass, which it was not before.

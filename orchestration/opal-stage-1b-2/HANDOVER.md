@@ -97,7 +97,7 @@ Conflicts: 449 with 442 (7 files; the #360 worker makes the merge once, `tmp-360
 * Memory gate: a case fails above 1.10 of its baseline. `opaka_setup` was at 1.1007 once; now 0.863 thanks to the last commit of #299 (`.opal_setup_check_shares()`), 1.085 without it. Look at it with every change of setup.
 * When committing a new folder: `.gitignore` leaves out what it does not list, silently. Check with `git ls-files`.
 * A test of a package that is missing must run in the library layout of the CI (packages outside `.Library`): a pull request failed twice on this (441).
-* A pull request that needs a new memory baseline waits for the one that brings it (442 after 445): look at the gate before it opens.
+* A pull request that needs a new memory baseline waits for the one that brings it (442 after 445), **and takes `dev` in afterwards:** the memory check reads the baseline of the branch, not of the merge (448).
 * Answers to Copilot are given and resolved before each merge (`resolve-copilot.sh`).
 * A worker's count of checks can be double: read the results file.
 

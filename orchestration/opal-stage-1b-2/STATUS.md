@@ -462,3 +462,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: profile plots fixed after Gemini: 7dc80c91, 56,302 checks, 0 failures; reviewer checks; key `plots`, opens after 450.
 * 2027-01-01: #444: check of the fixes good, one message to word; then it waits for #361 in dev. No further Gemini review.
 * 2027-01-01: profile plots: check good, two one-line fixes with the worker.
+* 2027-01-01: profile plots ready: d8937e57 (last diff read by me), key `plots`, opens after 450.

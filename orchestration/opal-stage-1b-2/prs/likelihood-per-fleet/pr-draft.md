@@ -17,6 +17,8 @@ A fleet whose samples scatter like random samples of fish has no finite `theta` 
 
 * `distribution`, `n_cap`, `add_to_comp` and `tails` can differ between fleets with `engine = "event_walk"`. The engine has read them for each sample since #300; only `opal_setup()` refused.
 * The `theta` of a fleet follows its distribution: `weights(target = )` removes its row for the multinomial and adds it for the others, as before.
+* Fleets with the Dirichlet and with the Dirichlet-multinomial cannot share a `theta`, which means something else in each: `opal_setup()` stops and says so. A multinomial fleet beside them is fine.
+* The message of `opal_compare()` names the fleet or the index where only some of them differ.
 * The engine of 0.2.0 refuses as before. Its text now names the new engine.
 * The warning on a `theta` at its upper bound, and the error on a missing one, name the multinomial for that fleet only.
 * `init_from()` gives one call for each distribution when a fit has several.
@@ -41,6 +43,7 @@ Models that set up before give the same numbers. Only models that were refused a
 
 * `opal_compare()` gives no `delta` between a model with one distribution for all and a mixed one: for the changed fleet the observations have another density. That is the rule as it was.
 * A new fleet that `weights()` adds takes the options of the first fitted fleet, which can be a matter of order in a mixed model. The help says so.
+* A fleet that goes to the multinomial and back gets a new `theta` row: a start, a prior or a `share` of your own has to be given again. The help says so.
 * A configuration with different likelihoods cannot go back to the engine of 0.2.0.
 
 No vignette changes.

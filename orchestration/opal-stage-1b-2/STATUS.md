@@ -472,3 +472,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 19:36 UTC: no failures: 448 (memory running), 449 (two checks left), 450 (two left), 442 (memory passed), dev all green; no comments of Copilot. Order planned: 450, 448, 449, then 442 with a merge prepared now, then 361, plots, mcmc.
 * 2027-01-01: articles on top of the usability fixes, import, profile plots and MCMC check: 2c109aa7 (render in 59 and 25 s). Conflicts for later: 448 with the usability fixes (print of an object), CONFIG-SPEC rows. tmp-360-302 44e78fd6 (16,043 checks, 0 failures); all three are to be added.
 * 2027-01-01: MCMC check at 146b3512 (last fixes, draws kept with stop_on_failure).
+* 2027-01-01: #311 part 1: review in, tables right, six points on the plots; rulings in triage.md. The bars of `plot_cpue()` become 95% (1 SD today): tell the user.

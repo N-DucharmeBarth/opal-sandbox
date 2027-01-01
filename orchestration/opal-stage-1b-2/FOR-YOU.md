@@ -23,3 +23,4 @@ None ready yet.
 
 1. **Mean size over time** (pictures sent): is it what you meant? Names proposed: `plot_mean_size()` and the table `get_mean_size_fit()`.
 2. **The two articles** on the new engine, revised after the review (`prs/new-engine-article/new-engine.html`, `moving-to-new-engine.html`): tone, length, and two articles instead of one?
+3. **Bars of `plot_cpue()`:** 95% instead of one standard deviation, as in the new plot of mean sizes, with a line that says so (my ruling; say if you would rather keep 1 SD).

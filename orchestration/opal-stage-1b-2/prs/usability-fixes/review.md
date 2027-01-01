@@ -92,7 +92,7 @@ became 172. Sizes on a half are common: `lf_var_adjust = 2` and an odd number of
 | `lf_addtocomp` | samples with another number of fish on the new engine than in the given list: full list | restored |
 |---|---|---|
 | 1e-8 | 0 to 1 of 82 | 0 to 1 |
-| 1e-3 | 1 to 2 | **38 to 58** |
+| 1e-3 | 0 to 2 | **38 to 58** |
 
 Objective at the start, last set with 1e-3: given list and the 0.2.0 engine 70676.360; new engine from the full list 70676.299, from the restored one **70659.938**. So the full import has the
 same fault on a small scale, and "both engines have the objective of the list" does not hold there either.

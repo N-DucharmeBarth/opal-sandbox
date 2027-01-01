@@ -68,3 +68,6 @@ Commits d61ea71f, b8f7534f (merge of `301-import` d74459b3 and of the README tha
 
 **Checks of 0999d0e9:** whole suite 222 files, 56,402 checks, 0 failures, 42 skipped; the library was the same as the head's code. `R CMD check` of e38500bc without vignettes and
 tests: 0 errors, 0 warnings, 2 known notes.
+
+**Error on spawning output (Copilot on pull 448), commit 32670706:** it names the columns of the biology of the initial state, no longer of all biologies. Test in
+`test-engine-walk.R` with two biologies that are given in different ways.

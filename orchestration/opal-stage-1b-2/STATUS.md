@@ -444,3 +444,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: user: archive and open the records pull request. Five sessions archived (301 B3 worker, 301 C1 and C3 reviewers B, 303 worker and reviewer). HANDOVER rewritten to today's state.
 * 2027-01-01: Gemini on the MCMC check in and triaged; with the worker. All Gemini reports are in.
 * 2027-01-01: #311 design in (`prs/311-tables-plots/design.md`). Asking the user one at a time: default view of plot_composition() (proposed: summed over years by fleet, each sample as an option), then names of the two tables, then scale of plot_cpue().
+* 2027-01-01: article: the new rule of #417 is not closer to SS3's spawning biomass in level (OPEN-ITEMS); the article makes no such claim. User told.

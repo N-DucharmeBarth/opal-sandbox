@@ -72,3 +72,5 @@ Never the lead's address or other personal details in a file, a pull request or 
 * Ruling from the fit only: data of weight 0 are still simulated (#427).
 * Calling work free to start when it needs another merge to finish (#302, #303).
 * A handover table left to age while the status file was current.
+
+* **Judge models on their statistical performance first** (2026-12-31). Checks, their warnings and summaries show diagnostics, not management quantities such as depletion.

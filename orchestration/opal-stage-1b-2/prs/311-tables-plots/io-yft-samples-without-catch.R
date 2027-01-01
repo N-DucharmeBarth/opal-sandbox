@@ -1,0 +1,6 @@
+suppressMessages(library(opal, lib.loc="lib")); q <- function(e) suppressMessages(suppressWarnings(e))
+cfg <- q(opal_from_legacy(io_yft_data, io_yft_parameters, map=io_yft_map, calendar=list(first_year=1950,dt=.25))); d <- cfg$data
+k <- c("fleet","year","month"); S <- aggregate(count~fleet+year+month, d$compositions, sum); C <- aggregate(value~fleet+year+month, d$catch, sum)
+step <- function(x) x$year*4+(x$month-1)%/%3; S$s <- step(S); C$s <- step(C); C <- C[C$value>0,]; S$has <- paste(S$fleet,S$s) %in% paste(C$fleet,C$s)
+b <- S[!S$has,]; cat("## samples",nrow(S),"without catch",nrow(b),"\n"); print(table(b$fleet)); for (f in unique(b$fleet)) {cc <- C[C$fleet==f,]; bb <- b[b$fleet==f,]; cat("##",f,"samples",sum(S$fleet==f),"without",nrow(bb),"first",min(bb$year),"last",max(bb$year),"| catch from",min(cc$year),"to",max(cc$year),"| before first catch",sum(bb$s<min(cc$s)),"| by quarter",paste(table(factor((bb$month-1)%/%3+1,1:4)),collapse="/"),"\n")}
+print(head(unique(b[c("fleet","year","month","count")]),8)); w <- tryCatch({opal_setup(cfg,engine="event_walk")$messages}, warning=function(w) NULL); m <- suppressWarnings(opal_setup(cfg,engine="event_walk"))$messages; print(m$text[grepl("no_catch",m$id)])

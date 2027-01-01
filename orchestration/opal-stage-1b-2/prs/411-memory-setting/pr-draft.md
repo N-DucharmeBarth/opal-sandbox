@@ -24,7 +24,9 @@ A fit builds the model several times, and each build takes longer without the sa
 * The option holds for everything opal builds in the session, also in the processes of chains. In `opal_mcmc()` only the density that `laplace = TRUE` samples follows it: joint sampling has no use for it. It is not stored with an object, whose identity and checkpoints stay the same.
 * The help said that the compression saves time. That is true for building a model, and is corrected.
 
-**On the engine of 0.2.0** nothing changes but a message. The error when the Hessian cannot be taped now names the call of `TMB::config()` that saves most of the memory, or the new engine. It has the class `opal_hessian_taping`, on both engines.
+**On the engine of 0.2.0** nothing changes but a message. The error when the Hessian cannot be taped now names the call of `TMB::config()` that saves most of the memory, or the new engine. It has the class `opal_hessian_taping`, on both engines. Rebuilding a stored fit gives it too, where it said before that the objective differs.
+
+`opal_mcmc()` now refuses wrong settings and missing packages before it builds the model for sampling, so before the large memory is needed.
 
 ### NEWS entries
 

@@ -33,3 +33,7 @@
 The Opakapaka indices have no observation error (they equal SS3's expectation to 0.01%; residual SD 0.018 against the 0.1 assumed). So the article cannot show what an ordinary good index fit looks like, and it says so. Indices with simulated error would make a better example.
 
 `opaka_truth$em_no_platoon` is an empty list, although its help describes two tables and `dev/vignettes/opakapaka.qmd` names it as the best comparison for opal.
+
+## `adapt_delta` as an argument of `opal_mcmc()` does nothing
+
+Measured on `opal_example_inputs()`, two chains of 300 + 300, one seed: the mean step size is 0.801 by default and with `adapt_delta = 0.8`, `0.95` and `0.99`; with `control = list(adapt_delta = 0.99)` it is 0.273. So SparseNUTS ignores the argument without a message. The new article now has the `control` form. Two places in opal use the one without effect: `vignettes/assessment-tools.qmd` line 293 (shown to the reader) and `data-raw/generate-assessment-example.R` line 30 (its draws pass their check all the same). *(proposed)* `opal_mcmc()` refuses sampler settings that it does not know, or passes `adapt_delta` and `max_treedepth` on in `control`.

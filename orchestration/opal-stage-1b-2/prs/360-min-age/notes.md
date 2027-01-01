@@ -135,3 +135,12 @@ The check of setup on K multipliers outside the ages of growth is gone: an `inde
 1. True: `init_from()` stopped ("missing value where TRUE/FALSE needed") for a configuration without a mapped version of `growth_variability`, or of `growth`. Fixed, tested for both.
 2. No new scientific version: see the draft, "No new model version". Checked: the field and the option change the identity of an object.
 3. Partly true: `get_pla()` divides by share + 1e-12, so what a class gets from values at length is 99.9% of the right value at 6 SDs below the bins, 56% at 7, 3% at 7.5 and 0.07% at 8; 0 only further off. The message says "too low, down to 0" now.
+
+## Merge with `dev` 09672bb7 (#446), head fa4c2822
+
+Merged without a conflict; contains 1aeef23e. The merge touches nothing of Copilot's three points, so the answers that name 1aeef23e hold.
+
+* **Memory job** against the new baseline (`opaka_setup`, `io_yft_setup`): 421 checks, 0 failures. Allocation 1.004 and 1.011 times the baseline (`dev` on the same machine: 0.996 for `opaka_setup`), structure 1.002 and 1.000, peak memory below it.
+* **Time of `opal_setup()`**, six fresh processes each, alternating with `dev`: Opakapaka median 0.160 s (`dev` 0.161), io_yft 1.65 s (`dev` 1.95); the ranges overlap. The one run of the memory job had shown the branch 14% and 23% slower; that was noise.
+* **Whole suite**, counted from the results: 56,708 checks in 222 files, 0 failures, 42 skipped. Extended tests of 16 files: 5,613 checks, 0 failures, 4 skipped. `R CMD check` without tests and vignettes: 2 notes as `dev`.
+* **Against `dev` 09672bb7:** inputs, names and messages of the 4 bundled models identical but for the new option and Opakapaka's row and message; objective, gradient and report of six models identical to the last bit (wcpo_bet is not among them: the script does not prepare its data; its inputs are identical).

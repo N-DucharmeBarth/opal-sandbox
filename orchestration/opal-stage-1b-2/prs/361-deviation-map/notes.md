@@ -3,7 +3,7 @@
 Base: `301-profiles-grid-mcmc` f45de1b1. Two branches in the fork, the second on top of the first:
 
 * `tmp-361-deviation-map`: map and density (`pr-draft.md`);
-* `tmp-361-bias-adjustment`: bias adjustment, the three functions, `init_from()` (`pr-draft-part2.md`).
+* `tmp-361-bias-adjustment`: bias adjustment, the three functions, `init_from()` (`pr-draft.md`).
 
 ## How it is built
 
@@ -69,3 +69,41 @@ Base: `301-profiles-grid-mcmc` f45de1b1. Two branches in the fork, the second on
   (`fixed = "replace"`), and the comparison of MCMC on both engines gives 0.2.0's the full adjustment.
 * Final heads: part 1 7cc164fc, part 2 e12cd39d. Since the full suite of part 2 (e85614ec): one help example, the
   article and one extended test. Part 1 alone had no extended run; part 2 contains it.
+
+## Review of part 1 (`review.md`, `triage.md` on the orchestrator's branch)
+
+Both parts are one pull request now, `tmp-361-bias-adjustment`; `pr-draft.md` is its text. The fixes are local commits
+until the review of part 2 is done.
+
+* Finding 1: `opal_compare()` counts what the density counts, `sum(count)` of `deviation_terms`. Not the number of rows
+  too, as the review suggests: under the legacy preset a shared and an unshared fit have the same density and differ in
+  rows only, and their objectives can be compared.
+* Nits 4 to 7 done. For 7, steps that all have one value give it to their year in `init_from()`.
+* Nit 5: DESIGN 5.4 is changed in this pull request, marked (proposed).
+* Found beside nit 6: when two years share an estimate, the advice on a bound did not name the second year.
+
+## Review of part 2
+
+* b is the variance of the whole density for every weight: `.opal_deviation_variance()`. The legacy preset: every step
+  that shares a deviation counts its prior too, so three steps with an SD of 0.3 at `sigma_r` 0.6 give 1 / (3 + 12).
+* `init_from()`: b only from a penalised fit into a penalised configuration. "Typed in by the user" is `origin` "user"
+  *and* a value other than 0 and 1: `recruitment()` and `initial_state()` write their 0 and 1 with that origin too. Values
+  taken from a fit get the origin "default", so that the next `init_from()` does not spare them. *(proposed)*
+* `sigma_r` estimated with weight 0 and a prior: error at setup and in `opal_mcmc()`. `simulate()` of such a model
+  (with `sigma_r` fixed) draws from the prior.
+* All four cuts done: one rule for the variance; the branch for weight 0; `r0`; the scale of #351, which is kept
+  as `scale-under-mcmc-351.patch` (apply with `git apply`).
+* `bias_years` of the ramp are in model years on the new engine.
+* Tests for the four mistakes that none noticed.
+
+## Runs after both reviews
+
+* Whole suite at 96c1ed60 (`NOT_CRAN=true`): 218 files, 67,805 checks, 42 skipped. Two files had one problem each, fixed in
+  1aa0ad08, and pass: `compare-v7` (its adjustment of 0.9 is one that a user set, which `init_from()` spares now) and
+  `spec-300-likelihoods` (drawing deviations stopped without a table of priors).
+* After 96c1ed60: DESIGN 5.4, that guard of one line, and tests.
+* Extended tests at 96c1ed60: 14 files, no failure. `R CMD check` without tests and vignettes: 2 notes, as before.
+* Bundled models, both presets, objective and gradient at two points: to the last bit those of the earlier head e12cd39d;
+  against the base only `io_yft` under the default preset differs, by the constant.
+* 21 more mistakes on purpose (R1 to R5, S1 to S11, N1 to N5). N1, another parameter at its bound in the Hessian, was
+  noticed only after a test by hand: in the small model of the tests such a bound changes no standard error.

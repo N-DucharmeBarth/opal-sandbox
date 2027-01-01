@@ -18,4 +18,4 @@ To ask: keep the setting, for long chains, with these numbers in the help; or le
 
 ## Check of 7cde8563 (2027-01-01, UTC)
 
-A (message 4 to 35 times), B ("on most machines tried", not "only long chains gain"), C ("up to Inf built models"): fix all three, after the report of Gemini, which reads 7cde8563. The message comes once for each model and session, as in eaeaf5bf, with its test.
+A (message 4 to 35 times), B ("on most machines tried", not "only long chains gain"), C ("up to Inf built models"): fix all three now, before Gemini (user: "You can do the fix now"); the prompt then gets the new head. The message comes once for each model and session, as in eaeaf5bf, with its test.

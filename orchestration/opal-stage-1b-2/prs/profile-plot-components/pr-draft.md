@@ -53,7 +53,7 @@ Go under `# opal 0.2.9002 (development version)`:
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true` and this version installed: 217 files, 55,685 expectations passed, none failed, 42 tests skipped (extended tests, self-tests and benchmarks, or no library of opal 0.2.1). The extended test of names on the four bundled models was run too (59 expectations, none failed). The article `assessment-tools.qmd` renders.
+The whole suite with `NOT_CRAN=true` and this version installed: 220 files, 56,302 expectations passed, none failed, 42 tests skipped (extended tests, self-tests and benchmarks, or no library of opal 0.2.1). The extended test of names on the four bundled models was run too (59 expectations, none failed). The article `assessment-tools.qmd` renders.
 
 New: `test-profile-plots.R` (about 20 s): the parts against their component, `opal_data_weights()`, the report and a prior by hand; weights; the lines of both plots against the tables; gaps, failed points, lines that are left out, labels, random effects, both engines and both forms of names. All 38 mistakes made on purpose are noticed, two only after changes to the tests.
 

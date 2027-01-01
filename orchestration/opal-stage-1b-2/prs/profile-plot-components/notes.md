@@ -90,3 +90,7 @@ dev 09672bb7 and the follow-ups 91d7a850 (opal pull 450) are merged, without con
 (10% less than it is, inside the bounds), and in words otherwise. The y axis of the two new plots is "Change in objective (negative log-likelihood, priors and
 penalties)"; the total had "Change in penalised objective" already. The x axis has the unit wherever `opal_estimates()` has one: "B0 (t)" in a model with opal's default
 fecundity. In the bundled models fecundity was given, so spawning output is not known to be biomass and B0 has no unit, there as here.
+
+**Checks on 7dc80c91**, pushed as `tmp-profile-plot-components` and `profile-plot-components`: whole suite with opal installed, counted from testthat's results: 220 files,
+56,302 passed, 0 failed, 42 skipped. Extended `test-names-models-v7.R` 59 passed. `R CMD check` (no manual, vignettes or tests; all examples) 0 errors, 0 warnings, the 2
+known notes. `assessment-tools.qmd` renders. No conflict with dev 09672bb7 or the follow-ups 91d7a850, which are both in it.

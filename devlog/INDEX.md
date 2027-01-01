@@ -8,6 +8,7 @@ Read `README.md` for the protocol.
 - 2027-01-01 · nico · [Profile plots by component and by fishery](nico/2027-01-01-profile-plots-by-component.md) · profiles, plots, diagnostics · #301, #311, PR #441
 - 2027-01-01 · nico · [First view of the compositions, and mean size over time](nico/2027-01-01-plots-of-compositions.md) · plots, compositions, likelihood · #311, #312, #389
 - 2027-01-01 · nico · [The MCMC check follows good practice, and models are judged on their statistics first](nico/2027-01-01-mcmc-check-good-practice.md) · mcmc, diagnostics, design · #301, #366, PR #441
+- 2027-01-01 · nico · [A composition likelihood per fleet, and two table names](nico/2027-01-01-likelihood-per-fleet.md) · compositions, likelihood, plots · #300, #311
 - 2027-01-01 · nico · [The last step of a fit is taken automatically; usability review](nico/2027-01-01-last-step-of-a-fit.md) · fitting, usability, selectivity · #301, #311, #312, #417
 - 2027-01-01 · nico · [One article on the new engine for the pre-release](nico/2027-01-01-article-on-the-new-engine.md) · documentation, vignettes, pre-release · #301, #306, PR #445, PR #446, PR #447, PR #448, PR #449, PR #450
 - 2026-12-31 · nico · [Two pre-releases before 0.3.0](nico/2026-12-31-two-pre-releases-planned.md) · releases, planning · #301, #310, #311

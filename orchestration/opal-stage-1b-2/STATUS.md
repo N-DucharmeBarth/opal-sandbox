@@ -411,3 +411,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): user: grids are fine for now; **to note for later: combining structural and estimation uncertainty across models, possibly with unequal weights, from MCMC draws** (OPEN-ITEMS; no issue yet). All parts of 441 gone over; waiting for the word on the merge.
 * 2027-01-01 (UTC): **opal pull 441 merged by the user, #410 closed.** dev mirrored to the fork. Next: 445 (benchmarks), then 442 (merge dev, suite), import 301i; 446, 447 in any order.
 * 2027-01-01 (UTC): user: profile plots: option to connect the points with a line (with the worker).
+* 2027-01-01 (UTC): #302 ready: 302-catchability-unit at 1c0b6fcf (55,511 checks, 0 failures), key 302; opens after 445; conflicts with 442.

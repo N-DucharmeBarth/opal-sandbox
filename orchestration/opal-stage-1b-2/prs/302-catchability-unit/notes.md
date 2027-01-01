@@ -1,7 +1,7 @@
 # #302, `catchability_unit`: notes of the worker
 
 Base: `upstream/dev` 925b6f48 with `301-rdev-est` 4baf5353 of the fork. Branch `302-catchability-unit`, pushed to the
-fork as `tmp-302-catchability-unit`, head 9c4168d6 (`dev` 0e9e676f merged). The prior: `study/README.md`.
+fork as `tmp-302-catchability-unit`, head b5ec33b9 (`dev` 23ffc0f1 merged). The prior: `study/README.md`.
 
 ## How it is built
 
@@ -88,3 +88,21 @@ exponent: the message gives the reason and the exact way. Not found: a default p
 another lower bound and another `init`; the message names it.
 7 mistakes on purpose, all noticed (88 in all). The 25 test files concerned pass: 7,482 checks, 4 skipped; `test-catchability-unit.R` has 308.
 The whole suite, extended tests, `R CMD check` and the comparison to the last bit were not run again. Head 9c4168d6 is frozen for Gemini.
+
+## Gemini's review of 9c4168d6 (2027-01-01), as ruled
+
+* 1, 4 to 17 done as ruled, with the refactoring of 16 (`.opal_catchability_value()`, `.opal_version_centres()`). 2: `init_from()` places the
+  other values first and converts the centred q in `cfg`; no advice is needed. 3: help, ENGINE-SPEC R41, draft and NEWS; numbers in the study.
+  Question 1 (a message, or q integrated with the random effects) is decided (2026-12-31): integrated by default, with a setting, in an issue of its own after #302.
+* One thing that changes beyond `"uncentred"`: `form()` starts the q of a block or season from its own years in the centred unit too.
+* 16 more mistakes on purpose, all noticed (104 in all).
+* All checks on the head b5ec33b9: whole suite 205 files, 54,343 checks, 0 failures, 43 skipped (`test-catchability-unit.R`: 345);
+  extended tests of 12 files, 5,412 checks, 0 failures, 9 skipped; `R CMD check` as before, the same 2 notes; `"centred"` on the four
+  bundled models, both engines and presets, identical to 4baf5353 to the last bit.
+
+## Last check of b5ec33b9 (2027-01-01)
+
+* L1: `form()` after `vary()` changes starts, and through the default prior fits, in both units and on both engines. Named in the draft (top, "Other functions", "Numerical impact"), a NEWS line of its own, and the help of `form()`. The "now" numbers of the table run again on both engines: the same.
+* The line that compared the rows of one label in `.opal_setup_message_catchability_start()` is gone.
+* `0d78cec3` (#441) merged in: head 1c0b6fcf. But for the three files of these corrections the tree is that of the merge in #444 (98fd6590).
+* On 1c0b6fcf: whole suite 216 files, 55,511 checks, 0 failures, 44 skipped. From source `test-mcmc-processes-v7.R` has one error, because it needs the loaded version installed; with it installed 48 checks pass, and the count has those. Extended 5,402 checks, 0 failures, 9 skipped. `R CMD check` without tests, vignettes and manual: 2 NOTEs that are not of this branch. The four bundled models identical to 4baf5353 to the last bit.

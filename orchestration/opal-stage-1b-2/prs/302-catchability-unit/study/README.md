@@ -84,6 +84,43 @@ the three forms (centred, unfished, mean) have the same objective, and each stay
   higher). It is not the start of q: from the same predictions as the centred one it ends higher in 50 of 62. The likely reason is that the
   uncentred q moves with B0, so the search has a longer and narrower valley; that was not tested.
 
+## Random effects
+
+With random recruitment the two units are different models: the centre is a mean of predictions that depend on the deviations, and
+these are integrated out with one of the two q held. No prior or bounds on q below.
+
+`08-laplace.R` (`laplace-*.csv`), the best of three starts (penalised estimates, the other unit's result, one jittered):
+
+| | Opakapaka: centred / uncentred | npo-swo: centred / uncentred |
+| --- | --- | --- |
+| Objective (not comparable) | 1765.77 / 1766.98 | 2496.87 / 2498.10 |
+| B0 | 4756.8 / 4754.4 | 80,397 / 79,325 |
+| SE of log B0 | 0.0682 / 0.0682 | 0.073 / 0.073 |
+| Last depletion (SE) | 0.691 / 0.696 (0.05) | 0.318 / 0.299 (0.03) |
+
+npo-swo: gradients of 0.07, a Hessian that is not positive definite and many optima, so a part of its difference can be the optimum.
+
+`10-joint.R`: with a flat prior on log q the joint density of stock, deviations and q is one in both units (a shift of log q). Integrating
+q too, by Laplace, gives one marginal of B0 (to 4e-10); with q outside the integral they differ by 0.17 to 0.18. No chains were run.
+
+`09-laplace-simulation.R` (`results/simulation-*.csv`): the small model, 25 years, sigma_R 0.3 (fixed), index SD 0.1, 150 sets. 16 sets in which the
+catches could not be taken are not used, nor those without an estimate in any form (1 and 26).
+
+| | Index of 25 years (133 sets): centred / uncentred / q integrated | Index of the last 15 (108 sets) |
+| --- | --- | --- |
+| RMSE of log B0 | 0.304 / 0.313 / 0.304 | 0.327 / 0.461 / 0.327 |
+| Median error of log B0 | +0.084 / +0.085 / +0.084 | +0.069 / +0.090 / +0.069 |
+| RMSE of the log of the last spawning output | 0.371 / 0.387 / 0.371 | 0.462 / 0.623 / 0.461 |
+| Median absolute error of log B0 | 0.103 / 0.105 / 0.102 | 0.070 / 0.104 / 0.070 |
+| RMSE of log B0 without the three largest errors | 0.265 / 0.272 / 0.265 | 0.241 / 0.315 / 0.240 |
+| Sets with a larger error of B0 than centred | - / 97 / 31 | - / 86 / 19 |
+
+With the short index a few sets make much of the difference, but the medians say the same. The reviewer's simulations, without opal, agree
+(`review.md`): little difference in B0 with a long index, a clear one with a short index.
+
+The centred unit does better, nearly as a fit that integrates q. The likely reason is that the centred q hardly depends on the deviations. One small model and two
+designs; leaving sets out favours strong recruitment in all forms; all intervals of 95% held the true B0, so they are too wide here.
+
 ## What to know
 
 * npo-swo: priors other than those of the table are removed, and three selectivity parameters that every fit
@@ -95,6 +132,7 @@ the three forms (centred, unfished, mean) have the same objective, and each stay
 ## Files
 
 `common.R` (models), `01-fit.R` (one model and start, six fits), `run-all.sh` (all of them; about an hour), `02-table.R`,
-`03-depleted.R`, `04-hyperstability.R`, `05-condition.R <model>`, `06-optima.R <model> [n]`, `07-starts.R`.
+`03-depleted.R`, `04-hyperstability.R`, `05-condition.R <model>`, `06-optima.R <model> [n]`, `07-starts.R`,
+`08-laplace.R <model>`, `09-laplace-simulation.R <first> <last> <sd> ...`, `10-joint.R`.
 Fits in `results/`, all changes in `summary.csv`. opal: `tmp-302-catchability-unit` at the commit
 "Default start of the uncentred catchability from the unfished stock".

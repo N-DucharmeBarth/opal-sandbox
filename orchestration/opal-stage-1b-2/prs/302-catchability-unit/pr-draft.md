@@ -4,10 +4,13 @@
 
 opal 0.2.0 divides the predictions of an index by their mean before it multiplies them by the catchability q. Such a "centred" q says how the index compares with its own mean prediction, not with the stock. The new setting `catchability_unit` offers both:
 
-* `"centred"`: the rule of 0.2.0. **Both presets have it for now, so no result changes with this pull request.**
+* `"centred"`: the rule of 0.2.0. **Both presets have it for now, so this pull request changes no result, with one exception:** `form()` on a catchability that `vary()` has split by blocks or seasons gives other starts, and with the default prior other fits (see "Numerical impact").
 * `"uncentred"`: the usual catchability. The predicted index is q times the vulnerable stock, in biomass for an index in weight, else in numbers. New engine only: `cfg <- setting(cfg, "catchability_unit", "uncentred")`, then `opal_setup(cfg, engine = "event_walk")`.
 
-With one estimated q for each index, the two give the same fit apart from the prior on q and bounds that are reached. They are different models when q is fixed, or shared by several indices: only the uncentred one then ties an index to the size of the stock.
+With one estimated q for each index, the two give the same penalised fit apart from the prior on q and bounds that are reached. **They are different models**
+
+* **with random effects** (Laplace), because the mean of the predictions depends on the effects that are integrated out. On Opakapaka B0 differs by 0.05% and the last depletion by 0.1 standard errors; on North Pacific swordfish by 1.3% and 0.6. In simulations of a small model the centred unit had the smaller errors of B0 (RMSE of log B0 0.304 against 0.313 with a long index, 0.327 against 0.461 with a short one), nearly those of a fit that integrates q too; a few data sets make much of the last difference, but the medians say the same. Integrating q is possible (`random` in its rows) and gives one fit in both units when q has no prior. Decided on 2026-12-31, to come in an issue of its own: opal will integrate an uncentred q by default in models with random effects, with a setting to switch it off. MCMC without a prior on q gives one posterior in both;
+* when q is fixed, or shared by several indices: only the uncentred one then ties an index to the size of the stock.
 
 **Hyperstability** (decided on 2026-12-31). Under `"uncentred"` the exponent acts on the stock relative to the unfished one, so q is the index per tonne (or per 1000 fish) when the stock is unfished. Before, q took up the exponent, and its prior and bounds pulled an estimated one. The condition of the decision, that the estimated results do not change, holds: with one estimated q for each index and no prior on it, stock, exponent and predictions are the same as centred and as relative to the average stock.
 
@@ -29,7 +32,7 @@ Where the choice does matter: a fixed q, or one shared by several indices, with 
 
 **Older configurations.** The tables are now in format 3. `opal_setup()` reads a configuration of format 2 as `"centred"`, with a message; its model does not change.
 
-**Other functions.** `opal_catchability()` now works on fits of the new engine and gives both values of q in either unit. `init_from()` converts q between units at the estimates of the fit. `opal_estimates()` gives the uncentred q a unit ("per t", "per 1000s"). `opal_compare()` names the unit as a difference between models and does not compare the two q.
+**Other functions.** `form()` starts the q of a block or season from its own years, no longer from the whole series, in both units and for both engines. `opal_catchability()` now works on fits of the new engine and gives both values of q in either unit. `init_from()` converts q between units, also that of a parameter list and of a 0.2.0 fit with hyperstability. `opal_estimates()` gives the uncentred q a unit ("per t", "per 1000s"). `opal_compare()` names the unit as a difference between models and does not compare the two q.
 
 ### What could go wrong
 
@@ -59,16 +62,30 @@ Decided on 2026-12-31: the default prior on the uncentred q keeps its SD of 5, a
   the new engine: `opal_setup(cfg, engine = "event_walk")`. `setting()` converts
   the start, bounds and prior. `opal_catchability()` works on fits of the new
   engine. Configurations written before are read as `"centred"`, with a
-  message, and give the same model. With `"uncentred"`, `index_hyperstability`
+  message, and give the same model. With random effects the two units are
+  different models and give other estimates. With `"uncentred"`, `index_hyperstability`
   is relative to the unfished stock, so with an exponent other than 1 the
   catchability is not that of a model with the stock to a power, as in opal 0.2.0
   or Stock Synthesis (#302).
+- `form(cfg, "catchability", index, "estimated")` after `vary()` by blocks or
+  seasons starts each catchability from the values of its own years or seasons,
+  no longer from those of the whole index. The default prior is centred on the
+  start, so such a model can give other estimates, on both engines (#302).
 ```
 
 ## Numerical impact
 
-- [x] No change to model output
-- [ ] Changes model output (described above)
+- [ ] No change to model output
+- [x] Changes model output (described above), in one case only:
+
+`form()` on catchability after `vary()` by blocks or seasons. Each block now starts from the level of its own years, and the default prior is centred on that start. Before, one prior pulled all blocks to the level of the whole index, which can fit none of them. Small model, default prior, a block from 2004 on, both engines:
+
+| Index | Starts before | Starts now | B0 before | B0 now |
+| --- | --- | --- | --- | --- |
+| 1.3, 1.1, 0.9, 0.3, 0.35 | 0.670, 0.670 | 1.088, 0.324 | 561.9 | 558.4 |
+| 100, 90, 80, 0.1, 0.12 | 6.13, 6.13 | 89.6, 0.110 | 488.6 | 767.7 |
+
+`vary()` alone, `opal_config()`, imports and stored configurations give what they gave. Everything else is unchanged:
 
 On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, on both engines and under both presets, the objective, its gradient, all results and all messages are identical to the base to the last bit.
 
@@ -83,9 +100,9 @@ The default prior was tried on five models with 1 to 7 indices (penalised fits, 
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 54,281 checks in 205 files, 0 failures, 43 skipped. Extended tests of the 12 files concerned: 5,412 checks, 0 failures, 9 skipped (they need opal 0.2.1's own library, which is not installed here).
+Whole suite with `NOT_CRAN=true`: 55,511 checks in 216 files, 0 failures, 44 skipped (`test-mcmc-processes-v7.R` with this version installed, which it needs). Extended tests of the 12 files concerned: 5,402 checks, 0 failures, 9 skipped (they need opal 0.2.1's own library, which is not installed here).
 
-`test-catchability-unit.R` compares starts, conversions, objectives and `opal_catchability()` with a small model worked out by hand in plain R. The advice in the messages is taken from their text and run. Of 88 mistakes made on purpose all are noticed; four were not at first, and the tests were extended for them.
+`test-catchability-unit.R` compares starts, conversions, objectives and `opal_catchability()` with a small model worked out by hand in plain R. The advice in the messages is taken from their text and run. Of 104 mistakes made on purpose all are noticed; four were not at first, and the tests were extended for them.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

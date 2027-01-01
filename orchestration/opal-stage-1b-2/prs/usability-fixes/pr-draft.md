@@ -1,12 +1,22 @@
 # The new engine tells a new user the next call (part of #301)
 
-A reviewer used the new engine as a new user would. This repairs the small things that cost time. No result, no default and no name of a function changes.
+A reviewer used the new engine as a new user would. This repairs the small things that cost time. One default changes: a fit takes its last steps by itself.
 
 ## What this changes
 
+**A fit finishes its last steps (decided 2027-01-01)**
+
+On the new engine `opal_fit()` takes at most 5 Newton steps by itself when the optimiser stops with a gradient above the limit of the check. Before, a default fit of Opakapaka failed its own check for that reason. A message says so, and `print()` shows it:
+
+> Newton steps: 2, taken by opal; largest gradient 0.013 before, 3.6e-10 after
+
+`newton_steps = 0` switches it off, and a number works as before. Nothing changes with random effects or on the engine of 0.2.0. If a step fails, the fit stays as the optimiser left it. Profiles, grids and several starts do the same. The rule is R63 in `dev/ENGINE-SPEC.md`.
+
 **Messages that name the next call**
 
-* A fit check that fails on the gradient gives the gradient, its limit and, without random effects, the call that lowers it: `opal_fit(x, newton_steps = 5)`. A profile says the same once for all its points.
+* A fit check that fails on the gradient gives the gradient, its limit, and the call that lowers it or why the steps did not. A profile says the same once for all its points.
+* A `theta` of the Dirichlet-multinomial at its default upper bound gets advice that helps: fix it there, or use the multinomial. Wider bounds do not help.
+* A function that advises the engine of 0.2.0 says that it is another model under the default preset.
 * `opal_fit(cfg)`, `opal_fit(setup)` and `opal_obj(cfg)` name the calls that are missing. Nothing is built silently.
 * `parameter_values()` and `priors()` help with a wrong name: `h`, `log_B0` and `steepnes` each give the right one. A version given as `target` is recognised too.
 * `biology()` names the wrong name, such as `K` for `k`.
@@ -29,6 +39,7 @@ A reviewer used the new engine as a new user would. This repairs the small thing
 
 Go under `# opal 0.2.9002 (development version)`:
 
+> - `opal_fit()` of a model of the new engine without random effects takes the last Newton steps by itself when the gradient is above the limit of the check, and records it; `newton_steps = 0` switches this off (#301).
 > - `parameter_values(random = )` makes parameters random effects (#301).
 > - `opal_derived(fit, "outputs")` calculates the reported quantities of a fit of the new engine that does not hold them (#301).
 > - `opal_posterior()` of a model of the new engine summarises the parameters in the unit of `opal_estimates()`; `opal_derived(names = "internal")` gives the engine's scale (#301).
@@ -37,8 +48,8 @@ Go under `# opal 0.2.9002 (development version)`:
 
 ## Numerical impact
 
-- [x] No change to model output
-- [ ] Changes model output (described above)
+- [ ] No change to model output
+- [x] Changes model output (described above): a default fit of the new engine that stopped short of its optimum now ends closer to it. The objective is never higher. The engine itself gives the same numbers
 
 The numbers in the posterior table `parameters` are in another unit by default, on the new engine only. They come from the same draws.
 
@@ -47,6 +58,8 @@ The numbers in the posterior table `parameters` are in another unit by default, 
 * A script that reads `opal_derived(x, "posterior")$parameters` on the new engine finds other columns: `label`, `unit`, `internal`, then the summary. With `names = "internal"` it finds those of before.
 * A posterior stored before this change keeps its table on the engine's scale until `opal_posterior()` is run again.
 * A script that waits for the error of `opal_derived(fit, "outputs")` gets the table and a message.
+* Steps are also taken when the optimiser stopped far from the optimum, for example at its limit of iterations. They can only lower the objective, and the check still fails when the optimiser did not report convergence.
+* A grid does not reuse a checkpoint of a default fit from before this change, and fits it again.
 * `plot(x)` of a model of the engine of 0.2.0 has another error text.
 
 No vignette changes.

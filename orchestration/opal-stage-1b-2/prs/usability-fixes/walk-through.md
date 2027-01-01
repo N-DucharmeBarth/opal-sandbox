@@ -12,11 +12,15 @@ In plain words, in the order in which a user meets it. `cfg` is a configuration,
 
 **3. Fitting too early.** `opal_fit(cfg)` answers: this is a configuration, not an object of opal_obj(). Run opal_fit(opal_obj(opal_setup(cfg))). opal does not do these steps itself, because each has messages that you should see.
 
-**4. The check fails.** Before: "The fit check failed; results are retained." Now it goes on, for example:
+**4. The fit finishes by itself.** The optimiser often stops a little short of the optimum. opal now takes the last steps itself and tells you:
 
-> The largest gradient is 0.0017, above 0.001. Try x <- opal_fit(x, newton_steps = 5), with `x` this fit.
+> opal_fit(): the optimiser stopped with a largest gradient of 0.013, above 0.001, so opal took 2 Newton steps: now 3.6e-10. newton_steps = 0 switches this off.
 
-The advice comes only when the gradient is the one thing that failed, when Newton steps were not tried yet, and when there are no random effects, for which opal has no Newton steps.
+`print(fit)` keeps a line about it, also after saving. With random effects opal has no such steps.
+
+If the check still fails on the gradient, it gives the gradient and its limit, and either the call to try or why the steps did not work.
+
+**A theta at its bound.** When the length samples scatter no more than random samples of fish, the theta of the Dirichlet-multinomial runs to its upper bound. The warning says this, and gives two calls: fix theta there, or use the multinomial.
 
 **5. Biomass.** `opal_derived(fit, "outputs")` gives the table with standard errors. If the fit does not hold it, opal calculates it and says how to keep it.
 
@@ -24,4 +28,4 @@ The advice comes only when the gradient is the one thing that failed, when Newto
 
 **7. MCMC.** In `opal_derived(x, "posterior")$parameters` B0 is 4,500 t and not 8.4. Each draw is converted first, so the mean and SD are right too, not only the quantiles.
 
-**8. What is not there yet.** `plot(fit)`, `fitted(fit)` and `residuals(fit)` say so, and name what there is.
+**8. What is not there yet.** `plot(fit)`, `fitted(fit)` and `residuals(fit)` say so, and name what there is. Where a message names the engine of 0.2.0 as the way out, it adds that this is another model with other results.

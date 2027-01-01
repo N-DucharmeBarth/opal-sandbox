@@ -18,3 +18,14 @@ Branch `likelihood-per-fleet` (fork: `tmp-likelihood-per-fleet`), on `usability-
   e12fc932, head b9128926, nine files concerned: 0 failures. `R CMD check` of b9128926 without vignettes and tests: 0 errors, 0 warnings, 2 known notes. Extended tests and articles not run.
 * **Mistakes on purpose:** 10, 9 noticed. The other one takes the check of 0.2.0's engine out of `opal_setup()`; its adapter then refuses with the same text, so a user sees no difference.
 * **Test changed:** `test-opal-setup-gaps.R` (the advice on a missing theta is for that fleet only on the new engine) and a text in `test-opal-setup.R`.
+
+## After the review (commit f964bfdf)
+
+* **Shared theta:** `setup_share_conflict` for estimated rows with one label whose fleets in use have the Dirichlet and the Dirichlet-multinomial. Held rows pass, as each keeps its own value.
+* **`opal_compare()`:** the message has "length composition of 'b'", also for an index; the column `differs` keeps the terms only, so that code that reads it stays right.
+* **Weights:** the test of the options for `"weight_composition"`, with lengths of the same fleets left alone.
+* **Example of the brief** (quickstart Opakapaka, `fleet_1` Dirichlet-multinomial, `fleet_3` multinomial, fitted): it is the model of three tests, `fleet_mixed_fit()`, imported and not from plain tables.
+* The two nits that are as before stay: a theta row left by an edit by hand, and a theta carried over between the two Dirichlet distributions as a start.
+
+**Checks of f964bfdf** (pushed as `tmp-likelihood-per-fleet` and `likelihood-per-fleet`): whole suite 225 files, 57,005 checks, 0 failures, 42 skipped; the library was the same as the head's code.
+`R CMD check` without vignettes and tests: 0 errors, 0 warnings, 2 known notes. Extended tests not run on it.

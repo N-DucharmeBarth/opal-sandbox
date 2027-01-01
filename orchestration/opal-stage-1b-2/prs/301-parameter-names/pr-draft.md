@@ -55,7 +55,7 @@ No vignette changes: those that use these functions run on the engine of 0.2.0.
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true` and this version installed: 216 files, 55,342 expectations passed, none failed, 42 tests skipped (extended tests, self-tests and benchmarks, or no library of opal 0.2.1). The extended test of names on the four bundled models was run too (59 expectations, none failed).
+The whole suite with `NOT_CRAN=true` and this version installed: 216 files, 55,471 expectations passed, none failed, 42 tests skipped (extended tests, self-tests and benchmarks, or no library of opal 0.2.1). The extended test of names on the four bundled models was run too (59 expectations, none failed).
 
 New: `test-parameter-names.R` (about 15 s): the table by hand, against the conversions and against the help page; the elements of a model against `opal_estimates()`, on both engines; profiles, phases and starts by either name against each other; wrong names, names given twice, random effects, points of a profile.
 

@@ -92,3 +92,7 @@ all examples) 0 errors, 0 warnings, the 2 known notes. The engine's signature is
 | Question 2 | One sentence in the help of `opal_phases()` |
 
 10 more mistakes on purpose, all noticed at first. `test-rdev-est.R` and `test-profile-points-v7.R` ask for the text with a small letter now.
+
+**Checks on 3cfe2db9**: whole suite with opal installed, one process per file, counted from testthat's results: 216 files, 55,471 passed, 0 failed,
+42 skipped. Extended `test-names-models-v7.R` 59 passed, 0 skipped. `R CMD check` (no manual, vignettes or tests; all examples) 0 errors,
+0 warnings, the 2 known notes. The engine's signature is that of 8f3582cd.

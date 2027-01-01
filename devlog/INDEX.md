@@ -6,6 +6,7 @@ Read `README.md` for the protocol.
 - 2027-01-01 · nico · [Uncertainty across the models of a grid, to come back to](nico/2027-01-01-uncertainty-across-models-later.md) · grids, ensembles, mcmc, uncertainty · #301, PR #441
 - 2027-01-01 · nico · [Tables, plots and residuals on the new engine start early](nico/2027-01-01-start-tables-plots-residuals.md) · plots, residuals, plan · #311, #312, #389, #398, #415
 - 2027-01-01 · nico · [Fast residuals by default with random effects](nico/2027-01-01-residuals-with-random-effects.md) · residuals, random effects, diagnostics, plots · #311, #312
+- 2027-01-01 · nico · [A second line in the recruitment trend plot](nico/2027-01-01-recruitment-trend-second-line.md) · diagnostics, recruitment, bias adjustment, benchmarks · #311, #360, PR #442
 - 2027-01-01 · nico · [A diagnostic plot of the trend in recruitment deviations](nico/2027-01-01-recruitment-trend-plot.md) · diagnostics, recruitment, plots · #311, #312
 - 2027-01-01 · nico · [Profile plots by component and by fishery](nico/2027-01-01-profile-plots-by-component.md) · profiles, plots, diagnostics · #301, #311, PR #441
 - 2027-01-01 · nico · [First view of the compositions, and mean size over time](nico/2027-01-01-plots-of-compositions.md) · plots, compositions, likelihood · #311, #312, #389

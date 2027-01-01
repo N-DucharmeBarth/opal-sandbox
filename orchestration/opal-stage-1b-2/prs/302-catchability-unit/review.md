@@ -221,3 +221,85 @@ advice it set up. The calls have to take in every row with the label. (With both
   In the draft the paragraph on searches is long; it could go to "What could go wrong", which has it already.
 
 Not checked: the whole suite, extended tests, `R CMD check`, the fits of the study, blocks of selectivity with fits of my own.
+
+# Random recruitment (Laplace): check of the numbers for the decision, 2027-01-01
+
+Scripts 08 to 10 of 00163b7, opal 9c4168d6. My scripts and results: `review-laplace/` (they expect my local paths).
+
+**The worker's reading holds.** With recruitment integrated out, an uncentred q held outside the integral gives worse estimates than the centred one,
+clearly so where the index is short. Integrating q as well gives one model in both units, practically that of the centred q.
+
+## 1. The reasoning
+
+Let y be the log index, L(B0, u) the log of what it sees, u the deviations. Uncentred: y = q + L + e. Centred: y = q_c + L - c(u) + e, with c the log of the mean.
+* q_c = q + c(u) depends on u. Inside the integral that is a shift with Jacobian 1, so integrating q with a flat prior gives the same number. Held outside, it is
+  another likelihood. Both are proper likelihoods; the data above were made by the uncentred one (q fixed).
+* Why does the "true" one do worse? Linear in u, both give: integrated = (best q held outside) + 1/2 log(information on q at this B0). Uncentred, the variance
+  of q at a given B0 contains that of the level of the stock, which is larger for a small, depleted stock (SD 0.52 at B0 700, 0.17 at 5000, in one data set of
+  15 years). Leaving this term out favours a large B0. It is the difference between ML and REML for a variance. Centred, that SD is small and nearly constant (0.06 to
+  0.10), so the term hardly matters, and centred is close to integrated.
+* `10-joint.R`, run again: integrated, the units agree to 4e-10; held outside, the difference changes with B0.
+
+## 2. The worker's simulation
+
+* Right: the truth is drawn as the model assumes (bias adjustment 1, the same sigma_R), no prior, no bound that is reached (B0 up to 1e6; q none), the same data in
+  all forms. Every fit starts at the truth; I started six sets, among them the three worst, at 2.5 and 0.95 times the true B0 in both units: the same optima.
+* Left out: 16 of 150 sets in which the catch cannot be taken, and those where any form has no estimate: 1 (25 years), 26 (15 years). Of these 26, six are
+  sets where only the uncentred fit fails (20 and 25 fail), so the filter favours uncentred.
+* The table is right. RMSE is carried by sets that say little of B0 (SE of log B0 2 to 8). 15 years, 108 sets: three sets make 62% of the gap in squared error.
+
+| | centred | uncentred | integrated |
+|---|---|---|---|
+| RMSE | 0.327 | 0.461 | 0.327 |
+| RMSE without the 3 (10) sets with the largest gap | 0.241 (0.172) | 0.315 (0.224) | 0.240 (0.172) |
+| Median absolute error | 0.070 | 0.104 | 0.070 |
+| Median error | +0.069 | +0.090 | +0.069 |
+
+  Uncentred has the larger error in 86 of 108 sets. With 25 years: 0.103 and 0.105, larger in 97 of 133. So the direction does not rest on a few sets; its size in the RMSE does.
+* Coverage is 100% in all forms: these SEs are wide. It does not separate them. Show the median error beside the RMSE.
+
+## 3. A simulation of my own
+
+Written in RTMB without opal: 10 ages, indices in weight with other selectivities, 30 years, catch up and down, three starts for each fit (1.6, 0.9, 4 times the truth), the best
+one kept. Left out as above. Errors of log B0, and of log spawning output in the last year.
+
+| Setting (sets kept of those drawn) | Form | No estimate | Bias | Median | RMSE | Median abs. | Coverage 95% | Last year: median, RMSE |
+|---|---|---|---|---|---|---|---|---|
+| Two indices, 30 and 15 years, sigma_R 0.6 (174 of 200) | centred | 2 | +0.167 | +0.088 | 0.333 | 0.124 | 99% | +0.05, 0.389 |
+| | uncentred | 8 | +0.171 | +0.080 | 0.347 | 0.124 | 99% | +0.13, 0.426 |
+| | integrated | 1 | +0.166 | +0.086 | 0.333 | 0.123 | 99% | +0.05, 0.389 |
+| One index, 30 years, sigma_R 0.6 (165 of 200) | centred | 1 | +0.172 | +0.089 | 0.338 | 0.114 | 100% | +0.05, 0.408 |
+| | uncentred | 5 | +0.175 | +0.088 | 0.349 | 0.113 | 100% | +0.13, 0.441 |
+| | integrated | 1 | +0.171 | +0.088 | 0.337 | 0.113 | 100% | +0.05, 0.408 |
+| One index, last 15 years, sigma_R 0.4 (136 of 210) | centred | 55 | +0.136 | +0.072 | 0.311 | 0.130 | 99% | -0.02, 0.541 |
+| | uncentred | 73 | +0.335 | +0.132 | **0.665** | 0.191 | 99% | +0.25, 0.913 |
+| | integrated | 55 | +0.134 | +0.070 | 0.310 | 0.128 | 99% | -0.03, 0.541 |
+
+* With a long index the units differ little in B0; the uncentred fit puts the last year 8% higher (median). With a short one it is clearly worse, also without the five sets
+  with the largest gap (0.532 against 0.264), and has no estimate more often. Centred and integrated differ by at most 0.007 in log B0 in any set kept.
+* A fourth setting, 15 years with sigma_R 0.6 and more catch, is not usable: 61 of 200 stocks collapse, and in 27 or 28 fits of each form the starts end at different optima.
+  RMSE goes the same way (0.526, 0.672, 0.501) but the median error the other way (0.41, 0.14, 0.22), and centred and integrated differ. I give it so that it is not hidden.
+
+## 4. Integrating q in opal today
+
+**It works, in both units and on both engines**, with `random = TRUE` in the `catchability` rows of `cfg$parameters` (no verb sets it). Small model, 8 years:
+
+| | q outside: centred / uncentred | q integrated: centred / uncentred |
+|---|---|---|
+| B0, no prior on q | 1109.9 / 1138.4 | 1102.5 / 1102.5 (objective equal too; 0.2.0 engine: 1102.5) |
+| B0, default priors (SD 1.5 / 5) | 1110.0 / 1134.9 | 1102.6 / 1100.2 |
+
+* With the default priors the units are not quite the same model, as with penalised fits.
+* `opal_fit()`, `opal_check()`, `opal_estimates()` (q with its SE), `opal_catchability()` and `init_from()` work.
+* Cost: none to speak of. Opakapaka 26 s, against 36 (centred) and 39 (uncentred); 0.33 s a gradient in place of 0.37 and 0.31. In my simulation integrated is the fastest form.
+* Opakapaka, mine: B0 4745.1 centred, 4742.7 uncentred, 4745.2 integrated. The same difference of 2.4 as the worker's (his level is 12 higher; my
+  configuration is not quite his). That is less than 0.01 SE of B0, and 0.1 SE of depletion.
+* What to know: all estimated q or none ("random effects on some elements only" is refused); bounds of q are not used, with a message whose name speaks of legacy
+  (`setup_legacy_random_bounds`); `simulate()` stops for a random q with a prior, and without one q has no distribution to be drawn from; the objective is not comparable with that of a fit
+  with q outside. A flat prior on q is fine for an estimate if the index has data.
+* Penalised fits and MCMC are not touched: there the joint density counts, and the two units agree but for the prior.
+
+## Not checked
+
+Estimated sigma_R (there the same term may matter more); hyperstability; fixed or shared q; the error of the Laplace approximation itself; npo-swo (the worker's two fits there have gradients of 0.07 and
+no positive definite Hessian: better not shown); MCMC; `simulate()` with a random q was read in the code, not run.

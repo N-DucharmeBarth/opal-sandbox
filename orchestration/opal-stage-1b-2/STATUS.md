@@ -503,3 +503,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 22:30 UTC: 442 at a32a3eb2, pushed by me (tree 9a1b4a6d02cf, tested with 448 to 450); CI runs. Its worker measures the memory on hosted machines.
 * 2027-01-01: usability fixes ready: e12fc932, last diff read by me; command to open given (key `use`).
 * 2027-01-01: #312 residuals built, exact and fast: `tmp-312-draw` 494a7946 (55,586 checks, 0 failures), frozen for Gemini (prompt written) and the reviewer. Limit of 24 hours stays. `test-mcmc-processes-v7.R` failed once in 14 runs, text not kept: with the MCMC worker.
+* 2027-01-01: #312, plan for the rest in: #390, then plot_prior_posterior(), then opal_msy() on #311 part 2. Three questions on MSY for the user (FOR-YOU.md).

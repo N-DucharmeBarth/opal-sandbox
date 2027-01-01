@@ -16,7 +16,7 @@ case "${1:-}" in
   301n) b=301-names; sha=e17dec350dc7;;
   303) b=303-outputs; sha=a2588be9;;
   301r) b=301-rdev-est; sha=4baf535385bc;;
-  301c) b=301-profiles-grid-mcmc; sha=f45de1b1fa72;;
+  301c) b=301-profiles-grid-mcmc; sha=c2c22bf1ceb0;;
   301k) b=301-benchmarks; sha=d60d0906;;
   newest-dev) b=newest-packages; sha=5cb8a0515a11;;
   newest-main) b=newest-packages; sha=5cb8a0515a11; base=main;;
@@ -26,6 +26,12 @@ esac
 who=$(gh api user --jq .login | tr -d '\r')
 [ "$who" = "$O" ] || { echo "logged in as $who; run: gh auth switch --user $O"; exit 1; }
 old=$(gh api "repos/$R/pulls?state=all&head=N-DucharmeBarth:$b&base=$base" --jq '.[0].html_url // empty' | tr -d '\r')
+if [ -n "$old" ] && [ "${2:-}" = text ]; then   # bash open-pr.sh <key> text: the newest text on an open pull request
+  t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+  gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/orchestration/opal-stage-1b-2/prs/$b/pr-draft.md?ref=$REF" | tail -n +3 > "$t/body.md"
+  gh api -X PATCH "repos/$R/pulls/${old##*/}" -F body=@"$t/body.md" > /dev/null
+  echo "text updated: $old"; exit 0
+fi
 [ -z "$old" ] || { echo "already opened: $old"; exit 0; }
 head=$(gh api "repos/N-DucharmeBarth/opal/commits/$b" --jq .sha | tr -d '\r')
 case "$head" in $sha*) ;; *) echo "the branch is at $head, not at the checked $sha; ask me first"; exit 1;; esac

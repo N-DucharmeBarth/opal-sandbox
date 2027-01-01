@@ -157,4 +157,4 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * **Residual helpers outside `.opal_with_tape_settings()` (#411, Gemini 9):** `.opal_index_residuals()`, composition residuals and the one-step predictions make tapes with random effects directly; wrap them when #312 opens them to users.
 * **Names (#309, Gemini on the names):** `.opal_all_parameter_names()` takes the parameters with a name of 0.2.0's engine; when that goes, take those that are not reserved, and users' own forms (#384). `opal_fit(verbose = 1)` and `opal_phase_records()` still show internal names.
 * **Bias adjustment through weights of the deviation map (stage 7, #361, Gemini):** with several entries in a row of M, b of an event is the sum of squared weights times b of each estimate; `.opal_fit_bias()` then needs the event in its key.
-* **Averaging over q with random effects (draft 07, to be posted):** decided 2026-12-31; after #302, before #306.
+* **#444, averaging over q with random effects (draft 07):** decided 2026-12-31; after #302, before #306.

@@ -386,3 +386,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): #302: numbers on q with random effects in; reviewer checks them on their own; then the question to the user (a, b, c in decisions.md).
 * 2027-01-01 (UTC): #302: numbers on q checked and confirmed; question to the user in the morning.
 * 2027-01-01 (UTC): **DECISION (user): with random effects opal averages over uncentred catchability by default, with a setting**; both forms stay options; issue draft 07, key average-q.
+* 2027-01-01 (UTC): user posted N-DucharmeBarth-NOAA/opal#444 (average over uncentred q; milestone stage 1b; no dates on the board yet: after #302, before #306).

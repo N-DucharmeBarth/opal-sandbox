@@ -88,3 +88,9 @@ and vignettes: no error or warning, the 2 older notes.
 
 **Second look of the reviewer (A, B and the two nits):** fixed on `tmp-311-data-fit-fixes`, one commit on fd8fcae3, which stays as
 Gemini reads it. To go on top together with Gemini's points, and then into part 2 and the trend plot.
+
+**Francis weights** (project lead on #312, 2026-12-24; eb6e8643 on `tmp-311-data-fit-fixes`): `get_mean_size_fit(x, by = "fleet")` *(argument
+proposed)* has the variance of the standardised differences for each type and fleet and its inverse, the multiplier of the sample size
+in use. The help says what to do with it: divide `var_adjust` by it and fit again. None for the two Dirichlet likelihoods, whose variance
+depends on `theta` too. Checked by hand, with simulated data (40 sets of 5 samples from the true model: mean variance near 1), and by
+putting the multiplier back (variance 1). Opakapaka: 1.3 for fleet_1 (75 samples), 2.9 for fleet_3 (7 samples).

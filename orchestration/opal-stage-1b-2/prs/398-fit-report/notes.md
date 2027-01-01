@@ -8,7 +8,8 @@ Code: `tmp-311-fit-report` in the fork, on the recruitment trend (`tmp-311-recru
 2. The size of the stock is on the page, as the issue asks, but last. The decision of 2026-12-31 (summaries show diagnostics, not
    management quantities) would leave it out. Taking it out is one line.
 3. The issue also asks for fishing mortality. It is left out, because there is no average F before stage 3.
-4. "Very uncertain": a standard error above half the estimate, for values that can only be positive.
+4. "Very uncertain": a standard error above the estimate itself, for values that can only be positive and are no share between 0 and 1.
+   Half the estimate was the first try: on the yellowfin model it named most `theta` and plateau fractions, 25 in all.
 
 **Other choices:**
 * Gradient and bounds by the rules of `opal_check()`, not those of `get_par_table()` (1e-4 and 2.5% of the range).
@@ -16,6 +17,7 @@ Code: `tmp-311-fit-report` in the fork, on the recruitment trend (`tmp-311-recru
 * Without a configuration a fixed element is called `par_sel (place 2)`, because `par_sel[2]` is the second estimate.
 * The first 20 columns of `opal_estimates()` are unchanged, and so are its default rows.
 * An unchecked fit with `se = FALSE` has no gradient. The page then says that it does not know, and not "None".
+* Fixed elements with the same label (a creep for each season of an index on 0.2.0's engine) get a number.
 * `opal_par_index()` now works on the new engine too.
 
 **Checked:** every element once, by the engine's map, with shared, fixed and random elements, on both engines and for a fit without a

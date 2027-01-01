@@ -37,3 +37,10 @@ One whole suite for both, on 2f0b42f8 (the trend plot before its last label): 23
 
 After the fix the files concerned were run again, not the whole suite. R CMD check on 2eb7eb88 without tests and vignettes: no error or
 warning, the 2 older notes. `io-yft-ss3-comparison` rendered before the merges.
+
+## After the review (`review-2.md`): 48c05187
+
+* A test for each of the three errors that went unnoticed: unit of a catch, recruits over all partitions, natural mortality of the fit.
+  Each error was put in again and is noticed. Natural mortality has no estimated part yet, so the last test uses a made form that reads
+  length.
+* The help of `get_catch()` says that a step without catch has no row.

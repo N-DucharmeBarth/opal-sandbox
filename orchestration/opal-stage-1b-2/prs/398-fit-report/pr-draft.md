@@ -76,7 +76,7 @@ Goes under `# opal 0.2.9002 (development version)`:
 ## What could go wrong
 
 * `opal_estimates()` has the class `opal_estimates` and more columns. The first 20 columns are as before, and a selection of rows or columns is a plain data frame, but code that compares the whole table sees a difference.
-* "Very uncertain" is a standard error above half the estimate, for values that can only be positive. That limit is a choice.
+* "Very uncertain" is a standard error above the estimate itself, for values that can only be positive and are no share between 0 and 1. That limit is a choice.
 
 ## Checklist
 

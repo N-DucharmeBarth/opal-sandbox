@@ -79,3 +79,9 @@ New head of `tmp-311-data-fit`: 4c7bb857, on `tmp-360-302` 44e78fd6 (merged with
 **Decided 2027-01-01 after the review, built in a3c770f9:** `plot_cpue()` has a thick inner bar for the SD given with the data and a
 thin one with the extra SD, only for an index that has one. Pictures: `index-with-and-without-extra-sd.png` (made data) and
 `index-opakapaka.png`, where the data's own SD is 0.0001, so that the thick bar is hidden behind the points.
+
+## Final head of part 1: fd8fcae3
+
+On `tmp-360-302` 8044a5ff. Whole suite on b0de0dc7, which differs in text of the two specifications only: 228 files, 57,573 checks,
+0 failures, 1 error in `test-mcmc-processes-v7.R`, which needs an installed opal and passes against one. R CMD check without tests
+and vignettes: no error or warning, the 2 older notes.

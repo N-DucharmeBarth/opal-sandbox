@@ -19,7 +19,7 @@ opal_parameter_names(fit)    # every element of this model
 * **`opal_phases()` and `opal_jitter()`** take a parameter for all its estimates, a quantity where two share a vector, or the label of one estimate. These are the words of `parameter_values(phase = )`. Before, on the new engine, they took internal names only.
 * **`scale` of `opal_jitter()`** and the starts stay on the engine's scale in both forms. The help says so.
 * **`opal_parameter_names()`** gives readable name, meaning, unit, scale and the internal name on both engines. With a configuration, a setup or an object it gives every element of the model: label, year or age, estimated, random, fixed or held, shared with what, and its place in the vector. The help page shows the first table, made from the same code.
-* **A wrong name** is answered with the nearest right one, in the form that was asked for, and with how to use the other form.
+* **A wrong name** is answered with the right one where there is one (the name in the other form, the nearest estimate, or the first and last year), in the form that was asked for, and with how to use the other form where that helps.
 * What `opal_phases()` returns prints with readable names, and so do the phases in `summary()` of an object of the new engine. The list itself keeps the internal names, because it has a value for each element of a vector.
 
 `dev/CONFIG-SPEC.md` and `dev/ENGINE-SPEC.md` have the decision and the new messages, with details marked *(proposed)*.
@@ -42,7 +42,7 @@ Go under `# opal 0.2.9002 (development version)`:
 * `opal_profile()` has the arguments `name` (of the stored result) and `names`. A mix-up ends in an error, not in a wrong profile.
 * An internal name with `element` left out means the first element, as on 0.2.0's engine.
 * With readable names the list of `opal_phases()` has the class `opal_phases` for its print, so it is not `identical()` to a plain list. An object stores the plain one.
-* One estimate named twice with different numbers is an error; a label does not override its parameter. The error of `opal_phases()` gives the calls for the configuration that do this.
+* One estimate named twice with different numbers is an error; a label does not override its parameter. The help of `opal_phases()` has an example that does it in the configuration.
 
 No vignette changes: those that use these functions run on the engine of 0.2.0.
 
@@ -55,11 +55,11 @@ No vignette changes: those that use these functions run on the engine of 0.2.0.
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true` and this version installed: 216 files, 55,342 expectations passed, none failed, 42 tests skipped (extended tests, self-tests and benchmarks, or no library of opal 0.2.1). The extended test of names on the four bundled models was run too (59 expectations, none failed).
+The whole suite with `NOT_CRAN=true` and this version installed: 216 files, 55,471 expectations passed, none failed, 42 tests skipped (extended tests, self-tests and benchmarks, or no library of opal 0.2.1). After it the texts for three wrong names were changed, and the ten files concerned were run again. The extended test of names on the four bundled models was run too (59 expectations, none failed).
 
 New: `test-parameter-names.R` (about 15 s): the table by hand, against the conversions and against the help page; the elements of a model against `opal_estimates()`, on both engines; profiles, phases and starts by either name against each other; wrong names, names given twice, random effects, points of a profile.
 
-Older tests that call `opal_phases()` or `opal_jitter()` on the new engine by internal name now give `names = "internal"` or the readable name. Their expectations stay, but for one, which now asks for the error of a former name (`rdev_y`) to give the readable one. All 35 mistakes made on purpose are noticed, two only after additions to the tests.
+Older tests that call `opal_phases()` or `opal_jitter()` on the new engine by internal name now give `names = "internal"` or the readable name. Their expectations stay, but for one, which now asks for the error of a former name (`rdev_y`) to give the readable one. All 47 mistakes made on purpose are noticed, two only after additions to the tests.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

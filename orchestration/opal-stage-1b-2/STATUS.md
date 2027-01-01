@@ -391,3 +391,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): names: 3cfe2db9 after Gemini (55,471 checks, 0 failures; 441's head merged in); reviewer's last check.
 * 2027-01-01 (UTC): #411 checked: 411-memory-setting at c04c5c1b, key 411; to open when 441 is merged.
 * 2027-01-01 (UTC): names: last check of 3cfe2db9: ready, three nits; worker does them and pushes 301-parameter-names; to open after 441.
+* 2027-01-01 (UTC): names: 301-parameter-names at 0464cfb6, key 301m; no conflicts with 411, 360; to open after 441.

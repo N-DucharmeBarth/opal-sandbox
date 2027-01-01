@@ -53,3 +53,18 @@ Commits d61ea71f, b8f7534f (merge of `301-import` d74459b3 and of the README tha
 * **Extended tests** of d61ea71f: the 19 files with such tests, 0 failures. **Articles** rendered with d61ea71f and `tmp-new-engine-article` 2c109aa7: `new-engine`,
   `moving-to-new-engine`, `quickstart`, `phased-estimation`, `opakapaka-fit-review`, `assessment-tools`, all without an error. That branch and this one meet in the
   help of `summary()` (`R/opal-object.R`): take the text of this branch.
+
+## Compositions in prepared form only (own commit e38500bc)
+
+* **Which models:** none of the four bundled ones; each list with a composition likelihood has `lf_obs_in` and, for `opal_baseline`, `wf_obs_in`. The bundled `wcpo_bet`
+  has raw tables, which `get_data()` prepares with them. The state needs a data list in which the field was left out.
+* **The way back:** the prepared counts are (p + c) / (1 + K c) x n, so p comes back to rounding. Empty bins stay empty. Fish outside the size range stay in
+  the end bins, where the engine has them, and the message names these fleets.
+* **Checked:** Opakapaka and `opal_baseline` without the field (and without all that follows from the rest): tables, sample sizes and the new engine's observations as
+  with it, to 1e-9. A small model with a size range, bins of its own, a cap and each of the three distributions: both engines have the objective of the full list.
+* **Stops** when only whole numbers of fish are left, a field is missing, the fields do not fit together, or the constant does not match. Where the model does not use the
+  compositions (`lf_switch` 0), a message says that they are left out.
+* New ids *(proposed)*: `legacy_compositions_restored`, `legacy_compositions_lost`.
+
+**Checks of 0999d0e9:** whole suite 222 files, 56,402 checks, 0 failures, 42 skipped; the library was the same as the head's code. `R CMD check` of e38500bc without vignettes and
+tests: 0 errors, 0 warnings, 2 known notes.

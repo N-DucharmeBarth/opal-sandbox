@@ -94,3 +94,9 @@ fecundity. In the bundled models fecundity was given, so spawning output is not 
 **Checks on 7dc80c91**, pushed as `tmp-profile-plot-components` and `profile-plot-components`: whole suite with opal installed, counted from testthat's results: 220 files,
 56,302 passed, 0 failed, 42 skipped. Extended `test-names-models-v7.R` 59 passed. `R CMD check` (no manual, vignettes or tests; all examples) 0 errors, 0 warnings, the 2
 known notes. `assessment-tools.qmd` renders. No conflict with dev 09672bb7 or the follow-ups 91d7a850, which are both in it.
+
+## The check of 7dc80c91, head d8937e57
+
+F1: the total has the x axis of the other two. F2: the y title is "Change in objective", and the caption says what the objective is. F3: crosses are larger and on white, so they
+show on the thick line. F4: gone. Files concerned run again: `test-profile-plots.R` 541, `test-profile-v7.R` 358, `test-profile-points-v7.R` 97, `test-assessment-tools.R` 76, 0 failed
+or skipped. The whole suite and `R CMD check` were not repeated: only `R/opal-profile-plots.R` and its test changed.

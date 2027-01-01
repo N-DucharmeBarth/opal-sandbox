@@ -56,7 +56,7 @@ Go under `# opal 0.2.9002 (development version)`:
 - [ ] No change to model output
 - [x] Changes model output (described above): a default fit of the new engine that stopped short of its optimum now ends closer to it. The objective is never higher, but for rounding. The engine itself gives the same numbers
 
-An imported model with the Dirichlet-multinomial can have samples whose size ends on half a fish. These are now always rounded up, as `prep_lf_data()` does; before, a last digit could turn one down. The bundled models as shipped are the same to the last bit.
+An imported model with the Dirichlet-multinomial can have samples whose size ends on half a fish. These are now always rounded up; before, a last digit could turn one down. Both engines and `prep_lf_data()` use the same function, so a data list that is prepared again for today's engine can have one fish more in such a sample too. Stored data lists and fits stay as they are. The bundled models as shipped are the same to the last bit.
 
 The numbers in the posterior table `parameters` are in another unit by default, on the new engine only. They come from the same draws.
 

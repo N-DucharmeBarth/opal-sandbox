@@ -26,7 +26,7 @@ case "${1:-}" in
   361) b=361-bias-adjustment; sha=d59695dd;;
   plots) b=profile-plot-components; sha=4cf2b606;;
   mcmc) b=mcmc-check-standards; sha=02b8ec9a;;
-  use) b=usability-fixes; sha=e525bc36;;
+  use) b=usability-fixes; sha=e12fc932;;
   301u) b=301-followups; sha=91d7a850;;
   newest-dev) b=newest-packages; sha=5cb8a0515a11;;
   newest-main) b=newest-packages; sha=5cb8a0515a11; base=main;;

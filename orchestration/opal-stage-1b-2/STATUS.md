@@ -501,4 +501,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: profile plots at 4cf2b606 with dev (56,778 checks, 0 failures): command to open given (key `plots`).
 * 2027-01-01: usability fixes: last check good, one rounding (half a fish) with the worker, then key `use` opens.
 * 2027-01-01 22:30 UTC: 442 at a32a3eb2, pushed by me (tree 9a1b4a6d02cf, tested with 448 to 450); CI runs. Its worker measures the memory on hosted machines.
-* 2027-01-01: usability fixes ready: e525bc36, last diff read by me; command to open given (key `use`).
+* 2027-01-01: usability fixes ready: e12fc932, last diff read by me; command to open given (key `use`).

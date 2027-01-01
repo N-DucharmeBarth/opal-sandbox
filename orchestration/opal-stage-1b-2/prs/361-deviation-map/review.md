@@ -232,3 +232,34 @@ Of the seven that nobody noticed before, six are noticed now (the two texts of a
 * `simulate()` ignores the mean of the prior. The test is there but cannot fail: `expect_equal(mean(z), 0.1, tolerance = 0.1)` compares absolutely when the expected value is not above the tolerance, so a mean of 0 passes. Use `expect_lt(abs(mean(z) - 0.1), 0.03)`.
 
 **Not checked.** `R CMD check`, the extended tests, real chains, the merges with the other branches again.
+
+# Last check: 3fd2de2e against f7174240, 2027-01-01
+
+**Verdict: every finding of Gemini's review is fixed as ruled. Nothing blocking. One should-fix, new with the fix of B2; four small points.**
+
+## Should fix
+
+**1. Phases given with `opal_update(x, phases = )` are dropped by `opal_tune_sigma_r()`, without a word.** Verified, a regression.
+`opal_update(f, phases = list(log_B0 = 2L))`, fitted and tuned: f7174240 gives `phases` log_B0 2, 3fd2de2e gives NULL. `opal_bias_adjust()` still keeps them.
+`.opal_sigma_fix_v7()` takes the phases from the configuration, which never had these. Fix: where the phases of the object are not those of its configuration, keep them through `.opal_sigma_phases()` as before, or write them into the configuration; at least say that they go.
+
+## Small
+
+2. NEWS does not say that random or sampled deviations with a prior and an estimated `sigma_r` stop now, nor that `simulate()` draws from priors. "What could go wrong" has the first. The draft's bullet says "such a prior", a normal one; priors of every form are refused.
+3. The refusal also takes a prior on a single year (an informed cohort) and a penalised fit that is then sampled. Both ran before. That is the ruling, and the message has calls that work. It is the case that a user is most likely to meet.
+4. A parameter list for a quarterly model of *one* year into one per year: the value is right, but the message says that steps 2 to 4 are "not carried over" and advises rows with `index` 2-4, which `opal_setup()` refuses. `.opal_list_deviations_by_year()` gives one value, which is then recycled to four.
+5. Legacy preset, weight 0, a prior, and one fixed deviation: `simulate()` draws rightly but warns "simulated without their weight (lambda) of 0". The fixed one has count 1 and no precision.
+
+## Checked and right
+
+* **B1, S1.** Six models (annual, half-yearly, quarterly; per step and per year), every pair of them, fit of the new engine as source: 36 pairs, each year's value and bias adjustment in place, no message. The three that 0.2.0 can run as source, into all six: the same, without b, as intended. With one step that differs in 2002: that year stays at its start and is named, the other years arrive, also from half-years to quarters. Model years that do not overlap are named. A 0.2.0 list, a single value, and an object without names: right, but for point 4.
+* **B2.** Nine phase plans (`phase` in `parameters`: seven; the table `phases`: two), `sigma_r` alone in the first, a middle or the last phase, or with others: set up again the same phases, engine inputs and target; B0 to 5e-9.
+* **B3.** 250 draws each. Twelve models (both presets; weights 0, 0.25, 1, 4; prior SD 0.3 and 1, mean 0.2 and -0.1, prior weight 1 and 0.5), with three shared steps and one fixed: SD 0.96 to 1.05 of the product density worked out by hand, means within 2 standard errors, shared ones identical, the fixed one kept. A prior on one year only; a Student prior on a fixed one; random catchability with a lognormal prior, also with weight 0.5 and beside random deviations: right, and the data follow. A Student prior on an estimated one stops with the true reason.
+* **B4.** Refused with an estimated `sigma_r`: weights 0 and 1, both presets, normal and Student, in setup and in `opal_mcmc()`. Not refused: a prior of weight 0, a prior on fixed deviations only, a fixed `sigma_r`, penalised fits, the 0.2.0 engine. Both ways out were copied from the message and work. Imports: no default prior of opal is on deviations, and no script of `shared/`, `case-studies/` or `simulations/` sets one.
+* **N1, N2** seen: the configuration of a tuned object is that of a new one.
+* **Bundled models**: both presets, two points, identical to e12cd39d to the last bit; against the base only `io_yft` on the default preset.
+* **S2, S3, N1.** The message on b = 1 stays silent when the second of two shared steps, years or ages has 0.3, and comes when all have 1. The two assertions of S3 now use other values in the shared places. With one of two blocks weighted, the advice on `sigma_r` is left out. N3 read only.
+* **Mistakes on purpose: 14, all noticed.** Starts (an annual year on its first step; quarters taken as halves; a list's first step taken where steps differ, for the value and for b), draws (weight of the prior, the power of a lognormal, the prior of a fixed element, lambda), the refusal (legacy setup, MCMC), phases (not closed up, one kept twice), and the two messages.
+* **Tests.** The eight test files that the fixes changed, at this head: no failure. Draft: true but for point 2.
+
+**Not checked.** The whole suite at this head (55,333 taken from `notes.md`), `R CMD check`, the extended tests, and the merge of #441 by itself.

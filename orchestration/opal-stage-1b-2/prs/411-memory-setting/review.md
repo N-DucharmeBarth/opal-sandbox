@@ -78,3 +78,25 @@ IO yellowfin (its numbers are from the hosted runs, which I did not read), the w
 an interruption by the user during taping, the time of long chains. The two ways ran at the same time, two
 processes on four cores, so the comparison is fair, but the seconds are not those of a quiet machine. An earlier pair of fits, one after
 the other beside other runs, gave 102 and 99 s.
+
+# Check of the fixes
+
+Head 7cde8563, against eaeaf5bf, and the whole diff against b41a5590 once more. **Findings 1 and 2 and the nits are fixed. One should fix (A),
+which comes from my own second cut, and two nits (B, C).**
+
+**A, should fix. The message now comes far too often.** Counted with the limit at 0 on the small model: `opal_build()` 1, one `opal_fit()` 4, a
+fit from a fit 3, three starts 11, **eleven starts 35**, a profile of 5 values 20, a grid of two 8, `opal_check()` 1, `opal_report()` 0. It is always the same text.
+My proposal to drop the memory of what was said was wrong: a fit alone repeats it. Say it once for a model and session, as eaeaf5bf did
+(operations and number of random effects as the key), with its test.
+
+**B, nit. "About as long either way" holds for three of four pairs of fits** (95 and 94 s, 102 and 99 s here; 87 and 93 s hosted). On the second hosted machine
+a fit took 175 s without and 269 s with the saving. The draft says so under "What could go wrong", but above it "Only long chains gain".
+"Long chains gain; a fit gained on one of the machines only" is true. For the help: "takes about as long either way on most machines tried".
+
+**C, nit.** With `opal.runtime_cache_size` at 0 or `Inf` the message reads "keeps up to 0 built models" and "up to Inf built models".
+
+**Checked:** help, message, CONFIG-SPEC and NEWS otherwise say what was measured (72 and 58 minutes are the 4,317 and 3,503 s of the notes; one pair, and the help
+says "one of 150 iterations"). The limit is 4 GB. A wrong value of the option no longer stops models without random effects. The key holds the value.
+Nothing else in the diff is new to me, and the engine of 0.2.0 is not touched by this commit. I did not repeat the comparison of its results, nor time a chain.
+
+**Mistakes on purpose:** 7 on the changed lines, all noticed. **Tests:** 4 files, 275 checks, 0 failures. Not run: whole suite, extended tests, `R CMD check`.

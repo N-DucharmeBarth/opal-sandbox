@@ -14,7 +14,7 @@ Branch `profile-plot-components` from `301-parameter-names` 0464cfb6, on the for
 
 ## Choices to look at *(proposed)*
 
-1. **`min_fraction` is a share of the largest change in the panel**, not of the total as in r4ss: fleets that pull against each other can leave a flat sum, and
+1. **`min_fraction` is a share of the largest change of a single line in the panel**, not of the total as in r4ss: fleets that pull against each other can leave a flat sum, and
    then a share of the sum would leave nothing out. The caption names all that is left out.
 2. **Random effects.** The components are those at the estimated random effects and do not add up to the objective, in which these are integrated out. The
    difference is the line "Integration of random effects".
@@ -67,3 +67,30 @@ statement, same result); `test-opal-gate.R` (377) and `test-profile-plots.R` (15
 
 **Checks on 98267f20** (frozen for Gemini): whole suite with opal installed, counted from testthat's results: 217 files, 55,685 passed, 0 failed, 42 skipped.
 Extended `test-names-models-v7.R` 59 passed. `R CMD check` (no manual, vignettes or tests; all examples) 0 errors, 0 warnings, the 2 known notes. `assessment-tools.qmd` renders.
+
+## Gemini's review of 98267f20
+
+dev 09672bb7 and the follow-ups 91d7a850 (opal pull 450) are merged, without conflicts.
+
+| Finding | Done |
+|---|---|
+| B1 | Commas from 1,000 on; smaller numbers as ggplot2 writes them |
+| B2, B3 | A table that is absent stays NULL in both forms of names, also for an older profile |
+| B4 | Crosses in the legend where no point passed; no warning |
+| S1 | No row for an index or a composition with weight 0. `.opal_weigh_v7()` gives the weight with each term for that; `opal_data_weights()` itself is unchanged |
+| S2 | Components that are 0 everywhere have no line; a sum goes where only one line of its panel changes; "Only one value was fitted" and "Nothing changes ..." are two sentences |
+| S3 | Type and point go by the place of the colour in the sequence, so lines with close colours always differ in both; tested for 1 to 50 lines |
+| S4 | The vertical line is tested with the second catchability, by both names, and the order of the fleets in a plot where the first one is left out of a panel |
+| N1 to N4 | Done; the labels of the fleets are those of `.opal_plot_fleet_labels()` |
+| Questions 1, 2, 4 | Internal names of priors in the internal table; the share of the largest single line; the estimate in the total view, on both engines |
+
+14 more mistakes on purpose: 13 noticed at first, one (commas in the plot) after the test was changed.
+
+**From the usability review (finding 14):** the error for a fixed parameter points to `opal_grid()`, with a call that a test runs where the parameter has one value
+(10% less than it is, inside the bounds), and in words otherwise. The y axis of the two new plots is "Change in objective (negative log-likelihood, priors and
+penalties)"; the total had "Change in penalised objective" already. The x axis has the unit wherever `opal_estimates()` has one: "B0 (t)" in a model with opal's default
+fecundity. In the bundled models fecundity was given, so spawning output is not known to be biomass and B0 has no unit, there as here.
+
+**Checks on 7dc80c91**, pushed as `tmp-profile-plot-components` and `profile-plot-components`: whole suite with opal installed, counted from testthat's results: 220 files,
+56,302 passed, 0 failed, 42 skipped. Extended `test-names-models-v7.R` 59 passed. `R CMD check` (no manual, vignettes or tests; all examples) 0 errors, 0 warnings, the 2
+known notes. `assessment-tools.qmd` renders. No conflict with dev 09672bb7 or the follow-ups 91d7a850, which are both in it.

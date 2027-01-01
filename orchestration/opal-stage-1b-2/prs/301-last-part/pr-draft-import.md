@@ -20,7 +20,7 @@ The last messages of the design of #301. The default stays `engine = "0.2.0"`, a
 
 **Elsewhere**
 
-* **Order of index rows with creep.** On the engine of 0.2.0 `index_creep` counts rows. Several values of an index in one step were given to it in the order of the table, now in order of time, as on the new engine. This changes a model only if it has creep and such rows out of order. An import keeps the order of its source, now also where a step has several values.
+* **Order of index rows with creep.** On the engine of 0.2.0 `index_creep` counts rows. Several values of an index in one step were given to it in the order of the table, now in order of time, as on the new engine. This changes a model only if it has creep and such rows out of order. An import keeps the order of its source, now also where a step has several values. That holds while its index rows stay as imported: once one is added or removed, the rows go in order of time, so with creep and rows out of order the 0.2.0 results change then, as before this change, and the message at the import is the only sign.
 
 * `summary()` of an object of the new engine names the forms of its curves.
 * The warning on natural mortality off the length bins shows enough digits to see the difference.

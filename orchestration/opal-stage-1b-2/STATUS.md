@@ -364,3 +364,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): user merged opal pull 440 (rename) and opened 441 (profiles, grids, MCMC; head f45de1b1; its merge closes #410). Next: read its checks to the end, walk-through, merge; then 301k (benchmarks).
 * 2027-01-01 (UTC): #361/#373 frozen for Gemini at f7174240 (55,192 checks, 0 failures; 67,805 was a double count of printed lines); last diff read; prompt written. Gemini queue: import, names, #302, then #361.
 * 2027-01-01 (UTC): **DECISION (user): #411: the setting to switch memory saving off stays, as an option**, after the timings (one fit mostly the same, a long chain 19% faster with 5 times the memory).
+* 2027-01-01 (UTC): user: five Gemini reviews are fine: #411 gets one too (prompt for 7cde8563). Queue: import, names, #302, #361, #411; commands given.

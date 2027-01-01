@@ -14,4 +14,4 @@ The code is right. The advice is not: on Opakapaka switching the compression off
 
 To ask: keep the setting, for long chains, with these numbers in the help; or leave it out (worker's view). The clearer message of today's engine comes in either case.
 
-**User, 2026-12-31 (Hawaii), with these timings: keep the setting as an option.** Next: whole suite and check of 7cde8563, then a pull request after 441, without Gemini (small).
+**User, 2026-12-31 (Hawaii), with these timings: keep the setting as an option.** Next: whole suite and check of 7cde8563, then Gemini too (user: "We can do 5 Gemini reviews"), then a pull request after 441.

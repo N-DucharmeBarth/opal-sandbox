@@ -123,3 +123,15 @@ number is the sum of the column `nb` of testthat's results, which counts skips a
 again: `as.data.frame(testthat::test_file(...))` for each file, and add up `nb`. Extended tests on this head: `io-yft-matches-0.2.0`,
 `names-models-v7`, `opal-legacy` (with `init_from()`) and `values-v7`, no failure; the other ten and `R CMD check` ran at
 96c1ed60. Six more mistakes on purpose (the reviewer's three, three new): all noticed.
+
+## Gemini's review of f7174240 (`gemini-review.md`, end of `triage.md`)
+
+All findings fixed as ruled, each with a test. 0d78cec3 (#441) is merged; one conflict, rows of messages in CONFIG-SPEC.
+
+* B1, S1: steps of a year with one value give it to the year; others are named. Found with S1: quarters 1 and 2 of a fit went
+  to the two halves of a year in a half-yearly model. They are not placed now.
+* B2: `x$phases` of a tuned model comes from its configuration. A phase that only freed `sigma_r` goes, in both forms.
+* B3: one normal draw from the product of the density and the priors, any weight. Other random effects: normal or lognormal
+  priors; a lognormal prior with a weight is another density of the logarithm, which the draw respects.
+* B4: messages `setup_deviation_prior` and `mcmc_deviation_prior`.
+* simulate() and init_from() have a test file of their own, `test-deviation-draws-and-starts.R`, so that each stays under 60 s.

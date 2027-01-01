@@ -11,12 +11,13 @@ Closes #361 and #373. For models set up with `opal_setup(cfg, engine = "event_wa
   settlement per step it is the same as `"per_step"`. The engine of 0.2.0 has neither, and setup says so.
 * **Fixed and shared deviations.** Under the default preset the penalty counts what is estimated: a fixed deviation
   not at all, one that several steps or ages share once. The legacy preset counts every step, as 0.2.0.
-* **Simulation.** `simulate()` draws a shared deviation once, with the standard deviation that the penalty gives it.
-  Until now it stopped.
+* **Simulation.** `simulate()` draws a shared deviation once, with the standard deviation that the penalty gives it, and
+  deviations with a normal prior from both densities together. Other random effects are drawn from their normal or
+  lognormal prior. Until now it stopped in all three cases.
 * **Names.** The deviation of a year is `recruitment_deviation[2003]` in `opal_estimates()`, profiles, comparisons and
   draws. The names of its steps lead to it. `years = 2003` selects it in `parameter_values()` and `priors()`.
-  `init_from()` puts the value of a year on each of its steps, that of an annual model on the year, and that of steps
-  with one value on their year.
+  `init_from()` puts the value of a year on each of its steps, also between annual, half-yearly and quarterly models, and
+  that of steps with one value on their year. Steps that differ have no place in a model per year: a message names them.
 * Rows that share one estimate but have different starting values are an error. RTMB would start at their mean
   without a word.
 * **`opal_compare()`** notes when the densities of two fits count other deviations, as when some are fixed in only one
@@ -28,13 +29,13 @@ Closes #361 and #373. For models set up with `opal_setup(cfg, engine = "event_wa
   A ramp is used by penalised fits only, and setup says when it is set aside. `opal_mcmc()` on a penalised fit samples
   with 1 and says that the fit is then only the start of the chains.
 * **A weight (lambda) on the deviations** is the same as another `sigma_r`, and the adjustment follows it. A message
-  names the `sigma_r` that it means. A weight of 0 is refused for random and sampled deviations, unless they have a
-  normal prior of their own and `sigma_r` is fixed.
+  names the `sigma_r` that it means. A weight of 0 is refused for random and sampled deviations, unless they have a normal prior of their own.
 * **A normal prior on random or sampled deviations** is a second density, and the adjustment follows both. With an
-  adjustment of 1, a prior with a standard deviation of 0.3 at `sigma_r` 0.6 put mean recruitment 13% too low.
+  adjustment of 1, a prior with a standard deviation of 0.3 at `sigma_r` 0.6 put mean recruitment 13% too low. Such a prior beside an
+  estimated `sigma_r` is refused, on both presets: the message names both ways out.
 * **`opal_bias_adjust()`, `methot_taylor_ramp()` and `opal_tune_sigma_r()` work on the new engine**, also with shared
   deviations, one deviation per year and weights. They write their values into the configuration of the result, so
-  `opal_setup(x$config, engine = "event_walk")` builds the adjusted model. `methot_taylor_ramp()` returns a table per
+  `opal_setup(x$config, engine = "event_walk")` builds the adjusted model, with its phases. `methot_taylor_ramp()` returns a table per
   block with the names of the deviations.
 * **A deviation at its bound** has the standard error that it would have without the bound. With an adjustment of 0,
   as on the engine of 0.2.0, refits can go to and fro for ever: in 240 simulated fits 180 settled, and all 240 now.
@@ -115,6 +116,8 @@ Both are set up as penalised fits, so only a user who makes the deviations rando
 
 ## What could go wrong
 
+- A model with random or sampled recruitment deviations, a prior on them and an estimated `sigma_r` stops now. The message
+  has the calls that fix `sigma_r` or take the prior off.
 - A model of the new engine that was saved before this change, with fixed or shared deviations or not, has another
   form of the engine's tables. `opal_read()` still gives the object, but fitting it further stops and asks for a new
   object made from `x$config`.

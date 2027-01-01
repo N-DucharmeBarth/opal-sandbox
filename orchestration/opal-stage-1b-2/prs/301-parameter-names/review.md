@@ -77,3 +77,57 @@ Two things differ: `identical()` and `all.equal()` with a plain list are not TRU
 ## Not checked
 
 Full profiles on the bundled models and with partitions; a merge with #361; the whole suite and `R CMD check`; how the pages look on the site.
+
+---
+
+# Last check before the pull request: 3cfe2db9 against 93e6e44e (what came with 441 is left out)
+
+**Result: ready. Nothing blocking, no should fix, 3 nits.** My findings A1 to A3 and N1 to N7 are fixed.
+
+## Nits
+
+* **P1. The nearest name can still be one that is refused** (the rest of Gemini's 5). In a model with random deviations, 2001 fixed:
+  * `opal_profile(R, "recruitment_deviation[1990]", 0)`: "The nearest name is 'recruitment_deviation[2001]'", which is fixed;
+  * `opal_profile(R, "recruitment_dev", 0)`: "The nearest name is 'sigma_r'", fixed;
+  * `opal_jitter(R, 1, parameters = "recruitment_dev")`: "The nearest name is 'recruitment_deviation'", random.
+
+  The list before it ("There are 'B0' and 'catchability'") is right, and so is the next error. `every` in `.opal_no_readable_text()` should take only rows that are `estimated`. The test for these names looks at the list, not at the nearest name.
+* **P2.** `opal_profile(R, "recruitment_deviation", 0)`, a parameter whose estimates are all random, says "no estimate has the name", not that they are random, as `opal_jitter()` does.
+* **P3.** The draft says that a wrong name is answered "with the nearest right one". That holds but for P1.
+
+## Gemini's points, each on its input and one step beside
+
+| Point | Checked |
+|---|---|
+| 1 `print()` of edited phases | its edit, a renamed, reordered, longer, list, logical, text or empty element: the plain list. Changed numbers, also for a fixed element, and a list made again with the same vectors and lengths: right readable names |
+| 2 no generated calls | its first two cases, two labels of a shared estimate: words only, and true. The same number twice is taken. The last example of the help, copied from the page, puts deviation 3 in phase 3 and the other 74 in phase 2 |
+| 3 two internal values, one natural | its values with a third between them: three values, 7 components each, and the sum at each point is its objective (6e-14). Also an ordinary profile in unsorted order |
+| 4 fixed beside random | fixed in all three functions, by either name |
+| 5 hints of `opal_jitter()` | right but for P1 |
+| 6 internal names in `opal_phases()` | fixed, held, former, numbered, readable and unknown names have their own text, as in `opal_jitter()`; the order of what was given is kept |
+| 7 meanings | below |
+| 8, 9 | the range has estimates only, also in a point where its first one is held; a shared one is held under each of its names |
+| 10, 11 | read; the tests are there |
+
+## Selectivity against the curves
+
+Evaluated on lengths of 1 to 199:
+* **Logistic:** the words are the formula.
+* **Double normal:** the plateau begins at the peak and ends where the share of the room says (fractions 0, 0.25, 0.5, 0.9). The half-widths are at 0.5 of each normal curve. With a start of 0.2 the selectivity there is 0.6, and "of the normal curve" is then the right wording. `start` and `end` are the values at the first and the last length.
+* **Double Richards:** half at both 50% points for shapes of 0.5, 1, 2 and 5. 95% and 5% hold at a shape of 1 (at 5 they are 81% and 18%), as the table says.
+* `selectivity_at_age` has no internal name on the new engine. Units "cm", "yr" and "cm or yr" are right.
+
+An assessment scientist can read all of them without the code.
+
+## The three functions, and today's engine
+
+* The comparison of the first review for every estimate of the seven models (shared, fixed, random, partitions, versions, half years, length and age): no difference in profile, phases or jitter.
+* Points of a profile: held, shared and held, and held beside random ones, by both names: right.
+* A profile stored at 8f3582cd is now shown in both forms.
+* Today's engine: `identical()` to 8f3582cd and to 93e6e44e for the script of the first review. The signature is the same.
+
+## Tests
+
+11 mistakes made on purpose, all noticed by `test-parameter-names.R` (386 expectations). Six related files pass with 1,182 expectations. Draft and NEWS are true, but for P3.
+
+**Not checked:** the whole suite, `R CMD check`, and what came with 441.

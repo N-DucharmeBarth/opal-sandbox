@@ -1,0 +1,4 @@
+"model","form","objective","gradient","positive","parameter","estimate","se","evaluations","seconds_fit","seconds_gradient","memory_mb"
+"opakapaka","centred",1765.77176558497,0.00139381521356796,TRUE,"B0",4756.77164609197,324.443263433415,13,41.445,0.3504,706.234375
+"opakapaka","centred",1765.77176558497,0.00139381521356796,TRUE,"index_1:catchability",1.00135785516605,0.0118724250989598,13,41.445,0.3504,706.234375
+"opakapaka","centred",1765.77176558497,0.00139381521356796,TRUE,"index_2:catchability",0.999158547482295,0.0377797708880281,13,41.445,0.3504,706.234375

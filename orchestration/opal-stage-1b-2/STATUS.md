@@ -418,3 +418,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): profile plots built: tmp-profile-plot-components 2da0cf2e (55,642 checks; pictures looked at); review started.
 * 2027-01-01 (UTC): profile plots reviewed: nothing blocking; fixes, then Gemini.
 * 2027-01-01 (UTC): MCMC check frozen for Gemini at a9cd67b6 (55,309 checks, 0 open failures); prompt written.
+* 2027-01-01 (UTC): #444 built: tmp-444-average-catchability 8a8f9d67 (55,698 checks, 0 failures); review started.

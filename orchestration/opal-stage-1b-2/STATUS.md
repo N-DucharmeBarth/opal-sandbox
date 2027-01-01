@@ -491,3 +491,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: #312: measured times of exact index residuals (2 and 18 days), the last 20 years are enough for a slow drift, and the trend test settled by simulation (`prs/312-osa/decisions.md`).
 * 2027-01-01 about 21:25 UTC: **450, 449, 448 merged by the user, #302 closed.** All of #301's code is in but the usability fixes, profile plots and MCMC check. dev mirrored. Workers bring their branches up; key mcmc opens now.
 * 2027-01-01: MCMC check opened by the user as opal pull 451 (146b3512).
+* 2027-01-01: 451: GitHub finds a conflict with dev (two common ancestors) where git finds none; dev merged into it (02b8ec9a), tests running, then pushed. The user asks for the two articles again.

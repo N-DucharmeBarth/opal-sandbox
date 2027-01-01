@@ -12,3 +12,13 @@ Branch `411-memory-setting` (fork: `tmp-411-memory-setting`) eaeaf5bf, on f45de1
   message. Tried in a real shortage, IO yellowfin with 256 random deviations and 5 GB: both engines give their text.
 * **Checks:** whole suite 216 files, 55,202 checks, 0 failures, 42 skipped; `R CMD check` without vignettes and tests, 0 errors, 0 warnings, 2
   known notes. 18 mistakes on purpose, all noticed. Extended tests not run. `test-save-memory.R` takes 17 s.
+
+## After the review (head below)
+
+* Advice corrected: I had given the time of a gradient, not of a fit, although the hosted runs had both.
+* **Long chain** (`long-chain.R`): `opal_mcmc(laplace = TRUE, metric = "unit")`, one chain, 150 iterations, tree depth at most 5, without bounds
+  (#406), both ways at the same time on 4 cores. With saving 4,317 s, 4,371 gradients, 699 MB; without 3,503 s, 4,409 gradients, 3,217 MB: 19%
+  less time. One pair; a second seed was stopped at two hours before it ended.
+* The limit of the message is 4 GB for a fit *(proposed)*; it comes at each build and names starts, profiles, grids and the models the session
+  keeps. The key holds the value itself. A wrong value of the option stops only models with random effects.
+* Whether the setting stays is asked of the project lead.

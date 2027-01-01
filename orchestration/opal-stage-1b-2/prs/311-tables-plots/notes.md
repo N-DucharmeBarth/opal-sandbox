@@ -85,3 +85,6 @@ thin one with the extra SD, only for an index that has one. Pictures: `index-wit
 On `tmp-360-302` 8044a5ff. Whole suite on b0de0dc7, which differs in text of the two specifications only: 228 files, 57,573 checks,
 0 failures, 1 error in `test-mcmc-processes-v7.R`, which needs an installed opal and passes against one. R CMD check without tests
 and vignettes: no error or warning, the 2 older notes.
+
+**Second look of the reviewer (A, B and the two nits):** fixed on `tmp-311-data-fit-fixes`, one commit on fd8fcae3, which stays as
+Gemini reads it. To go on top together with Gemini's points, and then into part 2 and the trend plot.

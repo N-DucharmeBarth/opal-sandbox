@@ -388,3 +388,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): **DECISION (user): with random effects opal averages over uncentred catchability by default, with a setting**; both forms stay options; issue draft 07, key average-q.
 * 2027-01-01 (UTC): user posted N-DucharmeBarth-NOAA/opal#444 (average over uncentred q; milestone stage 1b; no dates on the board yet: after #302, before #306).
 * 2027-01-01 (UTC): #411: c04c5c1b after Gemini (55,325 checks, 0 failures; 441's head merged in); reviewer's last check; pull request after 441.
+* 2027-01-01 (UTC): names: 3cfe2db9 after Gemini (55,471 checks, 0 failures; 441's head merged in); reviewer's last check.

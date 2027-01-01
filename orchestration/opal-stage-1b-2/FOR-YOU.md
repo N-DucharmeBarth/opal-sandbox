@@ -4,7 +4,7 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 
 ## 1. Commands
 
-* Merge 451 (MCMC check): green; command given 2027-01-01, 13:20 Hawaii.
+None now. 442 follows when its last four checks are read, then 452, 453, 454, one after the other.
 
 ## 2. Gemini reviews to start
 

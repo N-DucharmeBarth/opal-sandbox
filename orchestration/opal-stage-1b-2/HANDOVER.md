@@ -30,7 +30,6 @@ Stage 1b replaces opal's 0.2.0 engine by a new one (`engine = "event_walk"`, con
 
 | Pull request | What | State |
 |---|---|---|
-| 451 `mcmc-check-standards` 02b8ec9a | MCMC check: sample size 400, reasons, `adapt_delta` | CI running |
 | 442 `360-min-age` a32a3eb2 | First age 0 (#360), default fecundity (#435) | CI running; the peak memory was a step of R's heap (`benchmark-heap-step` cures the gate); answers to Copilot ready |
 | 452 `361-bias-adjustment` 127db977 | #361, #373 | CI running |
 | 453 `usability-fixes` e12fc932 | Usability, last Newton steps | CI running |

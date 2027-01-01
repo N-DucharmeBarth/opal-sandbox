@@ -141,3 +141,12 @@ Runs. Whole suite, `NOT_CRAN=true`, at 24ab6857: 219 files, two tests with the o
 (`spec-300-likelihoods` at d01a4b39, unchanged since). With these the sum of `nb` is 55,333, no failure, 42 skipped. Extended
 tests: 8 files, no failure on the final tests. `R CMD check` without tests and vignettes: 2 notes, as before. Bundled models:
 to the last bit as at e12cd39d. 16 mistakes on purpose, all noticed.
+
+## Last check (`review.md`, 876a84e) and the merges
+
+* 0464cfb6 (`301-parameter-names`) and 1d217a07 (`301-import`) merged. One function, `.opal_rows_labelled()`, finds a label or
+  one of several names of an estimate, for profiles, phases and jitter. ENGINE-SPEC section 6 has the paragraph of this
+  branch, with the exception of the import (weight 0).
+* Under the default preset a prior beside a weight above 0 is refused by the import's `setup_prior_random` alone.
+* Phases: where those of the object are not those of its configuration, the object's count, as before.
+* A list for one model year, and the warning on weight 0 for a fixed deviation: fixed.

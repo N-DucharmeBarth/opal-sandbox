@@ -22,8 +22,8 @@ When the new engine becomes the default is the user's to say (parked).
 
 | Version | When | What a user can try | After it |
 |---|---|---|---|
-| 0.2.9003 | #301 finished, with what is merged by then (#303, #360 and #435, readable and internal names) | the new engine from setup to MCMC; `opal_tune_sigma_r()`; the setup checks | `dev` becomes 0.2.9004; then the handover |
-| 0.2.9005 | tables, plots and projections work on the new engine (#311, #310; step 3) | nearly everything of a normal assessment | `dev` becomes 0.2.9006 |
+| 0.2.9003 | **waits (user, 2027-01-01) for the plots of the fit, the residuals, the recruitment trend and the two articles.** With: 442, 451, 452 (#361), 453, 454, #311 parts 1 and 2, #312's `opal_osa()`, recruitment trend, both articles. Not waited for: #398, `opal_msy()`, `plot_prior_posterior()`, #390, #444, likelihood per fleet (in if ready) | the new engine from setup to MCMC, **and whether a model fits its data** | `dev` becomes 0.2.9004; then the handover |
+| 0.2.9005 | projections (#310), MSY and the rest of #312, the fit report (#398) | nearly everything of a normal assessment | `dev` becomes 0.2.9006 |
 
 Each needs: NEWS from the texts of the merged pull requests (they are not in `NEWS.md` yet), a sentence that fits of the new engine made with it may have to be made again and which results will still change, whole suite, extended tests and articles on the tip of `dev`, a pull request with the version, tag and publication by the user, then the small pull request with the next even number. Model: 0.2.9001 (opal pulls 413 and 416, `orchestration/opal-milestone-1/`).
 

@@ -514,3 +514,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: **DECISION (user): the recruitment trend plot gets the second line, the model with all deviations 0.**
 * 2027-01-01: likelihood per fleet reviewed: nothing blocking; a shared theta between two kinds of distribution will be refused; with the worker.
 * 2027-01-01 23:11 UTC: opened by the user: 452 (#361, 127db977), 453 (usability fixes, e12fc932), 454 (profile plots, 4cf2b606).
+* 2027-01-01: **DECISION (user): the pre-release 0.2.9003 waits** for the plots of the fit, the residuals, the recruitment trend and the two articles (README, Waves). 454 is open too.

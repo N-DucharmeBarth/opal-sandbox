@@ -359,3 +359,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2026-12-31 (UTC): #302: check in: three small points, then Gemini.
 * 2026-12-31 (UTC): #302 frozen for Gemini at 9c4168d6; prompt written.
 * 2027-01-01 (UTC): #361/#373 in one branch, ceb56a25 (67,805 checks, 0 open failures); reviewer's second look, then Gemini.
+* 2027-01-01 (UTC): #411: timings in (chain 19% faster without saving, 5 times the memory); the user is asked whether the setting stays.

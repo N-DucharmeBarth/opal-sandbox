@@ -1,0 +1,4 @@
+source("common.R"); x<-readRDS("fit-re-opakapaka.rds"); p<-x$fit$parameters; inp<-.opal_object_inputs(x)
+.opal_with_tape_settings({d<-suppressMessages(.opal_residual_data(inp$composition_records,inp$comp_obs)); inp$composition_records<-d$records; inp$comp_obs<-d$comp_obs; inp$composition_records$logit<-.opal_logits(d$records,d$comp_obs); ob<-.opal_engine_object(inp,.opal_engine_objective,p,silent=TRUE); ob$fn(ob$par); invisible(.opal_walks_readable())
+k<-sort(d$table$cell[d$table$drawn]); big<-max(d$records$n); go<-function(i) .opal_predict_counts(ob,k[i],setdiff(k,k[i]),big)
+part<-split(301:345,rep(1:3,each=15)); t1<-system.time(a<-lapply(part,go))[3]; t3<-system.time(b<-parallel::mclapply(part,go,mc.cores=3))[3]; cat("45 residuals: one process s",t1,"three s",t3,"identical",isTRUE(all.equal(a,b,tolerance=1e-12)),"\n")})

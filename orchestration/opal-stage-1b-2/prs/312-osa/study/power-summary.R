@@ -1,0 +1,3 @@
+r<-do.call(rbind,lapply(commandArgs(TRUE),readRDS)); two<-function(x,n) {p<-pchisq(x,n); 2*pmin(p,1-p)}
+r$p_index<-two(r$si,r$ni); r$p_trend<-2*pnorm(-abs(r$tr)); r$p_comp<-two(r$sc,r$nc); r$p_u<-two(r$su,r$nu); g<-list(r$how,r$scenario)
+a<-aggregate(cbind(index=100*(p_index<.05),trend=100*(p_trend<.05),comp=100*(p_comp<.05))~how+scenario,r,mean); a$u<-round(100*tapply(r$p_u<.05,paste(r$how,r$scenario),mean)[paste(a$how,a$scenario)],1); a$sdnr_i<-tapply(sqrt(r$si/r$ni),paste(r$how,r$scenario),mean)[paste(a$how,a$scenario)];a$sdnr_c<-tapply(sqrt(r$sc/r$nc),paste(r$how,r$scenario),mean)[paste(a$how,a$scenario)]; a$sets<-tapply(r$si,paste(r$how,r$scenario),length)[paste(a$how,a$scenario)]; print(a,digits=3); cat("ESS share",round(quantile(r$ess[r$how=="draw"]),3),"\n")

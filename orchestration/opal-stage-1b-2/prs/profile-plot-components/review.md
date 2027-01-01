@@ -71,3 +71,45 @@ I looked at four of my own (a gap, random effects, the default preset by fleet, 
 ## Not checked
 
 `io_yft`, `opal_baseline` and `wcpo_bet` by sums of my own; the article with its new figure; printing in black and white; the whole suite and `R CMD check`.
+
+---
+
+# Check of the fixes after Gemini: dcfa1df7 and 7dc80c91
+
+**Result: Gemini's findings, my A1, A2 and N1 to N5 as ruled, and finding 14 are fixed. Nothing blocking, 2 should fix (one line each), 2 nits.**
+
+## Should fix
+
+* **F1. The default plot still has "2e+06".** `.opal_axis_numbers()` is used for `"components"` and `"fleets"` only. With values of 3 to 6 million, as B0 in `io_yft`, `type = "total"` has the labels "0e+00", "2e+06", "4e+06", "6e+06" beside "3,000,000" in the other two. Give it the same scale.
+* **F2. The new title of the y axis is cut off in a plot of 4 inches height** (`review-y-title-4in.png`: the last bracket is gone). "(negative log-likelihood, priors and penalties)" needs about 4.5 inches. Three lines, or "Change in objective" with the rest in the caption.
+
+## Nits
+
+* **F3.** In the thick total or sum a cross of one failed point is black on black and hardly seen; the thin lines show it. A cross of size 3, or in white with a black edge.
+* **F4.** `if (any(passed)) passed else failed` in the first `geom_point()` has no effect that I could find: the plot without it is the same, legend included. It can go.
+
+## Each point
+
+| Point | Checked |
+|---|---|
+| B1 | 1e-8, 1e-7, 0.001, negative, large and absent numbers: readable, no repeated 0; F1 |
+| B2, B3 | a model without parts and a profile without a fitted value, by both forms of names, new and older: absent tables stay absent, `"fleets"` has its own text |
+| B4 | all points failed, with and without lines: crosses in the legend, no warning |
+| S1 | an index with weight 0 has no row and no panel, and asking for it says "no term of "index" that counts"; one fleet of two with weight 0 is left out |
+| S2 | components that the model does not have are gone; "Only one value was fitted."; no sum beside a single line |
+| S3 | for 7 to 50 lines no two have the same colour, type and point; those with the same type and point are at least 81 apart in Lab colour. By the point alone (`line = FALSE`) 42 apart at 27 lines and 20 at 50, which can still be told apart |
+| S4, N1 to N4 | the tests notice what they are for; texts right |
+| Questions 1, 2, 4 | internal names in the internal table; `min_fraction = 0.99` keeps the largest fleet; the estimate in the total view |
+| 14 | the error for a fixed parameter gives a call of `opal_grid()` that runs when copied, by either name; for a slot or a deviation it points to the help. The unit is on the axis when the profile has one; B0 of the bundled models has none |
+
+The terms of my first review were run again: the same numbers, 6e-14 at most.
+
+## As a user sees them
+
+Small numbers, 27 and 40 lines, one failed point, all failed and weight 0 were looked at as pictures (the first four with made-up numbers in a real profile). Index and prior panels are easy to read at any size. With 27 and more lines the panel of the length compositions is readable for the few large fleets; the rest lies at the bottom. That is the nature of the plot, and `min_fraction` and `component` are the way out.
+
+## Tests
+
+11 mistakes made on purpose, 9 noticed by `test-profile-plots.R` (529 expectations, all pass without one). The other two change nothing that matters: F4, and another order of the colours that still gives no look twice. `test-profile-v7.R` passes too (358).
+
+**Not checked:** what came with dev and 301-followups, the bundled models again, the whole suite, `R CMD check`.

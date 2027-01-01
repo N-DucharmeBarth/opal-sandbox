@@ -1,0 +1,8 @@
+knitr::purl("../new-engine.qmd", "article.R", documentation = 1, quiet = TRUE)
+t0 <- Sys.time()
+options(width = 110, warn = 1)
+pdf("figs.pdf")
+source("article.R", echo = TRUE, max.deparse.length = 200, keep.source = TRUE)
+dev.off()
+cat("\nTOTAL secs", as.numeric(Sys.time() - t0, units = "secs"), "\n")
+save.image("article.RData")

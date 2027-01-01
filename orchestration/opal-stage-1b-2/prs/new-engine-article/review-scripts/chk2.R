@@ -1,0 +1,6 @@
+suppressMessages(library(opal)); load("article.RData")
+print(head(opaka_truth$em$sprseries, 3)); print(tail(opaka_truth$em$sprseries, 2)); print(head(opaka_truth$em$cpue, 2))
+o <- subset(opal_derived(fit, "outputs"), quantity == "spawning_biomass")
+s <- opaka_truth$em$sprseries; names(s) <- c("a", "b"); print(summary(s))
+cat("opal SSB 1949, 2023:", o$value[o$year %in% c(1949, 2023)], "\n")
+print(grep("adapt_delta|control", deparse(args(SparseNUTS::sample_snuts)), value = TRUE))

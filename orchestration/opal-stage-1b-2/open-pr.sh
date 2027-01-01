@@ -24,7 +24,7 @@ case "${1:-}" in
   301i) b=301-import; sha=1d217a073142;;
   302) b=302-catchability-unit; sha=1c0b6fcf89cc;;
   361) b=361-bias-adjustment; sha=6ca2df7c;;
-  301u) b=301-followups; sha=c1c0c8615c06;;
+  301u) b=301-followups; sha=91d7a850;;
   newest-dev) b=newest-packages; sha=5cb8a0515a11;;
   newest-main) b=newest-packages; sha=5cb8a0515a11; base=main;;
   all) for k in 409 301a 316; do bash "$0" "$k"; done; exit 0;;

@@ -425,3 +425,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): follow-ups after 441: tmp-301-followups c1c0c861 (five points of Copilot; 55,212 checks, 0 failures); review started.
 * 2027-01-01 (UTC): follow-ups reviewed, nothing to change: 301-followups at c1c0c861, key 301u; small, no Gemini.
 * 2027-01-01 (UTC): #444 frozen for Gemini at 10afa7fa (55,726 checks, 0 failures), prompt written. Gemini queue: MCMC check, profile plots, #444.
+* 2027-01-01 (UTC): 301-followups at 91d7a850 (names merged in; 55,618 checks, 0 failures); opens after 447.

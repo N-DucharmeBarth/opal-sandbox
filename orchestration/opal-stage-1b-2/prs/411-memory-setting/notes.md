@@ -40,3 +40,14 @@ without vignettes and tests, 0 errors, 0 warnings, 2 known notes. Extended tests
 **Checks of c04c5c1b** (with 0d78cec3 merged): whole suite 216 files, 55,325 checks, 0 failures, 42 skipped (from the results); `R CMD check` without vignettes
 and tests, 0 errors, 0 warnings, 2 known notes; the library was the same as the head before and after. 14 mistakes on purpose, 13 noticed; the other one
 (the message counts the operations of a model with 0 random effects) changes nothing that a user could see. Extended tests not run.
+
+## After Copilot on pull request 446 (head d3b08846, with upstream's `dev` 864ed2ce merged)
+
+* 4: `opal_mcmc()` makes the runtime after the checks of numbers, loaded opal, packages, effects, metric and portable settings; their order is as before.
+* 5: a stored fit with random effects gets its Hessian taped, checked, before its objective is compared. On the new engine it already was. `rebuild_opal_object()`
+  for the old class `opal_fit` still says that the objective differs; left as it is.
+* 9: the test of both ways compares the standard errors of estimates and outputs; residuals come with #312.
+* The new tests of 4 and 5 fail on the code before (7b3b17a2).
+
+**Checks of d3b08846:** whole suite 216 files, 55,349 checks, 0 failures, 42 skipped (from the results); `R CMD check` without vignettes and tests, 0 errors,
+0 warnings, 2 known notes; the library was the same as the head before and after. Extended tests not run.

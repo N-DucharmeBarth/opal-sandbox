@@ -20,7 +20,7 @@ likelihood compares: they come from the functions of the objective (`.opal_compo
 | weight | `n` (after `n_cap` and `var_adjust`), `theta`, `distribution`, `lambda` | `lambda` |
 
 * **SD of a proportion**, p expected: multinomial `p(1-p)/n`; Dirichlet-multinomial
-  `p(1-p)/n x (n+theta)/(1+theta)`; Dirichlet `p(1-p)/(n theta + 1)` (variances). `lambda` is not in any SD.
+  `p(1-p)/n x (n+theta)/(1+theta)`; Dirichlet `p(1-p)/(n theta + 1)` (variances). `lambda` is in the SD of an index and of the multinomial, as in simulated data; the Dirichlet kinds have no SD with a weight other than 0 and 1 (ruling on the review, `triage.md`).
 * **Weight 0** stays in the table with `lambda` 0, so that data left out of the fit can be compared with it.
   Rows with `use = FALSE`, or outside the model years, are not in the engine and not in the table.
 * **The constant `add_to_comp`** is in `observed` and `expected` as it is in the likelihood.
@@ -35,7 +35,7 @@ likelihood compares: they come from the functions of the objective (`.opal_compo
 |---|---|---|---|
 | `plot_composition()` | `get_composition_fit()` | a panel per fleet with the samples summed, or per sample (`by`); `years` | both new arguments on both engines |
 | `plot_mean_size()` | `get_mean_size_fit()` | mean of each sample with its 95% interval, expected line; or quantiles | new, on both engines |
-| `plot_cpue()` | `get_index_fit()` | a panel per index and season; observed, 1 SD of the log with the extra SD, expected | points at the time of the observation, not the start of the step |
+| `plot_cpue()` | `get_index_fit()` | a panel per index and season; observed with its 95% interval, expected | bars were 1 SD |
 | `plot_biomass_spawning()` | `outputs` of the fit, else `get_ssb()` | line with a 95% interval where there are valid standard errors; quantiles from draws | interval is new |
 | `plot_recruitment()` | `get_recruitment()` | recruits when they enter, with R0 | first point is the initial state, as today |
 | `plot_catch()` | `get_catch()` | observed and taken, by fleet and unit | difference is the catch not taken (R53) |
@@ -62,7 +62,7 @@ function draws it. Models of both engines can be in one `plot_cpue()` if both ha
    (`decisions.md` on the orchestrator's branch). Built as `plot_mean_size()` and the table `get_mean_size_fit()`
    *(names proposed)*.
 
-Summed samples are weighted by `n`, the weight that they have in the fit. Only samples with the same bins are summed;
+Summed samples are weighted by their effective sample size, the weight that they have in the fit: `n` for the multinomial only (corrected after the review). Only samples with the same bins are summed;
 a fleet with two sets of bins has two panels.
 
 ## 4. Tests

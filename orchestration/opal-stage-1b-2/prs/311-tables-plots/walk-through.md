@@ -8,11 +8,11 @@
 - **Not:** the stock plots and tables (part 2), the parameter table and report (part 3), values from MCMC draws (part 2).
   No number of any model changes.
 - **Checked:** every expected value of three bundled models against 0.2.0's engine (equal to rounding); by hand on a small
-  model, for all three likelihoods; the standard deviations against simulated samples; 15 deliberate errors, all noticed.
-- **Could go wrong:** code that reads `plot_composition(x)$data` now gets sums. The bars have neither the uncertainty of the
-  estimates nor the likelihood weight in them.
+  model, for all three likelihoods; the standard deviations against simulated samples; 34 deliberate errors, all noticed.
+- **Could go wrong:** code that reads `plot_composition(x)$data` now gets sums. The bars do not have the uncertainty of the
+  estimates in them, and those of `plot_cpue()` are longer than before (95% and not one SD).
 - **Seen on the way:** in `io_yft`, 69 of 1,114 samples are compared with a flat composition, because their fleet has no catch in
-  that step (0.2.0's rule, which the setup warns of). It is visible in the new plot. The default preset does not do it.
+  that step (0.2.0's rule, which the setup warns of). `plot_mean_size()` draws them as crosses, and the sum leaves them out. The default preset does not do it.
 - **Docs:** help with examples, both specifications, two articles, NEWS in the draft.
 
 Pictures here: `composition-opakapaka.png`, `composition-opakapaka-samples.png`, `index-opakapaka.png`,

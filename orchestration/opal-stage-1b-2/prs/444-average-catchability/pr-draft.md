@@ -44,20 +44,24 @@ Averaging over a centred q gives the B0 of "averaged" to 2e-5 in every data set.
 
 * q is still estimated and shown with its standard error (`opal_estimates()`, `opal_catchability()`), and a prior on it counts.
 * A fixed q stays fixed. A q of several indices, or with a `share` label, is averaged over once; each block or season has its own.
-* Bounds on q have no effect in the fit. The default ones are left out silently; for bounds of the user `opal_setup()` says so and gives two ways out, a prior (with the call for each q) or `"no"`.
-* A q that no observation and no prior says anything about is held at its start, with a message.
+* Bounds on q have no effect in the fit. The default ones are left out silently; for bounds of the user `opal_setup()` says so and gives two ways out, a prior (with the call for each q, also where the default prior is too wide to hold it) or `"no"`.
+* A q that no observation and no prior says anything about is held at its start, with a message. A phase that only this q had goes.
 * With phases, q is an ordinary parameter in the phases before the last, and the last phase starts from there.
-* `opal_profile()` over q stops and says how to get one. `opal_compare()` says that the objectives with and without averaging do not compare.
-* `opal_mcmc()` samples q with everything else, as before and within its bounds: the posterior does not depend on the setting. If the fitted q is outside its bounds, the chains start just inside, with a message. Only `opal_mcmc(laplace = TRUE)` averages, as the fit does.
+* `opal_profile()` over q stops and says how to get one. `opal_compare()` says that the objectives with and without averaging do not compare, and names the setting among the rules that differ.
+* `opal_mcmc()` samples q with everything else, as before and within its bounds: the posterior does not depend on the setting. If the fitted q is on or outside its bounds, the chains start just inside, with a message. Only `opal_mcmc(laplace = TRUE)` averages, as the fit does.
 * `simulate()` keeps q.
 * `random = TRUE` on all rows of q still works and wins over the setting: q is then a random effect like the recruitment deviations. The help says when to use which.
 
 ### What could go wrong
 
-* **A model that relied on bounds of q in the fit.** They have no effect there when opal averages. Only bounds that are not the default ones are reported; they are known by the ratio of the upper to the lower one.
+* **A model that relied on bounds of q in the fit.** They have no effect there when opal averages. Only bounds that are not the default ones are reported. opal knows the default ones as at a change of the unit: by their ratio, and by the start, the prior or the rule that gave the start. After `init_from()` without a prior on q it can take default bounds for yours, and then the message comes without need.
 * **Objectives of fits with and without averaging** differ by more than the fit. `opal_compare()` warns; a comparison by hand does not.
 * **Fit and joint MCMC can disagree on q**, when the bounds leave out the fitted value: the posterior is cut there and the fit is not. `opal_mcmc()` says so.
 * **Only q left to estimate outside the random effects:** `opal_fit()` stops and names `"no"`.
+
+### Also fixed: phased refits from a given start
+
+`opal_fit(fit, start = )` and `opal_multistart()` on a fitted object with phases held the random effects at the values of the old fit in the phases before the last, not at the starting values of the object, as a fit without phases does. So the same start gave another path from a fitted object than from a new one. This is older than averaging: the recruitment deviations had it too. It is fixed for the new engine, with and without averaging; the 0.2.0 engine stays as it is, and a refit without `start` still goes on from the fit.
 
 ### Proposed, for the project lead
 
@@ -80,12 +84,15 @@ This pull request changes no vignette.
   `setting(cfg, "average_catchability", "no")` switches it off, and `"yes"` also
   averages over a centred catchability. Centred models and models without random
   effects do not change (#444).
+- New engine: a refit in phases from a given start (`opal_fit(fit, start = )`,
+  `opal_multistart()`) holds the random effects at the starting values of the
+  object in the phases before the last, not at those of the earlier fit (#444).
 ```
 
 ## Numerical impact
 
 - [ ] No change to model output
-- [x] Changes model output (described above): models with random effects and `catchability_unit = "uncentred"` only
+- [x] Changes model output (described above): models with random effects and `catchability_unit = "uncentred"`, and the path of phased refits from a given start on the new engine
 
 On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, on both engines and under both presets, the objective, its gradient, all results and all messages are identical to the base to the last bit. So are the objective and gradient of Opakapaka with random recruitment and centred q, and without random effects and uncentred q.
 
@@ -94,13 +101,13 @@ On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, on both engines and unde
 - [x] `devtools::check()` passes locally (`R CMD check` without vignettes and manual, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented (stored configurations do not average)
-- [x] Roxygen documentation regenerated if signatures changed (no signature changed; help of `opal_config()`, `setting()`, `opal_mcmc()`, `opal_phases()` and `opal_rtmb()`)
+- [x] Roxygen documentation regenerated if signatures changed (no signature changed; help of `opal_config()`, `setting()`, `opal_fit()`, `opal_mcmc()`, `opal_phases()` and `opal_rtmb()`)
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 55,726 checks in 217 files, 0 failures, 44 skipped (`test-mcmc-processes-v7.R` with this version installed, which it needs). Extended tests of 12 files: 5,402 checks, 0 failures, 9 skipped (they need opal 0.2.1's own library, which is not installed here).
+Whole suite with `NOT_CRAN=true`: 55,793 checks in 218 files, 0 failures, 44 skipped (`test-mcmc-processes-v7.R` with this version installed, which it needs). Extended tests of 12 files: 5,402 checks, 0 failures, 9 skipped (they need opal 0.2.1's own library, which is not installed here).
 
-`test-average-catchability.R` compares the fit with the same integral of a small model written by hand in plain R, and the two units with each other. The advice in the messages is taken from their text and run. Of 46 mistakes made on purpose all are noticed; three were not at first, and the tests were extended for them.
+`test-average-catchability.R` and `test-average-catchability-phases.R` are new. The first compares the fit with the same integral of a small model written by hand in plain R, and the two units with each other. The advice in the messages is taken from their text and run. Of 74 mistakes made on purpose all are noticed; three were not at first, and the tests were extended for them.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

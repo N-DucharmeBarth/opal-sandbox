@@ -513,3 +513,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: **442's memory failure explained** by its worker: a step of R's heap while the model is built (live memory the same, 223.2 against 223.1 MB; the step is in dev too). On hosted machines fa4c2822 is 10% over dev and 8044a5ff 13% under dev with the three pulls. Equivalent code fails the gate in 1 to 4% of comparisons. Cure: another small amount of held memory in each round, limit unchanged; own pull request `benchmark-heap-step`.
 * 2027-01-01: **DECISION (user): the recruitment trend plot gets the second line, the model with all deviations 0.**
 * 2027-01-01: likelihood per fleet reviewed: nothing blocking; a shared theta between two kinds of distribution will be refused; with the worker.
+* 2027-01-01 23:11 UTC: opened by the user: 452 (#361, 127db977), 453 (usability fixes, e12fc932), 454 (profile plots, 4cf2b606).

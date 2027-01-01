@@ -350,4 +350,4 @@ identical to the last bit.
 * `centres$value %in% centres$value[far]` made `far`: all rows of a label are compared with the same level, so the line does the same without it. Can go.
 * the filter on `group`: `opal_setup()` refuses such a row here, so nothing can reach it yet.
 
-Not checked: the whole suite, extended tests, `R CMD check`; seasons (only blocks); the merge with other open branches.
+Not checked: the whole suite, extended tests, `R CMD check`; fits with q by season (their starts are right: 9.90 and 0.990 for an index 10 times higher in season 1); the merge with other open branches.

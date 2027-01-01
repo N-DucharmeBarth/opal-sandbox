@@ -154,3 +154,14 @@ to the last bit as at e12cd39d. 16 mistakes on purpose, all noticed.
 Runs, all at the head 6ca2df7c with the merges: whole suite, `NOT_CRAN=true`, 221 files, 55,875 checks (sum of `nb`), no failure,
 42 skipped. Extended tests, all 15 files that have some: no failure. `R CMD check` without tests and vignettes: 2 notes, as before.
 Bundled models: to the last bit as at e12cd39d. 5 more mistakes on purpose, all noticed.
+
+## Merge of dev and of #450
+
+* `dev` 09672bb7 (names, benchmarks, memory setting) and 91d7a850 (`301-followups`, #450) merged. Conflicts: `R/opal-mcmc.R`
+  (the memory setting and the full bias adjustment of sampled blocks both hold) and the message rows of CONFIG-SPEC (both kept).
+* The bias adjustment of the draws is set before their checksum is made; changed afterwards, the draws are refused.
+* New tests in `test-bias-adjustment-v7.R`: `laplace = TRUE` with another bias adjustment, memory setting on and off; the checksum.
+
+Runs, all at the head d59695dd: whole suite, `NOT_CRAN=true`, 224 files, 56,164 checks (sum of `nb`), no failure, 42 skipped.
+Extended tests, 15 files: no failure. `R CMD check` without tests and vignettes: 2 notes, as before. Not run again on this head:
+the bundled models to the last bit, and the mistakes on purpose.

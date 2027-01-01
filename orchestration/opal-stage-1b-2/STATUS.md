@@ -404,3 +404,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): #361: last check in, one small fix; then names and import merged in, suite, branch 361-bias-adjustment.
 * 2027-01-01 (UTC): user: Copilot's comments have to be resolved (441 not merged yet; 445 benchmarks and 446 memory setting are open). resolve-copilot.sh answers and resolves them, answers in copilot/<number>.tsv: 441 and 442 ready (442 after its push). **From now on: read Copilot's comments on every pull request, prepare answers, and give the command before the merge.**
 * 2027-01-01 (UTC): user holds the merge of 441 and wants to go over it in more detail first; command for Copilot's comments given alone.
+* 2027-01-01 (UTC): 441: Copilot's four comments answered and resolved by the user.

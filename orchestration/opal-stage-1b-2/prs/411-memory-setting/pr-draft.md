@@ -1,4 +1,4 @@
-# A setting for memory or speed with random effects (closes #411)
+# Memory with random effects: an option, and a message that helps (closes #411)
 
 ## What this changes
 
@@ -8,18 +8,21 @@ Models with random effects need their Hessian on a tape, which can take more mem
 options(opal.save_memory = FALSE)   # default TRUE
 ```
 
-**On the new engine**
+**On the new engine** the default stays right for fits. Opakapaka with 75 random deviations:
 
-| | compressed (default) | not compressed |
+| | saving memory (default) | not saving |
 |---|---|---|
-| gradient, Opakapaka with 75 random deviations | 0.30 s | 0.14 s |
-| memory of a whole fit | 0.8 GB | 4.4 GB |
-| IO yellowfin with 256 random deviations | a fit in 66 min with 2.7 GB | two machines with 15 GB went down during the build |
+| a gradient | 0.30 s | 0.14 s |
+| a whole `opal_fit()` | 87 s, 0.8 GB | 93 s, 4.4 GB |
+| two starts with `opal_multistart()` (another machine) | 197 s, 0.9 GB | 189 s, 6.3 GB |
+| a chain of 150 iterations with `laplace = TRUE` (a third one) | 72 min, 0.7 GB | 58 min, 2.7 GB |
 
-* It is worth it for a small model and a long run. The help of `opal_fit()` ("Memory and time with random effects") says when, and how to estimate the memory.
-* A message gives the estimate for a fit of your model when it is above 8 GB.
-* The option holds for everything opal builds in the session, also for the processes of chains and for stored objects that are read. It is not stored with an object, whose identity and checkpoints stay the same: a model saved on a large computer and read on a small one saves memory again.
-* The help said that the compression saves time. That is true for building a model only, and is corrected.
+A fit builds the model several times, and each build takes longer without the saving, which uses up what the faster gradients gain on most machines tried. Long chains gain; a fit gained on one of the machines only (below).
+
+* The help of `opal_fit()` ("Memory with random effects") says so.
+* A message gives the estimate for a fit of your model when it is above 4 GB, and names what takes more. It comes once in a session, and again for a model that needs over 10% more.
+* The option holds for everything opal builds in the session, also in the processes of chains. In `opal_mcmc()` only the density that `laplace = TRUE` samples follows it: joint sampling has no use for it. It is not stored with an object, whose identity and checkpoints stay the same.
+* The help said that the compression saves time. That is true for building a model, and is corrected.
 
 **On the engine of 0.2.0** nothing changes but a message. The error when the Hessian cannot be taped now names the call of `TMB::config()` that saves most of the memory, or the new engine. It has the class `opal_hessian_taping`, on both engines.
 
@@ -27,7 +30,7 @@ options(opal.save_memory = FALSE)   # default TRUE
 
 Go under `# opal 0.2.9002 (development version)`:
 
-> - `options(opal.save_memory = FALSE)` makes gradients of models with random effects 1.5 to 3 times as fast on the new engine (`opal_setup(engine = "event_walk")`) and takes far more memory. The default saves memory, as before (#411).
+> - Models with random effects save memory on the new engine (`opal_setup(engine = "event_walk")`). `options(opal.save_memory = FALSE)` switches that off: a fit takes about as long and several times the memory, a long chain with `laplace = TRUE` can take less time (#411).
 > - When a model with random effects needs more memory than there is, the error says which setting saves most of it (#411).
 
 ## Numerical impact
@@ -40,6 +43,7 @@ With the option at `FALSE`, objective and gradient agree to rounding. An optimis
 ## What could go wrong
 
 * The estimate of the memory comes from two models (239 and 282 bytes for each operation and random effect), and the factor of 3 for a fit from one.
+* The times are single runs, and the two machines of the hosted fits differ: on the slower one a fit took 269 s with the saving and 175 s without.
 * When the system ends R for lack of memory, no message can appear.
 * The option is forgotten with the session. That is on purpose: the default is slower but does not run out of memory.
 

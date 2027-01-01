@@ -100,3 +100,24 @@ says "one of 150 iterations"). The limit is 4 GB. A wrong value of the option no
 Nothing else in the diff is new to me, and the engine of 0.2.0 is not touched by this commit. I did not repeat the comparison of its results, nor time a chain.
 
 **Mistakes on purpose:** 7 on the changed lines, all noticed. **Tests:** 4 files, 275 checks, 0 failures. Not run: whole suite, extended tests, `R CMD check`.
+
+# Last check before the pull request
+
+Head c04c5c1b: the commits 23d3a069 and c04c5c1b, compared with 0d78cec3 (441). **Nothing that stops the pull request; one nit.**
+
+* **What sampling tapes, saving off** (TMB's setting logged at each tape of the Hessian; small model, real chains): joint `opal_mcmc()` 2 with the
+  saving and none without, also with `check = TRUE`; `laplace = TRUE` 1 with and **1 without**; `opal_attach_mcmc()` with `check = TRUE` (the test
+  has `FALSE`) 1 and none; `opal_grid_mcmc()` 2 and none; `opal_check(scope = "mcmc")` and `opal_posterior()` none at all. Saving on: none without.
+* **Draws with the default:** `identical()` to those of 0d78cec3 on the new engine, joint and marginal, two chains in one process and in two; so are
+  attached draws and the fit. The 0.2.0 engine too: stored object, identity, what the sampler gets, a multistart, 50 draws.
+* **The message** (limit set to 0): a fit 1, then eleven starts 0, a profile 0, a larger model 1, the small one again 0, joint sampling 0.
+* **A wrong option** (0, "no"): `opal_check(fit, "fit")`, `opal_diagnose()`, `opal_report()` and `laplace = TRUE` stop with `opal_memory_option`; the
+  check of the draws and joint sampling, which do not use it, go on. The option of the session is unchanged after all calls.
+* **The four tests** now fail when the code is taken away: a profile that ignores the option, a grid that does not read its checkpoint or has
+  the option in its key, a build that stops when the saving is off, the functions for chains without their settings.
+* **Mistakes on purpose:** 18, of which 16 noticed. One has no effect: phases that hold something while random effects are free do not occur in
+  the tests, since random effects are free in the last phase only.
+* **Nit:** the other is the gradient at bounds before sampling, which could follow the option again (`R/opal-mcmc.R`, `.opal_saving_memory(...)$gr(par)`)
+  without a test failing. It matters only for a fit that has no stored gradient.
+* **Help, CONFIG-SPEC, draft and NEWS:** true. The 2.7 GB and the times of the chain are the worker's measurements; I did not repeat them.
+* **Tests:** 8 files, 766 checks, 0 failures, 4 skipped. Not run: whole suite, extended tests, `R CMD check`.

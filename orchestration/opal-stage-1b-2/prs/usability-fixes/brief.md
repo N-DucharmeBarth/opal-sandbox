@@ -33,3 +33,9 @@ A test for each. Snapshot and message tests of today's engine: a changed text is
 * A step that fails (Hessian not positive definite, objective not lower) leaves the fit as the optimiser left it; the check then fails as today and the message says that the step was tried.
 * Tests: gradient above and below the limit, off, both engines, random effects, a parameter at a bound, a failed step, phases, a profile, the record after saving. Time of the whole suite before and after.
 * Permanent home: the rule in `dev/CONFIG-SPEC.md` or `dev/ENGINE-SPEC.md`, where fits of the new engine are described, and the help of `opal_fit()`; NEWS in the draft.
+
+## Added from the article (`../new-engine-article/findings.md`), 2027-01-01
+
+* **`theta` of the Dirichlet-multinomial at its upper bound** gets a message of its own: these samples scatter no more than random samples of fish; fix it there (the call with the version), or use the multinomial (the call; for all fleets of the component, because the new engine takes one distribution each). Not "widen the bounds". No default changes.
+* **A refused function that advises `engine = "0.2.0"`** says that this is another model under the default preset (its results differ), and does not promise that the configuration runs there unchanged (rows added to `outputs`).
+* What else in the findings is small and only a text: as you see fit, listed in the notes.

@@ -160,3 +160,5 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 * **Bias adjustment through weights of the deviation map (stage 7, #361, Gemini):** with several entries in a row of M, b of an event is the sum of squared weights times b of each estimate; `.opal_fit_bias()` then needs the event in its key.
 * **#444, averaging over q with random effects (draft 07):** decided 2026-12-31; after #302, before #306.
 * **Index residuals with an averaged q without a prior (#444, Gemini 8; for #312):** the first observation of each q has a flat predictive density; `.opal_index_residuals()` walks 40,000 steps and calls it an outlier. Keep it out, with its own reason ("informs catchability").
+* **A distribution per fleet for compositions on the new engine** (article, 2027-01-01): today one value per component; one fleet whose Dirichlet-multinomial `theta` has no finite optimum changes the likelihood of all when the user moves to the multinomial. No issue yet; draft one with #312 or after stage 1b.
+* **Opakapaka example: the indices have no observation error** (residual SD 0.018 for 0.1 assumed), so no example shows an ordinary index fit. With #433.

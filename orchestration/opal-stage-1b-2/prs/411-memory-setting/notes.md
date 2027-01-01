@@ -22,3 +22,7 @@ Branch `411-memory-setting` (fork: `tmp-411-memory-setting`) eaeaf5bf, on f45de1
 * The limit of the message is 4 GB for a fit *(proposed)*; it comes once for each model and session and names starts, profiles, grids and the models the session
   keeps. The key holds the value itself. A wrong value of the option stops only models with random effects.
 * Whether the setting stays is asked of the project lead.
+
+**Checks of e86f91af:** whole suite 216 files, 55,222 checks (from the results, one line for each file), 0 failures, 42 skipped; `R CMD check`
+without vignettes and tests, 0 errors, 0 warnings, 2 known notes. Extended tests not run. The library was compared with the head before and after the run
+(1,408 functions, none differs): a first run had used the code of 7cde8563, because the install had stopped, and is not counted.

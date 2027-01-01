@@ -1,0 +1,51 @@
+# Profile plots by component and by fleet: notes
+
+Branch `profile-plot-components` from `301-parameter-names` 0464cfb6, on the fork as `tmp-profile-plot-components`. `brief.md` is the task.
+
+## What was done
+
+* **`R/opal-profile-plots.R`** (new): the terms, the lines and `plot_opal_profile()`, which moved there from `opal-sensitivity.R`.
+* **Table `fleets`** of a profile on the new engine: `value`, `component`, `target`, `objective`, weighted. Indices and compositions come from
+  the code of `opal_data_weights()` (`.opal_weigh_v7()`), which also gives the components, from one numeric pass; before, `opal_report()` made that pass. Priors
+  are summed by parameter.
+* **`type = "total"`** is the plot as it was, now with a line. **`"components"`** works on both engines. **`"fleets"`** on the new one; on
+  0.2.0's an error that names `"components"`.
+* An older profile gets the table from its stored points.
+
+## Choices to look at *(proposed)*
+
+1. **`min_fraction` is a share of the largest change in the panel**, not of the total as in r4ss: fleets that pull against each other can leave a flat sum, and
+   then a share of the sum would leave nothing out. The caption names all that is left out.
+2. **Random effects.** The components are those at the estimated random effects and do not add up to the objective, in which these are integrated out. The
+   difference is the line "Integration of random effects".
+3. **Lines** (the option decided by the project lead, 2027-01-01): `line = TRUE` in all three types, on by default *(proposed)*; straight, broken at a value that was not fitted.
+4. **The default plot** keeps the change from the fit, the two new ones have the change from each line's lowest value, as r4ss. The help says so.
+5. A sum is not drawn where a panel has one line only.
+
+## Measured
+
+| Model | Values | Fleets to components, largest difference | Components to objective | Rows of `fleets` | Bytes | Whole stored profile |
+|---|---|---|---|---|---|---|
+| Opakapaka | 9 | 7e-13 | 9e-13 | 117 | 5,848 | 817,536 |
+| io_yft | 5 | 4e-12 | 1e-11 | 145 | 7,784 | 764,176 |
+| opal_baseline | 3 | 9e-13 | 5e-12 | 54 | 4,168 | 488,280 |
+| wcpo_bet, bundled inputs, `log_B0` = 15 (one index) | 3 | 1e-10 | 1e-10 | 27 | 2,640 | 391,888 |
+
+About 1% of a profile. Opakapaka from 3,000 to 7,000 gives the numbers of the brief: at 3,000 the deviations of recruitment rise by 13.7. The index changes by at most 1.1 of 19, 6%, so it shows at the default fraction of 1%.
+
+The pictures (`<model>-components.png`, `<model>-fleets.png`) were looked at. Changed after that: distant colours for neighbours among many
+lines, line types from four lines on, fleets in the order of the configuration, numbers without exponents, room between panels.
+
+## Sources
+
+r4ss 1.56.0: the help of `PinerPlot()` and `SSplotProfile()` was read for the idea, not the code. Its citation is that of `citation("r4ss")`; authors, title, volume, pages
+and DOI of Wang et al. (2014) are from Crossref. r4ss's help says that the name "Piner Plot" comes from the CAPAM selectivity workshop of 2013 and that Kevin
+Piner is not the originator of the idea, so the help here says "often called".
+
+## Checks
+
+Whole suite on 566fb743 with opal installed, one process per file, counted from testthat's results: 217 files, 55,642 passed, 1 failed, 42 skipped. The
+failure was the test in `test-opal-gate.R` that looks for readers of `$engine`: a local copy of `.opal_parameter_spec`. 2da0cf2e reads the table itself (one
+statement, same result); `test-opal-gate.R` (377) and `test-profile-plots.R` (153) pass on it, so 55,643 in all. Extended `test-names-models-v7.R` 59 passed.
+`R CMD check` on 566fb743 (no manual, vignettes or tests; all examples) 0 errors, 0 warnings, the 2 known notes. `assessment-tools.qmd` rendered, its new figure looked at.
+15 mistakes on purpose, all noticed at first.

@@ -19,7 +19,7 @@ case "${1:-}" in
   301c) b=301-profiles-grid-mcmc; sha=0d78cec30579;;
   301k) b=301-benchmarks; sha=d60d0906;;
   360) b=360-min-age; sha=349fe0c7be54;;
-  411) b=411-memory-setting; sha=c04c5c1b4da0;;
+  411) b=411-memory-setting; sha=d3b08846;;
   301m) b=301-parameter-names; sha=0464cfb65c4d;;
   301i) b=301-import; sha=1d217a073142;;
   302) b=302-catchability-unit; sha=1c0b6fcf89cc;;

@@ -71,3 +71,11 @@ tests: 0 errors, 0 warnings, 2 known notes.
 
 **Error on spawning output (Copilot on pull 448), commit 32670706:** it names the columns of the biology of the initial state, no longer of all biologies. Test in
 `test-engine-walk.R` with two biologies that are given in different ways.
+
+## With `dev` ad188e19 (pulls 448 to 450), head 984f5dd0
+
+* **Conflict** only in the table of decisions of `dev/ENGINE-SPEC.md`: the rows of both stay.
+* **Whole suite** of 99e065fd: 224 files, 56,819 checks, 42 skipped, 1 error: `test-catchability-unit.R` (#302) integrates catchability out without a prior, which my new check
+  refused. #302 wants that (flat prior on the logarithm, later the default with random effects), so 984f5dd0 exempts catchability, with its own message and help. That file and four others
+  run again: 0 failures. The suite was not run again for this change.
+* **`R CMD check`** of 99e065fd: 0 errors, 0 warnings, 2 known notes. The extended tests and the articles were run on d61ea71f, before the review's fixes and this merge.

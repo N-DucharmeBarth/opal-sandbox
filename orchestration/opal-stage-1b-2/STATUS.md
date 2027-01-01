@@ -414,3 +414,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): #302 ready: 302-catchability-unit at 1c0b6fcf (55,511 checks, 0 failures), key 302; opens after 445; conflicts with 442.
 * 2027-01-01 (UTC): MCMC check: built, tmp-mcmc-check-standards 0a705ffd (55,274 checks, 0 failures); review started.
 * 2027-01-01 (UTC): #361/#373 ready: 361-bias-adjustment at 6ca2df7c (55,875 checks, 0 failures; names and import merged in), key 361; opens after 447 and the import; conflicts with 302 and 442.
+* 2027-01-01 (UTC): MCMC check: reviewed, nothing blocking; two rulings; then Gemini.

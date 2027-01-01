@@ -15,7 +15,7 @@ Branch `tmp-444-average-catchability` (fork), on `b5ec33b9` (#302) with `0d78cec
 3. Bounds have no effect, also in the phases before the last. A message only for bounds that are not the default ones (known by their ratio) and not 0 and Inf.
 4. An estimated q without an observation that counts and without a prior is held at its start, with a message. Blocks and seasons the same.
 5. `simulate()` keeps an averaged q, with a prior or without.
-6. In a model that averages, joint sampling (`opal_mcmc()` without `laplace = TRUE`) has no bounds on q, because the object does not have them. Without bounds that matter the density is that of `"no"`.
+6. Joint sampling keeps the bounds of q (ruled after the review): `averaged_bounds` in the inputs. A fitted q outside them starts the chains 1% of the range inside (0.01 with a bound on one side), with `mcmc_averaged_start`.
 
 ## To do after the merge with #361 (`tmp-361-bias-adjustment`)
 

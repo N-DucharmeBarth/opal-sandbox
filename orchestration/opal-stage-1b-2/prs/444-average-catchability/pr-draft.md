@@ -38,25 +38,25 @@ Simulations with a small model of 25 years (200 seeds, 180 usable data sets each
 | | uncentred, `"no"` | 0.319 | 0.118 | 6 | 0.40 s |
 | | averaged | 0.328 | 0.126 | 2 | 0.34 s |
 
-Averaging over a centred q gives the B0 of "averaged" to 2e-5 in every data set. **With `sigma_r` estimated too, averaging is not better:** the errors of `"no"` are slightly smaller there, though it has no estimate more often.
+Averaging over a centred q gives the B0 of "averaged" to 2e-5 in every data set. **With `sigma_r` estimated too, averaging is not better:** the errors of `"no"` are slightly smaller there, though it more often has no estimate at all.
 
 **What happens in a model that averages**
 
 * q is still estimated and shown with its standard error (`opal_estimates()`, `opal_catchability()`), and a prior on it counts.
 * A fixed q stays fixed. A q of several indices, or with a `share` label, is averaged over once; each block or season has its own.
-* Bounds on q have no effect. The default ones are dropped silently; for bounds of the user `opal_setup()` says so and gives two ways out, a prior or `"no"`.
+* Bounds on q have no effect in the fit. The default ones are left out silently; for bounds of the user `opal_setup()` says so and gives two ways out, a prior (with the call for each q) or `"no"`.
 * A q that no observation and no prior says anything about is held at its start, with a message.
 * With phases, q is an ordinary parameter in the phases before the last, and the last phase starts from there.
 * `opal_profile()` over q stops and says how to get one. `opal_compare()` says that the objectives with and without averaging do not compare.
-* `opal_mcmc(laplace = TRUE)` averages as the fit does. Joint sampling samples q as before.
+* `opal_mcmc()` samples q with everything else, as before and within its bounds: the posterior does not depend on the setting. If the fitted q is outside its bounds, the chains start just inside, with a message. Only `opal_mcmc(laplace = TRUE)` averages, as the fit does.
 * `simulate()` keeps q.
 * `random = TRUE` on all rows of q still works and wins over the setting: q is then a random effect like the recruitment deviations. The help says when to use which.
 
 ### What could go wrong
 
-* **A model that relied on bounds of q.** They have no effect when opal averages. Only bounds that are not the default ones are reported; they are known by the ratio of the upper to the lower one.
+* **A model that relied on bounds of q in the fit.** They have no effect there when opal averages. Only bounds that are not the default ones are reported; they are known by the ratio of the upper to the lower one.
 * **Objectives of fits with and without averaging** differ by more than the fit. `opal_compare()` warns; a comparison by hand does not.
-* **Joint MCMC of a model that averages has no bounds on q**, because the fit has none.
+* **Fit and joint MCMC can disagree on q**, when the bounds leave out the fitted value: the posterior is cut there and the fit is not. `opal_mcmc()` says so.
 * **Only q left to estimate outside the random effects:** `opal_fit()` stops and names `"no"`.
 
 ### Proposed, for the project lead
@@ -64,7 +64,7 @@ Averaging over a centred q gives the B0 of "averaged" to 2e-5 in every data set.
 1. The name and the values of the setting.
 2. A stored configuration without the setting does not average. One in the older format 2 gets `"auto"`, which does nothing in its unit.
 3. `random = TRUE` in the table wins over the setting.
-4. Bounds are not used in any phase. An uninformed q is held.
+4. Bounds are not used in any phase of the fit, but they are in joint sampling. An uninformed q is held.
 5. `simulate()` keeps an averaged q, also when it has a prior.
 
 This pull request changes no vignette.
@@ -76,7 +76,7 @@ This pull request changes no vignette.
   averages over an uncentred catchability (`catchability_unit = "uncentred"`)
   together with the random effects, so that without a prior on catchability
   B0 and its standard error are the same in both units. Bounds on catchability
-  have no effect then. `setting(cfg, "average_catchability", "no")` switches it
+  have no effect on the fit then, but still hold in `opal_mcmc()`. `setting(cfg, "average_catchability", "no")` switches it
   off, and `"yes"` also averages over a centred catchability. Centred models and
   models without random effects do not change (#444).
 ```
@@ -93,7 +93,7 @@ On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, on both engines and unde
 - [x] `devtools::check()` passes locally (`R CMD check` without vignettes and manual, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented (stored configurations do not average)
-- [x] Roxygen documentation regenerated if signatures changed (no signature changed; help of `opal_config()`, `setting()`, `opal_phases()` and `opal_rtmb()`)
+- [x] Roxygen documentation regenerated if signatures changed (no signature changed; help of `opal_config()`, `setting()`, `opal_mcmc()`, `opal_phases()` and `opal_rtmb()`)
 
 ## Tests
 

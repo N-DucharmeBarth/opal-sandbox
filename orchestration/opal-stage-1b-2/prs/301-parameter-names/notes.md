@@ -96,3 +96,10 @@ all examples) 0 errors, 0 warnings, the 2 known notes. The engine's signature is
 **Checks on 3cfe2db9**: whole suite with opal installed, one process per file, counted from testthat's results: 216 files, 55,471 passed, 0 failed,
 42 skipped. Extended `test-names-models-v7.R` 59 passed, 0 skipped. `R CMD check` (no manual, vignettes or tests; all examples) 0 errors,
 0 warnings, the 2 known notes. The engine's signature is that of 8f3582cd.
+
+## The last check (three nits), head 0464cfb6
+
+The nearest name is taken from the estimates that the function takes; `opal_profile()` says when all estimates of a name are random; a model without
+such an estimate has a text of its own; the sentence in the draft. Two more mistakes on purpose, both noticed. Ten files concerned run again
+(names, profiles, phases, starts, gate, rename): 2,042 passed, 0 failed or skipped. The whole suite and `R CMD check` were not repeated. Pushed as
+`tmp-301-parameter-names` and as `301-parameter-names`, the branch of the pull request.

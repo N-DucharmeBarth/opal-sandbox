@@ -1,0 +1,6 @@
+source("common.R"); source("draw.R"); x<-readRDS("fit-re-opakapaka.rds"); p<-x$fit$parameters; inp<-.opal_object_inputs(x)
+ob<-.opal_with_tape_settings(.opal_engine_object(inp,.opal_engine_objective,p,silent=TRUE)); ob$fn(ob$par); r<-ob$env$random; best<-ob$env$last.par; H<-as.matrix(ob$env$spHess(best,random=TRUE)); R<-chol(H); set.seed(1); N<-15000
+Z<-matrix(rnorm(length(r)*N),length(r)); U<-best[r]+backsolve(R,Z); t0<-proc.time()[3]; lw<-vapply(seq_len(N),function(j){b<-best;b[r]<-U[,j];-ob$env$f(b)},1)+colSums(Z^2)/2; cat("s for",N,proc.time()[3]-t0,"ESS",ess(lw)*N,"\n")
+w<-exp(lw-max(lw)); sel<-list(laplace=1:60,resampled=sample(N,60,TRUE,w)); in2<-inp; in2$random<-character()
+for(k in names(sel)){ z<-sapply(sel[[k]],function(j){b<-best;b[r]<-U[,j];P<-ob$env$parList(par=b); I<-.opal_index_residuals(in2,P,x$config$data$indices)$residual; C<-suppressMessages(.opal_engine_composition_residuals(in2,NULL,P))$residual; c(index=sd(I),comp=sd(C,na.rm=TRUE),deviations=sqrt(mean((P$rdev_est/exp(P$log_sigma_r))^2)),beyond3=sum(abs(C)>3,na.rm=TRUE))}); cat(k,"mean",round(rowMeans(z),3),"sd",round(apply(z,1,sd),3),"distinct",length(unique(sel[[k]])),"\n")}
+cat("largest shift of a mean deviation in SDs",max(abs(as.vector(U%*%(w/sum(w)))-best[r])*sqrt(1/diag(solve(H)))),"\n")

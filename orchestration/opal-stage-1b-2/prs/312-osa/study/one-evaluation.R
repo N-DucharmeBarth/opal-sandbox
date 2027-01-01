@@ -1,0 +1,7 @@
+source("common.R"); m<-commandArgs(TRUE)[1]; x0<-readRDS(paste0(S,"fit-",m,".rds")); x<-mk(m,TRUE); o<-opal_rtmb(x0); p<-o$env$parList(o$env$last.par.best); inp<-.opal_object_inputs(x); say<-function(...){cat(m,...,"\n");flush(stdout())}; tm<-function(e) system.time(e,gcFirst=FALSE)[[3]]
+.opal_with_tape_settings({say("build",tm(ob<-.opal_engine_object(inp,.opal_engine_objective,p,silent=TRUE))); r<-ob$env$random; say("fn first",tm(ob$fn(ob$par))); best<-ob$env$last.par; set.seed(1); pt<-function(s){b<-best;b[r]<-b[r]+rnorm(length(r),0,s);b}
+h<-sapply(1:2,function(i){b<-pt(1e-3);tm(ob$env$spHess(b,random=TRUE))}); g<-sapply(1:3,function(i){b<-pt(1e-3);tm(ob$env$f(b,order=1))}); f<-sapply(1:3,function(i){b<-pt(1e-3);tm(ob$env$f(b))}); say("effects",length(r),"hessian s",mean(h),"gradient s",mean(g),"f s",mean(f))
+# one evaluation near by: TMB's, and with the Hessian kept from the neighbour
+q<-ob$par+2e-3; H<-ob$env$spHess(best,random=TRUE); L<-Matrix::Cholesky(H); say("evaluation near by, as now",t1<-tm(v1<-ob$fn(q)))
+b<-best; b[-r]<-q; k<-0; t2<-tm({repeat{ gr<-as.vector(ob$env$f(b,order=1))[r]; k<-k+1; if(max(abs(gr))<1e-8||k>60) break; b[r]<-b[r]-as.vector(Matrix::solve(L,gr)) }}); t3<-tm({H2<-ob$env$spHess(b,random=TRUE); v2<-ob$env$f(b)+as.numeric(Matrix::determinant(Matrix::Cholesky(H2),sqrt=FALSE,logarithm=TRUE)$modulus)/2-length(r)/2*log(2*pi)})
+say("with the kept Hessian: gradients",k,"s",t2,"one Hessian s",t3,"difference",v1-v2)})

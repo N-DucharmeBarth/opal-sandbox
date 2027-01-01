@@ -42,7 +42,7 @@ Closes #361 and #373. For models set up with `opal_setup(cfg, engine = "event_wa
   `fixed = "replace"` takes those of the fit, as before. A message names those that differ, with both numbers and the
   other option. The help has an example of each. It also takes the bias adjustment that a penalised fit of the new
   engine used, and says so. A penalised configuration keeps its own when the fit has random deviations, and, unless
-  `fixed = "replace"`, one that the user typed in.
+  `fixed = "replace"`, its whole adjustment when any value of it is other than 0 and 1, such as a ramp.
 
 
 The formula for shared and weighted deviations is Methot and Taylor's (2011, doi:10.1139/f2011-092) with the variance
@@ -88,8 +88,8 @@ Both are set up as penalised fits, so only a user who makes the deviations rando
 ## Checklist
 
 - [ ] `devtools::check()` passes locally (run without tests and vignettes: no error or warning, 2 notes, neither
-      from this change; the test suite was run separately, file by file: 218 files, 67,805 checks, 42 skipped; two files
-      had one problem each, were fixed and pass)
+      from this change; the test suite was run separately, file by file, with `NOT_CRAN=true`: 218 files,
+      55,192 checks, no failure, 42 skipped)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (golden values unchanged;
       tests of the new engine that said "until #361" have the new penalty, worked out by hand)
 - [x] Backward compatibility considered, and any breaking change documented
@@ -136,7 +136,7 @@ Both are set up as penalised fits, so only a user who makes the deviations rando
 - Under the legacy preset a weight does not change the adjustment, and the three functions refuse such fits.
 - `methot_taylor_ramp()` returns another shape for the new engine. A script that reads `$b_y` gets `NULL` there.
 - A short series can still be off the curve: with an index of five years alone and an unknown B0, estimated recruits
-  were 12% above it (1% with both known). The help says so.
+  were 12% above it, and on it with B0 and catchability known. The help says so.
 - A fit of the 0.2.0 engine gives `init_from()` no adjustment, as before; the message stays.
 
 Vignettes: none shows the new engine yet. The one on recruitment should show `opal_bias_adjust()` with a

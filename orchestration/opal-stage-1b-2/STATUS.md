@@ -362,3 +362,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): #411: timings in (chain 19% faster without saving, 5 times the memory); the user is asked whether the setting stays.
 * 2027-01-01 (UTC): #361: second look: one should-fix (typed ramps come out mixed), count of checks to be corrected (55,161, not 67,805); then Gemini.
 * 2027-01-01 (UTC): user merged opal pull 440 (rename) and opened 441 (profiles, grids, MCMC; head f45de1b1; its merge closes #410). Next: read its checks to the end, walk-through, merge; then 301k (benchmarks).
+* 2027-01-01 (UTC): #361/#373 frozen for Gemini at f7174240 (55,192 checks, 0 failures; 67,805 was a double count of printed lines); last diff read; prompt written. Gemini queue: import, names, #302, then #361.

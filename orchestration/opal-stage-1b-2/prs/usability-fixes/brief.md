@@ -21,3 +21,15 @@ Base: `dev` 09672bb7 with `301-followups` (91d7a850, opal pull 450) merged. Bran
 | 15 | What to do after a failed MCMC check | Worker of the MCMC check |
 
 A test for each. Snapshot and message tests of today's engine: a changed text is fine, a changed number is not. Files concerned side by side, whole suite from the results, R CMD check. Notes, draft of the pull request (not "closes": "part of #301"), a walk-through in plain words, into this folder on your branch of the sandbox. Head in at most 6 lines. No other agents.
+
+## Added: the last step of a fit (decided by the project lead, 2027-01-01)
+
+**"Yes, take the last step automatically but record that it took the step."** On the new engine, without random effects, `opal_fit()` takes Newton steps by itself when the optimiser stops with a largest gradient above the limit of the check. This is the one change of a default in this pull request.
+
+* *(my ruling)* `newton_steps = NULL` as the default: at most 5 steps, only if the gradient (without parameters held at a bound with the gradient pointing outwards, as in the check) is above the limit that applies to this fit (`check_args` included; 0.001 otherwise). A number is taken as it is today; 0 switches it off. 0.2.0's engine: `NULL` is 0. Random effects: none, without a warning (the warning stays for a number that the user gives); #314 later.
+* In phases only after the last one, and with several passes after the last, as today. Profiles, grids, several starts and refits of the bias adjustment go the same way; look at each for a 0L or 5L of its own.
+* **The record:** in the fit (steps taken, gradient before and after, and that opal did it, not the user), in `print()` and `summary()` in one line ("Newton steps: 1, taken by opal; largest gradient 0.0014 before, 1e-07 after"), in `opal_fit()`'s message, and in the column of `opal_compare()`; saved and read back.
+* `check = FALSE`: the steps are taken all the same, because the fit should not depend on whether it is checked.
+* A step that fails (Hessian not positive definite, objective not lower) leaves the fit as the optimiser left it; the check then fails as today and the message says that the step was tried.
+* Tests: gradient above and below the limit, off, both engines, random effects, a parameter at a bound, a failed step, phases, a profile, the record after saving. Time of the whole suite before and after.
+* Permanent home: the rule in `dev/CONFIG-SPEC.md` or `dev/ENGINE-SPEC.md`, where fits of the new engine are described, and the help of `opal_fit()`; NEWS in the draft.

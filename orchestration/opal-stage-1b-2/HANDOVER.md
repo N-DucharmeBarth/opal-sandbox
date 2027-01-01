@@ -13,7 +13,7 @@ If this session stops before that, a new one can go on from this file, `STATUS.m
 
 ## 1. In one paragraph
 
-Stage 1b replaces opal's 0.2.0 engine by a new one (`engine = "event_walk"`, contract v7), built beside it. On `dev` (09672bb7) the new engine goes from a configuration through fits, comparisons, profiles, grids and starts to MCMC, with biomass and its standard errors. Missing: plots and tables (#311), residuals and reference points (#312), projections (#310). When it becomes the default is the lead's to say: **parked, do not ask.** The 0.2.0 engine goes last (#309).
+Stage 1b replaces opal's 0.2.0 engine by a new one (`engine = "event_walk"`, contract v7), built beside it. On `dev` (ad188e19) the new engine goes from a configuration through fits, comparisons, profiles, grids and starts to MCMC, with biomass and its standard errors. Missing: plots and tables (#311), residuals and reference points (#312), projections (#310). When it becomes the default is the lead's to say: **parked, do not ask.** The 0.2.0 engine goes last (#309).
 
 ## 2. Read, in this order
 
@@ -24,16 +24,14 @@ Stage 1b replaces opal's 0.2.0 engine by a new one (`engine = "event_walk"`, con
 
 ## 3. Where things stand
 
-**Merged:** #293 to #300, #303, #304, #307, #316, #377, #409, #410, #411, #427; of #301 everything but the import and the follow-ups.
+**Merged:** #293 to #300, #302, #303, #304, #307, #316, #377, #409, #410, #411, #427; of #301 everything but what stands below.
 
-**Open pull requests of opal**
+**Open pull requests of opal** (dev ad188e19, 2027-01-01 21:30 UTC)
 
 | Pull request | What | State |
 |---|---|---|
-| 448 `301-import` d74459b3 | Import of old models (#301, last part) | CI running |
-| 449 `302-catchability-unit` 1c0b6fcf | Uncentred catchability, closes #302 | CI running |
-| 450 `301-followups` 91d7a850 | Five points of Copilot on 440 and 441 | CI running |
-| 442 `360-min-age` | First age 0 (#360), default fecundity (#435) | fa4c2822, CI running; the three answers to Copilot are ready |
+| 451 `mcmc-check-standards` 146b3512 | MCMC check: sample size 400, reasons, `adapt_delta` | CI running |
+| 442 `360-min-age` | First age 0 (#360), default fecundity (#435) | new head with dev coming (tree 9a1b4a6d02cf); peak memory +10% on GitHub's machine being explained; answers to Copilot ready |
 
 **Before a pull request**
 

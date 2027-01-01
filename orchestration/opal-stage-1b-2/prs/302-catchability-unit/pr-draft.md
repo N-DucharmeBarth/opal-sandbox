@@ -100,7 +100,7 @@ The default prior was tried on five models with 1 to 7 indices (penalised fits, 
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 54,343 checks in 205 files, 0 failures, 43 skipped. Extended tests of the 12 files concerned: 5,412 checks, 0 failures, 9 skipped (they need opal 0.2.1's own library, which is not installed here).
+Whole suite with `NOT_CRAN=true`: 55,511 checks in 216 files, 0 failures, 44 skipped (`test-mcmc-processes-v7.R` with this version installed, which it needs). Extended tests of the 12 files concerned: 5,402 checks, 0 failures, 9 skipped (they need opal 0.2.1's own library, which is not installed here).
 
 `test-catchability-unit.R` compares starts, conversions, objectives and `opal_catchability()` with a small model worked out by hand in plain R. The advice in the messages is taken from their text and run. Of 104 mistakes made on purpose all are noticed; four were not at first, and the tests were extended for them.
 

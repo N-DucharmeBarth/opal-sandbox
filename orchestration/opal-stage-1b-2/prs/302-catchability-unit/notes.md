@@ -99,3 +99,10 @@ The whole suite, extended tests, `R CMD check` and the comparison to the last bi
 * All checks on the head b5ec33b9: whole suite 205 files, 54,343 checks, 0 failures, 43 skipped (`test-catchability-unit.R`: 345);
   extended tests of 12 files, 5,412 checks, 0 failures, 9 skipped; `R CMD check` as before, the same 2 notes; `"centred"` on the four
   bundled models, both engines and presets, identical to 4baf5353 to the last bit.
+
+## Last check of b5ec33b9 (2027-01-01)
+
+* L1: `form()` after `vary()` changes starts, and through the default prior fits, in both units and on both engines. Named in the draft (top, "Other functions", "Numerical impact"), a NEWS line of its own, and the help of `form()`. The "now" numbers of the table run again on both engines: the same.
+* The line that compared the rows of one label in `.opal_setup_message_catchability_start()` is gone.
+* `0d78cec3` (#441) merged in: head 1c0b6fcf. But for the three files of these corrections the tree is that of the merge in #444 (98fd6590).
+* On 1c0b6fcf: whole suite 216 files, 55,511 checks, 0 failures, 44 skipped. From source `test-mcmc-processes-v7.R` has one error, because it needs the loaded version installed; with it installed 48 checks pass, and the count has those. Extended 5,402 checks, 0 failures, 9 skipped. `R CMD check` without tests, vignettes and manual: 2 NOTEs that are not of this branch. The four bundled models identical to 4baf5353 to the last bit.

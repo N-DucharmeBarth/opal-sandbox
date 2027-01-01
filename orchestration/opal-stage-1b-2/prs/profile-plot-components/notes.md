@@ -64,3 +64,6 @@ statement, same result); `test-opal-gate.R` (377) and `test-profile-plots.R` (15
 | N6 | The panel stays, with its sum |
 
 9 more mistakes on purpose: 8 noticed at first, one (a flat sum of fleets that cancel each other) after an addition to the tests.
+
+**Checks on 98267f20** (frozen for Gemini): whole suite with opal installed, counted from testthat's results: 217 files, 55,685 passed, 0 failed, 42 skipped.
+Extended `test-names-models-v7.R` 59 passed. `R CMD check` (no manual, vignettes or tests; all examples) 0 errors, 0 warnings, the 2 known notes. `assessment-tools.qmd` renders.

@@ -460,3 +460,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: 448 updated to d74459b3 (dev merged in; the files concerned, 17,281 checks, 0 failures; memory +3.4%).
 * 2027-01-01: #444 fixed after Gemini: b6490c87, 55,793 checks, 0 failures; reviewer checks; worker merges #361, #302 and #444 on a throwaway branch.
 * 2027-01-01: profile plots fixed after Gemini: 7dc80c91, 56,302 checks, 0 failures; reviewer checks; key `plots`, opens after 450.
+* 2027-01-01: #444: check of the fixes good, one message to word; then it waits for #361 in dev. No further Gemini review.

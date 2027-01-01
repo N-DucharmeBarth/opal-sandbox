@@ -66,8 +66,8 @@ No vignette changes.
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally (running)
-- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that this branch does not cause)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no stored number changed; the tests of the old default, of the error of `opal_derived(fit, "outputs")` and of the posterior's scale follow the changes above)
 - [x] Backward compatibility considered, and any breaking change documented (above)
 - [x] Roxygen documentation regenerated if signatures changed
 

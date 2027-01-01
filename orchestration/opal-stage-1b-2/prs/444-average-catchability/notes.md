@@ -32,7 +32,7 @@ Questions 1 and 2: done; the rule in `opal_compare()` is `average_catchability`,
 
 The tests are now in two files with a helper file, because one took 61 s.
 
-## The merge with #361: `tmp-444-on-361` (11842971)
+## The merge with #361: `tmp-444-on-361` (ebaf8259)
 
 Made on a throwaway branch of the fork, to be repeated when #361 is in `dev`. It has `dev` 09672bb7, `361-bias-adjustment` d59695dd, #302 (1c0b6fcf) and this branch (b6490c87), in two merges, so that the first one is what #302 and #361 need whoever is merged second.
 
@@ -61,6 +61,18 @@ Changed although git shows no conflict:
 * Tests of #444 for what is new in `dev` and #361: `names = "internal"` in three calls of `opal_phases()`; a shared value with two starts is now refused by setup, so that test has one start.
 
 New tests: a q that the user made random is drawn from its prior and stops without one (an averaged one is kept in both cases, tested before); `opal_phases()` by readable names; `init_from(fixed = )` with a fixed q of the other unit, by name, by position and from a parameter list.
+
+## A shared catchability in `init_from()` (a4efceec; comment on #449)
+
+`.opal_converted_catchability()` (R/init-from-names.R) does the conversion for both ways, at the estimates of the fit and in `cfg`: each version with its own centre, then the mean by observation within a value of `cfg`. A version without observations in the fit gets the value of those that it shares one with. The orchestrator's script on Opakapaka: 0.000388 twice and 1.0027 twice. Five mistakes made on purpose, all noticed.
+
+Not changed: with the *same* unit in fit and `cfg`, and another value for each index in the fit, `init_from()` still writes the different values into a shared one, as for any other shared parameter. With #361 setup refuses that and says to give one value.
+
+In the merge the tests of both sides stand at one place of `test-catchability-unit.R`: keep both.
+
+## Results on the merge (11842971)
+
+Whole suite: 227 files, 0 failures (56,777 checks from source; `test-mcmc-processes-v7.R` installed: 48, no failure). Extended: 5,395 checks, 0 failures, 9 skipped. `R CMD check`: the same 2 NOTEs. The four bundled models identical to d59695dd in objective, gradient, report, parameters, map and bounds. Of 13 mistakes at the merged places 12 were noticed; the tape of joint sampling with the configured instead of the full bias adjustment was not (penalised deviations beside other random effects). It has a test now, f5a7e038, in `test-bias-adjustment-v7.R`: this belongs to #361.
 
 ## Verified after Gemini's points (b6490c87)
 

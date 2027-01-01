@@ -41,3 +41,11 @@ lines, line types from four lines on, fleets in the order of the configuration, 
 r4ss 1.56.0: the help of `PinerPlot()` and `SSplotProfile()` was read for the idea, not the code. Its citation is that of `citation("r4ss")`; authors, title, volume, pages
 and DOI of Wang et al. (2014) are from Crossref. r4ss's help says that the name "Piner Plot" comes from the CAPAM selectivity workshop of 2013 and that Kevin
 Piner is not the originator of the idea, so the help here says "often called".
+
+## Checks
+
+Whole suite on 566fb743 with opal installed, one process per file, counted from testthat's results: 217 files, 55,642 passed, 1 failed, 42 skipped. The
+failure was the test in `test-opal-gate.R` that looks for readers of `$engine`: a local copy of `.opal_parameter_spec`. 2da0cf2e reads the table itself (one
+statement, same result); `test-opal-gate.R` (377) and `test-profile-plots.R` (153) pass on it, so 55,643 in all. Extended `test-names-models-v7.R` 59 passed.
+`R CMD check` on 566fb743 (no manual, vignettes or tests; all examples) 0 errors, 0 warnings, the 2 known notes. `assessment-tools.qmd` rendered, its new figure looked at.
+15 mistakes on purpose, all noticed at first.

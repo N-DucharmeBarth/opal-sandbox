@@ -455,3 +455,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: #311: first pictures of the mean size over time sent to the user. They show samples of IO yellowfin compared with a flat composition (steps without catch?): worker settles what it is.
 * 2027-01-01: articles checked by the reviewer, nothing in the way of the pre-release; last small points with the worker.
 * 2027-01-01: articles ready at f395363d (wait for usability fixes and merges). **Fault found:** `opal_mcmc(adapt_delta = )` has no effect, without a message (both engines, also in an article); fixed in the MCMC check's pull request.
+* 2027-01-01: the steps in the mean size of IO yellowfin: samples in quarters without catch under the legacy preset; opal warns; nothing to change (OPEN-ITEMS for the case study).

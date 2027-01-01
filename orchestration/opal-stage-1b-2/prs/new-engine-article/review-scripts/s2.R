@@ -1,0 +1,12 @@
+library(opal)
+suppressMessages(source("s1b.R", echo = FALSE)) -> tmp
+t0 <- Sys.time()
+fit <- opal_fit(obj)
+print(Sys.time() - t0)
+print(fit)
+print(opal_check(fit))
+print(summary(fit))
+est <- opal_estimates(fit)
+print(str(est))
+print(subset(est, !grepl("recruitment_deviation|rdev", label))[, intersect(c("label","quantity","unit","estimate","se","at_bound","origin"), names(est))])
+opal_save(fit, "myfit.rds")

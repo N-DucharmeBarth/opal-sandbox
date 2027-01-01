@@ -1,0 +1,8 @@
+source("hdr.R")
+fo <- opal_read("opaka_fit.rds"); r <- opal_report(fo)
+str(r[c("spawning_output","removals","harvest_rate","catch","cap","largest_harvest_rate","removal_events")], max.level = 1, give.attr = FALSE, list.len = 6)
+print(r$objective_terms)
+print(names(fo)); print(names(fo$fit)); print(names(fo$fit$diagnostics))
+tr(print(head(fitted(fo)))); tr(print(head(residuals(fo)))); tr(print(coef(fo)[1:3])); tr(print(logLik(fo))); tr(print(AIC(fo)))
+print(grep("index|cpue|pred|expected|fitted", unlist(lapply(r, names)), value = TRUE))
+print(opal_compare(a = fo, b = fo, what = "objective"))

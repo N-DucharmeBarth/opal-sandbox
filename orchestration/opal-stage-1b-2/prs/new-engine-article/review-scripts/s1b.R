@@ -1,0 +1,11 @@
+library(opal)
+d <- readRDS("mydata.rds")
+dat <- opal_data(catch = d$catch, indices = d$indices, compositions = d$compositions)
+print(summary(dat))
+bio <- biology(natural_mortality = 0.3, growth = c(Linf = 80, k = 0.25, t0 = -0.5), growth_cv = 0.1,
+               maturity = c(length_50 = 45, length_95 = 57), length_weight = c(a = 1e-5, b = 3), steepness = 0.8)
+cfg <- opal_config(dat, biology = bio)
+print(cfg); print(summary(cfg))
+su <- opal_setup(cfg, engine = "event_walk"); print(su)
+obj <- opal_obj(su); print(obj)
+saveRDS(cfg, "mycfg.rds")

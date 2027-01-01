@@ -20,3 +20,5 @@
 **Base:** `301-parameter-names` (0464cfb6; it holds 441). Branch `tmp-profile-plot-components`. Look at #311 (tables and plots of the new engine) for its conventions; the function's name and arguments must fit there.
 
 **Done when:** terms by fleet sum to the components on the four bundled models; plots looked at, as pictures, for Opakapaka, io_yft (many fleets) and a model with one index, and sent as PNG in this folder; tests, mistakes on purpose, whole suite counted from the results, R CMD check; draft, notes, NEWS. First in at most 8 lines: the shape of the new table, the arguments, and what a profile grows by; then go on.
+
+**Added by the project lead, 2027-01-01:** an option to connect the points with a line, in the total view too (it has only points today). Orchestrator *(proposed)*: on by default, straight segments, broken where a value was not fitted.

@@ -410,3 +410,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): **DECISION (user): plot_opal_profile() gets lines by component, and by fishery within a component, like r4ss's PinerPlot**; small pull request after 441 and the names; brief `prs/profile-plot-components/brief.md`; worker of the names.
 * 2027-01-01 (UTC): user: grids are fine for now; **to note for later: combining structural and estimation uncertainty across models, possibly with unequal weights, from MCMC draws** (OPEN-ITEMS; no issue yet). All parts of 441 gone over; waiting for the word on the merge.
 * 2027-01-01 (UTC): **opal pull 441 merged by the user, #410 closed.** dev mirrored to the fork. Next: 445 (benchmarks), then 442 (merge dev, suite), import 301i; 446, 447 in any order.
+* 2027-01-01 (UTC): user: profile plots: option to connect the points with a line (with the worker).

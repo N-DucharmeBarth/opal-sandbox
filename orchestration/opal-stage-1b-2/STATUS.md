@@ -497,3 +497,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: #311 part 1 frozen for Gemini at fd8fcae3 (57,573 checks, 0 failures), prompt written, reviewer checks the fixes; part 2 and the recruitment trend are built.
 * 2027-01-01: #444 at a4efceec (init_from() with a shared q fixed); trial merge with #361 ebaf8259; waits for #361 in dev.
 * 2027-01-01: #311 part 1: check of the fixes good, two small points go on top with Gemini's.
+* 2027-01-01: usability fixes at 984f5dd0 with dev (56,819 checks); last check by the reviewer, then key `use` opens; import of compositions that are only in prepared form is in it.

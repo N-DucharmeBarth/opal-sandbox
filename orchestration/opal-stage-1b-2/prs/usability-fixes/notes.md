@@ -39,3 +39,43 @@ Branch `usability-fixes` (fork: `tmp-usability-fixes`), on `dev` 09672bb7 with 9
   of a grid's checkpoints), and the message of `opal_derived(fit, "outputs")` is tested in `test-outputs-v7-fits.R`.
 * **Time of the suite**, sum over files: 5,897 s before the last steps, 4,980 s after. Not a fair comparison: other runs used the machine during the
   first one. It shows no large cost.
+
+## After the user's second pass and the code review
+
+Commits d61ea71f, b8f7534f (merge of `301-import` d74459b3 and of the README that the fork's check had built), 15d2a3f9, 0999d0e9. All rulings of `triage.md`.
+
+* **Steps as asked:** the line in `print()` is for the new engine only, as the record of 0.2.0's fits stays as it was.
+* **Random effects that are no deviations:** `verb_random_prior` and `setup_random_density` *(proposed)*. The refusal is in `opal_setup()`, because the prior can be given
+  after the verb. Catchability, `B0` and the others with a default prior are allowed, with the message. Not under the legacy preset.
+* **Limit of iterations or evaluations:** found by the text of `nlminb()`, "limit reached". A profile whose fits stop there says so too.
+* **Finding 5:** a wrong `gradient_tolerance` is now an error before the fit, also with `check = FALSE`.
+* **Time in the message** of a fit only; that of a profile, a grid or several starts has none.
+* **Extended tests** of d61ea71f: the 19 files with such tests, 0 failures. **Articles** rendered with d61ea71f and `tmp-new-engine-article` 2c109aa7: `new-engine`,
+  `moving-to-new-engine`, `quickstart`, `phased-estimation`, `opakapaka-fit-review`, `assessment-tools`, all without an error. That branch and this one meet in the
+  help of `summary()` (`R/opal-object.R`): take the text of this branch.
+
+## Compositions in prepared form only (own commit e38500bc)
+
+* **Which models:** none of the four bundled ones; each list with a composition likelihood has `lf_obs_in` and, for `opal_baseline`, `wf_obs_in`. The bundled `wcpo_bet`
+  has raw tables, which `get_data()` prepares with them. The state needs a data list in which the field was left out.
+* **The way back:** the prepared counts are (p + c) / (1 + K c) x n, so p comes back to rounding. Empty bins stay empty. Fish outside the size range stay in
+  the end bins, where the engine has them, and the message names these fleets.
+* **Checked:** Opakapaka and `opal_baseline` without the field (and without all that follows from the rest): tables, sample sizes and the new engine's observations as
+  with it, to 1e-9. A small model with a size range, bins of its own, a cap and each of the three distributions: both engines have the objective of the full list.
+* **Stops** when only whole numbers of fish are left, a field is missing, the fields do not fit together, or the constant does not match. Where the model does not use the
+  compositions (`lf_switch` 0), a message says that they are left out.
+* New ids *(proposed)*: `legacy_compositions_restored`, `legacy_compositions_lost`.
+
+**Checks of 0999d0e9:** whole suite 222 files, 56,402 checks, 0 failures, 42 skipped; the library was the same as the head's code. `R CMD check` of e38500bc without vignettes and
+tests: 0 errors, 0 warnings, 2 known notes.
+
+**Error on spawning output (Copilot on pull 448), commit 32670706:** it names the columns of the biology of the initial state, no longer of all biologies. Test in
+`test-engine-walk.R` with two biologies that are given in different ways.
+
+## With `dev` ad188e19 (pulls 448 to 450), head 984f5dd0
+
+* **Conflict** only in the table of decisions of `dev/ENGINE-SPEC.md`: the rows of both stay.
+* **Whole suite** of 99e065fd: 224 files, 56,819 checks, 42 skipped, 1 error: `test-catchability-unit.R` (#302) integrates catchability out without a prior, which my new check
+  refused. #302 wants that (flat prior on the logarithm, later the default with random effects), so 984f5dd0 exempts catchability, with its own message and help. That file and four others
+  run again: 0 failures. The suite was not run again for this change.
+* **`R CMD check`** of 99e065fd: 0 errors, 0 warnings, 2 known notes. The extended tests and the articles were run on d61ea71f, before the review's fixes and this merge.

@@ -60,7 +60,7 @@ function draws it. Models of both engines can be in one `plot_cpue()` if both ha
 3. **Scale of `plot_cpue()`:** one for each index, which its seasons share. `scales =` sets another.
 4. **New: the mean length or weight over time,** observed against expected, with bars; quantiles as an option
    (`decisions.md` on the orchestrator's branch). Built as `plot_mean_size()` and the table `get_mean_size_fit()`
-   *(names proposed)*.
+  .
 
 Summed samples are weighted by their effective sample size, the weight that they have in the fit: `n` for the multinomial only (corrected after the review). Only samples with the same bins are summed;
 a fleet with two sets of bins has two panels.

@@ -57,7 +57,7 @@ default preset compares them with the numbers at age times selectivity (small mo
 
 ## Open
 
-* Names `plot_mean_size()` and `get_mean_size_fit()` *(proposed)*.
+* Names `plot_mean_size()` and `get_mean_size_fit()`: decided 2027-01-01, as they are.
 * The likelihood per fleet needs no change here: `distribution`, `n`, `theta` and `lambda` are read by record (test "each sample is
   judged by its own likelihood").
 * #312 can take `residual` of `get_mean_size_fit()` for the mean size part.
@@ -69,7 +69,7 @@ New head of `tmp-311-data-fit`: 4c7bb857, on `tmp-360-302` 44e78fd6 (merged with
 | Finding | Done |
 |---|---|
 | 1 | Sum weighted by the effective sample size, `1 / .opal_sampling_factor()` |
-| 2 | Column `flat` *(proposed)* in the tables. Left out of the sum, with a line that names fleets and numbers; crosses in `plot_mean_size()`, and `expected`, `sd`, `residual` NA there. On both engines |
+| 2 | Column `flat` in the tables. Left out of the sum, with a line that names fleets and numbers; crosses in `plot_mean_size()`, and `expected`, `sd`, `residual` NA there. On both engines |
 | 3 | Samples are added by the bins of the likelihood, drawn to the widest end bin |
 | 4 | Open points and a caption in `plot_cpue()`; `plot_composition()` names the fleets it leaves out, also in its error |
 | 5 | 95% bars in both plots, both engines. `lambda` is in the SD of an index and the multinomial, as `simulate()` draws them; 0 counts as 1; the Dirichlet kinds have no SD with another weight, no bar, and the caption says so. Sent to the session of #312 as the shared function |

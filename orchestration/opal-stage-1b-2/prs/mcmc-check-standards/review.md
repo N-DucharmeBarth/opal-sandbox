@@ -54,3 +54,74 @@ It is the value of a bound that the user gave, but also unfished spawning biomas
 ## Not checked
 
 `io_yft` (time, and how many iterations it needs for 400); a real posterior of a large model; models with seasons but for the worker's test; rendering of the vignette; the whole suite; `R CMD check`.
+
+# Check of a9cd67b6..ebfb6da6, its own five commits (2027-01-01)
+
+**Result: the check judges as it should; nothing blocking.** Two things should be fixed: the call that `opal_grid_draws()` gives does not always run (G1), and the case that matters most has no test (T2).
+
+## Findings
+
+**G1, should fix: the call in the error of `opal_grid_draws()` runs only if every member has draws, and cures only if all pass the new limits.** The call is `grid$models <- lapply(grid$models, opal_check, scope = "mcmc")`.
+
+| Grid, draws checked by an earlier version | The call | Afterwards |
+|---|---|---|
+| all good | runs | draws are given |
+| one of them passes only the former limits | runs; `opal_check()` says what failed, but not in which scenario | "Every grid member requires a current passing posterior check; 'b' has none." |
+| one member is NULL (its fit failed) | **stops: "Invalid or unsupported opal_obj schema."** | nothing was assigned, so the same error with the same call, in a circle |
+| one member was not sampled | **stops: "No posterior to check."** | the same circle |
+
+With a NULL or unsampled member `opal_grid_draws()` cannot work in any case, but the user is told so only if that member comes first.
+*Proposed:* look at all members first for a missing or failed check, as now, and only then for an old one. Then the call is given only where it can run. Where a member fails, "has none" could say that its check failed and that `grid$models$b` has the reason.
+Also: `grid$summary$mcmc_passes` stays TRUE for a member that fails after the call.
+
+**T2, should fix, tests only: a sample size that is not known could pass unnoticed.** With `.opal_chains_within()` changed so that an NA in bulk or tail is passed over, all of `test-mcmc-draws-chosen`, `test-mcmc-arguments` and `test-mcmc-check` pass.
+The test of B1 has 2 x 120 draws, so that run fails for the other sample sizes anyway. 4 x 500 draws, where only the tail of one parameter is not known, would show it. The code is right: that case fails (below).
+
+**Nits**
+* N3. Chains that stand at different values get "Sample again with longer chains" as the advice. The help says for the same case "the sampler could not move. Look at the starting values and the bounds", which is the better advice.
+* N4. "which passed with the same limits" is said also of draws that passed with others and would pass these: passed with 50, the new run asked for 55.
+* N5. `adapt_delta = NULL` beside one in `control` is an error ("is NULL as an argument"). NULL could mean not given.
+* N6, older: with `check_args = list(stop_on_failure = TRUE)` a failed check stops `opal_attach_mcmc()` with "results are retained", but nothing is returned, so the new draws are lost. From reading, the same holds for `opal_mcmc()`, where that is the whole run.
+
+## What was checked
+
+**No set of draws passes that failed before.** 1,408 made-up sets (22 kinds, 2 to 500 iterations, 1 to 4 chains), judged by both versions as a parameter and as a quantity, as a parameter also with loose limits (1.5 and 2): none newly passes, none newly fails.
+66 sets had an R-hat of NA and have Inf now; both fail.
+
+Through `opal_attach_mcmc()`, both engines, default limits:
+
+| Draws | |
+|---|---|
+| Two chains at 650 and 670; four, two at two | fail: "the chains stand at different values of 'B0'", beside the worst known R-hat and sample size |
+| One of four never moves; one of four stands at the mean | fail, R-hat 1.53 |
+| The tail size of one parameter not known, all else good (4 x 500) | fails, for that reason alone |
+
+**Which draws an object keeps,** both engines:
+
+| Earlier draws | New run | The object has |
+|---|---|---|
+| passed with loose limits | fails the default ones | the new; the earlier are in the history as "previous" |
+| passed loose ones, would pass the new ones too | fails | the earlier |
+| good | fails for its sample size, or has a divergence | the earlier |
+| good, checked by an earlier version | fails | the earlier |
+| passed | not checked | the earlier |
+
+Each time one warning says which, and where the others are.
+
+**Limits that reach the sampler,** real chains, both engines, seen in the last step size and the recorded depth:
+
+| | Step, new engine | Largest depth |
+|---|---|---|
+| nothing given, or `control = NULL` | 0.0156 | 10 |
+| both directly; both in `control`; one of each | 0.0088, the same each time | 12 |
+| `adapt_delta` twice, the same value | 0.0082 | 10 |
+| twice, different values; a misspelled name | an error that names it | |
+
+0.2.0's engine: the same pattern. Through `opal_grid_mcmc()` both forms reach every member (0.0147 and 10 without, 0.0075 and 12 with), and a conflict or a wrong name stops before anything is sampled.
+Draws of a call with `control = list(adapt_delta = 0.9)` are those of a9cd67b6 to the last bit, both engines.
+
+**Mistakes on purpose: 8, 7 noticed** (Inf taken for 1; values that are not finite; earlier draws always kept; an old check trusted; `adapt_delta` not passed on; a conflict passed over; an old grid taken). Not noticed: T2.
+
+**The rulings:** B1, B2, S1, S3, N1 and both parts of question 1 are done as ruled, S2 and S4 by reading. Usability finding 15: the closing advice is there, and the note on the capped sample size came once.
+
+Not checked: the merges, the whole suite, times on `opal_baseline`, the 70 s and 5 minutes in the draft, parallel chains with the new arguments.

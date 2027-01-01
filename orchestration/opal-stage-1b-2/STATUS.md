@@ -465,3 +465,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: profile plots ready: d8937e57 (last diff read by me), key `plots`, opens after 450.
 * 2027-01-01: MCMC check after Gemini: ebfb6da6, 56,079 checks, 0 failures, with the cure for adapt_delta; reviewer checks; key `mcmc`, after 450.
 * 2027-01-01: 442 at fa4c2822 (dev merged, 56,708 checks, 0 failures, memory 1.004 of the new baseline); CI runs.
+* 2027-01-01: MCMC check ebfb6da6: reviewer's check good (1,408 made-up sets of draws judged as before), small fixes with the worker.

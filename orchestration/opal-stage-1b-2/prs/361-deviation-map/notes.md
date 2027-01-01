@@ -135,3 +135,9 @@ All findings fixed as ruled, each with a test. 0d78cec3 (#441) is merged; one co
   priors; a lognormal prior with a weight is another density of the logarithm, which the draw respects.
 * B4: messages `setup_deviation_prior` and `mcmc_deviation_prior`.
 * simulate() and init_from() have a test file of their own, `test-deviation-draws-and-starts.R`, so that each stays under 60 s.
+
+Runs. Whole suite, `NOT_CRAN=true`, at 24ab6857: 219 files, two tests with the old rules failed (`opal-setup-catalogue`,
+`spec-300-likelihoods`). After it only tests changed, up to the head 3fd2de2e; the three files concerned pass there
+(`spec-300-likelihoods` at d01a4b39, unchanged since). With these the sum of `nb` is 55,333, no failure, 42 skipped. Extended
+tests: 8 files, no failure on the final tests. `R CMD check` without tests and vignettes: 2 notes, as before. Bundled models:
+to the last bit as at e12cd39d. 16 mistakes on purpose, all noticed.

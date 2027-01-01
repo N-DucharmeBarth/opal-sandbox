@@ -144,3 +144,14 @@ Merged without a conflict; contains 1aeef23e. The merge touches nothing of Copil
 * **Time of `opal_setup()`**, six fresh processes each, alternating with `dev`: Opakapaka median 0.160 s (`dev` 0.161), io_yft 1.65 s (`dev` 1.95); the ranges overlap. The one run of the memory job had shown the branch 14% and 23% slower; that was noise.
 * **Whole suite**, counted from the results: 56,708 checks in 222 files, 0 failures, 42 skipped. Extended tests of 16 files: 5,613 checks, 0 failures, 4 skipped (5,623 at 349fe0c7, run again to compare: one test in `test-values-v7.R` counts a check for each function that refuses the new engine, and `dev` made ten of them work). `R CMD check` without tests and vignettes: 2 notes as `dev`.
 * **Against `dev` 09672bb7:** inputs, names and messages of the 4 bundled models identical but for the new option and Opakapaka's row and message; objective, gradient and report of six models identical to the last bit (wcpo_bet is not among them: the script does not prepare its data; its inputs are identical).
+
+## Trial merge with #302 (opal pull 449, 1c0b6fcf): `tmp-360-302` in the fork, 44e78fd6
+
+Parents: 360-min-age fa4c2822 and 302-catchability-unit 1c0b6fcf. Whichever of 442 and 449 is merged second takes this resolution. Conflicts in 7 files:
+
+* `R/engine-inputs.R`: the options of #360, read with `set_to()` (#302's new name for `setting()` there).
+* `R/opal-config-summary.R`: both lists of settings; `length_grid_tails` and `catchability_unit` through `.opal_setting_of_preset()` (#302), which replaces `.opal_length_grid_tails_of_preset()`.
+* `R/opal-setup.R`, `R/opal-verbs.R`: `.opal_setup_message_old_fecundity()` and the recalculation of fecundity in `setting()` stay out (#435 calculates it at setup); #302's message on the start of catchability and its conversion come in.
+* `dev/CONFIG-SPEC.md`: the `setup_defaults` row of #435, the other rows of #302. `dev/ENGINE-SPEC.md` and `test-opal-setup-catalogue.R`: both sides, without `setup_fecundity_length_grid_tails`, which no longer exists.
+
+Roxygen changes nothing. 57 test files concerned: 16,043 checks, 0 failures, 13 skipped (extended tests are off). Not run: the whole suite, the extended tests, `R CMD check`. Both together on a yellowfin model with a default fecundity, `min_age` 0.25 and 0: setup runs, the change to `"uncentred"` and back restores the parameters, and with 0.25 the objectives in both units are those of #302 alone to 12 digits.

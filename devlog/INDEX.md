@@ -17,6 +17,7 @@ Read `README.md` for the protocol.
 - 2026-12-31 · nico · [The CV of length is held constant outside the reference ages](nico/2026-12-31-cv-of-length-held.md) · growth, new-engine, mcmc · #360, #435, #303, #301, #406, #410, #411, PR #439
 - 2026-12-31 · nico · [The prior on catchability keeps SD 5; standard errors of reported quantities are merged](nico/2026-12-31-catchability-prior-sd-5.md) · catchability, priors, random-effects · #302, #303, #301, #411, PR #439, PR #440
 - 2026-12-31 · nico · [The bias adjustment follows a weight on the recruitment deviations](nico/2026-12-31-bias-adjustment-follows-weight.md) · recruitment, bias-adjustment, planning · #361, #303, #304, #301, PR #437, PR #438
+- 2026-12-31 · nico · [With random effects opal averages over uncentred catchability](nico/2026-12-31-average-over-uncentred-catchability.md) · catchability, random-effects, laplace, mcmc · #302, #306, #361
 - 2026-12-30 · nico · [opal_tune_sigma_r() is merged](nico/2026-12-30-tune-sigma-r-merged.md) · recruitment, bias-adjustment · #377, #361, #373, PR #434
 - 2026-12-30 · nico · [opal_tune_sigma_r(), six choices decided; Gemini's findings being fixed](nico/2026-12-30-tune-sigma-r-choices.md) · sigma-r, bias-adjustment, stock-synthesis · #377, #304
 - 2026-12-30 · nico · [The new tables are called get_recruitment() and get_selectivity()](nico/2026-12-30-table-names-311.md) · new-engine, outputs · #311, #309, #433

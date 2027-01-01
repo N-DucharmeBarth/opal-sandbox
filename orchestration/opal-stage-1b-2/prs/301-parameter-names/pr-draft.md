@@ -42,7 +42,7 @@ Go under `# opal 0.2.9002 (development version)`:
 * `opal_profile()` has the arguments `name` (of the stored result) and `names`. A mix-up ends in an error, not in a wrong profile.
 * An internal name with `element` left out means the first element, as on 0.2.0's engine.
 * With readable names the list of `opal_phases()` has the class `opal_phases` for its print, so it is not `identical()` to a plain list. An object stores the plain one.
-* One estimate named twice with different numbers is an error; a label does not override its parameter. The error of `opal_phases()` gives the calls for the configuration that do this.
+* One estimate named twice with different numbers is an error; a label does not override its parameter. The help of `opal_phases()` has an example that does it in the configuration.
 
 No vignette changes: those that use these functions run on the engine of 0.2.0.
 
@@ -59,7 +59,7 @@ The whole suite with `NOT_CRAN=true` and this version installed: 216 files, 55,3
 
 New: `test-parameter-names.R` (about 15 s): the table by hand, against the conversions and against the help page; the elements of a model against `opal_estimates()`, on both engines; profiles, phases and starts by either name against each other; wrong names, names given twice, random effects, points of a profile.
 
-Older tests that call `opal_phases()` or `opal_jitter()` on the new engine by internal name now give `names = "internal"` or the readable name. Their expectations stay, but for one, which now asks for the error of a former name (`rdev_y`) to give the readable one. All 35 mistakes made on purpose are noticed, two only after additions to the tests.
+Older tests that call `opal_phases()` or `opal_jitter()` on the new engine by internal name now give `names = "internal"` or the readable name. Their expectations stay, but for one, which now asks for the error of a former name (`rdev_y`) to give the readable one. All 45 mistakes made on purpose are noticed, two only after additions to the tests.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

@@ -73,3 +73,22 @@ f45de1b1 (`301-profiles-grid-mcmc`) is merged, without conflicts.
 **Checks on 93e6e44e** (frozen for Gemini): whole suite with opal installed, one process per file, 216 files, 55,342 passed, 0 failed, 42 skipped;
 the chains in processes of their own ran. Extended `test-names-models-v7.R` 59 passed, 0 skipped. `R CMD check` (no manual, vignettes or tests;
 all examples) 0 errors, 0 warnings, the 2 known notes. The engine's signature is that of 8f3582cd.
+
+## Gemini's review of 93e6e44e (2027-01-01)
+
+`301-profiles-grid-mcmc` 0d78cec3 is merged; one conflict, in the table of messages of `dev/CONFIG-SPEC.md`.
+
+| Finding | Done |
+|---|---|
+| 1 | `print()` uses the readable names only while the list has the vectors and lengths it was made with; else it prints the plain list |
+| 2 | No generated calls: words in the error, and a last example in the help of `opal_phases()` that a test takes from the page and runs |
+| 3 | The values of the components go by place |
+| 4, 5 | A fixed element beside random ones is fixed, in all three functions; what `opal_jitter()` proposes leaves random effects out, and the other form of names is not proposed where it is refused too |
+| 6 | One way for both kinds of names on the new engine (`.opal_phases_named()`); internal names get the same errors. 0.2.0's engine keeps its code |
+| 7 | The widths are half-widths at half height of each normal curve; "length or age" for slots with one name; 95% and 5% for a shape of 1; no internal name on the new engine for what only a later form has (`selectivity_at_age`). A test compares the words with the curves |
+| 8, 9 | The range has estimates only, also with a version before the name; "held" where one element of several is |
+| 10 | Every key against `opal_estimates()` in a model with half years, slots, fleets, initial ages; the scale of every slot |
+| 11 | Small letters; the help says how `label` counts where an element has no name |
+| Question 2 | One sentence in the help of `opal_phases()` |
+
+10 more mistakes on purpose, all noticed at first. `test-rdev-est.R` and `test-profile-points-v7.R` ask for the text with a small letter now.

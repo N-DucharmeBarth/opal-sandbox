@@ -13,3 +13,5 @@ The code is right. The advice is not: on Opakapaka switching the compression off
 | one chain, `laplace = TRUE`, 150 iterations (one pair, side by side) | 4,317 s, 0.7 GB | 3,503 s, 3.2 GB |
 
 To ask: keep the setting, for long chains, with these numbers in the help; or leave it out (worker's view). The clearer message of today's engine comes in either case.
+
+**User, 2026-12-31 (Hawaii), with these timings: keep the setting as an option.** Next: whole suite and check of 7cde8563, then a pull request after 441, without Gemini (small).

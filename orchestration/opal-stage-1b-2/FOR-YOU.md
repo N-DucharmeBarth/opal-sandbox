@@ -12,4 +12,4 @@ None ready yet.
 
 ## 3. Decisions
 
-Being collected.
+1. **Mean size over time** (pictures sent): is it what you meant? Names proposed: `plot_mean_size()` and the table `get_mean_size_fit()`.

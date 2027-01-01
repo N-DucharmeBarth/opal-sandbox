@@ -468,3 +468,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: MCMC check ebfb6da6: reviewer's check good (1,408 made-up sets of draws judged as before), small fixes with the worker.
 * 2027-01-01: usability fixes built: c109e983, 56,184 checks; in review by two (code; the same user again). Likelihood per fleet started on top.
 * 2027-01-01: usability fixes, second pass of the same user: all findings gone or better, four small ones with the worker.
+* 2027-01-01: #311 part 1 built: `tmp-311-data-fit` 1f7fc37d (56,954 checks); review started; Gemini after its fixes. Part 2 begins.

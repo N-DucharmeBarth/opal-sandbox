@@ -429,3 +429,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): **445 green on 803263a8 (55,093 checks), 447 green on 0464cfb6**; 446 (d3b08846) has only test-coverage left.
 * 2027-01-01 (UTC): **446 green on d3b08846 (55,203 checks).** Morning message: merge 447, 445, 446 (close #411); open 301i, 302, 301u; Gemini: MCMC check, profile plots, #444. Then: 442 (merge dev, suite), 361.
 * 2027-01-01: **opal pulls 447, 445, 446 merged by the user, #411 closed** (dev 09672bb7). Opened: **448** (import, 1d217a07), **449** (#302, 1c0b6fcf), **450** (follow-ups, 91d7a850). 442: its worker merges dev now. Gemini on #444 in and triaged; the MCMC check and the profile plots are with the user.
+* 2027-01-01: Gemini on the profile plots in and triaged; with the worker.

@@ -37,7 +37,7 @@ that half out where q has a prior, or also give the call that removes the bounds
 * **Priors** count (SD 5: 1919.3 against 1926.8). `random = TRUE` with `"no"` is integrated too, as the help says.
 * **Phases.** Four orders of B0, q and deviations: the same fit as without phases to 1e-6. Bounds of the user on q make no difference in them, as said.
 * **`laplace = TRUE`** (`metric = "unit"`): runs, samples B0 only, and q is no column. 60 draws in each chain: no check of the posterior.
-* **Outputs.** `opal_estimates()` and `opal_catchability()` give q; `opal_compare()` says that the objective is not comparable; `opal_profile()` over q stops with advice that works, over B0 runs; `opal_jitter()` has B0 only;
+* **Outputs.** `opal_estimates()` and `opal_catchability()` give q; `opal_compare()` says that the objective is not comparable; `opal_profile()` over q stops and names `"no"`, over B0 it runs; `opal_jitter()` has B0 only;
   `init_from()` goes both ways, also into the centred unit; save and read give the same estimates; a grid of `"auto"` and `"no"` runs; `simulate()` keeps q, with a prior too. `opal_data_weights()` refuses fits with random effects, as before.
 * **Stored before.** An object and a configuration saved by a build of 1c0b6fcf (uncentred, random recruitment): the same objective and estimates, set up again without averaging. One of format 2 that is changed to `"uncentred"` averages, one of format 3
   without the setting does not. A user can hardly guess that, but the message of setup tells in the first case. Format 3 was in no release, so it concerns few.

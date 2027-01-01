@@ -150,3 +150,7 @@ to the last bit as at e12cd39d. 16 mistakes on purpose, all noticed.
 * Under the default preset a prior beside a weight above 0 is refused by the import's `setup_prior_random` alone.
 * Phases: where those of the object are not those of its configuration, the object's count, as before.
 * A list for one model year, and the warning on weight 0 for a fixed deviation: fixed.
+
+Runs, all at the head 6ca2df7c with the merges: whole suite, `NOT_CRAN=true`, 221 files, 55,875 checks (sum of `nb`), no failure,
+42 skipped. Extended tests, all 15 files that have some: no failure. `R CMD check` without tests and vignettes: 2 notes, as before.
+Bundled models: to the last bit as at e12cd39d. 5 more mistakes on purpose, all noticed.

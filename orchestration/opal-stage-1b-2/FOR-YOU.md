@@ -16,4 +16,4 @@ None now. Merges of 451, 442, 452, 453, 454 follow when their checks are read.
 
 Answered on 2027-01-01: fast residuals as the default with random effects; 95% bars in `plot_cpue()`, with the extra SD told apart; recruitment trend plot with both panels; `plot_mean_size()` and `get_mean_size_fit()`.
 
-1. **MSY on the new engine (#312), three choices:** (a) the mix of fleets: that of the last model year by default, weights still possible (recommended), or weights always given by the user, as today; (b) scope: everything that the engine runs, with two sexes and seasons (recommended; blue shark needs it), or one sex as today; (c) biology where it changes over time: last model year, `year =` chooses, as today (recommended).
+1. **MSY on the new engine (#312)**, decided: average over years that the user gives, default the last year. Left: do the years also apply to selectivity and biology that change over time (recommended), or only to the mix of fleets; and the scope: everything that the engine runs, with two sexes and seasons (recommended; blue shark needs it), or one sex as today.

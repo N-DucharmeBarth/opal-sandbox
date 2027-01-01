@@ -30,3 +30,9 @@ Same columns as its tables where the content is the same, with one exception: `y
 
 * A plot of the trend in the deviations (not decided): `opal_derived(x, "osa")$random_effects` has the drawn ones, but the test works better on the estimates (`study/trend.R`).
 * `simulate()`, mean size, `opal_msy()` and the rest of #312 are not here.
+
+## Checked at the end
+
+* Head 494a7946. Merges without conflict with `origin/dev` and `tmp-444-average-catchability` (a4efceec); with the latter `test-osa-v7.R` (132 checks), its own tests and the gate's pass.
+* `test-mcmc-processes-v7.R` with the version installed: one failure in one of 14 runs, while the test folder was being edited; its text was not kept. Nine runs under heavy load passed.
+* The exact residuals of all of Opakapaka were never run to the end: that run was stopped after 2.6 hours on the overloaded machine. One fleet, 101 residuals, took 500 s, so about 1.8 h for all; 45 composition bins alone, on a free core, took 2.8 s each.

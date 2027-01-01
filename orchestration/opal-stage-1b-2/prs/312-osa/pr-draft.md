@@ -42,7 +42,9 @@
 | catchability grows 6% a year | **14 / 65** | 5 / 6 | 100 |
 
 * **The draw:** mean and SD of an averaged catchability are those worked out by hand; the index SDNR of Opakapaka over 140 draws is 0.335, with 15,000 draws weighted by the model 0.32.
-SUITE
+* **Summary:** the mean of the residuals with the limit that chance allows, for an index also of its last 20 years. In simulations with catchability that grows by 2% a year over 40 years, the mean of the exact residuals of the last 20 years showed it in all of 51 data sets, the SDNR in 55%, the mean of the fast ones in 24%.
+* Whole suite at 3149516a: 217 files, 55,586 checks, 0 failures; `test-mcmc-processes-v7.R` needs this version installed and then passes its 48 checks. One of 14 runs of it had one failure that could not be reproduced. The 12 files that the later commits touch were run again. `R CMD check` (without the tests) on the final code: 2 NOTEs, neither about this code.
+* Mistakes on purpose: 14 in the exact part, the reviewer's 12, 7 in the fast one. Nine were not noticed at first. Eight have a test now; the ninth, a wrong scale for the sampler, changes its speed and not the result.
 
 ## Not in this pull request
 

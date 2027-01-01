@@ -1,12 +1,14 @@
+**Decided on 2027-01-01: A is the default, the exact ones are the recommended last step** (`decisions.md`). A is built with SparseNUTS.
+
 # Residuals with random effects: faster ways (for a decision of the project lead)
 
-Nothing here is built into opal. Scripts: `study/`. Times on one core of a shared machine (up to twice as fast when it is free).
+B, C and D by every k-th sample are not built. Scripts: `study/`. Times on one core of a shared machine (up to twice as fast when it is free).
 
 | | Opakapaka | IO yellowfin | WCPO bigeye | Right for | Weakness |
 |---|---|---|---|---|---|
 | Random effects, residuals | 75; 1,284 | 256; 24,831 | 268; 12,164 | | |
-| **Exact one-step-ahead (built)** | 1 to 1.5 h | 1 to 3 weeks, estimated | 1 to 3 weeks, estimated | true model: standard normal, independent (Laplace error) | time |
-| **A. One draw of the random effects given all data, then the fixed-effect residuals** | 10 s | 2 min | 5 to 10 min, estimated; see below | true model: standard normal, independent | the draw has seen the data: blind to slow misfit that recruitment can take up; changes with the draw |
+| **Exact one-step-ahead (built)** | 1 to 2 h, from parts | weeks (the 176 index values alone about 2 days) | weeks (the 268 index values alone about 2 weeks) | true model: standard normal, independent (Laplace error) | time |
+| **A. One draw of the random effects given all data, then the fixed-effect residuals** | 10 s | 2 min | 22 min, measured on a loaded machine | true model: standard normal, independent | the draw has seen the data: blind to slow misfit that recruitment can take up; changes with the draw |
 | B. Exact, Hessian kept between evaluations | 20 to 30 min, estimated | days, estimated | days, estimated | as exact | opal's own inner optimisation in place of TMB's |
 | C. Exact on several cores | 2.6 times faster on 3, same numbers | the same factor | the same factor | as exact | 1.5 to 2 GB per process |
 | D. Exact for a part (fleet, years, every k-th sample) | in proportion | 1% of the bins: hours | the same | as exact, for the part | says nothing of the rest |
@@ -36,7 +38,7 @@ The derivation takes the fixed effects as known; here, as in the exact method, t
 
 With 100 sets a share is uncertain by up to 5, with 200 by 1.5 near 5%.
 
-**The draw itself.** A draw from the Laplace approximation alone is not good enough: on Opakapaka the index SDNR is 0.47 (mean of 60 draws), with draws weighted by the model 0.32. A short MCMC of the random effects alone, the fixed effects held, gives 0.34 (SD between draws 0.06). It takes 0.015 s an iteration on Opakapaka and 0.13 s on IO yellowfin, and draws are independent after about 4 iterations. On WCPO bigeye (0.56 s) 126 iterations were not enough: the chain was still moving and accepted a third. It needs its step length adapted and a check.
+**The draw itself.** A draw from the Laplace approximation alone is not good enough: on Opakapaka the index SDNR is 0.47 (mean of 60 draws), with draws weighted by the model 0.32. A short MCMC of the random effects alone, the fixed effects held, gives 0.34 (SD between draws 0.06). It takes 0.015 s an iteration on Opakapaka and 0.13 s on IO yellowfin, and draws are independent after about 4 iterations. On WCPO bigeye (0.56 s) 126 iterations were not enough: the chain was still moving and accepted a third. SparseNUTS, which adapts its steps, settles there with two chains of 150 steps (R-hat 1.07, at least 100 effective draws).
 
 **How much it changes with the draw** (SD between draws of the SDNR): index 0.06 on Opakapaka, 0.05 on IO yellowfin; compositions 0.01 and 0.002.
 

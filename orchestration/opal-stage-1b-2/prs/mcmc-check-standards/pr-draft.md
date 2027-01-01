@@ -14,7 +14,10 @@ Largest R-hat: 1.004 ('recruitment_deviation[2004]'), limit 1.01
 Divergences: 0; iterations at the largest tree depth: 0
 ```
 
-No value of spawning biomass or depletion is shown by the check, its warning or its print. That is a decision of the project lead, added to `dev/DESIGN.md`: models are judged on their statistical performance first.
+* **Earlier draws stay in place of a failed run only if they pass its limits too.** Before, a short run that had passed loose limits kept out every later run that failed the default ones, also a better one, and nothing said so. When a run fails or is not checked, a warning now says which draws the object has, and that the others are in `mcmc_history`.
+* A parameter that never moves is named as "the same in every draw", in place of "R-hat up to NA".
+
+No value of spawning biomass or depletion is shown by the check, its warning or its print. That is a decision of the project lead, added to `dev/DESIGN.md`: models are judged on their statistical performance first. The value of a parameter at its bound is still shown, also when that is B0: it is a diagnostic of the estimate.
 
 ### Rules for the quantities *(proposed)*
 
@@ -30,7 +33,8 @@ No value of spawning biomass or depletion is shown by the check, its warning or 
 
 ## What could go wrong
 
-* A failed run does not replace draws that passed. So a second, shorter run that passed with 100 is now kept in `mcmc_history` and not used.
+* After a failed run an object can have the new draws where it kept the earlier ones before: when these passed only with looser limits, such as the former 100. They are in `mcmc_history`, and the warning says so.
+* To find out, draws whose stored check has no quantities, or other tolerances, are checked again after a failed run. That takes as long as a check.
 * `opal_grid_mcmc()` uses the new limit too. `opal_grid_draws()` takes only members whose check passed. Give `check_args` while you explore.
 * A check that is stored keeps the limits it was made with, and its print shows them. It is not made again when the object is read.
 * The check takes longer, because of the R-hat of many series. With 4,000 draws: IO yellowfin (771 series) 92 s, before 87; Opakapaka (228 series) 20 s, before 18. The values come from the evaluation of the draws that the check makes anyway.
@@ -42,6 +46,7 @@ The bundled `assessment_example.rds` passes with the new limits: its smallest ef
 Go under `# opal 0.2.9002 (development version)`:
 
 > - `opal_check(scope = "mcmc")` asks for an effective sample size of 400 by default, before 100, and judges R-hat and effective sample size also for spawning biomass and both depletions. A run that passed before can fail now; `min_ess = 100` is still possible while you explore a model. `summary()` of a sampled model shows the smallest effective sample size, the largest R-hat and the divergences.
+> - After a run of `opal_mcmc()` that fails its check or is not checked, earlier draws that passed theirs stay in the object only if they also pass the limits of the new run, and a warning says which draws the object has.
 
 ## Checklist
 
@@ -52,7 +57,14 @@ Go under `# opal 0.2.9002 (development version)`:
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true`: 216 files, 55,274 expectations passed, none failed, 42 skipped. New: `test-mcmc-check.R` (48 s). It compares the table with R-hat and effective sample sizes worked out from the model's report of every draw, on 0.2.0's engine, and the new engine with that. Two tests changed: one with 150 iterations gives the limit of 100 itself, and one compares the diagnosis of a draw without the new element `pass`. 18 mistakes made on purpose are all noticed, three of them after additions to the tests.
+The whole suite with `NOT_CRAN=true`: 217 files, 55,309 expectations passed, 42 skipped, and 2 failed, which expected the text "1 iterations". They are corrected, and their file was run again: none failed.
+
+New:
+
+* `test-mcmc-check.R` (58 s) compares the table with R-hat and effective sample sizes worked out from the model's report of every draw on 0.2.0's engine, and the new engine with that. It also has the limits, what is left out, and `summary()`.
+* `test-mcmc-draws-chosen.R` (16 s): which draws an object has after a failed or unchecked run, and the warning.
+
+Changed: a test with 150 iterations gives the limit of 100 itself, two expect the new warning, one expects "1 iteration", and one compares the diagnosis of a draw without the new element `pass`. 29 mistakes made on purpose are all noticed, four of them after additions to the tests. A reviewer made 16 more; the one that was not noticed has a test now.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

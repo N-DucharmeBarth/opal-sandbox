@@ -102,3 +102,63 @@ Noticed: the first value not given to the others; the first by row instead of by
 ## Not checked
 
 The whole suite, `R CMD check`; a large model with random effects (Opakapaka: two years only, for the time); weight compositions, several sexes and quarterly models with random effects; residuals against 0.2.0 by myself (the tests of the branch do it, 1e-8 and 1e-4); the merge with #444; `alternatives.md` and the fast residuals, which come later.
+
+# Second part: 494a7946 (`tmp-312-draw`), the fast residuals, 2027-01-02
+
+**Verdict: the draw is right and the residuals are standard normal when the model is true. No wrong number for a usual model. Two should-fix.**
+
+## Should fix
+
+**1. A random effect without a prior gets fast residuals that mean nothing.** B0 as a random effect, no prior, index only.
+`method = "one_step"` refuses it (`osa_no_prior`), as ruled. The default does not: `.opal_osa_v7()` sets `inputs$random <- character()` after the draw and only then calls `.opal_osa_check_priors(inputs)`, which finds nothing random.
+What the user gets: five residuals between -0.9 and 0.9 and no sign of trouble. The drawn `log_B0` is 216, 267 and 325 for three seeds (B0 of 1e94 and more). The chains were called settled in 3 of 4 tries (R-hat 1.01, 74 effective draws): a check of two chains cannot see that a distribution has no end.
+Fix: call the check before the draw. Averaged catchability stays allowed, as its distribution given all data is proper.
+
+**2. The call for the last step fails for a survey with gaps.** The message prints `years = 2001:2010`. With an index in 2001, 2004, 2007 and 2010 and no compositions the copied call stops: "`years` must be among those with indices or compositions ... Not '2002', '2003', ...". Every survey that is not annual meets this unless compositions fill the years.
+Fix: print the years that exist, or let `years` ignore years inside the range of the data. I would do the second: `years = 2004:2023` is what people type. The same line is in 127902e2.
+
+## Small
+
+3. Shared deviations: `random_effects` lists each copy, and `standard` divides by `sigma_r`. On this base the density counts a deviation that two steps share twice, so its SD is `sigma_r / sqrt(2)`. Use `deviation_terms` when #361 is in.
+4. With `years = 1990:1995` the columns `mean_late` are those of 1990 to 1995. The help says "its last 20 years"; "the last 20 of the years calculated" is what it is.
+5. Extreme outliers are blank and so not in the mean either. The help says it for the SDNR only.
+6. `method = "exact"` gives R's own message on `arg`. The help calls these residuals "exact", so people will type it.
+
+## Checked and right
+
+**The draw against integration on a grid** (two free deviations, 45 x 45 or 61 x 61; my own likelihoods). Mean and SD of 3,000 draws of two chains:
+
+| Model | Chains | Grid |
+|---|---|---|
+| multinomial | -0.632 (0.284), 0.042 (0.204) | -0.631 (0.285), 0.034 (0.211) |
+| Dirichlet-multinomial, sigma_R 1.2 | -1.967 (0.748), -0.314 (0.454) | -1.953 (0.732), -0.315 (0.465) |
+| averaged catchability, deviations | -0.265 (0.239), 0.093 (0.214) | -0.266 (0.241), 0.096 (0.210) |
+| the same, log q | -6.967 (0.092) | -6.966 (0.092) |
+| ramp, b = 0.3 | 0.333 (0.185), -0.359 (0.253) | 0.337 (0.182), -0.359 (0.250) |
+| fitted with `sigma_r` estimated (0.204) | -0.089 (0.145), 0.412 (0.137) | -0.092 (0.149), 0.414 (0.136) |
+| lambda 0.25 recruitment, 0.5 index and samples | 0.505 (0.348), -1.195 (0.674) | 0.505 (0.340), -1.193 (0.677) |
+| weight 0 on recruitment | 1.373 (0.134), -0.486 (0.438) | 1.373 (0.138), -0.490 (0.444) |
+| two steps share one | -0.251 (0.253), 0.252 (0.158) | -0.252 (0.256), 0.249 (0.156) |
+
+**Standard normal on data from the true model** (five random deviations, one index, two fleets with 40 fish, fixed effects at the truth):
+
+| | Data sets | Index | Compositions | Deviations |
+|---|---|---|---|---|
+| catchability fixed | 380 | 0.02, SD 1.03 (KS p 0.17) | 0.01, 1.00 (0.11) | -0.02, 0.99 (0.34) |
+| catchability averaged | 200 | 0.01, SD 0.95 (0.31) | 0.02, 1.00 (0.29) | -0.03, 1.01 (0.74) |
+
+Neighbouring index residuals are not correlated (0.03, 0.00).
+
+**Seeds.** The same seed gives the same draw and residuals; the caller's random numbers and the settings of TMB are as before; `seed = NULL` gives another draw each time and is repeatable after `set.seed()`. A choice of types, fleets or years has the same draw and the same numbers.
+
+**Not settled.** The longer run and the error work (tests, and three mistakes on purpose).
+
+**Summary.** `mean_limit` is right for independent residuals. With one value the SDNR is NA and the limit is given; without any all are NA. Opakapaka, five seeds: index SDNR 0.35 to 0.39, second index (7 values) 0.14 to 0.48. So the help is right to ask for two or three seeds, above all for short series.
+
+**Kind of residual.** Kept by save and read, by `opal_update(control = )`, and in both plots and the normal plot; fast and exact ones stay side by side under two names; a refit drops both. A model without random effects says "exact conditional CDF" whatever `method` is.
+
+**The findings on the exact part (05aedcf7).** Time: expected 87, 14, 13 and 91 s, taken 78, 16, 12 and 89 s (it was 2.6 for 75); Opakapaka, 16 residuals of 1990: 275 for 333 s on a busy machine, 78 s of them to find out. The reason of a first value of q and the help on `predicted` are there. My four mistakes are noticed now. Opakapaka's fast residuals took 11 s.
+
+**Mistakes on purpose**: 13, 12 noticed by `test-osa-v7.R`. Not noticed: taking the first step of the chain, in the warm-up, for the draw.
+
+**Not checked.** Chains on IO yellowfin and WCPO bigeye; the whole suite; a distribution with two separate peaks, which two chains can both miss.

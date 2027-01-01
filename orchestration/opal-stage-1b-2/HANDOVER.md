@@ -111,6 +111,6 @@ Conflicts: 449 with 442 (7 files; the #360 worker makes the merge once, `tmp-360
 
 ## 7. Branches on the fork
 
-**Keep:** those of section 3; `tmp-298-spec-tests` until stage 6; `tmp-340-reference-results` until just before #309. **Can go** (the lead deletes): branches of merged pull requests, and `tmp-301-benchmarks-runs`, `tmp-301-laplace`, `tmp-301-memory`, `tmp-301-c1-base`, `tmp-newest-packages*`, `tmp-427-windows`, `tmp-360-rss`.
+**Keep:** those of section 3; `tmp-298-spec-tests` until stage 6; `tmp-340-reference-results` until just before #309. **Can go** (the lead deletes): branches of merged pull requests, and `tmp-301-benchmarks-runs`, `tmp-301-laplace`, `tmp-301-memory`, `tmp-301-c1-base`, `tmp-newest-packages*`, `tmp-427-windows`, `tmp-360-rss`, `tmp-benchmark-heap-step`.
 
 The first session's handover of 2026-12-25 with details on #299 and #300 is in this file's history (before 2027-01-01) and in `../opal-stage-1b/`.

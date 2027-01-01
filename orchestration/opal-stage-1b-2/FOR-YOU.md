@@ -4,7 +4,8 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 
 ## 1. Commands
 
-None now. 442 follows when its last four checks are read, then 452, 453, 454, one after the other.
+* Your yes or no: the peak-memory check of pull requests measures with different small amounts of memory held (`benchmark-heap-step`, key `heap` in `open-pr.sh`). Equivalent code then fails in 1.3% instead of 11% of comparisons; a rise of 25 MB is caught in 67 instead of 60%, one of 15 MB in 24 instead of 35%.
+* 442 follows when its last four checks are read, then 452, 453, 454, one after the other.
 
 ## 2. Gemini reviews to start
 

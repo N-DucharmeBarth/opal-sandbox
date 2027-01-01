@@ -117,3 +117,38 @@ new test files:
 
 **Not checked:** the branch on #302 (`tmp-311-on-302`) and averaged catchability; `opal_baseline` against 0.2.0's engine; a full run of the test
 suite; R CMD check; a model by sex beyond the worker's own test.
+
+# Check of the fixes (fd8fcae3)
+
+**All six findings and the nits tried are fixed. Two new points should be fixed, both small.**
+
+**A. 0.2.0's engine: a sample that is both without catch and of weight 0 is drawn with the flat line as a prediction.**
+`.opal_compositions_without_catch()` leaves out fleets of weight 0, so `.opal_plot_samples_old()` has `flat = FALSE` for them; the new engine
+has `TRUE`. `io_yft` with `weights(cfg, "length_composition", target = "fleet_12", lambda = 0)`: 29 flat samples in `plot_mean_size()` on
+the new engine, none on the old one. Only the plot of weight-0 data is wrong.
+
+**B. `plot_cpue()`: with an extra SD the open points of weight 0 cannot be seen.** The thick bar is drawn over the point and hides the ring, while
+the caption speaks of open points:
+
+```r
+cfg <- s301_quiet(parameter_values(s301_config(estimate = "B0"), "index_extra_sd", init = 0.3))
+plot_cpue(s301_object(s301_quiet(weights(cfg, "index", lambda = 0))))
+```
+
+Draw the bars first and the points on them, the open ones filled white.
+
+**Nits:** `plot_composition(by = "sample")` shows the flat samples with a flat line and no word in the caption (`io_yft`, `fishery = 10, years =
+32:33`). With `show = "quantiles"` the crosses do have a bar, which the help denies.
+
+**Checked**
+* Weights of the sum, by hand for the three likelihoods: observed and expected equal to rounding. Dirichlet-multinomial, theta 5: n 1000 and 40
+  count 5.97 and 5.33.
+* SD with `lambda`, against `simulate()` (400 draws of 5 samples): multinomial at 0.25 and 3, SD of the residual of a mean 0.98 and 1.01,
+  95% and 94% inside. Dirichlet kinds at 0.5: `NA`, no bar, and the caption says why. Index at 0.25: twice the SD.
+* Bars: 95% in both plots; thick from the data, thin with the extra SD.
+* Left out and said: weight 0 and flat samples by fleet with their number, also in the error when nothing is left. Same bins in the
+  likelihood: one panel.
+* Both engines on `io_yft` with weights of 0, 0.5 and 1: sums and indices equal, mean sizes too but for A.
+* The nine errors that went unnoticed are all noticed now. The three test files pass (405 checks).
+
+Not checked: the merge with #302 beyond the call that now has its fourth argument; the whole suite.

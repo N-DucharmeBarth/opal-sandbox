@@ -18,6 +18,7 @@ Divergences: 0; iterations at the largest tree depth: 0
 * **A failed check gives every reason and what to do next,** by what failed: longer chains, a higher `adapt_delta` for divergences, a larger `max_treedepth`. `?opal_check` has a part on it. Chains that do not move, chains that stand at different values, and too few iterations each have their own reason.
 * **`opal_grid_draws()` stops for a grid whose draws an earlier version checked,** since that check had the old limit and no quantities. The error has the line that checks them again. It is not done inside the function, because it takes long and the function does not return the grid: for four Opakapaka models with 2,000 draws each about 70 s on the new engine and 5 minutes on 0.2.0's, at every call.
 
+* **With `stop_on_failure = TRUE` the draws are not lost.** The error of a failed check has the object with the new draws, and says how to get it: `rlang::last_error()$object`, or `e$object` in a `tryCatch()`. Before, hours of sampling were gone.
 * **`opal_mcmc(adapt_delta = 0.95)` has an effect now.** SparseNUTS takes `adapt_delta` and `max_treedepth` in `control` only, and drops any argument that it does not have without a message. So these two, given directly, did nothing, and the chains ran with Stan's default of 0.8. They are passed on now. If both forms are given with different values, that is an error.
 * **A setting that would have no effect is an error that names it,** on both engines: an argument that the sampler does not have, an element of `control` that it does not read, and `warmup` alone (the argument is `num_warmup`). A sampler of the user still gets everything.
 
@@ -64,7 +65,7 @@ Go under `# opal 0.2.9002 (development version)`:
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true`: 222 files, 56,079 expectations passed, none failed, 42 skipped.
+The whole suite with `NOT_CRAN=true`: 222 files, 56,079 expectations passed, none failed, 42 skipped. After the last points of the review the 15 files concerned were run again, none failed.
 
 New:
 
@@ -72,7 +73,7 @@ New:
 * `test-mcmc-draws-chosen.R` (26 s): which draws an object has after a failed or unchecked run, the reasons of a failed check, and what it says to do next.
 * `test-mcmc-arguments.R` (8 s): what reaches the sampler, and a short run in which a higher `adapt_delta` makes smaller steps.
 
-Changed: a test with 150 iterations gives the limit of 100 itself, two expect the new warning, one expects "1 iteration", and one compares the diagnosis of a draw without the new element `pass`. 58 mistakes made on purpose are all noticed, some only after additions to the tests.
+Changed: a test with 150 iterations gives the limit of 100 itself, two expect the new warning, one expects "1 iteration", and one compares the diagnosis of a draw without the new element `pass`. 64 mistakes made on purpose are all noticed, some only after additions to the tests.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

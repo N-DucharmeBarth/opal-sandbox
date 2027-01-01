@@ -37,3 +37,10 @@ All done as ruled. N2 is as it was.
 * `iter` still works, with SparseNUTS's own warning that it is deprecated.
 
 **Verified at ebfb6da6:** whole suite in CI's library layout, 222 files, 56,079 passed, 0 failed, 42 skipped; `R CMD check` without vignettes and tests: the 2 known notes.
+
+## The reviewer's second check (ebfb6da6), head 146b3512
+
+* G1: `opal_grid_draws()` looks at all members for missing or failed checks first, so the call in its error runs. Not done: `grid$summary$mcmc_passes` keeps its value when the members are checked again with `lapply()`; nothing in opal reads it.
+* T2, N3, N4, N5: done. N6, own commit: error `opal_check_failed` *(proposed)* with `object`, also for fits; the message speaks of it only for draws, because the message of a fit appears in the tables of grids and starts. `opal_grid_mcmc()` keeps such draws when an earlier member was sampled. Tried in an interactive session of R. A script that runs without `tryCatch()` still ends without them.
+
+**Verified at 146b3512:** 15 files that can be affected, none failed. The whole suite and `R CMD check` are those of ebfb6da6.

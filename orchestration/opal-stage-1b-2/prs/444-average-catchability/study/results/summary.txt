@@ -1,0 +1,56 @@
+
+all: 180 sets, 179 with an estimate in every form
+              form no_estimate rmse_B0 median_abs_B0 median_B0 covered
+           centred           1   0.317         0.118     0.104       1
+         uncentred           1   0.326         0.118     0.105       1
+          averaged           1   0.316         0.118     0.103       1
+ averaged, centred           1   0.316         0.118     0.103       1
+ rmse_last median_abs_last sigma_r seconds
+     0.378           0.169      NA   0.359
+     0.396           0.170      NA   0.406
+     0.378           0.169      NA   0.355
+     0.378           0.169      NA   0.347
+largest difference of B0 between the units when averaged: 2.3e-06 
+absolute error of log B0, averaged minus uncentred: mean -0.0051 SE 0.00069 ; smaller in 136 of 179 
+
+last15: 180 sets, 148 with an estimate in every form
+              form no_estimate rmse_B0 median_abs_B0 median_B0 covered
+           centred          24   0.360        0.0803    0.0767       1
+         uncentred          31   0.518        0.1149    0.1149       1
+          averaged          24   0.360        0.0791    0.0761       1
+ averaged, centred          24   0.360        0.0791    0.0761       1
+ rmse_last median_abs_last sigma_r seconds
+     0.489           0.207      NA   0.333
+     0.674           0.269      NA   0.366
+     0.488           0.207      NA   0.320
+     0.488           0.207      NA   0.310
+largest difference of B0 between the units when averaged: 3.5e-06 
+absolute error of log B0, averaged minus uncentred: mean -0.078 SE 0.012 ; smaller in 119 of 148 
+
+two: 180 sets, 178 with an estimate in every form
+              form no_estimate rmse_B0 median_abs_B0 median_B0 covered
+           centred           2   0.384         0.116     0.105   0.994
+         uncentred           2   0.426         0.126     0.117   1.000
+          averaged           2   0.383         0.116     0.105   0.994
+ averaged, centred           2   0.383         0.116     0.105   0.994
+ rmse_last median_abs_last sigma_r seconds
+     0.491           0.207      NA   0.351
+     0.541           0.224      NA   0.361
+     0.490           0.207      NA   0.294
+     0.490           0.207      NA   0.290
+largest difference of B0 between the units when averaged: 7.9e-07 
+absolute error of log B0, averaged minus uncentred: mean -0.022 SE 0.0033 ; smaller in 146 of 178 
+
+sigma: 180 sets, 174 with an estimate in every form
+              form no_estimate rmse_B0 median_abs_B0 median_B0 covered
+           centred           2   0.328         0.126    0.0858   0.977
+         uncentred           6   0.319         0.118    0.0762   0.971
+          averaged           2   0.328         0.126    0.0854   0.977
+ averaged, centred           2   0.328         0.126    0.0854   0.977
+ rmse_last median_abs_last sigma_r seconds
+     0.394           0.162   0.278   0.358
+     0.392           0.166   0.269   0.396
+     0.393           0.162   0.278   0.338
+     0.393           0.162   0.278   0.342
+largest difference of B0 between the units when averaged: 2.4e-05 
+absolute error of log B0, averaged minus uncentred: mean 0.0044 SE 0.001 ; smaller in 68 of 174 

@@ -397,3 +397,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): #302: last check: code right; draft, NEWS and help have to name that form() by block or season gives other centred starts (B0 561.9 to 558.4 on a small model); then branch 302-catchability-unit. TELL THE USER in the walk-through.
 * 2027-01-01 (UTC): import: last check: ready but for nits; branch 301-import to come; opens after 301k (benchmarks) is merged.
 * 2027-01-01 (UTC): 442: memory job failed on 349fe0c7: opaka_setup 13.92 MB, +10.4% of its baseline, limit 10%. Foreseen for the import, overlooked for 442: the baseline row renewed in 301-benchmarks cures it. ORDER NOW: 441, then 301k (benchmarks), then 442 (merge dev into it, checks again), import, 302. 411 and names touch set-up little: their memory job to be looked at.
+* 2027-01-01 (UTC): import ready: 301-import at 1d217a07, key 301i; opens after 301k; conflicts with 442 in three files (second one merges).

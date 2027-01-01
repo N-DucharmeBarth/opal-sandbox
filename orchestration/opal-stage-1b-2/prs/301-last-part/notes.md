@@ -166,3 +166,14 @@ Checks after the review, heads `301-benchmarks` d60d0906 and `301-import` d80676
 
 **Second check of the reviewer** (A to C): a curve that is 0 on all bins is skipped, with a test; the message names no side any more (text,
 CONFIG-SPEC, draft, NEWS); tests for initial deviations, their weight, and creep at set-up. Seven more mistakes on purpose, all noticed.
+
+## Import after Gemini (67ff9d03 -> 9ee34a05, with 0d78cec3 merged)
+
+* 1: text only (ENGINE-SPEC section 6, draft); the repair is in #361. 2 to 10 and question 1 (new engine) done as ruled, a test each.
+* **3, case 5 changes results on the 0.2.0 engine**, for an index with creep that has several values in one step out of order of time and is no unchanged
+  import. `test-engine-records.R` had the old order as its expectation, with the remark "not changed before #301": updated, and as strict.
+  An import keeps the order of its source, now also where a step has several values (case 4): there its rows were sorted before, unlike the source.
+  The data given to the 0.2.0 engine are identical before and after for the four bundled models, also with rows reversed or one row left out.
+* 5: the check makes the curves once more at set-up on the 0.2.0 engine; the memory job was not run again for it.
+* **Checks:** whole suite on a322c96c 216 files, 55,291 checks, 1 failure: that expectation. After its update the file passes (15,351 checks), and nothing else
+  changed since. `R CMD check` 0 errors, 0 warnings, 2 known notes. 14 mistakes on purpose, all noticed. Extended tests not run.

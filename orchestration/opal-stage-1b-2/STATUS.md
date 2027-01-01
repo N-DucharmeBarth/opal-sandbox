@@ -400,3 +400,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): import ready: 301-import at 1d217a07, key 301i; opens after 301k; conflicts with 442 in three files (second one merges).
 * 2027-01-01 (UTC): **441 green on 0d78cec3: 55,025 checks on each of three R versions, 0 failures, timing, memory, coverage, reference.** Commands to the user: text, merge (close #410), then open 301k, 411, 301m. 442: tests green (54,737), only the memory row; Copilot's three points with the worker.
 * 2027-01-01 (UTC): #361/#373: 3fd2de2e after Gemini (55,333 checks, 0 open failures); reviewer's last check; then the names merged in, pull request after the import.
+* 2027-01-01 (UTC): 442: Copilot's points done on tmp-360-min-age 1aeef23e (one true, one partly, one answered); waits for 441 and 301k, then merge of dev, suite, push.

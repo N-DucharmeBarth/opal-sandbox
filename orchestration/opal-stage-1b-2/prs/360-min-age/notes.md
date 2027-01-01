@@ -166,3 +166,14 @@ Conflicts with 301-import, 3 files: `R/opal-compare-engines.R` (its `.opal_curve
 * **Memory case:** 421 checks, 0 failures; allocation 1.041 (`opaka_setup`) and 1.013 (`io_yft_setup`) times the baseline, limit 1.10.
 * **Time of `opal_setup()`** against `dev` with the three branches but without 360, eight alternating processes each, median of the fastest run: Opakapaka 0.143 s against 0.140 s, io_yft 1.78 s against 1.80 s.
 * Objective, gradient and report of the six real models: to the last bit as `dev` 09672bb7.
+
+## Peak memory of `io_yft_fn` and `io_yft_gr` in the CI of 442 (fa4c2822)
+
+A step of R's heap, not more live memory. Scripts and all numbers: `study/peak-memory/`.
+
+* Both cases reach their peak while the object is built, before the first call; so they show one rise, not two.
+* Live heap after the build: 223.2 against 223.1 MB (`dev`). Highest heap above what was in use before (`max used`), local: 144.0 against 139.5 MB. In `dev` alone 0.25 MB held before the build moves it from 144.0 to 120.6 MB, and on a hosted machine 0.25 against 0.5 MB held moves the peak RSS of `dev` by 25 MiB (14%).
+* Hosted, 10 rounds, MiB, median: 442 against `dev` 228 against 208 in both cases (+10.0%, `gr` fails: reproduced). 8044a5ff against `dev` with the three pulls 199 against 228 (-13%): the other way round. `dev` against itself: 208 and 208.
+* The idle process that is subtracted is steady in the gate (359 MiB in 48 runs).
+* **Proposed for the gate** (not made; a pull request of its own): in the timing A/B, hold another small amount in each round before the case (0, 0.25, 0.5, 1, 2 MB; the same on both sides), and keep the median, the 10% limit and the measure. Resampled from the hosted runs: equivalent code is over the limit in 0.8 to 3.9% of comparisons as it is now, in none of 120,000 with this; the 99% range goes from about 14% to 5%. Nothing is waived: 25 MB added to each round is caught in 85 to 90%, although that is only 13%. Rises of 25 MB in R memory or native memory that were really made raised the peak by 36 to 45 MiB. Limits of this: two runs for each amount above 0, and the made rises were measured without held memory only.
+* Tried and not proposed: collecting every 100,000 allocations during the build. It steadies the heap (79.8 against 79.8 MB) but the RSS still scatters by 20 MiB between runs. The rule of the R-only cases (RSS and heap both over) would let a rise of native memory pass.

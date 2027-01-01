@@ -8,7 +8,7 @@ Branch `profile-plot-components` from `301-parameter-names` 0464cfb6, on the for
 * **Table `fleets`** of a profile on the new engine: `value`, `component`, `target`, `objective`, weighted. Indices and compositions come from
   the code of `opal_data_weights()` (`.opal_weigh_v7()`), which also gives the components, from one numeric pass; before, `opal_report()` made that pass. Priors
   are summed by parameter.
-* **`type = "total"`** is the plot as it was, line for line. **`"components"`** works on both engines. **`"fleets"`** on the new one; on
+* **`type = "total"`** is the plot as it was, now with a line. **`"components"`** works on both engines. **`"fleets"`** on the new one; on
   0.2.0's an error that names `"components"`.
 * An older profile gets the table from its stored points.
 
@@ -18,8 +18,9 @@ Branch `profile-plot-components` from `301-parameter-names` 0464cfb6, on the for
    then a share of the sum would leave nothing out. The caption names all that is left out.
 2. **Random effects.** The components are those at the estimated random effects and do not add up to the objective, in which these are integrated out. The
    difference is the line "Integration of random effects".
-3. **The default plot** keeps the change from the fit, the two new ones have the change from each line's lowest value, as r4ss. The help says so.
-4. A sum is not drawn where a panel has one line only.
+3. **Lines** (the option decided by the project lead, 2027-01-01): `line = TRUE` in all three types, on by default *(proposed)*; straight, broken at a value that was not fitted.
+4. **The default plot** keeps the change from the fit, the two new ones have the change from each line's lowest value, as r4ss. The help says so.
+5. A sum is not drawn where a panel has one line only.
 
 ## Measured
 
@@ -30,7 +31,7 @@ Branch `profile-plot-components` from `301-parameter-names` 0464cfb6, on the for
 | opal_baseline | 3 | 9e-13 | 5e-12 | 54 | 4,168 | 488,280 |
 | wcpo_bet, bundled inputs, `log_B0` = 15 (one index) | 3 | 1e-10 | 1e-10 | 27 | 2,640 | 391,888 |
 
-About 1% of a profile. Opakapaka from 3,000 to 7,000 gives the numbers of the brief: at 3,000 the deviations of recruitment rise by 13.7.
+About 1% of a profile. Opakapaka from 3,000 to 7,000 gives the numbers of the brief: at 3,000 the deviations of recruitment rise by 13.7. The index changes by at most 1.1 of 19, 6%, so it shows at the default fraction of 1%.
 
 The pictures (`<model>-components.png`, `<model>-fleets.png`) were looked at. Changed after that: distant colours for neighbours among many
 lines, line types from four lines on, fleets in the order of the configuration, numbers without exponents, room between panels.

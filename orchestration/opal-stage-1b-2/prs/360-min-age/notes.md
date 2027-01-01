@@ -106,3 +106,26 @@ A commit of its own, 3913e371. ENGINE-SPEC 9.5; the row of 13.2 went to 13.1 and
 * **Nits:** the advice of `setup_growth_sd` goes by the cause (outside the reference ages, K multipliers, NaN); NaN is an error; the checksums of 0.2.4 are stated in a test. Not done here: the start that `opal_config()` finds for cessation growth can be useless (lengths near 0), an older fault for an issue of its own. Setup now stops on it, where every SD is NaN.
 
 **Verified** at 991d1649, the final head: whole suite 54,078 checks in 205 files, 0 failures, 42 skipped; extended tests of 16 files, 0 failures, 4 skipped; `R CMD check` without tests and vignettes, 2 notes as `dev`; comparison with `dev` as at 3913e371 (47 small and 4 bundled models). 13 more mistakes on purpose, all noticed.
+
+## Second review by another tool (Gemini, on 991d1649): all ten findings, in b6127ebe
+
+1. **K multipliers of an import.** 0.2.0 counts their ages from 1, as all ages of growth; the import counted them from `min_age` (on `dev` too). The `index` of a row is the age class now, everywhere, and the age of growth is `index + first_growth_age - 1`. The test helper had shifted `k_mult_ages` and so hid it; it no longer does. Of the bundled models and case studies only io_yft and swpo-alb have multipliers, both with `min_age` 1. An import with both, saved by a development version, keeps its wrong `index`: import it again.
+2. **Steps that are not whole** (7 / 12 by 1 / 12): `.opal_config_sd_at_age()` and the CV rule of `init_from()` now round as the engines do. Every other division by `dt` was read: the remaining ones are of counts that are rounded, of rates, of priors, or of ages that a curve interpolates, where the last bit does not decide anything.
+3. Advice of `init_from()` on reference ages: 15 digits, not for cessation growth, and no calls that setup refuses.
+4. `A1` after `A2` is an error of setup; `get_sd_at_age()` wants both or none, in order. 5. No NaN outside the reference ages for equal lengths.
+6. and 7. The CV rule and the message on the start of the grid read each growth with its own variability. The configuration and the fit are asked by one function.
+8. Values and NA for fecundity in one call. 9. Rows of a versioned quantity that no `version_map` row uses do not count as used. 10. Done; monthly tests added.
+
+Question 1 is in ENGINE-SPEC R43. Question 2 (`growth_first_age` when the 0.2.0 engine goes): for OPEN-ITEMS, #309.
+
+The check of setup on K multipliers outside the ages of growth is gone: an `index` outside the age classes is refused before, by the count of rows.
+
+**Verified** at b6127ebe, the final head: whole suite 54,416 checks in 205 files (counted from the results), 0 failures, 42 skipped; extended tests of 16 files, 0 failures, 4 skipped; `R CMD check` without tests and vignettes, 2 notes as `dev`. `opal_model()` gives objective, gradient and report of six models (Opakapaka, io_yft, opal_baseline, blue shark, epo-bet, swpo-alb) to the last bit as on `dev` 925b6f48; the inputs of the 47 small and 4 bundled models as before. 18 more mistakes on purpose: 17 noticed, and one that changes nothing (the next line sets the same origin). `dev` has moved to 23ffc0f1 (#439, #440): merged without a conflict; the 23 files concerned pass on the merged code (7,733 checks), the whole suite was not run on it.
+
+## Last check of b6127ebe, and the merge with `dev`
+
+* **H1:** an import saved before the meaning of `index` changed (its record has a `min_age` other than 1, there is no `growth_first_age`, and it has K multipliers) stops with `setup_legacy_import`. Tried with an import that `dev` 925b6f48 really saved (io_yft with `min_age` 0): refused on both engines.
+* **`A1` after `A2` in an import:** allowed with growth variability `"cv"`, with the objective of 0.2.0 to the last bit. With `"sd"` it stays an error also for imports: that form holds the SD outside the two ages, and with their order reversed the SD between them was wrong (Gemini's finding 4).
+* Nits, draft, help and NEWS as ruled; a test for the rows in use.
+
+**Verified:** `upstream/dev` 23ffc0f1 is merged in (e46cb8b6). Whole suite there: 54,881 checks in 208 files, counted from the results, 41 skipped, one failure: `test-opal-gate.R` lists the functions that may read an element called `data`, and the new check reads the import's record. It is in the list now (349fe0c7, the head; only this line of a test changed, and that file passes). Extended tests of 16 files: 5,623 checks, 0 failures, 4 skipped. `R CMD check` without tests and vignettes: 2 notes as `dev`. Against `dev` 23ffc0f1: inputs, names and messages of the 4 bundled models identical but for the new option and Opakapaka's row and message; objective, gradient and report of six models identical to the last bit. 6 more mistakes on purpose, all noticed.

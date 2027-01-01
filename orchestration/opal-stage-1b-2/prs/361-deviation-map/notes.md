@@ -123,3 +123,34 @@ number is the sum of the column `nb` of testthat's results, which counts skips a
 again: `as.data.frame(testthat::test_file(...))` for each file, and add up `nb`. Extended tests on this head: `io-yft-matches-0.2.0`,
 `names-models-v7`, `opal-legacy` (with `init_from()`) and `values-v7`, no failure; the other ten and `R CMD check` ran at
 96c1ed60. Six more mistakes on purpose (the reviewer's three, three new): all noticed.
+
+## Gemini's review of f7174240 (`gemini-review.md`, end of `triage.md`)
+
+All findings fixed as ruled, each with a test. 0d78cec3 (#441) is merged; one conflict, rows of messages in CONFIG-SPEC.
+
+* B1, S1: steps of a year with one value give it to the year; others are named. Found with S1: quarters 1 and 2 of a fit went
+  to the two halves of a year in a half-yearly model. They are not placed now.
+* B2: `x$phases` of a tuned model comes from its configuration. A phase that only freed `sigma_r` goes, in both forms.
+* B3: one normal draw from the product of the density and the priors, any weight. Other random effects: normal or lognormal
+  priors; a lognormal prior with a weight is another density of the logarithm, which the draw respects.
+* B4: messages `setup_deviation_prior` and `mcmc_deviation_prior`.
+* simulate() and init_from() have a test file of their own, `test-deviation-draws-and-starts.R`, so that each stays under 60 s.
+
+Runs. Whole suite, `NOT_CRAN=true`, at 24ab6857: 219 files, two tests with the old rules failed (`opal-setup-catalogue`,
+`spec-300-likelihoods`). After it only tests changed, up to the head 3fd2de2e; the three files concerned pass there
+(`spec-300-likelihoods` at d01a4b39, unchanged since). With these the sum of `nb` is 55,333, no failure, 42 skipped. Extended
+tests: 8 files, no failure on the final tests. `R CMD check` without tests and vignettes: 2 notes, as before. Bundled models:
+to the last bit as at e12cd39d. 16 mistakes on purpose, all noticed.
+
+## Last check (`review.md`, 876a84e) and the merges
+
+* 0464cfb6 (`301-parameter-names`) and 1d217a07 (`301-import`) merged. One function, `.opal_rows_labelled()`, finds a label or
+  one of several names of an estimate, for profiles, phases and jitter. ENGINE-SPEC section 6 has the paragraph of this
+  branch, with the exception of the import (weight 0).
+* Under the default preset a prior beside a weight above 0 is refused by the import's `setup_prior_random` alone.
+* Phases: where those of the object are not those of its configuration, the object's count, as before.
+* A list for one model year, and the warning on weight 0 for a fixed deviation: fixed.
+
+Runs, all at the head 6ca2df7c with the merges: whole suite, `NOT_CRAN=true`, 221 files, 55,875 checks (sum of `nb`), no failure,
+42 skipped. Extended tests, all 15 files that have some: no failure. `R CMD check` without tests and vignettes: 2 notes, as before.
+Bundled models: to the last bit as at e12cd39d. 5 more mistakes on purpose, all noticed.

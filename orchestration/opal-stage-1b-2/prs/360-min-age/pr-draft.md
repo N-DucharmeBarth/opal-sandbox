@@ -80,6 +80,8 @@
 
 These models are imports, so they keep their results; the table shows what the rule would do to them.
 
+**No new model version.** `.opal_model_scientific_version` stays at v6, and the golden test passes with its stored reference: `opal_model()` gives the same objective, gradient and report for the same data. The new rule comes with a new field of the data, `growth_cv_hold`, which `opal_setup()` writes under the default preset. A stored fit has no such field, so it keeps its rule and its value, and stays valid. The field is part of the hash that says which model an object is, as is the option of the new engine, so a fit of one rule is never taken for one of the other (tested).
+
 **Does not change:** the inputs of both engines are identical to `dev` to the last bit for the four bundled models, which are imports, with their names and messages, also after a change by a verb, and for 46 small models (annual, quarterly and monthly; the three forms of growth, both forms of variability, with as many length bins as ages and with more, both presets). Four things differ: the new option of the CV rule, and the field `growth_cv_hold` where a class lies outside the reference ages; the unit of B0 under the legacy preset, and for the imported Opakapaka example one more setting in its tables and the message on growth ages.
 
 A model whose growth or length-weight was changed after `opal_config()` does change: its spawning output is now mature biomass, which it was not before.
@@ -93,7 +95,7 @@ A model whose growth or length-weight was changed after `opal_config()` does cha
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 54,881 checks in 208 files, 0 failures, 41 skipped, with `dev` (#440) merged in. The extended tests of the files concerned (16 files) pass too. The comparison with stored values of opal 0.2.1 passes; the one with opal 0.2.1 itself needs its library and runs in CI.
+Whole suite with `NOT_CRAN=true`: 56,708 checks in 222 files, 0 failures, 42 skipped, with `dev` (#446) merged in. The memory benchmark passes against the new baseline (`opaka_setup` allocates 1.004 times the baseline, `io_yft_setup` 1.011 times). The extended tests of the files concerned (16 files) pass too. The comparison with stored values of opal 0.2.1 passes; the one with opal 0.2.1 itself needs its library and runs in CI.
 
 * `test-min-age.R` (39 s) and `test-min-age-imports.R` (20 s): a model with `min_age = 0` and one with every age shifted by hand have the same inputs, curves, objective, gradient and report, in years and quarters, for all forms of growth, with vectors and selectivity at age and K multipliers. Lengths, M, maturity, weight and selectivity of a model from age 0 are also worked out by hand.
 * `test-default-fecundity.R` (23 s): the default is compared with a weight at age calculated by hand after each kind of change.

@@ -8,7 +8,7 @@ Not yet: each block appears here when its checks are read and its comments are a
 
 * Records, opal-sandbox 42: ready (command below).
 * 448 (import), 449 (catchability, #302), 450 (follow-ups): checks running, 448 since 9:05 again.
-* 442 (ages from 0, #360): its worker brings it up to date.
+* 442 (ages from 0, #360, #435): up to date at fa4c2822, checks running since 9:35; text to refresh, three answers to Copilot ready.
 * To open after 448 and 450: #361 (key `361`, d59695dd) and the profile plots (key `plots`, d8937e57, ready).
 
 ```bash

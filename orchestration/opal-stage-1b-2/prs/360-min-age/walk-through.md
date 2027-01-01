@@ -1,4 +1,4 @@
-# Walk-through for the merge of 360-min-age (head 349fe0c7)
+# Walk-through for the merge of 360-min-age (head fa4c2822)
 
 - **What:** models can start at age 0; the default fecundity follows growth and weight; the CV of length stays constant outside the reference ages (default preset).
 - **Why:** Stock Synthesis starts at age 0; stale fecundity was a silent error; a straight line could make the SD negative.

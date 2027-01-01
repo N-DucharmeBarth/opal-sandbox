@@ -33,7 +33,7 @@ Stage 1b replaces opal's 0.2.0 engine by a new one (`engine = "event_walk"`, con
 | 448 `301-import` d74459b3 | Import of old models (#301, last part) | CI running |
 | 449 `302-catchability-unit` 1c0b6fcf | Uncentred catchability, closes #302 | CI running |
 | 450 `301-followups` 91d7a850 | Five points of Copilot on 440 and 441 | CI running |
-| 442 `360-min-age` | First age 0 (#360), default fecundity (#435) | its worker merges `dev` with the new memory baseline; then CI, Copilot's three answers are ready |
+| 442 `360-min-age` | First age 0 (#360), default fecundity (#435) | fa4c2822, CI running; the three answers to Copilot are ready |
 
 **Before a pull request**
 

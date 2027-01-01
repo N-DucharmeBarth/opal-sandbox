@@ -481,3 +481,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: recruitment trend plot: user wants the upper panel, doubts the lower; proposed in its place: unfished biomass with the deviations relative to B0. Waiting for the answer.
 * 2027-01-01 21:00 UTC: 442's next head is prepared: `tmp-360-302` 8044a5ff, tree 9a1b4a6d02cf, with 448, 449, 450 (57,206 checks, 0 failures, memory 1.041). When the three are in dev: tell #360's worker, compare the tree, push to 360-min-age.
 * 2027-01-01: **DECISION (user): plot of the recruitment trend with both panels, the lower one with the unfished stock relative to B0;** brief `prs/recruitment-trend/brief.md`, with #311's session.
+* 2027-01-01 21:05 UTC: **449 and 450 green; 448 all but test-coverage (running).** 442 (fa4c2822): only timing-ab fails: peak memory of today's engine for IO yellowfin, objective and gradient, +10.3% and +10.5% (limit 10%); measured here now with the same harness.

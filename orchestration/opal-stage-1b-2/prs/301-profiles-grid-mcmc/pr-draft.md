@@ -127,7 +127,7 @@ No vignette changes.
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true`: 215 files, 55,104 expectations passed, none failed, 42 tests skipped (extended tests, or no library of opal 0.2.1). The last commits after it (texts of failed checks and of a `start` in a grid, and tests) were checked with the 56 files that they can affect: 6,390 expectations passed, none failed. After the fixes above, 56 files were run again (6,420 passed, none failed), then the files on MCMC after their last additions. The extended tests of ten files that this change can affect were run too (3,367 expectations, none failed). One of them compares the posterior of Opakapaka with that of 0.2.0's engine: same means and SDs within Monte Carlo error.
+The whole suite with `NOT_CRAN=true`, with the packages outside R's own library as in CI: 215 files, 55,174 expectations passed, 42 tests skipped (extended tests, or no library of opal 0.2.1), and one error, in a test that emptied the libraries for too long. That test is corrected and its file was run again: 48 passed, none failed. The extended tests of ten files that this change can affect were run too (3,367 expectations, none failed). One of them compares the posterior of Opakapaka with that of 0.2.0's engine: same means and SDs within Monte Carlo error.
 
 New:
 
@@ -137,6 +137,10 @@ New:
 * The specification tests on profiles, starts, grids and MCMC (`test-spec-301-*.R`), with posteriors worked out by hand.
 
 Each file takes less than a minute, but those of the extended tests. Mistakes made on purpose: 69 for the profiles, 18 for the grid, 39 for MCMC, 20 for the last fixes and, by a reviewer, 13 for those after the failed check. All are noticed, some only after additions to the tests.
+
+Test-time rationale: `test-compare-v7.R` (71 s in CI) is not slower through this pull request, which adds two expectations to it: 86 s before and after, side by side on one machine. The file is not in the baseline of the test times, so it counts as new.
+
+Test-time rationale: `test-mcmc-processes-v7.R` (48 s in CI) is new. It starts R processes for eight runs of two parallel chains, each of which loads opal and tapes the model, because faults there cannot be seen in one process. The runs have 5 or 20 iterations of warm-up.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

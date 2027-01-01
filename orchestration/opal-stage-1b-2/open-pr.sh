@@ -16,7 +16,7 @@ case "${1:-}" in
   301n) b=301-names; sha=e17dec350dc7;;
   303) b=303-outputs; sha=a2588be9;;
   301r) b=301-rdev-est; sha=4baf535385bc;;
-  301c) b=301-profiles-grid-mcmc; sha=c2c22bf1ceb0;;
+  301c) b=301-profiles-grid-mcmc; sha=0d78cec30579;;
   301k) b=301-benchmarks; sha=d60d0906;;
   360) b=360-min-age; sha=349fe0c7be54;;
   newest-dev) b=newest-packages; sha=5cb8a0515a11;;

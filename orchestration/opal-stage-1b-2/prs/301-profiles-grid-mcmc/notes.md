@@ -65,3 +65,11 @@ One conflict, in a test. The migration of former names now covers a fixed list o
 
 **Verified at the head of `tmp-301-c-fixes`:** all files on MCMC of the new engine, none failed; `R CMD check` without vignettes and tests: the same 2 notes. The 56 affected files were run at 681d39b7 (6,420 passed, 0 failed, 6 skipped).
 **Imports in place of Suggests:** one commit on top, local only. The error `mcmc_parallel_packages`, its row and its test go; `R CMD check` with the processes test: the same 2 notes, 35 passed. If it is chosen, the section on the failed check, the line in the list for 0.2.0 and the last NEWS entry of the draft change.
+
+**CI at c2c22bf1:** the lockfile restores and the chains in processes run; one test failed on all legs, "parallel chains need the opal that is loaded". It empties the libraries down to `.Library`. In CI the packages are not in there, in the sandbox they are, so only in CI the new check of the packages came first.
+
+* `opal_mcmc()` checks the loaded opal first, then the packages (45db912d).
+* Behind it: the test went on with the emptied libraries, where testthat did not find waldo. It gives them back now (0d78cec3).
+* Reproduced here with a site profile (`R_PROFILE`) that sets `.Library` to links to the base and recommended packages only, the others in a second library. Both faults show there.
+
+**Verified in that layout:** whole suite with the code of 45db912d, 215 files, 55,174 passed, 42 skipped, 1 error, the one of 0d78cec3; that file at 0d78cec3: 48 passed. No other test leans on `.Library`. With the Imports commit on top: the 8 files on MCMC, grid and gate pass.

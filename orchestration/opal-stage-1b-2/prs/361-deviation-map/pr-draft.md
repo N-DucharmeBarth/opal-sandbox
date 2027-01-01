@@ -88,8 +88,8 @@ Both are set up as penalised fits, so only a user who makes the deviations rando
 ## Checklist
 
 - [ ] `devtools::check()` passes locally (run without tests and vignettes: no error or warning, 2 notes, neither
-      from this change; the test suite was run separately, file by file: (RUNNING: result on the final
-      head to be filled in))
+      from this change; the test suite was run separately, file by file, with `NOT_CRAN=true`: 218 files,
+      55,192 checks, no failure, 42 skipped)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (golden values unchanged;
       tests of the new engine that said "until #361" have the new penalty, worked out by hand)
 - [x] Backward compatibility considered, and any breaking change documented

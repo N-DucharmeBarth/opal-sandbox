@@ -117,3 +117,9 @@ until the review of part 2 is done.
 * `simulate()` under the legacy preset with weight 0, a prior and shared deviations draws from the product of the priors.
 * Left as it is, with the reviewer: weight 0 on the initial ages alone, with a prior, is refused with an estimated `sigma_r`.
 * Help and R35: b is worked out at the starting `sigma_r`; a prior of another form than normal is not in it.
+
+Final head f7174240: whole suite, `NOT_CRAN=true`, one process per file: 218 files, 55,192 checks, no failure, 42 skipped. The
+number is the sum of the column `nb` of testthat's results, which counts skips and warnings too; 55,104 passed. To run it
+again: `as.data.frame(testthat::test_file(...))` for each file, and add up `nb`. Extended tests on this head: `io-yft-matches-0.2.0`,
+`names-models-v7`, `opal-legacy` (with `init_from()`) and `values-v7`, no failure; the other ten and `R CMD check` ran at
+96c1ed60. Six more mistakes on purpose (the reviewer's three, three new): all noticed.

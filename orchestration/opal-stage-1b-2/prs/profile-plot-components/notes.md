@@ -85,3 +85,8 @@ dev 09672bb7 and the follow-ups 91d7a850 (opal pull 450) are merged, without con
 | Questions 1, 2, 4 | Internal names of priors in the internal table; the share of the largest single line; the estimate in the total view, on both engines |
 
 14 more mistakes on purpose: 13 noticed at first, one (commas in the plot) after the test was changed.
+
+**From the usability review (finding 14):** the error for a fixed parameter points to `opal_grid()`, with a call that a test runs where the parameter has one value
+(10% less than it is, inside the bounds), and in words otherwise. The y axis of the two new plots is "Change in objective (negative log-likelihood, priors and
+penalties)"; the total had "Change in penalised objective" already. The x axis has the unit wherever `opal_estimates()` has one: "B0 (t)" in a model with opal's default
+fecundity. In the bundled models fecundity was given, so spawning output is not known to be biomass and B0 has no unit, there as here.

@@ -18,6 +18,7 @@ plot_opal_profile(fit, type = "fleets", component = "length_composition")
 * `min_fraction` (0.01) leaves out lines that change by less than that share of the largest change of a single line in their panel. The caption names them. What does not change at all, such as the prior of a fixed parameter, is left out without a word.
 * In a model with random effects the components do not add up to the objective. The difference is a line of its own.
 * **The numbers.** A profile of the new engine has a new table, `opal_derived(x, "profile")$fleets`: the objective of each value by component and `target` (index, fleet, or parameter of a prior), with the weights. What has a weight of 0 has no row. The rows add up to `components`. It adds about 1% to a stored profile; an older one gets it from its points. The help says which table is which, with an example that puts the terms side by side.
+* `opal_profile()` of a parameter that is fixed names `opal_grid()` as the way to compare values, with a call to copy.
 * `type = "components"` works on both engines, `"fleets"` on the new one (`opal_setup(engine = "event_walk")`).
 
 The idea of both plots is r4ss's (`SSplotProfile()`, `PinerPlot()`; Taylor et al. 2021). The help credits it. The code is opal's own.

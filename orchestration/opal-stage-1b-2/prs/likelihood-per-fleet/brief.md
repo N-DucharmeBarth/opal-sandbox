@@ -9,3 +9,5 @@ ENGINE-SPEC section 1 *(proposed, #300)* lets the rule go that `distribution`, `
 **Tests:** the objective of a mixed model is the sum of the fleets' terms of two models with one distribution each, at the same parameters; gradient; each of the four alone; all fleets equal gives today's numbers exactly. Spec, help of `weights()` with a minimal example and when to use it (a fleet whose theta sits at its upper bound), NEWS, the message for theta at its bound.
 
 Own branch `tmp-likelihood-per-fleet` on `tmp-usability-fixes`, after the usability fixes are done; one reviewer, no Gemini. Not needed for 0.2.9003, welcome if ready.
+
+**Second trial (default preset, Opakapaka from plain tables, commercial selectivity mirrored, 2027-01-01):** `weights(cfg, "length_composition", target = "commercial", distribution = "multinomial")` takes away the commercial `length_comp_theta` row by itself. Both Dirichlet-multinomial: commercial theta 8103 at its bound, no standard errors, B0 4,465 t, 84 parameters. Mixed: research theta 31.2 (SE 8.7), B0 4,511 t (SE 218), 83 parameters, nothing at a bound. Use it as the help's example and as a test.

@@ -56,3 +56,12 @@ One conflict, in a test. The migration of former names now covers a fixed list o
 | A printed bound that is rounded inwards (350.13 for 350.126) is not the bound | As it is. 350.13 is an allowed value, so it is held and shown as given. The specification said it less exactly; corrected, with a test |
 | A later member that cannot be read ends `opal_grid_mcmc()` | True, fixed: a warning with its name, the earlier draws are kept |
 | A member whose sampler failed counts as sampled | True, fixed. It only decided whether a later error stops |
+
+**The reviewer's check of 681d39b7** (`../301-mcmc/review.md`, 49e5992): nothing blocking. Done after it:
+
+* T1: a test for each of the five breaks that no test noticed. Made again on purpose, all five fail a test now. The one on the gradient needed a second commit: RTMB keeps one function behind the density and its gradient, so the test first broke both.
+* N1: every reason is cut at 300 characters. N2: "It gave no reason." when a process ends without a word.
+* N3, for `OPEN-ITEMS.md`, older, both engines, any `cores`: when the density fails from some point inside a chain on, `opal_mcmc()` stops with "Stored MCMC samples must be a finite numeric iteration-chain-variable array", without the cause.
+
+**Verified at the head of `tmp-301-c-fixes`:** all files on MCMC of the new engine, none failed; `R CMD check` without vignettes and tests: the same 2 notes. The 56 affected files were run at 681d39b7 (6,420 passed, 0 failed, 6 skipped).
+**Imports in place of Suggests:** one commit on top, local only. The error `mcmc_parallel_packages`, its row and its test go; `R CMD check` with the processes test: the same 2 notes, 35 passed. If it is chosen, the section on the failed check, the line in the list for 0.2.0 and the last NEWS entry of the draft change.

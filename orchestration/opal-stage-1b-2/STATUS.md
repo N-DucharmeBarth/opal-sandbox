@@ -373,3 +373,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): 441: cause found: the R package future, which parallel chains need, was nowhere asked for (StanEstimators only suggests it); fix 681d39b7 on `tmp-301-c-fixes` (diff read by me; reviewer checks); three of four Copilot comments true and fixed. ASKED the user: callr and future in Imports (recommended) or Suggests.
 * 2027-01-01 (UTC): 441: reviewer: fix right, nothing blocking; five tests to add; waits for the user's choice (Imports or Suggests).
 * 2027-01-01 (UTC): #360: Gemini's ten points fixed, b6127ebe (54,416 checks, 0 failures; merges with dev 23ffc0f1); reviewer's last check, then pull request.
+* 2027-01-01 (UTC): 441: all four legs failed in the same test (future missing); dev 23ffc0f1 green. Pushed the fix to the branch of 441: c2c22bf1, with Suggests, so that CI shows that the lockfile restores; the user's choice on Imports may add a commit.

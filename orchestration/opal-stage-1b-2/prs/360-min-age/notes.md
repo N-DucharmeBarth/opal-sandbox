@@ -155,3 +155,14 @@ Parents: 360-min-age fa4c2822 and 302-catchability-unit 1c0b6fcf. Whichever of 4
 * `dev/CONFIG-SPEC.md`: the `setup_defaults` row of #435, the other rows of #302. `dev/ENGINE-SPEC.md` and `test-opal-setup-catalogue.R`: both sides, without `setup_fecundity_length_grid_tails`, which no longer exists.
 
 Roxygen changes nothing. 57 test files concerned: 16,043 checks, 0 failures, 13 skipped (extended tests are off). Not run: the whole suite, the extended tests, `R CMD check`. Both together on a yellowfin model with a default fecundity, `min_age` 0.25 and 0: setup runs, the change to `"uncentred"` and back restores the parameters, and with 0.25 the objectives in both units are those of #302 alone to 12 digits.
+
+## `tmp-360-302` with all three: head 8044a5ff, tree 9a1b4a6d02cf
+
+On top of 44e78fd6: 301-import d74459b3 and 301-followups 91d7a850 (no conflict). 448, 449 and 450 are merged first; if the tree of `dev` plus 360 is then this one, it is the new head of 442.
+
+Conflicts with 301-import, 3 files: `R/opal-compare-engines.R` (its `.opal_curve_forms()`, with the CV rule of #360 in the list), `R/opal-setup.R` (its check of mortality, then the two checks of #360), `dev/CONFIG-SPEC.md` (row `setup_parameter_value` of #360, row `setup_share_conflict` of 301-import).
+
+* **Whole suite**, from the results: 57,206 checks in 225 files, 0 failures, 42 skipped. Extended tests of 16 files: 5,612 checks, 0 failures, 4 skipped (one check fewer than before: #302 makes `opal_catchability()` work on the new engine). `R CMD check` without tests and vignettes: 2 notes as `dev`. Roxygen changes nothing.
+* **Memory case:** 421 checks, 0 failures; allocation 1.041 (`opaka_setup`) and 1.013 (`io_yft_setup`) times the baseline, limit 1.10.
+* **Time of `opal_setup()`** against `dev` with the three branches but without 360, eight alternating processes each, median of the fastest run: Opakapaka 0.143 s against 0.140 s, io_yft 1.78 s against 1.80 s.
+* Objective, gradient and report of the six real models: to the last bit as `dev` 09672bb7.

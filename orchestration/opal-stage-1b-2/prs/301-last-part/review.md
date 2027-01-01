@@ -199,7 +199,7 @@ pull request; three nits.**
 * **The change of results is right.** An own configuration (legacy and default preset) with values of August and March in one step, in this order, and creep 0.1:
   before 0.9940 on the 0.2.0 engine and 0.4842 on the new one; now 0.4842 on both, which is also the value of the sorted table, before and now.
 * **Every other model is identical.** What the 0.2.0 engine gets, `identical()` before and after: the four bundled models as they are, with rows reversed, with creep,
-  with both, with an edited SD, and with a row left out (with and without creep and reversal); five stored fits of the case studies and of opal; own
+  with both, with an edited SD, and with a row left out (with and without creep and reversal); five stored fits of the case studies (EPO bigeye, North Pacific swordfish); own
   configurations with sorted rows. For rows out of order in a step *without* creep the rows now stand in order of time, and the objective is the same to the last bit.
 
 ## The other points

@@ -487,3 +487,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 21:15 UTC: merge commands for 450 and 449 (closes #302) given; 448 when its last check ends. After them: key mcmc opens without conflict; profile plots (one file), #361 (four files), usability fixes (three), #444 (three) merge dev first.
 * 2027-01-01 21:16 UTC: 448, 449 and 450 all green, but **Copilot has four comments, which I had told the user it had not** (the monitor saw none until then). Checked: 450's is wrong (run); 449's is right (shared q and a change of unit: two starts for one parameter; starts only), fixed with #444; 448: no new scientific version, as for 442; the wording of one rare error goes into the usability fixes. Answers prepared.
 * 2027-01-01: **DECISION (user): `plot_mean_size()` and `get_mean_size_fit()`, plot and names, as they are.**
+* 2027-01-01: #312 exact part reviewed: residuals right, nothing blocking; rulings in triage.md, with the worker.

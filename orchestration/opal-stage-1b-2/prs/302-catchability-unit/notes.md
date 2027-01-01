@@ -93,6 +93,6 @@ The whole suite, extended tests, `R CMD check` and the comparison to the last bi
 
 * 1, 4 to 17 done as ruled, with the refactoring of 16 (`.opal_catchability_value()`, `.opal_version_centres()`). 2: `init_from()` places the
   other values first and converts the centred q in `cfg`; no advice is needed. 3: help, ENGINE-SPEC R41, draft and NEWS; numbers in the study.
-  Question 1 (a message, or q integrated with the random effects) is with the project lead: no message yet.
+  Question 1 (a message, or q integrated with the random effects) is decided (2026-12-31): integrated by default, with a setting, in an issue of its own after #302.
 * One thing that changes beyond `"uncentred"`: `form()` starts the q of a block or season from its own years in the centred unit too.
 * 16 more mistakes on purpose, all noticed (104 in all).

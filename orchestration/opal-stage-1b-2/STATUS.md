@@ -469,3 +469,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: usability fixes built: c109e983, 56,184 checks; in review by two (code; the same user again). Likelihood per fleet started on top.
 * 2027-01-01: usability fixes, second pass of the same user: all findings gone or better, four small ones with the worker.
 * 2027-01-01: #311 part 1 built: `tmp-311-data-fit` 1f7fc37d (56,954 checks); review started; Gemini after its fixes. Part 2 begins.
+* 2027-01-01 19:36 UTC: no failures: 448 (memory running), 449 (two checks left), 450 (two left), 442 (memory passed), dev all green; no comments of Copilot. Order planned: 450, 448, 449, then 442 with a merge prepared now, then 361, plots, mcmc.

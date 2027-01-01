@@ -1,7 +1,7 @@
 # #302, `catchability_unit`: notes of the worker
 
 Base: `upstream/dev` 925b6f48 with `301-rdev-est` 4baf5353 of the fork. Branch `302-catchability-unit`, pushed to the
-fork as `tmp-302-catchability-unit`, head 9c4168d6 (`dev` 0e9e676f merged). The prior: `study/README.md`.
+fork as `tmp-302-catchability-unit`, head b5ec33b9 (`dev` 23ffc0f1 merged). The prior: `study/README.md`.
 
 ## How it is built
 
@@ -96,3 +96,6 @@ The whole suite, extended tests, `R CMD check` and the comparison to the last bi
   Question 1 (a message, or q integrated with the random effects) is decided (2026-12-31): integrated by default, with a setting, in an issue of its own after #302.
 * One thing that changes beyond `"uncentred"`: `form()` starts the q of a block or season from its own years in the centred unit too.
 * 16 more mistakes on purpose, all noticed (104 in all).
+* All checks on the head b5ec33b9: whole suite 205 files, 54,343 checks, 0 failures, 43 skipped (`test-catchability-unit.R`: 345);
+  extended tests of 12 files, 5,412 checks, 0 failures, 9 skipped; `R CMD check` as before, the same 2 notes; `"centred"` on the four
+  bundled models, both engines and presets, identical to 4baf5353 to the last bit.

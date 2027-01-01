@@ -100,3 +100,9 @@ known notes. `assessment-tools.qmd` renders. No conflict with dev 09672bb7 or th
 F1: the total has the x axis of the other two. F2: the y title is "Change in objective", and the caption says what the objective is. F3: crosses are larger and on white, so they
 show on the thick line. F4: gone. Files concerned run again: `test-profile-plots.R` 541, `test-profile-v7.R` 358, `test-profile-points-v7.R` 97, `test-assessment-tools.R` 76, 0 failed
 or skipped. The whole suite and `R CMD check` were not repeated: only `R/opal-profile-plots.R` and its test changed.
+
+## dev ad188e19 merged (448, 449, 450), head 4cf2b606
+
+One conflict, in `.opal_weigh_v7()` of `R/opal-data-weights.R`: dev's argument `vulnerable_unfished` and the column `lambda` of this branch, both kept. A test more: the parts add up
+with `catchability_unit` "uncentred" and hyperstability. Whole suite with opal installed, counted from testthat's results: 222 files, 56,778 passed, 0 failed, 42 skipped. Extended
+`test-names-models-v7.R` 59 passed. `R CMD check`: 0 errors, 0 warnings, the 2 known notes. `assessment-tools.qmd` renders.

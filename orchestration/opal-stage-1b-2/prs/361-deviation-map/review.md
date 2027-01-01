@@ -176,3 +176,59 @@ I ran the files named and a few others for each mistake, not the whole suite.
 `tmp-301-parameter-names`: as in part 1. `tmp-360-min-age`: `R/opal-legacy.R` and the list of messages in `R/opal-setup.R`; keep the lists of this branch. `tmp-302-catchability-unit`: `R/init-from-names.R`, `R/opal-legacy.R`, `R/opal-setup.R`, `R/opal-gate.R`. There catchability is converted before the values are placed, and `"keep"` has to leave a fixed catchability alone while a converted one is compared with it: a test of the two together is needed. Read, not run.
 
 **Not checked.** The whole suite, `R CMD check` and the extended tests (from `notes.md`); `io_yft` as a Laplace fit; real chains with part 2; phases of random effects (#281); the sampling scale `"standard"` beyond its test.
+
+# Second look: ceb56a25 (both parts, one draft), 2027-01-01
+
+**Verdict: the findings of both parts are fixed, but the rule that spares a typed-in ramp cuts ramps in half. One should-fix; the rest are small.**
+
+## Should fix
+
+**1. `init_from(fixed = "keep")` spares a ramp value by value, so most ramps come out mixed.** Verified.
+`.opal_init_take_bias()` (`R/init-from-names.R`) keeps a value when its origin is "user" and it is not 0 or 1. A ramp as in Stock Synthesis has both, at its ends and on its plateau. Typed in with `parameter_values()`, and started from an unadjusted fit (b = 1):
+
+```
+typed  0 0 0.2 0.4 0.6 0.8 1 1 1 1 1 1 1 1 0.8 0.6 0.4 0.2 0 0
+now    1 1 0.2 0.4 0.6 0.8 1 1 1 1 1 1 1 1 0.8 0.6 0.4 0.2 1 1
+```
+
+B0 after the refit is 1,525 instead of 1,481. From a fit with b = 0.5 everywhere the plateau becomes 0.5 between shoulders of 0.8. The ramp is neither the user's nor the fit's, and two messages say "keeps" and "took". The same happens to the output of `opal_bias_adjust()`, whose last, uninformed step has 0 (it becomes 1).
+
+Other cases where the rule is wrong, all run:
+
+* **An imported ramp is lost.** `opal_from_legacy()` writes the origin "preset". Opakapaka: mean 0.77 becomes 1 from a fit with b = 1. This is the commonest way to get a ramp.
+* **A ramp by direct edit is lost**: the origin stays "default". Direct edits are an official way to change the tables.
+* **All 1 or all 0 typed in on purpose is replaced.** It cannot be told from what the verbs write. Acceptable, with the message.
+* **Values that a function worked out count as typed in.** `opal_bias_adjust()` and `opal_tune_sigma_r()` write "user". A configuration adjusted for steepness 0.75, changed to 0.95 and started from a newer adjusted fit keeps the old b, up to 0.09 off. The message says so; the next `opal_bias_adjust()` corrects it.
+* CONFIG-SPEC calls `origin` "informational" in every table. Here it decides a result.
+
+Fix: decide for a whole block, not for a row. Keep the block of `cfg` when any of its values is other than 0 and 1, whatever the origin; else take the fit's. That covers typed, imported and edited ramps and needs no origin. What it costs: after one `init_from()` from an adjusted fit, the next one keeps these values, and the message names `"replace"`. If that matters, mark the values that come from a fit with an origin of their own and spare all others.
+
+## Small
+
+2. Draft, "What could go wrong": "12% above it (1% with both known)". My number with B0 and catchability known was 1.000 with a standard error of 0.032, so "on it". ENGINE-SPEC has it right.
+3. Draft, help of `init_from()` and ENGINE-SPEC R35 say that a ramp the user typed in stays. Not true until 1 is fixed.
+4. A weight above 0, a prior and an estimated `sigma_r` are accepted, with b worked out at the starting value: 0.2 at 0.6 with s = 0.3. At `sigma_r` 1.2 b should be 0.059, and mean recruitment is 10% low. The reason given for the refusal at weight 0 ("would be wrong at another value") holds here too. With `setup_prior_random` only the legacy preset is left: a sentence in the help is enough.
+5. The refusal at weight 0 also stops a model whose initial ages have weight 0 and a prior while the recruitment deviations inform `sigma_r`. The message is right that the prior does not inform it, but only the second reason applies. Rare; I would leave it.
+6. Legacy preset, weight 0, a prior and shared deviations: `simulate()` still stops with "two densities do not say which one to draw from". `.opal_prior_as_density()` sees the prior of each copy as a second one.
+7. A refusal because of a prior on the *initial-age* deviations prints the call for `"recruitment_deviation"` ("for example").
+8. A Student prior at weight 1 is still ignored by b without a word.
+
+## Checked and right
+
+* **b by hand**, `1 / (m lambda + m (sigma_r / s)^2)`: 18 models (both presets; weights 0, 0.25, 1; s none, 0.3, 1), each with three shared steps and three shared ages, random and sampled: equal to 1e-16, or refused where there is no density. Under the legacy preset m counts the prior too, and the weight is not followed unless it is 0. Penalised: a prior is refused; without one b is that of my own Hessian, as before.
+* **`init_from()`** from a random fit, also with weight 0.25: `cfg` keeps its ramp exactly. With recruitment random and the initial ages penalised, only the b of the ages is taken. Steps of one value give it to their year; where a ramp differs within the year its b is not taken.
+* **`sigma_r` at weight 0**: error at setup and in `opal_mcmc()`; its call works when copied. `simulate()` draws from the prior (SD 0.28 to 0.33, recruitment on the curve).
+* **`opal_compare()`**: free against three fixed is noted; a year against steps shared by year is not; legacy free, shared and fixed are not; 0.2.0 against the default preset with fixed ones is. Two fixed against three shared (the same count) is not noted for recruitment, which is right: the constants are equal.
+* **Bundled models**, both presets, two points: identical to e12cd39d to the last bit; against the base only `io_yft` on the default preset differs, as before.
+* **DESIGN 5.4** and R33 say what the code does; `r0` is gone from code, tests and documents. The cuts are done. `bias_years` are years (2001 to 2006 in my model).
+* **Your question on the count.** I ran the whole suite at ceb56a25, one process per file, `NOT_CRAN=true`: 218 files, **55,161 checks, no failure, 42 skipped**. I cannot reproduce 67,805. No loop grew: the eight test files that changed went from 19,053 to 18,831 checks (`engine-records` 15,352 to 15,067, because `r0` is gone; the four files with new tests from 912 to 976). So the 67,805 is a matter of counting, perhaps some files twice. The draft and `notes.md` should have the right number.
+
+## Mistakes on purpose: 14, 11 noticed
+
+Of the seven that nobody noticed before, six are noticed now (the two texts of a bound, the Hessian, the profile point, the top of the ramp, the origin). New and noticed: the prior without `sigma_r^2`; the legacy prior counted once; a random `cfg` that takes b; an estimated `sigma_r` at weight 0; years of the ramp off by a step. **Not noticed:**
+
+* `init_from()` from a year model to a year model says that all its steps are "not carried over" (`.opal_years_for()`, the filter on `also`). Still no test; the message is false without the filter.
+* `.opal_steps_as_years()` takes the first step's b where a ramp differs within the year.
+* `simulate()` ignores the mean of the prior. The test is there but cannot fail: `expect_equal(mean(z), 0.1, tolerance = 0.1)` compares absolutely when the expected value is not above the tolerance, so a mean of 0 passes. Use `expect_lt(abs(mean(z) - 0.1), 0.03)`.
+
+**Not checked.** `R CMD check`, the extended tests, real chains, the merges with the other branches again.

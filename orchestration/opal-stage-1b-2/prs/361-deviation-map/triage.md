@@ -20,3 +20,7 @@
 | Question: does "keep" spare a ramp that the user typed in? | Yes *(proposed)*: rows of the bias adjustment with origin "user" are kept under `fixed = "keep"`, with a message; `"replace"` takes the fit's |
 | Draft: +4.4% on Opakapaka holds with random initial deviations too; recruitment alone +2.6% | Say both |
 | Nits, four cuts, mistakes no test notices | Yes |
+
+## Second look at ceb56a25 (2027-01-01, UTC)
+
+`init_from(fixed = "keep")` and a bias adjustment: decided per block, whatever the origin: that of `cfg` is kept when any of its values is other than 0 and 1, else the fit's is taken *(proposed)*. Tests for the three mistakes that none noticed. The count of 67,805 checks could not be reproduced (55,161): worker finds out why.

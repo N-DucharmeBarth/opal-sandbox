@@ -509,3 +509,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: #361 ready: 127db977 with dev (56,510 checks, 0 failures); key `361`. Order planned: 451, 442, then 361, use, plots, each with dev merged in.
 * 2027-01-01: likelihood per fleet built: b9128926 on the usability fixes (56,941 checks, 0 failures); in review.
 * 2027-01-01: #311 part 2 reviewed: right. Recruitment trend: the lower panel's "would stay at 1" is false (bias adjustment: 0.88 for Opakapaka with all deviations 0; checked); second reference line proposed, asked the user.
+* 2027-01-01: 451: Copilot's comment is right; fixed on a small branch that follows, with the flaky test (cause found); answer prepared.

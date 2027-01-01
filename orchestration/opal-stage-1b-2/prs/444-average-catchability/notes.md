@@ -43,6 +43,14 @@ Not a conflict in the text, but to do then: `.opal_phases_named()` and `.opal_ph
 * A test that a q that the user made random is drawn from its prior, and one that an averaged q is not, with a prior (the second is here already). Today `simulate()` stops for a random q with a prior of the user.
 * Both branches change `.opal_engine_terms()`; the line of this one (`.opal_keep_averaged()`) has to stay before the priors.
 
+## Verified after Gemini's points (b6490c87)
+
+* Whole suite with `NOT_CRAN=true`: 55,793 checks in 218 files, 0 failures, 44 skipped. From source `test-mcmc-processes-v7.R` stops with one error (16 checks, 3 skipped) because it needs the installed package; with this version installed its 48 checks pass, and these are the ones counted.
+* Extended tests: 12 files, 5,402 checks, 0 failures, 9 skipped (they need the library of opal 0.2.1).
+* `R CMD check`: 2 NOTEs, no warning or error.
+* The four bundled models and the Laplace and penalised fits of Opakapaka are identical to the base.
+* Mistakes made on purpose: 28 new ones and the 11 of the last round (4 of these adapted to the changed code), all noticed. The 35 older ones were run on 8a8f9d67 and not again.
+
 ## Verified after the review (10afa7fa, frozen)
 
 * Whole suite 217 files, 55,726 checks, 0 failures, 44 skipped (`test-mcmc-processes-v7.R` with this version installed: 48 checks pass). Extended 5,402 checks, 0 failures, 9 skipped. `R CMD check`: the same 2 NOTEs.

@@ -303,3 +303,51 @@ one kept. Left out as above. Errors of log B0, and of log spawning output in the
 
 Estimated sigma_R (there the same term may matter more); hyperstability; fixed or shared q; the error of the Laplace approximation itself; npo-swo (the worker's two fits there have gradients of 0.07 and
 no positive definite Hessian: better not shown); MCMC; `simulate()` with a random q was read in the code, not run.
+
+# Last check before the pull request: b5ec33b9 (against 9c4168d6, `dev` 23ffc0f1)
+
+**The code is ready; I found no error in it. The draft is not: it says that no result changes, and point 4 changes some (L1).**
+
+## To correct before the pull request
+
+**L1. `form()` after `vary()` gives other fits in the centred unit, on both engines, and the draft says "no result changes" and "No change to
+model output".** The start of a block or season is now the level of its own years. The default prior is centred on the start, so it moves too.
+Small model, default prior, `vary(cfg, "catchability", "cpue", by_blocks(2004))` and then `form(cfg, "catchability", "cpue", "estimated")`:
+
+| Index | `dev` 23ffc0f1 | b5ec33b9 |
+|---|---|---|
+| 1.3, 1.1, 0.9, 0.3, 0.35 | starts 0.670, 0.670; B0 561.9; objective -1.00 | 1.088, 0.324; B0 558.4; -1.21 |
+| 100, 90, 80, 0.1, 0.12 | 6.13, 6.13; B0 488.6; 14.1 | 89.6, 0.110; B0 767.7; -1.33 |
+
+(The same numbers with the 0.2.0 engine.) **The change is right:** before, the prior pulled two different q to one centre that fits neither.
+Affected: only `form()` called after catchability was split by block or season. Not affected: `vary()` alone (it copies the start), `opal_config()`, imports,
+stored configurations. The draft names it, under "Other functions", as a matter of starts. Needed:
+* draft, "Numerical impact" and the sentence in bold on top: this exception, with the prior;
+* NEWS: a line of its own, as it concerns users who never touch `catchability_unit`;
+* help of `form()`: "the geometric mean of its values" should say "in the years or seasons of the block".
+
+## The points
+
+* **1 (labels):** two indices with one label and the rows of the first, of the second, or of their mean; bounds 0 and Inf with a moved `init`; `setup` accepts each, and
+  the way back gives the first table.
+* **2 (`init_from()`):** 0.2.0 fits with omega 0.6, 1 and 1.3, by name, as a bare list and without a configuration; two indices with other omegas; blocks; a fixed q; a target whose stock
+  collapses at its old B0. Each start has the objective of the fit to 5e-8, and bounds, priors, labels and `estimate` are identical to those of `cfg`. Blocks with one label: a start at the mean, another
+  objective, as the model is another one. A model that cannot be calculated: q stays, with the reason.
+* **4:** right in both units; no message of a far start after `form()`. `vary()` and then `setting()` still has the start of the whole series, and setup says so where it is more than 10 times off. A block
+  without observations now starts at 1 (before: at the level of the series), in the centred unit without a word; it has no effect on the fit.
+* **7:** the same numbers in the prior of q in two units: `prior` is named as a difference. Two uncentred fits, or a centred one of each engine: nothing is named. Weight against numbers: named.
+* **5, 6, 8, 10, 11, 12, 13, 17:** as ruled. 6 by its test and a break, 12 by its test, 17 read. 9 reads well now.
+* **Random effects:** help, R41, draft and NEWS say the same, and what they say agrees with my numbers. "A later version of opal will do this by default" is a promise in the help: fine if #444 comes with the same release.
+
+## Unchanged
+
+Opakapaka, `io_yft`, `wcpo_bet` and `opal_baseline`, both presets, both engines, against a build of 23ffc0f1: starts, bounds, objective and gradient at two points are
+identical to the last bit.
+
+## Breaks
+
+12, each in a copy, with `test-catchability-unit.R` (345 checks, all pass without a break): 10 noticed. The other two:
+* `centres$value %in% centres$value[far]` made `far`: all rows of a label are compared with the same level, so the line does the same without it. Can go.
+* the filter on `group`: `opal_setup()` refuses such a row here, so nothing can reach it yet.
+
+Not checked: the whole suite, extended tests, `R CMD check`; seasons (only blocks); the merge with other open branches.

@@ -78,3 +78,43 @@ new one end at the same objective and gradient, and the default fit of the new e
 ## Not checked
 
 Whole suite, `R CMD check`, the articles, Windows and macOS, a default fit of IO yellowfin or bigeye from start to end with the package's own limits, `opal_grid_mcmc()`.
+
+# Check of what came after the review
+
+Head 984f5dd0; its own commits after c109e983 (d61ea71f, 15d2a3f9, 0999d0e9, e38500bc, 32670706, 984f5dd0). **Both findings and the nits are fixed as ruled.
+One new point should be fixed (A), and there are two nits.**
+
+## A, should fix. Restored compositions are not without loss for the Dirichlet-multinomial when a sample size ends on half a fish
+
+The new engine rounds these samples to whole fish from the sum of the counts. The restored proportions sum to 1 only to rounding, so 171.49999999999997 becomes 171 where 171.5
+became 172. Sizes on a half are common: `lf_var_adjust = 2` and an odd number of fish. Opakapaka, all 82 samples on a half, five random data sets for each constant:
+
+| `lf_addtocomp` | samples with another number of fish on the new engine than in the given list: full list | restored |
+|---|---|---|
+| 1e-8 | 0 to 1 of 82 | 0 to 1 |
+| 1e-3 | 0 to 2 | **38 to 58** |
+
+Objective at the start, last set with 1e-3: given list and the 0.2.0 engine 70676.360; new engine from the full list 70676.299, from the restored one **70659.938**. So the full import has the
+same fault on a small scale, and "both engines have the objective of the list" does not hold there either.
+
+*Fix, tried:* a tolerance where the number is rounded, in `.opal_integerize_composition()`: `floor(sample_size * (1 + 1e-10) + 0.5)`. Then all counts are those of the list and all four objectives are
+70676.35987499. It moves only sizes that lie within 1e-10 (relative) below a half. Dividing the proportions by their sum is no cure (11 to 15 samples at 1e-8). A test: odd sizes, `lf_var_adjust = 2`,
+`lf_addtocomp = 1e-3`, Dirichlet-multinomial, full and restored.
+
+## The import otherwise
+
+* **93 random data lists** from Opakapaka (lengths) and the bundled bigeye (lengths, weights, both): 5 to 40 samples in any order, size ranges, caps, adjustments of 0.3 to 8, constants of 0, 1e-12, 1e-8 and 1e-3, the three
+  distributions, both rules for the tails, bins of double width for some samples; proportions left out, in half of the cases also the fields by row, or `obs_flat` too. Against the import of the full list: observations, sample sizes and `likelihood`
+  equal to 9e-16, but for two Dirichlet-multinomial lists (A). What the 0.2.0 engine gets back is what was given. No false stop.
+* **It stops** for whole numbers only, a missing field, fields that do not fit, and a constant that is too large for the counts. A list without a constant, or with one that is too small, is imported with the constant in the
+  proportions, which is what the 0.2.0 engine fits. Nit: where `n_fi` and `obs_flat` disagree, `n_fi` counts without a word.
+* A list that has neither proportions nor prepared counts (only `lf_obs_data`) is still imported without compositions, in silence. The engine of 0.2.0 cannot run it either.
+
+## The other points
+
+* **Limit of iterations or evaluations:** no steps, and the check says how to go on; a limit in an earlier pass does not matter; steps that are asked for are taken. Profile and grid say it once.
+  The refit that is advised keeps the stored `control`, so a small limit of one's own stops it again; the text names the other way too.
+* **Random effects that are no deviations:** `B0` and steepness stop without a prior, with a prior of weight 0 and with the weight of all priors at 0, on both engines; a held one, the legacy preset and deviations pass; catchability passes with and
+  without a prior and can be fitted. Nit: with the weight of all priors at 0 the advice is to give a prior, which is there already; it is `weights(cfg, "prior", lambda = 1)` that helps.
+* **Earlier findings:** time in the help, the draft and the message; thresholds are checked before the fit; `opal_build(cfg)`, `opal_check(cfg)` and `opal_mcmc(setup)` name the calls; slots and engine names that the model lacks are explained.
+* **Mistakes on purpose:** 14, all noticed. **Tests:** 6 files, 1,061 checks, 0 failures. Not run: whole suite, extended tests, `R CMD check`.

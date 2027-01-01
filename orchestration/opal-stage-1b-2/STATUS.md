@@ -499,3 +499,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: #311 part 1: check of the fixes good, two small points go on top with Gemini's.
 * 2027-01-01: usability fixes at 984f5dd0 with dev (56,819 checks); last check by the reviewer, then key `use` opens; import of compositions that are only in prepared form is in it.
 * 2027-01-01: profile plots at 4cf2b606 with dev (56,778 checks, 0 failures): command to open given (key `plots`).
+* 2027-01-01: usability fixes: last check good, one rounding (half a fish) with the worker, then key `use` opens.

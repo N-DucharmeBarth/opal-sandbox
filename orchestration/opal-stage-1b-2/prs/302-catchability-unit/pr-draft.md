@@ -4,7 +4,7 @@
 
 opal 0.2.0 divides the predictions of an index by their mean before it multiplies them by the catchability q. Such a "centred" q says how the index compares with its own mean prediction, not with the stock. The new setting `catchability_unit` offers both:
 
-* `"centred"`: the rule of 0.2.0. **Both presets have it for now, so no result changes with this pull request.**
+* `"centred"`: the rule of 0.2.0. **Both presets have it for now, so this pull request changes no result, with one exception:** `form()` on a catchability that `vary()` has split by blocks or seasons gives other starts, and with the default prior other fits (see "Numerical impact").
 * `"uncentred"`: the usual catchability. The predicted index is q times the vulnerable stock, in biomass for an index in weight, else in numbers. New engine only: `cfg <- setting(cfg, "catchability_unit", "uncentred")`, then `opal_setup(cfg, engine = "event_walk")`.
 
 With one estimated q for each index, the two give the same penalised fit apart from the prior on q and bounds that are reached. **They are different models**
@@ -32,7 +32,7 @@ Where the choice does matter: a fixed q, or one shared by several indices, with 
 
 **Older configurations.** The tables are now in format 3. `opal_setup()` reads a configuration of format 2 as `"centred"`, with a message; its model does not change.
 
-**Other functions.** `form()` starts the q of a block or season from its own years, no longer from the whole series. `opal_catchability()` now works on fits of the new engine and gives both values of q in either unit. `init_from()` converts q between units, also that of a parameter list and of a 0.2.0 fit with hyperstability. `opal_estimates()` gives the uncentred q a unit ("per t", "per 1000s"). `opal_compare()` names the unit as a difference between models and does not compare the two q.
+**Other functions.** `form()` starts the q of a block or season from its own years, no longer from the whole series, in both units and for both engines. `opal_catchability()` now works on fits of the new engine and gives both values of q in either unit. `init_from()` converts q between units, also that of a parameter list and of a 0.2.0 fit with hyperstability. `opal_estimates()` gives the uncentred q a unit ("per t", "per 1000s"). `opal_compare()` names the unit as a difference between models and does not compare the two q.
 
 ### What could go wrong
 
@@ -67,12 +67,25 @@ Decided on 2026-12-31: the default prior on the uncentred q keeps its SD of 5, a
   is relative to the unfished stock, so with an exponent other than 1 the
   catchability is not that of a model with the stock to a power, as in opal 0.2.0
   or Stock Synthesis (#302).
+- `form(cfg, "catchability", index, "estimated")` after `vary()` by blocks or
+  seasons starts each catchability from the values of its own years or seasons,
+  no longer from those of the whole index. The default prior is centred on the
+  start, so such a model can give other estimates, on both engines (#302).
 ```
 
 ## Numerical impact
 
-- [x] No change to model output
-- [ ] Changes model output (described above)
+- [ ] No change to model output
+- [x] Changes model output (described above), in one case only:
+
+`form()` on catchability after `vary()` by blocks or seasons. Each block now starts from the level of its own years, and the default prior is centred on that start. Before, one prior pulled all blocks to the level of the whole index, which can fit none of them. Small model, default prior, a block from 2004 on, both engines:
+
+| Index | Starts before | Starts now | B0 before | B0 now |
+| --- | --- | --- | --- | --- |
+| 1.3, 1.1, 0.9, 0.3, 0.35 | 0.670, 0.670 | 1.088, 0.324 | 561.9 | 558.4 |
+| 100, 90, 80, 0.1, 0.12 | 6.13, 6.13 | 89.6, 0.110 | 488.6 | 767.7 |
+
+`vary()` alone, `opal_config()`, imports and stored configurations give what they gave. Everything else is unchanged:
 
 On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, on both engines and under both presets, the objective, its gradient, all results and all messages are identical to the base to the last bit.
 

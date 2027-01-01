@@ -17,6 +17,27 @@ Branch `tmp-444-average-catchability` (fork), on `b5ec33b9` (#302) with `0d78cec
 5. `simulate()` keeps an averaged q, with a prior or without.
 6. Joint sampling keeps the bounds of q (ruled after the review): `averaged_bounds` in the inputs. A fitted q outside them starts the chains 1% of the range inside (0.01 with a bound on one side), with `mcmc_averaged_start`.
 
+## Gemini's review of 10afa7fa: what was done
+
+1. A held q: `.opal_phases_of_map()` (R/opal-phases.R) makes the phases again for the new map, in both forms: NA for what is held, no phase that it leaves empty or equal to the one before, numbers from 1.
+2. Bounds of the user: `.opal_default_averaged()` asks `.opal_default_catchability()`. The level of the index (two walks) is calculated only where the start and the prior do not explain the bounds. Known gap: after `init_from()` into a configuration without a prior on an uncentred q, the rule for the start has another B0, so default bounds are taken for the user's and the message comes without need (tried on the small model; with the default prior it does not come).
+3. Phased refit with a start: the phases before the last begin from the object without its fit, on the new engine. Older than this branch, the deviations had it too; named in the draft and in NEWS. Without `start`, and on the 0.2.0 engine, as before.
+4. Waits for #361.
+5. Advice: `.opal_fix_calls()` for a held value; one call of `priors()` for all versions that share a value; `weights()` where priors have no weight, with the warning that this is for all of them.
+6. `.opal_average_acts()` decides for the 0.2.0 engine.
+7. Chains: moved only for `init` "auto" and "last.par.best"; "starting" without a fit; equal bounds are left to the sampler, which stops at them as without averaging.
+8. OPEN-ITEMS (orchestrator).
+9, 10. Done. An `average_catchability` in a configuration of format 2 is kept.
+Questions 1 and 2: done; the rule in `opal_compare()` is `average_catchability`, "yes" or "no" as the fit did.
+
+The tests are now in two files with a helper file, because one took 61 s.
+
+## Trial merges (2027-01-01, thrown away)
+
+With `361-bias-adjustment` (6ca2df7c) eight files conflict. From #444: `R/opal-mcmc.R` (bounds and start of joint sampling beside `target$x`), `R/opal-phases.R` (`summary()` has to ask `.opal_phase_random()`), `R/opal-sensitivity.R` (the sentence about `"no"` in the error of a profile), `R/opal-compare-engines.R` (the new rule beside `.opal_curve_forms()`). From #302: `R/init-from-names.R`, `R/opal-legacy.R` (`init_from()`, conversion beside the bias adjustment), `R/opal-setup.R` (list of messages). Both: `dev/ENGINE-SPEC.md` (table of decisions). With `dev` 09672bb7 alone only the phases and sensitivity files.
+
+Not a conflict in the text, but to do then: `.opal_phases_named()` and `.opal_phases_check_random()`, which came with #301's readable names, take every random effect for one that has to wait for the last phase. They need `.opal_phase_random()`, else `opal_phases()` refuses an averaged q in an early phase.
+
 ## To do after the merge with #361 (`tmp-361-bias-adjustment`)
 
 * A test that a q that the user made random is drawn from its prior, and one that an averaged q is not, with a prior (the second is here already). Today `simulate()` stops for a random q with a prior of the user.

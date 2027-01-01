@@ -41,6 +41,21 @@ opal_derived(opal_posterior(fit), "posterior")$reports
 * `opal_posterior()` summarises rows of the table `outputs` (by default spawning biomass, the unfished one and both depletions), with the columns that `opal_derived(x, "outputs")` has for a fit. A value that is not finite in any draw is an error.
 * The processes of Laplace chains use TMB's compression of the Hessian (#411): 0.5 GB each on Opakapaka instead of 1.9.
 
+### Why the check failed on the first version, and what it showed
+
+`R CMD check` failed in `test-mcmc-processes-v7.R` because the package future was not installed there. StanEstimators starts parallel chains with callr and future, but only suggests them, and opal did not name future in `DESCRIPTION` or `renv.lock`. So this was not a fault of the test. On any installation without future, every `opal_mcmc()` with `cores` above 1 failed, on both engines, and so did the default call with four chains. Users of 0.2.0's engine saw this before this pull request too: "MCMC failed; previous results retained", without the cause.
+
+* opal now suggests future, and `renv.lock` has it with the three packages it needs (globals, listenv, parallelly).
+* When callr or future is missing, `opal_mcmc()` stops before sampling. The error names the package, the command that installs it, and `cores = 1`, which needs neither.
+* When the process of a chain fails, the warning gives the reason from that process: the first error of the density, that it is not finite at the start, or what the process wrote before it ended. Without any of these it says that the process gave no reason.
+
+From the automatic review of the first version, each with a test:
+
+* A model in which only random effects are estimated has standard errors for its reported quantities. Before, they were missing, with a message that nothing is estimated.
+* `opal_grid_mcmc()` keeps the draws of the members before one that cannot be read, with a warning that names it. Before, they were lost.
+* In `opal_grid_mcmc()` a member whose sampler failed no longer counts as sampled, so an error before any draws still stops.
+* No change for a value rounded inwards from a bound (350.13 for a bound of 350.126): it is allowed, so it is held as given. The specification says so now.
+
 ### What changes on today's engine (0.2.0)
 
 Fits, profiles and draws have the same numbers, except the draws of `opal_mcmc()` with a `seed` or `num_warmup` that R prints with an exponent, such as `1e5`.
@@ -53,7 +68,8 @@ Fits, profiles and draws have the same numbers, except the draws of `opal_mcmc()
   * Without `cores` it follows `chains`, up to 4, so one chain needs no process of its own. The draws are the same.
   * A model whose random deviations are all fixed is checked and summarised after sampling. Before, the check ended in an error and `opal_posterior()` stopped.
   * No warning about weights (lambdas) for a prior on something that is not estimated (#410).
-  * When a run fails, the warning names a parameter with a bound on one side only (#406 has the cause), or says that the process of a chain failed, with the known causes.
+  * Parallel chains without the package callr or future are an error before sampling that says what to install. Before, the run failed without the cause.
+  * When a run fails, the warning names a parameter with a bound on one side only (#406 has the cause), or says that the process of a chain failed, with its reason and the known causes.
   * Sampling and attaching draws keep a stored profile. They dropped it before.
   * TMB's settings are as before after sampling.
 * **`opal_check(scope = "mcmc")`** says why it failed: divergences, tree depth, R-hat or effective sample size, and how many draws fail and for what reason. Draws without random effects are checked for convergence.
@@ -82,6 +98,7 @@ Go under `# opal 0.2.9002 (development version)`:
 > - `opal_mcmc()` reads numbers such as `1e5` as written. `num_warmup = 1e5` was read as 1, without a message, and the draws were kept with one iteration of warm-up: sample such a model again. `seed = 1e5` was read as 1 too, so its draws change, and `num_samples = 1e5` made it fail (#301).
 > - A failed `opal_check(scope = "mcmc")` says why: divergences, tree depth, R-hat, effective sample size, or draws that fail the checks of biology (#301).
 > - `opal_mcmc()` no longer warns about weights (lambdas) when only the prior of a parameter that is not estimated has one, such as the dispersion of a fleet without compositions (#410).
+> - `opal_mcmc()` with parallel chains, as by default, needs the packages callr and future, and now says so before sampling when one is missing. Before, the run failed without the cause. When a chain fails in its process, the warning gives the reason (#301).
 
 ## Numerical impact
 
@@ -110,7 +127,7 @@ No vignette changes.
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true`: 215 files, 55,104 expectations passed, none failed, 42 tests skipped (extended tests, or no library of opal 0.2.1). The last commits after it (texts of failed checks and of a `start` in a grid, and tests) were checked with the 56 files that they can affect: 6,390 expectations passed, none failed. The extended tests of ten files that this change can affect were run too (3,367 expectations, none failed). One of them compares the posterior of Opakapaka with that of 0.2.0's engine: same means and SDs within Monte Carlo error.
+The whole suite with `NOT_CRAN=true`: 215 files, 55,104 expectations passed, none failed, 42 tests skipped (extended tests, or no library of opal 0.2.1). The last commits after it (texts of failed checks and of a `start` in a grid, and tests) were checked with the 56 files that they can affect: 6,390 expectations passed, none failed. After the fixes above, 56 files were run again (6,420 passed, none failed), then the files on MCMC after their last additions. The extended tests of ten files that this change can affect were run too (3,367 expectations, none failed). One of them compares the posterior of Opakapaka with that of 0.2.0's engine: same means and SDs within Monte Carlo error.
 
 New:
 
@@ -119,7 +136,7 @@ New:
 * `test-mcmc-v7.R`, `test-mcmc-laplace-v7.R`, `test-mcmc-draws-v7.R`, `test-mcmc-grid-v7.R`, `test-mcmc-processes-v7.R`: the objective and bounds that the sampler gets, a posterior cut by a bound against an integration, the same first iterations as 0.2.0's engine, Laplace sampling, every draw of the check against the numeric pass, bias adjustment, summaries against the model by hand, chains in processes of their own.
 * The specification tests on profiles, starts, grids and MCMC (`test-spec-301-*.R`), with posteriors worked out by hand.
 
-Each file takes less than a minute, but those of the extended tests. Mistakes made on purpose: 69 for the profiles, 18 for the grid, 39 for MCMC and 20 for the last fixes. All are noticed, some only after additions to the tests.
+Each file takes less than a minute, but those of the extended tests. Mistakes made on purpose: 69 for the profiles, 18 for the grid, 39 for MCMC, 20 for the last fixes and, by a reviewer, 13 for those after the failed check. All are noticed, some only after additions to the tests.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

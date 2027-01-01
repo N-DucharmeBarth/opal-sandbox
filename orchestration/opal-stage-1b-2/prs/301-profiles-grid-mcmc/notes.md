@@ -37,3 +37,31 @@ One conflict, in a test. The migration of former names now covers a fixed list o
 * Not done, review B's nits 4 and 5: nothing says that checkpoints of another version of the engine's code were passed over (the draft does), and the warning on penalised deviations still advises `opal_bias_adjust()`, which waits for #361.
 
 **Verified at f45de1b1:** the 56 files that can be affected, 6,390 passed, 0 failed; `R CMD check` without vignettes and tests: the same 2 notes. The last whole suite and the extended tests are those of 7fedaf73.
+
+## CI of pull 441: parallel chains without the package future (branch `tmp-301-c-fixes`, from f45de1b1)
+
+**Cause.** StanEstimators starts parallel chains with callr and future, which it only suggests. opal had neither future in `DESCRIPTION` nor in `renv.lock`, so CI does not have it. SparseNUTS hides the text of StanEstimators ("you must install the `callr` and `future` packages"). So every `opal_mcmc()` with `cores` above 1 failed there, the default call too, on both engines. Hiding future here gives the same failures on the same lines (33, 34, 36, for both runs).
+**Why it was not seen.** The sandbox's R environment installs future for its own scripts. `R CMD check` was run here without tests.
+**A false trail.** "User-specified initialization failed", twice before the failure in the log, is from the file before, `test-mcmc-laplace-v7.R`, which makes a bound on one side fail on purpose, once for each engine.
+
+* Error `mcmc_parallel_packages` before sampling, both engines: names the package, the command, and `cores = 1`.
+* future in Suggests and, with globals, listenv and parallelly, in `renv.lock` *(proposed)*. In Imports it would come with opal, for 4 more packages that only parallel chains need.
+* `mcmc_chains_failed` says what went wrong in the process: the first error of the density there, or that it is not finite at the start, or what the process wrote before it ended.
+
+**Copilot's four comments on 441**
+
+| | |
+|---|---|
+| Outputs of a model with random effects only have no SEs | True, fixed: SEs from the covariance of the random effects, tested against the model by hand |
+| A printed bound that is rounded inwards (350.13 for 350.126) is not the bound | As it is. 350.13 is an allowed value, so it is held and shown as given. The specification said it less exactly; corrected, with a test |
+| A later member that cannot be read ends `opal_grid_mcmc()` | True, fixed: a warning with its name, the earlier draws are kept |
+| A member whose sampler failed counts as sampled | True, fixed. It only decided whether a later error stops |
+
+**The reviewer's check of 681d39b7** (`../301-mcmc/review.md`, 49e5992): nothing blocking. Done after it:
+
+* T1: a test for each of the five breaks that no test noticed. Made again on purpose, all five fail a test now. The one on the gradient needed a second commit: RTMB keeps one function behind the density and its gradient, so the test first broke both.
+* N1: every reason is cut at 300 characters. N2: "It gave no reason." when a process ends without a word.
+* N3, for `OPEN-ITEMS.md`, older, both engines, any `cores`: when the density fails from some point inside a chain on, `opal_mcmc()` stops with "Stored MCMC samples must be a finite numeric iteration-chain-variable array", without the cause.
+
+**Verified at the head of `tmp-301-c-fixes`:** all files on MCMC of the new engine, none failed; `R CMD check` without vignettes and tests: the same 2 notes. The 56 affected files were run at 681d39b7 (6,420 passed, 0 failed, 6 skipped).
+**Imports in place of Suggests:** one commit on top, local only. The error `mcmc_parallel_packages`, its row and its test go; `R CMD check` with the processes test: the same 2 notes, 35 passed. If it is chosen, the section on the failed check, the line in the list for 0.2.0 and the last NEWS entry of the draft change.

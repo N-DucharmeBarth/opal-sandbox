@@ -39,6 +39,11 @@ test by hand. My commits add no conflict to the 7 files in which #302 and #360 c
   samples added without weights; samples of weight 0 in the sum; mean from widened bins (each engine); variance of the
   observed in place of the expected; line that never breaks; seasons without a shared scale; one `theta` for all samples;
   partition always "all". The one of 0.2.0's engine was missed at first and has a test now.
+* **Whole suite** (`NOT_CRAN=true`, file by file, from a copy of the branch six small edits earlier): 225 files, 56,954 checks. Two failed checks, in the
+  strip test of `test-spec-348-outputs.R`, which now asks for `by = "sample"`. One error in `test-mcmc-processes-v7.R`, which needs an
+  installed opal; against one it passes. All touched files again at the final head 1f7fc37d, with the extended tests.
+* **R CMD check** without tests and vignettes: no error or warning, 2 notes that the branch does not cause (`.renvignore`; `head`, `tail`).
+  The articles `assessment-tools` and `io-yft-new-interface` render.
 * **Looked at:** 1, 2, 3, 15 and 25 fleets, narrow and wide.
 
 ## Samples in steps without catch

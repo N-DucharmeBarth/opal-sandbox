@@ -49,7 +49,7 @@ Two articles name `by = "sample"` where they show single samples; their figures 
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally
+- [x] `devtools::check()` passes locally (`R CMD check` without tests and vignettes: no error or warning, 2 notes that this branch does not cause; tests run apart)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed

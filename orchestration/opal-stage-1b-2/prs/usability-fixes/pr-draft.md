@@ -25,7 +25,7 @@ On the new engine `opal_fit()` takes at most 5 Newton steps by itself when the o
 
 **Things that now work**
 
-* `parameter_values(cfg, "recruitment_deviation", random = TRUE)` makes the deviations random effects. Until now the table had to be edited by hand. `print()` of the set-up counts them. For a parameter that is not a deviation, such as `B0`, a message says that it becomes another model, and `opal_setup()` stops when it has no prior, which is its density.
+* `parameter_values(cfg, "recruitment_deviation", random = TRUE)` makes the deviations random effects. Until now the table had to be edited by hand. `print()` of the set-up counts them. For a parameter that is not a deviation, such as `B0`, a message says that it becomes another model, and `opal_setup()` stops when it has no prior, which is its density. Catchability is the exception: it can be integrated out with a flat prior on its logarithm.
 * `opal_derived(fit, "outputs")` calculates biomass and depletion with standard errors when the fit does not hold them, and says how to keep them.
 
 **An import that lost data**

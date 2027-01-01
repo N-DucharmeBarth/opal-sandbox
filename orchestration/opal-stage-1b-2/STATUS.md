@@ -467,3 +467,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: 442 at fa4c2822 (dev merged, 56,708 checks, 0 failures, memory 1.004 of the new baseline); CI runs.
 * 2027-01-01: MCMC check ebfb6da6: reviewer's check good (1,408 made-up sets of draws judged as before), small fixes with the worker.
 * 2027-01-01: usability fixes built: c109e983, 56,184 checks; in review by two (code; the same user again). Likelihood per fleet started on top.
+* 2027-01-01: usability fixes, second pass of the same user: all findings gone or better, four small ones with the worker.

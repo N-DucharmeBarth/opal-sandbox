@@ -176,3 +176,36 @@ not be in the branches I merged.
 * `opal_profile()` and `opal_grid()`: names and units of the estimates, the nearest name, an error that carries the call to use; the plots by component and by fleet need no explanation.
 * Speed and continuity: fits in 1 to 3 s, profiles at 2 s a point, random effects in under 10 s; everything goes on from a saved file in a new session.
 * The MCMC check: the worst parameter or quantity by name with its limit, in the warning and in `summary()`; the warning about the bias adjustment with the calls that set it.
+
+## The findings again after the fixes (fork branch `tmp-usability-fixes`, c109e983)
+
+2027-01-01. The same calls as in the log, as the same user, on the branch installed alone
+(it does not have the branches of the import, the MCMC check and the profile plots, so 8,
+14 and 15 were not looked at; the print of an object has no line "Forms:" here).
+
+| Finding | Now |
+| --- | --- |
+| 1 default fit fails its check | **Gone** on the new engine. Opakapaka, the two variants that failed and all points of a profile pass without `newton_steps`; one message says what was done and how to switch it off, the print keeps the line ("Newton steps: 2, taken by opal; largest gradient 0.0014 before, 6.2e-12 after"), also after `opal_save()` and `opal_read()`. Profiles and several starts give one line for all fits. With a parameter at a bound the fit now passes "at bounds" where it failed on the gradient. On 0.2.0's engine and with `newton_steps = 0` the warning names the gradient and the call to try |
+| 2 `plot()`, `fitted()`, `residuals()` | **Gone** as far as asked: all three refuse with the issue and say what there is instead |
+| 3 random effects | **Gone**: `parameter_values(cfg, "recruitment_deviation", random = TRUE)`; the setup prints "9 fixed effects, 30 random effects" |
+| 4 outputs | **Gone**: `opal_derived(fit, "outputs")` calculates them (1 s) and says how to keep them |
+| 5 wrong first calls | **Gone**: each of the three names the chain of calls |
+| 6 setup advises `opal_bias_adjust()` | Unchanged, as ruled (#361) |
+| 7 print of `opal_compare()` | **Better**: seven columns, and the note on `delta` stands under the table |
+| 9 posterior parameters | **Gone**: values in the unit of the label, with the internal name beside it |
+| 10 empty lines, NA | **Gone**: no "All parameters are estimable", the number of parameters before the fit, the largest gradient in the print |
+| 11, 12, 13 | **Gone**: "Use 'steepness'", "'log_B0' is the engine's name of 'B0'", "Use version = \"trawl\""; `K` and `L50` named; `readRDS()` answered with `opal_read(file)` |
+
+New, from the fixes:
+
+* **A fit with `newton_steps = 5` given by the user prints no line on its steps**, while one
+  where opal took them does. `opal_compare()` has 2 steps for both. A user who asked for
+  steps should see them too: "Newton steps: 2, as asked; ...".
+* **`parameter_values(cfg, "B0", random = TRUE)` is taken without a word.** The setup passes
+  and the fit integrates B0 out (37 active parameters, another objective). For a beginner
+  who mistakes the argument this is another model in silence. A message, or a refusal, for
+  anything that is not a deviation.
+* **`opal_grid()` repeats the message of `opal_fit()` for each scenario**, where
+  `opal_profile()` and `opal_multistart()` give one line for all. The same one line there.
+* `opal_derived(fit, "outputs")` gives its message at every call, three times in a loop over
+  a grid. Once in a session would do.

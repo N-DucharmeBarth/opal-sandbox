@@ -367,3 +367,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): user: five Gemini reviews are fine: #411 gets one too (prompt for 7cde8563). Queue: import, names, #302, #361, #411; commands given.
 * 2027-01-01 (UTC): #411: check of 7cde8563: one should-fix (message too often), two nits; worked in after Gemini.
 * 2027-01-01 (UTC): #411: user: do the fix now; worker on it, then the Gemini prompt gets the new head.
+* 2027-01-01 (UTC): #411 fixed: e86f91af, frozen; Gemini prompt points to it; whole suite running on it.

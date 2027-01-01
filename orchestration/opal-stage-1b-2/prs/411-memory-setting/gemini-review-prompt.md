@@ -3,8 +3,8 @@ You are an independent code reviewer for the R package opal (fisheries stock ass
 Setup (in a terminal):
   git clone https://github.com/N-DucharmeBarth-NOAA/opal opal-review-411 && cd opal-review-411
   git remote add fork https://github.com/N-DucharmeBarth/opal && git fetch fork tmp-411-memory-setting 301-profiles-grid-mcmc
-  git checkout --detach 7cde8563
-  git diff f45de1b1 7cde8563     # the change; f45de1b1 is pull request 441, not under review
+  git checkout --detach e86f91af
+  git diff f45de1b1 e86f91af     # the change; f45de1b1 is pull request 441, not under review
 Use R 4.6.2 (the version opal's CI and the sandbox use).
 Read the diff in full and the code around it. If R is available, run
   Rscript -e 'Sys.setenv(NOT_CRAN = "true"); devtools::test(filter = "save-memory|runtime|mcmc|names-models")'
@@ -17,14 +17,14 @@ Intended (report code that does not do this, not the decision itself):
 2. The setting is an R option of the session and not part of a model: no object, identity or checkpoint has it. It goes along into the processes of MCMC chains.
 3. Results with and without agree to rounding.
 4. TMB's own setting is put back after use, also after an error.
-5. With saving off, a message gives the memory that a fit will need when that is above 4 GB, an estimate from the size of the model (three times 250 bytes for each operation and random effect).
-6. The help gives the measured times: about the same for one fit, a fifth less in one long chain, for about five times the memory.
+5. With saving off, a message gives the memory that a fit will need when that is above 4 GB, once for each model and session, an estimate from the size of the model (three times 250 bytes for each operation and random effect).
+6. The help gives the measured times: about the same for one fit on most machines tried, a fifth less in one long chain, for about five times the memory.
 
 Look for (examples, not a checklist):
 - a place where a model is built and the setting is not followed, or is followed for a model built earlier under the other value: fits, phases, multistart, profiles, grids, chains in processes of their own, after `opal_read()`;
 - a setting of TMB that stays changed for the user's other RTMB models;
 - an error that is wrongly taken for a shortage of memory, or hidden;
-- a message that comes too often, is false, or whose call does not work when copied;
+- a message that comes too often or not at all, is false, or whose call does not work when copied;
 - help that an assessment scientist would misread;
 - code that could be simpler without another result;
 - tests that would pass with the code they test reverted or changed.

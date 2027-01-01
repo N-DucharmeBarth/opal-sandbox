@@ -16,3 +16,17 @@ No blocking finding; the conversion is right on four real models.
 ## Check of the fixes at ddce3b13 (2026-12-31)
 
 The unfished reference is right, the condition of the project lead holds. F1 to F3 and the texts: fix, then frozen for Gemini.
+
+## Gemini's review of 9c4168d6 (`gemini-review.md`), 2027-01-01 (UTC)
+
+Run again by the orchestrator: 3 and 4 as reported. 3: small model, random recruitment deviations: B0 1,692.35 centred and 1,709.06 uncentred (+1.0%); penalised 1,043.964 in both.
+
+| Finding | Ruling |
+| --- | --- |
+| 1 versions with one `share` label are converted apart | Fix: one group, one start, bounds and prior |
+| 2 advice for fits of 0.2.0 with hyperstability moves priors and bounds | Fix as proposed: `init_from()` converts the value itself, as the centred q of both engines is the same quantity; no advice needed |
+| 3 **with random effects the two units are different models** | True and important: the mean of the predictions depends on the random effects, which are integrated out. Help, R41, draft and NEWS say so, at the front. Measure: B0, q and SEs of a Laplace fit in both units on Opakapaka (and npo-swo if it takes minutes), and why. Then the project lead is asked whether `opal_setup()` notes it (question 1). MCMC of the joint density is not affected with a flat prior on log q: check and say |
+| 4 starts of blocks and seasons from the whole series | Fix |
+| 5 to 17 | Fix; 12.1 is not reachable before the default changes, but small; 15: one test on a bundled model is enough |
+| Question 2: rows of other groups | Filter, as proposed |
+| Question 3: V0 at the start of step 1 | Stays: one constant, so it does not change estimates; a sentence in R37 |

@@ -17,3 +17,18 @@
 ## Check of the fixes at d806760d and d60d0906 (2026-12-31)
 
 Benchmarks ready. Import: A (internal error for a curve that is 0 on all bins), B (the side "longer/shorter" is often wrong: left out) and C (two tests): fix, then Gemini.
+
+## Gemini's review of 67ff9d03 (`gemini-review.md`), 2027-01-01 (UTC)
+
+Run again by the orchestrator: 1 (two of three cases), 2, 5: as reported.
+
+| Finding | Ruling |
+| --- | --- |
+| 1 `simulate()` stops for random effects whose only density is a prior, with a false reason | True; **fixed in #361's branch**, which has the density of the deviations and their priors in one place. Here only the text of the specification and the draft: until then `simulate()` stops |
+| 2 `length_weight` asked for weight samples outside the calendar | Fix with `.opal_setup_composition_fleets()`, as proposed |
+| 3 `legacy_creep_order` | Fix all five. Case 5 (several observations of an index in one step, out of order, with creep: the engines differ without a word) is the one that matters; results of imports and of sorted data stay the same to the last bit |
+| 4 pairs of biology and selectivity | Fix by pairs, if it does not grow; partitions come with stage 11a |
+| 5 zero spawning output on the engine of 0.2.0 | Fix |
+| 6 to 10 | Fix |
+| Question 1: second tape when all random elements are fixed | New engine: if it is one line, yes. 0.2.0's stays |
+| Questions 2 and 3: limits of the message on selected weight | Stay: it is a message, and 1% of length is a sign, not a test |

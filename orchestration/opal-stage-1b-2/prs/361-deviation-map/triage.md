@@ -24,3 +24,18 @@
 ## Second look at ceb56a25 (2027-01-01, UTC)
 
 `init_from(fixed = "keep")` and a bias adjustment: decided per block, whatever the origin: that of `cfg` is kept when any of its values is other than 0 and 1, else the fit's is taken *(proposed)*. Tests for the three mistakes that none noticed. The count of 67,805 checks could not be reproduced (55,161): worker finds out why.
+
+## Gemini's review of f7174240 (`gemini-review.md`), 2027-01-01 (UTC)
+
+Run again by the orchestrator: B1, B3, and the setup of B4: as reported.
+
+| Finding | Ruling |
+| --- | --- |
+| B1 `init_from()` puts quarters of a 0.2.0 fit on later years of a model per year | **Fix, blocking**: as for named fits; steps of a year with one value give it to the year, others are named and left |
+| B2 `opal_tune_sigma_r()` leaves phases in the configuration that `opal_setup()` refuses | Fix |
+| B3 `simulate()` with a weight and a normal prior on random deviations | Fix, with one normal draw of the joint density for any weight. Also, from the review of the import (`../301-last-part/gemini-review.md`, 1): another random effect whose only density is a normal or lognormal prior is drawn from it; priors of fixed elements do not count; the error, where it stays, gives the true reason |
+| B4 `sigma_r` estimated, with a prior on random or sampled deviations: b is that of the starting value | Refuse on the new engine, both presets, in `opal_setup()` and `opal_mcmc()`: two scales for one density, seldom meant. The error names both ways out (fix `sigma_r`, or take the prior off) |
+| S1 deviations between annual, half-yearly and quarterly models | Fix |
+| S2, S3, N1 to N3 | Fix |
+| Question 1: b through the weights of M from stage 7 on | OPEN-ITEMS, stage 7 |
+| Question 2: a prior mean other than 0 | Stays silent; the help of `priors()` says what it does |

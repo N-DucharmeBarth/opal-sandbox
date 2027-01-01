@@ -382,3 +382,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01 (UTC): **DECISION (user): callr and future stay optional for now (option B, as 441 is at 0d78cec3)**; parallel running across opal's functions becomes an issue for after stage 1b (first noted 2026-12-24); draft 06, key parallel in post-issue.sh.
 * 2027-01-01 (UTC): user posted the issue on parallel runs: N-DucharmeBarth-NOAA/opal#443 (after stage 1b, no milestone).
 * 2027-01-01 (UTC): Gemini on #411 in: one finding that matters (MCMC with the setting off), the rest small; triage with the worker. Four reports to come.
+* 2027-01-01 (UTC): Gemini's five reports in and triaged (names 93e6e44e, import 67ff9d03, #361 f7174240, #302 9c4168d6, #411 e86f91af). Most important: centred and uncentred q are different models in Laplace fits (B0 1% apart on a small model): measured on real models, then a question to the user.

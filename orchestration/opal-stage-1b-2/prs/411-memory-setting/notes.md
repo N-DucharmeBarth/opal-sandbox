@@ -26,3 +26,13 @@ Branch `411-memory-setting` (fork: `tmp-411-memory-setting`) eaeaf5bf, on f45de1
 **Checks of e86f91af:** whole suite 216 files, 55,222 checks (from the results, one line for each file), 0 failures, 42 skipped; `R CMD check`
 without vignettes and tests, 0 errors, 0 warnings, 2 known notes. Extended tests not run. The library was compared with the head before and after the run
 (1,408 functions, none differs): a first run had used the code of 7cde8563, because the install had stopped, and is not counted.
+
+## After Gemini (rulings at the end of `triage.md`)
+
+* 1: in `opal_mcmc()` and `opal_attach_mcmc()` everything but the density that `laplace = TRUE` samples saves memory, whatever the option says; also the
+  gradient at bounds. `opal_attach_mcmc()` was not in the report: it built the model again after sampling.
+* 2: `.opal_any_random()`; 3: once in a session, again from 10% more on; 4: checked before the check; 5: tests of phases and profile, of reused
+  checkpoints, no silent `try()`, and of what a sampler gets after it was written and read, under the opposite settings; 6: one wrapper, also for a
+  sampler of the user, named `.opal_in_tape_settings()`; 7, 8 and question 1: texts.
+* 9: to OPEN-ITEMS (#312): residual helpers make tapes outside the tape settings.
+* Memory of a chain measured again: 2.7 GB without saving (was 3.2), 0.7 with. The times, 58 and 72 min, are those of 7cde8563's engine code.

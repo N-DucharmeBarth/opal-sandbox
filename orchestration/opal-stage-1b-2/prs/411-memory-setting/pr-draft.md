@@ -15,13 +15,13 @@ options(opal.save_memory = FALSE)   # default TRUE
 | a gradient | 0.30 s | 0.14 s |
 | a whole `opal_fit()` | 87 s, 0.8 GB | 93 s, 4.4 GB |
 | two starts with `opal_multistart()` (another machine) | 197 s, 0.9 GB | 189 s, 6.3 GB |
-| a chain of 150 iterations with `laplace = TRUE` (a third one) | 72 min, 0.7 GB | 58 min, 3.2 GB |
+| a chain of 150 iterations with `laplace = TRUE` (a third one) | 72 min, 0.7 GB | 58 min, 2.7 GB |
 
 A fit builds the model several times, and each build takes longer without the saving, which uses up what the faster gradients gain on most machines tried. Long chains gain; a fit gained on one of the machines only (below).
 
 * The help of `opal_fit()` ("Memory with random effects") says so.
-* A message gives the estimate for a fit of your model when it is above 4 GB, and names what takes more. It comes once for each model and session.
-* The option holds for everything opal builds in the session, also in the processes of chains. It is not stored with an object, whose identity and checkpoints stay the same.
+* A message gives the estimate for a fit of your model when it is above 4 GB, and names what takes more. It comes once in a session, and again for a model that needs over 10% more.
+* The option holds for everything opal builds in the session, also in the processes of chains. In `opal_mcmc()` only the density that `laplace = TRUE` samples follows it: joint sampling has no use for it. It is not stored with an object, whose identity and checkpoints stay the same.
 * The help said that the compression saves time. That is true for building a model, and is corrected.
 
 **On the engine of 0.2.0** nothing changes but a message. The error when the Hessian cannot be taped now names the call of `TMB::config()` that saves most of the memory, or the new engine. It has the class `opal_hessian_taping`, on both engines.

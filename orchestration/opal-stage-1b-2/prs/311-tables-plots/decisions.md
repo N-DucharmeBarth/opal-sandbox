@@ -9,3 +9,5 @@
 * Length from the middles of the sample's own bins; pooled end bins as in the likelihood; seasons and partitions in separate panels; samples of weight 0 are open points.
 
 **Project lead, 2027-01-01: the tables are called `get_composition_fit()` and `get_index_fit()`.**
+
+**Project lead, 2027-01-01: each index has its own y-axis in `plot_cpue()`;** the seasons of one index share one (#389). `scales =` changes it.

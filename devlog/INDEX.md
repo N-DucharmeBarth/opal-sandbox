@@ -6,6 +6,7 @@ Read `README.md` for the protocol.
 - 2027-01-01 · nico · [Uncertainty across the models of a grid, to come back to](nico/2027-01-01-uncertainty-across-models-later.md) · grids, ensembles, mcmc, uncertainty · #301, PR #441
 - 2027-01-01 · nico · [Profile plots by component and by fishery](nico/2027-01-01-profile-plots-by-component.md) · profiles, plots, diagnostics · #301, #311, PR #441
 - 2027-01-01 · nico · [The MCMC check follows good practice, and models are judged on their statistics first](nico/2027-01-01-mcmc-check-good-practice.md) · mcmc, diagnostics, design · #301, #366, PR #441
+- 2027-01-01 · nico · [One article on the new engine for the pre-release](nico/2027-01-01-article-on-the-new-engine.md) · documentation, vignettes, pre-release · #301, #306, PR #445, PR #446, PR #447, PR #448, PR #449, PR #450
 - 2026-12-31 · nico · [Two pre-releases before 0.3.0](nico/2026-12-31-two-pre-releases-planned.md) · releases, planning · #301, #310, #311
 - 2026-12-31 · nico · [opal_setup() stops for five mistakes it let through](nico/2026-12-31-setup-gaps-merged.md) · setup-checks, dispersion, encoding · #427, #301, PR #436
 - 2026-12-31 · nico · [Readable names of parameters by default, internal ones as an option](nico/2026-12-31-readable-and-internal-names.md) · new-engine, interface, documentation · #301, #311, #398

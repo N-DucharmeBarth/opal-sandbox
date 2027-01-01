@@ -15,14 +15,21 @@ Branch `tmp-444-average-catchability` (fork), on `b5ec33b9` (#302) with `0d78cec
 3. Bounds have no effect, also in the phases before the last. A message only for bounds that are not the default ones (known by their ratio) and not 0 and Inf.
 4. An estimated q without an observation that counts and without a prior is held at its start, with a message. Blocks and seasons the same.
 5. `simulate()` keeps an averaged q, with a prior or without.
-6. In a model that averages, joint sampling (`opal_mcmc()` without `laplace = TRUE`) has no bounds on q, because the object does not have them. Without bounds that matter the density is that of `"no"`.
+6. Joint sampling keeps the bounds of q (ruled after the review): `averaged_bounds` in the inputs. A fitted q outside them starts the chains 1% of the range inside (0.01 with a bound on one side), with `mcmc_averaged_start`.
 
 ## To do after the merge with #361 (`tmp-361-bias-adjustment`)
 
 * A test that a q that the user made random is drawn from its prior, and one that an averaged q is not, with a prior (the second is here already). Today `simulate()` stops for a random q with a prior of the user.
 * Both branches change `.opal_engine_terms()`; the line of this one (`.opal_keep_averaged()`) has to stay before the priors.
 
-## Verified (8a8f9d67, which has #302 at 1c0b6fcf merged in)
+## Verified after the review (10afa7fa, frozen)
+
+* Whole suite 217 files, 55,726 checks, 0 failures, 44 skipped (`test-mcmc-processes-v7.R` with this version installed: 48 checks pass). Extended 5,402 checks, 0 failures, 9 skipped. `R CMD check`: the same 2 NOTEs.
+* The four bundled models identical to 4baf5353, and Laplace centred and penalised uncentred Opakapaka identical to 98fd6590, to the last bit.
+* 11 more deliberate mistakes in the code of the review points, all noticed. The 35 below were run on 8a8f9d67 and not again.
+* Joint posterior with bounds on q, small model, B0 at 5/50/95%: 1433/1675/1990 with `"no"`, 1436/1671/1970 with `"auto"`.
+
+## Verified before the review (8a8f9d67, which has #302 at 1c0b6fcf merged in)
 
 * Whole suite 217 files, 55,698 checks, 0 failures, 44 skipped. From source `test-mcmc-processes-v7.R` has one error, because it needs the loaded version installed; installed, its 48 checks pass, and the count has those. Extended 5,402 checks, 0 failures, 9 skipped. `R CMD check`: 2 NOTEs not of this branch.
 * The four bundled models identical to 4baf5353 to the last bit; Laplace centred and penalised uncentred Opakapaka identical to 98fd6590 (one BLAS thread; with several the gradient moves by 4e-12 from run to run).

@@ -14,6 +14,7 @@ Read `README.md` for the protocol.
 - 2027-01-01 · nico · [A composition likelihood per fleet, and two table names](nico/2027-01-01-likelihood-per-fleet.md) · compositions, likelihood, plots · #300, #311
 - 2027-01-01 · nico · [The last step of a fit is taken automatically; usability review](nico/2027-01-01-last-step-of-a-fit.md) · fitting, usability, selectivity · #301, #311, #312, #417
 - 2027-01-01 · nico · [An axis per index in plot_cpue()](nico/2027-01-01-axis-per-index.md) · plots, indices · #311, #389
+- 2027-01-01 · nico · [The two articles on the new engine wait for plots and residuals](nico/2027-01-01-articles-wait-for-plots-and-residuals.md) · documentation, vignettes · #306, #311, #312
 - 2027-01-01 · nico · [One article on the new engine for the pre-release](nico/2027-01-01-article-on-the-new-engine.md) · documentation, vignettes, pre-release · #301, #306, PR #445, PR #446, PR #447, PR #448, PR #449, PR #450
 - 2026-12-31 · nico · [Two pre-releases before 0.3.0](nico/2026-12-31-two-pre-releases-planned.md) · releases, planning · #301, #310, #311
 - 2026-12-31 · nico · [opal_setup() stops for five mistakes it let through](nico/2026-12-31-setup-gaps-merged.md) · setup-checks, dispersion, encoding · #427, #301, PR #436

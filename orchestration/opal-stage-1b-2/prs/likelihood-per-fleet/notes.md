@@ -26,3 +26,6 @@ Branch `likelihood-per-fleet` (fork: `tmp-likelihood-per-fleet`), on `usability-
 * **Weights:** the test of the options for `"weight_composition"`, with lengths of the same fleets left alone.
 * **Example of the brief** (quickstart Opakapaka, `fleet_1` Dirichlet-multinomial, `fleet_3` multinomial, fitted): it is the model of three tests, `fleet_mixed_fit()`, imported and not from plain tables.
 * The two nits that are as before stay: a theta row left by an edit by hand, and a theta carried over between the two Dirichlet distributions as a start.
+
+**Checks of f964bfdf** (pushed as `tmp-likelihood-per-fleet` and `likelihood-per-fleet`): whole suite 225 files, 57,005 checks, 0 failures, 42 skipped; the library was the same as the head's code.
+`R CMD check` without vignettes and tests: 0 errors, 0 warnings, 2 known notes. Extended tests not run on it.

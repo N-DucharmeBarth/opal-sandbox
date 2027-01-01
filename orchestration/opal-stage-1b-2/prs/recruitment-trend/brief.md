@@ -6,7 +6,7 @@
 * **Below:** unfished spawning biomass with the deviations of this fit relative to B0 (`dynamic_unfished_spawning_biomass`), 1 as the line; from the same fit, **no refit**. With an interval if standard errors are there.
 * **Table** with the numbers of both; a grid or a list of models gives one small panel for each (upper panel), as Figure 2 of the paper.
 * From a fit, from draws (fast residuals of #312, MCMC), with fixed or random effects; deviations per year and per step; several recruitment events; shared deviations; initial deviations are not in the trend, the help says so; `sigma_r` estimated or not.
-* **The test:** a linear trend that allows for autocorrelation. Which form is decided by the simulation of #312's session (false alarms at 10%, power): wait for it before the p-value is final.
+* **The test (settled by simulation, `../312-osa/decisions.md`):** the plain t-test of a linear trend on the estimated deviations of the years that the data inform, as in the paper: false alarms 12.5% at 10%, finds catchability growing 3% a year in 48% and 6% in 91% of data sets. The first-order autocorrelation stands beside it; the help says that correlated recruitment gives more false alarms. Not on drawn deviations (weaker).
 * **No verdict:** not in `opal_check()`, no pass or fail. The help says that 0.1 is the paper's limit and arbitrary, that a real change in productivity looks the same, and what to look at next (time-varying catchability, M, the model without deviations as a sensitivity run).
 * Credit to the paper in the help; code is opal's own. In the article on diagnostics and in "A first assessment on the new engine", one figure.
 

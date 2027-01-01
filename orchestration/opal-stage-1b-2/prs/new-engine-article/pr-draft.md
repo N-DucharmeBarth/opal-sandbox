@@ -25,7 +25,7 @@ MCMC draws and the B0 with one rule changed come from `inst/extdata/new_engine_c
 
 * The articles stop the site build when their text is no longer true: the engines differ on the quickstart model, a profile point or the MCMC check fails, or the model is no longer the one that was sampled. Then run the script of the cache again.
 * When a function starts to work on the new engine, the table says "runs", but the sentences around it need an edit by hand.
-* They add about two minutes to the site build, measured on four cores.
+* They add about one and a half minutes to the site build, measured on four cores.
 
 ## Checklist
 

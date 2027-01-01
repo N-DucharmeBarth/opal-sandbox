@@ -32,16 +32,35 @@ Questions 1 and 2: done; the rule in `opal_compare()` is `average_catchability`,
 
 The tests are now in two files with a helper file, because one took 61 s.
 
-## Trial merges (2027-01-01, thrown away)
+## The merge with #361: `tmp-444-on-361` (45a94701)
 
-With `361-bias-adjustment` (6ca2df7c) eight files conflict. From #444: `R/opal-mcmc.R` (bounds and start of joint sampling beside `target$x`), `R/opal-phases.R` (`summary()` has to ask `.opal_phase_random()`), `R/opal-sensitivity.R` (the sentence about `"no"` in the error of a profile), `R/opal-compare-engines.R` (the new rule beside `.opal_curve_forms()`). From #302: `R/init-from-names.R`, `R/opal-legacy.R` (`init_from()`, conversion beside the bias adjustment), `R/opal-setup.R` (list of messages). Both: `dev/ENGINE-SPEC.md` (table of decisions). With `dev` 09672bb7 alone only the phases and sensitivity files.
+Made on a throwaway branch of the fork, to be repeated when #361 is in `dev`. It has `dev` 09672bb7, `361-bias-adjustment` d59695dd, #302 (1c0b6fcf) and this branch (b6490c87), in two merges, so that the first one is what #302 and #361 need whoever is merged second.
 
-Not a conflict in the text, but to do then: `.opal_phases_named()` and `.opal_phases_check_random()`, which came with #301's readable names, take every random effect for one that has to wait for the last phase. They need `.opal_phase_random()`, else `opal_phases()` refuses an averaged q in an early phase.
+**First merge, 04503490 (#302 into #361).** Four files:
 
-## To do after the merge with #361 (`tmp-361-bias-adjustment`)
+| File | Resolution |
+| --- | --- |
+| `R/init-from-names.R` | `.opal_years_for()` first, then the conversion of catchability. The values that were `explained` are left out of the message, then `.opal_init_take_bias()`. Both blocks of new functions stay |
+| `R/opal-legacy.R` | `init_from()` by position: deviations by year, then the q to convert is set aside. At the end: convert, `.opal_init_inform_fixed(before, cfg, fixed)`, then keep the fixed values. Converted before that, so that `fixed = "keep"` also holds for a fixed q of the other unit |
+| `R/opal-setup.R` | the list of #361, with `.opal_setup_message_catchability_start()` before the bias messages |
+| `dev/ENGINE-SPEC.md` | the rows of both in the table of decisions |
 
-* A test that a q that the user made random is drawn from its prior, and one that an averaged q is not, with a prior (the second is here already). Today `simulate()` stops for a random q with a prior of the user.
-* Both branches change `.opal_engine_terms()`; the line of this one (`.opal_keep_averaged()`) has to stay before the priors.
+**Second merge, 45a94701 (#444).** Four files:
+
+| File | Resolution |
+| --- | --- |
+| `R/opal-compare-engines.R` | the rule `average_catchability` beside `.opal_curve_forms()` |
+| `R/opal-mcmc.R` | start and bounds of joint sampling of #444, tape of `target$x` of #361 |
+| `R/opal-phases.R` | `summary()` in the form of #301, with `.opal_phase_random(x)` |
+| `R/opal-sensitivity.R` | the sentence about `"no"` in the check that `dev` has moved down |
+
+Changed although git shows no conflict:
+
+* `.opal_phases_named()` and `.opal_phases_check_random()` ask `.opal_phase_random()`: an averaged q may be free in an early phase, and the advice for another random effect leaves it where it is.
+* `dev/ENGINE-SPEC.md` section 4 says that averaged catchability is not drawn. The order in `.opal_engine_terms()` was right as merged: `.opal_keep_averaged()` stands before `.opal_draw_from_priors()`.
+* Tests of #444 for what is new in `dev` and #361: `names = "internal"` in three calls of `opal_phases()`; a shared value with two starts is now refused by setup, so that test has one start.
+
+New tests: a q that the user made random is drawn from its prior and stops without one (an averaged one is kept in both cases, tested before); `opal_phases()` by readable names; `init_from(fixed = )` with a fixed q of the other unit, by name, by position and from a parameter list.
 
 ## Verified after Gemini's points (b6490c87)
 

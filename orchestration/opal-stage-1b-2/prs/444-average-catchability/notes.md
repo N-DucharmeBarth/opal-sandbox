@@ -20,7 +20,7 @@ Branch `tmp-444-average-catchability` (fork), on `b5ec33b9` (#302) with `0d78cec
 ## Gemini's review of 10afa7fa: what was done
 
 1. A held q: `.opal_phases_of_map()` (R/opal-phases.R) makes the phases again for the new map, in both forms: NA for what is held, no phase that it leaves empty or equal to the one before, numbers from 1.
-2. Bounds of the user: `.opal_default_averaged()` asks `.opal_default_catchability()`. The level of the index (two walks) is calculated only where the start and the prior do not explain the bounds. Known gap: after `init_from()` into a configuration without a prior on an uncentred q, the rule for the start has another B0, so default bounds are taken for the user's and the message comes without need (tried on the small model; with the default prior it does not come).
+2. Bounds of the user: `.opal_default_averaged()` asks `.opal_default_catchability()`. The level of the index (two walks) is calculated only where the start and the prior do not explain the bounds. Known gap: after `init_from()` into a configuration without a prior on an uncentred q, the rule for the start has another B0, so default bounds are taken for the user's and the message comes (C1 of the check; the text now says that those that `init_from()` kept from opal's defaults need nothing, with a test, 3f30c1b4) (tried on the small model; with the default prior it does not come).
 3. Phased refit with a start: the phases before the last begin from the object without its fit, on the new engine. Older than this branch, the deviations had it too; named in the draft and in NEWS. Without `start`, and on the 0.2.0 engine, as before.
 4. Waits for #361.
 5. Advice: `.opal_fix_calls()` for a held value; one call of `priors()` for all versions that share a value; `weights()` where priors have no weight, with the warning that this is for all of them.
@@ -32,16 +32,47 @@ Questions 1 and 2: done; the rule in `opal_compare()` is `average_catchability`,
 
 The tests are now in two files with a helper file, because one took 61 s.
 
-## Trial merges (2027-01-01, thrown away)
+## The merge with #361: `tmp-444-on-361` (ebaf8259)
 
-With `361-bias-adjustment` (6ca2df7c) eight files conflict. From #444: `R/opal-mcmc.R` (bounds and start of joint sampling beside `target$x`), `R/opal-phases.R` (`summary()` has to ask `.opal_phase_random()`), `R/opal-sensitivity.R` (the sentence about `"no"` in the error of a profile), `R/opal-compare-engines.R` (the new rule beside `.opal_curve_forms()`). From #302: `R/init-from-names.R`, `R/opal-legacy.R` (`init_from()`, conversion beside the bias adjustment), `R/opal-setup.R` (list of messages). Both: `dev/ENGINE-SPEC.md` (table of decisions). With `dev` 09672bb7 alone only the phases and sensitivity files.
+Made on a throwaway branch of the fork, to be repeated when #361 is in `dev`. It has `dev` 09672bb7, `361-bias-adjustment` d59695dd, #302 (1c0b6fcf) and this branch (b6490c87), in two merges, so that the first one is what #302 and #361 need whoever is merged second.
 
-Not a conflict in the text, but to do then: `.opal_phases_named()` and `.opal_phases_check_random()`, which came with #301's readable names, take every random effect for one that has to wait for the last phase. They need `.opal_phase_random()`, else `opal_phases()` refuses an averaged q in an early phase.
+**First merge, 04503490 (#302 into #361).** Four files:
 
-## To do after the merge with #361 (`tmp-361-bias-adjustment`)
+| File | Resolution |
+| --- | --- |
+| `R/init-from-names.R` | `.opal_years_for()` first, then the conversion of catchability. The values that were `explained` are left out of the message, then `.opal_init_take_bias()`. Both blocks of new functions stay |
+| `R/opal-legacy.R` | `init_from()` by position: deviations by year, then the q to convert is set aside. At the end: convert, `.opal_init_inform_fixed(before, cfg, fixed)`, then keep the fixed values. Converted before that, so that `fixed = "keep"` also holds for a fixed q of the other unit |
+| `R/opal-setup.R` | the list of #361, with `.opal_setup_message_catchability_start()` before the bias messages |
+| `dev/ENGINE-SPEC.md` | the rows of both in the table of decisions |
 
-* A test that a q that the user made random is drawn from its prior, and one that an averaged q is not, with a prior (the second is here already). Today `simulate()` stops for a random q with a prior of the user.
-* Both branches change `.opal_engine_terms()`; the line of this one (`.opal_keep_averaged()`) has to stay before the priors.
+**Second merge, 45a94701 (#444).** Four files:
+
+| File | Resolution |
+| --- | --- |
+| `R/opal-compare-engines.R` | the rule `average_catchability` beside `.opal_curve_forms()` |
+| `R/opal-mcmc.R` | start and bounds of joint sampling of #444, tape of `target$x` of #361 |
+| `R/opal-phases.R` | `summary()` in the form of #301, with `.opal_phase_random(x)` |
+| `R/opal-sensitivity.R` | the sentence about `"no"` in the check that `dev` has moved down |
+
+Changed although git shows no conflict:
+
+* `.opal_phases_named()` and `.opal_phases_check_random()` ask `.opal_phase_random()`: an averaged q may be free in an early phase, and the advice for another random effect leaves it where it is.
+* `dev/ENGINE-SPEC.md` section 4 says that averaged catchability is not drawn. The order in `.opal_engine_terms()` was right as merged: `.opal_keep_averaged()` stands before `.opal_draw_from_priors()`.
+* Tests of #444 for what is new in `dev` and #361: `names = "internal"` in three calls of `opal_phases()`; a shared value with two starts is now refused by setup, so that test has one start.
+
+New tests: a q that the user made random is drawn from its prior and stops without one (an averaged one is kept in both cases, tested before); `opal_phases()` by readable names; `init_from(fixed = )` with a fixed q of the other unit, by name, by position and from a parameter list.
+
+## A shared catchability in `init_from()` (a4efceec; comment on #449)
+
+`.opal_converted_catchability()` (R/init-from-names.R) does the conversion for both ways, at the estimates of the fit and in `cfg`: each version with its own centre, then the mean by observation within a value of `cfg`. A version without observations in the fit gets the value of those that it shares one with. The orchestrator's script on Opakapaka: 0.000388 twice and 1.0027 twice. Five mistakes made on purpose, all noticed.
+
+Not changed: with the *same* unit in fit and `cfg`, and another value for each index in the fit, `init_from()` still writes the different values into a shared one, as for any other shared parameter. With #361 setup refuses that and says to give one value.
+
+In the merge the tests of both sides stand at one place of `test-catchability-unit.R`: keep both.
+
+## Results on the merge (11842971)
+
+Whole suite: 227 files, 0 failures (56,777 checks from source; `test-mcmc-processes-v7.R` installed: 48, no failure). Extended: 5,395 checks, 0 failures, 9 skipped. `R CMD check`: the same 2 NOTEs. The four bundled models identical to d59695dd in objective, gradient, report, parameters, map and bounds. Of 13 mistakes at the merged places 12 were noticed; the tape of joint sampling with the configured instead of the full bias adjustment was not (penalised deviations beside other random effects). It has a test now, f5a7e038, in `test-bias-adjustment-v7.R`: this belongs to #361.
 
 ## Verified after Gemini's points (b6490c87)
 

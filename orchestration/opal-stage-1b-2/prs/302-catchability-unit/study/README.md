@@ -111,7 +111,12 @@ catches could not be taken are not used, nor those without an estimate in any fo
 | RMSE of log B0 | 0.304 / 0.313 / 0.304 | 0.327 / 0.461 / 0.327 |
 | Median error of log B0 | +0.084 / +0.085 / +0.084 | +0.069 / +0.090 / +0.069 |
 | RMSE of the log of the last spawning output | 0.371 / 0.387 / 0.371 | 0.462 / 0.623 / 0.461 |
+| Median absolute error of log B0 | 0.103 / 0.105 / 0.102 | 0.070 / 0.104 / 0.070 |
+| RMSE of log B0 without the three largest errors | 0.265 / 0.272 / 0.265 | 0.241 / 0.315 / 0.240 |
 | Sets with a larger error of B0 than centred | - / 97 / 31 | - / 86 / 19 |
+
+With the short index a few sets make much of the difference, but the medians say the same. The reviewer's simulations, without opal, agree
+(`review.md`): little difference in B0 with a long index, a clear one with a short index.
 
 The centred unit does better, nearly as a fit that integrates q. The likely reason is that the centred q hardly depends on the deviations. One small model and two
 designs; leaving sets out favours strong recruitment in all forms; all intervals of 95% held the true B0, so they are too wide here.

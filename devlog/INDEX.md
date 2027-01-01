@@ -7,6 +7,7 @@ Read `README.md` for the protocol.
 - 2026-12-31 · nico · [opal_setup() stops for five mistakes it let through](nico/2026-12-31-setup-gaps-merged.md) · setup-checks, dispersion, encoding · #427, #301, PR #436
 - 2026-12-31 · nico · [Readable names of parameters by default, internal ones as an option](nico/2026-12-31-readable-and-internal-names.md) · new-engine, interface, documentation · #301, #311, #398
 - 2026-12-31 · nico · [opal_profile() takes readable names and units on the new engine](nico/2026-12-31-profile-names-and-units.md) · new-engine, profiles, interface · #301
+- 2026-12-31 · nico · [callr and future stay optional; parallel running gets an issue for later](nico/2026-12-31-parallel-packages-stay-optional.md) · mcmc, parallel, dependencies, ci · #301, #360, #435, PR #441, PR #442
 - 2026-12-31 · nico · [The setting to switch off memory saving stays, with measured times](nico/2026-12-31-memory-setting-stays.md) · random-effects, memory, speed · #411, #301, PR #440, PR #441
 - 2026-12-31 · nico · [With random effects the new engine always saves memory](nico/2026-12-31-memory-saving-always-on.md) · random-effects, memory, speed · #411, #301
 - 2026-12-31 · nico · [Today's engine does not save memory by itself, it only says how](nico/2026-12-31-memory-on-todays-engine.md) · random-effects, memory · #411, #309

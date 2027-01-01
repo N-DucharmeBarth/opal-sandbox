@@ -6,7 +6,7 @@ R=N-DucharmeBarth-NOAA/opal; O=N-DucharmeBarth-NOAA; REF=claude/opal-1b-orchestr
 who=$(gh api user --jq .login | tr -d '\r')
 [ "$who" = "$O" ] || { echo "logged in as $who; run: gh auth switch --user $O"; exit 1; }
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT; cd "$t"
-gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/orchestration/opal-stage-1b-2/copilot/answers-$n.md?ref=$REF" > raw ||
+gh api -H "Accept: application/vnd.github.raw" "repos/N-DucharmeBarth/opal-sandbox/contents/orchestration/opal-stage-1b-2/prs/copilot-answers/$n.md?ref=$REF" > raw ||
   { echo "$n: the prepared answers could not be read; nothing was changed"; exit 1; }
 tr -d '\r' < raw > answers
 gh api graphql -F n="$n" -f query='query($n: Int!) { repository(owner: "N-DucharmeBarth-NOAA", name: "opal") { pullRequest(number: $n) { reviewThreads(first: 100) { nodes { id isResolved comments(first: 50) { nodes { databaseId author { login } body } } } } } } }' \

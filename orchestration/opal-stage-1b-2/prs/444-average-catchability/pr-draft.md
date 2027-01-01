@@ -76,9 +76,10 @@ This pull request changes no vignette.
   averages over an uncentred catchability (`catchability_unit = "uncentred"`)
   together with the random effects, so that without a prior on catchability
   B0 and its standard error are the same in both units. Bounds on catchability
-  have no effect on the fit then, but still hold in `opal_mcmc()`. `setting(cfg, "average_catchability", "no")` switches it
-  off, and `"yes"` also averages over a centred catchability. Centred models and
-  models without random effects do not change (#444).
+  have no effect on the fit then, but still hold in `opal_mcmc()`.
+  `setting(cfg, "average_catchability", "no")` switches it off, and `"yes"` also
+  averages over a centred catchability. Centred models and models without random
+  effects do not change (#444).
 ```
 
 ## Numerical impact
@@ -97,9 +98,9 @@ On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, on both engines and unde
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 55,698 checks in 217 files, 0 failures, 44 skipped (`test-mcmc-processes-v7.R` with this version installed, which it needs). Extended tests of 12 files: 5,402 checks, 0 failures, 9 skipped (they need opal 0.2.1's own library, which is not installed here).
+Whole suite with `NOT_CRAN=true`: 55,726 checks in 217 files, 0 failures, 44 skipped (`test-mcmc-processes-v7.R` with this version installed, which it needs). Extended tests of 12 files: 5,402 checks, 0 failures, 9 skipped (they need opal 0.2.1's own library, which is not installed here).
 
-`test-average-catchability.R` compares the fit with the same integral of a small model written by hand in plain R, and the two units with each other. The advice in the messages is taken from their text and run. Of 35 mistakes made on purpose all are noticed; three were not at first, and the tests were extended for them.
+`test-average-catchability.R` compares the fit with the same integral of a small model written by hand in plain R, and the two units with each other. The advice in the messages is taken from their text and run. Of 46 mistakes made on purpose all are noticed; three were not at first, and the tests were extended for them.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

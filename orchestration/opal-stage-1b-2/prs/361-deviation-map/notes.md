@@ -86,9 +86,8 @@ until the review of part 2 is done.
 
 * b is the variance of the whole density for every weight: `.opal_deviation_variance()`. The legacy preset: every step
   that shares a deviation counts its prior too, so three steps with an SD of 0.3 at `sigma_r` 0.6 give 1 / (3 + 12).
-* `init_from()`: b only from a penalised fit into a penalised configuration. "Typed in by the user" is `origin` "user"
-  *and* a value other than 0 and 1: `recruitment()` and `initial_state()` write their 0 and 1 with that origin too. Values
-  taken from a fit get the origin "default", so that the next `init_from()` does not spare them. *(proposed)*
+* `init_from()`: b only from a penalised fit into a penalised configuration. Which adjustment of `cfg` is spared: see the
+  second look below.
 * `sigma_r` estimated with weight 0 and a prior: error at setup and in `opal_mcmc()`. `simulate()` of such a model
   (with `sigma_r` fixed) draws from the prior.
 * All four cuts done: one rule for the variance; the branch for weight 0; `r0`; the scale of #351, which is kept
@@ -98,7 +97,8 @@ until the review of part 2 is done.
 
 ## Runs after both reviews
 
-* Whole suite at 96c1ed60 (`NOT_CRAN=true`): 218 files, 67,805 checks, 42 skipped. Two files had one problem each, fixed in
+* Whole suite at 96c1ed60 (`NOT_CRAN=true`): 218 files, 42 skipped (the number of checks given here
+  first was wrong, see the second look). Two files had one problem each, fixed in
   1aa0ad08, and pass: `compare-v7` (its adjustment of 0.9 is one that a user set, which `init_from()` spares now) and
   `spec-300-likelihoods` (drawing deviations stopped without a table of priors).
 * After 96c1ed60: DESIGN 5.4, that guard of one line, and tests.
@@ -107,3 +107,13 @@ until the review of part 2 is done.
   against the base only `io_yft` under the default preset differs, by the constant.
 * 21 more mistakes on purpose (R1 to R5, S1 to S11, N1 to N5). N1, another parameter at its bound in the Hessian, was
   noticed only after a test by hand: in the small model of the tests such a bound changes no standard error.
+
+## Second look (`review.md`, 49d8353 on the reviewer's branch)
+
+* `init_from(fixed = "keep")` decided value by value and left half ramps. Now by block, whatever the origin: all of the
+  adjustment of `cfg` stays when any of its values is other than 0 and 1 (ruling of 2026-12-31).
+* **The count of 67,805 checks was wrong.** I added up the `PASS` lines of the logs, and testthat prints that line twice for
+  a file with skips or failures (30 files of 218). The script takes the number from the test results now.
+* `simulate()` under the legacy preset with weight 0, a prior and shared deviations draws from the product of the priors.
+* Left as it is, with the reviewer: weight 0 on the initial ages alone, with a prior, is refused with an estimated `sigma_r`.
+* Help and R35: b is worked out at the starting `sigma_r`; a prior of another form than normal is not in it.

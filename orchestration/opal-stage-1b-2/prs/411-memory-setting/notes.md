@@ -19,6 +19,6 @@ Branch `411-memory-setting` (fork: `tmp-411-memory-setting`) eaeaf5bf, on f45de1
 * **Long chain** (`long-chain.R`): `opal_mcmc(laplace = TRUE, metric = "unit")`, one chain, 150 iterations, tree depth at most 5, without bounds
   (#406), both ways at the same time on 4 cores. With saving 4,317 s, 4,371 gradients, 699 MB; without 3,503 s, 4,409 gradients, 3,217 MB: 19%
   less time. One pair; a second seed was stopped at two hours before it ended.
-* The limit of the message is 4 GB for a fit *(proposed)*; it comes at each build and names starts, profiles, grids and the models the session
+* The limit of the message is 4 GB for a fit *(proposed)*; it comes once for each model and session and names starts, profiles, grids and the models the session
   keeps. The key holds the value itself. A wrong value of the option stops only models with random effects.
 * Whether the setting stays is asked of the project lead.

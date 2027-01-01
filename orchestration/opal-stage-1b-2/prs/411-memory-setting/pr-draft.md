@@ -17,10 +17,10 @@ options(opal.save_memory = FALSE)   # default TRUE
 | two starts with `opal_multistart()` (another machine) | 197 s, 0.9 GB | 189 s, 6.3 GB |
 | a chain of 150 iterations with `laplace = TRUE` (a third one) | 72 min, 0.7 GB | 58 min, 3.2 GB |
 
-A fit builds the model several times, and each build takes longer without the saving, which uses up what the faster gradients gain. Only long chains gain.
+A fit builds the model several times, and each build takes longer without the saving, which uses up what the faster gradients gain on most machines tried. Long chains gain; a fit gained on one of the machines only (below).
 
 * The help of `opal_fit()` ("Memory with random effects") says so.
-* A message gives the estimate for a fit of your model when it is above 4 GB, and names what takes more.
+* A message gives the estimate for a fit of your model when it is above 4 GB, and names what takes more. It comes once for each model and session.
 * The option holds for everything opal builds in the session, also in the processes of chains. It is not stored with an object, whose identity and checkpoints stay the same.
 * The help said that the compression saves time. That is true for building a model, and is corrected.
 

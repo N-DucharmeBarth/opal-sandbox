@@ -16,9 +16,14 @@ The SDNR is the SD of the residuals of a data set. Near 1 is good; the index lie
     plot_osa_residuals(x)
     opal_osa(x, fleets = "fleet_1", years = 1990:2000)   # a part; the same numbers
 
-**With random effects it is slow.** Each residual needs many optimisations of the recruitment deviations. Opakapaka takes about one to one and a half hours on one core; the quarterly models for IO yellowfin and WCPO bigeye would take weeks. opal says the expected time first and stops above 24 hours. A much faster way was tried and is waiting for your decision (`alternatives.md`).
+**With random effects there are two kinds.**
 
-**The first value of an averaged catchability.** When opal averages over q and nothing says what q is, the first index value cannot be a surprise: any value is as good as any other. It only tells the model the level. So it has no residual, and the table says so. The values after it are judged as usual.
+* *Fast, the default.* All data together say roughly what recruitment was. opal draws one recruitment history from that and looks at the residuals as if it were known. 14 seconds for Opakapaka, about 25 minutes for WCPO bigeye. If the model is right, these residuals look like any good residuals.
+* *Exact:* `opal_osa(x, method = "one_step")`. Each observation is compared with what the model expected from the ones before it. Hours for Opakapaka, days to weeks for the large models.
+
+**What the fast ones can hide.** The draw has already seen the later data. If catchability creeps up, recruitment has bent to follow the index, and the residuals look fine: a 6% creep was found in 14% of the simulated data sets, against 65% with the exact ones. So every call says: before an assessment is final, calculate the exact ones, at least for the indices. The last 20 years are enough for a slow change; look at their mean, not only at the SDNR.
+
+**The first value of an averaged catchability.** When opal averages over q and nothing says what q is, the first index value cannot be a surprise: any value is as good as any other. It only tells the model the level. So in the exact method it has no residual, and the table says so. The values after it are judged as usual. If that first value is itself an outlier, the next ones look bad instead: the help and the table say so.
 
 **How it was checked.** By hand, against the 0.2.0 engine, and on simulated data where the model is true. Details in the draft.
 
@@ -28,4 +33,4 @@ The SDNR is the SD of the residuals of a data set. Near 1 is good; the index lie
 
 **Does it change results, help or NEWS?** No fit changes. Help of `opal_osa()` has a new section and an example; one NEWS entry; ENGINE-SPEC and CONFIG-SPEC have the rules and messages.
 
-**Still *(proposed)*:** the limit of 24 hours, and that opal's own wide prior on q counts as no prior for the first value.
+**Still *(proposed)*:** the limit of 24 hours, the limits for the draw (two chains must agree), and that opal's own wide prior on q counts as no prior for the first value.

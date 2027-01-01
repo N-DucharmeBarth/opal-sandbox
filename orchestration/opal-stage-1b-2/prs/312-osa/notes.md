@@ -1,6 +1,6 @@
 # #312, residuals on the new engine: notes of the worker
 
-Branch `tmp-312-osa` (fork), on `302-catchability-unit` 1c0b6fcf. Merges with `tmp-444-average-catchability` (3f30c1b4) without conflict; its tests, the gate's and `test-osa-v7.R` pass together.
+Branch `tmp-312-draw` (fork) has everything; `tmp-312-osa`, on `302-catchability-unit` 1c0b6fcf, the exact part with the rulings of its review (05aedcf7). Merges with `tmp-444-average-catchability` (3f30c1b4) without conflict; its tests, the gate's and `test-osa-v7.R` pass together.
 
 ## How it is built
 
@@ -9,6 +9,9 @@ Branch `tmp-312-osa` (fork), on `302-catchability-unit` 1c0b6fcf. Merges with `t
 * `.opal_predict_index(given = )`: these values are given to all others. Without that a value *before* the first one of another catchability had no finite integral and was blank (test).
 * `.opal_index_residuals()` and `.opal_engine_composition_residuals()` wrap themselves in `.opal_with_tape_settings()`, so no caller can forget it.
 * The clock is an environment at `object$env$opal_clock`; `.opal_predict()` is the one place where RTMB is called and counts. Without a clock nothing changes. Long runs are cut into parts of at least a minute and 20 times the taping, which changes no number.
+
+* `R/opal-osa-draw.R`: the draw. SparseNUTS, which opal imports already, on a second tape where only the random effects are free, scaled by the Hessian at their most likely values. Two chains must agree (R-hat 1.1, 40 effective draws), else a longer run, else an error. After it the residuals are those of a model without random effects.
+* The expected time of the exact residuals comes from calls for one and for three residuals of each kind. Small model, expected and real seconds: multinomial 3.1 and 2.4, Dirichlet-multinomial 7.1 and 9.0, Dirichlet 55 and 105.
 
 ## Differences from 0.2.0
 
@@ -25,5 +28,5 @@ Same columns as its tables where the content is the same, with one exception: `y
 
 ## To do
 
-* The project lead's answer on the default with random effects (`alternatives.md`), then the draw if wanted.
+* A plot of the trend in the deviations (not decided): `opal_derived(x, "osa")$random_effects` has the drawn ones, but the test works better on the estimates (`study/trend.R`).
 * `simulate()`, mean size, `opal_msy()` and the rest of #312 are not here.

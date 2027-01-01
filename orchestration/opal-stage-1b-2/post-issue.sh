@@ -1,4 +1,4 @@
-# Post one drafted opal issue: bash post-issue.sh fecundity   (or parallel, opaka, setup, length, workspace)
+# Post one drafted opal issue: bash post-issue.sh fecundity   (or average-q, parallel, opaka, setup, length, workspace)
 # Run as N-DucharmeBarth-NOAA. Safe to rerun: an issue with the same title is not posted twice.
 set -eu
 R=N-DucharmeBarth-NOAA/opal; O=N-DucharmeBarth-NOAA; REF=claude/opal-1b-orchestrator-2
@@ -8,8 +8,9 @@ case "${1:-}" in
   fecundity) f=issue-draft-05-default-fecundity.md; m="Stage 1b: new engine";;
   opaka) f=issue-draft-04-opaka-growth.md; m="Stage 1b: new engine";;
   workspace) f=issue-draft-01-fields-from-workspace.md; m="Stage 1b: new engine";;
+  average-q) f=issue-draft-07-integrate-catchability.md; m="Stage 1b: new engine";;
   parallel) f=issue-draft-06-parallel.md; m="";;   # after stage 1b: no milestone
-  *) echo "say which: parallel, fecundity, opaka, setup, length or workspace"; exit 1;;
+  *) echo "say which: average-q, parallel, fecundity, opaka, setup, length or workspace"; exit 1;;
 esac
 who=$(gh api user --jq .login | tr -d '\r')
 [ "$who" = "$O" ] || { echo "logged in as $who; run: gh auth switch --user $O"; exit 1; }

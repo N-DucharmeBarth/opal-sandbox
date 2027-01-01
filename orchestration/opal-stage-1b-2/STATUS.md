@@ -475,3 +475,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: #311 part 1: review in, tables right, six points on the plots; rulings in triage.md. The bars of `plot_cpue()` become 95% (1 SD today): tell the user.
 * 2027-01-01: usability fixes reviewed: nothing blocking (186 random fits, no step ever gave a higher objective); two points and a ruling on fits that hit the iteration limit, with the worker.
 * 2027-01-01: #312: alternatives to weeks of exact residuals measured (`prs/312-osa/alternatives.md`); default with random effects is the first decision for the user (FOR-YOU.md). Exact part built: `tmp-312-osa`, 55,526 checks.
+* 2027-01-01: example for the user: Opakapaka (penalised fit) with catchability growing 3% a year from 1990: index SDNR 0.93 as without the drift, B0 5,885 for 4,565 t, recruitment deviations up by about 0.4 in the last 20 years (`prs/312-osa/example-drift.*`).

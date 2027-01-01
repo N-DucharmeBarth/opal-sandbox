@@ -4,7 +4,7 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 
 ## 1. Commands
 
-* Open the profile plots and the usability fixes: `open-pr.sh plots`, `open-pr.sh use`.
+* Open the profile plots, the usability fixes and #361: `open-pr.sh` with plots, use, 361.
 
 ## 2. Gemini reviews to start
 

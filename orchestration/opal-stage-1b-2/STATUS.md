@@ -506,3 +506,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-01: #312, plan for the rest in: #390, then plot_prior_posterior(), then opal_msy() on #311 part 2. Three questions on MSY for the user (FOR-YOU.md).
 * 2027-01-01 22:45 UTC: the CI monitor waits since 22:28 for the user's approval of a message to this session; the user is told. Read in its transcript: 451 no failures, one comment of Copilot (stop_on_failure leaves the earlier draws out of mcmc_history; with the MCMC worker); 442 a32a3eb2 running.
 * 2027-01-01: #311 part 2 (f75f24de) and the recruitment trend (2eb7eb88) built, with their reviewer; then Gemini. Worker goes on with #398.
+* 2027-01-01: #361 ready: 127db977 with dev (56,510 checks, 0 failures); key `361`. Order planned: 451, 442, then 361, use, plots, each with dev merged in.

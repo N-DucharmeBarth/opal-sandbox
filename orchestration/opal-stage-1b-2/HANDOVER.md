@@ -30,7 +30,7 @@ Stage 1b replaces opal's 0.2.0 engine by a new one (`engine = "event_walk"`, con
 
 | Pull request | What | State |
 |---|---|---|
-| 451 `mcmc-check-standards` 146b3512 | MCMC check: sample size 400, reasons, `adapt_delta` | CI running |
+| 451 `mcmc-check-standards` 02b8ec9a | MCMC check: sample size 400, reasons, `adapt_delta` | CI running |
 | 442 `360-min-age` | First age 0 (#360), default fecundity (#435) | new head with dev coming (tree 9a1b4a6d02cf); peak memory +10% on GitHub's machine being explained; answers to Copilot ready |
 
 **Before a pull request**

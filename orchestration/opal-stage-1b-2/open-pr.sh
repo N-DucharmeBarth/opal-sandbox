@@ -25,7 +25,7 @@ case "${1:-}" in
   302) b=302-catchability-unit; sha=1c0b6fcf89cc;;
   361) b=361-bias-adjustment; sha=d59695dd;;
   plots) b=profile-plot-components; sha=d8937e57;;
-  mcmc) b=mcmc-check-standards; sha=146b3512;;
+  mcmc) b=mcmc-check-standards; sha=02b8ec9a;;
   301u) b=301-followups; sha=91d7a850;;
   newest-dev) b=newest-packages; sha=5cb8a0515a11;;
   newest-main) b=newest-packages; sha=5cb8a0515a11; base=main;;

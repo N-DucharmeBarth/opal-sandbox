@@ -1,4 +1,4 @@
-# Walk-through for the merge of mcmc-check-standards (head 146b3512)
+# Walk-through for the merge of mcmc-check-standards (head 02b8ec9a)
 
 - **What:** `opal_check(scope = "mcmc")` asks for an effective sample size of 400 (before 100), also for spawning biomass and both depletions, as it does for R-hat; `summary()` shows the smallest effective sample size, the largest R-hat and the divergences; a failed check gives every reason and what to do next. Both engines.
 - **Also:** `opal_mcmc(adapt_delta = 0.95)` works; before, the sampler dropped it without a word. A setting that the sampler does not have is an error.

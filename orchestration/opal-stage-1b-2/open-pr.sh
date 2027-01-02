@@ -23,10 +23,10 @@ case "${1:-}" in
   301m) b=301-parameter-names; sha=0464cfb65c4d;;
   301i) b=301-import; sha=d74459b3c7f3;;
   302) b=302-catchability-unit; sha=1c0b6fcf89cc;;
-  361) b=361-bias-adjustment; sha=127db977;;
-  plots) b=profile-plot-components; sha=4cf2b606;;
+  361) b=361-bias-adjustment; sha=545ddb75;;
+  plots) b=profile-plot-components; sha=52015e51;;
   mcmc) b=mcmc-check-standards; sha=02b8ec9a;;
-  use) b=usability-fixes; sha=e12fc932;;
+  use) b=usability-fixes; sha=27a317dc;;
   fleet) b=likelihood-per-fleet; sha=f964bfdf;;
   heap) b=benchmark-heap-step; sha=bb31cce5;;
   small) b=301-processes-test; sha=f9904161;;

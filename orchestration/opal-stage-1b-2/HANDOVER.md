@@ -30,25 +30,26 @@ Stage 1b replaces opal's 0.2.0 engine by a new one (`engine = "event_walk"`, con
 
 | Pull request | What | State |
 |---|---|---|
-| 442 `360-min-age` a32a3eb2 | First age 0 (#360), default fecundity (#435) | CI running; the peak memory was a step of R's heap (`benchmark-heap-step` cures the gate); answers to Copilot ready |
-| 452 `361-bias-adjustment` 127db977 | #361, #373 | CI running |
-| 453 `usability-fixes` e12fc932 | Usability, last Newton steps | CI running |
-| 454 `profile-plot-components` 4cf2b606 | Profile plots | CI running |
+| 452 `361-bias-adjustment` 545ddb75 | #361, #373 | CI running |
+| 453 `usability-fixes` 27a317dc | Usability, last Newton steps | CI running |
+| 454 `profile-plot-components` 52015e51 | Profile plots | CI running |
+| 455 `301-processes-test` f9904161 | Flaky test, draws in the error | CI running |
+| 456 `390-selectivity-messages` 20e31f0e | #390; conflicts with 453 | CI running |
+| 457 `312-gradient-weights` 25e26dbf | Gradient that decides, data weights | CI running |
+| 458 `benchmark-heap-step` bb31cce5 | Peak-memory check in two steps | CI running |
 
-**Before a pull request**
+**Before a pull request** (heads and states in `STATUS.md`)
 
-| What | Branch | State |
+| What | Branch | Waits for |
 |---|---|---|
-| #361 with #373 | `361-bias-adjustment` | reviewed; worker merges `dev` and 450; opens after 448 and 450 |
-| #444 averaging over catchability | `tmp-444-average-catchability` | Gemini's points being fixed; stands on 449; needs #361 for `simulate()` |
-| Profile plots by component and fleet | `tmp-profile-plot-components` | Gemini's points being fixed |
-| MCMC check | `tmp-mcmc-check-standards` | Gemini's points being fixed |
-| Usability fixes, last Newton steps | `tmp-usability-fixes` | being built |
-| Article on the new engine | `tmp-new-engine-article` | first version; review of readability runs |
-| #311 tables and plots | `tmp-311-*` | started 2027-01-01 |
-| #312, first part: `opal_osa()` (#415) | `tmp-312-osa` | started 2027-01-01 |
-
-Conflicts: 449 with 442 (7 files; the #360 worker makes the merge once, `tmp-360-302`), #361 with both. Whoever is merged second takes `dev` in.
+| Likelihood per fleet | `tmp-likelihood-per-fleet` 4ab1481d | 454 |
+| #444 averaging over catchability | `tmp-444-average-catchability` a4efceec | 452 |
+| #311 part 1, fit to the data | `tmp-311-data-fit-fixes` | Gemini's points |
+| #311 part 2, recruitment trend | `tmp-311-stock-tables` 48c05187, `tmp-311-recruitment-trend` 9c628ef0 | Gemini |
+| #398 one-page report | `tmp-311-fit-report` fd226b73 | the parts above |
+| #312 residuals | `tmp-312-checkpoints` 30bdc717 | Gemini |
+| #312 prior and posterior, MSY | `tmp-312-prior-posterior` 86d871cf, `tmp-312-msy` a077c4fd | #311 part 2; Gemini (MSY) |
+| Articles | `tmp-new-engine-article` bc581874 | #311 and #312 |
 
 **Not started:** #433 (after #360), #308 (after #360), #281, #362 (default is the lead's), #351 (MCMC test), #310 with #397, rest of #312 with #390, #363 with #403, #314, #340 B, #380 (recovery), #309, #306. After the stage: #305, #384, #443; near it #406, #365.
 

@@ -4,14 +4,11 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 
 ## 1. Commands
 
-* Merge 442 (green; closes #360, #435). Then 452, 453, 454, when their updated heads are green.
-* Open four: `open-pr.sh` with small, 390, weights, heap.
+None now. 452, 453, 454 (and 455 to 458) follow when their checks are read.
 
-## 2. Gemini reviews to start
+## 2. Gemini reviews
 
-* #311 part 1 and #312: started by you on 2027-01-01.
-* #311 part 2 with the recruitment trend: `prs/recruitment-trend/gemini-review-prompt.md`, frozen at 9c628ef0.
-* #312, MSY: `prs/312-msy/gemini-review-prompt.md`, frozen at 9df11db6.
+* #311 part 1: received 2027-01-02. Running: #312 residuals; #311 part 2 with the trend; MSY.
 
 ## 3. Decisions
 

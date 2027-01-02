@@ -561,3 +561,5 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 03:24 UTC: #398 final: `tmp-311-fit-report` b129c427 (58,137 checks, 0 failures). Waits for the user's answer on the size of the stock, and for #311 parts 1, 2 and the trend.
 * 2027-01-02: **DECISIONS (user):** (1) the one-page report of a fit does not show the size of the stock; (2) the peak-memory check in two steps is adopted (`benchmark-heap-step`); (3) MSY: selectivity within a period is averaged with harvest rates as weights, not catches.
 * 2027-01-02 03:48 UTC: #398 without the size of the stock: `tmp-311-fit-report` fd226b73; whole suite with the next merge of dev.
+* 2027-01-02 04:00 UTC: **442 merged** (dev a6ab1d57, fork's dev the same; #360, #435 closed). 452 (545ddb75), 453 (27a317dc), 454 (52015e51) pushed on top of each other with dev, trees as tested; CI runs at once for all. Opened: 455 (small), 456 (#390), 457 (gradient, weights), 458 (memory check).
+* Gemini on #311 part 1: 3 blocking, 7 should-fix, 4 nits, 3 questions; triage in `prs/311-tables-plots/triage-gemini.md`; one not followed (lambda by record).

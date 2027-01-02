@@ -41,3 +41,10 @@ Same columns as its tables where the content is the same, with one exception: `y
 
 * `tmp-312-fixes`, on it: the message above `max_hours` gives the whole call with `max_hours = Inf`; the message on a draw says what the recommended exact residuals take at least (63 evaluations for each index value, one of them timed beside the fit) and adds `max_hours = Inf` where that comes near the limit. To be joined with the fixes of the review. `test-osa-v7.R`: 136 checks pass; the whole suite not yet.
 * `tmp-312-checkpoints` (16c02a4d), on `tmp-312-fixes`: `directory` for the exact residuals, the name that `opal_grid()` uses. Each call of RTMB is a file named by the fit, the engine's code, the versions of RTMB and TMB and its arguments; the same call of `opal_osa()` reads them. Opakapaka, 28 residuals: a run killed after 100 s and started again gives the numbers of an undisturbed one within 2e-11. Lost is the part that was running: a minute as a rule, up to about an hour for WCPO bigeye. 6 deliberate mistakes, 2 unnoticed at first, each with a test now.
+* The second part of the review (fast residuals), on `tmp-312-fixes` and merged into `tmp-312-checkpoints`:
+  * A random effect without a distribution or a prior stops the fast residuals too, before anything is drawn. This holds also for deviations whose distribution has weight 0, as it did for the exact ones.
+  * `years` ignores years between those of the data that have none. A year outside the range is still an error, and so are years of which none has data.
+  * `method = "exact"` is answered with the right name. The help says that `mean_late` is of the last 20 of the years calculated, and that extreme outliers are in neither mean.
+  * A test that the draw is the last step of the chain and not one of the warm-up. 4 deliberate mistakes, all noticed.
+  * Left for when #361 is in: `standard` in `random_effects` divides by `sigma_r`, and each copy of a shared deviation is listed. It should use `deviation_terms`.
+  * `test-osa-v7.R` 147 checks, `test-osa-checkpoints.R` 31 and the gate's tests pass on the merged head; the whole suite waits for Gemini's points.

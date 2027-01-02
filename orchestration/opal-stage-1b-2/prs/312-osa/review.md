@@ -162,3 +162,34 @@ Neighbouring index residuals are not correlated (0.03, 0.00).
 **Mistakes on purpose**: 13, 12 noticed by `test-osa-v7.R`. Not noticed: taking the first step of the chain, in the warm-up, for the draw.
 
 **Not checked.** Chains on IO yellowfin and WCPO bigeye; the whole suite; a distribution with two separate peaks, which two chains can both miss.
+
+# Look at the head that is to open: 4e4ec2a5, 2027-01-02
+
+**Right. Nothing to fix.** Looked at: the changes since 30bdc717 that concern the residuals. What came in with #361, #453 and #454 was not reviewed again here.
+
+- **The draw with its new scale** (variance of the Laplace approximation as a dense matrix) against integration on a grid, 1,500 steps in each of two chains: mean and SD of the deviations within 0.013 in six models (sigma_R 0.6 and 1.2, averaged catchability, sigma_R estimated, weights of 0.25 and 0.5, two deviations shared), which is the error of sampling. With one random effect alone it works too.
+- **On data simulated from the model** the fast residuals and the drawn deviations are standard normal:
+
+  | model | data sets | index: mean, SD | compositions | deviations (`standard`) |
+  | --- | --- | --- | --- | --- |
+  | five free deviations | 180 | 0.03, 1.04 (KS p 0.38) | 0.00, 1.00 (0.96) | 0.06, 0.97 (0.20) |
+  | two pairs shared, default preset | 200 | -0.03, 0.99 (0.61) | -0.01, 1.01 (0.37) | 0.01, 1.00 (0.88) |
+  | two pairs shared, legacy preset | 120 | 0.03, 1.02 (0.41) | 0.00, 1.00 (0.91) | -0.03, 1.01 (0.41) |
+
+  So `.opal_drawn_effects()` is right for shared deviations in both presets: one row for each, with the SD of the density.
+- **Random numbers.** The caller's stream is kept with a `seed`; with `seed = NULL` two calls differ and the same start gives the same result. Chosen parts have the same draw and the same residuals as the whole.
+- **Only value of a catchability:** no residual, fast or exact, with its reason.
+- **Expected time:**
+
+  | part | expected (s) | taken (s) |
+  | --- | --- | --- |
+  | multinomial, whole | 96 | 78 |
+  | one fleet, two years | 19 | 18 |
+  | index alone | 14 | 14 |
+  | Dirichlet-multinomial, whole | 89 | 87 |
+
+- Opakapaka's fast residuals: 9.5 s. The printed call has the years 2004 to 2023; for a survey with gap years the call runs.
+- Tests: `osa-v7` 203, `osa-checkpoints` 55, `opal-gate` 342 checks, no failure.
+- **Mistakes on purpose, 4, all noticed:** how often a shared deviation counts left out; the same starts in each try; the only value of a catchability not told apart in a draw; the mean of a prior on a deviation ignored.
+
+**Not checked:** the whole suite and the package check; the fast residuals of the two quarterly models; killing a run and starting it again was not repeated at this head.

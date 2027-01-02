@@ -542,3 +542,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 00:38 UTC: `plot_prior_posterior()` final: `tmp-312-prior-posterior` 23cc4399 (57,737 checks, 0 failures), in review.
 * 2027-01-02 00:41 UTC: small follow-up to 451 ready to open: `301-processes-test` f9904161 (56,604 checks, 0 failures; the repaired file 51 times under load, none failed), key `small`.
 * 2027-01-02 00:48 UTC: `plot_prior_posterior()` reviewed: right; shared values under each name, weighted Student priors; with the worker.
+* 2027-01-02 00:57 UTC: `plot_prior_posterior()`: review taken, `tmp-312-prior-posterior` 86d871cf, last diff read by me; picture of Opakapaka (1,000 draws, 45 divergences in that short run) shown to the user.

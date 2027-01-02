@@ -584,3 +584,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 05:25 UTC: #433 steps 1 and 2 done: `433-opakapaka-example` 4e45c470 (57,460 checks, 0 failures; no existing number or tolerance changed). Steps 3, 4 and the study of the gap to SS3 go on.
 * 2027-01-02 05:40 UTC: residuals 4e4ec2a5 and MSY 63fe41ad: reviewer has nothing to fix. Residuals wait for their whole suite.
 * 2027-01-02 05:46 UTC: CI: no failure on 452 to 458; 452 to 454 wait for runners. Copilot on 455: the handshake in the repaired test may never happen (muffled message); asked the MCMC worker. 456 to 458: no comments.
+* 2027-01-02 05:53 UTC: **#311 part 1 ready**: `311-data-fit` 4524c3ea (on 454's head; 59,172 checks; last diff read by me), key `fit`; opens when 454 is merged, closes #389. Part 2 d94bfaf0, trend 94828ae4, #398 55858506: suites running.

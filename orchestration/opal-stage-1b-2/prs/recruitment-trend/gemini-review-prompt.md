@@ -8,7 +8,7 @@ Setup (in a terminal):
   git diff 48c05187 9c628ef0     # change B: the recruitment trend
 What is in fd8fcae3 (the fit to the data, and other pull requests) is not under review.
 Use R 4.6.2 (the version opal's CI and the sandbox use).
-Read both diffs in full and the code around them, plus sections 5, 6, 10 and R44 of dev/ENGINE-SPEC.md. If R is available, run
+Read both diffs in full and the code around them, plus sections 5, 7, 10 and R44 of dev/ENGINE-SPEC.md. If R is available, run
   Rscript -e 'Sys.setenv(NOT_CRAN = "true"); devtools::test(filter = "stock-tables|stock-plots|recruitment-trend|gate")'
 and reproduce any claim you make. Draw the plots and look at them.
 

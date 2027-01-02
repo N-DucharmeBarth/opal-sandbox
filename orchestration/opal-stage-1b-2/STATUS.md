@@ -545,3 +545,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 00:57 UTC: `plot_prior_posterior()`: review taken, `tmp-312-prior-posterior` 86d871cf, last diff read by me; picture of Opakapaka (1,000 draws, 45 divergences in that short run) shown to the user.
 * 2027-01-02 01:13 UTC: #390 ready to open: `390-selectivity-messages` 20e31f0e (56,569 checks, 0 failures), key `390`.
 * 2027-01-02 01:31 UTC: `tmp-plots-next` 57dae767 (454 on dev + 442 + 452 + 453; 58,651 checks, 0 failures). The whole chain 442, 452, 453, 454 is prepared and tested together.
+* 2027-01-02 01:40 UTC: `benchmark-heap-step` bb31cce5 with the second step, read by me: right (the step's time limit 30 -> 60 minutes agreed). To the user: false alarms 11% -> <0.1%, +35 MiB 78 -> 93%, +25 59 -> 57%, +15 36 -> 7%.

@@ -5,11 +5,9 @@ Code: `tmp-311-fit-report` in the fork, on the recruitment trend (`tmp-311-recru
 
 **For the project lead, *(proposed)*:**
 1. The name `opal_fit_summary()` (`opal_report()` and `opal_fit_report()` exist).
-2. The size of the stock is on the page, as the issue asks, but last. The decision of 2026-12-31 (summaries show diagnostics, not
-   management quantities) would leave it out. Taking it out is one line.
+2. The size of the stock, in its own commit (a48045ae). Without it: `git revert a48045ae`; the help then names `get_ssb()` instead.
 3. The issue also asks for fishing mortality. It is left out, because there is no average F before stage 3.
-4. "Very uncertain": a standard error above the estimate itself, for values that can only be positive and are no share between 0 and 1.
-   Half the estimate was the first try: on the yellowfin model it named most `theta` and plateau fractions, 25 in all.
+4. The limits for "very uncertain", below.
 
 **Other choices:**
 * Gradient and bounds by the rules of `opal_check()`, not those of `get_par_table()` (1e-4 and 2.5% of the range).
@@ -23,3 +21,18 @@ Code: `tmp-311-fit-report` in the fork, on the recruitment trend (`tmp-311-recru
 **Checked:** every element once, by the engine's map, with shared, fixed and random elements, on both engines and for a fit without a
 configuration; bounds and gradient against the engine's; each option; printing; every old test of `get_par_table()` has a counterpart.
 21 deliberate errors: 20 noticed, and the last (attention from the shown rows only) after a new test.
+
+## After the review (`review.md`, `triage.md`)
+
+* `start` is where the optimiser began: `opal_fit(start = )`, or for a fitted object its estimate before. The fit keeps the latter as
+  `diagnostics$optimisation$continued_from` (new, only for a refit).
+* A Hessian that is not positive definite: the parameters that `opal_check()` stored, by name. "None" is printed only after a check that passed.
+* Very uncertain: above the estimate (positive values), 0.3 (shares), a quarter of the grid (`l50`, `peak`). Named on Opakapaka: nothing.
+  Refined yellowfin model on both engines: nothing. Default yellowfin model: five, theta of a fleet with one sample and four
+  widths `l95_minus_l50` whose error is above the value. The reviewer's `fleet_09:plateau_fraction` is of another yellowfin fit.
+* Fit to the data: SD of the standardised residuals and estimated extra SD by index; variance of the standardised mean sizes and theta by
+  fleet. On both engines. The two differ on yellowfin by the 69 samples without catch, which 0.2.0's engine compares with equal proportions.
+* Steepness, natural mortality and sigma_r where fixed; selectivity off the page with its number; no shares of the objective; the first
+  sentence of a message on standard errors; numbers as in the table; years for 0.2.0's engine; unused places of `par_sel` not counted.
+* 18 deliberate errors, the reviewer's six among them: all noticed.
+* The yellowfin page is that of the refined model of `io-yft-new-interface`, fitted on the new engine.

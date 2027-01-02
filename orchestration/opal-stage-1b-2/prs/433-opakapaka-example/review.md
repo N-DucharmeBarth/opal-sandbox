@@ -107,6 +107,6 @@ What to say more exactly:
 
 * **Tests at 508fadec, 0 failures:** `test-opaka-example`, `-golden-opaka`, `-reference-0.2.1`, `-reference-harness`, `-benchmark-models`, `-benchmark-walk`, `-opal-compare`, `-spec-349-osa-include`, `-min-age-imports`, `-spec-356-simulate-random-effects`, `-opal-object`, `-opal-legacy`.
   In `test-reference-0.2.1` 4 of the tests are skipped here, because the library of 0.2.1 is not installed.
-* **Merges:** `dev` has not moved. Of the newest open branches only `tmp-312-msy` (a51d4ed5) conflicts, in `dev/ENGINE-SPEC.md`.
+* **Merges:** `dev` has not moved. No conflict with seven of the newest open branches that comes from this change; `tmp-312-msy` (a51d4ed5) conflicts with `dev` itself in `dev/ENGINE-SPEC.md`.
 * **Mistakes on purpose:** 5 (ages, both ramps, SDs exchanged, a constant of the compositions); `test-opaka-example.R` notices all.
 * **Not run:** the whole suite, extended tests, `R CMD check`, the memory benchmark (so the 15 to 31% of the draft are not checked), `03-why-em.R`, the other rows of `02-refit.R`, and the other two articles under `dev/vignettes/`.

@@ -4,6 +4,7 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 
 ## 1. Commands
 
+* Open the small follow-up to 451: `open-pr.sh small` (`301-processes-test` f9904161).
 * (Coming back to you: the change of the peak-memory check. Taken back on 2027-01-02, because it failed equivalent code again on 452; an improved version is being built.)
 * Merge 442: all checks passed (read 2027-01-01, 13:58 Hawaii); command given. Closes #360 and #435. Then 452, 453, 454, one after the other.
 

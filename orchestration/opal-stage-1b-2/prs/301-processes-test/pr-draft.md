@@ -34,14 +34,14 @@ None: a run that failed before is refused earlier now.
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally (not run; the files concerned were)
+- [x] `devtools::check()` passes locally (`R CMD check` without vignettes, tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented (above)
 - [x] Roxygen documentation regenerated if signatures changed (none changed)
 
 ## Tests
 
-*(Result of 51 runs of the file under load to come, running.)*
+The whole suite with `NOT_CRAN=true`: 224 files, 56,604 expectations passed, none failed, 42 skipped. The repaired `test-mcmc-processes-v7.R` was run 51 times with other work on all cores: none failed. `test-mcmc-draws-chosen.R` has the new test of the object in the error, for both choices.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

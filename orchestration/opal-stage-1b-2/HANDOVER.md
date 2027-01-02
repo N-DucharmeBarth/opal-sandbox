@@ -43,7 +43,7 @@ Stage 1b replaces opal's 0.2.0 engine by a new one (`engine = "event_walk"`, con
 
 | What | Branch | Waits for |
 |---|---|---|
-| Likelihood per fleet | `tmp-likelihood-per-fleet` 251fac72 | 454 |
+| Likelihood per fleet | `tmp-likelihood-per-fleet` 3fbe208f | 454 |
 | #444 averaging over catchability | `tmp-444-average-catchability` a4efceec | 452 |
 | #311 part 1, fit to the data | `tmp-311-data-fit-fixes` | Gemini's points |
 | #311 part 2, recruitment trend | `tmp-311-stock-tables` 48c05187, `tmp-311-recruitment-trend` 9c628ef0 | Gemini |

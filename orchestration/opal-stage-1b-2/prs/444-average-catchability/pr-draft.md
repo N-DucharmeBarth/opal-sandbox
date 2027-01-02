@@ -49,7 +49,8 @@ Averaging over a centred q gives the B0 of "averaged" to 2e-5 in every data set.
 * With phases, q is an ordinary parameter in the phases before the last, and the last phase starts from there.
 * `opal_profile()` over q stops and says how to get one. `opal_compare()` says that the objectives with and without averaging do not compare, and names the setting among the rules that differ.
 * `opal_mcmc()` samples q with everything else, as before and within its bounds: the posterior does not depend on the setting. If the fitted q is on or outside its bounds, the chains start just inside, with a message. Only `opal_mcmc(laplace = TRUE)` averages, as the fit does.
-* `simulate()` keeps q. One that the user made random is drawn from its prior (#361).
+* `simulate()` keeps q. One that the user made random is drawn from its prior, before the deviations (#361).
+* `opal_data_weights()` takes the terms at the fitted value of an averaged q, as of other random effects (#312). All of this also holds with another likelihood for each fleet (#300).
 * `opal_osa()` (#312) treats an averaged q like a random one. In the exact residuals the first observation of a q without a prior of the user has none ("informs catchability"); the others agree with those of a q that is not averaged.
 * `random = TRUE` on all rows of q still works and wins over the setting: q is then a random effect like the recruitment deviations. The help says when to use which.
 
@@ -115,7 +116,7 @@ On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, on both engines and unde
 
 Whole suite with `NOT_CRAN=true`: 59,837 checks in 243 files, 0 failures, 45 skipped (`test-mcmc-processes-v7.R` with this version installed, which it needs). Extended tests of 12 files: 5,390 checks, 0 failures, 9 skipped (they need opal 0.2.1's own library, which is not installed here).
 
-`test-average-catchability.R` and `test-average-catchability-phases.R` are new. The first compares the fit with the same integral of a small model written by hand in plain R, and the two units with each other. The advice in the messages is taken from their text and run. `test-catchability-unit.R` has a new test of `init_from()` with a shared value, in both directions, and `test-osa-v7.R` one of the residuals with and without averaging. Of 94 mistakes made on purpose all are noticed; four were not at first, and the tests were extended for them. They were made while the branch was written and merged with #361, and not again on the final head.
+`test-average-catchability.R` and the same with `-phases`, `-uses` and `-fleets` are new. The first compares the fit with the same integral of a small model written by hand in plain R, and the two units with each other. The advice in the messages is taken from their text and run. `test-catchability-unit.R` has a new test of `init_from()` with a shared value, in both directions, and `test-osa-v7.R` one of the residuals with and without averaging. Of 94 mistakes made on purpose all are noticed; four were not at first, and the tests were extended for them. They were made while the branch was written and merged with #361, and not again on the final head.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

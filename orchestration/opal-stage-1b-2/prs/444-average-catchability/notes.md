@@ -80,6 +80,14 @@ Changed for the chain: one test reads `$biology$failures` of `.opal_check_draws(
 
 `opal_tune_sigma_r()`, `opal_bias_adjust()` and `opal_data_weights()` refuse fits with random effects, also these. Their phases therefore never meet an averaged q; a guard for it was written and taken out again.
 
+## Merge with the likelihood per fleet (fa89db33, `tmp-likelihood-per-fleet` 3fbe208f)
+
+Two files conflicted. `R/engine-objective.R`: both sides add a line at the head of `.opal_engine_terms()`, and the order matters. An averaged q gets its value back first; then the other random effects are drawn. The other way round `simulate()` stops on an averaged q without a prior. `dev/ENGINE-SPEC.md` R32: both sentences.
+
+Without a conflict, but new together: `opal_data_weights()` takes fits with random effects, so also those that average. The index term is that at the fitted q, checked by hand.
+
+Tests: new `test-average-catchability-fleets.R` (fit, weights, `opal_osa()` by both methods, `simulate()` with a random `sigma_r`, all with the Dirichlet-multinomial for one fleet and the multinomial for the other). Alone 53 s. `test-average-catchability-phases.R` is split: phases 30 s, the rest in `test-average-catchability-uses.R` 54 s. Four mistakes on purpose, all noticed: the two lines exchanged, no keeping, `sigma_r` drawn after the deviations, weights at the fixed effects only.
+
 ## A shared catchability in `init_from()` (a4efceec; comment on #449)
 
 `.opal_converted_catchability()` (R/init-from-names.R) does the conversion for both ways, at the estimates of the fit and in `cfg`: each version with its own centre, then the mean by observation within a value of `cfg`. A version without observations in the fit gets the value of those that it shares one with. The orchestrator's script on Opakapaka: 0.000388 twice and 1.0027 twice. Five mistakes made on purpose, all noticed.

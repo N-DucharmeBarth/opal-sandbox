@@ -66,3 +66,44 @@ Noticed: stock of the first step, the reason of a failed check.
 * The two test files pass (296 checks).
 
 **Not checked:** the whole suite, R CMD check, the article, the removal of `get_par_table()` in the documents.
+
+# Check of the fixes (30ad1c9d)
+
+**My five points are fixed, the new lines on the fit to the data are right, and both articles run. One new point should be fixed before the pull request (A), one is a proposal (B).**
+
+**A. An unchecked fit with an estimate on its bound: nobody says so.** With `opal_fit(check = FALSE)` and no standard errors, `at_bound` is `NA`, although the gradient is there and the same table uses it to
+judge that the estimate is held (`gradient_ok` `TRUE` with a gradient of 0.94). The table has no mark. The page says "None found; see Convergence", and there "Check: not run". Its sentence "estimates at a
+bound are not known here" comes only when no gradient is known.
+
+```r
+cfg <- s301_config(estimate = c("B0", "catchability")); cfg$parameters$lower[cfg$parameters$parameter == "B0"] <- 650
+x <- opal_fit(s301_object(cfg), check = FALSE)
+opal_estimates(x, sdreport = FALSE)      # B0 650, lower 650, no note
+opal_fit_summary(x, se = FALSE)          # None found
+```
+
+It shows in `bet.qmd`: `par_sel[31]` is -2.62 with a lower bound of -2.62, without a note; `get_par_table()` marked such a value "LO". Take `at_bound` from the gradient that the table has, or keep the sentence
+"not known" whenever `at_bound` is `NA`.
+
+**B. One estimate at a bound hides the uncertain ones.** The default `io_yft` model (`io_yft_part1_direct_config()`, 308 estimates) has `fishing_ps_4:length_comp_theta` at its upper bound, so there is no standard error at all and the page
+names two: that theta, and `fishing_ll_2:l95_minus_l50`, which reaches 95% above the grid. Both are right. With that theta fixed at its bound and fitted again it names seven:
+
+| Named | Estimate, standard error |
+|---|---|
+| theta of `fishing_other_1`, `fishing_trol_1` | 1,647, 1,770; 7.19, 8.52 |
+| `l95_minus_l50` of `fishing_gi_1`, `fishing_ll_3`, `fishing_trol_1`, `fishing_trol_2` | 4.6, 5.5; 6.2, 12.0; 2.4, 3.2; 9.5, 16.1 |
+| `fishing_ll_2:l95_minus_l50` | leaves the grid |
+
+These are the right ones: the same as my own list of standard error over estimate above 1. No location is above a quarter of the grid (largest: 27.8 cm). Proposal: below the list, when there are no
+standard errors, "Uncertain parameters cannot be named without standard errors".
+
+**Checked**
+* `start`: 1088 and 1.22 after `start =`; the estimate before for a fit that goes on.
+* A Hessian that is not positive definite: `srv:a50` is named. `l50` with a standard error of 500 cm and a share with 0.6: named. Opakapaka: "None".
+* Fit to the data, default `io_yft` with the theta fixed: SD of the index residuals 0.778 by hand and on the page; variance and number of samples of every fleet equal to `get_mean_size_fit()`, by sample and by fleet.
+  Opakapaka: both engines equal. An index of weight 0 is marked as not fitted. Not tried: an index with an estimated extra SD (my small model for it did not fit).
+* The six errors that went unnoticed are noticed now. The two test files pass (355 checks).
+* **Articles,** all chunks run one after the other in R as extracted by knitr (not rendered): `opakapaka.qmd` and `bet.qmd` without an error, the tables of `opal_estimates()` are made (four in the first, one in the second).
+  No text or code of theirs uses the old table any more.
+
+**Not checked:** the whole suite, R CMD check, the article `io-yft-new-interface.qmd`.

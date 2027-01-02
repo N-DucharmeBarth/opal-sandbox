@@ -565,3 +565,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * Gemini on #311 part 1: 3 blocking, 7 should-fix, 4 nits, 3 questions; triage in `prs/311-tables-plots/triage-gemini.md`; one not followed (lambda by record).
 * 2027-01-02 04:05 UTC: Gemini on #312 residuals: 3 blocking (two known and fixed), 8 should-fix, 4 nits, 3 questions; triage in `prs/312-osa/triage-gemini.md`; with the worker.
 * 2027-01-02: the user asks to note the update of all case studies, on a pre-release or 0.3.0 (OPEN-ITEMS, last entry; plan proposed).
+* 2027-01-02 04:08 UTC: plan of #433 read (`prs/433-opakapaka-example/plan.md`): growth right moves B0 4,499 -> 4,490; bias ramp one year off too; index error from a script proposed; three questions to the user; steps 1 and 2 may start.

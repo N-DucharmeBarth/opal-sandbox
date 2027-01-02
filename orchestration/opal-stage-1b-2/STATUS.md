@@ -556,3 +556,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 02:38 UTC: #398: fixes confirmed by the reviewer; two more (estimate on its bound in an unchecked fit; say when a bound takes away all standard errors), with the worker. Chunks of opakapaka.qmd and bet.qmd run.
 * 2027-01-02 02:41 UTC: MSY: review taken, `tmp-312-msy` 9df11db6 frozen for Gemini; prompt written.
 * 2027-01-02 02:43 UTC: MSY second look: right; the message on incomplete catch only from 2% of a year's harvest rate, on `tmp-312-msy-fixes` with Gemini's points. #312's reviewer is through.
+* 2027-01-02 02:46 UTC: MSY head a077c4fd (warning from 2%); Gemini reviews its ancestor 9df11db6.

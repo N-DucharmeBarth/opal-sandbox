@@ -46,3 +46,6 @@ All reproduced; the new tests fail on the code before.
 **False alarms, calculated again** for the number that is now shown (20,000 series of 30, `p < 0.1`): at an autocorrelation of recruitment of 0, 0.2, 0.4 and 0.6
 the residuals have on average -0.06, 0.10, 0.26 and 0.42, and p is below 0.1 in 10, 18, 27 and 41%. The help has this as a table, because a
 user sees the number of the residuals and not the true one.
+
+**With #361 (#452) merged in** all tests of the trend passed without a change to it. The SD without data has a prior on a deviation in it now too, asked of the
+objective in the same way. Deviations for each year (`deviations = "per_year"`) are one point a year, neighbours of the next year: tested. Head 94828ae4.

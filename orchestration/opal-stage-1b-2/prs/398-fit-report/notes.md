@@ -60,3 +60,5 @@ a test. `dev/vignettes/opakapaka.qmd` and `bet.qmd`, changed from `get_par_table
 opal; passed against one on 30ad1c9d). `R CMD check` without tests and vignettes: the 2 older notes.
 
 **After taking out the size of the stock:** the tests of the report, the table and the gate, and `R CMD check` (the 2 older notes), not the whole suite.
+
+**Parts 1, 2 and the trend merged in** after Gemini's reviews, with #452 to #454: head 55858506.

@@ -70,3 +70,9 @@ All reproduced. Every point has a test that fails on the code before, but for th
 | A6 | (1) a caption when the stored standard errors are all `NA`; (2) `colours` checked before the band; (3) a gap in the band; (4) a draw without a value gives a gap, as in `opal_posterior()`; (5) no biomass unit where spawning output is none: "model units", as `get_ssb()$units` is `NA` there. An import has the unit when the numbers of its fecundity are the weight, by the comparison of `setup_fecundity_not_weight` (09fd2b26): Opakapaka, `opal_baseline` and `wcpo_bet`. `io_yft` has a spawning potential, so none. This is `.opal_spawning_is_biomass()`, so `get_ssb()` and the unit of `B0` follow. Values that the user gives keep having no unit, a rule of #348 with its own test |
 | Nits | all |
 | Question 3 | axis "Spawning output / B0"; the largest harvest rate in the strip of `plot_hrate()`, on both engines |
+
+**Bands** (738d664d): with #453 in dev `opal_derived(x, "outputs")` calculates what a fit does not store, so `plot_biomass_spawning()` and
+`plot_recruitment()` ask it, with its message (once in a session). Only for a fit, and only for a quantity that the table `outputs` reports:
+recruitment is not by default. Where it fails the plot comes without a band and says so.
+
+With part 1 (4524c3ea) merged in: head d94bfaf0.

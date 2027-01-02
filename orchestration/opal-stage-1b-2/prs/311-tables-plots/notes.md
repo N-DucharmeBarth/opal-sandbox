@@ -120,3 +120,10 @@ Each point was tried on the code before. The new tests fail there, but for B2 an
 was the gate's: `plot_cpue()` read the configuration in a way that the scan takes for the data of the object; fixed in 0ade7a89, one line, and the
 tests of the gate and of the plots run again. The error is that of `test-mcmc-processes-v7.R`, which needs an installed opal. `R CMD check`
 without tests and vignettes on b148ad81: no error or warning, the 2 older notes.
+
+**After the reviewer's look at 0ade7a89** (`tmp-311-data-fit-fixes` 3808eb72): the month is missing where the data give a season, so that two observations of one
+step had one key. Now by month or by season; where two models do not say the same (0.2.0's engine keeps no season), by value, and in other
+units by order. An index whose observations are all at one time shows its expected value.
+
+**With #452, #453 and #454** (profile-plot-components 52015e51) merged in: head **4524c3ea**. Conflicts in the gate's table and the message catalogue only. A test
+of #453 took `plot_cpue()` as its example of a function that the new engine refuses; now it is `opal_osa()`.

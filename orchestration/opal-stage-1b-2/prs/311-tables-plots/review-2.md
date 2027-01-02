@@ -31,3 +31,28 @@ Noticed: an incomplete last year kept, the time of a removal, panels by partitio
 * The two test files pass (170 checks). Each table takes 0.3 to 1 s on `io_yft`.
 
 **Not checked:** the whole suite, R CMD check, the CRLF checksum on Windows, draws beyond the branch's tests.
+
+# Check of the fixes (48c05187)
+
+Fixed: a test for each of the three errors (read, not tried again), and the sentence on steps without catch. The two test files pass (175 checks).
+
+# Francis multipliers by fleet (`get_mean_size_fit(x, by = "fleet")`, eb6e8643)
+
+**Right.** Opakapaka at its fit, calculated apart from the code from the engine's observed and expected proportions: 1.2857 and 2.8617 for `fleet_1` (75 samples) and `fleet_3` (7), the same as the table. On 60
+data sets simulated from the fitted model (`simulate()`, at the parameters that made them, nothing fitted again) the mean variance is 1.00 and 0.92. Direction of the advice: `n` is divided by `var_adjust`, so dividing
+`var_adjust` by the multiplier multiplies `n` by it.
+
+Nit: 7 samples give 2.86 without a remark in the table. The help says how imprecise few samples are; a column with the 95% interval would say it where it is read.
+
+# Look at the fixes of Gemini's review (4940bccb)
+
+**Right. Nothing to fix.** Run on 14fd1406, which contains this head.
+* `get_selectivity()`: a survey whose index is out of use has its curve (1 at every age, as the model says). A fleet without catch and samples has the same 15 values, at length and at age, as
+  in the model where it has both. The 0 in a partition without a row is read, not tried.
+* Spawning step: annual models and the year totals agree with before; the case of recruits that settle later is read, with its test, not tried.
+* `get_f()`: a fleet without any catch is left out, as the help says.
+* Plots looked at: "Spawning output / B0" with its band, the largest harvest rate in the strip.
+* The two test files pass (241 checks).
+
+For information: `plot_biomass_spawning()` of a fit without stored standard errors now calculates them at every call: 0.8 s for Opakapaka, 5.4 s for `io_yft` (310 estimates). The message says so once in a session and how to
+keep them.

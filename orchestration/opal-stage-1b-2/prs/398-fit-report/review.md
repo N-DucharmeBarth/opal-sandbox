@@ -107,3 +107,12 @@ standard errors, "Uncertain parameters cannot be named without standard errors".
   No text or code of theirs uses the old table any more.
 
 **Not checked:** the whole suite, R CMD check, the article `io-yft-new-interface.qmd`.
+
+# Second look (14fd1406)
+
+**A and B are fixed, and the page without the size of the stock is right. Nothing to fix.**
+* A: the unchecked fit with `B0` on its bound has "AT A BOUND" in the table and "B0: at a bound" on the page.
+* B: the page says that an estimate at its bound takes away all standard errors, and what to do.
+* The page ends with the name of the function for the size of the stock. Opakapaka: "None". `io_yft` as imported: 78 lines, and one parameter named, `fleet_09:plateau_fraction` (0.474, standard error 0.476), rightly.
+* The sentence on values near, above and below 1 is plain, and the help says that these are no test.
+* The two test files pass (365 checks). Not checked: the whole suite, R CMD check, the article.

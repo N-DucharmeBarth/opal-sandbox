@@ -528,3 +528,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * #312 fast residuals, reviewer's second part: the draw is right; should fix: a random effect without a prior must be refused before the draw; `years` with gaps. With the worker.
 * 2027-01-02 00:00 UTC: **442 all green** (a32a3eb2); merge command given. **452: timing-ab failed** on `io_yft_gr` peak RSS +10.3% (limit 10); the #360 worker checks whether it is the same step. 453, 454: no failures so far; Copilot: two comments on 453, one on 454, with the workers. #312 checkpoints reviewed: numbers identical, two should-fix, with the worker.
 * 2027-01-02 00:02 UTC: `tmp-361-next` 41211c3b (452 with dev 250cbafb and 442): 57,649 checks, 0 failures; becomes 452's head once 442 is merged.
+* 2027-01-02 00:04 UTC: Copilot's two comments on 453 true, fixed in 7c2d63b5 (`tmp-usability-next`), answers prepared.

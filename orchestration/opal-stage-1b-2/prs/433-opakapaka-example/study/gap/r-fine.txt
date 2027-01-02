@@ -1,0 +1,18 @@
+start, average (switches off)                                obj  1823.228 grad 2e-10 B0  4570 | SSB/em mean 1.073 1950 1.069 1990 1.031 2023 1.109 | /om 0.992
+      free selectivity parameters -0.38 -3.17 -0.97 -2.36 -1.83 
+start, selected                                              obj  1736.770 grad 1e-10 B0  4725 | SSB/em mean 1.128 1950 1.124 1990 1.088 2023 1.155 | /om 1.043
+      free selectivity parameters -0.41 -1.75 -0.98 -2.02 -1.66 
+mid catch only, average                                      obj  1823.192 grad 2e-10 B0  4887 | SSB/em mean 1.148 1950 1.144 1990 1.103 2023 1.186 | /om 1.061
+      free selectivity parameters -0.38 -3.17 -0.97 -2.36 -1.83 
+mid catch only, selected                                     obj  1736.736 grad 2e-10 B0  5053 | SSB/em mean 1.206 1950 1.203 1990 1.164 2023 1.235 | /om 1.115
+      free selectivity parameters -0.41 -1.75 -0.98 -2.02 -1.66 
+mid sizes only, selected                                     obj  1736.111 grad 1e-10 B0  4426 | SSB/em mean 1.035 1950 1.035 1990 0.992 2023 1.060 | /om 0.957
+      free selectivity parameters -0.41 -1.74 -0.98 -2.01 -1.66 
+mid catch and sizes, average                                 obj  1834.872 grad 8e-10 B0  4418 | SSB/em mean 1.008 1950 1.001 1990 0.963 2023 1.045 | /om 0.932
+      free selectivity parameters -0.24 -3.97 -0.97 -2.36 -1.79 
+mid catch and sizes, selected                                obj  1736.073 grad 1e-10 B0  4733 | SSB/em mean 1.107 1950 1.107 1990 1.061 2023 1.134 | /om 1.024
+      free selectivity parameters -0.41 -1.74 -0.98 -2.01 -1.66 
+2 pulses, mid sizes, index mid, average                      obj  1833.777 grad 3e-10 B0  4384 | SSB/em mean 0.995 1950 0.995 1990 0.959 2023 1.023 | /om 0.920
+      free selectivity parameters -0.24 -4.03 -0.97 -2.37 -1.78 
+2 pulses, mid sizes, index mid, selected                     obj  1736.795 grad 1e-10 B0  4695 | SSB/em mean 1.093 1950 1.101 1990 1.058 2023 1.108 | /om 1.011
+      free selectivity parameters -0.41 -1.74 -0.98 -2.01 -1.65 

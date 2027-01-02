@@ -1,0 +1,11 @@
+bias columns: bias_adjustment bias_adjustment 
+SS3's calculation, index SD 0.1                              obj  1736.795 grad 8e-12 B0  4695 | SSB/em mean 1.093 1950 1.101 1990 1.058 2023 1.108 | /om 1.011
+  index SD 0.02                                              obj  1615.719 grad 1e-09 B0  4597 | SSB/em mean 1.073 1950 1.085 1990 1.061 2023 1.078 | /om 0.992
+  index SD 0.005                                             obj  1528.704 grad 1e-09 B0  4465 | SSB/em mean 1.034 1950 1.037 1990 1.022 2023 1.037 | /om 0.956
+  em's bias adjustment                                       obj  1737.006 grad 3e-11 B0  4817 | SSB/em mean 1.094 1950 1.109 1990 1.059 2023 1.110 | /om 1.012
+  both: SD 0.02                                              obj  1615.942 grad 2e-10 B0  4713 | SSB/em mean 1.074 1950 1.087 1990 1.063 2023 1.079 | /om 0.993
+  both: SD 0.005                                             obj  1529.013 grad 7e-09 B0  4576 | SSB/em mean 1.035 1950 1.038 1990 1.023 2023 1.038 | /om 0.957
+  B0 held at 4100 (objective above the best: 2.02)           obj  1738.816 grad 8e-11 B0  4100 | SSB/em mean 1.052 1950 1.052 1990 1.020 2023 1.056 | /om 0.972
+  B0 held at 4400 (objective above the best: 0.46)           obj  1737.256 grad 5e-11 B0  4400 | SSB/em mean 1.073 1950 1.077 1990 1.040 2023 1.083 | /om 0.992
+  B0 held at 4786 (objective above the best: 0.04)           obj  1736.836 grad 3e-11 B0  4786 | SSB/em mean 1.099 1950 1.108 1990 1.064 2023 1.116 | /om 1.016
+  B0 held at 5200 (objective above the best: 1.13)           obj  1737.926 grad 2e-11 B0  5200 | SSB/em mean 1.127 1950 1.141 1990 1.090 2023 1.151 | /om 1.042

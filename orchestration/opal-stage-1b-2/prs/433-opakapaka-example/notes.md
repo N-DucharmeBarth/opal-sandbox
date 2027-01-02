@@ -1,6 +1,6 @@
 # Notes: 433-opakapaka-example
 
-Branch `433-opakapaka-example` in the fork, on `dev` a6ab1d57. Not ready to open: steps 3 and 4 of the plan wait for the project lead.
+Branch `433-opakapaka-example` in the fork, on `dev` a6ab1d57. Head 508fadec, ready to read.
 
 ## Step 1: the fixed copy, 456e838e
 
@@ -17,9 +17,16 @@ Branch `433-opakapaka-example` in the fork, on `dev` a6ab1d57. Not ready to open
 * Whole suite: 57,460 checks in 229 files, 0 failures, 42 skipped (six files run again after the move). Extended tests of 16 files: 3,393 checks, 0 failures, 6 skipped.
 * Memory benchmark of five Opakapaka cases: 0 failures. Peak RSS is now 0.69 to 0.85 of the baseline, because these cases no longer load tidyr: the check of +20% against the baseline is that much looser for them until the next refresh. Allocation 1.00 to 1.06.
 
-## For step 4
+## Steps 3 and 4: indices, stored fit, articles, 508fadec
 
-* The stored fit is still of the old inputs, as are the articles. `init_from()` on it (`test-opal-legacy.R`) has to read the example's inputs once the fit is made again.
-* `dev/vignettes/` (three articles) set the ages themselves; the two with a ramp have the same error of one year.
+* **Indices:** SD 0.2 and 0.15, seed 1949, drawn once; the first draw is kept, and the fit passes its check. B0 4,548, 2023 / B0 0.714, residual SD 0.219 and 0.114 (chi-square within the 99% range).
+* **Where the SD is given:** in `log_cpue_tau`, not in the `se` of the data. The example set its assumption there before, so one line changes; and a user who estimates it gets about 0.2, where with an SE of 0.2 in the data the extra SD would go to 0. The help of `opaka_data` says so at `se`, which stays 0.0001.
+* **Two minima** as before: 1,930.61 from the default start and five jitters, 1,930.11 from two. With selectivity in phase 2 all eight end at the worse one. The sentences of both articles hold.
+* **Changed expected value:** SDNR of the stored fit in `test-spec-349-osa-include.R`.
+* `init_from()` on the stored fit (`test-opal-legacy.R`) reads the example's inputs.
+* `opakapaka-double-richards.qmd` fails on `dev` a6ab1d57 in the same place (bounds); not repaired here.
+* Not done: a new `opaka_mcmc_fit.rds` (no generator); the README was not rendered, its text is unaffected.
 
-NEWS entry so far: *The Opakapaka example (`opaka_quickstart_inputs()`) grows at the right age: its fish were one year ahead, 19.2 cm in the youngest class for 6.0 cm. Its bias adjustment of recruitment was a year off. Unfished recruitment of the fit is 274 for 240; B0 and depletion change by 0.2% or less. No model changes (#433).*
+## Study of the gap to SS3
+
+`study/gap/README.md`.

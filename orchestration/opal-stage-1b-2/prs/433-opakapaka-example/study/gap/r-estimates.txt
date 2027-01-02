@@ -1,0 +1,21 @@
+report: SSB from its numbers 3.393731e-06 
+fleet 1 selectivity at age, largest difference to Asel2 8.7e-07 mean selected weight, relative 7.8e-06 
+fleet 2 selectivity at age, largest difference to Asel2 0.00076 mean selected weight, relative 7.7e-06 
+SS3: continuous, mid-year sizes, 1 cm, selected weight         mean 1.0000  1968 1.000 1990 1.000 2008 1.000 2023 1.000  range 1.000-1.000
+  largest relative difference of numbers at age 0.00022 of catch at age 1+ 2e-04 
+  the same with 50 pulses                                      mean 0.9983  1968 0.999 1990 0.996 2008 0.998 2023 0.999  range 0.996-1.000
+-- opal's set-up, then one change at a time
+opal today: start, start sizes, 5 cm, average                  mean 1.0215  1968 1.013 1990 1.049 2008 1.028 2023 1.015  range 1.000-1.050
+  #417: selected                                               mean 1.0290  1968 1.017 1990 1.063 2008 1.039 2023 1.019  range 1.000-1.064
+  1 cm bins                                                    mean 1.0206  1968 1.013 1990 1.047 2008 1.026 2023 1.014  range 1.000-1.048
+  mid-year sizes                                               mean 1.0400  1968 1.021 1990 1.085 2008 1.055 2023 1.026  range 1.000-1.087
+  catch in the middle                                          mean 0.9719  1968 0.988 1990 0.946 2008 0.956 2023 0.983  range 0.944-1.000
+  continuous catch                                             mean 0.9719  1968 0.989 1990 0.947 2008 0.956 2023 0.983  range 0.944-1.000
+-- cumulative, opal to SS3
+continuous                                                     mean 0.9719  1968 0.989 1990 0.947 2008 0.956 2023 0.983  range 0.944-1.000
++ mid-year sizes                                               mean 0.9938  1968 0.997 1990 0.989 2008 0.990 2023 0.996  range 0.987-1.000
++ selected                                                     mean 1.0019  1968 1.001 1990 1.004 2008 1.003 2023 1.001  range 1.000-1.004
++ 1 cm bins                                                    mean 1.0000  1968 1.000 1990 1.000 2008 1.000 2023 1.000  range 1.000-1.000
+-- catch and sizes together
+middle, mid-year sizes, 5 cm, average                          mean 0.9936  1968 0.997 1990 0.989 2008 0.990 2023 0.996  range 0.987-1.000
+middle, mid-year sizes, 5 cm, selected                         mean 1.0016  1968 1.001 1990 1.003 2008 1.003 2023 1.001  range 1.000-1.003

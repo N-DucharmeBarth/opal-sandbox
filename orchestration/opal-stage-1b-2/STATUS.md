@@ -583,3 +583,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 05:20 UTC: residuals on the chain: `tmp-312-checkpoints` 4e4ec2a5 (454's head merged in, SF2 with #361's rule); whole suite and reviewer's look running.
 * 2027-01-02 05:25 UTC: #433 steps 1 and 2 done: `433-opakapaka-example` 4e45c470 (57,460 checks, 0 failures; no existing number or tolerance changed). Steps 3, 4 and the study of the gap to SS3 go on.
 * 2027-01-02 05:40 UTC: residuals 4e4ec2a5 and MSY 63fe41ad: reviewer has nothing to fix. Residuals wait for their whole suite.
+* 2027-01-02 05:46 UTC: CI: no failure on 452 to 458; 452 to 454 wait for runners. Copilot on 455: the handshake in the repaired test may never happen (muffled message); asked the MCMC worker. 456 to 458: no comments.

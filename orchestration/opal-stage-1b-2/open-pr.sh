@@ -30,6 +30,7 @@ case "${1:-}" in
   fleet) b=likelihood-per-fleet; sha=f964bfdf;;
   heap) echo "not ready yet"; exit 1;;
   small) b=301-processes-test; sha=f9904161;;
+  390) b=390-selectivity-messages; sha=20e31f0e;;
   301u) b=301-followups; sha=91d7a850;;
   newest-dev) b=newest-packages; sha=5cb8a0515a11;;
   newest-main) b=newest-packages; sha=5cb8a0515a11; base=main;;

@@ -30,7 +30,7 @@ case "${1:-}" in
   fleet) b=likelihood-per-fleet; sha=f964bfdf;;
   heap) b=benchmark-heap-step; sha=bb31cce5;;
   small) b=301-processes-test; sha=7948b35f;;
-  390) b=390-selectivity-messages; sha=20e31f0e;;
+  390) b=390-selectivity-messages; sha=cfd69cef;;
   weights) b=312-gradient-weights; sha=25e26dbf;;
   fit) b=311-data-fit; sha=ff6ea38e;;
   osa) b=312-osa; sha=32078bb4;;

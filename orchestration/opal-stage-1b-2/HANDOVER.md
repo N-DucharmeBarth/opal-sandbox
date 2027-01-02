@@ -33,7 +33,7 @@ Stage 1b replaces opal's 0.2.0 engine by a new one (`engine = "event_walk"`, con
 | 453 `usability-fixes` 2e7a778b | Usability, last Newton steps | CI running |
 | 454 `profile-plot-components` 553fce1a | Profile plots | CI running |
 | 455 `301-processes-test` 7948b35f | Flaky test, draws in the error | CI running |
-| 456 `390-selectivity-messages` 20e31f0e | #390; conflicts with 453 | CI running |
+| 456 `390-selectivity-messages` cfd69cef | #390; holds 453 and 454 | CI running |
 | 457 `312-gradient-weights` 25e26dbf | Gradient that decides, data weights | CI running |
 | 458 `benchmark-heap-step` bb31cce5 | Peak-memory check in two steps | green |
 | 459 `311-data-fit` ff6ea38e | #311 part 1, closes #389 | CI running; after 454 |

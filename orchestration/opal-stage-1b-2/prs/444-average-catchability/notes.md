@@ -62,6 +62,24 @@ Changed although git shows no conflict:
 
 New tests: a q that the user made random is drawn from its prior and stops without one (an averaged one is kept in both cases, tested before); `opal_phases()` by readable names; `init_from(fixed = )` with a fixed q of the other unit, by name, by position and from a parameter list.
 
+## On the chain: `tmp-444-on-chain` (baf9b88e)
+
+`tmp-444-on-361` (ebaf8259) merged onto `312-osa` 32078bb4, which has the content of `dev` 866a08ae (only the merge commit of #452 is missing), #453, #454, #459 and #460. Five files conflict:
+
+| File | Resolution |
+| --- | --- |
+| `R/init-from-names.R` | No real one: #302 and #361 were merged twice, here and in `dev`, and the results differ only by what the chain adds. `git merge-file` with 04503490 as the base gives it without a conflict |
+| `R/opal-compare-engines.R` | `average_catchability` beside `.opal_named_cv_rule()` |
+| `R/opal-setup.R` | that of the chain: the message on old fecundity has gone |
+| `dev/CONFIG-SPEC.md` | the three `setup_average_catchability*` rows beside the new text of `setup_defaults` |
+| `dev/ENGINE-SPEC.md` | the table of decisions of the chain, with "done in #444" |
+
+Check: the difference to 32078bb4 is line by line the difference of ebaf8259 to 04503490, but for the rule in `opal_compare()` and the test of joint sampling (f5a7e038), which is in `dev` by now.
+
+Changed for the chain: one test reads `$biology$failures` of `.opal_check_draws()`. New, for #312 (`test-osa-v7.R`): the residuals of a q averaged by the setting are those of one random by the table; against a q estimated as a fixed effect the sum of squares of a normal index is the same (0.91285, by theory equal), and length residuals of a small model have a correlation above 0.999 and a median difference below 0.01. The first value of the averaged one is left out.
+
+`opal_tune_sigma_r()`, `opal_bias_adjust()` and `opal_data_weights()` refuse fits with random effects, also these. Their phases therefore never meet an averaged q; a guard for it was written and taken out again.
+
 ## A shared catchability in `init_from()` (a4efceec; comment on #449)
 
 `.opal_converted_catchability()` (R/init-from-names.R) does the conversion for both ways, at the estimates of the fit and in `cfg`: each version with its own centre, then the mean by observation within a value of `cfg`. A version without observations in the fit gets the value of those that it shares one with. The orchestrator's script on Opakapaka: 0.000388 twice and 1.0027 twice. Five mistakes made on purpose, all noticed.

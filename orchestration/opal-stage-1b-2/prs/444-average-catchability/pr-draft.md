@@ -49,7 +49,8 @@ Averaging over a centred q gives the B0 of "averaged" to 2e-5 in every data set.
 * With phases, q is an ordinary parameter in the phases before the last, and the last phase starts from there.
 * `opal_profile()` over q stops and says how to get one. `opal_compare()` says that the objectives with and without averaging do not compare, and names the setting among the rules that differ.
 * `opal_mcmc()` samples q with everything else, as before and within its bounds: the posterior does not depend on the setting. If the fitted q is on or outside its bounds, the chains start just inside, with a message. Only `opal_mcmc(laplace = TRUE)` averages, as the fit does.
-* `simulate()` keeps q.
+* `simulate()` keeps q. One that the user made random is drawn from its prior (#361).
+* `opal_osa()` (#312) treats an averaged q like a random one. In the exact residuals the first observation of a q without a prior of the user has none ("informs catchability"); the others agree with those of a q that is not averaged.
 * `random = TRUE` on all rows of q still works and wins over the setting: q is then a random effect like the recruitment deviations. The help says when to use which.
 
 ### What could go wrong

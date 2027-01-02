@@ -16,10 +16,10 @@ Without a prior on q, averaging gives one fit in both units. On Opakapaka (2 ind
 
 | | B0 | SE of B0 | Time of the fit | One gradient | Memory |
 | --- | --- | --- | --- | --- | --- |
-| centred, as before | 4756.77 | 324.44 | 41 s | 0.35 s | 706 MB |
-| uncentred, `"no"` | 4754.44 | 324.23 | 37 s | 0.36 s | 707 MB |
-| uncentred, averaged | 4756.89 | 324.45 | 38 s | 0.41 s | 728 MB |
-| centred, averaged | 4756.89 | 324.45 | 35 s | 0.38 s | 725 MB |
+| centred, as before | 4756.77 | 324.44 | 60 s | 0.50 s | 711 MB |
+| uncentred, `"no"` | 4754.44 | 324.23 | 46 s | 0.50 s | 710 MB |
+| uncentred, averaged | 4756.89 | 324.45 | 48 s | 0.51 s | 732 MB |
+| centred, averaged | 4756.89 | 324.45 | 44 s | 0.44 s | 735 MB |
 
 Simulations with a small model of 25 years (200 seeds, 180 usable data sets each; errors of log B0 over the data sets in which every form has an estimate; time is the median of one fit):
 
@@ -49,7 +49,8 @@ Averaging over a centred q gives the B0 of "averaged" to 2e-5 in every data set.
 * With phases, q is an ordinary parameter in the phases before the last, and the last phase starts from there.
 * `opal_profile()` over q stops and says how to get one. `opal_compare()` says that the objectives with and without averaging do not compare, and names the setting among the rules that differ.
 * `opal_mcmc()` samples q with everything else, as before and within its bounds: the posterior does not depend on the setting. If the fitted q is on or outside its bounds, the chains start just inside, with a message. Only `opal_mcmc(laplace = TRUE)` averages, as the fit does.
-* `simulate()` keeps q.
+* `simulate()` keeps q. One that the user made random is drawn from its prior (#361).
+* `opal_osa()` (#312) treats an averaged q like a random one. In the exact residuals the first observation of a q without a prior of the user has none ("informs catchability"); the others agree with those of a q that is not averaged.
 * `random = TRUE` on all rows of q still works and wins over the setting: q is then a random effect like the recruitment deviations. The help says when to use which.
 
 ### What could go wrong
@@ -112,9 +113,9 @@ On Opakapaka, `io_yft`, `opal_baseline` and `wcpo_bet`, on both engines and unde
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 55,793 checks in 218 files, 0 failures, 44 skipped (`test-mcmc-processes-v7.R` with this version installed, which it needs). Extended tests of 12 files: 5,402 checks, 0 failures, 9 skipped (they need opal 0.2.1's own library, which is not installed here).
+Whole suite with `NOT_CRAN=true`: 59,837 checks in 243 files, 0 failures, 45 skipped (`test-mcmc-processes-v7.R` with this version installed, which it needs). Extended tests of 12 files: 5,390 checks, 0 failures, 9 skipped (they need opal 0.2.1's own library, which is not installed here).
 
-`test-average-catchability.R` and `test-average-catchability-phases.R` are new. The first compares the fit with the same integral of a small model written by hand in plain R, and the two units with each other. The advice in the messages is taken from their text and run. `test-catchability-unit.R` has a new test of `init_from()` with a shared value, in both directions. Of 79 mistakes made on purpose all are noticed; three were not at first, and the tests were extended for them.
+`test-average-catchability.R` and `test-average-catchability-phases.R` are new. The first compares the fit with the same integral of a small model written by hand in plain R, and the two units with each other. The advice in the messages is taken from their text and run. `test-catchability-unit.R` has a new test of `init_from()` with a shared value, in both directions, and `test-osa-v7.R` one of the residuals with and without averaging. Of 94 mistakes made on purpose all are noticed; four were not at first, and the tests were extended for them. They were made while the branch was written and merged with #361, and not again on the final head.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

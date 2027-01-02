@@ -533,3 +533,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 00:05 UTC: Copilot's comment on 454 true, fixed in 06603d18 (`tmp-plots-next`), answer prepared.
 * 2027-01-02 00:08 UTC: #390 reviewed: nothing blocking; it must move only starts on the edge of the grid; with the worker.
 * 2027-01-02 00:13 UTC: #312 checkpoints: review's points taken, `tmp-312-checkpoints` 30bdc717; whole suite after Gemini's points.
+* 2027-01-02 00:24 UTC: **452's memory failure is the same step** (live heap 249.9 MB in both; medians over 32 amounts 214.6 against 213.3 MiB). `benchmark-heap-step` 94126171 fails that pair too (+10.4%): the question to the user is taken back; second step being built (ten more amounts when over the limit, judged once by all fifteen).

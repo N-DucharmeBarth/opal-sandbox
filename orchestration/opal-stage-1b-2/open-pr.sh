@@ -28,7 +28,7 @@ case "${1:-}" in
   mcmc) b=mcmc-check-standards; sha=02b8ec9a;;
   use) b=usability-fixes; sha=e12fc932;;
   fleet) b=likelihood-per-fleet; sha=f964bfdf;;
-  heap) b=benchmark-heap-step; sha=94126171;;
+  heap) echo "not ready yet"; exit 1;;
   301u) b=301-followups; sha=91d7a850;;
   newest-dev) b=newest-packages; sha=5cb8a0515a11;;
   newest-main) b=newest-packages; sha=5cb8a0515a11; base=main;;

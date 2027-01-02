@@ -24,4 +24,4 @@ All points taken, with the orchestrator's rulings, and the project lead's furthe
 * **One correction to the review:** its "SS3 ramp" (0.38 to 0.87) is the one that opal's example carries, from an older run. That of `em` is 0.998 from 1949 on (Report.sso, column biasadjuster), and the page uses it. The ratio is 1.148 with it, for 1.141 with no adjustment; B0 is 5,006 t.
 * The data do not cover the whole difference: B0 from 4,400 to 5,700 t is within 2 units and moves spawning biomass only from 1.11 to 1.19 times SS3's.
 * The code of the page was copied out of the HTML and run in an empty session: 1.027 and 1.148, as on the page. The r4ss names were checked with `SS_output()` on this run.
-* **The stop on the version** works against the `dev` site as soon as its version goes above 0.2.9003.
+* **Version:** no stop, by ruling; a line at the top when opal is newer than the title. The stop on the numbers stays. Head d6768016.

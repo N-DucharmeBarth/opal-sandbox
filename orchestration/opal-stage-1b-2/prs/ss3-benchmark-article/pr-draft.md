@@ -9,7 +9,7 @@ A short article for the website, under "Case studies": does opal give the same a
 
 What opal does is calculated when the article is rendered (35 seconds). The numbers of the Stock Synthesis run, the test model and the fits with changed timing are in `inst/extdata/opaka_ss3_benchmark.rds` (25 KB), made by `dev/ss3-benchmark/make-results.R` in six minutes. The script reads the model from the article, so there is one copy of it. Its fits with changed timing alter the loaded engine for that session; nothing under `R/` changes.
 
-**The version in the title.** The article stops when opal gives other numbers than those stored, and when opal is newer than the title, so an outdated title cannot be published unnoticed. **The next version after 0.2.9003 therefore needs this script, or a decision on the title, before the site is built.**
+**The version in the title.** The article stops when opal gives other numbers than those stored, so a pull request that changes them has to renew the page. With a later version and the same numbers it is built, and a line at the top names that version. Tried for all three cases: the version of now, a later one, and other numbers.
 
 It needs the corrected Opakapaka example (#433), and one sentence in `dev/vignettes/opakapaka.qmd` points to it.
 

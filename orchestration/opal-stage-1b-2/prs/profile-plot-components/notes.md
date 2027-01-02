@@ -106,3 +106,9 @@ or skipped. The whole suite and `R CMD check` were not repeated: only `R/opal-pr
 One conflict, in `.opal_weigh_v7()` of `R/opal-data-weights.R`: dev's argument `vulnerable_unfished` and the column `lambda` of this branch, both kept. A test more: the parts add up
 with `catchability_unit` "uncentred" and hyperstability. Whole suite with opal installed, counted from testthat's results: 222 files, 56,778 passed, 0 failed, 42 skipped. Extended
 `test-names-models-v7.R` 59 passed. `R CMD check`: 0 errors, 0 warnings, the 2 known notes. `assessment-tools.qmd` renders.
+
+## Copilot on opal pull 454 (4cf2b606), fixed on `tmp-plots-next`
+
+True: with one prior, on a fixed parameter (legacy preset, `prior_mapped_only = FALSE`), `type = "fleets", component = "prior"` drew it as a flat line. Now only sums stay where nothing
+changes, and without a sum the plot has the values and the estimate alone, with the subtitle "Nothing changes between the values that were fitted." Tested, 2 mistakes on purpose
+noticed; `test-profile-plots.R` 552 and `test-profile-points-v7.R` 97 pass. The whole suite was not repeated.

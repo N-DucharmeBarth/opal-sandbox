@@ -31,3 +31,15 @@ Noticed: an incomplete last year kept, the time of a removal, panels by partitio
 * The two test files pass (170 checks). Each table takes 0.3 to 1 s on `io_yft`.
 
 **Not checked:** the whole suite, R CMD check, the CRLF checksum on Windows, draws beyond the branch's tests.
+
+# Check of the fixes (48c05187)
+
+Fixed: a test for each of the three errors (read, not tried again), and the sentence on steps without catch. The two test files pass (175 checks).
+
+# Francis multipliers by fleet (`get_mean_size_fit(x, by = "fleet")`, eb6e8643)
+
+**Right.** Opakapaka at its fit, calculated apart from the code from the engine's observed and expected proportions: 1.2857 and 2.8617 for `fleet_1` (75 samples) and `fleet_3` (7), the same as the table. On 60
+data sets simulated from the fitted model (`simulate()`, at the parameters that made them, nothing fitted again) the mean variance is 1.00 and 0.92. Direction of the advice: `n` is divided by `var_adjust`, so dividing
+`var_adjust` by the multiplier multiplies `n` by it.
+
+Nit: 7 samples give 2.86 without a remark in the table. The help says how imprecise few samples are; a column with the 95% interval would say it where it is read.

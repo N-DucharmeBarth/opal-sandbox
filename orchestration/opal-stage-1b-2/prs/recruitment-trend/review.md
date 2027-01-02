@@ -64,3 +64,12 @@ not informed drawn like the others. Noticed: B0 from the first step.
 * The test file passes (41 checks).
 
 **Not checked:** the simulations themselves, a grid from `opal_grid()`, real chains, the article figures of the brief (not in this branch).
+
+# Check of the fixes (9c628ef0)
+
+**All five points and the nits tried are fixed. Nothing new.**
+* The dark line with all deviations 0 ends at 0.88 on Opakapaka, as in my own calculation. Caption and help say what each line is, and why the dark one falls.
+* Without standard errors the caption says so, and no longer speaks of intervals or pale points. The help has the numbers for correlated recruitment. The strip is whole at 6 x 5 and 3.5 x 5 inches.
+* The test file passes (67 checks) and has a test for each of the three errors that it missed. I read these tests and did not put the errors in again.
+
+Not checked: that the dark line of draws is right for a real chain.

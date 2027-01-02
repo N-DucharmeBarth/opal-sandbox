@@ -558,3 +558,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 02:43 UTC: MSY second look: right; the message on incomplete catch only from 2% of a year's harvest rate, on `tmp-312-msy-fixes` with Gemini's points. #312's reviewer is through.
 * 2027-01-02 02:46 UTC: MSY head a077c4fd (warning from 2%); Gemini reviews its ancestor 9df11db6.
 * 2027-01-02 02:54 UTC: residuals with checkpoints `tmp-312-checkpoints` 30bdc717: whole suite 55,666 checks, 0 failures. #312's worker waits for Gemini (residuals, MSY).
+* 2027-01-02 03:24 UTC: #398 final: `tmp-311-fit-report` b129c427 (58,137 checks, 0 failures). Waits for the user's answer on the size of the stock, and for #311 parts 1, 2 and the trend.

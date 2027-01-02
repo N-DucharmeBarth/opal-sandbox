@@ -17,7 +17,9 @@ Largest gradient 6.2e-12; Hessian positive definite; none at a bound
 Parameters that need attention
 None
 
-Fit to the data (near 1: as the likelihood expects)
+Fit to the data
+Near 1: as the likelihood expects. Above 1: fits worse. Below 1: closer, as
+    when deviations follow the data or the SD given is too large.
 index    observations  SD of residuals
 index_1            75             0.21
 index_2             7             0.16
@@ -53,7 +55,7 @@ Size of the stock
 ```
 
 * **Parameters that need attention:** at a bound, with a large gradient, in a combination that the data cannot estimate, without a standard error, very uncertain, or an estimated selectivity curve that leaves the length grid. Deviations and selectivity are looked at too, also when the table leaves them out.
-* **Fit to the data:** one line for each index and fleet, near 1 when the data scatter as much as the likelihood says. Above 1 they fit worse.
+* **Fit to the data:** one line for each index and fleet, near 1 when the data scatter as much as the likelihood says. Above 1 they fit worse. Below 1 they are closer, as the indices of Opakapaka are. These are plain residuals at the fit; the test is `opal_osa()`.
 * **Fixed:** steepness, natural mortality and sigma_r where they are not estimated.
 * The size of the stock comes last, after all that says whether to believe it. Fishing mortality is not there, because opal has no average F yet.
 * Deviations and selectivity are in the table with `deviations = TRUE` and `selectivity = TRUE`. `se = FALSE` leaves out the standard errors, the slow part.
@@ -76,7 +78,9 @@ Largest gradient 1.4e-11; Hessian positive definite; none at a bound
 Parameters that need attention
 None
 
-Fit to the data (near 1: as the likelihood expects)
+Fit to the data
+Near 1: as the likelihood expects. Above 1: fits worse. Below 1: closer, as
+    when deviations follow the data or the SD given is too large.
 index   observations  SD of residuals
 llcpue           176             0.71
 compositions  fleet            samples  variance of mean size

@@ -49,3 +49,6 @@ user sees the number of the residuals and not the true one.
 
 **With #361 (#452) merged in** all tests of the trend passed without a change to it. The SD without data has a prior on a deviation in it now too, asked of the
 objective in the same way. Deviations for each year (`deviations = "per_year"`) are one point a year, neighbours of the next year: tested. Head 94828ae4.
+
+**Final head: 094bc2ba, 2027-01-02.** Whole suite on 94828ae4, which differs in two expectations of `test-selectivity-units.R` only
+(`../311-tables-plots/notes-2.md`). `pr-draft.md` is in its final form.

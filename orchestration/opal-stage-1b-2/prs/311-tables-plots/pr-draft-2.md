@@ -47,7 +47,7 @@ Go under `# opal 0.2.9002 (development version)`:
 ## Checklist
 
 - [x] `devtools::check()` passes locally (`R CMD check` without tests and vignettes: no error or warning, 2 notes that this branch does not cause; tests run apart)
-- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no numbers changed; two tests of labels now expect the unit of `B0` of an imported model)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed
 

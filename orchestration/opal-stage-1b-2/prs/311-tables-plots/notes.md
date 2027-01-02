@@ -132,3 +132,6 @@ of #453 took `plot_cpue()` as its example of a function that the new engine refu
 in that line gave 1 failure and 1 error there; with the line changed the file passes. 1 more error in `test-mcmc-processes-v7.R`, which needs an
 installed opal; on 4524c3ea it passes against one. `R CMD check` without tests and vignettes: no error or warning, the 2 older notes.
 `pr-draft.md` is in its final form. To open after 452, 453 and 454, which are merged into it.
+
+The reviewer confirmed part 1 on 4524c3ea. One optional point is open, for plots that compare a model whose index has months with one that has
+seasons: a revised value stands beside the old one, or one of two equal values in a step is missing. Not changed, as the head was handed over.

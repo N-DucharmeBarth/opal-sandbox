@@ -76,3 +76,11 @@ All reproduced. Every point has a test that fails on the code before, but for th
 recruitment is not by default. Where it fails the plot comes without a band and says so.
 
 With part 1 (4524c3ea) merged in: head d94bfaf0.
+
+## Final head: 4940bccb, 2027-01-02
+
+The whole suite on the head of the trend (94828ae4, which contains d94bfaf0): 242 files, 59,505 checks. Two failures, both in
+`test-selectivity-units.R`: they expected `B0` of an import without a unit, and since 09fd2b26 it has one ("B0 4499 t"). The expectations are
+changed in 4940bccb; the file passes (143 checks), and nothing else differs from the heads of the suites. Otherwise only the known error in
+`test-mcmc-processes-v7.R`, which needs an installed opal. `R CMD check` and that test ran on the branch of #398 (see its notes).
+`pr-draft-2.md` is in its final form.

@@ -62,3 +62,11 @@ opal; passed against one on 30ad1c9d). `R CMD check` without tests and vignettes
 **After taking out the size of the stock:** the tests of the report, the table and the gate, and `R CMD check` (the 2 older notes), not the whole suite.
 
 **Parts 1, 2 and the trend merged in** after Gemini's reviews, with #452 to #454: head 55858506.
+
+## Final head: 14fd1406, 2027-01-02
+
+Whole suite on 55858506: 244 files, 59,834 checks, the two failures in `test-selectivity-units.R` described in `../311-tables-plots/notes-2.md`
+and the known error in `test-mcmc-processes-v7.R`. 14fd1406 differs from it in those two expectations only; the file passes there (143 checks).
+On 14fd1406: `test-mcmc-processes-v7.R` passes against an installed opal, and `R CMD check` without tests and vignettes gives no error or
+warning, the 2 older notes. Opakapaka and yellowfin fitted again for the two pages in `pr-draft.md`: only the unit of `B0` of Opakapaka is new.
+`dev/vignettes/opakapaka.qmd` and `bet.qmd` were still not rendered here; the reviewer ran their chunks without an error.

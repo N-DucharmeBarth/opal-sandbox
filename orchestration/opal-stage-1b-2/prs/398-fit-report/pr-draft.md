@@ -42,7 +42,7 @@ Total 1832.4
 
 Parameters
 parameter             unit    start  estimate      se    lower          upper  note
-B0                            8,103     4,499     304     1.00  3,584,912,846
+B0                    t       8,103     4,499     304     1.00  3,584,912,846
 index_1:catchability         0.0237      1.00  0.0119  0.00100           10.0
 index_2:catchability        0.00196     0.996  0.0376  0.00100           10.0
 Left out: 119 deviations and 5 estimates of selectivity.

@@ -10,10 +10,12 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 ## 2. Gemini reviews to start
 
 * #311 part 1 and #312: started by you on 2027-01-01.
-* Coming: #311 part 2 with the recruitment trend.
+* #311 part 2 with the recruitment trend: `prs/recruitment-trend/gemini-review-prompt.md`, frozen at 9c628ef0.
 
 ## 3. Decisions
 
 Answered on 2027-01-01: fast residuals as the default with random effects; 95% bars in `plot_cpue()`, with the extra SD told apart; recruitment trend plot with both panels; `plot_mean_size()` and `get_mean_size_fit()`.
 
-None open. MSY is decided: periods given by the user for everything, two sexes and seasons right away.
+1. **The one-page report of a fit (#398):** its name `opal_fit_summary()`, and whether the size of the stock stands on it (last) or not.
+
+MSY is decided: periods given by the user for everything, two sexes and seasons right away.

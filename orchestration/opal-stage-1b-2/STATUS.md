@@ -551,3 +551,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 02:01 UTC: `tmp-likelihood-per-fleet` 4ab1481d (on 57dae767, so on the whole chain; 58,905 checks, 0 failures). Becomes `likelihood-per-fleet` and opens when 454 is merged; then set the sha of key `fleet`.
 * 2027-01-02 02:23 UTC: `opal_msy()` final: `tmp-312-msy` 131116ed (57,848 checks, 0 failures), thorough review running; Gemini after it.
 * 2027-01-02 02:28 UTC: #398 ready: `tmp-311-fit-report` 30ad1c9d (58,121 checks, 0 failures; size of the stock in its own commit a48045ae); reviewer's look at the fixes asked.
+* 2027-01-02 02:30 UTC: #312's inventory of reads of 0.2.0's data done; the rest goes to #309 (OPEN-ITEMS). On dev the message on an estimated sigma_r never comes for new objects; 452 repairs it.

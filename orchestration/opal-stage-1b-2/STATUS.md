@@ -576,3 +576,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 04:28 UTC: opal-sandbox pull 43 merged by me, as asked: the ICCAT case studies are in `main`.
 * 2027-01-02 04:45 UTC: the user gave the SS3 runs of the Opakapaka example (26 May 2026): equal to `opaka_truth` (difference 0), no platoons, continuous F, commercial index in month 7, index SE 0.0001 in the estimation model. Files and facts: `prs/433-opakapaka-example/ss3/`; with #433's worker.
 * 2027-01-02 04:55 UTC: Gemini on #311 part 2 and the trend: A 2 blocking, 4 should-fix; B 3 blocking, 1 should-fix; nits, 3 questions; all followed but one half (axis from 0). Triage in `prs/recruitment-trend/triage-gemini.md`; with the worker. Gemini on MSY still to come.
+* 2027-01-02: **DECISION (user): fleets without any catch stay out of `get_f()`**, documented in the help.

@@ -8,7 +8,7 @@ A1, A4, B1, B2 and B3 read in the code by the orchestrator: as reported. Reprodu
 | A2 model without any catch | Fix; `plot_catch()` with a clear error |
 | A3 spawning step of recruits that settle in another step | Fix from `inputs$settlement` |
 | A4 time of a flow by step | Use the start of the step for all flows by step, not the first removal of any fleet: one rule, said in the help |
-| A5 order of fleets in `get_f()` | The order of the data; fleets without any catch: documented as left out, as in `get_catch()` |
+| A5 order of fleets in `get_f()` | The order of the data; fleets without any catch stay out, as in `get_catch()`, and the help says so (**decided by the project lead, 2027-01-02**) |
 | A6 bands and labels, five points | All five; for the third one a gap in the band |
 | Nits of A | All |
 | B1 autocorrelation, three ways | Fix: neighbours are consecutive spawning events of the model, shared and fixed ones have none; `NA` is said in words in the subtitle |

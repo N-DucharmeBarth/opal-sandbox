@@ -36,3 +36,11 @@ Branch `likelihood-per-fleet` (fork: `tmp-likelihood-per-fleet`), on `usability-
 * **New test:** a profile by fleet of the mixed Opakapaka model has each fleet's term as `opal_data_weights()` gives it.
 * **Checks:** whole suite 237 files, 58,905 checks, 0 failures, 42 skipped; `R CMD check` without vignettes and tests: 0 errors, 0 warnings, 2 known notes. Extended tests not run.
 * `likelihood-per-fleet` is still at f964bfdf; move it when the pull request opens.
+
+## On top of all open pull requests (`tmp-all-open` 624fa32a), head 251fac72 on `tmp-likelihood-per-fleet`
+
+* **Conflict** in `dev/CONFIG-SPEC.md` only: `converged_at_bounds` and `posterior_at_bounds` as here, `composition_argument` as in #311.
+* **New code of the chain with a mixed model** (#311, #312): `opal_osa()`, `get_mean_size_fit()` and `get_composition_fit()` take the distribution of each sample. New test: for each fleet they
+  give what the model in which all fleets have that distribution gives, at the same parameters.
+* **Test changed:** `plot_cpue()` runs on the new engine now (#311), so the example of a refused function is `opal_project()`.
+* **Checks:** whole suite 245 files, 59,841 checks, 0 failures, 42 skipped; `R CMD check` without vignettes and tests: 0 errors, 0 warnings, 2 known notes. Extended tests and articles not run.

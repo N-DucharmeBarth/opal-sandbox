@@ -531,3 +531,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 00:04 UTC: Copilot's two comments on 453 true, fixed in 7c2d63b5 (`tmp-usability-next`), answers prepared.
 * 2027-01-02 00:05 UTC: #390 final: `tmp-390-selectivity-messages` 3301e9dc (56,318 checks, 0 failures; one file errors only because opal was loaded from source there); in review. Fast residuals' fixes on `tmp-312-fixes` 3ee36a8b.
 * 2027-01-02 00:05 UTC: Copilot's comment on 454 true, fixed in 06603d18 (`tmp-plots-next`), answer prepared.
+* 2027-01-02 00:08 UTC: #390 reviewed: nothing blocking; it must move only starts on the edge of the grid; with the worker.

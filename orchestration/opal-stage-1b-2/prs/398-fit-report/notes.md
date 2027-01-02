@@ -5,8 +5,9 @@ Code: `tmp-311-fit-report` in the fork, on the recruitment trend (`tmp-311-recru
 
 **For the project lead, *(proposed)*:**
 1. The name `opal_fit_summary()` (`opal_report()` and `opal_fit_report()` exist).
-2. The size of the stock, in its own commit (a48045ae). Without it: `git revert a48045ae`; the help then names `get_ssb()` instead.
-3. The issue also asks for fishing mortality. It is left out, because there is no average F before stage 3.
+2. The size of the stock: **decided 2027-01-02, not on the page.** Commit a48045ae is taken back; the last line names `get_ssb(fit)`, and for a
+   fit of 0.2.0's engine, which `get_ssb()` refuses, `plot_biomass_spawning(fit)`.
+3. Fishing mortality, which the issue asks for too, is not there either.
 4. The limits for "very uncertain", below.
 
 **Other choices:**
@@ -57,3 +58,5 @@ a test. `dev/vignettes/opakapaka.qmd` and `bet.qmd`, changed from `get_par_table
 
 **Head b129c427, 2027-01-02:** whole suite 233 files, 58,137 checks, 0 failures, the known error in `test-mcmc-processes-v7.R` (needs an installed
 opal; passed against one on 30ad1c9d). `R CMD check` without tests and vignettes: the 2 older notes.
+
+**After taking out the size of the stock:** the tests of the report, the table and the gate, and `R CMD check` (the 2 older notes), not the whole suite.

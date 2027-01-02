@@ -30,13 +30,13 @@ A plot only.
 
 ## How it was checked
 
-Densities of B0 and catchability against R's own `dlnorm()` and `dnorm()`; the probability between two values is the same on both scales; products of priors by hand. 4 deliberate mistakes: 3 noticed; the fourth, leaving out the match of names and draws, changes nothing today, because both have one order. CHECKS
+Densities of B0 and catchability against R's own `dlnorm()` and `dnorm()`; the probability between two values is the same on both scales; products of priors by hand. 4 deliberate mistakes: 3 noticed; the fourth, leaving out the match of names and draws, changes nothing today, because both have one order. Whole suite at 23cc4399: 231 files, 57,737 checks, no failure; one error in `test-mcmc-processes-v7.R`, which needs the installed package and comes on every branch when the tests run from source. `R CMD check` without tests, vignettes and manual: 2 NOTEs that were there before.
 
 No vignette changes.
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally (`R CMD check` without tests, vignettes and manual, the tests run apart: no error or warning, 2 notes that this branch does not cause)
+- [x] `devtools::check()` passes locally (`R CMD check` without tests, vignettes and manual, the tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed

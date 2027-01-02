@@ -8,7 +8,7 @@ None now.
 
 ## 2. Gemini reviews
 
-* #311 part 1 and #312 residuals: received 2027-01-02. Running: #311 part 2 with the trend; MSY.
+* Received 2027-01-02: #311 part 1, #312 residuals, #311 part 2 with the trend. Running: MSY.
 
 ## 3. Decisions
 

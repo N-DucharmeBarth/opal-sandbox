@@ -88,3 +88,9 @@ tests: 0 errors, 0 warnings, 2 known notes.
 * **One limit:** Indian Ocean yellowfin stores some sizes as 4.4999999999999991, which its own list rounds to 4 and the new engine to 5. If one switches this model to the
   Dirichlet-multinomial, the new engine has 8,949 fish against 8,933 of the list (8,948 before this fix). As shipped it has the multinomial, where nothing is rounded.
 * **Nits:** sums of `obs_flat` that are not the sample sizes stop the import; with the weight of all priors at 0 the message gives the call for the weight.
+
+## Copilot on pull 453 (on `tmp-usability-next`, not yet in the pull request)
+
+* **Message for several fits:** true. It counted fits in which no step was possible as if steps had been taken. Now it gives both numbers.
+* **Tolerance of 1e-10:** true, 1000000.49995 became 1000001. Now 8 units of the last digit. In 40,000 random samples, prepared and worked out again, 5,237 sizes on a half ended below it
+  without a tolerance, by at most 1.4 such units, and none with the new one.

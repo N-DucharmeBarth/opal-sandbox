@@ -1,0 +1,5 @@
+suppressMessages({library(opal); library(ggplot2)}); options(width = 170)
+L <- readLines("b.R"); e <- grep("^percent <- ", L)[1]; suppressMessages(eval(parse(text = L[1:(e - 1)])))
+str(stored$fits, max.level = 1, list.len = 6); if (is.data.frame(stored$fits)) print(format(stored$fits, digits = 6), row.names = FALSE)
+d0 <- suppressMessages(opal_fit(to_fit(exact_cfg), newton_steps = 5L))
+cat("default start at 1e-4: passes", d0$validation$fit$passes, " over ss3", mean_ratio(spawning_of(d0)), " objective", d0$opt$objective, "| stored start: ", exact$opt$objective, mean_ratio(exact_spawning), "| sd 0.1:", fit$opt$objective, mean_ratio(fit_spawning), "\n")

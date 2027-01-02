@@ -177,3 +177,102 @@ held values; "about" is there already, good.
 The two questions and their answers in the first screen; the table where one change at a
 time is visible; "by luck" for the default choices; the B0 range that tells the reader what
 a few points are worth; "What this does not show". The length is right.
+
+## Second look: e491d66c
+
+Rendered here in 33 s with the branch installed; the page's own stops pass, including the
+new fit at a standard error of 0.0001. 1,701 words, 5,289 px (was 1,439 and 4,762); "In
+short" still ends inside the first screen (576 px of 800). Findings 2, 3, 4, 5, 7 and 8 of
+the first look are taken up. Finding 6: the page still prints "rendered with opal 0.2.9002"
+under a title with 0.2.9003 (a change is announced).
+
+The new numbers agree with the stored table (`stored$fits`, `review-scripts/chk4.R`):
+1.15, 1.31, 1.11, 1.01, 1.01; objective 1,942 - 1,224 = 718; about 4 points for the timing
+at 0.1 (1.148 - 1.111).
+
+### A. The 31% is not a steady number; it should not stand as a result (true)
+
+The stored table has the whole path of standard errors, and it says more than the page:
+
+| Standard error | 0.1 | 0.03 | 0.01 | 0.005 | 0.002 | 0.001 | 0.0005 | 0.0002 | 0.0001 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| opal, 75 years | 1.15 | 1.13 | 1.12 | 1.12 | 1.13 | 1.18 | 1.23 | 1.28 | 1.31 |
+| opal, 100 years | 1.14 | 1.13 | 1.12 | 1.12 | 1.15 | 1.19 | 1.24 | 1.15 | **0.92** |
+| test, 75 years | 1.11 | 1.10 | 1.07 | 1.05 | 1.01 | 1.00 | 1.00 | 1.00 | 1.01 |
+| test, 100 years | 1.10 | 1.09 | 1.07 | 1.04 | 1.01 | 0.99 | 0.99 | 1.00 | 1.01 |
+
+1. "To change only the standard error makes the difference larger" is true at 0.0001 and
+   false down to 0.002: there it makes it smaller (1.15 -> 1.12). This is why my fit at
+   0.005 gave 1.11. A reader's SS3 model has 0.05 to 0.3, so for them the sentence is wrong
+   in direction.
+2. At 0.0001 today's opal gives 1.31 with 75 years and 0.92 with 100. So "the years of data
+   hardly matter here" holds for the test model only, and the 1.31 is the answer of a fit
+   under strain, not a size to remember. (From opal's default start this fit also fails the
+   check, largest gradient 112; the page starts it from the stored estimates, which is fine
+   but shows the same thing.)
+3. What the table does show, steadily, is that the timing matters more as the indices get
+   tighter: 4 points at 0.1, 7 at 0.005, 12 at 0.002, and no steady answer below that
+   without it. That is the plain form of "the two cannot be counted separately".
+
+### B. "The fit": proposed wording
+
+The section is easy to follow up to the three bullets. "The two cannot be counted
+separately" made me stop: the reader expects shares and is told there are none, before
+seeing why. "At the cost of everything else" does not say of what, and "718 worse" has no
+scale for the reader. Proposed bullets:
+
+> * **With the time of the year and the standard error of SS3, the estimates agree**, to
+>   1%. Of the 15%, about one point is left.
+> * **The tighter the indices, the more the time of the catch matters.** At a standard
+>   error of 0.1 it is 4 of the 15 points; at 0.005 it is 7. At the 0.0001 of SS3, opal
+>   with the catch at the start of the year cannot follow the indices and fit the length
+>   compositions as well: its estimate goes to 31% above SS3, and to 8% below when 25 more
+>   years are added. So there is no share of the 15% for each of the two.
+> * **The years of data hardly matter** once the catch is in the middle of the year: with
+>   the data to 2048 the estimate for 1949 to 2023 changes by less than one point.
+
+@tbl-fit would carry this at a glance as a two-by-two table (rows: catch at the start,
+opal; catch in the middle, test. Columns: standard error 0.1; 0.0001), with SS3 and the
+100 years in the caption or a last line. Six rows in a list make the reader do the
+crossing.
+
+### C. "In short" and the checklist for a reader who stops there
+
+"In short", third bullet: right, and "Neither alone removes the difference" is true. It is
+long for the first screen (59 words) and ends on "is within 1%" without "of SS3".
+Proposed:
+
+> **The fit:** opal's estimate is 15% above that of SS3. Two things explain it together:
+> opal takes the catch at the start of the year, and SS3 was told that its indices are
+> almost exact. With both as in SS3, a test version of opal's engine is within 1% of SS3.
+
+Checklist: right for that reader. Two remarks. Point 5's last sentence should give the
+size, from the table above: "do not expect opal to follow an index with a standard error
+below about 0.002; above that it made a few points here." Point 4's "Expect a few percent"
+and point 5's sentence both begin "until opal has catch within the year"; once is enough if
+the second says "(as in point 4)". The r4ss names are as I know them (`endgrowth$Len_Beg`,
+`lbinspop`, `natage` with `Beg/Mid`, `recruit$pred_recr`, `derived_quants`); I could not
+check them against an SS3 report here. Older SS3 versions call `SSB_unfished` `SSB_Virgin`.
+
+### D. What to cut (about 250 words, back to 1,450)
+
+1. **The paragraph on unfished biomass held at a range of values** (85 words). Its lesson,
+   "a few points between two fits mean little", was needed when 4 points were unexplained.
+   Now one point is left and the reader does not need it. Keep one sentence after the
+   bullets: "One point is within what these data can tell: with unfished biomass anywhere
+   from 4,400 to 5,700 t the objective is worse by 2 or less."
+2. **"What is planned", last three sentences** and **the paragraph after the bullets of
+   the fit** ("The planned work changes the first of the two...") say the same. Keep the
+   second, end the first at "the last row. They are plans, without a date here."
+3. **"Because the data are simulated ... and of nothing else."** (30 words): into the
+   caption of @tbl-fit: "The truth is the spawning biomass of the simulation."
+4. **The bullet "Continuous fishing mortality hardly matters here"** (17 words): the last
+   row of @tbl-calculation says it; add "(continuous fishing mortality changes nothing)"
+   to the bullet before.
+5. **The closing paragraph of the fit** can end after "SS3 8% below it": add instead the
+   one fact the table now has, "With the settings of SS3 the test model is 7% below, as
+   SS3 is", which says better than "this does not rank the programs" why the sign means
+   nothing.
+6. "How this page was made": "The indices are those that the SS3 model was given, without
+   observation error, and not those of `opaka_data`" belongs where the standard error is
+   first named in "The fit"; it is the reason for the 0.0001 and the reader needs it there.

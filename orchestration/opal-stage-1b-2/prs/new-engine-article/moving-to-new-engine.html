@@ -2363,13 +2363,21 @@ vertical-align: -.125em;
 </div>
 </div>
 <p>B0 is 8% higher on the new engine, and one rule explains it: how selectivity by length works within an age. Fish of one age differ in length, and a fishery takes more of the longer ones when they enter it. The new engine keeps this in the lengths and the weight of the catch. The engine of 0.2.0 gives all fish of an age their average selectivity. Expect a difference when you build a model again whose fleets select by length; its size depends on the stock.</p>
-<p>The new rule is what a selectivity by length says: within an age the longer fish are caught more, as long as the curve rises. Pull request <a href="https://github.com/N-DucharmeBarth-NOAA/opal/pull/425">#425</a> compares it with Stock Synthesis (SS3) at the estimates of SS3 for two Atlantic stocks, and <a href="opal-ss3-benchmark.html">opal benchmarked against SS3</a> compares the new engine with the SS3 model of the ’opakapaka data.</p>
+<p><code>opal_compare()</code> names two more rules in which the engines differ: which age classes spawn, and how the penalty for too much catch reads the harvest rates. They do not move B0 here.</p>
+<p>The new rule is what a selectivity by length says: within an age the longer fish are caught more, as long as the curve rises. Pull request <a href="https://github.com/N-DucharmeBarth-NOAA/opal/pull/425">#425</a> tests this rule against Stock Synthesis (SS3) for two Atlantic stocks. <a href="opal-ss3-benchmark.html">opal benchmarked against SS3</a> compares the whole model for the ’opakapaka data.</p>
 </section>
 <section id="how-to-move" class="level1">
 <h1>How to move</h1>
 <ol type="1">
 <li>Import the model with <code>opal_from_legacy()</code> and fit it on both engines. The results should be the same.</li>
-<li>Build the model again under the new rules. <code>imported$data</code> already has your data as <code>opal_data()</code> tables, so start from <code>opal_config(imported$data, biology = ...)</code>, as in <a href="new-engine.html">A first assessment on the new engine</a>.</li>
+<li>Build the model again under the new rules:
+<ul>
+<li><code>imported$data</code> already has your data as <code>opal_data()</code> tables, so start from <code>opal_config(imported$data, biology = ...)</code>, as in <a href="new-engine.html">A first assessment on the new engine</a>.</li>
+<li>Take natural mortality, growth, maturity, the length-weight relationship and steepness from your old data and parameter lists into <code>biology()</code>.</li>
+<li>Say again what your map said: what is fixed (<code>parameter_values()</code>), what is shared (<code>vary()</code>), and which form a selectivity has (<code>form()</code>).</li>
+<li>opal 0.2.0 counts the ages of growth from 1. To keep that, leave <code>min_age</code> out. If your first age class is age 0, use <code>min_age = 0</code>, which only the new engine runs, and give the growth at the true ages.</li>
+<li><code>summary(cfg)</code> shows what you have; compare it with <code>summary(imported)</code>.</li>
+</ul></li>
 <li>Compare it with the imported one, and look for the reason of every difference before you go on. <code>opal_compare()</code> names the rules in which two fits differ.</li>
 </ol>
 <p>Projections still need the engine of 0.2.0: see <a href="new-engine.html#what-does-not-work-yet">what does not work yet</a>.</p>

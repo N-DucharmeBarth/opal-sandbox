@@ -25,3 +25,12 @@ All points taken, with the orchestrator's rulings, and the project lead's furthe
 * The data do not cover the whole difference: B0 from 4,400 to 5,700 t is within 2 units and moves spawning biomass only from 1.11 to 1.19 times SS3's.
 * The code of the page was copied out of the HTML and run in an empty session: 1.027 and 1.148, as on the page. The r4ss names were checked with `SS_output()` on this run.
 * **Version:** no stop, by ruling; a line at the top when opal is newer than the title. The stop on the numbers stays. Head d6768016.
+
+## After the second look (head 6bad581c)
+
+A to D taken. Checked before writing them in (`study/strain.R`, which needs the SS3 files and the stored grid of this session):
+
+* Today's opal at SE 0.0001, from the default start: fails `opal_check()` with a largest gradient of 112, at the same minimum (objective 1942.31, ratio 1.309). From the stored estimates it passes, and the page starts there.
+* The length compositions pay: their part of the objective is 734 worse at 0.0001 than at 0.1 with today's timing (1,723 to 2,457), and 83 worse with the middle of the year (1,723 to 1,806).
+* The checklist says "well below 0.01" and not the proposed "below about 0.002": at 0.002 the time of the catch already makes 12 points.
+* About 1,580 words, with table cells and headings.

@@ -2238,13 +2238,13 @@ vertical-align: -.125em;
 <ul>
 <li><strong>The calculation:</strong> opal’s spawning biomass is 2.7% above that of SS3 on average, and 6.0% at most. We know where all of it comes from: opal takes the year’s catch at its start, and with the sizes that the fish have then.</li>
 <li><strong>Planned work removes that difference.</strong> With catch and sizes in the middle of the year, a test model is within 0.1% of SS3 in every year.</li>
-<li><strong>The fit:</strong> opal’s estimate is 15% above that of SS3. Two things explain it: the time of the catch within the year, and the standard error of the indices, which SS3 took as almost exact. Neither alone removes the difference. With both as in SS3, the estimate of opal’s engine, changed for this test, is within 1%.</li>
+<li><strong>The fit:</strong> opal’s estimate is 15% above that of SS3. Two things explain it together: opal takes the catch at the start of the year, and SS3 was told that its indices are almost exact. With both as in SS3, a test version of opal’s engine is within 1% of SS3.</li>
 </ul>
 <p>All of this is for opal’s new engine, <code>opal_setup(engine = &quot;event_walk&quot;)</code>.</p>
 </section>
 <section id="the-calculation" class="level2">
 <h2 class="anchored" data-anchor-id="the-calculation">The calculation</h2>
-<p>We give opal what the SS3 model has: growth, natural mortality, maturity, selectivity at length and catch, and also its numbers at age in 1949 and its recruits in every year. What is left to compare is how each program takes the fish from one year to the next. The stock-recruitment curve and the likelihood play no part in this section.</p>
+<p>We give opal what the SS3 model has: growth, natural mortality, maturity, selectivity at length and catch, and also its numbers at age in 1949 and its recruits in every year. What is left to compare is how each program takes the fish from one year to the next.</p>
 <p><code>opal_config()</code> needs two choices that SS3 makes differently. Both can be made today:</p>
 <ul>
 <li><strong>Length bins of 1 cm</strong>, as in this SS3 model. By default opal takes the bins of the data, 5 cm here.</li>
@@ -2402,8 +2402,7 @@ Table 1: Spawning biomass over that of SS3, 1949 to 2023, with the numbers of S
 </div>
 <p>In <a href="#tbl-calculation" class="quarto-xref">Table 1</a>, rows three and four each change one thing in the second row.</p>
 <ul>
-<li><strong>Catch and sizes work against each other.</strong> opal takes the catch before the year’s natural deaths, which leaves more fish; but it takes smaller fish, and so more of them, for the same weight. Change only the time of the catch, and the difference turns round: 2.1% below SS3. Change only the sizes, and it grows to 4.5%. Only both together remove it.</li>
-<li><strong>Continuous fishing mortality hardly matters here.</strong> One catch in the middle of the year gives the same stock.</li>
+<li><strong>Catch and sizes work against each other.</strong> opal takes the catch before the year’s natural deaths, which leaves more fish; but it takes smaller fish, and so more of them, for the same weight. Change only the time of the catch, and the difference turns round: 2.1% below SS3. Change only the sizes, and it grows to 4.5%. Only both together remove it (continuous fishing mortality changes nothing more).</li>
 <li><strong>The default choices look as good as the matched ones, by luck.</strong> The wide bins raise spawning biomass, and the separate means lower it. Do not count on it for another stock.</li>
 </ul>
 <p><a href="#fig-calculation" class="quarto-xref">Figure 1</a> shows the difference by year. It is largest around 1990, when the catch was largest relative to the stock: at most 10% of spawning biomass in a year. A stock that is fished harder will probably show more. But the two effects have opposite signs, and this is one stock only.</p>
@@ -2423,12 +2422,12 @@ Figure 1: Spawning biomass over that of SS3, with the numbers of SS3 put in. op
 </div>
 <section id="what-is-planned" class="level3">
 <h3 class="anchored" data-anchor-id="what-is-planned">What is planned</h3>
-<p>Two stages of opal’s <a href="https://github.com/N-DucharmeBarth-NOAA/opal/blob/dev/dev/DESIGN.md">design</a> concern this table. Stage 6 takes catch and observations at their time within the year, with the sizes of the fish at that time: the row “test model: both”. Stage 10 adds continuous fishing mortality: the last row. They are plans, without a date here. They close the difference of the calculation. They do not make two fits with different assumptions agree.</p>
+<p>Two stages of opal’s <a href="https://github.com/N-DucharmeBarth-NOAA/opal/blob/dev/dev/DESIGN.md">design</a> concern this table. Stage 6 takes catch and observations at their time within the year, with the sizes of the fish at that time: the row “test model: both”. Stage 10 adds continuous fishing mortality: the last row. They are plans, without a date here.</p>
 </section>
 </section>
 <section id="the-fit" class="level2">
 <h2 class="anchored" data-anchor-id="the-fit">The fit</h2>
-<p>Now both programs estimate the stock from the catch, two indices and length compositions. In opal we leave free what the SS3 model estimated: unfished spawning biomass, recruitment, catchability and selectivity. The recruitment bias adjustment is that of SS3. The fit passes <code>opal_check()</code>, and 8 of 8 different starting points end at it.</p>
+<p>Now both programs estimate the stock from the catch, two indices and length compositions. The indices are those that the SS3 model was given. They have no observation error, and SS3 took them with a standard error of 0.0001; for opal we chose 0.1, as one might for real data. In opal we leave free what the SS3 model estimated: unfished spawning biomass, recruitment, catchability and selectivity. The recruitment bias adjustment is that of SS3. The fit passes <code>opal_check()</code>, and 8 of 8 different starting points end at it.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show code: the fit</summary>
@@ -2453,58 +2452,37 @@ Figure 1: Spawning biomass over that of SS3, with the numbers of SS3 put in. op
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">opal_fit</span>(<span class="fu">to_fit</span>(matched<span class="sc">$</span>cfg), <span class="at">newton_steps =</span> <span class="dv">5</span>L)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Because the data are simulated, we also know the stock that made them. We call its spawning biomass the truth; it is that of the simulation, and of nothing else.</p>
 <div class="cell">
 <div id="tbl-fit" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 2: Mean ratio of estimated spawning biomass to the SS3 estimate, and to the truth, 1949 to 2023. The opal rows are fitted on this page. The test rows are fits with opal’s engine changed for this comparison: catch, sizes and the commercial index in the middle of the year. opal cannot do this yet.
+Table 2: Mean ratio of estimated spawning biomass to the SS3 estimate, 1949 to 2023, by the standard error given to the indices. First row: opal, fitted on this page. Second row: fits with opal’s engine changed for this comparison, which opal cannot do yet. In brackets: not a steady result, see the text.
 </figcaption>
 <div aria-describedby="tbl-fit-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
 <table class="cell caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 57%">
+<col style="width: 54%">
 <col style="width: 25%">
-<col style="width: 17%">
+<col style="width: 20%">
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Fit</th>
-<th style="text-align: right;">Over the SS3 estimate</th>
-<th style="text-align: right;">Over the truth</th>
+<th style="text-align: left;">Catch and sizes</th>
+<th style="text-align: right;">Standard error 0.1</th>
+<th style="text-align: right;">0.0001, as SS3</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong>opal</strong>, standard error of the indices 0.1</td>
+<td style="text-align: left;"><strong>opal:</strong> at the start of the year</td>
 <td style="text-align: right;">1.15</td>
-<td style="text-align: right;">1.06</td>
+<td style="text-align: right;">(1.31)</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong>opal</strong>, 0.0001 as in SS3</td>
-<td style="text-align: right;">1.31</td>
-<td style="text-align: right;">1.21</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">test: middle of the year, 0.1</td>
+<td style="text-align: left;">test: in the middle of the year, as SS3</td>
 <td style="text-align: right;">1.11</td>
-<td style="text-align: right;">1.03</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">test: middle of the year, 0.0001</td>
 <td style="text-align: right;">1.01</td>
-<td style="text-align: right;">0.93</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">test: the same, with the 100 years of data of SS3</td>
-<td style="text-align: right;">1.01</td>
-<td style="text-align: right;">0.93</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;"><strong>SS3</strong></td>
-<td style="text-align: right;">1.00</td>
-<td style="text-align: right;">0.92</td>
 </tr>
 </tbody>
 </table>
@@ -2513,14 +2491,12 @@ Table 2: Mean ratio of estimated spawning biomass to the SS3 estimate, and to t
 </figure>
 </div>
 </div>
-<p><a href="#tbl-fit" class="quarto-xref">Table 2</a> answers why the two estimates differ.</p>
 <ul>
-<li><strong>With the time of the year and the standard error of SS3, the estimates agree</strong>, to 1%. Of the 15%, about one point is left.</li>
-<li><strong>The two cannot be counted separately.</strong> To change only the time of the year removes about 4 points. To change only the standard error makes the difference larger. Indices taken as exact have to be followed exactly, and with the catch at the start of the year that goes at the cost of everything else: the objective is 718 worse than with the catch in the middle.</li>
-<li><strong>The years of data hardly matter here.</strong> SS3 had data to 2048, 25 years more than opal. Fitted to all of them, the estimate for 1949 to 2023 changes by less than one point.</li>
+<li><strong>With the time of the year and the standard error of SS3, the estimates agree</strong>, to 1% (<a href="#tbl-fit" class="quarto-xref">Table 2</a>). The years of data then hardly matter: with all those of SS3, to 2048, the estimate for 1949 to 2023 changes by less than one point.</li>
+<li><strong>The tighter the indices, the more the time of the catch matters.</strong> It makes 4 points at a standard error of 0.1, 7 at 0.005 and 12 at 0.002. So neither of the two has a fixed share.</li>
+<li><strong>At 0.0001, opal’s model is under strain.</strong> With the catch at the start of the year it cannot follow the indices so closely and fit the lengths as well: their part of the objective is 734 worse than at 0.1. Its estimate is 31% above SS3, but 8% below with 25 more years of data, and from the usual starting values the fit does not pass <code>opal_check()</code>. Do not take either number as a result.</li>
 </ul>
-<p>The planned work changes the first of the two: it is a matter of how the stock is calculated. The standard error is not: it is what you tell the model about your data, and you can give opal any value.</p>
-<p>With a standard error of 0.1, these data fix the scale of the stock only loosely. We held unfished spawning biomass at a range of values and estimated everything else again. From about 4,400 to 5,700 t, the objective is worse by 2 or less (the best is 5,006 t, and SS3 has 4,786 t), while spawning biomass goes from 1.11 to 1.19 times the SS3 estimate. So a few points between two fits mean little.</p>
+<p>One point is within what these data can tell: at a standard error of 0.1, with unfished spawning biomass anywhere from about 4,400 to 5,700 t, the objective is worse by 2 or less. The planned work changes the time of the catch; the standard error is for you to choose.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-fit" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -2535,7 +2511,7 @@ Figure 2: Spawning biomass at the start of each year: the stock of the simulati
 </div>
 </div>
 </div>
-<p>Both estimates follow the same ups and downs (<a href="#fig-fit" class="quarto-xref">Figure 2</a>); they differ in scale. opal is 6% above the truth here and SS3 8% below it. With one data set, and two models that were told different things, this does not rank the programs.</p>
+<p>Both estimates follow the same ups and downs (<a href="#fig-fit" class="quarto-xref">Figure 2</a>); they differ in scale. opal is 6% above the stock of the simulation and SS3 8% below it. With the settings of SS3 the test model is 7% below, as SS3 is: here the side comes from the settings, not from the program.</p>
 </section>
 <section id="comparing-your-own-model" class="level2">
 <h2 class="anchored" data-anchor-id="comparing-your-own-model">Comparing your own model</h2>
@@ -2543,9 +2519,9 @@ Figure 2: Spawning biomass at the start of each year: the stock of the simulati
 <ol type="1">
 <li><strong>Compare length at age first</strong>, at the start of the year (<code>endgrowth$Len_Beg</code>). opal counts the first class as age <code>min_age</code>; an offset of one year is easy to miss and changes everything after it.</li>
 <li><strong>Use the length bins of the SS3 population</strong> (<code>lbinspop</code>), not those of the data: the argument <code>length_bins</code> of <code>opal_config()</code>.</li>
-<li><strong>Give the weight of mature fish at length</strong>, and compare spawning biomass per recruit (<code>SSB_unfished</code> over <code>Recr_unfished</code> in <code>derived_quants</code>).</li>
+<li><strong>Give the weight of mature fish at length</strong>, and compare spawning biomass per recruit (<code>SSB_unfished</code> over <code>Recr_unfished</code> in <code>derived_quants</code>; in older versions <code>SSB_Virgin</code> over <code>Recr_Virgin</code>).</li>
 <li><strong>Put the SS3 numbers in before you fit anything</strong>, as in the code above: numbers at age at the start of the first year (<code>natage</code>, the rows with <code>B</code> in <code>Beg/Mid</code>) and recruits (<code>recruit$pred_recr</code>). A difference that you find here is one of the calculation. Expect a few percent until opal has catch within the year.</li>
-<li><strong>Then make the assumptions the same:</strong> standard errors of the indices, sample sizes of the compositions, recruitment bias adjustment (<code>breakpoints_for_bias_adjustment_ramp</code>), years of data, and what is fixed. Until opal has catch within the year, do not expect it to follow an index with a very small standard error.</li>
+<li><strong>Then make the assumptions the same:</strong> standard errors of the indices, sample sizes of the compositions, recruitment bias adjustment (<code>breakpoints_for_bias_adjustment_ramp</code>), years of data, and what is fixed. As long as opal takes the catch at the start of the year, do not expect it to agree with SS3 on an index with a standard error well below 0.01.</li>
 <li><strong>Fit from several starting points</strong> (<code>opal_multistart()</code>), and compare only the best fits. The bundled <a href="opakapaka-fit-review.html">Opakapaka example</a> has two minima.</li>
 </ol>
 </section>
@@ -2553,14 +2529,14 @@ Figure 2: Spawning biomass at the start of each year: the stock of the simulati
 <h2 class="anchored" data-anchor-id="what-this-does-not-show">What this does not show</h2>
 <ul>
 <li><strong>It is one simulated stock</strong>, with one fishing history and annual steps.</li>
-<li><strong>SS3 made the data, with its own rules.</strong> That a model with the same rules fits them well is no evidence about a real stock, and says nothing on which program is nearer the truth for one.</li>
+<li><strong>SS3 made the data, with its own rules.</strong> So this says nothing on which program is nearer the truth for a real stock.</li>
 <li><strong>Other parts of the two programs are not compared here</strong>: the stock-recruitment curve, the likelihood functions, several areas or sexes.</li>
 </ul>
 <p>For a larger case, with quarterly steps and many fleets, see the <a href="io-yft-ss3-comparison.html">comparison for Indian Ocean yellowfin tuna</a>.</p>
 </section>
 <section id="how-this-page-was-made" class="level2">
 <h2 class="anchored" data-anchor-id="how-this-page-was-made">How this page was made</h2>
-<p>It was rendered with opal 0.2.9002. The version in the title is the one that the results were made for. The page is built with a later opal only as long as its numbers agree with them; then the version is named at the top. The SS3 runs are from the <a href="https://github.com/noaa-pifsc/Opaka_simulation">Opaka_simulation</a> project, changed to have no growth platoons; their spawning biomass is in <code>opaka_truth</code>. The indices are those that the SS3 model was given, without observation error, and not those of <code>opaka_data</code>. The test model, the fits with changed timing and the script that stores their results are in <a href="https://github.com/N-DucharmeBarth-NOAA/opal/tree/dev/dev/ss3-benchmark">dev/ss3-benchmark</a>.</p>
+<p>It was rendered with opal 0.2.9002. The title names the version that the results were made for. With a later opal the page is built only while the numbers agree. The SS3 runs are from the <a href="https://github.com/noaa-pifsc/Opaka_simulation">Opaka_simulation</a> project, changed to have no growth platoons; their spawning biomass is in <code>opaka_truth</code>. The indices are not those of <code>opaka_data</code>. The test model, the fits with changed timing and the script that stores their results are in <a href="https://github.com/N-DucharmeBarth-NOAA/opal/tree/dev/dev/ss3-benchmark">dev/ss3-benchmark</a>.</p>
 </section>
 
 </main>

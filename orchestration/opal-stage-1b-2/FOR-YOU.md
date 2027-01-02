@@ -4,7 +4,7 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 
 ## 1. Commands
 
-None now (the orchestrator merges opal-sandbox pull 43 when green: your word of 2027-01-02). 452, 453, 454 (and 455 to 458) follow when their checks are read.
+None now.
 
 ## 2. Gemini reviews
 

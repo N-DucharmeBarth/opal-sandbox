@@ -175,4 +175,4 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
   2. **0.2.9005, the last version with both engines: the other seven** (`io-yft`, `wcpo-bet`, `epo-bet`, `swpo-alb`, `npo-swo`, `npo-bsh`, `atl-bet`), old against new side by side, before #309.
   3. **0.3.0: a rerun of all** for the final numbers and the pinned version (`renv.lock`, `tests.yaml`, `OPAL_REF`, `opal_sha`).
 
-  Differences are sorted by cause (engine, intended change of default, mistake), and the user sees the comparison before a result is replaced. `satl-alb` and `atl-bet` come to `main` with pull request 43 of this repository (opened 2027-01-02). The blue shark fit O2 is redone in step 2.
+  Differences are sorted by cause (engine, intended change of default, mistake), and the user sees the comparison before a result is replaced. `satl-alb` and `atl-bet` are in `main` since 2027-01-02 (pull request 43). The blue shark fit O2 is redone in step 2.

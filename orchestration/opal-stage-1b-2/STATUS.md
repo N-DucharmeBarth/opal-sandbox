@@ -573,3 +573,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 04:16 UTC: user: the SS3 runs in opal exclude platoons; checked in the history (3aeb0e19): right. So the 15% between opal's new rule and SS3's estimation model for Opakapaka is not explained by platoons; study asked of #433's worker.
 * 2027-01-02 04:17 UTC: pull 43: tests passed (1,000), the coverage step failed because it sources the new benchmark scripts; left out there like shared/setup (75e9f52a); merge when green.
 * 2027-01-02 04:35 UTC: user's idea for the 15%: timing of catch and biology, or the F method (not in opal yet: stages 6 and 10). Tried: catch mid-year moves Opakapaka's B0 by +7% after a refit and widens the gap to SS3; biology and indices mid-year not tried. `prs/433-opakapaka-example/timing/`; to #433's worker.
+* 2027-01-02 04:28 UTC: opal-sandbox pull 43 merged by me, as asked: the ICCAT case studies are in `main`.

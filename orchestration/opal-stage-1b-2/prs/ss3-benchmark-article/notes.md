@@ -19,7 +19,7 @@ All points taken, with the orchestrator's rulings, and the project lead's furthe
 | opal today, 75 years | 1.148 | 1.133 | 1.120 | 1.116 | 1.133 | 1.182 | 1.228 | 1.281 | **1.309** |
 | opal today, 100 years | 1.141 | 1.128 | 1.117 | 1.119 | 1.149 | 1.194 | 1.241 | 1.152 | **0.924** |
 
-* **No numerical trouble at 0.0001:** the gradient is below 1e-5, and six of six starts end at the same point. With the middle of the year the ratio moves by 1.5 points at most from 0.002 down.
+* **No numerical trouble at 0.0001:** the gradient is below 1e-5, and six of six starts end at the same point. With the middle of the year the ratio moves by less than 2 points from 0.002 down.
 * **So no shares and no ranges.** The review's order (index error first) was at 0.005, where today's timing still seemed to come closer; at SS3's 0.0001 it goes far away. Only the two together give SS3's estimate.
 * **One correction to the review:** its "SS3 ramp" (0.38 to 0.87) is the one that opal's example carries, from an older run. That of `em` is 0.998 from 1949 on (Report.sso, column biasadjuster), and the page uses it. The ratio is 1.148 with it, for 1.141 with no adjustment; B0 is 5,006 t.
 * The data do not cover the whole difference: B0 from 4,400 to 5,700 t is within 2 units and moves spawning biomass only from 1.11 to 1.19 times SS3's.

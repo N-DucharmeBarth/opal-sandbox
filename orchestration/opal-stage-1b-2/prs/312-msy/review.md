@@ -58,3 +58,35 @@ A remark for whoever repeats this: a model whose deviations are all fixed at 0 s
 ## Not checked
 
 The whole suite, the package check and the comparison with 0.2.0 on IO yellowfin were not repeated. No real posterior, draws were made up. Catch within a step, several settlements a year other than one in each step, and recruitment by group are refused by `opal_setup()` today and were not looked at.
+
+# Second look: 9df11db6 (one commit on 131116ed), 2027-01-02
+
+**Points 1 to 5 are done and right. One proposal: the message about incomplete catch names too much; it should leave out fleets that hardly count.**
+
+## The rule for a gap (`.opal_catch_gaps()`)
+
+It finds what it was made for: my quarterly model with catch in the first quarter of its last year only, and the model whose years start in October. The advice (`period = 1705`) is right. But:
+
+1. **Too much.** In both large bundled models the default call now says that the catch of the last year may be incomplete, because of fleets whose harvest rate does not matter:
+
+   | model | named in the last year | its part of the year's harvest rate, two years before |
+   | --- | --- | --- |
+   | wcpo_bet | fleet_12 of 14, step 1 | 0.0005% |
+   | io_yft | fleet_13, steps 2 and 3; fleet_12, step 3 | 0.008% at most |
+
+   Over ten years they name three years each, all below 0.15%. The advice is then a list of stretches, such as `list(c(55, 58), c(60, 62))`, that leaves out good years of 14 or 16 fleets. A message that comes on every call of a complete data set is soon not read. In simulated data, a fleet that fishes in 90% of the steps at random is named in the last year in 31% of the sets and within five years in 81%.
+
+   *Proposal:* name a gap only if the fleet took in that season, in the two years before, at least 2% of the harvest rate (or catch) of a year, all fleets together; better still, compare the sum over all gaps of a year with the limit. Nothing is then named in the last ten years of both models, and my incomplete year still is.
+
+2. **Too little, seldom.** A last gap after a year with catch that follows another gap (1 1 1 0 1 0) is not named. And a season in which **no fleet at all** has catch at the end of the model, though all had before, is not named once it lasts three years. Where no fleet has catch in a step at the end, I would name it in any case. With several fleets the first hardly matters, because another fleet shows the gap. Small.
+
+3. A fleet that stops in the last year gives two messages that say nearly the same (`msy_no_catch`, then `msy_incomplete`). One is enough.
+
+## The other points
+
+- Weights by hand: the printout says "Mix of fleets: by the weights given", each fleet has its rate at MSY and its factor (3.79 and 21.2 in my example, which agree with the rates printed), and `f_multiplier` in `draws` is `NA`. A fleet with weight 0 has factor 0.
+- `u_max` too low: "this is not MSY: the yield still grows at the largest harvest rate allowed". Failed check: said.
+- Numbers unchanged: 774.7 and, for 1702 to 1705, 709.237, as in my own calculation.
+- The help names B0 of the first step for `depletion_msy`. Good until stage 8.
+- Both unnoticed mistakes have a test now: a quarterly model in the long run, and events at other times in the last year. 3 new mistakes (gaps of three years named; no catch needed after a gap; the common factor given for each fleet), all noticed.
+- Tests of both files: 179 checks, no failure. The whole suite was not repeated; the draft gives the numbers of the head before, so it has to run again.

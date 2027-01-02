@@ -84,3 +84,10 @@ The whole suite on the head of the trend (94828ae4, which contains d94bfaf0): 24
 changed in 4940bccb; the file passes (143 checks), and nothing else differs from the heads of the suites. Otherwise only the known error in
 `test-mcmc-processes-v7.R`, which needs an installed opal. `R CMD check` and that test ran on the branch of #398 (see its notes).
 `pr-draft-2.md` is in its final form.
+
+## After that head: months in one model, seasons in the other
+
+The reviewer's optional point on part 1, done here (b50f3701) as the orchestrator asked: in `plot_cpue()` the observations of a step pair one to one,
+by value and then by order. So a revised value is not drawn beside the old one, and of two equal values none is missing. Three of the new checks fail on the code
+before. `test-plots-data-fit.R` and the gate's tests pass on the branch of #398. Merged upwards: trend f9af784e, #398 d8dd4ae3.
+Not run again: the whole suite and `R CMD check`. They wait for the merges of the fix for older R (#453) and of the residuals (312-osa), which come before part 2.

@@ -4,9 +4,7 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 
 ## 1. Commands
 
-* Merge pull request 43 of opal-sandbox (ICCAT case studies) when its test is green.
-
-Otherwise none now. 452, 453, 454 (and 455 to 458) follow when their checks are read.
+None now (the orchestrator merges opal-sandbox pull 43 when green: your word of 2027-01-02). 452, 453, 454 (and 455 to 458) follow when their checks are read.
 
 ## 2. Gemini reviews
 
@@ -16,8 +14,7 @@ Otherwise none now. 452, 453, 454 (and 455 to 458) follow when their checks are 
 
 Answered on 2027-01-01: fast residuals as the default with random effects; 95% bars in `plot_cpue()`, with the extra SD told apart; recruitment trend plot with both panels; `plot_mean_size()` and `get_mean_size_fit()`.
 
-1. **Opakapaka example (#433), index data:** today's with error drawn by a script (recommended), or the data set that opal had until May 2026? Why was that one replaced (commit 3aeb0e19, "update paka case study")?
-2. **The same, size of the error:** SD 0.1, as the model assumes (recommended), or 0.2 and 0.15, as in the earlier data?
-3. **The same:** do you still have the SS3 run without platoons for today's data (`opaka_truth$em_no_platoon` is empty)?
+1. **Opakapaka example (#433), size of the index error:** SD 0.1, as the model assumes (recommended), or 0.2 and 0.15, as in the earlier data?
+2. **The same:** do you still have the SS3 run without platoons for today's data (`opaka_truth$em_no_platoon` is empty)?
 
 Answered on 2027-01-02: the one-page report has no size of the stock; the peak-memory check in two steps is adopted; selectivities within a period of MSY are averaged with the harvest rates as weights.

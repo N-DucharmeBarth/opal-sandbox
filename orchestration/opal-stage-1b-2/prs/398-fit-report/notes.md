@@ -36,3 +36,10 @@ configuration; bounds and gradient against the engine's; each option; printing; 
   sentence of a message on standard errors; numbers as in the table; years for 0.2.0's engine; unused places of `par_sel` not counted.
 * 18 deliberate errors, the reviewer's six among them: all noticed.
 * The yellowfin page is that of the refined model of `io-yft-new-interface`, fitted on the new engine.
+
+## Final head: 30ad1c9d, 2027-01-02
+
+Whole suite on this head: 233 files, 58,121 checks, 0 failures, 1 error in `test-mcmc-processes-v7.R`, which needs an installed opal and
+passes against one. `R CMD check` without tests and vignettes: no error or warning, the 2 older notes. `io-yft-new-interface` rendered on
+8d09b1ea, one commit before. The suite on that commit found an error of the table for a model without a fixed effect, fixed in 30ad1c9d with
+a test. `dev/vignettes/opakapaka.qmd` and `bet.qmd`, changed from `get_par_table()` to `opal_estimates()`, were not rendered.

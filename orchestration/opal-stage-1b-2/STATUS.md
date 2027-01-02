@@ -564,3 +564,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 04:00 UTC: **442 merged** (dev a6ab1d57, fork's dev the same; #360, #435 closed). 452 (545ddb75), 453 (27a317dc), 454 (52015e51) pushed on top of each other with dev, trees as tested; CI runs at once for all. Opened: 455 (small), 456 (#390), 457 (gradient, weights), 458 (memory check).
 * Gemini on #311 part 1: 3 blocking, 7 should-fix, 4 nits, 3 questions; triage in `prs/311-tables-plots/triage-gemini.md`; one not followed (lambda by record).
 * 2027-01-02 04:05 UTC: Gemini on #312 residuals: 3 blocking (two known and fixed), 8 should-fix, 4 nits, 3 questions; triage in `prs/312-osa/triage-gemini.md`; with the worker.
+* 2027-01-02: the user asks to note the update of all case studies, on a pre-release or 0.3.0 (OPEN-ITEMS, last entry; plan proposed).

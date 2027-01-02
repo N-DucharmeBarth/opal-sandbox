@@ -10,4 +10,4 @@
 | Reader: 48 lines of selectivity | One line for each fleet's curve off the page by default, with the number of estimates and how many need attention; `selectivity = TRUE` shows them. What needs attention is always named |
 | Reader: fixed steepness, M, sigma_r | On the page, marked "fixed" *(proposed)* |
 | Reader: how well the data are fitted | One line for each index and fleet *(proposed)*: number of observations, for an index the SD of the standardised residuals (near 1 is right) and the estimated extra SD, for compositions the variance of the standardised mean sizes (Francis) and theta; from `get_index_fit()` and `get_mean_size_fit(by = "fleet")`. It points to the plots |
-| Size of the stock | Asked of the project lead (recommended: leave it out and name `get_ssb()`) |
+| Size of the stock | **Decided by the project lead, 2027-01-02: not on the page.** Its last line names `get_ssb()` |

@@ -4,9 +4,8 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 
 ## 1. Commands
 
-* Open three small ones: `open-pr.sh` with small, 390 and weights (f9904161, 20e31f0e, 25e26dbf).
-* Your yes or no: the peak-memory check in two steps (`benchmark-heap-step` bb31cce5, key `heap`). False alarms under 0.1 instead of 11%; a rise of 35 MB caught in 93 instead of 78%, 25 MB in 57 instead of 59%, 15 MB in 7 instead of 36%. Recommended.
-* Merge 442: all checks passed (read 2027-01-01, 13:58 Hawaii); command given. Closes #360 and #435. Then 452, 453, 454, one after the other.
+* Merge 442 (green; closes #360, #435). Then 452, 453, 454, when their updated heads are green.
+* Open four: `open-pr.sh` with small, 390, weights, heap.
 
 ## 2. Gemini reviews to start
 
@@ -18,6 +17,4 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 
 Answered on 2027-01-01: fast residuals as the default with random effects; 95% bars in `plot_cpue()`, with the extra SD told apart; recruitment trend plot with both panels; `plot_mean_size()` and `get_mean_size_fit()`.
 
-1. **The one-page report of a fit (#398):** its name `opal_fit_summary()`, and whether the size of the stock stands on it (last) or not.
-
-MSY is decided: periods given by the user for everything, two sexes and seasons right away.
+None open. Answered on 2027-01-02: the one-page report has no size of the stock; the peak-memory check in two steps is adopted; selectivities within a period of MSY are averaged with the harvest rates as weights.

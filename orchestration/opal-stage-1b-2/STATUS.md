@@ -549,3 +549,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 01:50 UTC: gradient that decides and data weights with random effects: final `tmp-312-gradient-weights` 25e26dbf (56,565 checks, 0 failures), in review. MSY's suite running.
 * 2027-01-02 01:56 UTC: gradient and data weights reviewed: right, nothing to fix; diff read by me; ready to open (`312-gradient-weights` 25e26dbf, key `weights`).
 * 2027-01-02 02:01 UTC: `tmp-likelihood-per-fleet` 4ab1481d (on 57dae767, so on the whole chain; 58,905 checks, 0 failures). Becomes `likelihood-per-fleet` and opens when 454 is merged; then set the sha of key `fleet`.
+* 2027-01-02 02:23 UTC: `opal_msy()` final: `tmp-312-msy` 131116ed (57,848 checks, 0 failures), thorough review running; Gemini after it.

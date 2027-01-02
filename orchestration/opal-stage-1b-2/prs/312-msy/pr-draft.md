@@ -1,0 +1,56 @@
+# `opal_msy()` on the new engine (#312)
+
+## What this changes
+
+Part of #312.
+
+`opal_msy()` works on models set up with `engine = "event_walk"`. One model year of the engine is repeated for ever, with harvest rates in place of the catch. So seasons, the times of fishing, spawning and settlement, and partitions are those of the model.
+
+* **A period decides** the mix of fleets, selectivity and biology (decided 2027-01-01): `period = c(2015, 2022)`, by default the last model year; `biology_period` if the biology should have its own. Harvest rates are averaged, each season over its own steps. A season without a step in the period is an error that names it. A fleet without catch in it has no part, and opal says so; it also says when selectivity or biology changes within the period.
+* **Weights by hand** stay possible, as shares of the harvest rate of a year, taken in the seasons as in the period *(proposed)*.
+* **New in the result:** `f_multiplier`, the factor on the harvest rates of the period that gives MSY; `fleets` with each fleet's harvest rate, share and part of the yield; the steps that were used. MSY is per year, also in a quarterly model (0.2.0: per step).
+* **Parts of years:** with decimals each number stands for the step that holds it, both included. In a quarterly model `c(2015.5, 2018.25)` is 2015 step 3 to 2018 step 2. A table with `year` and `step_in_year` works too. The printed result names the steps that were used, and the units.
+* Models whose youngest class spawns work; 0.2.0's engine refuses them. Continuous F is refused until the engine has it.
+* **Two sexes:** the calculation has them and is tested on the engine. Users reach them when `opal_setup()` does, in stage 11a.
+
+Based on part 2 of #311 (f75f24de).
+
+### NEWS entry
+
+Goes under `# opal 0.2.9002 (development version)`:
+
+> - `opal_msy()` works on models set up with `engine = "event_walk"`, also with seasons. `period` chooses the years over which the mix of fleets, selectivity and biology are averaged, by default the last one, and `f_multiplier` says how MSY compares with the harvest rates of that period. MSY is per year; that of the engine of opal 0.2.0 is per step, in a quarterly model about a fourth of it (#312).
+
+## Numerical impact
+
+- [x] No change to model output
+- [ ] Changes model output (described above)
+
+No fit changes, and `opal_msy()` of the 0.2.0 engine gives the same numbers. MSY of the new engine is per year and not per step, so in a quarterly model it is about four times the number of the old one.
+
+## How it was checked
+
+* **By hand:** yield, biomass, recruitment and the MSY of a model with three ages; averages over a period.
+* **A long run of the engine** (400 years) at fixed rates settles at the same yield, biomass and numbers within 1e-7: annual, half-year, Opakapaka, partitions, selectivity and natural mortality that change over time. With two sexes it was run at the MSY rates.
+* **Against 0.2.0:** where its rules hold 1e-10; IO yellowfin 167,008.7682 per quarter in both, for the fleets that fish in every quarter. Fleets that do not are taken only in the quarters in which they fish, which changes MSY there by 1.3%.
+* Opakapaka 0.2 s, IO yellowfin 1 s, with a period of five years.
+* 10 deliberate mistakes, 3 unnoticed at first, each with a test now.
+* Whole suite at 131116ed: 232 files, 57,848 checks, no failure; one error in `test-mcmc-processes-v7.R`, which needs the installed package and comes on every branch when the tests run from source. `R CMD check` without tests, vignettes and manual: 2 NOTEs that were there before.
+
+## What could go wrong
+
+* A script that multiplies MSY by the steps of a year has to stop doing so on the new engine. The result and the help name the unit.
+* The default period is the last model year alone. A year with unusual catches gives an unusual mix of fleets; give a longer `period` then.
+
+No vignette changes.
+
+## Checklist
+
+- [x] `devtools::check()` passes locally (`R CMD check` without tests, vignettes and manual, the tests run apart: no error or warning, 2 notes that this branch does not cause)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
+- [x] Backward compatibility considered, and any breaking change documented
+- [x] Roxygen documentation regenerated if signatures changed
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2GkGazF6ojDRRQzUqS

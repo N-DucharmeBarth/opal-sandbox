@@ -1,0 +1,12 @@
+# `opal_msy()` on the new engine: notes
+
+Branch `tmp-312-msy`, on #311's part 2 (f75f24de). Done: the part that does not depend on the three open questions (fleet mix, scope, year of the biology), `R/engine-equilibrium.R`. `opal_msy()` itself still refuses objects of the new engine.
+
+* **What it does.** The last model year is repeated for ever: its events in the order of the walk, with harvest rates in place of the catch and recruitment without deviations. So pulses, seasons, spawning and settlement at their times, and partitions are in the equilibrium as they are in the engine. Yield is in weight, also for fleets with catch in numbers.
+* **How.** Without recruitment a year is linear in the numbers, so the numbers for one recruit are exact, plus group included. Then the recruitment that maintains itself: from the curve for one settlement a year, by Newton's method from above for several.
+* **Checked.** Yield, biomass and MSY of a model with three ages by hand; without fishing B0 comes back (1e-12); a long run of the engine's own walk (400 years) settles at the same yield, biomass and numbers within 1e-7: annual, Opakapaka, half years, several partitions, curves that change over time; 0.2.0's equilibrium where its rules hold (1e-10). IO yellowfin: 0.2.0's `opal_msy()` gives 167,008.7682 a quarter for the fleets that fish in every quarter, and so does this.
+* **Differs from 0.2.0** where fleets do not fish in every quarter: 0.2.0 takes them in all quarters, this only in those with catch (1.3% in the MSY of IO yellowfin).
+* **0.2.0 refuses** models whose youngest class spawns (Opakapaka, WCPO bigeye). This does not need to.
+* **Time:** Opakapaka 0.07 s, IO yellowfin 0.3 s, WCPO bigeye 0.5 s for a maximum; a thousand draws in minutes.
+* Deliberate mistakes: 5, one unnoticed (yield of a fleet with catch in numbers), which has a test now.
+* Partitions are refused by `opal_setup()` until stage 11a; the calculation has them already.

@@ -8,7 +8,7 @@ None now. 452, 453, 454 (and 455 to 458) follow when their checks are read.
 
 ## 2. Gemini reviews
 
-* #311 part 1: received 2027-01-02. Running: #312 residuals; #311 part 2 with the trend; MSY.
+* #311 part 1 and #312 residuals: received 2027-01-02. Running: #311 part 2 with the trend; MSY.
 
 ## 3. Decisions
 

@@ -1,0 +1,394 @@
+#V3.30.23.1;_safe;_compile_date:_Dec  5 2024;_Stock_Synthesis_by_Richard_Methot_(NOAA)_using_ADMB_13.2
+#_Stock_Synthesis_is_a_work_of_the_U.S._Government_and_is_not_subject_to_copyright_protection_in_the_United_States.
+#_Foreign_copyrights_may_apply._See_copyright.txt_for_more_information.
+#_User_support_available_at:NMFS.Stock.Synthesis@noaa.gov
+#_User_info_available_at:https://vlab.noaa.gov/group/stock-synthesis
+#_Source_code_at:_https://github.com/nmfs-ost/ss3-source-code
+
+#C South Atlantic albacore, rebuilt from public sources; NOT the ICCAT assessment
+#_data_and_control_files: data.ss // control.ss
+0  # 0 means do not read wtatage.ss; 1 means read and use wtatage.ss and also read and use growth parameters
+1  #_N_Growth_Patterns (Growth Patterns, Morphs, Bio Patterns, GP are terms used interchangeably in SS3)
+1 #_N_platoons_Within_GrowthPattern 
+#_Cond 1 #_Platoon_within/between_stdev_ratio (no read if N_platoons=1)
+#_Cond sd_ratio_rd < 0: platoon_sd_ratio parameter required after movement params.
+#_Cond  1 #vector_platoon_dist_(-1_in_first_val_gives_normal_approx)
+#
+4 # recr_dist_method for parameters:  2=main effects for GP, Area, Settle timing; 3=each Settle entity; 4=none (only when N_GP*Nsettle*pop==1)
+1 # not yet implemented; Future usage: Spawner-Recruitment: 1=global; 2=by area
+1 #  number of recruitment settlement assignments 
+0 # unused option
+#GPattern month  area  age (for each settlement assignment)
+ 1 1 1 0
+#
+#_Cond 0 # N_movement_definitions goes here if Nareas > 1
+#_Cond 1.0 # first age that moves (real age at begin of season, not integer) also cond on do_migration>0
+#_Cond 1 1 1 2 4 10 # example move definition for seas=1, morph=1, source=1 dest=2, age1=4, age2=10
+#
+0 #_Nblock_Patterns
+#_Cond 0 #_blocks_per_pattern 
+# begin and end years of blocks
+#
+# controls for all timevary parameters 
+1 #_time-vary parm bound check (1=warn relative to base parm bounds; 3=no bound check); Also see env (3) and dev (5) options to constrain with base bounds
+#
+# AUTOGEN
+ 0 0 0 0 0 # autogen: 1st element for biology, 2nd for SR, 3rd for Q, 4th reserved, 5th for selex
+# where: 0 = autogen time-varying parms of this category; 1 = read each time-varying parm line; 2 = read then autogen if parm min==-12345
+#
+#_Available timevary codes
+#_Block types: 0: P_block=P_base*exp(TVP); 1: P_block=P_base+TVP; 2: P_block=TVP; 3: P_block=P_block(-1) + TVP
+#_Block_trends: -1: trend bounded by base parm min-max and parms in transformed units (beware); -2: endtrend and infl_year direct values; -3: end and infl as fraction of base range
+#_EnvLinks:  1: P(y)=P_base*exp(TVP*env(y));  2: P(y)=P_base+TVP*env(y);  3: P(y)=f(TVP,env_Zscore) w/ logit to stay in min-max;  4: P(y)=2.0/(1.0+exp(-TVP1*env(y) - TVP2))
+#_DevLinks:  1: P(y)*=exp(dev(y)*dev_se;  2: P(y)+=dev(y)*dev_se;  3: random walk;  4: zero-reverting random walk with rho;  5: like 4 with logit transform to stay in base min-max
+#_DevLinks(more):  21-25 keep last dev for rest of years
+#
+#_Prior_codes:  0=none; 6=normal; 1=symmetric beta; 2=CASAL's beta; 3=lognormal; 4=lognormal with biascorr; 5=gamma
+#
+# setup for M, growth, wt-len, maturity, fecundity, (hermaphro), recr_distr, cohort_grow, (movement), (age error), (catch_mult), sex ratio 
+#_NATMORT
+2 #_natM_type:_0=1Parm; 1=N_breakpoints;_2=Lorenzen;_3=agespecific;_4=agespec_withseasinterpolate;_5=BETA:_Maunder_link_to_maturity;_6=Lorenzen_range
+11 #_reference age for Lorenzen M; read 1P per morph
+#
+1 # GrowthModel: 1=vonBert with L1&L2; 2=Richards with L1&L2; 3=age_specific_K_incr; 4=age_specific_K_decr; 5=age_specific_K_each; 6=NA; 7=NA; 8=growth cessation
+0 #_Age(post-settlement) for L1 (aka Amin); first growth parameter is size at this age; linear growth below this
+999 #_Age(post-settlement) for L2 (aka Amax); 999 to treat as Linf
+-999 #_exponential decay for growth above maxage (value should approx initial Z; -999 replicates 3.24; -998 to not allow growth above maxage)
+0  #_placeholder for future growth feature
+#
+0 #_SD_add_to_LAA (set to 0.1 for SS2 V1.x compatibility)
+0 #_CV_Growth_Pattern:  0 CV=f(LAA); 1 CV=F(A); 2 SD=F(LAA); 3 SD=F(A); 4 logSD=F(A)
+#
+3 #_maturity_option:  1=length logistic; 2=age logistic; 3=read age-maturity matrix by growth_pattern; 4=read age-fecundity; 5=disabled; 6=read length-maturity
+#_Age_Maturity by growth pattern
+ 0 0 0 0 0 0.5 1 1 1 1 1 1 1 1 1 1
+1 #_First_Mature_Age
+1 #_fecundity_at_length option:(1)eggs=Wt*(a+b*Wt);(2)eggs=a*L^b;(3)eggs=a*Wt^b; (4)eggs=a+b*L; (5)eggs=a+b*W
+0 #_hermaphroditism option:  0=none; 1=female-to-male age-specific fxn; -1=male-to-female age-specific fxn
+1 #_parameter_offset_approach for M, G, CV_G:  1- direct, no offset**; 2- male=fem_parm*exp(male_parm); 3: male=female*exp(parm) then old=young*exp(parm)
+#_** in option 1, any male parameter with value = 0.0 and phase <0 is set equal to female parameter
+#
+#_growth_parms
+#_ LO HI INIT PRIOR PR_SD PR_type PHASE env_var&link dev_link dev_minyr dev_maxyr dev_PH Block Block_Fxn
+# Sex: 1  BioPattern: 1  NatMort
+ 0.05 1 0.36 0 99 0 -3 0 0 0 0 0 0 0 # NatM_Lorenzen_Fem_GP_1
+# Sex: 1  BioPattern: 1  Growth
+ 5 60 23.1668 0 99 0 -3 0 0 0 0 0 0 0 # L_at_Amin_Fem_GP_1
+ 80 160 121.24 0 99 0 -3 0 0 0 0 0 0 0 # L_at_Amax_Fem_GP_1
+ 0.05 0.6 0.238 0 99 0 -3 0 0 0 0 0 0 0 # VonBert_K_Fem_GP_1
+ 0.01 0.5 0.125 0 99 0 -3 0 0 0 0 0 0 0 # CV_young_Fem_GP_1
+ 0.01 0.5 0.125 0 99 0 -3 0 0 0 0 0 0 0 # CV_old_Fem_GP_1
+# Sex: 1  BioPattern: 1  WtLen
+ 0 1 1.3718e-05 0 99 0 -3 0 0 0 0 0 0 0 # Wtlen_1_Fem_GP_1
+ 1 4 3.0973 0 99 0 -3 0 0 0 0 0 0 0 # Wtlen_2_Fem_GP_1
+# Sex: 1  BioPattern: 1  Maturity&Fecundity
+ 1 100 55 0 99 0 -3 0 0 0 0 0 0 0 # Mat50%_Fem_GP_1
+ -3 3 -0.25 0 99 0 -3 0 0 0 0 0 0 0 # Mat_slope_Fem_GP_1
+ 0 3 1 0 99 0 -3 0 0 0 0 0 0 0 # Eggs/kg_inter_Fem_GP_1
+ 0 3 0 0 99 0 -3 0 0 0 0 0 0 0 # Eggs/kg_slope_wt_Fem_GP_1
+# Hermaphroditism
+#  Recruitment Distribution 
+#  Cohort growth dev base
+ 0 2 1 0 99 0 -3 0 0 0 0 0 0 0 # CohortGrowDev
+#  Movement
+#  Platoon StDev Ratio 
+#  Age Error from parameters
+#  catch multiplier
+#  fraction female, by GP
+ 1e-06 0.999999 0.5 0 99 0 -3 0 0 0 0 0 0 0 # FracFemale_GP_1
+#  M2 parameter for each predator fleet
+#
+#_no timevary MG parameters
+#
+#_seasonal_effects_on_biology_parms
+ 0 0 0 0 0 0 0 0 0 0 #_femwtlen1,femwtlen2,mat1,mat2,fec1,fec2,Malewtlen1,malewtlen2,L1,K
+#_ LO HI INIT PRIOR PR_SD PR_type PHASE
+#_Cond -2 2 0 0 -1 99 -2 #_placeholder when no seasonal MG parameters
+#
+3 #_Spawner-Recruitment; Options: 1=NA; 2=Ricker; 3=std_B-H; 4=SCAA; 5=Hockey; 6=B-H_flattop; 7=survival_3Parm; 8=Shepherd_3Parm; 9=RickerPower_3parm
+0  # 0/1 to use steepness in initial equ recruitment calculation
+0  #  future feature:  0/1 to make realized sigmaR a function of SR curvature
+#_          LO            HI          INIT         PRIOR         PR_SD       PR_type      PHASE    env-var    use_dev   dev_mnyr   dev_mxyr     dev_PH      Block    Blk_Fxn #  parm_name
+             5            14       10.7833             0            99             0          1          0          0          0          0          0          0          0 # SR_LN(R0)
+           0.2             1          0.75             0            99             0         -3          0          0          0          0          0          0          0 # SR_BH_steep
+             0             2           0.4             0            99             0         -3          0          0          0          0          0          0          0 # SR_sigmaR
+            -5             5             0             0            99             0         -4          0          0          0          0          0          0          0 # SR_regime
+             0             0             0             0            99             0         -4          0          0          0          0          0          0          0 # SR_autocorr
+#_no timevary SR parameters
+1 #do_recdev:  0=none; 1=devvector (R=F(SSB)+dev); 2=deviations (R=F(SSB)+dev); 3=deviations (R=R0*dev; dev2=R-f(SSB)); 4=like 3 with sum(dev2) adding penalty
+1970 # first year of main recr_devs; early devs can precede this era
+2020 # last year of main recr_devs; forecast devs start in following year
+2 #_recdev phase 
+1 # (0/1) to read 13 advanced options
+ 1960 #_recdev_early_start (0=none; neg value makes relative to recdev_start)
+ 3 #_recdev_early_phase
+ 0 #_forecast_recruitment phase (incl. late recr) (0 value resets to maxphase+1)
+ 1 #_lambda for Fcast_recr_like occurring before endyr+1
+ 1955 #_last_yr_nobias_adj_in_MPD; begin of ramp
+ 1975 #_first_yr_fullbias_adj_in_MPD; begin of plateau
+ 2018 #_last_yr_fullbias_adj_in_MPD
+ 2023 #_end_yr_for_ramp_in_MPD (can be in forecast to shape ramp, but SS3 sets bias_adj to 0.0 for fcast yrs)
+ 0.45 #_max_bias_adj_in_MPD (typical ~0.8; -3 sets all years to 0.0; -2 sets all non-forecast yrs w/ estimated recdevs to 1.0; -1 sets biasadj=1.0 for all yrs w/ recdevs)
+ 0 #_period of cycles in recruitment (N parms read below)
+ -5 #min rec_dev
+ 5 #max rec_dev
+ 0 #_read_recdevs
+#_end of advanced SR options
+#
+#_placeholder for full parameter lines for recruitment cycles
+# read specified recr devs
+#_year Input_value
+#
+# all recruitment deviations
+#  1960E 1961E 1962E 1963E 1964E 1965E 1966E 1967E 1968E 1969E 1970R 1971R 1972R 1973R 1974R 1975R 1976R 1977R 1978R 1979R 1980R 1981R 1982R 1983R 1984R 1985R 1986R 1987R 1988R 1989R 1990R 1991R 1992R 1993R 1994R 1995R 1996R 1997R 1998R 1999R 2000R 2001R 2002R 2003R 2004R 2005R 2006R 2007R 2008R 2009R 2010R 2011R 2012R 2013R 2014R 2015R 2016R 2017R 2018R 2019R 2020R 2021F 2022F 2023F 2024F 2025F
+#  -0.275113 -0.239968 -0.157475 -0.147167 -0.153377 -0.0324991 0.00263293 0.0409197 0.0266015 -0.165766 -0.266291 -0.233775 -0.192804 -0.138134 -0.05682 -0.111979 -0.0783878 0.17269 0.00552297 -0.213405 -0.373459 -0.319377 0.0709779 0.236421 -0.0836112 -0.00116964 0.224653 0.204334 0.279144 0.546189 0.145339 0.188345 0.36821 0.392637 0.469644 0.231023 0.0686126 -0.0361785 -0.227198 -0.19901 0.118517 0.199217 0.105693 0.0542918 0.0462221 0.284492 0.00593485 -0.200459 -0.20829 -0.177691 -0.0779459 0.102432 -0.0715501 -0.41165 -0.463659 -0.163295 0.200136 -0.137395 0.00631715 -0.137431 -0.146028 -0.15099 -0.0918976 -0.0290806 -0.0011216 0
+#
+#Fishing Mortality info 
+0.2 # F ballpark value in units of annual_F
+-1999 # F ballpark year (neg value to disable)
+3 # F_Method:  1=Pope midseason rate; 2=F as parameter; 3=F as hybrid; 4=fleet-specific parm/hybrid (#4 is superset of #2 and #3 and is recommended)
+4 # max F (methods 2-4) or harvest fraction (method 1)
+5  # N iterations for tuning in hybrid mode; recommend 3 (faster) to 5 (more precise if many fleets)
+#
+#_initial_F_parms; for each fleet x season that has init_catch; nest season in fleet; count = 1
+#_for unconstrained init_F, use an arbitrary initial catch and set lambda=0 for its logL
+#_ LO HI INIT PRIOR PR_SD  PR_type  PHASE
+ 0 2 0.0278443 0 99 0 1 # InitF_seas_1_flt_2Fleet_02
+#
+# F rates by fleet x season
+#_year:  1956 1957 1958 1959 1960 1961 1962 1963 1964 1965 1966 1967 1968 1969 1970 1971 1972 1973 1974 1975 1976 1977 1978 1979 1980 1981 1982 1983 1984 1985 1986 1987 1988 1989 1990 1991 1992 1993 1994 1995 1996 1997 1998 1999 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025
+# seas:  1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+# Fleet_01 0 0 0 0 0 0 0 0 0.00141174 0.00495355 0.086071 0.125725 0.212464 0.382076 0.306934 0.381418 0.59384 0.57277 0.453912 0.394632 0.417877 0.456734 0.506113 0.491108 0.434672 0.415233 0.551741 0.256771 0.206337 0.505804 0.736404 0.850691 0.648192 0.541352 0.557843 0.494604 0.538125 0.454588 0.540052 0.420372 0.387498 0.334141 0.285503 0.319417 0.34898 0.38718 0.501322 0.50327 0.343062 0.245473 0.269907 0.286773 0.208579 0.182594 0.2288 0.287247 0.309145 0.207692 0.14811 0.146686 0.183627 0.196241 0.205005 0.20387 0.194054 0.206094 0.183308 0.234032 0.263221 0.394244
+# Fleet_02 0.00021556 0.00737569 0.0106076 0.0307548 0.0909249 0.0965946 0.18866 0.189629 0.337207 0.465419 0.386498 0.144753 0.219979 0.119877 0.111973 0.0611335 0.0429873 0.00654148 0.00277215 0.00774773 0.00180143 0.00255253 0.00330462 0.00257088 0.00783171 0.0127912 0.0140666 0.00437247 0.00604729 0.016732 0.0202981 0.0107136 0.0129382 0.0135617 0.0163974 0.0205355 0.0238573 0.0179424 0.0229211 0.0165254 0.0165507 0.0127191 0.00892332 0.0300776 0.0654782 0.137171 0.0353897 0.0162207 0.0185662 0.0337585 0.051027 0.0301721 0.0578313 0.0526561 0.0372052 0.0446594 0.0960725 0.107641 0.0385542 0.0501024 0.0328846 0.0408393 0.0848558 0.0436061 0.0242316 0.0362692 0.0421733 0.0388255 0.0585664 0.0877189
+# Fleet_03 0 0 0 0.018731 0.0204202 0.022005 0.0316557 0.0309257 0.0327126 0.0213812 0.0202188 0.0156487 0.0269674 0.0091113 0.0106397 0.00730023 0.00807128 0.0519141 0.0104188 0.0152705 0.0313818 0.0278874 0.0228209 0.0147604 0.025024 0.0257456 0.0367197 0.0522507 0.0481549 0.0628708 0.0477408 0.0653162 0.0334979 0.0303863 0.022312 0.0403168 0.0931021 0.103154 0.0372264 0.027126 0.0300585 0.0177634 0.0660844 0.037536 0.098955 0.204792 0.113697 0.0969983 0.0220144 0.020066 0.080057 0.0148413 0.0131649 0.0140802 0.0164591 0.0383301 0.0360236 0.0354198 0.0154169 0.0147936 0.0189795 0.0195877 0.0217802 0.0196767 0.0603556 0.186513 0.127276 0.139294 0.0248988 0.0372927
+# Fleet_04 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.00164964 0.00181957 0.00292695 0.00285205 0.00275503 0.00271855 0.00275 0.00827589 0.0250901 0.0305035 0.0596955 0.0469163 0.0663471 0.122892 0.10678 0.147713 0.136081 0.132652 0.0963788 0.0565762 0.100745 0.115741 0.133581 0.0961107 0.0921159 0.103776 0.13583 0.0942685 0.0996003 0.204652 0.197528 0.111223 0.128702 0.0859094 0.105606 0.0823275 0.084205 0.162189 0.0946893 0.13356 0.11353 0.0785087 0.0776924 0.0829565 0.0546925 0.0372848 0.0597184 0.0389893 0.0623698 0.0711495 0.120471 0.0580762 0.084611 0.126728
+# Fleet_05 0 0 0 0 0 0 0 0 0.000374398 0 0 0 0.00112849 0 0 0 0.000359883 0.000122956 0.00058417 4.58763e-05 0.00214733 0.0147742 0.00671197 0.0150472 0.0365707 0.0835806 0.0628051 0.0361072 0.0623945 0.0830397 0.0776162 0.134105 0.10554 0.0423848 0.117592 0.0325475 0.15874 0.109806 0.146456 0.0744591 0.0401104 0.0194165 0.0362127 0.0289948 0.0463478 0.0318625 0.0497764 0.107342 0.016996 0.0383093 0.0272154 0.0181658 0.0179657 0.0109815 0.0161226 0.0263274 0.0741203 0.0624189 0.00814982 0.00753436 0.00889191 0.0108435 0.00392071 0.022428 0.0124212 0.000904099 0.00889082 0.0118353 0.00494877 0.00741211
+#
+#_Q_setup for fleets with cpue or survey or deviation data
+#_1:  fleet number
+#_2:  link type: 1=simple q; 2=mirror; 3=power (+1 parm); 4=mirror with scale (+1p); 5=offset (+1p); 6=offset & power (+2p)
+#_     where power is applied as y = q * x ^ (1 + power); so a power value of 0 has null effect
+#_     and with the offset included it is y = q * (x + offset) ^ (1 + power)
+#_3:  extra input for link, i.e. mirror fleet# or dev index number
+#_4:  0/1 to select extra sd parameter
+#_5:  0/1 for biasadj or not
+#_6:  0/1 to float
+#_   fleet      link link_info  extra_se   biasadj     float  #  fleetname
+         6         1         0         0         0         1  #  Indx_CTP_LL_TB1
+         7         1         0         0         0         1  #  Indx_CTP_LL_TB2
+         8         1         0         0         0         1  #  Indx_JPN_LL_TB2
+        10         1         0         0         0         1  #  Indx_ZAF_BB
+-9999 0 0 0 0 0
+#
+#_Q_parameters
+#_          LO            HI          INIT         PRIOR         PR_SD       PR_type      PHASE    env-var    use_dev   dev_mnyr   dev_mxyr     dev_PH      Block    Blk_Fxn  #  parm_name
+           -25            25      -4.33965             0            99             0         -1          0          0          0          0          0          0          0  #  LnQ_base_Indx_CTP_LL_TB1(6)
+           -25            25      -5.04904             0            99             0         -1          0          0          0          0          0          0          0  #  LnQ_base_Indx_CTP_LL_TB2(7)
+           -25            25      -6.65444             0            99             0         -1          0          0          0          0          0          0          0  #  LnQ_base_Indx_JPN_LL_TB2(8)
+           -25            25       -10.955             0            99             0         -1          0          0          0          0          0          0          0  #  LnQ_base_Indx_ZAF_BB(10)
+#_no timevary Q parameters
+#
+#_size_selex_patterns
+#Pattern:_0;  parm=0; selex=1.0 for all sizes
+#Pattern:_1;  parm=2; logistic; with 95% width specification
+#Pattern:_5;  parm=2; mirror another size selex; PARMS pick the min-max bin to mirror
+#Pattern:_11; parm=2; selex=1.0  for specified min-max population length bin range
+#Pattern:_15; parm=0; mirror another age or length selex
+#Pattern:_6;  parm=2+special; non-parm len selex
+#Pattern:_43; parm=2+special+2;  like 6, with 2 additional param for scaling (mean over bin range)
+#Pattern:_8;  parm=8; double_logistic with smooth transitions and constant above Linf option
+#Pattern:_9;  parm=6; simple 4-parm double logistic with starting length; parm 5 is first length; parm 6=1 does desc as offset
+#Pattern:_21; parm=2*special; non-parm len selex, read as N break points, then N selex parameters
+#Pattern:_22; parm=4; double_normal as in CASAL
+#Pattern:_23; parm=6; double_normal where final value is directly equal to sp(6) so can be >1.0
+#Pattern:_24; parm=6; double_normal with sel(minL) and sel(maxL), using joiners
+#Pattern:_2;  parm=6; double_normal with sel(minL) and sel(maxL), using joiners, back compatibile version of 24 with 3.30.18 and older
+#Pattern:_25; parm=3; exponential-logistic in length
+#Pattern:_27; parm=special+3; cubic spline in length; parm1==1 resets knots; parm1==2 resets all 
+#Pattern:_42; parm=special+3+2; cubic spline; like 27, with 2 additional param for scaling (mean over bin range)
+#_discard_options:_0=none;_1=define_retention;_2=retention&mortality;_3=all_discarded_dead;_4=define_dome-shaped_retention
+#_Pattern Discard Male Special
+ 24 0 0 0 # 1 Fleet_01
+ 24 0 0 0 # 2 Fleet_02
+ 24 0 0 0 # 3 Fleet_03
+ 24 0 0 0 # 4 Fleet_04
+ 1 0 0 0 # 5 Fleet_05
+ 5 0 0 1 # 6 Indx_CTP_LL_TB1
+ 5 0 0 1 # 7 Indx_CTP_LL_TB2
+ 5 0 0 2 # 8 Indx_JPN_LL_TB2
+ 5 0 0 3 # 9 Indx_BRA_URY_LL
+ 5 0 0 4 # 10 Indx_ZAF_BB
+#
+#_age_selex_patterns
+#Pattern:_0; parm=0; selex=1.0 for ages 0 to maxage
+#Pattern:_10; parm=0; selex=1.0 for ages 1 to maxage
+#Pattern:_11; parm=2; selex=1.0  for specified min-max age
+#Pattern:_12; parm=2; age logistic
+#Pattern:_13; parm=8; age double logistic. Recommend using pattern 18 instead.
+#Pattern:_14; parm=nages+1; age empirical
+#Pattern:_15; parm=0; mirror another age or length selex
+#Pattern:_16; parm=2; Coleraine - Gaussian
+#Pattern:_17; parm=nages+1; empirical as random walk  N parameters to read can be overridden by setting special to non-zero
+#Pattern:_41; parm=2+nages+1; // like 17, with 2 additional param for scaling (mean over bin range)
+#Pattern:_18; parm=8; double logistic - smooth transition
+#Pattern:_19; parm=6; simple 4-parm double logistic with starting age
+#Pattern:_20; parm=6; double_normal,using joiners
+#Pattern:_26; parm=3; exponential-logistic in age
+#Pattern:_27; parm=3+special; cubic spline in age; parm1==1 resets knots; parm1==2 resets all 
+#Pattern:_42; parm=2+special+3; // cubic spline; with 2 additional param for scaling (mean over bin range)
+#Age patterns entered with value >100 create Min_selage from first digit and pattern from remainder
+#_Pattern Discard Male Special
+ 0 0 0 0 # 1 Fleet_01
+ 0 0 0 0 # 2 Fleet_02
+ 0 0 0 0 # 3 Fleet_03
+ 0 0 0 0 # 4 Fleet_04
+ 0 0 0 0 # 5 Fleet_05
+ 0 0 0 0 # 6 Indx_CTP_LL_TB1
+ 0 0 0 0 # 7 Indx_CTP_LL_TB2
+ 0 0 0 0 # 8 Indx_JPN_LL_TB2
+ 0 0 0 0 # 9 Indx_BRA_URY_LL
+ 0 0 0 0 # 10 Indx_ZAF_BB
+#
+#_          LO            HI          INIT         PRIOR         PR_SD       PR_type      PHASE    env-var    use_dev   dev_mnyr   dev_mxyr     dev_PH      Block    Blk_Fxn  #  parm_name
+# 1   Fleet_01 LenSelex
+            30           140       114.209             0            99             0          2          0          0          0          0          0          0          0  #  Size_DblN_peak_Fleet_01(1)
+           -12             4      -3.98696             0            99             0          3          0          0          0          0          0          0          0  #  Size_DblN_top_logit_Fleet_01(1)
+            -2             9       6.47211             0            99             0          3          0          0          0          0          0          0          0  #  Size_DblN_ascend_se_Fleet_01(1)
+            -2             9       3.23809             0            99             0          4          0          0          0          0          0          0          0  #  Size_DblN_descend_se_Fleet_01(1)
+           -15             5           -15             0            99             0         -4          0          0          0          0          0          0          0  #  Size_DblN_start_logit_Fleet_01(1)
+            -9             9     -0.720124             0            99             0          4          0          0          0          0          0          0          0  #  Size_DblN_end_logit_Fleet_01(1)
+# 2   Fleet_02 LenSelex
+            30           140       108.311             0            99             0          2          0          0          0          0          0          0          0  #  Size_DblN_peak_Fleet_02(2)
+           -12             4      -5.02888             0            99             0          3          0          0          0          0          0          0          0  #  Size_DblN_top_logit_Fleet_02(2)
+            -2             9       6.03743             0            99             0          3          0          0          0          0          0          0          0  #  Size_DblN_ascend_se_Fleet_02(2)
+            -2             9       3.50958             0            99             0          4          0          0          0          0          0          0          0  #  Size_DblN_descend_se_Fleet_02(2)
+           -15             5           -15             0            99             0         -4          0          0          0          0          0          0          0  #  Size_DblN_start_logit_Fleet_02(2)
+            -9             9      -2.87126             0            99             0          4          0          0          0          0          0          0          0  #  Size_DblN_end_logit_Fleet_02(2)
+# 3   Fleet_03 LenSelex
+            30           140       106.769             0            99             0          2          0          0          0          0          0          0          0  #  Size_DblN_peak_Fleet_03(3)
+           -12             4      -10.4818             0            99             0          3          0          0          0          0          0          0          0  #  Size_DblN_top_logit_Fleet_03(3)
+            -2             9       5.66355             0            99             0          3          0          0          0          0          0          0          0  #  Size_DblN_ascend_se_Fleet_03(3)
+            -2             9        3.3277             0            99             0          4          0          0          0          0          0          0          0  #  Size_DblN_descend_se_Fleet_03(3)
+           -15             5           -15             0            99             0         -4          0          0          0          0          0          0          0  #  Size_DblN_start_logit_Fleet_03(3)
+            -9             9      -1.51069             0            99             0          4          0          0          0          0          0          0          0  #  Size_DblN_end_logit_Fleet_03(3)
+# 4   Fleet_04 LenSelex
+            30           140       89.9676             0            99             0          2          0          0          0          0          0          0          0  #  Size_DblN_peak_Fleet_04(4)
+           -12             4      -10.2329             0            99             0          3          0          0          0          0          0          0          0  #  Size_DblN_top_logit_Fleet_04(4)
+            -2             9       5.32994             0            99             0          3          0          0          0          0          0          0          0  #  Size_DblN_ascend_se_Fleet_04(4)
+            -2             9        4.5887             0            99             0          4          0          0          0          0          0          0          0  #  Size_DblN_descend_se_Fleet_04(4)
+           -15             5           -15             0            99             0         -4          0          0          0          0          0          0          0  #  Size_DblN_start_logit_Fleet_04(4)
+            -9             9      -2.05547             0            99             0          4          0          0          0          0          0          0          0  #  Size_DblN_end_logit_Fleet_04(4)
+# 5   Fleet_05 LenSelex
+            60           150       103.297             0            99             0          2          0          0          0          0          0          0          0  #  Size_inflection_Fleet_05(5)
+             1            60       7.14838             0            99             0          3          0          0          0          0          0          0          0  #  Size_95%width_Fleet_05(5)
+# 6   Indx_CTP_LL_TB1 LenSelex
+            -1            30            -1             0            99             0        -99          0          0          0          0          0          0          0  #  SizeSel_P1_Indx_CTP_LL_TB1(6)
+            -1            30            -1             0            99             0        -99          0          0          0          0          0          0          0  #  SizeSel_P2_Indx_CTP_LL_TB1(6)
+# 7   Indx_CTP_LL_TB2 LenSelex
+            -1            30            -1             0            99             0        -99          0          0          0          0          0          0          0  #  SizeSel_P1_Indx_CTP_LL_TB2(7)
+            -1            30            -1             0            99             0        -99          0          0          0          0          0          0          0  #  SizeSel_P2_Indx_CTP_LL_TB2(7)
+# 8   Indx_JPN_LL_TB2 LenSelex
+            -1            30            -1             0            99             0        -99          0          0          0          0          0          0          0  #  SizeSel_P1_Indx_JPN_LL_TB2(8)
+            -1            30            -1             0            99             0        -99          0          0          0          0          0          0          0  #  SizeSel_P2_Indx_JPN_LL_TB2(8)
+# 9   Indx_BRA_URY_LL LenSelex
+            -1            30            -1             0            99             0        -99          0          0          0          0          0          0          0  #  SizeSel_P1_Indx_BRA_URY_LL(9)
+            -1            30            -1             0            99             0        -99          0          0          0          0          0          0          0  #  SizeSel_P2_Indx_BRA_URY_LL(9)
+# 10   Indx_ZAF_BB LenSelex
+            -1            30            -1             0            99             0        -99          0          0          0          0          0          0          0  #  SizeSel_P1_Indx_ZAF_BB(10)
+            -1            30            -1             0            99             0        -99          0          0          0          0          0          0          0  #  SizeSel_P2_Indx_ZAF_BB(10)
+# 1   Fleet_01 AgeSelex
+# 2   Fleet_02 AgeSelex
+# 3   Fleet_03 AgeSelex
+# 4   Fleet_04 AgeSelex
+# 5   Fleet_05 AgeSelex
+# 6   Indx_CTP_LL_TB1 AgeSelex
+# 7   Indx_CTP_LL_TB2 AgeSelex
+# 8   Indx_JPN_LL_TB2 AgeSelex
+# 9   Indx_BRA_URY_LL AgeSelex
+# 10   Indx_ZAF_BB AgeSelex
+#_No_Dirichlet parameters
+#_no timevary selex parameters
+#
+0   #  use 2D_AR1 selectivity? (0/1)
+#_no 2D_AR1 selex offset used
+#_specs:  fleet, ymin, ymax, amin, amax, sigma_amax, use_rho, len1/age2, devphase, before_range, after_range
+#_sigma_amax>amin means create sigma parm for each bin from min to sigma_amax; sigma_amax<0 means just one sigma parm is read and used for all bins
+#_needed parameters follow each fleet's specifications
+# -9999  0 0 0 0 0 0 0 0 0 0 # terminator
+#
+# Tag loss and Tag reporting parameters go next
+0  # TG_custom:  0=no read and autogen if tag data exist; 1=read
+#_Cond -6 6 1 1 2 0.01 -4 0 0 0 0 0 0 0  #_placeholder if no parameters
+#
+# no timevary parameters
+#
+#
+# Input variance adjustments factors: 
+ #_1=add_to_survey_CV
+ #_2=add_to_discard_stddev
+ #_3=add_to_bodywt_CV
+ #_4=mult_by_lencomp_N
+ #_5=mult_by_agecomp_N
+ #_6=mult_by_size-at-age_N
+ #_7=mult_by_generalized_sizecomp
+#_factor  fleet  value
+      4      1    1.0257
+      4      2    0.6141
+      4      3    1.0842
+      4      4    0.8678
+      4      5    1.2121
+ -9999   1    0  # terminator
+#
+1 #_maxlambdaphase
+1 #_sd_offset; must be 1 if any growthCV, sigmaR, or survey extraSD is an estimated parameter
+# read 0 changes to default Lambdas (default value is 1.0)
+# Like_comp codes:  1=surv; 2=disc; 3=mnwt; 4=length; 5=age; 6=SizeFreq; 7=sizeage; 8=catch; 9=init_equ_catch; 
+# 10=recrdev; 11=parm_prior; 12=parm_dev; 13=CrashPen; 14=Morphcomp; 15=Tag-comp; 16=Tag-negbin; 17=F_ballpark; 18=initEQregime
+#like_comp fleet  phase  value  sizefreq_method
+-9999  1  1  1  1  #  terminator
+#
+# lambdas (for info only; columns are phases)
+#  0 #_CPUE/survey:_1
+#  0 #_CPUE/survey:_2
+#  0 #_CPUE/survey:_3
+#  0 #_CPUE/survey:_4
+#  0 #_CPUE/survey:_5
+#  1 #_CPUE/survey:_6
+#  1 #_CPUE/survey:_7
+#  1 #_CPUE/survey:_8
+#  0 #_CPUE/survey:_9
+#  1 #_CPUE/survey:_10
+#  1 #_lencomp:_1
+#  1 #_lencomp:_2
+#  1 #_lencomp:_3
+#  1 #_lencomp:_4
+#  1 #_lencomp:_5
+#  0 #_lencomp:_6
+#  0 #_lencomp:_7
+#  0 #_lencomp:_8
+#  0 #_lencomp:_9
+#  0 #_lencomp:_10
+#  1 #_init_equ_catch1
+#  1 #_init_equ_catch2
+#  1 #_init_equ_catch3
+#  1 #_init_equ_catch4
+#  1 #_init_equ_catch5
+#  1 #_init_equ_catch6
+#  1 #_init_equ_catch7
+#  1 #_init_equ_catch8
+#  1 #_init_equ_catch9
+#  1 #_init_equ_catch10
+#  1 #_recruitments
+#  1 #_parameter-priors
+#  1 #_parameter-dev-vectors
+#  1 #_crashPenLambda
+#  0 # F_ballpark_lambda
+0 # (0/1/2) read specs for more stddev reporting: 0 = skip, 1 = read specs for reporting stdev for selectivity, size, and numbers, 2 = add options for M,Dyn. Bzero, SmryBio
+ # 0 2 0 0 # Selectivity: (1) fleet, (2) 1=len/2=age/3=both, (3) year, (4) N selex bins
+ # 0 0 # Growth: (1) growth pattern, (2) growth ages
+ # 0 0 0 # Numbers-at-age: (1) area(-1 for all), (2) year, (3) N ages
+ # -1 # list of bin #'s for selex std (-1 in first bin to self-generate)
+ # -1 # list of ages for growth std (-1 in first bin to self-generate)
+ # -1 # list of ages for NatAge std (-1 in first bin to self-generate)
+999
+

@@ -41,7 +41,7 @@ None: a run that failed before is refused earlier now.
 
 ## Tests
 
-The whole suite with `NOT_CRAN=true`: 224 files, 56,604 expectations passed, none failed, 42 skipped. The repaired `test-mcmc-processes-v7.R` was run 51 times with other work on all cores: none failed. `test-mcmc-draws-chosen.R` has the new test of the object in the error, for both choices.
+The whole suite with `NOT_CRAN=true`: 224 files, 56,604 expectations passed, none failed, 42 skipped. The repaired `test-mcmc-processes-v7.R` was run 51 times with other work on all cores: none failed. In these runs the waiting process waited its full two minutes, because the message of the other did not reach the test (found by Copilot). That is corrected, tests only: the file takes 41 s in place of 161. `test-mcmc-draws-chosen.R` has the new test of the object in the error, for both choices.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

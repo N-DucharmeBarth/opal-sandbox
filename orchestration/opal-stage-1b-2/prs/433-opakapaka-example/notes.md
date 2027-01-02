@@ -40,3 +40,5 @@ Branch `433-opakapaka-example` in the fork, on `dev` a6ab1d57. Reviewed at 508fa
 ## Trial on the chain: `tmp-433-on-chain` a24c8102, tree b82054c51d9a
 
 `312-osa` f07dfe6e with 59134179 merged in, no conflict, roxygen changes nothing. Whole suite: 59,518 checks in 242 files, one failure, repaired: `test-mean-size.R` (#311) compared a model from `setup_legacy_config()`, now the fixed copy, with one from the example; both are from the copy now, and the file passes (98 checks). The suite was not run again after this one line of a test. The five articles render, and their sentences on the example hold, `assessment-tools` included. When `dev` has the chain, this line goes into the pull request with the merge.
+
+Then 312-osa 32078bb4 merged in, which changes one test file (`test-newton-last-steps-v7.R`, passes): head 622a6870, tree ae3df816cc57.

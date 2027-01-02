@@ -90,3 +90,13 @@ It finds what it was made for: my quarterly model with catch in the first quarte
 - The help names B0 of the first step for `depletion_msy`. Good until stage 8.
 - Both unnoticed mistakes have a test now: a quarterly model in the long run, and events at other times in the last year. 3 new mistakes (gaps of three years named; no catch needed after a gap; the common factor given for each fleet), all noticed.
 - Tests of both files: 179 checks, no failure. The whole suite was not repeated; the draft gives the numbers of the head before, so it has to run again.
+
+# Last look: a077c4fd, 2027-01-02
+
+**The rule for a gap is right now. Nothing left from my side.**
+
+- Opakapaka, io_yft and wcpo_bet: no message for the last year, the last 5 or the last 10. With the last three steps emptied both quarterly models are named ("all fleets").
+- My quarterly model with an incomplete last year, and the one whose years start in October: named once, with the right period. A fleet that stops in the last year gives one message, which also says that MSY is without it.
+- MSY unchanged in my examples (774.7; 781.2 with weights; 709.237 for four years, as by my own calculation).
+- `test-msy-v7.R`: 112 checks, no failure. The whole suite was not run here.
+- 1 1 1 0 1 0 stays unnamed, as the worker says; that is acceptable.

@@ -112,3 +112,9 @@ with `catchability_unit` "uncentred" and hyperstability. Whole suite with opal i
 True: with one prior, on a fixed parameter (legacy preset, `prior_mapped_only = FALSE`), `type = "fleets", component = "prior"` drew it as a flat line. Now only sums stay where nothing
 changes, and without a sum the plot has the values and the estimate alone, with the subtitle "Nothing changes between the values that were fitted." Tested, 2 mistakes on purpose
 noticed; `test-profile-plots.R` 552 and `test-profile-points-v7.R` 97 pass. The whole suite was not repeated.
+
+## `tmp-usability-next` 455f21a5 merged into `tmp-plots-next`, head 57dae767
+
+One conflict, in the messages of `dev/CONFIG-SPEC.md`: `profile_parameter` is this branch's row, `names_argument` the other's. Whole suite with opal installed, counted from testthat's
+results: 236 files, 58,651 passed, 0 failed, 42 skipped. Extended `test-names-models-v7.R` 59 passed. `R CMD check`: 0 errors, 0 warnings, the 2 known notes. `assessment-tools.qmd`
+renders. `profile-plot-components` is still at 4cf2b606.

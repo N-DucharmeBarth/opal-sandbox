@@ -58,3 +58,26 @@ Same columns as its tables where the content is the same, with one exception: `y
 See `../312-old-data-inventory/inventory.md` for what still reads the data list or report of 0.2.0.
 
 * Whole suite on `tmp-312-checkpoints` at 30bdc717 (2027-01-02): 218 files, 55,666 checks, no failure but the known error of `mcmc-processes-v7` from source; package check 2 old NOTEs. Once more after Gemini's points.
+
+## Gemini's review (`gemini-review.md`, rulings in `triage-gemini.md` on the orchestrator's branch), 2027-01-02
+
+On `tmp-312-checkpoints` (d645e681, then `dev` a6ab1d57 merged in: b74869d3).
+
+| Point | True? | What was done |
+|---|---|---|
+| B1 | Yes, fixed before | Both cases are tests. In the second the last deviation has to be fixed, else the model does not build |
+| B2 | Yes | `years` was fixed before. The message takes the years of index values in the fit, and without any the call for all. The printed call is run in the test |
+| B3 | Yes: seeds 68 and 895 left the same state | One stream for the draw and the random points; the caller's stream goes on by one number for each try; each try has its own starts. The fast residuals of a given `seed` are others than before |
+| SF1 | The precision was not used, yes. That sparse is faster, no | See below |
+| SF2 | Yes | Waits for #361 |
+| SF3 | Yes | The last 20 years that the index has in the fit, as far as they were calculated |
+| SF4 | Yes, all three | The trial calls have the values given, the SD with weight and extra SD, and one kind of composition |
+| SF5 | Yes | Help |
+| SF6 | Yes | `CPUE cpue (cpue_2001)`, as in `opal_data_weights()`, also for values not in the fit |
+| SF7 | Yes | Error `osa_nothing_to_plot` with the reasons |
+| SF8 | Yes | The test has a fit away from the starting values, and takes TMB's settings first |
+| N1 | Yes, without effect on time | Opakapaka with 4 quantities: 9.5 and 9.1 s to tape, 0.166 and 0.167 s for an evaluation. The quantities are left out all the same |
+| N2 to N4 | Yes | Message with what is known; bins in order and a sentence on the edges; the length of the sums in the expected time |
+| Question 1 | | The only value of a catchability has the reason "informs catchability: the only value of one ..." |
+| Question 2 | | A sentence under Weights |
+| Question 3 | | `directory` does not do it: where one call of RTMB ends depends on what is asked for, so another choice has other files. The help says how to put tables together: the rows whose reason is not "not calculated". Tested: the same numbers within 1e-6 |

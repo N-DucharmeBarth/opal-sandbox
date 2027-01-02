@@ -581,3 +581,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 05:10 UTC: Gemini on MSY: 3 blocking, 6 should-fix, 3 nits, 2 questions; all followed; triage in `prs/312-msy/triage-gemini.md`; with the worker. All four Gemini reviews of #311 and #312 are in.
 * 2027-01-02 05:15 UTC: MSY with Gemini's points: `tmp-312-msy` 63fe41ad (numbers of Opakapaka and IO yellowfin unchanged), reviewer's look. Residuals with Gemini's points: `tmp-312-checkpoints` 4efa31cc, suite running; the sparse metric is not faster (the matrix is nearly full), the precision now goes in as a dense one.
 * 2027-01-02 05:20 UTC: residuals on the chain: `tmp-312-checkpoints` 4e4ec2a5 (454's head merged in, SF2 with #361's rule); whole suite and reviewer's look running.
+* 2027-01-02 05:25 UTC: #433 steps 1 and 2 done: `433-opakapaka-example` 4e45c470 (57,460 checks, 0 failures; no existing number or tolerance changed). Steps 3, 4 and the study of the gap to SS3 go on.

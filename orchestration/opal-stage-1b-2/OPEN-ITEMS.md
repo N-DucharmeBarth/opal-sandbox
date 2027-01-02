@@ -177,3 +177,4 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
 
   Differences are sorted by cause (engine, intended change of default, mistake), and the user sees the comparison before a result is replaced. `satl-alb` and `atl-bet` are in `main` since 2027-01-02 (pull request 43). The blue shark fit O2 is redone in step 2.
 * **MSY, stage 7:** with spawning in one season only, `b_msy` read in the last season of the year would be 0: decide which season it shows (Gemini on #312, `prs/312-msy/triage-gemini.md`).
+* **Next refresh of the benchmark baseline:** after #433 the Opakapaka cases use less memory (peak RSS 0.69 to 0.85 of the baseline, no tidyr), so the +20% check of the memory job is looser for them until then.

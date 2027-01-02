@@ -10,7 +10,7 @@ On the new engine `opal_fit()` takes at most 5 Newton steps by itself when the o
 
 > Newton steps: 2, taken by opal; largest gradient 0.013 before, 3.6e-10 after
 
-`newton_steps = 0` switches it off, and a number works as before. Nothing changes with random effects or on the engine of 0.2.0. None are taken either when the optimiser stopped at its limit of iterations: that fit is not finished, and the failed check says how to go on. If a step fails, the fit stays as the optimiser left it. Steps that you ask for are shown in `print()` too. Profiles, grids and several starts do the same. The rule is R63 in `dev/ENGINE-SPEC.md`.
+`newton_steps = 0` switches it off, and a number works as before. Nothing changes with random effects or on the engine of 0.2.0. None are taken either when the optimiser stopped at its limit of iterations: that fit is not finished, and the failed check says how to go on. If a step fails, the fit stays as the optimiser left it. Steps that you ask for are shown in `print()` too. Profiles, grids, several starts and the refits of `opal_bias_adjust()` and `opal_tune_sigma_r()` do the same, with one message for all their fits; on the engine of 0.2.0 these refits still take five steps each. The rule is R63 in `dev/ENGINE-SPEC.md`.
 
 **Messages that name the next call**
 
@@ -62,6 +62,7 @@ The numbers in the posterior table `parameters` are in another unit by default, 
 
 ## What could go wrong
 
+* Refits of the bias adjustment on the new engine now end anywhere below the limit of the gradient, no longer always at 0. Against five steps each time `B0` of Opakapaka changes from 4463.133 to 4463.126 t. The test of #373 that compares the two engines to 1e-8 therefore asks both for `newton_steps = 5`; its tolerances are unchanged.
 * A script that reads `opal_derived(x, "posterior")$parameters` on the new engine finds other columns: `label`, `unit`, `internal`, then the summary. With `names = "internal"` it finds those of before.
 * A posterior stored before this change keeps its table on the engine's scale until `opal_posterior()` is run again.
 * A script that waits for the error of `opal_derived(fit, "outputs")` gets the table and a message.

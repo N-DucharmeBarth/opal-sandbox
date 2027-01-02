@@ -1,0 +1,18 @@
+start, average (switches off)                                obj  1831.785 grad 2e-10 B0  4526 | SSB/em mean 1.059 1950 1.052 1990 1.018 2023 1.093 | /om 0.979
+      free selectivity parameters -0.4 -2.76 -1.13 -2.21 -1.83 
+start, selected                                              obj  1733.377 grad 2e-10 B0  4745 | SSB/em mean 1.135 1950 1.129 1990 1.097 2023 1.158 | /om 1.049
+      free selectivity parameters -0.45 -1.6 -1.13 -1.81 -1.66 
+mid catch only, average                                      obj  1831.748 grad 3e-10 B0  4841 | SSB/em mean 1.133 1950 1.126 1990 1.089 2023 1.170 | /om 1.047
+      free selectivity parameters -0.4 -2.76 -1.13 -2.21 -1.83 
+mid catch only, selected                                     obj  1733.343 grad 8e-10 B0  5075 | SSB/em mean 1.214 1950 1.207 1990 1.174 2023 1.239 | /om 1.122
+      free selectivity parameters -0.45 -1.6 -1.13 -1.81 -1.66 
+mid sizes only, selected                                     obj  1732.678 grad 2e-10 B0  4445 | SSB/em mean 1.042 1950 1.039 1990 1.001 2023 1.063 | /om 0.963
+      free selectivity parameters -0.45 -1.6 -1.13 -1.8 -1.65 
+mid catch and sizes, average                                 obj  1842.669 grad 3e-10 B0  4573 | SSB/em mean 1.066 1950 1.056 1990 1.027 2023 1.093 | /om 0.986
+      free selectivity parameters -0.24 -2.96 -1.13 -2.19 -1.85 
+mid catch and sizes, selected                                obj  1732.640 grad 6e-11 B0  4754 | SSB/em mean 1.114 1950 1.112 1990 1.071 2023 1.137 | /om 1.030
+      free selectivity parameters -0.45 -1.6 -1.13 -1.8 -1.65 
+2 pulses, mid sizes, index mid, average                      obj  1842.431 grad 4e-10 B0  4523 | SSB/em mean 1.048 1950 1.045 1990 1.017 2023 1.067 | /om 0.969
+      free selectivity parameters -0.24 -2.94 -1.13 -2.2 -1.83 
+2 pulses, mid sizes, index mid, selected                     obj  1733.340 grad 2e-10 B0  4715 | SSB/em mean 1.100 1950 1.105 1990 1.067 2023 1.112 | /om 1.017
+      free selectivity parameters -0.45 -1.59 -1.13 -1.81 -1.65 

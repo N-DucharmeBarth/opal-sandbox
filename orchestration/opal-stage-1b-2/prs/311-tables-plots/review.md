@@ -155,3 +155,25 @@ Not checked: the merge with #302 beyond the call that now has its fourth argumen
 
 **5ce44179 (`tmp-311-data-fit-fixes`): A and B are fixed.** `io_yft` with `fleet_12` at weight 0: the two engines mark the same flat samples and are equal. Open
 points lie on their bars and can be seen. Flat samples drawn alone are named in the caption. I ran these cases, not the test files.
+
+# Look at the fixes of Gemini's review (0ade7a89)
+
+**Right, but for S3, which is fixed for data with months only. That should be fixed; nothing blocks.**
+
+**S3. Observations given by `season` are still lost.** Such data have `month` `NA`, and `.opal_plot_first_seen()` takes a column of `NA` for a known month. So two observations of one step have one key again, and
+what only a later model has is not drawn. An annual model, index in seasons 1 and 3 of 2001 to 2004 with the values 1.0 to 1.7:
+
+```r
+# mk(8): without the last observation, 1.7. mk(): all eight. The same with 0.2.0's engine as the first model, and with 1.6 left out.
+p <- plot_cpue(list(mk(8), mk()), labels = c("a", "b"), relative = FALSE)
+sort(p$data$value[p$data$is_obs])          # 1.0 to 1.6: 1.7 of the second model is missing
+```
+
+(`mk()` is `twice_a_year()` of `test-plots-data-fit.R` with `season = c(1L, 3L)` for `month` and `seasons = data.frame(season = rep(1:4, each = 3), month = 1:12)`.) If one model has months and the other seasons, the observations that
+both have are drawn twice. Use the month, else the season, as the key; and the order where neither is known in every model, or where the models differ in which they have.
+
+**Nit.** An index whose only two observations are in one step: no expected value is seen, because a line between two points at one time has no length, and the mark for a lone point counts rows. Count the
+different times of a model and panel, not its rows.
+
+**Checked:** B1, B2, B3, S1, S2 and S5 read and covered by tests; S4 looked at (open points and key); `io_yft` on both engines: 176 observations once in a plot of both, sums and mean sizes equal, times equal. The three
+test files pass (489 checks). Not checked: the whole suite; I did not put errors into the code this time.

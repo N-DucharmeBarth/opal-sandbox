@@ -609,3 +609,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02: **DECISION (user): the article's runs also with SS3's index SE of 0.0001**, not only 0.005.
 * 2027-01-02 08:35 UTC: numbers on mature weight at length: refitted B0 +0.6% (Opakapaka), +7.8% (bigeye), depletion unchanged; question for the user in the morning, recommended yes under the default preset.
 * 2027-01-02 08:45 UTC: **all open ones together: 59,655 checks, 0 failures** (`tmp-all-open` 624fa32a; no repairs). 456 has 454's head merged in now (cfd69cef, resolution from the trial), so all can be merged in one row: 453, 454, 455, 457, 458, 456.
+* 2027-01-02 09:00 UTC: **the gap to SS3 is closed**: with SS3's timing and index SE opal is at 1.009 of SS3 (1.006 on its 100 years); article e491d66c, read by me; no version stop, a note instead; Fable's second look running.

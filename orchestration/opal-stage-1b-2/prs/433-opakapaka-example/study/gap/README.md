@@ -26,6 +26,8 @@ Catch timing and sizes work against each other: opal takes the catch before the 
 
 SS3 takes selectivity at age and the weight of the catch at the sizes of the middle of the year, on 1 cm bins, and the mean weight of the selected fish, which is #417's rule.
 
+**Added later, while writing the article:** the small model takes the spawning output of a fish at age from SS3's report. opal calculates its own, as mean maturity times mean weight at age, where SS3 averages their product over the lengths of an age. That lowers opal by 1.1 points, and bins of 5 cm raise it by 1.2, so they cancel: opal's own engine with its default inputs is at 1.028, with 1 cm bins and the product at length (`biology(spawning_potential = )`) at 1.027, and the small model with the same choices at 1.027. So "1.022" and "1.029" above are for SS3's spawning output per fish.
+
 ## 2. Refitted (`02-refit.R`, `r-coarse.txt`, `r-fine.txt`)
 
 The best of several starts for each row: from the default start, several end in minima that are up to 175 units worse. With all switches off this is opal's own engine, to the last digit.
@@ -58,6 +60,7 @@ The scale is weakly determined: B0 can be held anywhere from 4,100 to 5,200 at a
 
 ## What is not known
 
+* **Settled later, for the article** (`prs/ss3-benchmark-article/notes.md`): the 3% are the index SE, which had not levelled off at 0.005. With SS3's 0.0001 and its timing the ratio is 1.009, and 1.006 with the 100 years of data. The next point is therefore answered: the years hardly matter.
 * **`em` was fitted to 2048**, not to 2023: 25 more years of catch and survey (index and lengths). opal has the first 75 years. This, the last step of the index SD, the constant added to compositions (0.0001) and the penalty on the initial catch are not separated; they make up the 3% that is left.
 * `em`'s bias adjustment (1942.7, 1948.3, 2046.5, 2048; 0.998) is not that of opal's example (1931, 1974, 2021.9, 2022.4; 0.869). It hardly matters for a fit (B0 +2.6%, spawning biomass +0.1%), but it does where opal is run at SS3's estimates, as in `dev/vignettes/opakapaka.qmd`: there opal's curve was above `em` mostly for this reason (1.090, and 1.026 with `em`'s ramp, which the article uses now).
 * **Starts matter with the rule of #417 here:** from the example's own start it ends at 1,907.7, 174 units above the best. The example itself (legacy preset, average rule) is not affected.

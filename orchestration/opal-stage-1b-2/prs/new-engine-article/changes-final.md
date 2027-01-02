@@ -31,3 +31,16 @@ Not run: test suite and `R CMD check` on this merge; the other eight articles on
 2. **The sampler is close to its limits** on this model: effective sample size 491 of 400 needed, R-hat 1.008 of 1.01. On another computer the script of the cache may need a longer warm-up.
 3. `plot_cpue()` and `plot_mean_size()` give every panel the same years, so that a survey of seven years is a thin strip. Free x axes would help.
 4. In the 1998 commercial sample 2 of 441 fish are 10 to 15 cm, where the model expects none: a residual of 6.7. The article uses it as the example of an outlier.
+
+## After the review of cc5ae37b
+
+All findings taken but two, as ruled: the profile by fleet and MSY stay, MSY with its dependence on steepness (187 t at 0.66, 230 t at 0.86, calculated by the page).
+
+* **Yardsticks, all calculated by the page:** the range that chance gives the variances of the one page, the longest run in the index (7; at most 10 in 19 of 20 random series of 75), intervals that miss (6 of 75, 2 of 75), residuals above 3 (6 of 1,202 of the lengths, 2 expected; the review's 9 of 1,284 is another count: I did not trace it, mine is upper tail and lengths only).
+* **Recruitment:** no trend found, which is no proof that there is none; the line misses changes in a part of the series. A sentence on the lower panel.
+* **Fit and posterior:** B0 4,664 t (273) for the model that was sampled, 4,568 t (266) after the adjustment, posterior median 4,636 t (266). I left out the proposed "the adjustment exists to bring the first near the third": here the value before the adjustment is the nearer one.
+* **theta at its bound:** the article's own text no longer speaks of one distribution for all. The printed warning is opal's and changes with the likelihood per fleet.
+* "When the check fails" is folded; the comparison of fit and posterior is in "Stock status".
+* Second article: how to fill `biology()` from the old lists, the map, and the first age; the two other rules that `opal_compare()` names.
+
+Rendered in 82 s and 25 s. The draws did not change.

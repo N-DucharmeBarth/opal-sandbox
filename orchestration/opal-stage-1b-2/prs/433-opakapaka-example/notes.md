@@ -36,3 +36,7 @@ Branch `433-opakapaka-example` in the fork, on `dev` a6ab1d57. Reviewed at 508fa
 * S1 and S2 taken, and all nits: SS3's own ramp in the diagnostic only, because the models fitted in that article use the example's; the two sentences on the ramps; the golden model's inputs in CONFIG-SPEC, CONTRIBUTING and the Copilot instructions; the fit review speaks of the bundled fit only; line ends of `test-golden-opaka.R` as before.
 * I had said that the sentences of the five articles hold. One did not: the reviewer found it in `assessment-tools`.
 * Three articles rendered again. The test files that read these documents, the golden test and the example's: 48 files, 32480 expectations, failed 0, skipped 26, warnings 8.
+
+## Trial on the chain: `tmp-433-on-chain` a24c8102, tree b82054c51d9a
+
+`312-osa` f07dfe6e with 59134179 merged in, no conflict, roxygen changes nothing. Whole suite: 59,518 checks in 242 files, one failure, repaired: `test-mean-size.R` (#311) compared a model from `setup_legacy_config()`, now the fixed copy, with one from the example; both are from the copy now, and the file passes (98 checks). The suite was not run again after this one line of a test. The five articles render, and their sentences on the example hold, `assessment-tools` included. When `dev` has the chain, this line goes into the pull request with the merge.

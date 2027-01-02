@@ -46,3 +46,11 @@ a test. `dev/vignettes/opakapaka.qmd` and `bet.qmd`, changed from `get_par_table
 
 **After that:** two lines under the heading of the fit to the data and a paragraph in the help say what a value above or below 1 means, and that
 `opal_osa()` is the test. Text only, so the tests of the report and the gate were run again and not the whole suite.
+
+## Second look of the reviewer: A and B
+
+* **A:** `at_bound` of `opal_estimates()` comes from the gradient that `opal_fit()` stored when there is neither a check nor an `sdreport`, so an
+  unchecked fit marks an estimate on its bound. "None found" stands only where bounds and gradients were looked at.
+* **B:** without standard errors the page says that uncertain estimates cannot be named and, when an estimate at its bound is the reason, how to
+  get them (fix it at the bound and fit again). The test does just that.
+* A test of the line of an index with an estimated extra SD. Five deliberate errors, all noticed.

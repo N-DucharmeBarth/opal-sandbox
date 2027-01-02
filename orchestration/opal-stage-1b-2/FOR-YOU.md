@@ -4,7 +4,9 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 
 ## 1. Commands
 
-None now. 452, 453, 454 (and 455 to 458) follow when their checks are read.
+* Merge pull request 43 of opal-sandbox (ICCAT case studies) when its test is green.
+
+Otherwise none now. 452, 453, 454 (and 455 to 458) follow when their checks are read.
 
 ## 2. Gemini reviews
 

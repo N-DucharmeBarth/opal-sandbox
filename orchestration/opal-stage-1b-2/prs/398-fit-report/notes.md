@@ -54,3 +54,6 @@ a test. `dev/vignettes/opakapaka.qmd` and `bet.qmd`, changed from `get_par_table
 * **B:** without standard errors the page says that uncertain estimates cannot be named and, when an estimate at its bound is the reason, how to
   get them (fix it at the bound and fit again). The test does just that.
 * A test of the line of an index with an estimated extra SD. Five deliberate errors, all noticed.
+
+**Head b129c427, 2027-01-02:** whole suite 233 files, 58,137 checks, 0 failures, the known error in `test-mcmc-processes-v7.R` (needs an installed
+opal; passed against one on 30ad1c9d). `R CMD check` without tests and vignettes: the 2 older notes.

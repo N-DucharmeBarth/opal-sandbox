@@ -163,3 +163,103 @@ more amounts on failure 15 equiv 0.0000 this base 0.0000 caught {15: 0.05, 20: 0
 five now {15: 0.25, 20: 0.45, 25: 0.66, 30: 0.83, 35: 0.93, 40: 0.97}
 15 always 0.000175 {15: 0.12, 20: 0.4, 25: 0.76, 30: 0.95, 35: 0.99, 40: 1.0}
 ```
+
+## The second step: head bb31cce5 (two commits on `dev` ad188e19; merges with 250cbafb without a conflict)
+
+* Built as ruled: once, ten more amounts, median of all fifteen, same limit, both medians printed, every round kept, peak RSS only. The time limit of the step on pull requests goes from 30 to 60 minutes: it takes up to 22 now, and both IO YFT cases in the second step add 8 to 10.
+* My first ten amounts (0.1 to 1.9) had 0.5 MB in common with the first five; a test found it. They are 0.15 to 1.95 now, and everything hosted was measured again with them: run 53226648115. Runs with the earlier amounts: 53222494376, 53224048390 (same results: both rises fail in all four runs, 1.15 to 1.36; the hard case +11.4% after five and +5.5% after fifteen at the worst).
+* `tmp-361-next` 41211c3b against `dev` 250cbafb + a32a3eb2, three runs: passes, 0.98 to 1.02. With the gate as it is in `dev` the pair was not measured.
+* CONTRIBUTING: the first commit had joined two paragraphs; put right in the second.
+
+Hosted, final amounts, peak RSS in MiB for 0, 0.25, 0.5, 1, 2 and then 0.15 to 1.95 MB held:
+
+```
+== next.log AB-STATUS next 0 AMD EPYC 9V45 96-Core Processor
+  io_yft_fn base: 231 202 237 227 196
+  io_yft_fn head: 225 209 238 227 205
+  io_yft_gr base: 225 206 237 224 211
+  io_yft_gr head: 225 199 238 227 204
+  io_yft_fn ratio 0.991 pass TRUE NA NA TRUE
+  io_yft_gr ratio 1.003 pass TRUE NA NA TRUE
+== p442.log AB-STATUS p442 0 INTEL(R) XEON(R) PLATINUM 8573C
+  io_yft_fn base: 212 209 200 206 201
+  io_yft_fn head: 201 202 237 224 200
+  io_yft_gr base: 210 209 201 202 201
+  io_yft_gr head: 200 204 237 227 200
+  io_yft_fn ratio 0.982 pass TRUE NA NA TRUE
+  io_yft_gr ratio 1.008 pass TRUE NA NA TRUE
+== p452.log AB-STATUS p452 0 AMD EPYC 7763 64-Core Processor
+  io_yft_fn base: 224 209 237 201 195
+  io_yft_fn head: 224 205 237 227 204
+  io_yft_gr base: 224 208 237 209 200
+  io_yft_gr head: 224 204 237 232 198
+  io_yft_fn ratio 1.070 pass TRUE NA NA TRUE
+  io_yft_gr ratio 1.070 pass TRUE NA NA TRUE
+== rise-native-1.log AB-STATUS rise-native-1 1 AMD EPYC 9V74 80-Core Processor
+  io_yft_fn base: 224 208 237 201 200 212 194 200 212 213 238 200 229 228 216
+  io_yft_fn head: 260 247 239 259 252 262 251 261 232 268 258 242 230 262 244
+  io_yft_gr base: 224 204 237 207 198 220 196 203 217 205 238 200 236 209 216
+  io_yft_gr head: 258 243 251 252 254 254 247 261 241 258 255 241 233 267 241
+  io_yft_fn ratio 1.187 pass FALSE NA NA TRUE
+  io_yft_gr ratio 1.205 pass FALSE NA NA TRUE
+== rise-native-2.log AB-STATUS rise-native-2 1 INTEL(R) XEON(R) PLATINUM 8573C
+  io_yft_fn base: 223 205 237 207 199 215 188 200 200 211 238 200 236 227 218
+  io_yft_fn head: 256 247 241 259 248 262 247 261 239 269 253 244 230 262 241
+  io_yft_gr base: 216 208 236 202 205 215 189 212 216 207 230 198 236 208 220
+  io_yft_gr head: 261 248 250 252 242 257 245 267 246 263 259 245 231 267 242
+  io_yft_fn ratio 1.177 pass FALSE NA NA TRUE
+  io_yft_gr ratio 1.184 pass FALSE NA NA TRUE
+== rise-r-1.log AB-STATUS rise-r-1 1 INTEL(R) XEON(R) PLATINUM 8573C
+  io_yft_fn base: 224 204 198 202 201 215 184 206 207 213 238 200 236 209 216
+  io_yft_fn head: 285 297 280 288 266 275 280 265 282 273 299 251 271 287 274
+  io_yft_gr base: 224 210 237 208 205 218 192 200 209 208 230 201 236 209 216
+  io_yft_gr head: 286 286 280 294 263 275 280 256 287 273 291 255 276 287 274
+  io_yft_fn ratio 1.351 pass FALSE NA NA TRUE
+  io_yft_gr ratio 1.338 pass FALSE NA NA TRUE
+== rise-r-2.log AB-STATUS rise-r-2 1 AMD EPYC 9V45 96-Core Processor
+  io_yft_fn base: 224 207 237 209 195 215 195 201 212 210 227 201 229 220 216
+  io_yft_fn head: 285 292 279 288 266 275 278 262 281 292 299 252 271 287 268
+  io_yft_gr base: 224 207 237 201 199 218 191 204 212 208 238 208 229 214 215
+  io_yft_gr head: 285 281 280 293 264 273 280 260 287 265 304 255 271 287 274
+  io_yft_fn ratio 1.317 pass FALSE NA NA TRUE
+  io_yft_gr ratio 1.319 pass FALSE NA NA TRUE
+164829738284	hard-3	in_progress	
+      1 io_yft_fn: peak RSS of HEAD against BASE, median of 5 rounds 248.1 against 207.0 MiB (+19.8%), of all 15 rounds 248.1 against 210.8 MiB (+17.7%): over the limit
+      1 io_yft_fn: peak RSS of HEAD against BASE, median of 5 rounds 252.0 against 208.4 MiB (+20.9%), of all 15 rounds 252.0 against 212.4 MiB (+18.7%): over the limit
+      1 io_yft_fn: peak RSS of HEAD against BASE, median of 5 rounds 285.2 against 202.4 MiB (+40.9%), of all 15 rounds 279.5 against 206.9 MiB (+35.1%): over the limit
+      1 io_yft_fn: peak RSS of HEAD against BASE, median of 5 rounds 285.3 against 208.5 MiB (+36.8%), of all 15 rounds 279.5 against 212.2 MiB (+31.7%): over the limit
+      1 io_yft_gr: peak RSS of HEAD against BASE, median of 5 rounds 250.4 against 208.2 MiB (+20.3%), of all 15 rounds 250.4 against 211.6 MiB (+18.4%): over the limit
+      1 io_yft_gr: peak RSS of HEAD against BASE, median of 5 rounds 251.9 against 206.6 MiB (+21.9%), of all 15 rounds 251.9 against 209.0 MiB (+20.5%): over the limit
+      1 io_yft_gr: peak RSS of HEAD against BASE, median of 5 rounds 281.3 against 206.7 MiB (+36.1%), of all 15 rounds 279.7 against 212.0 MiB (+31.9%): over the limit
+      1 io_yft_gr: peak RSS of HEAD against BASE, median of 5 rounds 285.6 against 209.8 MiB (+36.1%), of all 15 rounds 279.6 against 208.9 MiB (+33.8%): over the limit
+hard-1.log ('io_yft_fn', 'BASE') [223.9, 207.3, 198.0, 209.8, 201.3, 212.4, 199.0, 211.8, 212.5, 210.7, 227.1, 200.2, 229.2, 214.2, 208.7] 15 five 207.3 all 210.7
+hard-1.log ('io_yft_fn', 'HEAD') [216.1, 198.9, 237.2, 218.9, 205.4, 212.5, 200.4, 203.8, 212.4, 213.0, 238.2, 203.2, 229.4, 214.3, 215.0] 15 five 216.1 all 213.0
+hard-1.log ('io_yft_gr', 'BASE') [223.9, 203.7, 199.0, 201.5, 207.4, 214.9, 191.1, 205.7, 210.4, 212.5, 227.4, 202.6, 229.3, 209.2, 209.2] 15 five 203.7 all 209.2
+hard-1.log ('io_yft_gr', 'HEAD') [224.1, 207.0, 237.2, 227.1, 205.4, 207.6, 206.2, 203.8, 212.3, 212.6, 227.1, 204.0, 229.4, 214.1, 217.9] 15 five 224.1 all 212.6
+   io_yft_fn five +4.2% fifteen +1.1%
+   io_yft_gr five +10.0% fifteen +1.6%
+hard-2.log ('io_yft_fn', 'BASE') [223.8, 207.1, 200.3, 202.1, 200.6, 217.7, 202.3, 203.4, 212.1, 207.5, 226.9, 200.7, 229.2, 208.8, 205.7] 15 five 202.1 all 207.1
+hard-2.log ('io_yft_fn', 'HEAD') [216.5, 208.8, 237.4, 232.3, 200.2, 209.9, 201.8, 203.0, 212.2, 208.0, 238.3, 203.5, 229.5, 228.0, 218.1] 15 five 216.5 all 212.2
+hard-2.log ('io_yft_gr', 'BASE') [223.9, 203.8, 208.6, 206.6, 199.1, 212.4, 194.0, 203.9, 214.6, 211.8, 226.8, 202.3, 229.1, 208.8, 209.2] 15 five 206.6 all 208.8
+hard-2.log ('io_yft_gr', 'HEAD') [223.9, 207.0, 237.5, 227.3, 202.2, 207.8, 200.3, 204.1, 212.5, 207.8, 238.1, 202.4, 229.2, 211.7, 214.9] 15 five 223.9 all 211.7
+   io_yft_fn five +7.1% fifteen +2.5%
+   io_yft_gr five +8.4% fifteen +1.4%
+hard-3.log ('io_yft_fn', 'BASE') [224.0, 209.3, 198.8, 202.5, 199.6, 212.1, 192.8, 203.6, 214.4, 207.3, 226.9, 201.8, 236.1, 227.7, 208.3] 15 five 202.5 all 208.3
+hard-3.log ('io_yft_fn', 'HEAD') [216.0, 200.5, 237.3, 232.3, 200.7, 212.8, 198.5, 203.8, 215.0, 207.8, 238.3, 201.1, 229.1, 219.9, 215.0] 15 five 216.0 all 215.0
+hard-3.log ('io_yft_gr', 'BASE') [216.1, 204.9, 198.9, 214.4, 206.1, 214.6, 194.2, 203.5, 212.1, 207.5, 230.0, 202.0, 235.3, 213.8, 208.4] 15 five 206.1 all 208.4
+hard-3.log ('io_yft_gr', 'HEAD') [223.9, 209.4, 237.2, 224.2, 205.1, 212.3, 204.9, 209.1, 212.4, 210.2, 227.1, 205.8, 236.3, 212.8, 215.0] 15 five 223.9 all 212.4
+   io_yft_fn five +6.7% fifteen +3.2%
+   io_yft_gr five +8.6% fifteen +1.9%
+```
+
+The detection table (`today`: one level for each revision; `five`: the first step alone; `two`: both steps):
+
+```
+192 96 212.55 212.6
+average today {0: 11.19, 15: 35.77, 25: 59.34, 35: 78.38}
+average five {0: 1.54, 15: 24.62, 25: 66.23, 35: 92.96}
+average two {0: 0.0, 15: 7.25, 25: 56.98, 35: 92.74}
+ad188e19 today {0: 13.93, 15: 47.44, 25: 79.24, 35: 97.44}
+ad188e19 five {0: 4.88, 15: 76.52, 25: 99.84, 35: 100.0}
+ad188e19 two {0: 0.06, 15: 37.32, 25: 92.25, 35: 99.89}
+```

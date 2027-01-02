@@ -1,0 +1,7 @@
+suppressMessages(library(opal)); options(width = 150)
+knitr::purl("a2.qmd", "a2.R", quiet = TRUE, documentation = 0); suppressMessages(suppressWarnings(source("a2.R")))
+cat("\n#### extras\n"); print(class(imported)); print(class(imported$data)); print(names(imported))
+x <- opal_compare(imported = fit_new, rebuilt = default_new); print(x)
+cat("attr:", names(attributes(x)), "\n")
+y <- opal_compare(old = default_0.2.0, new = default_new); print(y)
+cat("B0", b0_new, b0_old, cache$average, 100 * (b0_new / b0_old - 1), "\n")

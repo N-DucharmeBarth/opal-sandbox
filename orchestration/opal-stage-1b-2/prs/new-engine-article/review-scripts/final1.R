@@ -1,0 +1,16 @@
+suppressMessages({library(opal); library(ggplot2)}); options(width = 150)
+knitr::purl("a1.qmd", "a1.R", quiet = TRUE, documentation = 0)
+pdf("figs.pdf", width = 8, height = 4.5); suppressMessages(suppressWarnings(source("a1.R", echo = FALSE))); dev.off()
+cat("\n#### extras\n")
+it <- get_index_fit(fit); print(names(it)); print(head(it, 2))
+ms <- get_mean_size_fit(fit); print(names(ms)); print(head(ms, 2))
+rt <- get_recruitment_trend(fit); str(rt, max.level = 1); print(rt$trend)
+d <- rt$deviations %||% rt$table; if (!is.null(d)) { print(head(d, 3)); }
+e <- opal_estimates(fit); r <- e[e$quantity == "recruitment_deviation", ]; cat("n devs", nrow(r), " se range", range(r$se), "\n"); print(round(rbind(est = r$estimate, se = r$se)[, c(1:6, 40:45, 70:75)], 2))
+cat("lm unweighted p:", summary(lm(r$estimate ~ seq_along(r$estimate)))$coefficients[2, 4], " acf1:", acf(r$estimate, plot = FALSE)$acf[2], " last 50 years p:", summary(lm(r$estimate[26:75] ~ I(26:75)))$coefficients[2, 4], "\n")
+cat("chi-square intervals for variance of mean size: n=75:", qchisq(c(.025, .975), 74) / 74, " n=7:", qchisq(c(.025, .975), 6) / 6, "\n")
+cat("B0: fit_dome", b0_of(fit_dome)$estimate, b0_of(fit_dome)$se, " fit", b0_fit$estimate, b0_fit$se, " posterior median/mean/sd", b0_post$q0.500, b0_post$mean %||% NA, b0_post$sd, "\n")
+for (n in names(grid$models)) { m <- opal_derived(suppressMessages(opal_msy(grid$models[[n]])), "msy"); cat(n, ": "); cat(utils::capture.output(print(m))[3:5], sep = " | "); cat("\n") }
+o <- opal_derived(fit, "osa"); res <- o$residuals; print(names(res)); print(table(res$include, useNA = "a")); x <- res$residual[res$include]; cat("n", length(x), " >3:", sum(abs(x) > 3), " >4:", sum(abs(x) > 4), " shapiro p (lengths commercial):", shapiro.test(x[res$type[res$include] == "length"][1:1108])$p.value, "\n")
+print(subset(posterior$parameters, grepl("plateau|peak|B0|width|end", label))[, 1:8])
+save.image("a1.RData")

@@ -284,3 +284,208 @@ would try.
 7. A closing section "Where next", with saving.
 8. Names of objects, one form of the chain of calls, the wordings above, the order of the panels in figure 6, the last year in the status table.
 9. After the usability fixes: `newton_steps` out of every call.
+
+# The final version: cc5ae37b
+
+Both articles of fork branch `tmp-new-engine-article-final` cc5ae37b, with that branch
+installed. Report only. Scripts: `review-scripts/final1.R`, `final2.R`.
+
+**Run.** Both render without error (80 s and 24 s) and every chunk runs by `source()`.
+First article: 3,896 words, 17,610 px at 1280, 10 figures, no code or output wider than
+the page. Second: 604 words, 2,250 px.
+
+**Recomputed, all as on the page:** B0 4,664 -> 4,568 t; dome against logistic 44 and 4;
+one page 1.10, 0.84, 0.72, 0.29; residual table; outlier 6.7 (2 fish, 10 to 15 cm, 1998);
+trend p = 0.82; grid 0.22 and B0 4,632/4,568/4,515; check 491 and 1.008; posterior median
+4,636, SD 266; depletion 0.77 (0.65 to 0.89; 0.66 to 0.91); MSY 209 t. Second article:
+objective and B0 equal to the digits shown; 4,664 against 4,320 t, 8%.
+
+## The five questions
+
+1. **The line holds, and the new part is the best part of the page.** "Is it a good fit?"
+   goes one page -> data -> residuals -> recruitment, each with one thing to look for. The
+   line thins after it: profile, grid and MCMC are three chapters between the judgement
+   and the status. Cuts: findings 5 to 7.
+2. **The "Look for" are right, with four places where the page gives no yardstick or says
+   a little too much** (findings 1 to 4). **The rule is kept:** the dome is chosen by the
+   objective, the fit is judged by check, data and residuals, and no choice is made by B0,
+   depletion or MSY. One exception in spirit: MSY (finding 5).
+3. **The two terms are used right everywhere** in text, headings, legend, caption and
+   table. Two small places: findings 8 and 9.
+4. Recomputed as above; what I added is in the findings.
+5. **The second article is complete for the move itself, not for the building again**
+   (findings 10 and 11).
+
+## Findings, ranked
+
+### 1. The one page shows 0.72 and 0.29 and the text says "near 1" (statistics)
+
+The reader sees "variance of mean size" 0.72 (75 samples) and 0.29 (7 samples) directly
+under "Near 1: as the likelihood expects", and the text does not say whether that is near.
+By chance alone the 95% range of this number is 0.70 to 1.35 for 75 samples and 0.21 to
+2.41 for 7 (chi-square), so both are inside, the first only just. The same holds for the
+indices. Proposed, after "...as the likelihood expects":
+
+> "How near depends on the number of observations: with 75 the number lies between 0.7 and
+> 1.35 nineteen times in twenty, with 7 between 0.2 and 2.4. So 0.29 for the survey's seven
+> samples says nothing, and 0.72 for the commercial ones is at the low end: the recruitment
+> deviations follow these lengths closely."
+
+The page also prints bounds of B0 of 1.00 and 3,584,912,846 t; that is the function's
+matter, but it is the first table a reader meets.
+
+### 2. Index: the plot has a run of seven and six points outside, and the text gives no measure (statistics)
+
+"Look for runs of points on one side" is right. In Figure 2 the longest run is 7 of 75,
+and 6 of 75 intervals miss the line (4 expected; six or more happens about one time in
+six). Both are what chance gives, but the reader has been told to look for runs and finds
+one. Proposed:
+
+> "**Look for** long runs of points on one side of the line: among 75 points a run of six
+> or seven comes by chance, twelve does not. Single points outside are normal, about one in
+> twenty; here 6 of 75."
+
+Mean size, for the other direction: "...then the samples count for too much. Here 2 of 75
+miss it: if anything they count for too little."
+
+### 3. Residuals: two statements are a little too strong, and 192 residuals are left out unsaid (statistics)
+
+* "One-step-ahead residuals are standard normal and independent if the model is right":
+  this holds when the deviations are random effects. Here 75 deviations are estimated from
+  the same data, so the residuals are close to that, a little too small if anything.
+  Proposed: "are close to standard normal and independent if the model is right".
+* "One point stands out": in the quantile plot the whole upper tail of the commercial
+  lengths leaves the line from 2 upward: 9 of 1,284 residuals are above 3 (3 to 4
+  expected). That is usual for counts in bins where few fish are expected, and the
+  standard deviation does not see it. Proposed: "The upper tail of the commercial lengths
+  bends away from the line: bins where the model expects almost no fish and the sample has
+  one or two. The largest is 6.7: ..."
+* The table has 1,108 + 94 residuals for the lengths; 192 more are left out (the last bin
+  of each sample, and bins after the last fish). One clause: "(the last bin of a sample
+  has no residual of its own)".
+* The table repeats the 1.10 and 0.84 of the one page. Either drop the two index rows or
+  say that they are the same numbers, now with their intervals.
+
+### 4. Recruitment: "There is none here (p = 0.82)" (statistics)
+
+p = 0.82 says that no trend was found, by a straight line through 71 estimates that are
+taken as independent and equally exact (their standard errors go from 0.11 to 0.52, and
+their autocorrelation is 0.19). A line over 75 years also cannot see the example the text
+gives, a catchability that grows in the last decades: over the last 50 years alone the
+same test gives p = 0.08. Proposed:
+
+> "**Look for** a trend, over all years and over the last part of the series. The line over
+> all years shows none here (p = 0.82). This is a rough test: the deviations are estimates,
+> not data."
+
+The lower panel (the stock without fishing, with and without deviations) has no word in
+the text. Either one sentence ("Below: what the deviations alone do to the stock, here
+between 0.8 and 1.1 of B0") or leave the panel out if the function allows.
+
+### 5. MSY at the end: one number, right after the page showed that steepness is not known (rule of the project lead)
+
+The page prints MSY 209 t and "terminal over it: 2.622" for h = 0.76 without a word. With
+the three fits of the grid, which the page says fit equally well, I get
+
+| Steepness | MSY (t) | Spawning biomass at MSY / unfished | Terminal over it |
+| --- | --- | --- | --- |
+| 0.66 | 187 | 0.32 | 2.35 |
+| 0.76 | 209 | 0.29 | 2.62 |
+| 0.86 | 230 | 0.26 | 2.98 |
+
+So the printed numbers come from the fixed steepness, not from the data. It is the one
+place where a management quantity stands without its warning. Either cut the chunk and
+name `opal_msy()` in "Where next", or keep it and add:
+
+> "MSY follows from steepness, which these data do not tell: 187 t at 0.66 and 230 t at
+> 0.86. Do not read it as a result of this page."
+
+### 6. What to cut (about 2,300 px of 17,600)
+
+1. **Figure 8, the profile by fleet** (about 650 px). Its two sentences can follow
+   Figure 7 without it: "Within each component it is the commercial fishery that matters
+   (`type = "fleets"` shows it)."
+2. **"When the check fails"** (810 px): fold the short run and the table under one
+   `<details>` "When the check fails: what to try". A first reader passes; the one who
+   needs it will open it.
+3. **MSY** (finding 5; 330 px).
+4. **The two index rows of the residual table**, or the table (finding 3).
+5. **"Do the fit and the posterior agree?"** as a heading: it is one paragraph, and
+   Figure 10 answers it. Move the paragraph under the figure in "Stock status".
+
+I would keep all of "Is it a good fit?". Figures 3 and 4 are not one too many: the second
+shows what the first hides, and the text says so.
+
+### 7. The order after the judgement
+
+Fit -> judged -> profile -> grid -> MCMC -> prior and posterior -> status. The prior and
+posterior plot is a judgement of the fit like the others, and now comes 7,000 px later,
+because it needs the draws. A sentence at the end of "Is it a good fit?" would hold the
+line: "One more check needs the MCMC posterior and comes below: what the data added to the
+priors."
+
+### 8. "Do the fit and the posterior agree?" compares two models (terms)
+
+The posterior is of `fit_dome` (full adjustment), the penalised fit quoted is the adjusted
+one: 4,568 t against a median of 4,636. The fit of the model that was sampled has 4,664 t
+(SE 273), so the posterior lies between the two. "Large differences would be a reason to
+trust the normal approximation less" is then only half the story: part of any difference
+is the adjustment. Proposed:
+
+> "B0 is 4,568 t in the penalised maximum likelihood fit (standard error 266), and 4,664 t
+> before the bias adjustment. The posterior median is 4,636 t (standard deviation 266).
+> The adjustment exists to bring the first near the third. Large differences, in the value
+> or in the spread, would be a reason to trust the normal approximation of the fit less."
+
+### 9. "Where next", random effects (terms)
+
+"The fit is then a maximum likelihood fit with the deviations integrated out (Laplace
+approximation), not a penalised one": the priors of the other parameters stay. Proposed:
+"The deviations are then integrated out (Laplace approximation) and not penalised; the
+priors of the other parameters stay."
+
+### 10. Second article: the step "build the model again" is the hard one, and it has one line (complete?)
+
+A reader who moves a model has a parameter list, not a `biology()` call. Step 2 says
+"start from `opal_config(imported$data, biology = ...)`" (`imported$data` is an
+`opal_data`, checked). What is missing is where the values of `biology()` come from in the
+old lists, and the three changes (`weights()`, `vary()`, `form()`) that their old map
+held. The folded chunk shows the result for 'opakapaka but not the way. Proposed, in step 2:
+
+> "Take natural mortality, growth, maturity, length-weight and steepness from your old
+> parameter list into `biology()`, and say again what your map said: what is fixed
+> (`parameter_values()`), what is shared (`vary()`), which form a selectivity has
+> (`form()`). `summary(cfg)` shows what you have; compare it with `summary(imported)`."
+
+And the age: the only mention of "the engine of 0.2.0 has no age 0" is a comment inside
+the folded code. A mover whose model counts ages from 0 needs it in the text: "opal 0.2.0
+counts the first age class as age 1. To keep that, leave `min_age` out; `min_age = 0`
+works on the new engine only."
+
+### 11. Second article: "one rule explains it", but `opal_compare()` names three (true)
+
+Step 3 sends the reader to `opal_compare()`. For the article's own pair it prints three
+rules besides the engine: spawning classes (all / from_second), penalty reads
+(sum_of_rates / largest_rate) and length within age (average / selected). The table shows
+that the third carries all of the 8% (4,320 t both ways), so the statement is true, but
+the reader will meet the other two unprepared. Proposed, after the table:
+
+> "`opal_compare()` names two more rules in which the engines differ (which age classes
+> spawn, and how a penalty reads the harvest rates). They do not move B0 here."
+
+The link in place of the SS3 section is enough for the question "which is right"; say what
+each link answers: "#425 tests this rule against SS3; the benchmark article compares the
+whole model."
+
+### 12. Small
+
+* First fit: the text explains the warning and "the first message"; the long second
+  message ("Estimated parameters starting from opal's defaults...") gets no word. One
+  clause: "The second lists what starts from opal's own values."
+* `sampled` prints "Objective: 1775.967" and the one page "Total 1775.7": two fits
+  (before and after the adjustment). Harmless once finding 8 says it.
+* Figure 9: the posterior of `plateau_fraction` also lies against its lower bound 0; "a
+  parameter like this is a candidate for a fixed value" would give the reader the next
+  step.
+* Figure 2 and Figure 4: the survey's seven years are a thin strip at the right edge
+  (the worker's finding 3 in `changes-final.md`); I agree, free x axes would help.

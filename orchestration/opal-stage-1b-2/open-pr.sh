@@ -32,6 +32,9 @@ case "${1:-}" in
   small) b=301-processes-test; sha=7948b35f;;
   390) b=390-selectivity-messages; sha=cfd69cef;;
   weights) b=312-gradient-weights; sha=25e26dbf;;
+  stock) b=311-stock-tables; sha=33efb72b;;
+  trend) b=311-recruitment-trend; sha=8b63daa0;;
+  report) b=398-fit-report; sha=818bf5d9;;
   fit) b=311-data-fit; sha=ff6ea38e;;
   osa) b=312-osa; sha=32078bb4;;
   301u) b=301-followups; sha=91d7a850;;

@@ -612,3 +612,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 09:00 UTC: **the gap to SS3 is closed**: with SS3's timing and index SE opal is at 1.009 of SS3 (1.006 on its 100 years); article e491d66c, read by me; no version stop, a note instead; Fable's second look running.
 * 2027-01-02 09:10 UTC: Fable's second look: the 31% (today's timing with SE 0.0001) is not a steady number (1.12 to 1.13 down to SE 0.002; 0.92 on 100 years; default start fails the check). To correct to the user in the morning. All points with the worker.
 * 2027-01-02 09:25 UTC: SS3 article final for the user: `tmp-ss3-benchmark-article` 6bad581c; HTML in `prs/ss3-benchmark-article/`, to show in the morning.
+* 2027-01-02 09:40 UTC: likelihood per fleet on top of all open ones: `tmp-likelihood-per-fleet` 251fac72, 59,841 checks, 0 failures, R CMD check clean. To open when 459 and 460 are in dev too; then move `likelihood-per-fleet` there and set the sha of key `fleet`.

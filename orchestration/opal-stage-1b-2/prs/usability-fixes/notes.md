@@ -94,3 +94,12 @@ tests: 0 errors, 0 warnings, 2 known notes.
 * **Message for several fits:** true. It counted fits in which no step was possible as if steps had been taken. Now it gives both numbers.
 * **Tolerance of 1e-10:** true, 1000000.49995 became 1000001. Now 8 units of the last digit. In 40,000 random samples, prepared and worked out again, 5,237 sizes on a half ended below it
   without a tolerance, by at most 1.4 such units, and none with the new one.
+
+## `tmp-usability-next`: with `tmp-361-next` 41211c3b
+
+* **Conflicts:** `R/opal-setup.R` (the checks of phase "values") and the table of verbs in `dev/CONFIG-SPEC.md`; both sides are kept.
+* **Refits of the bias adjustment:** `.opal_bias_refit_args()` gives five Newton steps to the engine of 0.2.0 only. On the new one `opal_bias_adjust()` and `opal_tune_sigma_r()` take the last steps
+  as `opal_fit()` does, with one message for all refits. Opakapaka, against five steps always: `B0` 4463.1263 and 4463.1327, `sigma_r` 0.46349783 and 0.46349789.
+* **Test changed:** `test-bias-adjustment-v7-fits.R` (#373) compares the engines to 1e-8 and 1e-5. It now asks both for `newton_steps = 5`; by default refits of the new engine end anywhere
+  below the limit of the gradient, and agree to about 1e-5. The tolerances are as they were.
+* **Checks:** whole suite of d8ffa8ea: 235 files, 58,178 checks, 4 failures, all in that test, which passes since. `R CMD check` of d8ffa8ea: 0 errors, 0 warnings, 2 known notes. Extended tests not run.

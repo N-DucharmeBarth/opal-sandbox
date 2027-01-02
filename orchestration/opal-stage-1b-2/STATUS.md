@@ -578,3 +578,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 04:55 UTC: Gemini on #311 part 2 and the trend: A 2 blocking, 4 should-fix; B 3 blocking, 1 should-fix; nits, 3 questions; all followed but one half (axis from 0). Triage in `prs/recruitment-trend/triage-gemini.md`; with the worker. Gemini on MSY still to come.
 * 2027-01-02: **DECISION (user): fleets without any catch stay out of `get_f()`**, documented in the help.
 * 2027-01-02 04:54 UTC: #311 part 1 with Gemini's points: `tmp-311-data-fit-fixes` 0ade7a89 on dev a6ab1d57 (57,899 checks, one failure fixed; reviewer's short look running). Part 2 e3fb7d55 and trend 483d6125 have theirs too; suite running.
+* 2027-01-02 05:10 UTC: Gemini on MSY: 3 blocking, 6 should-fix, 3 nits, 2 questions; all followed; triage in `prs/312-msy/triage-gemini.md`; with the worker. All four Gemini reviews of #311 and #312 are in.

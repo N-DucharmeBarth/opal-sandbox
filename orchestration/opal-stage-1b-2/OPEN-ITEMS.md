@@ -176,3 +176,4 @@ The one list, owned by this session (session_01DnfY2KUwgJr7JGMH87kaQa). It takes
   3. **0.3.0: a rerun of all** for the final numbers and the pinned version (`renv.lock`, `tests.yaml`, `OPAL_REF`, `opal_sha`).
 
   Differences are sorted by cause (engine, intended change of default, mistake), and the user sees the comparison before a result is replaced. `satl-alb` and `atl-bet` are in `main` since 2027-01-02 (pull request 43). The blue shark fit O2 is redone in step 2.
+* **MSY, stage 7:** with spawning in one season only, `b_msy` read in the last season of the year would be 0: decide which season it shows (Gemini on #312, `prs/312-msy/triage-gemini.md`).

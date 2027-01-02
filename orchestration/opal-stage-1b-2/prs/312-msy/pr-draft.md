@@ -15,7 +15,7 @@ Part of #312.
 * **The largest yield is searched with care:** every top of the yield curve is refined, and a stock that lasts only at very low harvest rates (steepness close to 0.2) is found. Without a harvest rate whose yield lasts, MSY is 0 and the rates are `NA`.
 * **Two sexes:** the calculation has them and is tested on the engine. Users reach them when `opal_setup()` does, in stage 11a.
 
-Based on the branch of `plot_prior_posterior()` (`tmp-312-prior-posterior`, 4c05130b), which is based on part 2 of #311 (33efb72b).
+Contains the pull requests before it: part 2 of #311 with the residuals, the trend of recruitment, #398, and `plot_prior_posterior()` (8226eb37).
 
 ### NEWS entry
 
@@ -39,7 +39,7 @@ No fit changes, and `opal_msy()` of the 0.2.0 engine gives the same numbers. MSY
 * The reviewer repeated the calculation with a program of their own, also for two sexes, quarters and a period with changing curves: the same within 3e-8. A long run with a constant catch of 0.99 MSY lasts; with 1.01 MSY the stock falls.
 * The message on incomplete catch does not come for the last year of Opakapaka, IO yellowfin and WCPO bigeye; with their last three quarters emptied it names them.
 * 18 deliberate mistakes by me and 15 by the reviewer; 5 unnoticed at first, each with a test now.
-* Whole suite at 50275c4b: 246 files, 59,952 checks, no failure; one error in `test-mcmc-processes-v7.R`, which needs the installed package and comes on every branch when the tests run from source (on the installed package its 48 checks pass). `R CMD check` without tests, vignettes and manual: 2 NOTEs that were there before.
+* Whole suite at 9be779aa: 249 files, 60,391 checks, no failure; one error in `test-mcmc-processes-v7.R`, which needs the installed package and comes on every branch when the tests run from source (on the installed package its 48 checks pass). `R CMD check` without tests, vignettes and manual: 2 NOTEs that were there before.
 
 ## What could go wrong
 

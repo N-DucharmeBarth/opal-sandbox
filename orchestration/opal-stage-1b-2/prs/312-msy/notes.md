@@ -13,7 +13,7 @@ Branch `tmp-312-msy`, on #311's part 2 (f75f24de). Done: the part that does not 
 
 ## After the review (2027-01-02)
 
-* A gap in the catch: one or two years in a row without catch in a season, after both years before (or the only one) with catch, and at the end of the model or before both years after (or the only one) with catch. On IO yellowfin it names fleets 12 and 13 in the last two years; on Opakapaka nothing.
+* A gap in the catch: one or two years in a row without catch in a season, after both years before (or the only one) with catch, and at the end of the model or before both years after (or the only one) with catch. At first it named fleets 12 and 13 of IO yellowfin in the last two years, with less than 0.01% of the harvest rate; now a year's gaps need 2% of a year's harvest rate together (the reviewer's proposal). Of all years only 28 and 29 of IO yellowfin are left, none of Opakapaka and WCPO bigeye. Not named: a second gap soon after a first (1 1 1 0 1 0).
 * With `fleet_weights`, `f_multiplier` in `draws` is `NA`: the factor on the sum of the harvest rates, which it was, looked like one for every fleet.
 * The printed result also says when MSY lies at `u_max` (it is then not MSY) and when the fit or the MCMC failed its check.
 * Open, for stage 8: the unfished stock that `depletion_msy` should use where biology changes.

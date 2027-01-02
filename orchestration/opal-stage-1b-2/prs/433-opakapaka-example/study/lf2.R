@@ -1,0 +1,5 @@
+source(file.path(commandArgs(TRUE)[1],"fits.R")); clean<-function(x){x<-x$data; x}
+for(src in c("today","march")){ i<-if(src=="today") make(growth=TRUE,ramp=TRUE) else make("574fd74f",TRUE,TRUE,se=TRUE)
+ cp<-i$data$cpue_data; i$data$cpue_data<-as.data.frame(lapply(as.list(cp),function(v){attributes(v)<-NULL;v})); 
+ z<-fit(i,"0.2.0"); r<-z$r; d<-z$f$data; cp<-d$cpue_data; lr<-log(cp$value/as.numeric(r$cpue_pred)); cat(src,"B0",round(z$b0,1),"2023/B0",round(z$s[75]/z$b0,4),"index residual SD",round(tapply(lr,cp$index,sd),3),"assumed",round(tapply(as.numeric(r$cpue_sigma),cp$index,mean),3),"\n")
+ P<-do.call(rbind,r$lf_pred_row); P<-P/rowSums(P); O<-d$lf_obs_in; n<-rowSums(O); E<-P*n; k<-E>1; X<-rowSums(ifelse(k,(O-E)^2/E,0)); df<-rowSums(k)-1; for(f in unique(d$lf_fishery)) cat("  lengths fleet",f,"n",round(range(n[d$lf_fishery==f])),"chi2/df",round(sum(X[d$lf_fishery==f])/sum(df[d$lf_fishery==f]),3),"integer counts",round(mean(abs(O[d$lf_fishery==f,]-round(O[d$lf_fishery==f,]))<1e-6&O[d$lf_fishery==f,]>.5),2),"\n")}

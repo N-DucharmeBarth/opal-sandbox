@@ -1,0 +1,8 @@
+source(file.path(commandArgs(TRUE)[1],"fits.R")); V<-commandArgs(TRUE)[2]
+i<-switch(V,today=make(),fixed=make(growth=TRUE,ramp=TRUE),error=make(growth=TRUE,ramp=TRUE,cpue=c(.2,.15),seed=433),march=make("574fd74f",TRUE,TRUE,se=TRUE),marchold=make("574fd74f",se=TRUE))
+cp<-i$data$cpue_data; i$data$cpue_data<-as.data.frame(lapply(as.list(cp),function(v){attributes(v)<-NULL;v})); z<-fit(i,"0.2.0"); r<-z$r; d<-z$f$data
+P<-do.call(rbind,r$lf_pred_row); P<-P/rowSums(P); O<-d$lf_obs_in/rowSums(d$lf_obs_in); n<-d$lf_n; E<-P*n; k<-E>1; X<-rowSums(ifelse(k,(O*n-E)^2/E,0)); df<-rowSums(k)-1
+cat(V,"n",tapply(n,d$lf_fishery,function(x) paste(round(range(x)),collapse="-")),"chi2/df",round(tapply(X,d$lf_fishery,sum)/tapply(df,d$lf_fishery,sum),3),"| M(len) youngest",round(get_growth(d$n_age,d$A1,d$A2,exp(i$parameters$log_L1),exp(i$parameters$log_L2),exp(i$parameters$log_k))[1:3],1),"| R0",round(r$R0,1),"SPR0",round(z$b0/r$R0,2),"\n")
+t<-if(grepl("march",V)){e<-new.env();load(file.path(commandArgs(TRUE)[1],"old/574fd74f/truth.rda"),e);e$opaka_truth} else opaka_truth
+for(m in names(t)) if(length(t[[m]])){x<-t[[m]]$sprseries; x<-x$SSB[match(1949:2023,x$Yr)]; cat("  ",V,"against",m,"SSB mean ratio",round(mean(z$s/x),3),"range",round(range(z$s/x),3),"| relative to 1950: RMSE log",round(sqrt(mean(log((z$s/z$s[2])/(x/x[2]))^2)),3),"\n")}
+j<-tryCatch(q(opal_jitter(z$f,n=12,seed=1)),error=function(e)e); if(inherits(j,"error")) cat(V,"jitter",conditionMessage(j),"\n") else {s<-tryCatch(as.data.frame(j$summary),error=function(e)NULL); if(is.null(s)) {cat(V,"names",names(j),"\n"); str(j,max.level=1)} else {cat("  ",V,"jitter columns",names(s),"\n"); print(s[,sapply(s,is.numeric)][,1:min(6,sum(sapply(s,is.numeric)))])}}

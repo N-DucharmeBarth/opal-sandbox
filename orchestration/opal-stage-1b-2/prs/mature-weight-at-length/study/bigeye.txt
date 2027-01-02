@@ -1,0 +1,5 @@
+fecundity at length over length^3, first and last: 3.83e-05 2.43e-05 2.03e-05 years 268 
+Bigeye 2 cm fit 104 s
+Bigeye 2 cm | per fish at the ages that mature: product/apart 1.034 1.398 | old fish 1.0311 | R0 at the same B0 0.9255 
+Bigeye 2 cm | all held: spawning output 0.8634 range 0.4184 1.0034 last 0.4184 
+Bigeye 2 cm | refitted: B0 873378 941401 ratio 1.0779 spawning output mean 1.0893 last 1.0926 | last over unfished 0.2061 0.2089 | objective -0.061 | passes FALSE FALSE 

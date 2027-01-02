@@ -607,3 +607,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 08:20 UTC: Fable's review of the SS3 article: all numbers recompute; split of the 14% depends on the order, bias adjustment of the fit, code that runs alone; all taken, with the worker.
 * 2027-01-02: **DECISION (user): an opal model on SS3's full 100 years** for the article, to test the years of data as the reason for the last 4 points.
 * 2027-01-02: **DECISION (user): the article's runs also with SS3's index SE of 0.0001**, not only 0.005.
+* 2027-01-02 08:35 UTC: numbers on mature weight at length: refitted B0 +0.6% (Opakapaka), +7.8% (bigeye), depletion unchanged; question for the user in the morning, recommended yes under the default preset.

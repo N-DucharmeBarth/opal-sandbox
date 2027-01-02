@@ -41,11 +41,13 @@ Go under `# opal 0.2.9002 (development version)`:
 * The checksum of `opal_model()` changes with the name of a function that it calls. The old one is recorded as equivalent, so stored fits read without a warning.
 * The band is lognormal. It has no width where a value is known, as a depletion that starts at 1.
 * Tables by age have many rows for each draw: choose some with `draws`.
+* `plot_biomass_spawning()` says "model units" where spawning output is not known to be a biomass: with a spawning potential or a fecundity that the user gives. A model imported from 0.2.0 has its unit, also in `get_ssb()` and for `B0` in `opal_estimates()`, if its fecundity is the weight. Its relative axis is called "Spawning output / B0".
+* `plot_hrate()` has the largest harvest rate in the strip of each panel.
 
 ## Checklist
 
 - [x] `devtools::check()` passes locally (`R CMD check` without tests and vignettes: no error or warning, 2 notes that this branch does not cause; tests run apart)
-- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (no numbers changed; two tests of labels now expect the unit of `B0` of an imported model)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed
 

@@ -593,3 +593,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 06:42 UTC: **residuals final**: `312-osa` f07dfe6e (chain + #311 part 1; whole suite, one test's example changed), key `osa`; opens with `fit` when 454 is merged.
 * 2027-01-02 06:50 UTC: #433 after the review: 59134179; takes dev in after 454.
 * 2027-01-02 07:02 UTC: **453 fails on oldrel** (test-newton-last-steps-v7.R:42: 1 step where the test expects 0; gradient 3.9e-07 before); a test that hopes for a state, with the usability worker. 454, #311 part 1 and the residuals stand on it and get the fix merged in.
+* 2027-01-02 07:12 UTC: #311 part 2 `tmp-311-stock-tables` 4940bccb, trend `tmp-311-recruitment-trend` 094bc2ba, #398 `tmp-311-fit-report` 14fd1406 built and tested (59,834 checks on the last); reviewer's look at Gemini's fixes running. They take the residuals and the new heads of the chain in before they open.

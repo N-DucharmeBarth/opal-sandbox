@@ -55,3 +55,32 @@ opal and passes against one. The head has two commits more: a test of the line w
 (draws of a model with a deviation fixed at another value than 0 stopped with an error). They touch the trend's file and its test only. The
 tests of the trend, the stock tables and plots pass on the head, installed (242 checks). `R CMD check` without tests and vignettes ran on
 the branch of #398, which contains both: no error or warning, the 2 older notes.
+
+## Gemini's review of 48c05187 (`../recruitment-trend/gemini-review.md`, part A)
+
+All reproduced. Every point has a test that fails on the code before, but for the two weak tests, which are stronger now.
+
+| Point | Done |
+|---|---|
+| A1 curves that the walk does not use | made for the table when a pair of biology and selectivity is missing (`uses` of `.opal_engine_curves()`); 0 at length in a partition that the fleet does not fish |
+| A2 no catch at all | columns keep their types; `plot_catch()` and `plot_hrate()` say so (`plot_no_catch`) |
+| A3 spawning step | from `inputs$settlement`; by year where the recruits of a year have one spawning |
+| A4 time of a flow | the start of the step. A `"harvest_rate"` is no flow of a step but of one removal, and keeps the time of that; the help says both |
+| A5 fleets of `get_f()` | order of the data; fleets without any catch documented as left out |
+| A6 | (1) a caption when the stored standard errors are all `NA`; (2) `colours` checked before the band; (3) a gap in the band; (4) a draw without a value gives a gap, as in `opal_posterior()`; (5) no biomass unit where spawning output is none: "model units", as `get_ssb()$units` is `NA` there. An import has the unit when the numbers of its fecundity are the weight, by the comparison of `setup_fecundity_not_weight` (09fd2b26): Opakapaka, `opal_baseline` and `wcpo_bet`. `io_yft` has a spawning potential, so none. This is `.opal_spawning_is_biomass()`, so `get_ssb()` and the unit of `B0` follow. Values that the user gives keep having no unit, a rule of #348 with its own test |
+| Nits | all |
+| Question 3 | axis "Spawning output / B0"; the largest harvest rate in the strip of `plot_hrate()`, on both engines |
+
+**Bands** (738d664d): with #453 in dev `opal_derived(x, "outputs")` calculates what a fit does not store, so `plot_biomass_spawning()` and
+`plot_recruitment()` ask it, with its message (once in a session). Only for a fit, and only for a quantity that the table `outputs` reports:
+recruitment is not by default. Where it fails the plot comes without a band and says so.
+
+With part 1 (4524c3ea) merged in: head d94bfaf0.
+
+## Final head: 4940bccb, 2027-01-02
+
+The whole suite on the head of the trend (94828ae4, which contains d94bfaf0): 242 files, 59,505 checks. Two failures, both in
+`test-selectivity-units.R`: they expected `B0` of an import without a unit, and since 09fd2b26 it has one ("B0 4499 t"). The expectations are
+changed in 4940bccb; the file passes (143 checks), and nothing else differs from the heads of the suites. Otherwise only the known error in
+`test-mcmc-processes-v7.R`, which needs an installed opal. `R CMD check` and that test ran on the branch of #398 (see its notes).
+`pr-draft-2.md` is in its final form.

@@ -5,8 +5,9 @@ Code: `tmp-311-fit-report` in the fork, on the recruitment trend (`tmp-311-recru
 
 **For the project lead, *(proposed)*:**
 1. The name `opal_fit_summary()` (`opal_report()` and `opal_fit_report()` exist).
-2. The size of the stock, in its own commit (a48045ae). Without it: `git revert a48045ae`; the help then names `get_ssb()` instead.
-3. The issue also asks for fishing mortality. It is left out, because there is no average F before stage 3.
+2. The size of the stock: **decided 2027-01-02, not on the page.** Commit a48045ae is taken back; the last line names `get_ssb(fit)`, and for a
+   fit of 0.2.0's engine, which `get_ssb()` refuses, `plot_biomass_spawning(fit)`.
+3. Fishing mortality, which the issue asks for too, is not there either.
 4. The limits for "very uncertain", below.
 
 **Other choices:**
@@ -43,3 +44,29 @@ Whole suite on this head: 233 files, 58,121 checks, 0 failures, 1 error in `test
 passes against one. `R CMD check` without tests and vignettes: no error or warning, the 2 older notes. `io-yft-new-interface` rendered on
 8d09b1ea, one commit before. The suite on that commit found an error of the table for a model without a fixed effect, fixed in 30ad1c9d with
 a test. `dev/vignettes/opakapaka.qmd` and `bet.qmd`, changed from `get_par_table()` to `opal_estimates()`, were not rendered.
+
+**After that:** two lines under the heading of the fit to the data and a paragraph in the help say what a value above or below 1 means, and that
+`opal_osa()` is the test. Text only, so the tests of the report and the gate were run again and not the whole suite.
+
+## Second look of the reviewer: A and B
+
+* **A:** `at_bound` of `opal_estimates()` comes from the gradient that `opal_fit()` stored when there is neither a check nor an `sdreport`, so an
+  unchecked fit marks an estimate on its bound. "None found" stands only where bounds and gradients were looked at.
+* **B:** without standard errors the page says that uncertain estimates cannot be named and, when an estimate at its bound is the reason, how to
+  get them (fix it at the bound and fit again). The test does just that.
+* A test of the line of an index with an estimated extra SD. Five deliberate errors, all noticed.
+
+**Head b129c427, 2027-01-02:** whole suite 233 files, 58,137 checks, 0 failures, the known error in `test-mcmc-processes-v7.R` (needs an installed
+opal; passed against one on 30ad1c9d). `R CMD check` without tests and vignettes: the 2 older notes.
+
+**After taking out the size of the stock:** the tests of the report, the table and the gate, and `R CMD check` (the 2 older notes), not the whole suite.
+
+**Parts 1, 2 and the trend merged in** after Gemini's reviews, with #452 to #454: head 55858506.
+
+## Final head: 14fd1406, 2027-01-02
+
+Whole suite on 55858506: 244 files, 59,834 checks, the two failures in `test-selectivity-units.R` described in `../311-tables-plots/notes-2.md`
+and the known error in `test-mcmc-processes-v7.R`. 14fd1406 differs from it in those two expectations only; the file passes there (143 checks).
+On 14fd1406: `test-mcmc-processes-v7.R` passes against an installed opal, and `R CMD check` without tests and vignettes gives no error or
+warning, the 2 older notes. Opakapaka and yellowfin fitted again for the two pages in `pr-draft.md`: only the unit of `B0` of Opakapaka is new.
+`dev/vignettes/opakapaka.qmd` and `bet.qmd` were still not rendered here; the reviewer ran their chunks without an error.

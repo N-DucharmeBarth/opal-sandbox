@@ -1,0 +1,8 @@
+Opakapaka 1 cm fit 3 s
+Opakapaka 1 cm | per fish at the ages that mature: product/apart 1 1.377 | old fish 1 | R0 at the same B0 0.9932 
+Opakapaka 1 cm | all held: spawning output 0.9989 range 0.9921 1.0057 last 0.997 
+Opakapaka 1 cm | refitted: B0 4447 4476 ratio 1.0064 spawning output mean 1.01 last 1.0066 | last over unfished 0.7321 0.7322 | objective 0.005 | passes TRUE TRUE 
+Opakapaka 5 cm fit 2 s
+Opakapaka 5 cm | per fish at the ages that mature: product/apart 1 1.417 | old fish 1 | R0 at the same B0 0.9926 
+Opakapaka 5 cm | all held: spawning output 0.9989 range 0.9915 1.0082 last 0.9972 
+Opakapaka 5 cm | refitted: B0 4458 4489 ratio 1.007 spawning output mean 1.011 last 1.0076 | last over unfished 0.7305 0.731 | objective 0.006 | passes TRUE TRUE 

@@ -114,3 +114,10 @@ tests: 0 errors, 0 warnings, 2 known notes.
 * **Now:** the second fit gets no iteration of `nlminb()` (`iter.max = 0`), so it stays at the same parameters, and the test checks that.
 * **The other tests of the last steps** rest on gradients of 0.03 or more against the limit of 0.001. With noise of about 1e-13 in the objective and gradient (8 seeds, and 3 each for the
   usability and bias adjustment files) all pass. A default fit from near the optimum ends at most at 1.6e-4 (2,400 starts).
+
+## `tmp-all-open` 624fa32a: all open pull requests together
+
+* `312-osa` 32078bb4 (with 453 at 2e7a778b) + 455 (7948b35f) + 457 (25e26dbf) + 458 (bb31cce5) + 456 (20e31f0e). Only 456 conflicts: the list of what `summary()` returns in `R/opal-object.R`, where
+  453 added `max_gradient` and `newton` and 456 `off_grid`. All are in the list; `man/summary.opal_obj.Rd` is from roxygen.
+* **Checks:** whole suite 244 files, 59,655 checks, 0 failures, 42 skipped; `R CMD check` without vignettes and tests: 0 errors, 0 warnings, 2 known notes. No test or text needed a change.
+  Extended tests and articles not run.

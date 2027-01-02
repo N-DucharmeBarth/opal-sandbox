@@ -587,3 +587,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 05:53 UTC: **#311 part 1 ready**: `311-data-fit` 4524c3ea (on 454's head; 59,172 checks; last diff read by me), key `fit`; opens when 454 is merged, closes #389. Part 2 d94bfaf0, trend 94828ae4, #398 55858506: suites running.
 * 2027-01-02 05:54 UTC: Copilot on 455 was right (the test waited two minutes); fixed in 7948b35f, pushed to 455 (19 s instead of 139 s), answer prepared; CI of 455 starts again.
 * 2027-01-02 06:00 UTC: **residuals ready**: `tmp-312-checkpoints` 4e4ec2a5 (58,908 checks, 0 failures, on 454's head); takes #311 part 1 in, then opens behind it.
+* 2027-01-02 06:02 UTC: residuals with #311 part 1: `tmp-312-checkpoints` 981e3201, whole suite running; becomes `312-osa`.

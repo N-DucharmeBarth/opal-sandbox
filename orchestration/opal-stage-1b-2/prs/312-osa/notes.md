@@ -69,7 +69,7 @@ On `tmp-312-checkpoints` (d645e681, then `dev` a6ab1d57 merged in: b74869d3).
 | B2 | Yes | `years` was fixed before. The message takes the years of index values in the fit, and without any the call for all. The printed call is run in the test |
 | B3 | Yes: seeds 68 and 895 left the same state | One stream for the draw and the random points; the caller's stream goes on by one number for each try; each try has its own starts. The fast residuals of a given `seed` are others than before |
 | SF1 | The precision was not used, yes. That sparse is faster, no | See below |
-| SF2 | Yes | Waits for #361 |
+| SF2 | Yes | After the merge of #361: one row for each estimate, and its SD from the density of the objective, with how often it counts, its weight and normal priors of its own |
 | SF3 | Yes | The last 20 years that the index has in the fit, as far as they were calculated |
 | SF4 | Yes, all three | The trial calls have the values given, the SD with weight and extra SD, and one kind of composition |
 | SF5 | Yes | Help |
@@ -81,3 +81,15 @@ On `tmp-312-checkpoints` (d645e681, then `dev` a6ab1d57 merged in: b74869d3).
 | Question 1 | | The only value of a catchability has the reason "informs catchability: the only value of one ..." |
 | Question 2 | | A sentence under Weights |
 | Question 3 | | `directory` does not do it: where one call of RTMB ends depends on what is asked for, so another choice has other files. The help says how to put tables together: the rows whose reason is not "not calculated". Tested: the same numbers within 1e-6 |
+
+**SF1, measured.** One run of the sampler, 2 chains of 150 steps after 150 to adapt; a busy machine, so the times are rough.
+
+| | Random effects | Elements of the precision that are not 0 | As it was (own Hessian) | Our matrix, dense | Our matrix, sparse |
+|---|---|---|---|---|---|
+| Opakapaka, 6 seeds | 75 | 97% | 6.1 s, settled 6 of 6 | 6.0 s, 6 of 6 | 6.6 s, 6 of 6 |
+| IO yellowfin, 3 seeds | 256 | 99% | 96 s, 3 of 3 | | 98 s, 1 of 3 |
+| WCPO bigeye, 1 seed | 268 | 99% | see below | 1,334 s, settled | see below |
+
+The matrix of the sampler's own Hessian and ours are equal within 3e-7 on Opakapaka. Its calculation took 5 s for IO yellowfin. So opal gives its matrix, as a dense one, and the sampler makes none. That sparse settled less often on IO yellowfin is likely chance: the two forms scale alike.
+
+**The merge of `profile-plot-components` (52015e51)**, head 4e4ec2a5. Two tests have another set-up, no code was changed for them: `opal_setup()` now refuses a random B0 without a prior, so the check of `opal_osa()` is tested on inputs without it; and the comparison with 0.2.0 gives that engine the full bias adjustment which #361 gives random deviations.

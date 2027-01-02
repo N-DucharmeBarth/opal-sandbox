@@ -571,3 +571,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02: **DECISIONS (user):** the Opakapaka example keeps today's data, with index error drawn by a script (#433); the orchestrator merges opal-sandbox pull 43 itself once green.
 * 2027-01-02: **DECISION (user): index error of the Opakapaka example SD 0.2 (long index) and 0.15 (survey)** (#433).
 * 2027-01-02 04:16 UTC: user: the SS3 runs in opal exclude platoons; checked in the history (3aeb0e19): right. So the 15% between opal's new rule and SS3's estimation model for Opakapaka is not explained by platoons; study asked of #433's worker.
+* 2027-01-02 04:17 UTC: pull 43: tests passed (1,000), the coverage step failed because it sources the new benchmark scripts; left out there like shared/setup (75e9f52a); merge when green.

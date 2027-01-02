@@ -27,7 +27,7 @@ case "${1:-}" in
   plots) b=profile-plot-components; sha=553fce1a;;
   mcmc) b=mcmc-check-standards; sha=02b8ec9a;;
   use) b=usability-fixes; sha=2e7a778b;;
-  fleet) b=likelihood-per-fleet; sha=f964bfdf;;
+  fleet) b=likelihood-per-fleet; sha=3fbe208f;;
   heap) b=benchmark-heap-step; sha=bb31cce5;;
   small) b=301-processes-test; sha=7948b35f;;
   390) b=390-selectivity-messages; sha=cfd69cef;;
@@ -35,6 +35,8 @@ case "${1:-}" in
   stock) b=311-stock-tables; sha=33efb72b;;
   trend) b=311-recruitment-trend; sha=8b63daa0;;
   report) b=398-fit-report; sha=818bf5d9;;
+  prior) b=312-prior-posterior; sha=8226eb37;;
+  msy) b=312-msy; sha=9be779aa;;
   fit) b=311-data-fit; sha=ff6ea38e;;
   osa) b=312-osa; sha=32078bb4;;
   301u) b=301-followups; sha=91d7a850;;

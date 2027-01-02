@@ -11,7 +11,7 @@ opal_data_weights(x)
 
 ## Why
 
-A fleet whose samples scatter like random samples of fish has no finite `theta` in the Dirichlet-multinomial: it runs to its upper bound, and then no estimate of the model gets a standard error. The multinomial is the right choice for such a fleet, but it had to be taken for all.
+Where the samples of a fleet scatter like random samples of fish, `theta` of the Dirichlet-multinomial can run to its upper bound, and then no estimate of the model gets a standard error. The multinomial is the right choice for such a fleet, but it had to be taken for all.
 
 ## What this changes
 
@@ -23,6 +23,11 @@ A fleet whose samples scatter like random samples of fish has no finite `theta` 
 * The warning on a `theta` at its upper bound, and the error on a missing one, name the multinomial for that fleet only.
 * `init_from()` gives one call for each distribution when a fit has several.
 * The help of `weights()` says when to use it, with an example.
+
+Two points from the reviews of #459 and #460, each a commit of its own:
+
+* `simulate()` of a model in which `sigma_r` itself is a random effect stopped with an error. It now draws `sigma_r` first, and the deviations with the value drawn (#361). `opal_osa()` was right with such a model, by both methods.
+* The advice for a `theta` at its upper bound said that there is no finite optimum and that wider bounds do not help, which a value at the bound does not show. It now says what holds there, and how to look for an optimum further up.
 
 Nothing had to change in `opal_data_weights()`, `opal_compare()`, simulation, residuals and the stored fit: they read each sample. Tests now cover them for a mixed model.
 
@@ -37,7 +42,7 @@ Goes under `# opal 0.2.9002 (development version)`:
 - [x] No change to model output
 - [ ] Changes model output (described above)
 
-Models that set up before give the same numbers. Only models that were refused are new.
+Models that set up before give the same numbers, and the same simulated data for a seed unless a random effect other than the deviations is drawn too: these now come first. Only models that were refused are new.
 
 ## What could go wrong
 

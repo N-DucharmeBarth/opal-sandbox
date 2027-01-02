@@ -44,3 +44,13 @@ Branch `likelihood-per-fleet` (fork: `tmp-likelihood-per-fleet`), on `usability-
   give what the model in which all fleets have that distribution gives, at the same parameters.
 * **Test changed:** `plot_cpue()` runs on the new engine now (#311), so the example of a refused function is `opal_project()`.
 * **Checks:** whole suite 245 files, 59,841 checks, 0 failures, 42 skipped; `R CMD check` without vignettes and tests: 0 errors, 0 warnings, 2 known notes. Extended tests and articles not run.
+
+## Two points of Copilot's reviews of 459 and 460
+
+* **`sigma_r` as a random effect** (4801aaff): `.opal_engine_terms()` took `exp(log_sigma_r)` before it was drawn. It stopped also with deviations that are not random. Now the other random effects are drawn
+  first. 2,000 simulations: log `sigma_r` has mean log(0.5) and SD 0.40 as its prior, and the SD of the deviations follows it. The same seed gives the same draws as before without other random effects;
+  with others (`B0`, say) it gives other ones, as the order changed. `opal_osa()` worked before and after, `"draw"` and `"one_step"`.
+* **Advice for `theta` at its bound:** the wording that was proposed, "as good as a multinomial", does not hold for the likelihood. At theta = 8103 the variance is that of a multinomial to within 0.02%, but for
+  fleet_1 of Opakapaka (75 samples, at the estimates of the multinomial) the negative log-likelihood is 16 units below that of the multinomial, and still 2 below at theta = 8e8: fish in bins with almost no
+  expected share cost less. So the text speaks of the variance only, and calls an optimum further up possible. `opal_profile()` refuses values above the bound, so the bound comes first. All three calls were
+  run as the message gives them, on samples equal to their expectation, where theta goes to its bound.

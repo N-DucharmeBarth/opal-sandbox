@@ -94,3 +94,24 @@ proposed)* has the variance of the standardised differences for each type and fl
 in use. The help says what to do with it: divide `var_adjust` by it and fit again. None for the two Dirichlet likelihoods, whose variance
 depends on `theta` too. Checked by hand, with simulated data (40 sets of 5 samples from the true model: mean variance near 1), and by
 putting the multiplier back (variance 1). Opakapaka: 1.3 for fleet_1 (75 samples), 2.9 for fleet_3 (7 samples).
+
+## Gemini's review of fd8fcae3 (`gemini-review.md`, `triage-gemini.md`), fixed in f9b3f148 on `tmp-311-data-fit-fixes`
+
+Each point was tried on the code before. The new tests fail there, but for B2 and the points marked *.
+
+| Point | Found | Done |
+|---|---|---|
+| B1 fleet out of use, weight 0, 0.2.0's engine | as reported | left out |
+| B2 sample without catch, weight 0, 0.2.0's engine | **not any more:** fixed in 5ce44179 after the reviewer's second look | a test on both engines |
+| B3 y axis from bars that are not drawn | as reported, 4.9 to 28.4 | drawn bars and all lines count |
+| S1 `scale = "auto"` by step | as reported | by fleet and year |
+| S2 two schemes of one bin with one middle | as reported, on both engines | middle and width of the bins themselves |
+| S3 two observations of an index in one step | as reported, on both engines and for the two together | told apart by the month of the data, which both engines keep, or else by order. One observation in a step stays the same one whatever its month. `plot_mean_size()` uses the time of the engine, which is the start of the step until stage 6 |
+| S4 bar over open points | points above the bars, white inside: done in 5ce44179 | the key of the plot is open too when no index is fitted. Looked at |
+| S5 "NA" on a strip | as reported | "sexes combined", in both plots. Looked at |
+| S6 example of the help | as reported | `get_mean_size_fit()`, and the links |
+| S7 `cpue$se` reads `season` | as reported; no other user table in these files is read by a name that another column begins with | the whole name; without `se` the SD of the model |
+| N1, N2, N3 | as reported | done |
+| N4 * | as reported | the three assertions |
+| Design 1 and 2 | 2 was done in 5ce44179 | 1: a sentence in the help |
+| Design 3 | | a comment in the code |

@@ -569,3 +569,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02: **DECISION (user): case studies in three steps**, South Atlantic albacore (ICCAT) as the trial on 0.2.9003, the other seven on 0.2.9005, a rerun on 0.3.0 (OPEN-ITEMS).
 * 2027-01-02 04:20 UTC: the user wants the ICCAT case studies in `main`: opal-sandbox pull 43 opened (26f8d2d1; one conflict in .gitignore, both sides kept; 208 checks of the four test files, 0 failures).
 * 2027-01-02: **DECISIONS (user):** the Opakapaka example keeps today's data, with index error drawn by a script (#433); the orchestrator merges opal-sandbox pull 43 itself once green.
+* 2027-01-02: **DECISION (user): index error of the Opakapaka example SD 0.2 (long index) and 0.15 (survey)** (#433).

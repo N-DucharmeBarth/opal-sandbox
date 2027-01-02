@@ -4,11 +4,13 @@ With the SS3 runs of `ss3/` (branch `claude/opal-1b-orchestrator-2`). Spawning b
 
 ## In short
 
-* **The calculation is understood completely.** A small model with SS3's choices gives `em`'s numbers at age to 0.02% and its spawning biomass to the fourth digit. **At SS3's estimates opal's set-up is only 2.2% above `em`, with the rule of #417 2.9%.**
+* **The calculation of the stock is understood completely** (the likelihood is not covered). A small model with SS3's choices gives `em`'s numbers at age to 0.02% and its spawning biomass to the fourth digit. **At SS3's estimates opal's set-up is only 2.2% above `em`, with the rule of #417 2.9%.**
 * **The rest comes from the estimation.** opal refitted with the rule of #417 is 1.135 times `em`. SS3's timing, sizes and bins bring that to 1.093; an index SD of 0.005 in place of 0.1 to 1.034. About 3% is left, not separated.
 * **`em` is itself 7.5% below the truth.** With SS3's calculation, the rule of #417 and index SD 0.1, opal is at **1.01 times the truth**.
 
 ## 1. At SS3's estimates (`01-at-estimates.R`, `r-estimates.txt`)
+
+"At SS3's estimates" means here with SS3's **numbers at age of 1949 and recruits of each year**, put in as they are. The stock-recruitment curve and the bias adjustment are therefore not part of these differences. With SS3's B0, steepness and deviations instead, opal is at 1.026 with `em`'s bias ramp, and at 1.090 with that of the example (the reviewer; the first confirmed in the corrected article).
 
 | one change at a time, from opal's set-up | ratio to `em` |
 | --- | --- |
@@ -37,7 +39,7 @@ The best of several starts for each row: from the default start, several end in 
 | both, commercial index at 0.5 | 1.048 / 0.969 | 1.100 / 1.017 | 1,842.4 / 1,733.3 |
 | the same, 1 cm bins | 0.995 / 0.920 | **1.093 / 1.011** | 1,833.8 / 1,736.8 |
 
-* **The rule of #417 fits these data better by 86 to 110 units, in every set-up.** That is what one expects if the data were made that way, as SS3 makes them.
+* **The rule of #417 fits these data better by 86 to 110 units, in every set-up.** That is what one expects when SS3 made the data with that very rule. **It is no evidence that real data behave so,** and should not be quoted as such.
 * **The data do not say when the catch is taken** (objectives within 1.5), though spawning biomass moves by 7 to 8%.
 * The orchestrator's trial is confirmed: catch in the middle alone 1.13 and 1.21 (there 1.12 and 1.21). I did not repeat the four values at opal's own estimates; at SS3's estimates the effect is smaller, 0.95 on average.
 
@@ -57,6 +59,6 @@ The scale is weakly determined: B0 can be held anywhere from 4,100 to 5,200 at a
 ## What is not known
 
 * **`em` was fitted to 2048**, not to 2023: 25 more years of catch and survey (index and lengths). opal has the first 75 years. This, the last step of the index SD, the constant added to compositions (0.0001) and the penalty on the initial catch are not separated; they make up the 3% that is left.
-* `em`'s bias adjustment (1942.7, 1948.3, 2046.5, 2048; 0.998) is not that of opal's example (1931, 1974, 2021.9, 2022.4; 0.869). It hardly matters for a fit (B0 +2.6%, spawning biomass +0.1%), but it does where opal is run at SS3's estimates, as in `dev/vignettes/opakapaka.qmd`: there opal's curve is above `em` partly for this reason.
+* `em`'s bias adjustment (1942.7, 1948.3, 2046.5, 2048; 0.998) is not that of opal's example (1931, 1974, 2021.9, 2022.4; 0.869). It hardly matters for a fit (B0 +2.6%, spawning biomass +0.1%), but it does where opal is run at SS3's estimates, as in `dev/vignettes/opakapaka.qmd`: there opal's curve was above `em` mostly for this reason (1.090, and 1.026 with `em`'s ramp, which the article uses now).
 * **Starts matter with the rule of #417 here:** from the example's own start it ends at 1,907.7, 174 units above the best. The example itself (legacy preset, average rule) is not affected.
 * One data set. The refits move the removals with a change of the engine's tables that is not in opal (`engine.R`); two catches a year stand for SS3's continuous F.

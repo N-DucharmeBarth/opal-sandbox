@@ -26,7 +26,7 @@ Growth and bias adjustment alone give 4,491, 0.675 and 274; the rest is the draw
 
 **For the benchmarks:** the Opakapaka cases no longer load tidyr. Their peak memory is 15 to 31% below the committed baseline, so the `memory` job's limit of +20% is that much looser for them until the next refresh. Allocation is 1.00 to 1.06 times the baseline.
 
-**Articles.** The five that use the example were rendered: their sentences hold, and the index figure of the fit review now looks like that of an assessment. The three under `dev/vignettes/` set the ages and the bias adjustment themselves and are corrected too; `opakapaka` and `projections_opakapaka` run through. `opakapaka-double-richards` stops with "Initial parameters are outside the bounds", as it does on `dev`. `opaka_mcmc_fit.rds` stays as it was, and the one article that reads it says that its draws are of the earlier example.
+**Articles.** The five that use the example were rendered. One sentence was no longer true and is changed: `assessment-tools` called the residual SDs of the indices small. The index figure of the fit review now looks like that of an assessment. The three under `dev/vignettes/` set the ages and the bias adjustment themselves and are corrected too; `opakapaka` and `projections_opakapaka` run through. The dynamics diagnostic of `opakapaka`, which fixes everything at the estimates of Stock Synthesis, used the bias adjustment of another run; with the right one opal's spawning biomass is 1.03 times that of the estimation model there (before: 1.09). `opakapaka-double-richards` stops with "Initial parameters are outside the bounds", as it does on `dev`. `opaka_mcmc_fit.rds` stays as it was, and the one article that reads it says that its draws are of the earlier example.
 
 ## NEWS
 

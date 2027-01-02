@@ -95,7 +95,7 @@ A model whose growth or length-weight was changed after `opal_config()` does cha
 
 ## Tests
 
-Whole suite with `NOT_CRAN=true`: 56,708 checks in 222 files, 0 failures, 42 skipped, with `dev` (#446) merged in. The memory benchmark passes against the new baseline (`opaka_setup` allocates 1.004 times the baseline, `io_yft_setup` 1.011 times). The extended tests of the files concerned (16 files) pass too. The comparison with stored values of opal 0.2.1 passes; the one with opal 0.2.1 itself needs its library and runs in CI.
+Whole suite with `NOT_CRAN=true`: 57,206 checks in 225 files, 0 failures, 42 skipped, with `dev` (#448, #449 and #450) merged in. The memory benchmark passes against the new baseline (`opaka_setup` allocates 1.041 times the baseline, `io_yft_setup` 1.013 times). The extended tests of the files concerned (16 files) pass too. The comparison with stored values of opal 0.2.1 passes; the one with opal 0.2.1 itself needs its library and runs in CI.
 
 * `test-min-age.R` (39 s) and `test-min-age-imports.R` (20 s): a model with `min_age = 0` and one with every age shifted by hand have the same inputs, curves, objective, gradient and report, in years and quarters, for all forms of growth, with vectors and selectivity at age and K multipliers. Lengths, M, maturity, weight and selectivity of a model from age 0 are also worked out by hand.
 * `test-default-fecundity.R` (23 s): the default is compared with a weight at age calculated by hand after each kind of change.

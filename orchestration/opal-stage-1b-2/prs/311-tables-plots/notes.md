@@ -115,3 +115,8 @@ Each point was tried on the code before. The new tests fail there, but for B2 an
 | N4 * | as reported | the three assertions |
 | Design 1 and 2 | 2 was done in 5ce44179 | 1: a sentence in the help |
 | Design 3 | | a comment in the code |
+
+**Head of part 1: `tmp-311-data-fit-fixes` 0ade7a89**, with dev a6ab1d57. Whole suite on b148ad81: 231 files, 57,899 checks, 1 failure and 1 error. The failure
+was the gate's: `plot_cpue()` read the configuration in a way that the scan takes for the data of the object; fixed in 0ade7a89, one line, and the
+tests of the gate and of the plots run again. The error is that of `test-mcmc-processes-v7.R`, which needs an installed opal. `R CMD check`
+without tests and vignettes on b148ad81: no error or warning, the 2 older notes.

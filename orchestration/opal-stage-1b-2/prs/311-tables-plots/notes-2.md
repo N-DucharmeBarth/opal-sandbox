@@ -55,3 +55,18 @@ opal and passes against one. The head has two commits more: a test of the line w
 (draws of a model with a deviation fixed at another value than 0 stopped with an error). They touch the trend's file and its test only. The
 tests of the trend, the stock tables and plots pass on the head, installed (242 checks). `R CMD check` without tests and vignettes ran on
 the branch of #398, which contains both: no error or warning, the 2 older notes.
+
+## Gemini's review of 48c05187 (`../recruitment-trend/gemini-review.md`, part A)
+
+All reproduced. Every point has a test that fails on the code before, but for the two weak tests, which are stronger now.
+
+| Point | Done |
+|---|---|
+| A1 curves that the walk does not use | made for the table when a pair of biology and selectivity is missing (`uses` of `.opal_engine_curves()`); 0 at length in a partition that the fleet does not fish |
+| A2 no catch at all | columns keep their types; `plot_catch()` and `plot_hrate()` say so (`plot_no_catch`) |
+| A3 spawning step | from `inputs$settlement`; by year where the recruits of a year have one spawning |
+| A4 time of a flow | the start of the step. A `"harvest_rate"` is no flow of a step but of one removal, and keeps the time of that; the help says both |
+| A5 fleets of `get_f()` | order of the data; fleets without any catch documented as left out |
+| A6 | (1) a caption when the stored standard errors are all `NA`; (2) `colours` checked before the band; (3) a gap in the band; (4) a draw without a value gives a gap, as in `opal_posterior()`; (5) no biomass unit where spawning output is none: "model units", as `get_ssb()$units` is `NA` there. **Also for models imported from 0.2.0**, whose fecundity opal cannot know to be a weight |
+| Nits | all |
+| Question 3 | axis "Spawning output / B0"; the largest harvest rate in the strip of `plot_hrate()`, on both engines |

@@ -100,3 +100,17 @@ It finds what it was made for: my quarterly model with catch in the first quarte
 - MSY unchanged in my examples (774.7; 781.2 with weights; 709.237 for four years, as by my own calculation).
 - `test-msy-v7.R`: 112 checks, no failure. The whole suite was not run here.
 - 1 1 1 0 1 0 stays unnamed, as the worker says; that is acceptable.
+
+# Look at 63fe41ad (after the other review), 2027-01-02
+
+**Right. Nothing to fix; one small gap in the tests.**
+
+- **The search for the maximum.** My earlier looks missed that the old grid was too coarse near 0: I had not tried steepness close to 0.2. Now 27 random models (steepness 0.2002 to 0.99; years, half-years, quarters; 6 to 60 age classes; random rates by fleet and season; `grid_size` 11 and 41): never below the best of 60 rates up to the end of the yield. I found the end by myself, from the growth of a very small stock. Just above it opal gives no yield, just below it gives one (to 1e-6 of the rate, as far as my own end is exact).
+- **Biology as the plain average.** My own calculation, changed to this rule, agrees to 3e-8 in the 12 cases with two sexes, a selectivity and a biology that change within the period, with and without `biology_period`, by years and half-years. Without a change of biology within the period the numbers are those of before. With one they move by 2% to 4% (1,070.0 to 1,094.0; 928.3 to 961.0), as they should.
+- Opakapaka (208.973 t for 2019 to 2023) and my examples are unchanged; so are the messages on incomplete catch.
+- The help on periods now says that 2016.0 is 2016, and what to do instead. Right.
+- Both test files: 242 checks, no failure. The whole suite was not run here.
+
+**Mistakes on purpose, 6.** Three noticed: only the first top refined; several catches in a step not told apart; the points in front of the end taken away (this one broke the search altogether, so it says little). Three not noticed:
+- the second grid near 0 left out, and the end not used beside a top: both change nothing beyond 1e-13 in 237 random models, so they are a safety margin;
+- **`na.rm = TRUE` left out of the medians by fleet:** one draw without an MSY would then make the table of the fleets `NA`. A test with one such draw among several would hold it.

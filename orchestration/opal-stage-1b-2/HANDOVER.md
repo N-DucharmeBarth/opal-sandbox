@@ -30,7 +30,6 @@ Stage 1b replaces opal's 0.2.0 engine by a new one (`engine = "event_walk"`, con
 
 | Pull request | What | State |
 |---|---|---|
-| 452 `361-bias-adjustment` 545ddb75 | #361, #373 | CI running |
 | 453 `usability-fixes` 2e7a778b | Usability, last Newton steps | CI running |
 | 454 `profile-plot-components` 553fce1a | Profile plots | CI running |
 | 455 `301-processes-test` 7948b35f | Flaky test, draws in the error | CI running |

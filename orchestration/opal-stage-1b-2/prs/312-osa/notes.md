@@ -88,8 +88,8 @@ On `tmp-312-checkpoints` (d645e681, then `dev` a6ab1d57 merged in: b74869d3).
 |---|---|---|---|---|---|
 | Opakapaka, 6 seeds | 75 | 97% | 6.1 s, settled 6 of 6 | 6.0 s, 6 of 6 | 6.6 s, 6 of 6 |
 | IO yellowfin, 3 seeds | 256 | 99% | 96 s, 3 of 3 | | 98 s, 1 of 3 |
-| WCPO bigeye, 1 seed | 268 | 99% | see below | 1,334 s, settled | see below |
+| WCPO bigeye, 1 seed | 268 | 99% | 1,427 s, settled | 1,334 s, settled | 1,263 s, settled |
 
-The matrix of the sampler's own Hessian and ours are equal within 3e-7 on Opakapaka. Its calculation took 5 s for IO yellowfin. So opal gives its matrix, as a dense one, and the sampler makes none. That sparse settled less often on IO yellowfin is likely chance: the two forms scale alike.
+The matrix of the sampler's own Hessian and ours are equal within 3e-7 on Opakapaka. Its calculation took 5 s for IO yellowfin and 33 s for WCPO bigeye. The rest of the differences on WCPO bigeye is the machine: a gradient alone took 55, 57 and 53 ms in the three runs, and a step of the sampler 60, 57 and 52 ms, so the scaling itself costs nothing in any form. So opal gives its matrix, as a dense one, and the sampler makes none. That sparse settled less often on IO yellowfin is likely chance: the two forms scale alike.
 
 **The merge of `profile-plot-components` (52015e51)**, head 4e4ec2a5. Two tests have another set-up, no code was changed for them: `opal_setup()` now refuses a random B0 without a prior, so the check of `opal_osa()` is tested on inputs without it; and the comparison with 0.2.0 gives that engine the full bias adjustment which #361 gives random deviations.

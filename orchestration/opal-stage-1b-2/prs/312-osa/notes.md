@@ -54,3 +54,5 @@ Same columns as its tables where the content is the same, with one exception: `y
   * Tests for the scale of the logits, the versions, a changed bit and a wrong name. 5 deliberate mistakes; the scale went unnoticed by the first test, because a small model has no call for one bin alone, and has a test of its own now.
   * A run killed after 6 files, one of them then cut, went on to identical numbers.
   * The help says that two sessions in one folder should take different `types` or `years`, the message where the folder is.
+
+See `../312-old-data-inventory/inventory.md` for what still reads the data list or report of 0.2.0.

@@ -17,7 +17,7 @@ Head 23cc4399, base f75f24de, 2027-01-02.
 
 ## Small
 
-2. **A Student prior with a weight below 1.** The integral runs over 10 widths on each side, too short for its tails: with weight 0.5 the highest density is 0.205 instead of 0.184 (12% too high). With a weight of 0.25 or less the tails have no finite integral, so there is no density to draw and the height of the line follows from the range chosen. Integrate `dt()` to infinity, and leave such a prior out with a message. Normal, lognormal and beta priors with weights are right to 5e-6.
+2. **A Student prior with a weight below 1.** The integral runs over 10 widths on each side, too short for its tails: with weight 0.5 the highest density is 0.205 instead of 0.184 (12% too high). With a weight of 0.25 or less the tails have no finite integral, so there is no density to draw and the height of the line follows from the range chosen. Integrate `dt()` to infinity, and leave such a prior out with a message. Normal, lognormal and beta priors with weights are right to 1e-5.
 3. **Tests without a step shorter than a year and without the unit in the label.** Both mistakes below pass unnoticed. A model with `dt = 0.25` and `growth_k` estimated would catch the first.
 4. A weighted or combined prior that is more than about 1,000 of its SDs away from the draws is missed by the grid (`normal(5, 0.001)`, weight 0.25, draws at 40: 86 times too high). Only a model in gross conflict with its prior gets there; no change needed if the integral of point 2 is taken from the prior's own centre.
 

@@ -1,6 +1,6 @@
 # Tables and plots of the stock on the new engine (part of #311)
 
-Comes after the pull request on the fit to the data, whose tables and plots lead: look at the fit first.
+Contains the pull requests before it: the fit to the data (#311, part 1) and the residuals (#312). Merge those first. Look at the fit first too: its tables and plots lead.
 
 ## What this changes
 
@@ -27,7 +27,7 @@ Go under `# opal 0.2.9002 (development version)`:
 
 > - `get_ssb()`, `get_numbers()`, `get_catch()`, `get_f()`, `get_recruitment()` and `get_selectivity()` give the stock and its fisheries as long tables, by step or year, for a fit of the new engine or for each MCMC draw (#311).
 > - **Breaking:** the functions of the 0.2.0 engine that were called `get_recruitment()` and `get_selectivity()` are no longer exported. The names belong to the new tables (#311).
-> - All plots of a fitted model but those of residuals and of priors work on the new engine. `plot_biomass_spawning()` and `plot_recruitment()` show 95% intervals (#311).
+> - All plots of a fitted model but `plot_prior_posterior()` work on the new engine. `plot_biomass_spawning()` and `plot_recruitment()` show 95% intervals (#311).
 
 ## Numerical impact
 

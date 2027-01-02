@@ -1,5 +1,7 @@
 # Complete parameter table and a one-page report of a fit (#398)
 
+Contains the pull requests before it, last the trend in the recruitment deviations (#311). Merge those first.
+
 ## What this changes
 
 `opal_fit_summary(fit)` puts on one page what to read first after a fit. 'Opakapaka on the new engine:

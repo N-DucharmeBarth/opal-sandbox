@@ -1,5 +1,7 @@
 # Plot of the trend in the recruitment deviations (part of #311)
 
+Contains the pull requests before it, last the tables and plots of the stock (#311, part 2). Merge those first.
+
 ## What this changes
 
 ```r

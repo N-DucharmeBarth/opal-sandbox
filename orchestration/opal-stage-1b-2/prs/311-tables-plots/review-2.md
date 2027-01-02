@@ -43,3 +43,16 @@ data sets simulated from the fitted model (`simulate()`, at the parameters that 
 `var_adjust` by the multiplier multiplies `n` by it.
 
 Nit: 7 samples give 2.86 without a remark in the table. The help says how imprecise few samples are; a column with the 95% interval would say it where it is read.
+
+# Look at the fixes of Gemini's review (4940bccb)
+
+**Right. Nothing to fix.** Run on 14fd1406, which contains this head.
+* `get_selectivity()`: a survey whose index is out of use has its curve (1 at every age, as the model says). A fleet without catch and samples has the same 15 values, at length and at age, as
+  in the model where it has both. The 0 in a partition without a row is read, not tried.
+* Spawning step: annual models and the year totals agree with before; the case of recruits that settle later is read, with its test, not tried.
+* `get_f()`: a fleet without any catch is left out, as the help says.
+* Plots looked at: "Spawning output / B0" with its band, the largest harvest rate in the strip.
+* The two test files pass (241 checks).
+
+For information: `plot_biomass_spawning()` of a fit without stored standard errors now calculates them at every call: 0.8 s for Opakapaka, 5.4 s for `io_yft` (310 estimates). The message says so once in a session and how to
+keep them.

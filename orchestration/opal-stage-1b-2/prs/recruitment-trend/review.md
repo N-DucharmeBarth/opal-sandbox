@@ -73,3 +73,21 @@ not informed drawn like the others. Noticed: B0 from the first step.
 * The test file passes (67 checks) and has a test for each of the three errors that it missed. I read these tests and did not put the errors in again.
 
 Not checked: that the dark line of draws is right for a real chain.
+
+# Look at the fixes of Gemini's review (094bc2ba)
+
+**Right. Nothing to fix.** Run on 14fd1406, which contains this head.
+* **Shared deviations that no data reach:** five steps, index in the first two, the last two deviations shared. Their standard error is the one that the code calculates for no data, to four digits, and they are not counted as informed:
+
+| Preset, `lambda` | Single deviation: standard error, without data | Shared one: standard error, without data |
+|---|---|---|
+| default, 1 | 0.6000, 0.6000 | 0.6000, 0.6000 |
+| default, 0.5 | 0.8485, 0.8485 | 0.8485, 0.8485 |
+| legacy, 1 | 0.6000, 0.6000 | 0.4243, 0.4243 |
+| legacy, 0.5 | 0.8485, 0.8485 | 0.6000, 0.6000 |
+
+* **Line with all deviations 0,** one of them fixed at 1.5: 1, 1, 0.9601, 0.9094, 0.8777, 0.8573, the same as a recursion by hand with the bias adjustment of the model.
+* **Autocorrelation** of the residuals on Opakapaka: 0.1982 by my own calculation and in the table. The averages in the help (-0.06, 0.10, 0.26, 0.42) come out again in 4,000 series each.
+* A list of a long model, a short one and one without deviations: each panel with its own years, and words where there is nothing to draw. The test file passes (107 checks).
+
+Not tried: a grid with a failed scenario, deviations for each year, real chains.

@@ -24,3 +24,4 @@ Decided by the project lead, 2027-01-02: a short article for the website, this t
 **Then:** the rendered article as HTML in this folder for the project lead, my reading, Fable's review (is it useful, does it read well, is anything false), fixes, the project lead.
 
 **Added by the project lead, 2027-01-02: an opal model on the full 100 years of data that SS3 had (1949 to 2048), to test whether the years of data explain the 4 points of the fit that are not separated.** Compared over 1949 to 2023; with and without the almost exact indices, with today's timing and with that of the middle of the year.
+Also with the index SE of SS3 itself, 0.0001 (project lead, 2027-01-02): 1.093, 1.073 and 1.034 at SD 0.1, 0.02 and 0.005 had not levelled off. In steps, each from the one before.

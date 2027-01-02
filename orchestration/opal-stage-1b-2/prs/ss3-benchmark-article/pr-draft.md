@@ -1,0 +1,39 @@
+# Article: opal benchmarked against SS3, v0.2.9003
+
+## What this changes
+
+A short article for the website, under "Case studies": does opal give the same answer as Stock Synthesis? It compares the two on the simulated 'opakapaka stock, and keeps two questions apart.
+
+* **The calculation.** With the numbers of Stock Synthesis put in, the new engine's spawning biomass is 2.7% above it on average, 6.0% at most. The time of the catch and the sizes of the fish within the year explain all of it: a test model with both in the middle of the year is within 0.1%. That is what stage 6 of the design plans.
+* **The fit.** opal's estimate is 14% above that of Stock Synthesis. About 4 points are the calculation, 6 the standard error assumed for the indices, and 4 are not separated.
+
+What opal does is calculated when the article is rendered (25 seconds). The numbers of the Stock Synthesis run, the test model and the fits with changed timing are in `inst/extdata/opaka_ss3_benchmark.rds` (6 KB), made by `dev/ss3-benchmark/make-results.R` in one minute. The script reads the model from the article, so there is one copy of it. Its fits with changed timing alter the loaded engine for that session; nothing under `R/` changes.
+
+**The version in the title.** The article stops when opal gives other numbers than those stored, so an outdated title cannot be published unnoticed. It does not ask for the version number itself: this branch is still 0.2.9002.
+
+It needs the corrected Opakapaka example (#433), and one sentence in `dev/vignettes/opakapaka.qmd` points to it.
+
+## NEWS
+
+> * New article: opal benchmarked against SS3.
+
+## Checked
+
+* Rendered with the package installed; figures looked at, also in a narrow window. The index in `_pkgdown.yml` names every article; `pkgdown::check_pkgdown()` could not run here (the R package quarto is missing), so CI is its first run.
+* The test files that read articles or stored files pass (7 files, 871 checks, 0 failures, 8 skipped). The whole suite and `R CMD check` were not run.
+
+## Numerical impact
+
+- [x] No change to model output
+- [ ] Changes model output (described above)
+
+## Checklist
+
+- [ ] `devtools::check()` passes locally (not run)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
+- [x] Backward compatibility considered, and any breaking change documented (none)
+- [x] Roxygen documentation regenerated if signatures changed (none changed)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2KTmyX1Y4STRsU4tFS

@@ -17,6 +17,8 @@ The timing A/B on pull requests compares the peak memory (RSS) of BASE and HEAD.
 | peak up by 25 MiB is caught | 60% | 67% |
 | peak up by 35 MiB is caught | 79% | 94% |
 
+The 1.3% is the average over revisions. The five amounts give `dev` ad188e19 low levels (median 203 MiB, 213 over all amounts), and against that BASE equivalent code fails in 5%; #361 did.
+
 So a rise of the peak below about 15% can still pass, and about one comparison in 75 of equivalent code can still fail; `io_yft_fn` and `io_yft_gr` then fail together. Allocation and the sizes of the tape are gated as before and do not depend on this. The numbers are for these two cases; the other cases of a pull request moved by 3% or less between the five amounts, except `io_yft_walk_gr` (8%).
 
 ## Checked
@@ -27,6 +29,7 @@ So a rise of the peak below about 15% can still pass, and about one comparison i
 | --- | --- | --- | --- |
 | the two revisions that failed in #442 | 3 and one of all smoke cases | pass | 0.98 to 1.02 |
 | dev and #442 with dev merged in | 3 | pass | 1.01 to 1.04 |
+| dev and #361 (127db977), equal memory | 1 | `fn` passes, **`gr` fails** | 1.09 and 1.10 |
 | 25 MB more in R's heap | 3 | fail | 1.33 to 1.39 |
 | 25 MB more in native memory (a tape) | 3 | fail | 1.19 to 1.24 |
 

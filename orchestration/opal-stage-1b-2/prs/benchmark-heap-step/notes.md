@@ -137,3 +137,29 @@ The A/B runs, peak RSS in MiB for 0, 0.25, 0.5, 1, 2 MB held:
   io_yft_walk_gr ratio 1.041 pass TRUE NA NA TRUE
   opaka_random_walk_gr ratio 1.006 pass TRUE NA NA TRUE
 ```
+
+## 452 (#361, 127db977) against `dev` ad188e19: the same step, and a failure of this gate too
+
+Hosted run 53220053664, `io_yft_gr`. CI of 452 had 228.8 against 207.4 MiB, the two levels of 442.
+
+* In use after the build: 249.9 MB for both (hosted), 223.2 against 223.1 (local). Highest heap with a collection every 100,000 allocations: 76.4 against 76.5 MB above what was in use.
+* Peak RSS over 32 amounts (0 to 1.94 MB): median 214.6 against 213.3 MiB, range 191 to 238 against 193 to 238; difference 1.2, 95% -3.6 to 9.0.
+* **The gate of this branch fails the pair:** 223.8 against 202.8 MiB on `gr` (+10.4%). HEAD at the five amounts: 224, 208, 237, 227, 199; BASE: 224, 204, 200, 202, 203.
+* Cause: five amounts are few, and a level belongs to revision and amount, so a `dev` with low levels at these five meets every pull request until `dev` changes. Resampled from 192 measurements against this BASE: 4.9% (average 1.5%).
+* **Improvement, proposed, not made:** when a case is over the limit on peak RSS after its rounds, measure ten more amounts for both revisions and judge the median of all fifteen. Equivalent code: 0.03% against this BASE, 0.01% on average. Caught: 57% at 25 MiB, 81% at 30, 93% at 35 (five rounds alone: 66, 83, 93%). Only a failing case takes longer: about 4 minutes.
+* Not measured: `tmp-361-next` is not in the fork, and 127db977 with a32a3eb2 conflicts in `R/opal-legacy.R`, `dev/CONFIG-SPEC.md` and `dev/ENGINE-SPEC.md`.
+* Two jobs of the run (the gate as it is in `dev`) stopped for a reason of the workflow: no packages in the other folder.
+
+```
+BASE 32 median 213.3 mean 213.6 min 193 max 238 [224, 195, 214, 233, 202, 232, 209, 215, 201, 222, 217, 221, 209, 203, 218, 213, 202, 218, 207, 227, 231, 193, 200, 202, 212, 209, 235, 201, 214, 238, 215, 204]
+HEAD 32 median 214.6 mean 215.9 min 191 max 238 [216, 191, 198, 206, 207, 213, 194, 215, 237, 216, 214, 216, 212, 205, 218, 213, 227, 211, 221, 238, 226, 202, 201, 210, 214, 212, 235, 238, 223, 238, 222, 218]
+difference of medians 1.2, 95% -3.6 to 9.0
+192 pool median 212.6
+five, any base 0.0148
+five, this base: limit 223.1 0.04878
+more amounts on failure 5 equiv 0.0006 this base 0.0034 caught {15: 0.1, 20: 0.3, 25: 0.58, 30: 0.8, 35: 0.92, 40: 0.97}
+more amounts on failure 10 equiv 0.0001 this base 0.0003 caught {15: 0.07, 20: 0.26, 25: 0.57, 30: 0.81, 35: 0.93, 40: 0.97}
+more amounts on failure 15 equiv 0.0000 this base 0.0000 caught {15: 0.05, 20: 0.24, 25: 0.58, 30: 0.82, 35: 0.93, 40: 0.97}
+five now {15: 0.25, 20: 0.45, 25: 0.66, 30: 0.83, 35: 0.93, 40: 0.97}
+15 always 0.000175 {15: 0.12, 20: 0.4, 25: 0.76, 30: 0.95, 35: 0.99, 40: 1.0}
+```

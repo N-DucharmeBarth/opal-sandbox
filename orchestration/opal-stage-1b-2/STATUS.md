@@ -604,3 +604,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 07:40 UTC: opened by the user: 459 (#311 part 1, ff6ea38e), 460 (residuals, 32078bb4). Merge only after 452 to 454. User back at 15:30 UTC.
 * 2027-01-02 08:00 UTC: **452 merged by the user** (dev 866a08ae, fork's dev the same; #361, #373 closed). #444 can go on. User asleep until 15:30 UTC.
 * 2027-01-02 08:10 UTC: SS3 article `tmp-ss3-benchmark-article` 8fc0dd78 written and read by me; Fable's review asked. New question for the user: opal multiplies mean maturity by mean weight at age, SS3 averages the product over lengths (numbers asked of the worker).
+* 2027-01-02 08:20 UTC: Fable's review of the SS3 article: all numbers recompute; split of the 14% depends on the order, bias adjustment of the fit, code that runs alone; all taken, with the worker.

@@ -591,3 +591,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 06:30 UTC: **#433 ready for review**: `433-opakapaka-example` 508fadec (57,463 checks, 0 failures; B0 4,548, 2023/B0 0.714, residual SD 0.22 and 0.11). **The gap to SS3 is explained** (study/gap): calculation right, the rest estimation; #417's rule fits better by 86 to 110 units and lands at 1.01 of the truth.
 * 2027-01-02 06:38 UTC: #433 reviewed: nothing blocking, two sentences in articles and nits; study sound (the better fit of #417 is on data that SS3 made with that rule).
 * 2027-01-02 06:42 UTC: **residuals final**: `312-osa` f07dfe6e (chain + #311 part 1; whole suite, one test's example changed), key `osa`; opens with `fit` when 454 is merged.
+* 2027-01-02 06:50 UTC: #433 after the review: 59134179; takes dev in after 454.

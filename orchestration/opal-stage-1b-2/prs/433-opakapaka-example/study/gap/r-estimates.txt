@@ -2,7 +2,7 @@ report: SSB from its numbers 3.393731e-06
 fleet 1 selectivity at age, largest difference to Asel2 8.7e-07 mean selected weight, relative 7.8e-06 
 fleet 2 selectivity at age, largest difference to Asel2 0.00076 mean selected weight, relative 7.7e-06 
 SS3: continuous, mid-year sizes, 1 cm, selected weight         mean 1.0000  1968 1.000 1990 1.000 2008 1.000 2023 1.000  range 1.000-1.000
-  largest relative difference of numbers at age 0.00022 of catch at age 1+ 2e-04 
+  largest relative difference of numbers at age 0.00022 of catch at ages 2 and older 2e-04 
   the same with 50 pulses                                      mean 0.9983  1968 0.999 1990 0.996 2008 0.998 2023 0.999  range 0.996-1.000
 -- opal's set-up, then one change at a time
 opal today: start, start sizes, 5 cm, average                  mean 1.0215  1968 1.013 1990 1.049 2008 1.028 2023 1.015  range 1.000-1.050

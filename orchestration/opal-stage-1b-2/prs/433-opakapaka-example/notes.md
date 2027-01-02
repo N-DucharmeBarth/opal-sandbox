@@ -1,6 +1,6 @@
 # Notes: 433-opakapaka-example
 
-Branch `433-opakapaka-example` in the fork, on `dev` a6ab1d57. Head 508fadec, ready to read.
+Branch `433-opakapaka-example` in the fork, on `dev` a6ab1d57. Reviewed at 508fadec (`review.md` on `claude/opal-360-review`); head after the review: 59134179.
 
 ## Step 1: the fixed copy, 456e838e
 
@@ -21,7 +21,7 @@ Branch `433-opakapaka-example` in the fork, on `dev` a6ab1d57. Head 508fadec, re
 
 * **Indices:** SD 0.2 and 0.15, seed 1949, drawn once; the first draw is kept, and the fit passes its check. B0 4,548, 2023 / B0 0.714, residual SD 0.219 and 0.114 (chi-square within the 99% range).
 * **Where the SD is given:** in `log_cpue_tau`, not in the `se` of the data. The example set its assumption there before, so one line changes; and a user who estimates it gets about 0.2, where with an SE of 0.2 in the data the extra SD would go to 0. The help of `opaka_data` says so at `se`, which stays 0.0001.
-* **Two minima** as before: 1,930.61 from the default start and five jitters, 1,930.11 from two. With selectivity in phase 2 all eight end at the worse one. The sentences of both articles hold.
+* **Two minima** as before: 1,930.61 from the default start and five jitters, 1,930.11 from two. With selectivity in phase 2 all eight end at the worse one. The sentences of both articles on the minima hold.
 * **Changed expected value:** SDNR of the stored fit in `test-spec-349-osa-include.R`.
 * `init_from()` on the stored fit (`test-opal-legacy.R`) reads the example's inputs.
 * `opakapaka-double-richards.qmd` fails on `dev` a6ab1d57 in the same place (bounds); not repaired here.
@@ -30,3 +30,9 @@ Branch `433-opakapaka-example` in the fork, on `dev` a6ab1d57. Head 508fadec, re
 ## Study of the gap to SS3
 
 `study/gap/README.md`.
+
+## After the review
+
+* S1 and S2 taken, and all nits: SS3's own ramp in the diagnostic only, because the models fitted in that article use the example's; the two sentences on the ramps; the golden model's inputs in CONFIG-SPEC, CONTRIBUTING and the Copilot instructions; the fit review speaks of the bundled fit only; line ends of `test-golden-opaka.R` as before.
+* I had said that the sentences of the five articles hold. One did not: the reviewer found it in `assessment-tools`.
+* Three articles rendered again. The test files that read these documents, the golden test and the example's: 48 files, 32480 expectations, failed 0, skipped 26, warnings 8.

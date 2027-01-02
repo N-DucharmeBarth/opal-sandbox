@@ -48,3 +48,9 @@ Same columns as its tables where the content is the same, with one exception: `y
   * A test that the draw is the last step of the chain and not one of the warm-up. 4 deliberate mistakes, all noticed.
   * Left for when #361 is in: `standard` in `random_effects` divides by `sigma_r`, and each copy of a shared deviation is listed. It should use `deviation_terms`.
   * `test-osa-v7.R` 147 checks, `test-osa-checkpoints.R` 31 and the gate's tests pass on the merged head; the whole suite waits for Gemini's points.
+* The review of the checkpoints, on `tmp-312-checkpoints` (30bdc717):
+  * The key of a file has the checksum of the code of all functions that the residuals reach, beside the engine's signature. The number that had to be raised by hand is gone. The code also has the clock and the messages, so a change of these also leaves old files unused: once too often rather than a number of another calculation.
+  * A file keeps its content as bytes with their hash, and the hash of its piece. One that does not fit is named in a message (`osa_checkpoint_damaged`), calculated again and replaced.
+  * Tests for the scale of the logits, the versions, a changed bit and a wrong name. 5 deliberate mistakes; the scale went unnoticed by the first test, because a small model has no call for one bin alone, and has a test of its own now.
+  * A run killed after 6 files, one of them then cut, went on to identical numbers.
+  * The help says that two sessions in one folder should take different `types` or `years`, the message where the folder is.

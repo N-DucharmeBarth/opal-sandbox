@@ -12,6 +12,7 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 
 * #311 part 1 and #312: started by you on 2027-01-01.
 * #311 part 2 with the recruitment trend: `prs/recruitment-trend/gemini-review-prompt.md`, frozen at 9c628ef0.
+* #312, MSY: `prs/312-msy/gemini-review-prompt.md`, frozen at 9df11db6.
 
 ## 3. Decisions
 

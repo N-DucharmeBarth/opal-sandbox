@@ -554,3 +554,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 02:30 UTC: #312's inventory of reads of 0.2.0's data done; the rest goes to #309 (OPEN-ITEMS). On dev the message on an estimated sigma_r never comes for new objects; 452 repairs it.
 * 2027-01-02 02:34 UTC: MSY reviewed: numbers right; two messages to add (incomplete last year, weights by hand); with the worker; Gemini after that.
 * 2027-01-02 02:38 UTC: #398: fixes confirmed by the reviewer; two more (estimate on its bound in an unchecked fit; say when a bound takes away all standard errors), with the worker. Chunks of opakapaka.qmd and bet.qmd run.
+* 2027-01-02 02:41 UTC: MSY: review taken, `tmp-312-msy` 9df11db6 frozen for Gemini; prompt written.

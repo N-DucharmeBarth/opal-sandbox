@@ -43,3 +43,6 @@ Whole suite on this head: 233 files, 58,121 checks, 0 failures, 1 error in `test
 passes against one. `R CMD check` without tests and vignettes: no error or warning, the 2 older notes. `io-yft-new-interface` rendered on
 8d09b1ea, one commit before. The suite on that commit found an error of the table for a model without a fixed effect, fixed in 30ad1c9d with
 a test. `dev/vignettes/opakapaka.qmd` and `bet.qmd`, changed from `get_par_table()` to `opal_estimates()`, were not rendered.
+
+**After that:** two lines under the heading of the fit to the data and a paragraph in the help say what a value above or below 1 means, and that
+`opal_osa()` is the test. Text only, so the tests of the report and the gate were run again and not the whole suite.

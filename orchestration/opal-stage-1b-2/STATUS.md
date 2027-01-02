@@ -597,3 +597,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 07:17 UTC: 453's test fixed (2e7a778b: the state is made, not hoped for; read by me) and merged up: 454 553fce1a, `311-data-fit` ff6ea38e, `312-osa` 32078bb4 (one test file differs from the tested heads). CI of 453 and 454 starts anew.
 * 2027-01-02 07:20 UTC: reviewer: #311 part 2, trend and #398 right, nothing to fix. They wait for the residuals' head to be merged in and one whole suite.
 * 2027-01-02 07:23 UTC: #433 on the chain: `tmp-433-on-chain` 622a6870 (59,518 checks; one line of a test of #311 repaired); opens when the residuals are in dev.
+* 2027-01-02: the user asks about documenting the gap to SS3: no published article has it; a short one proposed, asked.

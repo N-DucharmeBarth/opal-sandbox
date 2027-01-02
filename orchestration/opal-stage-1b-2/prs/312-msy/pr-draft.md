@@ -34,7 +34,8 @@ No fit changes, and `opal_msy()` of the 0.2.0 engine gives the same numbers. MSY
 * **A long run of the engine** (400 years) at fixed rates settles at the same yield, biomass and numbers within 1e-7: annual, half-year, Opakapaka, partitions, selectivity and natural mortality that change over time. With two sexes it was run at the MSY rates.
 * **Against 0.2.0:** where its rules hold 1e-10; IO yellowfin 167,008.7682 per quarter in both, for the fleets that fish in every quarter. Fleets that do not are taken only in the quarters in which they fish, which changes MSY there by 1.3%.
 * Opakapaka 0.2 s, IO yellowfin 1 s, with a period of five years.
-* 10 deliberate mistakes, 3 unnoticed at first, each with a test now. CHECKS
+* 10 deliberate mistakes, 3 unnoticed at first, each with a test now.
+* Whole suite at 131116ed: 232 files, 57,848 checks, no failure; one error in `test-mcmc-processes-v7.R`, which needs the installed package and comes on every branch when the tests run from source. `R CMD check` without tests, vignettes and manual: 2 NOTEs that were there before.
 
 ## What could go wrong
 
@@ -45,7 +46,7 @@ No vignette changes.
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally (`R CMD check` without tests, vignettes and manual, the tests run apart: no error or warning, 2 notes that this branch does not cause)
+- [x] `devtools::check()` passes locally (`R CMD check` without tests, vignettes and manual, the tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed

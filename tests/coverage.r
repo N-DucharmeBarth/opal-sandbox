@@ -7,9 +7,9 @@
 proj_dir = this.path::this.proj()
 setwd(proj_dir)
 source_files = list.files("shared", pattern = "\\.[Rr]$", recursive = TRUE, full.names = TRUE)
-# shared/setup/ holds install scripts (run with Rscript, not sourced), not
-# functions the tests can cover
-source_files = source_files[!startsWith(source_files, "shared/setup/")]
+# shared/setup/ (install) and shared/benchmark/ (SS3 against opal) hold scripts
+# that are run with Rscript, not functions the tests can cover
+source_files = source_files[!grepl("^shared/(setup|benchmark)/", source_files)]
 
 # covr sources the shared files into an environment, instruments them, then
 # sources the "test files" there. Several test files skip() at top level,

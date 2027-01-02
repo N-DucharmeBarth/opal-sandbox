@@ -54,3 +54,6 @@ Branch `likelihood-per-fleet` (fork: `tmp-likelihood-per-fleet`), on `usability-
   fleet_1 of Opakapaka (75 samples, at the estimates of the multinomial) the negative log-likelihood is 16 units below that of the multinomial, and still 2 below at theta = 8e8: fish in bins with almost no
   expected share cost less. So the text speaks of the variance only, and calls an optimum further up possible. `opal_profile()` refuses values above the bound, so the bound comes first. All three calls were
   run as the message gives them, on samples equal to their expectation, where theta goes to its bound.
+* **Checks of 3fbe208f:** whole suite 245 files, 59,851 checks, 1 failure, 42 skipped; `R CMD check` without vignettes and tests: 0 errors, 0 warnings, 2 known notes. The failure is
+  `test-osa-v7.R:547` (#312), "the time of a residual is measured": the difference of two measured times (2.3 s and 0.7 s when idle) was not above 0, with `R CMD check` running beside the suite. The
+  file passes alone. Two tries with other load did not give the failure again, so the stall itself was not seen. It can happen on GitHub too, rarely.

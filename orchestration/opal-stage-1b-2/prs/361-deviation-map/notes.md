@@ -206,3 +206,5 @@ With #442:
   and by year, and with initial deviations (tried, no test).
 
 Whole suite, `NOT_CRAN=true`, at 41211c3b: 232 files, 57,649 checks (sum of `nb`), no failure, 42 skipped.
+Extended tests there, 15 files: no failure. Bundled models there: to the last bit as at a32a3eb2 (#442), except io_yft with the
+default preset (the constant -11.427 of #361). `R CMD check` and the benchmarks were not run on it.

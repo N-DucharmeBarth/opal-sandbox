@@ -177,3 +177,9 @@ different times of a model and panel, not its rows.
 
 **Checked:** B1, B2, B3, S1, S2 and S5 read and covered by tests; S4 looked at (open points and key); `io_yft` on both engines: 176 observations once in a plot of both, sums and mean sizes equal, times equal. The three
 test files pass (489 checks). Not checked: the whole suite; I did not put errors into the code this time.
+
+**3808eb72 (in 4524c3ea): S3 and the nit are fixed.** My case in all its forms: both models by month, both by season, and one of each in either order; the first or the last observation of a step missing; all pairs of engines:
+32 plots, each observation once. Two observations at one time have the mark of the expected value.
+
+Nit, rare, no need to hold anything: where one model has months and the other seasons, values decide. With one value revised in the second model it is drawn beside the old one (9 points for 8), and of two equal values in a step one
+can be missing (7 for 8). With as many observations in the step in both models, all could count as the same: that cures the first. With months or seasons in both models neither happens.

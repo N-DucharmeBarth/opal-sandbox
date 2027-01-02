@@ -539,3 +539,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 00:30 UTC: #390 with dev: 20e31f0e (`390-selectivity-messages` the same), whole suite queued; the draft closes #390: its text has nothing beyond what is done.
 * 2027-01-02 00:34 UTC: #398 reviewed: rows right, nothing blocking, five should-fix; rulings in `prs/398-fit-report/triage.md` (fit by data source on the page, selectivity only when asked). Trend, part 2 and Francis multipliers confirmed by the reviewer.
 * 2027-01-02 00:36 UTC: `tmp-usability-next` 455f21a5 (453 on dev + 442 + 452; 58,178 checks, one test of #373 repaired: it asks for newton_steps = 5 on both engines, tolerances unchanged). Next in the chain: `tmp-plots-next` (454), then the likelihood per fleet.
+* 2027-01-02 00:38 UTC: `plot_prior_posterior()` final: `tmp-312-prior-posterior` 23cc4399 (57,737 checks, 0 failures), in review.

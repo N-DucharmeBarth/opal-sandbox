@@ -24,7 +24,7 @@ No fit changes. `max_gradient` in the tables of `opal_compare()` and `opal_multi
 
 ## How it was checked
 
-`test-gradient-and-weights.R` (33 checks): the recruitment term by hand, the sum against the tape's joint objective, both engines alike. Two tests that stated the refusal, and two on the names of columns, now state the new behaviour. 2 deliberate mistakes, both noticed. CHECKS
+`test-gradient-and-weights.R` (33 checks): the recruitment term by hand, the sum against the tape's joint objective, both engines alike. Two tests that stated the refusal, and two on the names of columns, now state the new behaviour. 2 deliberate mistakes, both noticed. Whole suite at 25e26dbf, with `dev` 250cbafb merged in: 225 files, 56,565 checks, no failure; one error in `test-mcmc-processes-v7.R`, which needs the installed package and comes on every branch when the tests run from source. `R CMD check` without tests, vignettes and manual: 2 NOTEs that were there before.
 
 ## What could go wrong
 
@@ -35,7 +35,7 @@ No vignette changes.
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally (`R CMD check` without tests, vignettes and manual, the tests run apart: no error or warning, 2 notes that this branch does not cause)
+- [x] `devtools::check()` passes locally (`R CMD check` without tests, vignettes and manual, the tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (four tests stated the old behaviour and now state the new one, with the reason above)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed

@@ -103,3 +103,14 @@ tests: 0 errors, 0 warnings, 2 known notes.
 * **Test changed:** `test-bias-adjustment-v7-fits.R` (#373) compares the engines to 1e-8 and 1e-5. It now asks both for `newton_steps = 5`; by default refits of the new engine end anywhere
   below the limit of the gradient, and agree to about 1e-5. The tolerances are as they were.
 * **Checks:** whole suite of d8ffa8ea: 235 files, 58,178 checks, 4 failures, all in that test, which passes since. `R CMD check` of d8ffa8ea: 0 errors, 0 warnings, 2 known notes. Extended tests not run.
+
+## Pull 453 on GitHub's older R: `test-newton-last-steps-v7.R:42`
+
+* **Cause:** the test, not the code. Newton steps end once the gradient is below 1e-8: here at 1e-14, elsewhere anywhere below. The test then fitted again from there and expected no step.
+  The first iterations of `nlminb()` do not know the curvature (eigenvalues of the Hessian 2.8 to 259), and from a gradient of 1e-10 to 1e-8 they can end as high as 4e-7, which
+  `nlminb()` accepts as converged. So one step was taken, as it should be, and the print said so.
+* **Reproduced** by ending the steps at 3e-9 in random directions: the old test fails in 3 of 6 cases with the message from GitHub, the new one in none. Where the steps ended on that
+  machine is inferred, not seen.
+* **Now:** the second fit gets no iteration of `nlminb()` (`iter.max = 0`), so it stays at the same parameters, and the test checks that.
+* **The other tests of the last steps** rest on gradients of 0.03 or more against the limit of 0.001. With noise of about 1e-13 in the objective and gradient (8 seeds, and 3 each for the
+  usability and bias adjustment files) all pass. A default fit from near the optimum ends at most at 1.6e-4 (2,400 starts).

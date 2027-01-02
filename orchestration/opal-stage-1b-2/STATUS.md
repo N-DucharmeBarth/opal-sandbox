@@ -599,3 +599,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 07:23 UTC: #433 on the chain: `tmp-433-on-chain` 622a6870 (59,518 checks; one line of a test of #311 repaired); opens when the residuals are in dev.
 * 2027-01-02: the user asks about documenting the gap to SS3: no published article has it; a short one proposed, asked.
 * 2027-01-02: **DECISION (user): a short website article "opal benchmarked against SS3: v0.2.9003"**, naming the planned work for the rest of the gap, then a Fable review. Brief written; #433's worker writes it.
+* 2027-01-02 07:33 UTC: **456, 457, 458 all green**, Copilot no open issues; 452 green but coverage running; 453 to 455 running. Trial of all open ones together asked (`tmp-all-open`). Merge order planned: 452, 453, 454, 455, 457, 458, then 456 with dev in.

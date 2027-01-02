@@ -181,3 +181,28 @@ adds one test with 3 checks, and its file passes there. Extended tests, 15 files
 vignettes: 2 notes, as before. Bundled models: to the last bit as at 6ca2df7c, and as at dev except io_yft with the default preset
 (the constant -11.427). Benchmarks: A/B of `opaka_setup` and `io_yft_setup` against dev, 5 rounds, passes, peak memory 0.999 to 1.003
 times that of dev; against the committed baseline `opaka_setup` allocates 1.057 times as much (dev 1.033; limit 1.10).
+
+## Prepared for after #442: `tmp-361-next`
+
+`tmp-361-next` 41211c3b = 127db977 + `dev` 250cbafb (#451) + 360-min-age a32a3eb2 (#442). When #442 is in `dev`, the merge of
+`dev` into `361-bias-adjustment` has to give this tree.
+
+With `dev` 250cbafb:
+
+* CONFIG-SPEC: the rows `mcmc_deviation_*`, `mcmc_bias_adjustment` (#361) and `mcmc_draws_chosen`, `check_failed` (#451): all kept.
+* No conflict, but read: the new check judges spawning biomass and depletion of each draw, and may judge earlier draws again. It
+  takes the inputs of the draws, with the bias adjustment of each run, so nothing to change.
+
+With #442:
+
+* `R/opal-legacy.R`, what the 0.2.0 engine cannot do: both reasons kept (`deviations`, `min_age`).
+* CONFIG-SPEC: `setup_parameter_value` of #442, `setup_share_conflict` and `init_from_no_rows` of #361 (the other side had not changed
+  these), and the two new rows of #442. ENGINE-SPEC: both decisions of 2026-12-31 kept.
+* No conflict, but wrong together: the messages `init_from_cv_rule` and `init_from_reference_ages` (#442) say that the values of the
+  fit mean something else in `cfg`, also where `cfg` keeps fixed values of its own (`fixed = "keep"`, #361). They are now said only
+  where `cfg` estimates one of these values, takes it, or already has it (`.opal_init_gets()`) *(proposed)*. Tests in
+  `test-growth-cv-outside.R` and `test-min-age-imports.R`, which fail without it.
+* Ages from 0 and from one step give the same inputs, objective and bias adjustment of sampled deviations, with deviations by step
+  and by year, and with initial deviations (tried, no test).
+
+Whole suite, `NOT_CRAN=true`, at 41211c3b: 232 files, 57,649 checks (sum of `nb`), no failure, 42 skipped.

@@ -29,3 +29,10 @@ Branch `likelihood-per-fleet` (fork: `tmp-likelihood-per-fleet`), on `usability-
 
 **Checks of f964bfdf** (pushed as `tmp-likelihood-per-fleet` and `likelihood-per-fleet`): whole suite 225 files, 57,005 checks, 0 failures, 42 skipped; the library was the same as the head's code.
 `R CMD check` without vignettes and tests: 0 errors, 0 warnings, 2 known notes. Extended tests not run on it.
+
+## On top of the profile plots (`tmp-plots-next` 57dae767), head 4ab1481d on `tmp-likelihood-per-fleet`
+
+* **Conflict** only in the row `setup_share_conflict` of `dev/CONFIG-SPEC.md`: the cases of #361 and of this branch are both there.
+* **New test:** a profile by fleet of the mixed Opakapaka model has each fleet's term as `opal_data_weights()` gives it.
+* **Checks:** whole suite 237 files, 58,905 checks, 0 failures, 42 skipped; `R CMD check` without vignettes and tests: 0 errors, 0 warnings, 2 known notes. Extended tests not run.
+* `likelihood-per-fleet` is still at f964bfdf; move it when the pull request opens.

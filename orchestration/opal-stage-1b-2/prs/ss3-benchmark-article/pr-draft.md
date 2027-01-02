@@ -19,8 +19,8 @@ It needs the corrected Opakapaka example (#433), and one sentence in `dev/vignet
 
 ## Checked
 
-* Rendered with the package installed; figures looked at, also in a narrow window. `pkgdown::check_pkgdown()` passes.
-* The test files that read articles or stored files pass (7 files, 871 expectations, failed 0, skipped 8, warnings 0). The whole suite and `R CMD check` were not run.
+* Rendered with the package installed; figures looked at, also in a narrow window. The index in `_pkgdown.yml` names every article; `pkgdown::check_pkgdown()` could not run here (the R package quarto is missing), so CI is its first run.
+* The test files that read articles or stored files pass (7 files, 871 checks, 0 failures, 8 skipped). The whole suite and `R CMD check` were not run.
 
 ## Numerical impact
 

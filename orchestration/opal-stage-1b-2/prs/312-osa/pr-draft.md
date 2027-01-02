@@ -2,6 +2,8 @@
 
 ## What this changes
 
+Part of #312, and for #415.
+
 `opal_osa()`, `plot_osa_residuals()` and `plot_osa_sdnr()` work on fits of models set up with `engine = "event_walk"`. The calculations came with #300; this is the function for users, with its table, messages, expected time and help. Residuals of the 0.2.0 engine do not change, and no fit changes.
 
 * **Table.** A row for every index value and composition bin of the data, also those that the fit does not use, with the reason where there is no residual.
@@ -16,6 +18,19 @@
 * Observations are in order of time, the values of all indices together; 0.2.0 takes the rows as they stand. With random effects and several indices the residuals of an index differ for that reason (by up to 0.53 in a small model). With the rows in order of time the engines agree within 5e-6 (test).
 * `observed` and `predicted` of compositions are proportions, as in the likelihood; `fish` has the whole fish of the residual.
 * Rounding, weights and samples below one fish: as decided for #300.
+
+### NEWS entry
+
+Goes under `# opal 0.2.9002 (development version)`:
+
+> - `opal_osa()`, `plot_osa_residuals()` and `plot_osa_sdnr()` work on models set up with `engine = "event_walk"`. The table of residuals has a row for every observation in the data, with the reason where there is no residual. Models with random effects get fast residuals at one draw of the random effects; `method = "one_step"` gives the exact ones, which are the recommended last step because the fast ones can hide a slow change in an index. `types`, `fleets` and `years` calculate a part, and nothing is started that is expected to take longer than `max_hours` (#312, #415).
+
+## Numerical impact
+
+- [x] No change to model output
+- [ ] Changes model output (described above)
+
+No fit changes, and the residuals of the 0.2.0 engine do not change.
 
 ## How it was checked
 
@@ -50,6 +65,20 @@
 
 Mean size, `opal_msy()`, `plot_prior_posterior()` and the selectivity messages (#390): the rest of #312.
 
-## NEWS
+## What could go wrong
 
-* `opal_osa()`, `plot_osa_residuals()` and `plot_osa_sdnr()` work on models set up with `engine = "event_walk"`. The table of residuals has a row for every observation in the data, with the reason where there is no residual. Models with random effects get fast residuals at one draw of the random effects; `method = "one_step"` gives the exact ones, which are the recommended last step because the fast ones can hide a slow change in an index. `types`, `fleets` and `years` calculate a part, and nothing is started that is expected to take longer than `max_hours` (#312, #415).
+* The fast residuals, the default, can hide a slow change in an index. The message of every call and the help say so and give the call for the exact ones.
+* Another `seed` gives other fast residuals.
+
+No vignette changes.
+
+## Checklist
+
+- [ ] `devtools::check()` passes locally (`R CMD check` without tests, vignettes and manual, the tests run apart: no error or warning, 2 notes that this branch does not cause)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
+- [x] Backward compatibility considered, and any breaking change documented
+- [x] Roxygen documentation regenerated if signatures changed
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2GkGazF6ojDRRQzUqS

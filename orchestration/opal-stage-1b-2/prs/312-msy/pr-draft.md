@@ -1,5 +1,9 @@
 # `opal_msy()` on the new engine (#312)
 
+## What this changes
+
+Part of #312.
+
 `opal_msy()` works on models set up with `engine = "event_walk"`. One model year of the engine is repeated for ever, with harvest rates in place of the catch. So seasons, the times of fishing, spawning and settlement, and partitions are those of the model.
 
 * **A period decides** the mix of fleets, selectivity and biology (decided 2027-01-01): `period = c(2015, 2022)`, by default the last model year; `biology_period` if the biology should have its own. Harvest rates are averaged, each season over its own steps. A season without a step in the period is an error that names it. A fleet without catch in it has no part, and opal says so; it also says when selectivity or biology changes within the period.
@@ -11,6 +15,19 @@
 
 Based on part 2 of #311 (f75f24de).
 
+### NEWS entry
+
+Goes under `# opal 0.2.9002 (development version)`:
+
+> - `opal_msy()` works on models set up with `engine = "event_walk"`, also with seasons. `period` chooses the years over which the mix of fleets, selectivity and biology are averaged, by default the last one, and `f_multiplier` says how MSY compares with the harvest rates of that period. MSY is per year; that of the engine of opal 0.2.0 is per step, in a quarterly model about a fourth of it (#312).
+
+## Numerical impact
+
+- [x] No change to model output
+- [ ] Changes model output (described above)
+
+No fit changes, and `opal_msy()` of the 0.2.0 engine gives the same numbers. MSY of the new engine is per year and not per step, so in a quarterly model it is about four times the number of the old one.
+
 ## How it was checked
 
 * **By hand:** yield, biomass, recruitment and the MSY of a model with three ages; averages over a period.
@@ -19,6 +36,20 @@ Based on part 2 of #311 (f75f24de).
 * Opakapaka 0.2 s, IO yellowfin 1 s, with a period of five years.
 * 10 deliberate mistakes, 3 unnoticed at first, each with a test now. CHECKS
 
-## NEWS
+## What could go wrong
 
-* `opal_msy()` works on models set up with `engine = "event_walk"`, also with seasons. `period` chooses the years over which the mix of fleets, selectivity and biology are averaged, by default the last one, and `f_multiplier` says how MSY compares with the harvest rates of that period. MSY is per year; that of the engine of opal 0.2.0 is per step, in a quarterly model about a fourth of it (#312).
+* A script that multiplies MSY by the steps of a year has to stop doing so on the new engine. The result and the help name the unit.
+* The default period is the last model year alone. A year with unusual catches gives an unusual mix of fleets; give a longer `period` then.
+
+No vignette changes.
+
+## Checklist
+
+- [ ] `devtools::check()` passes locally (`R CMD check` without tests, vignettes and manual, the tests run apart: no error or warning, 2 notes that this branch does not cause)
+- [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
+- [x] Backward compatibility considered, and any breaking change documented
+- [x] Roxygen documentation regenerated if signatures changed
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01DnfY2GkGazF6ojDRRQzUqS

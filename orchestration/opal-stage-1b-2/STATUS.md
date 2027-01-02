@@ -592,3 +592,4 @@ Newest at the bottom. Choices of the user have the word DECISION.
 * 2027-01-02 06:38 UTC: #433 reviewed: nothing blocking, two sentences in articles and nits; study sound (the better fit of #417 is on data that SS3 made with that rule).
 * 2027-01-02 06:42 UTC: **residuals final**: `312-osa` f07dfe6e (chain + #311 part 1; whole suite, one test's example changed), key `osa`; opens with `fit` when 454 is merged.
 * 2027-01-02 06:50 UTC: #433 after the review: 59134179; takes dev in after 454.
+* 2027-01-02 07:02 UTC: **453 fails on oldrel** (test-newton-last-steps-v7.R:42: 1 step where the test expects 0; gradient 3.9e-07 before); a test that hopes for a state, with the usability worker. 454, #311 part 1 and the residuals stand on it and get the fix merged in.

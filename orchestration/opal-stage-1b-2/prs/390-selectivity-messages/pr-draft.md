@@ -8,7 +8,7 @@ No fit changes, except that models that stopped at setup for the last reason now
 
 ## How it was checked
 
-`test-selectivity-messages.R` (39 checks), 3 deliberate mistakes, all noticed. After the review the 20 test files on selectivity, slots, starts, names and imports passed again. Whole suite before it, at 3301e9dc: 222 files, 56,318 checks, no failure; one error in `test-mcmc-processes-v7.R`, which needs the installed package and comes on every branch when the tests run from source. `R CMD check` without tests, vignettes and manual: 2 NOTEs that were there before (`.renvignore`, `head()` and `tail()`).
+`test-selectivity-messages.R` (39 checks), 3 deliberate mistakes, all noticed. After the review the 22 test files on selectivity, slots, starts, names and imports passed again. Whole suite before it, at 3301e9dc: 222 files, 56,318 checks, no failure; one error in `test-mcmc-processes-v7.R`, which needs the installed package and comes on every branch when the tests run from source. `R CMD check` without tests, vignettes and manual: 2 NOTEs that were there before (`.renvignore`, `head()` and `tail()`).
 
 ## NEWS
 

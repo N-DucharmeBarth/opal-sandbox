@@ -52,3 +52,5 @@ objective in the same way. Deviations for each year (`deviations = "per_year"`) 
 
 **Final head: 094bc2ba, 2027-01-02.** Whole suite on 94828ae4, which differs in two expectations of `test-selectivity-units.R` only
 (`../311-tables-plots/notes-2.md`). `pr-draft.md` is in its final form.
+
+**Final head with the chain before it, and the checks on it:** see the end of `../398-fit-report/notes.md`.

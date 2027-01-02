@@ -91,3 +91,5 @@ The reviewer's optional point on part 1, done here (b50f3701) as the orchestrato
 by value and then by order. So a revised value is not drawn beside the old one, and of two equal values none is missing. Three of the new checks fail on the code
 before. `test-plots-data-fit.R` and the gate's tests pass on the branch of #398. Merged upwards: trend f9af784e, #398 d8dd4ae3.
 Not run again: the whole suite and `R CMD check`. They wait for the merges of the fix for older R (#453) and of the residuals (312-osa), which come before part 2.
+
+**Final head with the chain before it, and the checks on it:** see the end of `../398-fit-report/notes.md`.

@@ -70,3 +70,15 @@ and the known error in `test-mcmc-processes-v7.R`. 14fd1406 differs from it in t
 On 14fd1406: `test-mcmc-processes-v7.R` passes against an installed opal, and `R CMD check` without tests and vignettes gives no error or
 warning, the 2 older notes. Opakapaka and yellowfin fitted again for the two pages in `pr-draft.md`: only the unit of `B0` of Opakapaka is new.
 `dev/vignettes/opakapaka.qmd` and `bet.qmd` were still not rendered here; the reviewer ran their chunks without an error.
+
+## Final heads with the chain before them, 2027-01-02
+
+312-osa 32078bb4 (#452, #453 with its fix, #454, part 1, residuals of #312) merged in: part 2 **33efb72b**, trend **8b63daa0**, #398 **818bf5d9**.
+Conflicts in the gate's table and `test-spec-301-gate.R` only. On 818bf5d9, which contains all:
+
+* whole suite: 246 files, 60,084 checks, 0 failures; the known error in `test-mcmc-processes-v7.R`, which passes against an installed opal;
+  `test-osa-v7.R` passed in the suite, so its test that depends on the load of the machine did not fail;
+* `R CMD check` without tests and vignettes: no error or warning, the 2 older notes.
+
+The reviewer has nothing left to fix (reviews on `claude/opal-311-review`, acd95ff3). The three texts are in their final form. Not rendered here:
+`dev/vignettes/opakapaka.qmd` and `bet.qmd`. Open: the plots in the `new-engine` article, in whichever pull request is merged second.

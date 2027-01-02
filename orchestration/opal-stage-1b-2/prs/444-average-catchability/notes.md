@@ -92,6 +92,16 @@ In the merge the tests of both sides stand at one place of `test-catchability-un
 
 Whole suite: 227 files, 0 failures (56,777 checks from source; `test-mcmc-processes-v7.R` installed: 48, no failure). Extended: 5,395 checks, 0 failures, 9 skipped. `R CMD check`: the same 2 NOTEs. The four bundled models identical to d59695dd in objective, gradient, report, parameters, map and bounds. Of 13 mistakes at the merged places 12 were noticed; the tape of joint sampling with the configured instead of the full bias adjustment was not (penalised deviations beside other random effects). It has a test now, f5a7e038, in `test-bias-adjustment-v7.R`: this belongs to #361.
 
+## Verified on the chain (baf9b88e, base 32078bb4)
+
+* Whole suite with `NOT_CRAN=true`: 243 files, 59,837 checks, 0 failures, 45 skipped. From source `test-mcmc-processes-v7.R` stops with one error (16 checks, 3 skipped), as before; installed, its 48 checks pass and are the ones counted.
+* Extended tests: 12 files, 5,390 checks, 0 failures, 9 skipped (library of opal 0.2.1).
+* `R CMD check`: the same 2 NOTEs.
+* The four bundled models on both engines and under both presets, and Opakapaka Laplace centred and penalised uncentred (objective and gradient), are identical to 32078bb4 to the last bit.
+* Opakapaka table of the draft run again: B0 and standard errors as before to two decimals. Times and memory in the draft are now those of this head, one run each on an idle machine; the machine was slower than for the older numbers, which are not comparable. The simulations were not run again.
+* Time of the new test files with three processes side by side: `test-average-catchability.R` 78 s, `test-average-catchability-phases.R` 96 s; alone 54 s and 63 s. The second is 3 s over the limit of 60 s, on this slower machine; not split.
+* Mistakes made on purpose: 79 before the merge and 15 at the merged places, all noticed; not run again on this head.
+
 ## Verified after Gemini's points (b6490c87)
 
 * Whole suite with `NOT_CRAN=true`: 55,793 checks in 218 files, 0 failures, 44 skipped. From source `test-mcmc-processes-v7.R` stops with one error (16 checks, 3 skipped) because it needs the installed package; with this version installed its 48 checks pass, and these are the ones counted.

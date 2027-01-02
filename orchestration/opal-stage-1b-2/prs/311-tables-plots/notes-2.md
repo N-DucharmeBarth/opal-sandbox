@@ -44,3 +44,14 @@ warning, the 2 older notes. `io-yft-ss3-comparison` rendered before the merges.
   Each error was put in again and is noticed. Natural mortality has no estimated part yet, so the last test uses a made form that reads
   length.
 * The help of `get_catch()` says that a step without catch has no row.
+
+## Final heads of part 2 and the trend, 2027-01-02
+
+Part 2: `tmp-311-stock-tables` 48c05187 (on part 1, fd8fcae3). Trend: `tmp-311-recruitment-trend` 9c628ef0 (on part 2). The fixes on top of
+part 1 (`tmp-311-data-fit-fixes` eb6e8643) are not in them: part 1 waits for Gemini.
+
+One whole suite for both, on bdc78d91: 231 files, 57,783 checks, 0 failures, 1 error in `test-mcmc-processes-v7.R`, which needs an installed
+opal and passes against one. The head has two commits more: a test of the line without deviations for draws, and the bug that it found
+(draws of a model with a deviation fixed at another value than 0 stopped with an error). They touch the trend's file and its test only. The
+tests of the trend, the stock tables and plots pass on the head, installed (242 checks). `R CMD check` without tests and vignettes ran on
+the branch of #398, which contains both: no error or warning, the 2 older notes.

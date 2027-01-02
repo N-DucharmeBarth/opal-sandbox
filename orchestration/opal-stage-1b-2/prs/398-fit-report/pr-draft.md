@@ -47,17 +47,13 @@ index_1:catchability         0.0237      1.00  0.0119  0.00100           10.0
 index_2:catchability        0.00196     0.996  0.0376  0.00100           10.0
 Left out: 119 deviations and 5 estimates of selectivity.
 
-Size of the stock
-  Unfished spawning output (B0)                  4,499
-  Spawning output, 2024                          3,067
-  Spawning output / B0, 2024                     0.682
-  Spawning output / that without fishing, 2024   0.705
+Size of the stock: get_ssb(fit)
 ```
 
 * **Parameters that need attention:** at a bound, with a large gradient, in a combination that the data cannot estimate, without a standard error, very uncertain, or an estimated selectivity curve that leaves the length grid. Deviations and selectivity are looked at too, also when the table leaves them out.
 * **Fit to the data:** one line for each index and fleet, near 1 when the data scatter as much as the likelihood says. Above 1 they fit worse. Below 1 they are closer, as the indices of Opakapaka are. These are plain residuals at the fit; the test is `opal_osa()`.
 * **Fixed:** steepness, natural mortality and sigma_r where they are not estimated.
-* The size of the stock comes last, after all that says whether to believe it. Fishing mortality is not there, because opal has no average F yet.
+* The size of the stock is not on the page, because it does not help to judge a fit. The last line says where to find it.
 * Deviations and selectivity are in the table with `deviations = TRUE` and `selectivity = TRUE`. `se = FALSE` leaves out the standard errors, the slow part.
 * It works for fits of both engines, also without a configuration.
 
@@ -137,11 +133,7 @@ llcpue_s3:catchability           44,424     44,436      525   42.3        422,77
 llcpue_s4:catchability           42,887     42,905      512   42.3        422,779
 Left out: 256 deviations and 49 estimates of selectivity.
 
-Size of the stock
-  Unfished spawning output (B0)                  3,925,880
-  Spawning output, 2016                          1,221,234
-  Spawning output / B0, 2016                     0.311
-  Spawning output / that without fishing, 2016   0.324
+Size of the stock: get_ssb(fit)
 ```
 
 </details>
@@ -158,7 +150,7 @@ Size of the stock
 
 Goes under `# opal 0.2.9002 (development version)`:
 
-> - New `opal_fit_summary()`: one page on a fit, with its convergence, the parameters that need attention, the fit to each data set, the objective, the parameters and the size of the stock (#398).
+> - New `opal_fit_summary()`: one page on a fit, with its convergence, the parameters that need attention, the fit to each data set, the objective and the parameters (#398).
 > - `opal_estimates()` also gives start values, bounds, gradients and, with `fixed = TRUE`, the parameters that are not estimated. `deviations` and `random` choose rows, and it prints a short table (#398).
 > - Breaking: `get_par_table()` is removed. Use `opal_estimates()` (#398).
 

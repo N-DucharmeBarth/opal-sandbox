@@ -4,7 +4,7 @@ Kept up to date while you are away (from 2027-01-01, 8:50 in Hawaii). Three list
 
 ## 1. Commands
 
-* Open the small follow-up to 451 and #390: `open-pr.sh` with small and 390 (f9904161, 20e31f0e).
+* Open three small ones: `open-pr.sh` with small, 390 and weights (f9904161, 20e31f0e, 25e26dbf).
 * Your yes or no: the peak-memory check in two steps (`benchmark-heap-step` bb31cce5, key `heap`). False alarms under 0.1 instead of 11%; a rise of 35 MB caught in 93 instead of 78%, 25 MB in 57 instead of 59%, 15 MB in 7 instead of 36%. Recommended.
 * Merge 442: all checks passed (read 2027-01-01, 13:58 Hawaii); command given. Closes #360 and #435. Then 452, 453, 454, one after the other.
 

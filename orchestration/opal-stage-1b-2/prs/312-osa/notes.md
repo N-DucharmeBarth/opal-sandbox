@@ -56,3 +56,5 @@ Same columns as its tables where the content is the same, with one exception: `y
   * The help says that two sessions in one folder should take different `types` or `years`, the message where the folder is.
 
 See `../312-old-data-inventory/inventory.md` for what still reads the data list or report of 0.2.0.
+
+* Whole suite on `tmp-312-checkpoints` at 30bdc717 (2027-01-02): 218 files, 55,666 checks, no failure but the known error of `mcmc-processes-v7` from source; package check 2 old NOTEs. Once more after Gemini's points.

@@ -127,3 +127,8 @@ units by order. An index whose observations are all at one time shows its expect
 
 **With #452, #453 and #454** (profile-plot-components 52015e51) merged in: head **4524c3ea**. Conflicts in the gate's table and the message catalogue only. A test
 of #453 took `plot_cpue()` as its example of a function that the new engine refuses; now it is `opal_osa()`.
+
+**Final head of part 1: 4524c3ea.** Whole suite on 1d0a1c3d, which differs from it in one line of `test-usability-v7.R`: 239 files, 59,172 checks. The test
+in that line gave 1 failure and 1 error there; with the line changed the file passes. 1 more error in `test-mcmc-processes-v7.R`, which needs an
+installed opal; on 4524c3ea it passes against one. `R CMD check` without tests and vignettes: no error or warning, the 2 older notes.
+`pr-draft.md` is in its final form. To open after 452, 453 and 454, which are merged into it.

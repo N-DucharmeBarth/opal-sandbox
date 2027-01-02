@@ -62,7 +62,7 @@ No fit changes, and the residuals of the 0.2.0 engine do not change.
 * **The sampler** is scaled by the variance that opal calculates at the most likely random effects. A sparse form of it, tried on Opakapaka, IO yellowfin and WCPO bigeye, saves nothing: recruitment in all years is tied together by the data, and 97 to 99% of the elements of the precision are not 0.
 * **Summary:** the mean of the residuals with the limit that chance allows, for an index also of its last 20 years. In simulations with catchability that grows by 2% a year over 40 years, the mean of the exact residuals of the last 20 years showed it in all of 51 data sets, the SDNR in 55%, the mean of the fast ones in 24%.
 * **Stopped and continued:** Opakapaka, killed after 100 s, gives the numbers of an undisturbed run within 2e-11; a small model, killed after 6 files of which one was then cut short, identical ones. The reviewer killed runs at three other moments: identical.
-* Whole suite at 30bdc717, before the newest merges: 218 files, 55,666 checks, no failure; one error in `test-mcmc-processes-v7.R`, which needs the installed package and then passes its 48 checks. (One of 14 installed runs had one failure that could not be reproduced.) `R CMD check` without tests, vignettes and manual: 2 NOTEs, neither about this code.
+* Whole suite at 4e4ec2a5, with `dev` a6ab1d57, #361, #453 and #454 merged in: 238 files, 58,908 checks, no failure; one error in `test-mcmc-processes-v7.R`, which needs the installed package and then passes its 48 checks. (One of 14 installed runs had one failure that could not be reproduced.) `R CMD check` without tests, vignettes and manual: 2 NOTEs, neither about this code.
 * Mistakes on purpose: 14 in the exact part, 7 in the fast one, 25 in the checkpoints and later fixes, and 33 by the reviewer. Those that went unnoticed at first have a test now, but for four that change no number: a wrong scale for the sampler, which only makes it slower, two checks of the files that the key makes unnecessary, and a file written in place instead of renamed.
 
 ## Not in this pull request
@@ -78,7 +78,7 @@ No vignette changes.
 
 ## Checklist
 
-- [ ] `devtools::check()` passes locally (`R CMD check` without tests, vignettes and manual, the tests run apart: no error or warning, 2 notes that this branch does not cause)
+- [x] `devtools::check()` passes locally (`R CMD check` without tests, vignettes and manual, the tests run apart: no error or warning, 2 notes that this branch does not cause)
 - [x] Regression / golden-output tests updated if outputs changed, with the reason recorded (none changed)
 - [x] Backward compatibility considered, and any breaking change documented
 - [x] Roxygen documentation regenerated if signatures changed
